@@ -655,16 +655,16 @@ export class Game {
   }
   private update(t: number, dt: number) {
     const s = this.slime;
+    if(this.sports.active && this.state==='play'){
+      s.update(t,dt);this.sports.update(dt);this.followSun();this.fx.update(dt,s);
+      this.ui.prompt(null);this.ui.setCrosshair(false,true,false);return;
+    }
     this.oceanAdventure?.prepareHull(t, dt);
     this.orchard.update(dt, this.orchardPlaying());
     s.update(t, dt);
     if(this.waterImpact){
       const wSample=this.app.ctx.ocean?.isOceanAt?.(s.position[0],s.position[2])?this.app.ctx.ocean.sampleWave(s.position[0],s.position[2],t):null;
       const splashY=wSample?wSample.seaLevel+wSample.height:(s.world.fluid(s.position[0],s.position[2])??undefined);
-    if(this.sports.active && this.state==='play'){
-      s.update(t,dt);this.sports.update(dt);this.followSun();this.fx.update(dt,s);
-      this.ui.prompt(null);this.ui.setCrosshair(false,true,false);return;
-    }
       this.fx.splash(s.position,this.waterImpact,splashY);
       this.waterImpact=0;
     }

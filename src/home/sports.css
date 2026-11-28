@@ -13,5 +13,6 @@ body.sports-open #game-ui .hud,body.sports-open .slime-hud,body.sports-open .voy
 .sports-panel.playing progress{height:6px;width:100%;accent-color:#33836e}
 .sport-stick{position:fixed;bottom:12px;left:14px;height:92px;width:92px;border:2px solid #e5eddd;box-shadow:0 1px 10px #304d4650;border-radius:50%;background:#23423888;display:grid;place-items:center;touch-action:none}
 .sport-stick i{border-radius:50%;height:36px;width:36px;background:#f6efd5bb}
+@media(min-aspect-ratio:1/1){.sports-panel.playing.basketball{left:10px;right:auto;top:max(10px,env(safe-area-inset-top));bottom:auto;width:min(360px,45vw)}}
 @media(pointer:fine){.sport-stick{display:none}}
 @media(max-width:500px){.sports-panel.playing{font-size:12px}.sports-panel.playing h2{font-size:16px}.sport-actions button{min-height:34px}.sports-panel label{flex-wrap:wrap}}

@@ -1,0 +1,190 @@
+{
+  "wide": {
+    "football": {
+      "score": [
+        10,
+        0
+      ],
+      "rank": 1,
+      "time": 180.0150000000354,
+      "touches": 46,
+      "athletes": 10,
+      "passes": 3,
+      "made": [
+        0,
+        0
+      ],
+      "attempts": [
+        0,
+        0
+      ],
+      "abilityBefore": 50,
+      "ability": 51,
+      "coins": 18,
+      "payout": 18
+    },
+    "basketball": {
+      "score": [
+        12,
+        2
+      ],
+      "rank": 1,
+      "time": 118.49666666666121,
+      "touches": 53,
+      "athletes": 6,
+      "passes": 0,
+      "made": [
+        6,
+        1
+      ],
+      "attempts": [
+        39,
+        13
+      ],
+      "abilityBefore": 51,
+      "ability": 52,
+      "coins": 32,
+      "payout": 14
+    },
+    "tennis": {
+      "score": [
+        7,
+        0
+      ],
+      "rank": 1,
+      "time": 118.92999999999454,
+      "touches": 61,
+      "athletes": 2,
+      "passes": 0,
+      "made": [
+        0,
+        0
+      ],
+      "attempts": [
+        0,
+        0
+      ],
+      "abilityBefore": 52,
+      "ability": 53,
+      "coins": 42,
+      "payout": 10
+    },
+    "badminton": {
+      "score": [
+        11,
+        0
+      ],
+      "rank": 1,
+      "time": 297.6133333333914,
+      "touches": 227,
+      "athletes": 4,
+      "passes": 0,
+      "made": [
+        0,
+        0
+      ],
+      "attempts": [
+        0,
+        0
+      ],
+      "abilityBefore": 53,
+      "ability": 54,
+      "coins": 52,
+      "payout": 10
+    }
+  },
+  "portrait": {
+    "football": {
+      "score": [
+        12,
+        0
+      ],
+      "rank": 1,
+      "time": 180.0150000000354,
+      "touches": 39,
+      "athletes": 10,
+      "passes": 3,
+      "made": [
+        0,
+        0
+      ],
+      "attempts": [
+        0,
+        0
+      ],
+      "abilityBefore": 50,
+      "ability": 51,
+      "coins": 18,
+      "payout": 18
+    },
+    "basketball": {
+      "score": [
+        12,
+        6
+      ],
+      "rank": 1,
+      "time": 113.02999999999486,
+      "touches": 52,
+      "athletes": 6,
+      "passes": 0,
+      "made": [
+        6,
+        3
+      ],
+      "attempts": [
+        37,
+        13
+      ],
+      "abilityBefore": 51,
+      "ability": 52,
+      "coins": 32,
+      "payout": 14
+    },
+    "tennis": {
+      "score": [
+        7,
+        0
+      ],
+      "rank": 1,
+      "time": 243.11333333341895,
+      "touches": 137,
+      "athletes": 2,
+      "passes": 0,
+      "made": [
+        0,
+        0
+      ],
+      "attempts": [
+        0,
+        0
+      ],
+      "abilityBefore": 52,
+      "ability": 53,
+      "coins": 42,
+      "payout": 10
+    },
+    "badminton": {
+      "score": [
+        11,
+        0
+      ],
+      "rank": 1,
+      "time": 309.83000000004694,
+      "touches": 243,
+      "athletes": 2,
+      "passes": 0,
+      "made": [
+        0,
+        0
+      ],
+      "attempts": [
+        0,
+        0
+      ],
+      "abilityBefore": 53,
+      "ability": 54,
+      "coins": 52,
+      "payout": 10
+    }
+  }
+}

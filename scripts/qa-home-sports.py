@@ -6,7 +6,9 @@ OUT=Path(__file__).resolve().parents[1]/'qa/evidence'
 KEY='slimefable.web.save.v1'
 def shot(p,name):
     p.screenshot(path=OUT/('home-sports-'+name+'.jpg'),type='jpeg',quality=88)
-def run(browser,base,portrait):
+def run(browser,base,portrait,ball_pace=False):
+    def capture(page,name):
+        if not ball_pace or name.startswith('pace-'):shot(page,name)
     context=browser.new_context(viewport={'width':420 if portrait else 960,'height':820 if portrait else 640},has_touch=portrait)
     context.add_init_script("Element.prototype.requestPointerLock=()=>Promise.resolve()")
     page=context.new_page()
@@ -24,8 +26,9 @@ def run(browser,base,portrait):
       window.speed=(n)=>{for(let i=0;i<n;i++)ss.update(.04);};
     }""")
     if page.locator('dialog[open] [data-action=close]').count():page.locator('dialog[open] [data-action=close]').first.click()
+    if ball_pace:page.evaluate("a.pipeline.time=Math.max(a.pipeline.time,3)")
     results={}
-    if not portrait:
+    if not portrait and not ball_pace:
         results['land']=page.evaluate("""()=>{const c=gate('swim');return {pool:s.world.fluid(c.x,c.z),bed:s.world.terrain(c.x,c.z),water:a.pipeline.inlandWaterLevel(c.x,c.z),land:s.world.terrain(c.x+24,c.z),models:park.courts.map(c=>a.scene.getObjectByName('sport-'+c.sport)?.children.length)}}""")
         assert results['land']['models'] and all(results['land']['models'])
         assert results['land']['water']>results['land']['bed']+1
@@ -49,13 +52,15 @@ def run(browser,base,portrait):
         assert .08<results['seams']['apron']-results['seams']['grass']<.30
         page.keyboard.press('F3')
         for name,eye,target in [('park',[117,83,166],[106,0,88]),('entrance',[35,2.6,58],[55,1,52]),('pool',[73,11,145],[52,0,128]),('pool-seam',[62,2.4,112.8],[57,.45,125])]:
-            page.evaluate("([e,t])=>look(e,t)",[eye,target]);shot(page,name)
+            page.evaluate("([e,t])=>look(e,t)",[eye,target]);capture(page,name)
         page.evaluate("window.sportView=null")
         page.keyboard.press('F3')
         results['freeSwim']=page.evaluate("""()=>{const c=gate('swim');s.teleport([c.x+3,c.y+.65,c.z+1]);for(let i=0;i<45;i++)s.update(i*.03,.03);
           return {swimming:s.swimming,body:s.position,step:c.y,water:s.world.fluid(c.x,c.z),dry:s.world.fluid(c.x-15,c.z),ramp:[-10.3,-9.5,-8.7,-7.7].map(z=>s.world.support(c.x+8.85,c.z+z,1,true))};}""")
         assert results['freeSwim']['swimming'] and results['freeSwim']['dry'] is None,results['freeSwim']
-    for sport in ['football','basketball','tennis','badminton','swim']:
+    sports=['football','basketball','tennis','badminton']
+    if not ball_pace:sports.append('swim')
+    for sport in sports:
         print(('portrait ' if portrait else '')+sport,flush=True)
         page.evaluate("id=>visit(id)",sport)
         assert page.evaluate("g.focus?.spot.id")=='sports-'+sport
@@ -63,7 +68,7 @@ def run(browser,base,portrait):
         else:page.keyboard.press('f')
         panel=page.locator('.sports-panel:not(.sports-help)')
         panel.wait_for(state='visible')
-        if sport=='football':shot(page,'invite-'+('portrait' if portrait else 'wide'))
+        if sport=='football':capture(page,'invite-'+('portrait' if portrait else 'wide'))
         if not portrait and sport=='badminton':panel.get_by_text('单打 · 切换双打').click()
         panel.get_by_text('开始比赛').click()
         page.evaluate("speed(67);frame()")
@@ -73,9 +78,34 @@ def run(browser,base,portrait):
         frozen=page.evaluate("ss.match.time")
         page.evaluate("speed(10)")
         assert frozen==page.evaluate("ss.match.time")
-        if portrait and sport=='swim':shot(page,'help-portrait')
+        if portrait and sport=='swim':capture(page,'help-portrait')
         page.get_by_text('回到现场',exact=True).click()
-        if sport=='swim':
+        if ball_pace and sport=='basketball':
+            # Step away from the checking defender to take a clean opening three.
+            page.keyboard.down('w')
+            if portrait:
+                button=panel.get_by_text('传球 / 蓄力投篮',exact=True)
+                box=button.bounding_box()
+                touch=context.new_cdp_session(page)
+                touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':box['x']+box['width']/2,'y':box['y']+box['height']/2}]})
+                page.evaluate('speed(25)')
+                touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+                touch.detach()
+            else:
+                page.keyboard.down('f');page.evaluate('speed(25)');page.keyboard.up('f')
+            page.keyboard.up('w')
+            assert page.evaluate("ss.match.flight?.kind==='shot' && ss.match.attempts[0]===1")
+            clock_moved=page.evaluate("""()=>{speed(22);const age=ss.match.flight.age;frame();
+              return ss.match.flight?.kind==='shot' && ss.match.flight.age>age;}""")
+            assert clock_moved,'normal game frames must advance the shot and match camera'
+            peak=page.evaluate("""()=>{const ball=ss.ball.position.clone().project(a.camera),c=ss.court;
+              const rim=ss.ball.position.clone().set(c.x+12.425,c.y+3.05,c.z).project(a.camera);
+              const bounds=ss.panel.getBoundingClientRect(),x=(rim.x+1)*innerWidth/2,y=(1-rim.y)*innerHeight/2;
+              return {y:ss.match.ball.y,ball:[ball.x,ball.y],rim:[rim.x,rim.y],
+                covered:x>=bounds.left&&x<=bounds.right&&y>=bounds.top&&y<=bounds.bottom};}""")
+            assert not peak['covered'] and peak['y']>4 and all(abs(v)<1 for v in peak['ball']+peak['rim']),peak
+            capture(page,'pace-arc-'+('portrait' if portrait else 'wide'))
+        elif sport=='swim':
             if portrait:panel.get_by_text('跃入 / 蹬壁').tap()
             else:page.keyboard.press('Space')
             page.keyboard.down('f');page.evaluate('speed(85);frame()')
@@ -85,17 +115,17 @@ def run(browser,base,portrait):
             if not portrait:
                 assert page.evaluate("a.ctx.waterWaves.animalEvents.filter(e=>e.z>0).length>=5")
             assert page.evaluate("s.latest.count>0 && s.latest.generation===s.generation")
-            shot(page,'swimming-'+('portrait' if portrait else 'wide'))
+            capture(page,'swimming-'+('portrait' if portrait else 'wide'))
             if not portrait:
                 page.evaluate("""()=>{const pos=s.position;ss.help=true;look([pos[0]+2.4,pos[1]+1.25,pos[2]+2.75],[pos[0],pos[1]+.24,pos[2]]);}""")
-                shot(page,'pool-contact')
+                capture(page,'pool-contact')
                 page.evaluate("window.sportView=null;ss.help=false")
         elif sport in ['tennis','badminton']:
             if portrait:panel.get_by_text('发球 / 挥拍',exact=True).tap()
             else:page.keyboard.press('f')
             page.evaluate('speed(7);frame()')
             assert page.evaluate("ss.match.touches>0"),page.evaluate("({owner:ss.match.owner,waiting:ss.match.waiting,intro:ss.intro,time:ss.match.time})")
-            if sport=='badminton' and not portrait:shot(page,'doubles')
+            if sport=='badminton' and not portrait:capture(page,'doubles')
         else:
             if portrait:panel.locator('.sport-actions button').first.tap()
             else:page.keyboard.press('f')
@@ -116,13 +146,13 @@ def run(browser,base,portrait):
             else if(!own&&i%68===0)m.action(0,true,inp);
             m.update(1/60,inp);
           }
-          const summary={score:m.score,rank:m.rank,time:m.time,touches:m.touches,athletes:m.players.length,passes:m.passes,abilityBefore:g.save.data.life.sports.ability};
+          const summary={score:m.score,rank:m.rank,time:m.time,touches:m.touches,athletes:m.players.length,passes:m.passes,made:m.made,attempts:m.attempts,abilityBefore:g.save.data.life.sports.ability};
           if(!m.rank)throw Error(JSON.stringify({...summary,owner:m.owner,ball:m.ball,message:m.message,positions:m.players.map(p=>[p.x,p.z])}));
           ss.update(.02);return {...summary,ability:g.save.data.life.sports.ability,coins:g.save.data.life.coins,payout:ss.result.shells};
         }""")
         print(result,flush=True);results[sport]=result
         assert result['payout']>0
-        if sport=='swim':shot(page,'result-'+('portrait' if portrait else 'wide'))
+        if sport=='swim':capture(page,'result-'+('portrait' if portrait else 'wide'))
         panel.get_by_text('F1 帮助').click();page.get_by_text('回到现场',exact=True).click()
         panel.get_by_text('换伙伴',exact=True).click()
         panel.get_by_role('combobox').last.select_option(index=0)
@@ -153,10 +183,10 @@ def legacy(browser,base):
     assert state=={'gx':2,'ability':50,'coins':123,'oldBuilding':49,'oldLot':'exp-e-s','poolX':91,'namedPet':True},state
     ctx.close();return state
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('--base',default='http://127.0.0.1:5180');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--base',default='http://127.0.0.1:5180');ap.add_argument('--ball-pace',action='store_true');args=ap.parse_args()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='chrome',headless=True,args=['--enable-webgl','--use-gl=angle','--ignore-gpu-blocklist'])
-        data={k:run(browser,args.base,k=='portrait') for k in ['wide','portrait']}
-        data['legacy']=legacy(browser,args.base)
-        (OUT/'home-sports-results.json').write_text(json.dumps(data,indent=2),encoding='utf-8')
+        data={k:run(browser,args.base,k=='portrait',args.ball_pace) for k in ['wide','portrait']}
+        if not args.ball_pace:data['legacy']=legacy(browser,args.base)
+        (OUT/('home-sports-pace-results.json' if args.ball_pace else 'home-sports-results.json')).write_text(json.dumps(data,indent=2),encoding='utf-8')
         browser.close()

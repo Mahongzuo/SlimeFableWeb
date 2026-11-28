@@ -15,10 +15,10 @@ test('both narrow tidal inlets beside a relocated sports causeway retain water u
     assert.equal(water.some(r=>x>r.min[0]&&x<r.max[0]&&z>r.min[1]&&z<r.max[1]),!owns);
   }
 });
-function fixture(sport:Sport){
+function fixture(sport:Sport,random=()=>.5){
   const pool=entrants(freshLife(),sport),n=sport==='football'?5:sport==='basketball'?3:1;
   const team=pool.slice(0,n);team[0]={...team[0],rating:50,traits:[3,3,3,3,3,3]};
-  return new SportsMatch(sport,team,pool.slice(n,n+(sport==='swim'?5:n)),()=>.5);
+  return new SportsMatch(sport,team,pool.slice(n,n+(sport==='swim'?5:n)),random);
 }
 test('first four finishes across sports train, every finish pays; settlement is idempotent',()=>{
   const life=freshLife(),coins=life.coins;let earned=0;
@@ -69,12 +69,79 @@ test('soccer counts whole-ball goals and distinguishes corner and goal kicks',()
   m.waiting=0;cross(8,0);assert.match(m.message,/球门球/);
   m.waiting=0;cross(-8,5);assert.match(m.message,/角球/);
 });
-test('basketball needs clearance and gives two points for a made shot outside arc',()=>{
-  const m=fixture('basketball');m.waiting=0;m.cleared=false;m.action(.9,false,rest);assert.equal(m.flight,null);
-  m.players.slice(3).forEach(p=>{p.x=13;p.z=6;});
-  m.players[0].x=5.5;m.players[0].z=0;m.cleared=true;m.action(.85,false,rest);
-  for(let i=0;i<240&&m.flight;i++)m.update(1/60,rest);
-  assert.deepEqual(m.score,[2,0]);
+test('basketball scores from the release spot only after the ball descends through the net',()=>{
+  for(const [x,z,value] of [[5,0,3],[12.425,6.7,3],[13.95,6.59,2],[5.675,0,2],[11,0,2]]){
+    const m=fixture('basketball',()=>.01);m.waiting=0;m.cleared=false;
+    m.action(1,false,rest);assert.equal(m.flight,null);
+    m.players.slice(3).forEach(p=>Object.assign(p,{x:1,z:-7}));
+    Object.assign(m.players[0],{x,z});m.cleared=true;m.action(1,false,rest);
+    const shot=m.flight! as NonNullable<SportsMatch['flight']>;
+    assert.ok(shot.duration>=1.25);
+    let peak=0;
+    while(m.flight===shot){m.update(1/60,rest);peak=Math.max(peak,m.ball.y);}
+    assert.ok(peak>3.5);assert.equal(m.ball.y,3.05);assert.deepEqual(m.score,[0,0]);
+    assert.equal((m.flight as SportsMatch['flight'])?.kind,'netDrop');
+    for(let i=0;i<25;i++)m.update(1/60,rest);
+    assert.deepEqual(m.score,[value,0]);assert.deepEqual(m.made,[1,0]);
+  }
+});
+test('open close shots beat deep and contested attempts across identical release samples',()=>{
+  function makes(x:number,guarded:boolean,charge:number){
+    let count=0;
+    for(let i=0;i<100;i++){
+      const m=fixture('basketball',()=>(i+.5)/100);m.waiting=0;m.players[0].x=x;
+      for(const defender of m.players.slice(3))Object.assign(defender,{x:guarded?x:1,z:guarded?.8:7});
+      m.action(charge,false,rest);
+      const target=m.flight!.to;
+      if(Math.hypot(target.x-12.425,target.z)<.1)count++;
+    }
+    return count;
+  }
+  const close=makes(10,false,1),deep=makes(5,false,1),covered=makes(5,true,1);
+  assert.ok(close<90&&close>deep+20&&deep>covered+10&&covered>0);
+  assert.equal(makes(10,false,.5),close);
+});
+test('both teams can miss and recover a live rim rebound',()=>{
+  for(const shooter of [0,3]){
+    const m=fixture('basketball',()=>.99);m.waiting=0;
+    if(shooter===0)m.action(.8,false,rest);
+    else{
+      m.owner=shooter;m.players[shooter].x=8;
+      for(let i=0;i<180&&!m.flight;i++)m.update(1/60,rest);
+    }
+    assert.equal(m.flight?.hitter,shooter);
+    while(m.flight?.kind==='shot')m.update(1/60,rest);
+    assert.equal(m.flight?.kind,'rebound');assert.deepEqual(m.score,[0,0]);
+    for(let i=0;i<240&&m.owner<0;i++)m.update(1/60,rest);
+    assert.ok(m.owner>=0);assert.deepEqual(m.made,[0,0]);
+  }
+});
+test('football and basketball leave time to choose an opening pass',()=>{
+  for(const sport of ['football','basketball'] as const){
+    const m=fixture(sport,()=>0);m.waiting=0;
+    for(let i=0;i<200;i++)m.update(1/60,rest);
+    assert.equal(m.owner,0);m.action(.05,false,rest);assert.equal(m.flight?.kind,'pass');
+  }
+});
+test('one early swing can return a legal tennis serve after the bounce and a badminton serve before landing',()=>{
+  for(const sport of ['tennis','badminton'] as const){
+    const m=fixture(sport);m.waiting=0;
+    // Lose the opening point to see a real opposing serve.
+    do{
+      m.action(.3,false,rest);assert.ok(m.flight);m.flight.to.z=30;
+      while(m.flight)m.update(1/60,rest);
+      m.waiting=0;
+    }while(m.owner===0);
+    while(!m.flight)m.update(1/60,rest);
+    const incoming=m.flight;assert.ok(incoming.duration>=1.6);
+    m.action(.2,false,rest);
+    let bounced=false;
+    for(let i=0;i<400&&m.flight&&m.flight.hitter!==0;i++){
+      const dx=m.flight.to.x-m.players[0].x,dz=m.flight.to.z-m.players[0].z,len=Math.max(.1,Math.hypot(dx,dz));
+      m.update(1/60,{...rest,dx:dx/len,dz:dz/len});bounced ||= m.flight?.kind==='bounce';
+    }
+    assert.equal(bounced,sport==='tennis');assert.equal(m.flight?.hitter,0);
+  }
 });
 test('tennis first serve fault replays, second fault scores; badminton uses one landing',()=>{
   for(const sport of ['tennis','badminton'] as const){

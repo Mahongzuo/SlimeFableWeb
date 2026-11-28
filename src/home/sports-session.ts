@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {spawnPackModel,type SpawnedPackModel} from './model-pack';
 import {disturbAnimalWater,disturbWater} from './water-waves';
-import {SportsMatch,type SportInput} from './sports-match';
+import {SportsMatch,flightPosition,type SportInput} from './sports-match';
 import type {Court} from './sports-park';
 import type {LifeData} from '../life/state';
 import type {SlimeCharacter} from '../slime/character';
@@ -20,6 +20,9 @@ export class SportsSession {
   private result:ReturnType<typeof settleSport>=null;private origin:[number,number,number]=[0,0,0];
   private eye=new T.Vector3();private look=new T.Vector3();private resultText='';private previousText='';
   private gear=new T.Group();private rackets:T.Group[]=[];
+  private shotTrail=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({
+    color:0xf4ac52,transparent:true,opacity:.70,depthWrite:false,side:T.DoubleSide
+  }));
   private swimCap=new T.Mesh(new T.SphereGeometry(1,28,12,0,Math.PI*2,0,Math.PI*.37),
     new T.MeshStandardMaterial({color:0xe96a49,roughness:.57,side:T.DoubleSide}));
   constructor(private host:Host){
@@ -27,6 +30,10 @@ export class SportsSession {
     this.helpView.className='sports-panel sports-help';this.helpView.hidden=true;document.body.append(this.helpView);
     this.ball=new T.Mesh(new T.SphereGeometry(1,18,12),new T.MeshStandardMaterial({color:0xf6e4aa}));
     this.shadow=new T.Mesh(new T.RingGeometry(.14,.23,24),new T.MeshBasicMaterial({color:0x674722,transparent:true,opacity:.72,depthWrite:false}));
+    this.shotTrail.geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(9*2*3),3));
+    const indices:number[]=[];
+    for(let i=0;i<16;i+=2)indices.push(i,i+1,i+2,i+1,i+3,i+2);
+    this.shotTrail.geometry.setIndex(indices);this.shotTrail.frustumCulled=false;this.group.add(this.shotTrail);
     this.shadow.rotation.x=-Math.PI/2;this.group.add(this.ball,this.shadow,this.gear,this.swimCap);host.ctx.scene.add(this.group);this.group.visible=false;
     window.addEventListener('keydown',e=>this.key(e,true),true);window.addEventListener('keyup',e=>this.key(e,false),true);
     window.addEventListener('blur',()=>this.resetInputs());
@@ -111,7 +118,7 @@ export class SportsSession {
     this.group.visible=true;this.ball.visible=this.shadow.visible=c.sport!=='swim';
     this.swimCap.visible=c.sport==='swim';
     this.ball.material.color.setHex(({football:0xfff3ca,basketball:0xde7839,tennis:0xdbec52,badminton:0xffffeb,swim:0xffffff})[c.sport]);
-    this.ball.scale.setScalar(c.sport==='football'?.25:c.sport==='basketball'?.22:.15);
+    this.ball.scale.setScalar(c.sport==='football'?.25:c.sport==='basketball'?.14:.15);
     if(c.sport==='football'){
       const original=this.host.ctx.scene.getObjectByName('SM_FB_MatchBall');
       if(original){const ball=original.clone();ball.name='比赛用球';ball.visible=true;ball.position.set(0,0,0);ball.scale.setScalar(1.5);this.gear.add(ball);this.ball.visible=false;}
@@ -122,7 +129,7 @@ export class SportsSession {
     }else if(c.sport==='basketball'){
       const seams=new T.Group(),mat=new T.MeshBasicMaterial({color:0x473022});
       for(const tilt of [0,Math.PI/2,Math.PI/4]){
-        const arc=new T.Mesh(new T.TorusGeometry(.221,.006,5,36),mat);arc.rotation.y=tilt;seams.add(arc);
+        const arc=new T.Mesh(new T.TorusGeometry(.141,.005,5,36),mat);arc.rotation.y=tilt;seams.add(arc);
       }
       this.gear.add(seams);
     }
@@ -133,7 +140,7 @@ export class SportsSession {
       const strings=new T.Mesh(new T.CircleGeometry(.211,12),new T.MeshBasicMaterial({color:0xece4bb,wireframe:true}));
       strings.position.copy(head.position);strings.scale.y=1.3;racket.add(head,grip,strings);this.rackets.push(racket);this.group.add(racket);
     }
-    this.intro=2;this.wave=0;this.panel.className='sports-panel playing';this.title(sportsNames[c.sport]);
+    this.intro=2;this.wave=0;this.panel.className='sports-panel playing'+(c.sport==='basketball'?' basketball':'');this.title(sportsNames[c.sport]);
     this.board=this.paragraph('动物正在入场');this.status=this.paragraph('');
     this.meter=document.createElement('progress');this.meter.max=1;this.panel.append(this.meter);
     const labels={football:['传球 / 蓄力射门','冲刺'],basketball:['传球 / 蓄力投篮','抢板 / 封盖'],tennis:['发球 / 挥拍','高吊'],badminton:['发球 / 挥拍','轻吊 / 扣杀'],swim:['划水','跃入 / 蹬壁']}[c.sport];
@@ -219,20 +226,39 @@ export class SportsSession {
     if(this.wave<=0)this.wave=.42;
     for(const i of m.splash.splice(0)){const p=m.players[i];this.host.splash(c.x+p.x,c.z+p.z,c.y-.152);}
     this.ball.position.set(c.x+m.ball.x,c.y+m.ball.y,c.z+m.ball.z);
+    const shot=c.sport==='basketball'&&m.flight?.kind==='shot'?m.flight:null;
+    this.shotTrail.visible=!!shot;
+    if(shot){
+      this.shotTrail.position.set(c.x,c.y,c.z);
+      const points=this.shotTrail.geometry.getAttribute('position');
+      for(let i=0;i<=8;i++){
+        const fraction=i/8,pt=flightPosition(shot,shot.age-.62*(1-fraction)),width=.075*fraction;
+        points.setXYZ(i*2,pt.x,pt.y+width,pt.z);points.setXYZ(i*2+1,pt.x,pt.y-width,pt.z);
+      }
+      points.needsUpdate=true;
+    }
     this.gear.position.copy(this.ball.position);if(c.sport==='badminton')this.gear.position.y+=.10;
     if(c.sport==='basketball'||c.sport==='football')this.gear.rotation.z=-m.ball.x*2;
-    const target=m.net&&m.flight?m.flight.to:m.ball;
+    const landing=m.net&&m.flight||m.flight?.kind==='rebound';
+    const target=landing&&m.flight?m.flight.to:m.ball;
+    this.shadow.scale.setScalar(landing?3.1:1);
     this.shadow.position.set(c.x+target.x,c.y+.055,c.z+target.z);
     if(this.board)this.board.textContent=swim?'已游 '+m.players[0].distance.toFixed(1)+' / 50 米　'+t.toFixed(1)+' 秒':'我方 '+m.score[0]+'　—　'+m.score[1]+' 对方'+(c.sport==='football'?'　'+Math.max(0,180-Math.floor(t))+' 秒':'');
-    if(this.status)this.status.textContent=this.intro?'选手正在入场…':m.waiting>0?'准备…':m.message;
+    if(this.status)this.status.textContent=this.intro?'选手正在入场…':m.playerCue;
     if(this.meter)this.meter.value=swim?m.players[0].energy:Math.min(1,this.charge);
     this.camera(dt);
   }
   private camera(dt:number){
     const c=this.court!,m=this.match!,p=m.players[0],wide=c.sport==='football',net=m.net,swim=c.sport==='swim';
     const target=new T.Vector3(c.x+(net?p.x*.24:(swim?p.x:p.x*.72+m.ball.x*.28)),c.y+.65,c.z+(swim?0:net?p.z*.25:p.z*.7+m.ball.z*.3));
-    const radius=wide?14:swim?11:c.sport==='tennis'?18:net?11:12;
-    this.look.lerp(target,1-Math.exp(-dt*8));target.y+=radius*.77;target.z+=radius;
+    const basketball=c.sport==='basketball';
+    if(basketball){
+      target.x=c.x+(Math.min(p.x,m.ball.x,12.425)+Math.max(p.x,m.ball.x,12.425))*.5;
+      target.y=c.y+1.7+.20*m.ball.y;
+    }
+    const aspect=Math.max(.4,this.host.ctx.camera.aspect);
+    const radius=wide?14:swim?11:c.sport==='tennis'?Math.max(18,13/aspect):net?Math.max(11,8/aspect):Math.max(13,15/aspect);
+    this.look.lerp(target,1-Math.exp(-dt*8));target.y+=radius*(basketball?.46:.77);target.z+=radius;
     this.eye.lerp(target,1-Math.exp(-dt*7));const ctx=this.host.ctx;
     ctx.camera.position.copy(this.eye);ctx.controls.target.copy(this.look);ctx.camera.lookAt(this.look);ctx.camera.updateMatrixWorld();
   }
@@ -246,7 +272,7 @@ export class SportsSession {
     this.paragraph('贝壳 +'+r.shells+'　运动能力 '+r.before+' → '+r.after);
     const log=sportsLog(this.host.life);this.paragraph('今日训练 '+log.trained+'/4'+(log.trained>=4?' · 再赛仍可赚贝壳':''));
     this.resultText=sport==='swim'?'折返 '+m.players[0].split.toFixed(1)+' 秒 · 总用时 '+m.players[0].finish.toFixed(1)+' 秒':
-      '比分 '+m.score.join(' : ')+' · '+(m.net?'制胜球 '+m.winners+' · 最长回合 '+m.longestRally+' 拍':'成功传球 '+m.passes);
+      '比分 '+m.score.join(' : ')+' · '+(m.net?'制胜球 '+m.winners+' · 最长回合 '+m.longestRally+' 拍':sport==='basketball'?'投中 / 出手　我方 '+m.made[0]+'/'+m.attempts[0]+'　对方 '+m.made[1]+'/'+m.attempts[1]:'成功传球 '+m.passes);
     this.paragraph(this.resultText);if(this.previousText)this.paragraph('上场：'+this.previousText);
     this.paragraph('我方：'+m.players.filter(p=>!p.team).map(p=>p.athlete.name).join('、')+'　对手：'+m.players.filter(p=>p.team).map(p=>p.athlete.name).join('、'));
     this.controls(btn('原阵再赛',()=>this.start()),btn('换伙伴',()=>this.lobby()),btn('F1 帮助',()=>this.toggleHelp()),btn('回场边',()=>this.stop()));
