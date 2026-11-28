@@ -110,7 +110,7 @@ export function createGardenStage() {
 
   // Sculpted coastal shelf + dynamic island SDF + dual-cascade GPU FFT infinite ocean
   const islandCoast = new IslandCoastSystem(ctx, []);
-  const ocean = new OceanSystem(renderer, pipeline.water, islandCoast.sdf, params);
+  const ocean = new OceanSystem(renderer, pipeline.water, islandCoast.sdf, params, waves);
   ocean.mesh.onBeforeRender = r => pipeline.captureOpaque(r);
   islandCoast.onSDFChange(sdf => ocean.setIslandSDF(sdf));
   scene.add(ocean.mesh);

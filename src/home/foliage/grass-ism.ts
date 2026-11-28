@@ -792,6 +792,12 @@ export class HomeMeadows {
     return Math.max(solid,ground)+cover*patch*.34;
   }
   register(field:FieldHandle){this.native.push(field);}
+  addLandscapeMeadow(parent:THREE.Group,area:MeadowArea,ground:(x:number,z:number)=>number,cover:(x:number,z:number)=>number,flowers:number){
+    const zone={ctx:this.ctx,T:this.ctx.THREE} as ZoneContext;
+    const field=makeField(zone,flowers,area,ground,cover,'park',new THREE.Color(0x77a94e),true);
+    field.group.name='东岸草甸';parent.add(field.group);this.register(field);
+    field.surface.setExclusions(this.boxes);
+  }
   addPreserve(r:PreserveRect,parent:THREE.Group,ground=(x:number,z:number)=>preserveHeight(r,x,z),cover=(x:number,z:number)=>preserveCover(r,x,z),margin=0){
     const h=habitats[r.biome],zone={ctx:this.ctx,T:this.ctx.THREE} as ZoneContext;
     const field=makeField(zone,h.drifts,{min:[r.minX-margin,r.minZ],max:[r.maxX+margin,r.maxZ]},

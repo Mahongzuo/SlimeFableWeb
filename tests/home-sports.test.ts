@@ -4,7 +4,17 @@ import {freshLife} from '../src/life/state';
 import {bindSportSite,sportLand,computeDynamicFrontier} from '../src/world/expansion';
 import {disciplines,entrants,settleSport,sportsLog,reward,trainingFactors,type Sport} from '../src/life/sports';
 import {SportsMatch} from '../src/home/sports-match';
+import {buildOceanFluidVolumes,collectTerritoryRects} from '../src/world/island-coast';
 const rest={dx:0,dz:0,held:false};
+test('both narrow tidal inlets beside a relocated sports causeway retain water up to every land edge',()=>{
+  const tiles=freshLife().home!.expansions;
+  tiles.push({id:'exp-e-n',gx:1,gz:1,theme:'meadow',unlockedAt:1});
+  bindSportSite(tiles);const water=buildOceanFluidVolumes(tiles),land=collectTerritoryRects(tiles);
+  for(const x of [31.25,45.5,52.5,70.75])for(let z=30.25;z<86;z+=.5){
+    const owns=land.some(r=>x>r.minX&&x<r.maxX&&z>r.minZ&&z<r.maxZ);
+    assert.equal(water.some(r=>x>r.min[0]&&x<r.max[0]&&z>r.min[1]&&z<r.max[1]),!owns);
+  }
+});
 function fixture(sport:Sport){
   const pool=entrants(freshLife(),sport),n=sport==='football'?5:sport==='basketball'?3:1;
   const team=pool.slice(0,n);team[0]={...team[0],rating:50,traits:[3,3,3,3,3,3]};

@@ -10,6 +10,9 @@ import {signpost} from '../zones/kit';
 import {inland} from '../world/map';
 import {valleyWater} from '../zones/lake-water';
 import shapes from './sports-collision.json';
+import {meadowGroundMaterial,sampleInlandGrassColor} from '../world/terrain-mesh';
+import {sportsTrailWear} from './sports-trails';
+import {plantSportsLandscape} from './sports-landscape';
 
 export interface Court {sport:Sport;x:number;z:number;y:number;w:number;d:number;gate:Vec}
 const layouts:[Sport,number,number,number,number][]=[
@@ -73,23 +76,22 @@ export class SportsPark {
     const pool=this.courts.find(c=>c.sport==='swim')!;
     const basin={minX:pool.x-12.65,maxX:pool.x+12.65,minZ:pool.z-10.55,maxZ:pool.z+7.65};
     const stairSurfaces=this.surfaces.splice(0);
-    const vertices:number[]=[],colors:number[]=[],indices:number[]=[];
-    const split=(lo:number,hi:number,extra:number[])=>Array.from(new Set([lo,hi,...extra.filter(v=>v>lo&&v<hi),...Array.from({length:Math.floor((hi-lo)/4)},(_,i)=>lo+4*(i+1))])).sort((a,b)=>a-b);
+    const vertices:number[]=[],colors:number[]=[],indices:number[]=[],splats:number[]=[];
+    const split=(lo:number,hi:number,extra:number[])=>Array.from(new Set([lo,hi,...extra.filter(v=>v>lo&&v<hi),...Array.from({length:Math.floor(hi-lo)},(_,i)=>lo+i+1)])).sort((a,b)=>a-b);
+    const tint=new T.Color(),scratch=new T.Color();
     for(const r of lands){
-      const xs=split(r.minX,r.maxX,[33,ox+19,ox+21.2,ox+38,ox+40,basin.minX,basin.maxX]);
-      const zs=split(r.minZ,r.maxZ,[52.6,54.8,56,61,62.4,64.0,89.5,91.5,114.3,116.1,basin.minZ,basin.maxZ]);
-      for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
-        const a=xs[i-1],b=xs[i],c=zs[j-1],d=zs[j],cx=(a+b)/2,cz=(c+d)/2;
+      const xs=split(r.minX,r.maxX,[basin.minX,basin.maxX]),zs=split(r.minZ,r.maxZ,[basin.minZ,basin.maxZ]);
+      const start=vertices.length/3;
+      for(const z of zs)for(const x of xs){
+        const wear=sportsTrailWear(ox,x,z);
+        sampleInlandGrassColor(x,z,tint,scratch);
+        vertices.push(x,sportsGroundHeight(x,z),z);colors.push(tint.r,tint.g,tint.b);splats.push(-.85*wear,0);
+      }
+      for(let j=1;j<zs.length;j++)for(let i=1;i<xs.length;i++){
+        const cx=(xs[i-1]+xs[i])/2,cz=(zs[j-1]+zs[j])/2;
         if(cx>basin.minX&&cx<basin.maxX&&cz>basin.minZ&&cz<basin.maxZ)continue;
-        const n=vertices.length/3,spine=cx>ox+38&&cx<ox+40;
-        const branch=cx>ox+19&&cx<ox+40&&[[52.6,54.8],[62.4,64],[89.5,91.5],[114.3,116.1]].some(([a,b])=>cz>a&&cz<b);
-        const path=cz>56&&cz<61&&cx<ox+40||spine||branch;
-        const tint=new T.Color(path?0xcab790:0x93b37a);
-        for(const [wx,wz] of [[a,c],[a,d],[b,d],[b,c]]){
-          const shade=1+(path?.018:.075)*Math.sin(wx*.29+wz*.075)*Math.cos(wz*.35);
-          vertices.push(wx,sportsGroundHeight(wx,wz),wz);colors.push(tint.r*shade,tint.g*shade,tint.b*shade);
-        }
-        indices.push(n,n+1,n+2,n,n+2,n+3);
+        const top=start+(j-1)*xs.length+i-1,bottom=top+xs.length;
+        indices.push(top,bottom,top+1,bottom,bottom+1,top+1);
       }
       this.surfaces.push({min:[r.minX,r.minZ],max:[r.maxX,r.maxZ],height:0,grid:{
         width:Math.round(r.maxX-r.minX)+1,height:Math.round(r.maxZ-r.minZ)+1,
@@ -97,8 +99,9 @@ export class SportsPark {
       }});
     }
     this.surfaces.push({min:[basin.minX,basin.minZ],max:[basin.maxX,basin.maxZ],height:pool.y-1.65},...stairSurfaces);
-    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
-    const turf=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));turf.name='运动公园草坪与步道';turf.receiveShadow=true;ctx.scene.add(turf);
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setAttribute('aSplat',new T.Float32BufferAttribute(splats,2));geo.setIndex(indices);geo.computeVertexNormals();
+    const turf=new T.Mesh(geo,meadowGroundMaterial(ctx));turf.name='运动公园草坪与步道';turf.receiveShadow=true;ctx.scene.add(turf);
+    plantSportsLandscape(ctx,home.expansions,this.courts,this.boxes);
     for(const f of this.fluids){
       const w=f.max[0]-f.min[0],d=f.max[1]-f.min[1];
       const geometry=new T.PlaneGeometry(w,d),pos=geometry.attributes.position,depths:number[]=[];

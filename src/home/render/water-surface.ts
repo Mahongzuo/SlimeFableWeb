@@ -137,6 +137,30 @@ export function bakeFoamTexture(size = 512): THREE.DataTexture {
 }
 
 /** Shared declarations + helpers. Every water fragment shader starts with this chunk. */
+export const WATER_CONTACT_GLSL = /* glsl */ `
+uniform vec4 contacts[8];
+uniform vec4 animalContacts[8];
+float contactRipples(vec2 xz,float t,inout vec2 slope){
+  float crest = 0.0;
+  for (int i = 0; i < 8; i++) {
+    for (int source = 0; source < 2; source++) {
+      vec4 contact = source == 0 ? contacts[i] : animalContacts[i];
+      float age = t - contact.z;
+      if (age >= 0.0 && age < 1.8) {
+        vec2 dp = xz - contact.xy;
+        if(dot(dp,dp)>12.25)continue;
+        float r = length(dp);
+        float front = r - 0.21 - age * 1.42;
+        float band = exp(-front * front * 36.0) * exp(-age * 1.8);
+        slope += dp / max(0.015, r) * cos(front * 19.0) * band * contact.w;
+        crest = max(crest, band * contact.w * max(0.0,cos(front * 19.0)));
+      }
+    }
+  }
+  return crest;
+}
+`;
+
 export const WATER_COMMON_GLSL = /* glsl */ `
 uniform sampler2D tOpaqueColor;
 uniform sampler2D tOpaqueDepth;
@@ -354,8 +378,7 @@ ${OCEAN_CAUSTICS_GLSL}
 #ifdef MAPPED_WATER_BED
 varying float vBedDepth;
 #endif
-uniform vec4 contacts[8];
-uniform vec4 animalContacts[8];
+${WATER_CONTACT_GLSL}
 uniform float uLevel;
 uniform vec2 uFlow;
 uniform float uCalm;
@@ -398,21 +421,7 @@ void main() {
     vec2 streakUV = vec2(dot(vWorld.xz, vec2(along.y, -along.x)) * 1.6, dot(vWorld.xz, along) * 0.22 - t * 0.9);
     slope += (texture2D(tFoam, streakUV * 0.09).g - 0.5) * 0.10 * vec2(along.y, -along.x);
   }
-  float crest = 0.0;
-  for (int i = 0; i < 8; i++) {
-    for (int source = 0; source < 2; source++) {
-      vec4 contact = source == 0 ? contacts[i] : animalContacts[i];
-      float age = t - contact.z;
-      if (age >= 0.0 && age < 1.8) {
-        vec2 dp = vWorld.xz - contact.xy;
-        float r = length(dp);
-        float front = r - 0.21 - age * 1.42;
-        float band = exp(-front * front * 36.0) * exp(-age * 1.8);
-        slope += dp / max(0.015, r) * cos(front * 19.0) * band * contact.w;
-        crest = max(crest, band * contact.w * max(0.0,cos(front * 19.0)));
-      }
-    }
-  }
+  float crest = contactRipples(vWorld.xz,t,slope);
   if (uRain > 0.01) {
     float rainFade = 1.0 - smoothstep(14.0, 38.0, dist);
     if (rainFade > 0.01) {

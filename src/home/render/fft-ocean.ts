@@ -6,7 +6,7 @@ import {SEA_LEVEL} from '../layout';
 import type {HomeRenderParams} from './params';
 import type {OceanRenderHook} from './pipeline';
 import type {IslandSDFData} from '../../world/island-coast';
-import {bandUniforms, SEA_BAND, WATER_COMMON_GLSL, WATER_LAYER, type WaterShared} from './water-surface';
+import {bandUniforms, SEA_BAND, WATER_COMMON_GLSL, WATER_CONTACT_GLSL, WATER_LAYER, type WaterShared} from './water-surface';
 
 export interface OceanWaveSample {
   /** Vertical wave displacement relative to SEA_LEVEL (metres). */
@@ -473,6 +473,7 @@ ${WAKE_SAMPLE}
 precision highp float;
 ${WATER_COMMON_GLSL}
 ${OCEAN_CAUSTICS_GLSL}
+${WATER_CONTACT_GLSL}
 uniform sampler2D tOceanFoam;
 uniform sampler2D tNorm0;
 uniform sampler2D tNorm1;
@@ -538,6 +539,8 @@ void main() {
         * (.045 + .060 * uStorminess) * nearField;
   slope *= mix(0.55, 1.0, smoothstep(0.0, 10.0, sdf.x));
   slope /= 1.0 + vDist * 0.0025;
+  float swimmerCrest = 0.0;
+  if(vDist<90.0)swimmerCrest=contactRipples(vWorldPos.xz,uWaterTime,slope);
   vec4 wake = voyageField(vWorldPos.xz);
   if(uWakeOn>.5){
     vec3 shortWind=voyageChopAt(vWorldPos.xz,uTime);
@@ -752,7 +755,7 @@ void main() {
   float foam = clamp((max(surf, contact * 1.05) + caps) * uFoamStrength * (0.48 + 0.68 * laceMask) + windCap, 0.0, 1.0)
     * (1.0 - smoothstep(140.0, 480.0, vDist));
   vec3 foamCol = mix(vec3(0.78, 0.88, 0.96), vec3(0.92, 0.97, 0.94), uDaylight) * light + uSunColor * max(L.y, 0.0) * 0.10 * uDaylight;
-  col = mix(col, foamCol, foam * 0.82);
+  col = mix(col, foamCol, max(foam * 0.82, smoothstep(.012,.24,swimmerCrest)*.66));
   if(wake.r+wake.g>.003){
     // Two scales of cellular edges and drifting noise make thin webs around clear bubble interiors.
     vec2 flow=vWorldPos.xz+vec2(.09,-.05)*uTime+slope*.17;
@@ -848,6 +851,7 @@ export class OceanSystem implements OceanRenderHook {
     water: WaterShared,
     sdf: IslandSDFData,
     params: HomeRenderParams,
+    swimmers?: {events:THREE.Vector4[];animalEvents:THREE.Vector4[]},
   ) {
     this.supportsFloatRT =
       renderer.capabilities.isWebGL2 &&
@@ -926,6 +930,8 @@ export class OceanSystem implements OceanRenderHook {
       uniforms: {
         ...water,
         ...bandUniforms(SEA_BAND),
+        contacts:{value:swimmers?.events??Array.from({length:8},()=>new THREE.Vector4(0,0,-100,0))},
+        animalContacts:{value:swimmers?.animalEvents??Array.from({length:8},()=>new THREE.Vector4(0,0,-100,0))},
         tVoyageWake:{value:this.dummyTex},uWakeCenter:{value:new THREE.Vector2()},uWakeOn:{value:0},
         uCamCenter: {value: new THREE.Vector3()},
         uSeaLevel: {value: SEA_LEVEL},

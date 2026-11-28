@@ -254,26 +254,25 @@ export function buildOceanFluidVolumes(expansions: ExpandedTile[] = [], pad = 76
   const oMinX = minX - pad, oMaxX = maxX + pad, oMinZ = minZ - pad, oMaxZ = maxZ + pad;
 
   // Exact rectangular decomposition outside all owned rects:
-  // Outer 4 bounding slabs around the union AABB + coarse unoccupied pockets inside union AABB.
+  // Outer 4 bounding slabs around the union AABB + unoccupied pockets inside the union AABB.
   const out: FluidVolume[] = [
     {min: [oMinX, oMinZ], max: [oMaxX, minZ], level: SEA_LEVEL, sink: 0.14},
     {min: [oMinX, maxZ], max: [oMaxX, oMaxZ], level: SEA_LEVEL, sink: 0.14},
     {min: [oMinX, minZ], max: [minX, maxZ], level: SEA_LEVEL, sink: 0.14},
     {min: [maxX, minZ], max: [oMaxX, maxZ], level: SEA_LEVEL, sink: 0.14},
   ];
-  // If expansions make the union non-rectangular, add ocean fluids for non-owned 20m pockets inside AABB.
-  if (rects.length > 1) {
-    const step = 20;
-    for (let z = minZ; z < maxZ; z += step) {
-      const z1 = Math.min(maxZ, z + step);
-      for (let x = minX; x < maxX; x += step) {
-        const x1 = Math.min(maxX, x + step);
-        const overlapsOwned = rects.some(r => x < r.maxX && x1 > r.minX && z < r.maxZ && z1 > r.minZ);
-        if (!overlapsOwned) {
-          out.push({min: [x, z], max: [x1, z1], level: SEA_LEVEL, sink: 0.14});
-        }
-      }
+  // Sweep actual parcel boundaries. A narrow inlet may have no completely
+  // unoccupied 20 m square, even when its entire visible bed is underwater.
+  const rows=[...new Set(rects.flatMap(r=>[r.minZ,r.maxZ]))].sort((a,b)=>a-b);
+  for(let i=1;i<rows.length;i++){
+    const z0=rows[i-1],z1=rows[i];
+    const occupied=rects.filter(r=>r.minZ<z1&&r.maxZ>z0).sort((a,b)=>a.minX-b.minX);
+    let left=minX;
+    for(const r of occupied){
+      if(r.minX>left)out.push({min:[left,z0],max:[r.minX,z1],level:SEA_LEVEL,sink:.14});
+      left=Math.max(left,r.maxX);
     }
+    if(left<maxX)out.push({min:[left,z0],max:[maxX,z1],level:SEA_LEVEL,sink:.14});
   }
   return out;
 }

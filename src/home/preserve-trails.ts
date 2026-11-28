@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {preserveHeight,type PreserveRect} from '../world/expansion';
 import {rng} from '../templates/random';
+import {eastTrailWear} from './sports-trails';
 import type {Box} from '../slime/types';
 
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -10,6 +11,7 @@ function causewayX(center:number,z:number){
 }
 /** The packed-earth approaches start inside the old island so the trail never ends at a tile edge. */
 export function approachWear(x:number,z:number){
+  if(x>=3 && x<=31 && z>48 && z<63)return eastTrailWear(x,z);
   const west=x< -64,center=west?-85:23,start=west?104:120;
   if(z<start||z>142||Math.abs(x-center)>10)return 0;
   const u=clamp((z-start)/(142-start));
@@ -42,27 +44,38 @@ export function pathEdge(r:PreserveRect,x:number,z:number){
   return pathDistance(r,x,z)-trailWidth(x,z);
 }
 export function makeTrailFence(r:PreserveRect){
+  const runs:[number,number][][]=[];
+  for(const [from,to,side] of [[.06,.34,-1],[.56,.9,1]]){
+    const count=Math.max(2,Math.round((r.maxZ-r.minZ)*(to-from)/2.35));
+    const run:[number,number][]=[];
+    for(let i=0;i<=count;i++){
+      const z=r.minZ+(r.maxZ-r.minZ)*(from+(to-from)*i/count),s=(trailX(r,z+.1)-trailX(r,z-.1))/.2;
+      const off=side*2.02/Math.hypot(1,s);
+      run.push([trailX(r,z)+off,z-s*off]);
+    }
+    runs.push(run);
+  }
+  return timberFence('北岸木栏','rail-'+r.biome+r.minX+'/'+r.minZ,runs,(x,z)=>preserveHeight(r,x,z));
+}
+export function timberFence(name:string,seed:string,runs:[number,number][][],ground:(x:number,z:number)=>number){
   const root=new T.Group(),boxes:Box[]=[],poses:T.Matrix4[]=[],colors:T.Color[]=[];
-  root.name='北岸木栏';const rand=rng('rail-'+r.biome+r.minX+'/'+r.minZ);
+  root.name=name;const rand=rng(seed);
   const peg=new T.Object3D(),up=new T.Vector3(0,1,0);
   const beam=(start:T.Vector3,end:T.Vector3,width:number,depth:number)=>{
     const v=end.clone().sub(start);peg.position.copy(start).lerp(end,.5);
     peg.quaternion.setFromUnitVectors(up,v.clone().normalize());peg.scale.set(width,v.length(),depth);peg.updateMatrix();
     poses.push(peg.matrix.clone());colors.push(new T.Color(rand.pick([0x866442,0xa58054,0x95744f,0x796044])));
   };
-  for(const [from,to,side] of [[.06,.34,-1],[.56,.9,1]]){
-    const count=Math.max(2,Math.round((r.maxZ-r.minZ)*(to-from)/2.35));
+  for(const run of runs){
     let prev:T.Vector3|undefined;
-    for(let i=0;i<=count;i++){
-      const z=r.minZ+(r.maxZ-r.minZ)*(from+(to-from)*i/count),s=(trailX(r,z+.1)-trailX(r,z-.1))/.2;
-      const off=side*2.02/Math.hypot(1,s),x=trailX(r,z)+off,zz=z-s*off;
-      const y=preserveHeight(r,x,zz),p=new T.Vector3(x,y,zz),top=rand.range(.87,1.09);
+    for(const [x,zz] of run){
+      const y=ground(x,zz),p=new T.Vector3(x,y,zz),top=rand.range(.87,1.09);
       beam(p.clone().addScaledVector(up,-.08),new T.Vector3(x+rand.range(-.055,.055),y+top,zz),.115,.137);
       boxes.push({name:'木栏柱',min:[x-.07,y,zz-.07],max:[x+.07,y+top,zz+.07],camera:false});
       if(prev){
         for(const h of [.36,.73])beam(prev.clone().addScaledVector(up,h),p.clone().addScaledVector(up,h+rand.range(-.025,.025)),.093,.135);
         const dx=x-prev.x,dz=zz-prev.z,cx=(x+prev.x)/2,cz=(zz+prev.z)/2,span=Math.hypot(dx,dz);
-        boxes.push({name:'北岸木栏',min:[cx-.055,Math.min(y,prev.y),cz-span/2],max:[cx+.055,Math.max(y,prev.y)+.79,cz+span/2],yaw:Math.atan2(dx,dz),camera:false});
+        boxes.push({name,min:[cx-.055,Math.min(y,prev.y),cz-span/2],max:[cx+.055,Math.max(y,prev.y)+.79,cz+span/2],yaw:Math.atan2(dx,dz),camera:false});
       }
       prev=p;
     }

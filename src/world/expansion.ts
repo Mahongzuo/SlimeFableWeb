@@ -115,7 +115,7 @@ export function sportLand(tiles:ExpandedTile[]) {
   // Any intervening purchased ground already has its own surface.
   const owned=new Set(tiles.map(slotForTile).filter(Boolean).map(s=>tileKey(s!.gx,s!.gz)));
   for(let i=1;i<gx;i++)if(!owned.has(tileKey(i,0))){
-    const [minX,maxX]=tileXBounds(i);land.push({minX,maxX,minZ:56,maxZ:61});
+    const [minX,maxX]=tileXBounds(i);land.push({minX,maxX,minZ:51,maxZ:65});
   }
   return land;
 }

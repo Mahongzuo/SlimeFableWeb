@@ -33,3 +33,17 @@
 [公园全景](../../qa/evidence/home-sports-park.jpg) · [入口低机位](../../qa/evidence/home-sports-entrance.jpg) · [泳池外观](../../qa/evidence/home-sports-pool.jpg) · [池边斜视](../../qa/evidence/home-sports-pool-seam.jpg) · [羽毛球双打](../../qa/evidence/home-sports-doubles.jpg) · [六道同游](../../qa/evidence/home-sports-swimming-wide.jpg) · [划水近景](../../qa/evidence/home-sports-pool-contact.jpg) · [手机完赛](../../qa/evidence/home-sports-result-portrait.jpg)
 
 最终画面、真机触感和对手难度由玩家确认。
+
+## 运动公园入口与跨水堤
+
+原入口把步道画成了整块浅色矩形，草花也在旧地块边缘截止。现在从风车公园岔口沿弯曲土路进园，堤岸使用家园的草甸、野花和木栏，栅栏交替分段，靠水一侧留出观景缺口。岸树落在场外，球场、泳池和入口留有净空。
+
+在相同机位比较了紧邻风车公园与有旧地块导致园址东移的两种存档。后者的堤顶弯道横向起伏约 6 米。沿步道进行向下射线和行走面检查，并从入口步行到五个比赛邀请牌。
+
+[原跨水堤](../../qa/evidence/home-sports-verge-relocated-bank-before.jpg) · [修整后的堤岸](../../qa/evidence/home-sports-verge-relocated-bank.jpg) · [沿路平视](../../qa/evidence/home-sports-verge-relocated-walk.jpg) · [朝向场馆](../../qa/evidence/home-sports-verge-relocated-arrival.jpg) · [场馆间步道](../../qa/evidence/home-sports-verge-relocated-grounds.jpg)
+
+### 泳池白砖与堤旁水湾
+
+白砖可以接收史莱姆的屏幕空间贴花。原来用最终画面相邻像素估算地面朝向，渲染分辨率缩放时会把斜视下的一部分砖面误判成侧壁。现在按深度纹理的实际像素重建表面。在出发台前移动约 5.5 米，记录到沿途的湿痕采样，砖面比碰撞面高 6 毫米。[修整前的断纹](../../qa/evidence/home-sports-verge-pool-trail-before.jpg) · [池砖湿痕](../../qa/evidence/home-sports-verge-pool-trail.jpg)
+
+原先水湾只在完整落入海面的 20 米方格内生成水域，狭窄夹湾会漏掉；海面材质也没有读取游泳触点。现在按实际地块边界划分水域，海面读取与湖面共用的角色和动物波纹。独立浏览器从干地进入水湾，观察入水水花、移动尾波、停留时的轻波，以及游回原岸后恢复陆地行走。[水湾游动实景](../../qa/evidence/home-sports-verge-tidal-ripples.jpg)

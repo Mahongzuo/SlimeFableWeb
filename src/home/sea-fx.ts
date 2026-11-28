@@ -44,6 +44,7 @@ export class SeaFX {
   private spray:any;
   private pose=new T.Object3D();private axis=new T.Vector3();private cursor=0;
   private crowns=Array.from({length:3},waterCrown);private wake=0;
+  private touchingWater=false;private splashCooldown=0;private idleRipple=0;
   private steam:any[]=[];private steamClock=0;
   constructor(private ctx:any){
     this.spray=new T.InstancedMesh(new T.SphereGeometry(1,12,8),sprayMaterial(ctx),count);
@@ -63,6 +64,7 @@ export class SeaFX {
     d.level=level;d.age=0;d.r=(.009+.017*Math.random()**1.8)*(.80+.17*power);
   }
   splash(p:Vec,speed:number,level=this.ctx.groundY(p[0],p[2])){
+    this.splashCooldown=.4;
     const power=Math.min(2.4,Math.max(.45,speed*.23));
     const c=this.crowns.reduce((a,b)=>a.age>b.age?a:b);
     c.age=0;c.power=power;c.seed=Math.random()*6.28;c.mesh.position.set(p[0],level+.012,p[2]);c.mesh.visible=true;
@@ -72,10 +74,18 @@ export class SeaFX {
   }
   update(dt:number,slime:any){
     const p=slime.position as Vec,speed=Math.hypot(slime.velocity[0],slime.velocity[2]);
-    if(slime.swimming&&speed>.32){
+    const level=slime.world.fluid(p[0],p[2]);
+    const wading=level!==null&&p[1]<level+.012&&p[1]>level-.6;
+    const wet=slime.swimming||wading;
+    this.splashCooldown=Math.max(0,this.splashCooldown-dt);
+    if(wet&&!this.touchingWater&&!this.splashCooldown&&level!==null)this.splash(p,Math.max(1,speed*.45),level);
+    this.touchingWater=wet;
+    if(wet&&speed>.32){
       this.wake+=speed*dt;
-      if(this.wake>.46){this.wake=0;disturbWater(this.ctx,p[0]-slime.forward[0]*.22,p[2]-slime.forward[2]*.22,.105);}
+      if(this.wake>.46){this.wake=0;disturbWater(this.ctx,p[0]-slime.forward[0]*.22,p[2]-slime.forward[2]*.22,slime.swimming?.16:.11);}
     }else this.wake=0;
+    this.idleRipple=slime.swimming&&speed<=.32?this.idleRipple+dt:0;
+    if(this.idleRipple>1.1){disturbWater(this.ctx,p[0],p[2],.075);this.idleRipple=0;}
     this.spray.material.uniforms.lightDir.value.copy(this.ctx.sun.userData.offset).normalize();
     let active=0;
     for(const d of this.drops){
