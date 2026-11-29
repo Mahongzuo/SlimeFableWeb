@@ -1,7 +1,7 @@
 import {SlimeSolver} from './solver';
 import {SurfaceBuilder} from './surface';
 import {Box,FrameInput,MeshFrame,Vec} from './types';
-import {createWorld,FluidVolume,GroundSurface,WorldDefinition} from './world';
+import {createWorld,MagicFloor,FluidVolume,GroundSurface,WorldDefinition} from './world';
 let solver=new SlimeSolver();
 let baseBoxCount=0;
 let baseSurfaceCount=0;
@@ -9,11 +9,13 @@ const surface=new SurfaceBuilder();
 let accumulator=0,lastGeneration=-1;
 type WorkerMsg=
   | {input:FrameInput;world?:WorldDefinition;recycle?:Pick<MeshFrame,'positions'|'normals'|'slots'>}
+  | {magicFloor:MagicFloor}
   | {boxUpdate:{index:number;min:Vec;max:Vec}}
   | {dynamicBoxes:Box[]}
   | {dynamicSurfaces:{surfaces:GroundSurface[];fluids?:FluidVolume[];bounds?:{min:Vec;max:Vec}}};
 self.onmessage=(event:MessageEvent<WorkerMsg>)=>{
  try{
+  if('magicFloor' in event.data){solver.world.definition.magicFloor=event.data.magicFloor;return;}
   if('boxUpdate' in event.data){
    const {index,min,max}=event.data.boxUpdate;
    const box=solver.world.boxes[index];

@@ -1,0 +1,45 @@
+{
+  "id": "van-gogh",
+  "order": 24,
+  "name": "文森特·梵高",
+  "island": "atlantis",
+  "era": "近现代",
+  "field": "绘画",
+  "aliases": [
+    "Vincent van Gogh"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "宽檐麦秸帽",
+    "红褐短须与蓝外衣"
+  ],
+  "look": {
+    "face": "angular",
+    "skin": "#d6a284",
+    "hair": "waves",
+    "hairColor": "#a84e30",
+    "beard": "short",
+    "cap": "straw",
+    "dress": "jacket",
+    "cloth": "#486478",
+    "trim": "#c3a064",
+    "accent": "#809878",
+    "accessory": "none",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "梵高在法国阿尔勒多次画瓶中的向日葵。即使色彩接近，他也能让花瓣、花心和背景各有层次。",
+    "topics": [
+      {
+        "title": "同一瓶花可以画几次",
+        "text": "在1888至1889年的阿尔勒，梵高完成了多幅以瓶中向日葵为题的大画。比较各幅作品，可以看到不同的花和不同的黄色。",
+        "source": "https://www.vangoghmuseum.nl/en/collection/s0031V1962"
+      },
+      {
+        "title": "他怎样理解这些花",
+        "text": "梵高在信中把向日葵与感谢联系起来。他也用向日葵画装点房间，迎接画家高更。",
+        "source": "https://www.vangoghmuseum.nl/en/collection/s0031V1962"
+      }
+    ]
+  }
+}

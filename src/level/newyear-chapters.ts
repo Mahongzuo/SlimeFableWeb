@@ -12,6 +12,7 @@ import type {Exhibit} from '../themes/newyear-chapters';
 import {scope,theatre} from '../themes/december-chapters';
 import {openChapter} from './jan01-chapter';
 import type {Vec} from '../slime/types';
+import {elementForKey,elementShortcut} from '../slime/elements';
 const params=new URLSearchParams(location.search),id=params.get('id')??'',chapter=levels[id];
 if(!isNewyearChapter(id)||!chapter||!['atlas','ability','chronicle'].includes(chapter.template)||!('source' in chapter)||!('fact' in chapter)||!('souvenir' in chapter))throw Error('未登记的新年展室');
 const seed=Array.from(params.get('practice')??id).reduce((sum,c)=>(sum*31+c.charCodeAt(0))>>>0,0);
@@ -36,7 +37,8 @@ openChapter({id,title:s.spec.title,year:Number(id.slice(5)),gate:s.spec.gate,fac
  const art=theatre(stage,s,builds[s.story]);let flat=false,recalling=false,latched=false,shotAt=-10;let safe:Vec=[...spawn];art.update(0,spawn[0],spawn[2]);
  return {world:art.world,spawn,checkpoint:()=>[...safe],minimumRecords:['checks'],
  action(a,key){if(s.end>=0)return;const [x,y,z]=a.position;
-   if(/^Digit[1-6]$/.test(key)){a.setElement(Number(key.slice(5))-1,true);return;}
+   const element=elementForKey(key);
+   if(element!==undefined){a.setElement(element,true);return;}
    if(key==='KeyC'){flat=!flat;if(flat)a.keys.add('KeyC');else a.keys.delete('KeyC');return;}
    if(key==='KeyX'){if(!s.spec.pin)return;recalling=true;latched=false;a.keys.add('KeyX');return;}
    if(key==='KeyG'&&s.spec.pin){const p=s.spec.pin;if(!within(x,z,p,4.0)){s.say('先靠近带铜环的分身座。');return;}
@@ -55,10 +57,11 @@ openChapter({id,title:s.spec.title,year:Number(id.slice(5)),gate:s.spec.gate,fac
    if(s.story==='translation')return [['Space','弹跳收集（可选）'],['KeyF',s.ready?s.spec.last+' F':'校稿 F']];
    const keys:[string,string][]=[['Space','弹跳'],['KeyC',flat?'收身 C':'摊开 C']];
    if(s.spec.pin)keys.push(['KeyG','投分身 G'],['KeyX','回收 X']);
-   for(const element of s.spec.elements??[])keys.push(['Digit'+(element+1),elementNames[element]+' '+(element+1)]);
-   if(s.story==='slides')keys.push(['Digit1','水 1'],['Digit2','风 2']);
-   if(s.story==='lamps')keys.push(['Digit5','暗 5']);
-   if(s.story==='courtyard')keys.push(['Digit4','雷 4'],['Digit3','火 3']);
+   const required=s.spec.elements??(s.story==='slides'?[1,0]:s.story==='lamps'?[4]:s.story==='courtyard'?[2,3]:[]);
+   for(const element of required){
+     const shortcut=elementShortcut(element);
+     keys.push(['Digit'+shortcut,elementNames[element]+' '+shortcut]);
+   }
    keys.push(['KeyF',(s.ready?s.spec.last:verbs[s.story])+' F']);return keys;
  },
  done:()=>s.end>=1.85,

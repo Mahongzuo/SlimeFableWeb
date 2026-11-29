@@ -27,7 +27,10 @@ import {
   type Voyage,
 } from '../life/voyage';
 import {VoyageShip, hullContact, walkableDeck, deckHeight, HELM_Z} from './voyage-ship';
+import {coastMargin,maps,toWorld,type SiteMap} from './islands/outer/maps';
+import {islandMargin} from './islands/cangque/island';
 import {VoyageIslands} from './voyage-islands';
+import {gateArrivals,islandGates} from './islands/cangque/portal';
 import {VoyageSea} from './voyage-sea';
 import {DOCK, VoyageControls} from './voyage-controls';
 
@@ -58,6 +61,9 @@ export class OceanAdventure {
 
   private boatGroup: THREE.Group;
   readonly islands: VoyageIslands;
+  readonly gates:ReturnType<typeof islandGates>;
+  private gateDeadline=0;
+  private destination?:SiteMap;
   private ship = new VoyageShip();
   private rival = new VoyageShip(true);
   private sea: VoyageSea;
@@ -77,6 +83,7 @@ export class OceanAdventure {
   private deckHeading = 0;
   private deckWalkSpeed = 0;
   get companionDeck(){return this.onBoard ? this.boatGroup : null;}
+  get shipHeading(){return this.boatYaw;}
   private get onBoard() { return this.mode === 'deck' || this.mode === 'boat' || this.mode === 'fishing'; }
   private nearHelm() { return Math.hypot(this.deckFoot.x, this.deckFoot.z - HELM_Z) <= 1.05; }
   private boatActive = false;
@@ -105,7 +112,8 @@ export class OceanAdventure {
 
     this.boatGroup = this.ship.group;
     ctx.scene.add(this.ship.group, this.rival.group);
-    this.islands = new VoyageIslands(ctx.scene, true, models);
+    this.islands = new VoyageIslands(ctx.scene, true, models,()=>ctx.grassField,ctx);
+    this.gates=islandGates(ctx.scene,(toIsland,map)=>this.enterGate(toIsland,map),()=>this.mode==='idle' && !this.gateDeadline && !this.deps.slime.inputLock,active=>this.deps.slime.setMenuPointer('voyage',active));
     this.sea = new VoyageSea(ctx.scene, models, (x, z) => this.openWaterDepth(x, z) >= 1.15, (x, z, size) => ctx.ocean?.voyageWake?.impact(x, z, size));
     this.controls = new VoyageControls(
       (id) => this.action(id),
@@ -247,7 +255,10 @@ export class OceanAdventure {
   private bed(x: number, z: number) {
     return this.islands.bed(x, z, coastalSeabedHeightAt(x, z, this.deps.getExpansions()));
   }
-  private berth() {
+  hullClear(x:number,z:number){
+    return this.bed(x,z)<SEA_LEVEL-.88 && !this.islands.siteAt(x,z)?.hullObstacle(x,z);
+  }
+  berth() {
     const x = DOCK.x;
     let z = -50;
     while (this.coast(x, z) < 12 || this.bed(x, z) > SEA_LEVEL - 1.4) z -= 6;
@@ -362,7 +373,7 @@ export class OceanAdventure {
   /** A saved hull may now lie on a procedural island. Move only stranded hulls to adjacent water. */
   private refloat(hull: {x: number; z: number; yaw: number}) {
     const clear = (x: number,z: number) => [-3.7,0,4.1].every(offset =>
-      this.bed(x+Math.sin(hull.yaw)*offset,z+Math.cos(hull.yaw)*offset)<SEA_LEVEL-.88);
+      this.hullClear(x+Math.sin(hull.yaw)*offset,z+Math.cos(hull.yaw)*offset));
     if (clear(hull.x,hull.z)) return false;
     for(let radius=4;radius<=192;radius+=4) {
       for(let step=0;step<16;step++) {
@@ -373,11 +384,13 @@ export class OceanAdventure {
     }
     return false;
   }
+  private checkSavedIslandBerth=false;
   restoreVoyage() {
     const run = this.run;
     if (!run) return;
     this.restoreCamera = {arm: this.deps.slime.arm, pitch: this.deps.slime.pitch};
     this.syncSea(run.x, run.z);
+    this.checkSavedIslandBerth=Math.min(islandMargin(run.x,run.z),...maps.map(m=>coastMargin(m,run.x,run.z)))<155;
     const moved=this.refloat(run);
     const rivalMoved=run.enemy ? this.refloat(run.enemy) : false;
     if(moved || rivalMoved){
@@ -410,13 +423,48 @@ export class OceanAdventure {
     const rects = collectTerritoryRects(this.deps.getExpansions());
     const sdf = this.deps.ctx.islandCoast.sdf;
     const left = Math.floor(sdf.minX) | 1, back = Math.floor(sdf.minZ) | 1;
+    const islandChanged=this.islands.updateSites(x,z,this.deps.ctx.U?.uGrassDensity?.value??1);
+    if(islandChanged&&this.checkSavedIslandBerth&&this.run){
+      const point=this.islands.siteAt(this.run.x,this.run.z)?.restorePoint(this.run.x,this.run.z);
+      if(point!==undefined){
+        this.checkSavedIslandBerth=false;
+        if(point){Object.assign(this.run,point);this.boatSpeed=0;this.deps.save();}
+      }
+    }
     if (this.islands.sync(x,z,sailingLog(this.deps.life).waters,
       (a,b)=>territoryBoxSDF(a,b,rects)-coastExtensionAt(a,b),
       (a,b)=>combinedHeightWithRects(a,b,rects),
-      [left,back,left+2*Math.ceil((sdf.maxX-left)/2),back+2*Math.ceil((sdf.maxZ-back)/2)])) {
+      [left,back,left+2*Math.ceil((sdf.maxX-left)/2),back+2*Math.ceil((sdf.maxZ-back)/2)]) || islandChanged) {
       this.reef.invalidate();
       this.deps.ctx.ocean?.setOffshoreIslands(this.islands.shores);
       this.deps.refreshOceanWorld();
+    }
+  }
+  private enterGate(toIsland:boolean,map?:SiteMap){
+    this.destination=map;
+    const {slime,toast}=this.deps;
+    if(toIsland){
+      this.gateDeadline=performance.now()+45000;slime.inputLock=true;slime.keys.clear();
+      toast('正在前往'+(map?map.name+map.port:'沧阙岛南港')+'…',2500);
+    }else{
+      const [x,,z]=gateArrivals.home;
+      this.syncSea(x,z);
+      slime.teleport([x,(slime.world.support(x,z,Infinity,true)??0)+.08,z]);
+      slime.yaw=Math.atan2(5.7-x,9.5-z)+Math.PI;
+      toast('已回到凝露港传送门广场',1900);
+    }
+  }
+  private arriveAtQuay(){
+    const {slime,toast}=this.deps,m=this.destination,[x,y,z]=m?toWorld(m,m.arrival[0],m.arrival[1],m.arrival[2]):gateArrivals.island;
+    this.syncSea(x,z);
+    const floor=slime.world.support(x,z,y+.25,true);
+    if(floor!==null && Math.abs(floor-y)<.15 && (m?this.islands.outer.find(i=>i.map===m)?.readyAt(x,z):this.islands.cangque?.hasTerrain)){
+      slime.teleport([x,floor+.08,z]);slime.yaw=m?(m.id==='atlantis'?m.yaw:Math.PI/2):0;
+      slime.swimming=slime.submerged=slime.inputLock=false;this.gateDeadline=0;
+      toast(m?m.name+' · '+m.port+'　沿台阶进城，身旁的凝露港门可回家':'沧阙岛 · 南港码头　沿石道向北进城，身旁的凝露港门可回家',4200);
+    }else if(performance.now()>this.gateDeadline){
+      slime.inputLock=false;this.gateDeadline=0;
+      this.syncSea(slime.position[0],slime.position[2]);toast('码头未能载入，可再次使用航图或传送门',3200);
     }
   }
   private normalCamera() {
@@ -634,10 +682,12 @@ export class OceanAdventure {
       exp = this.deps.getExpansions();
     this.marineLife.update(t, dt, playing ? slime.position : null, this.mode === 'diving', exp);
     if (!playing) {
+      if(this.gateDeadline){this.gateDeadline=0;slime.inputLock=false;}
       this.controls.hide();
       this.keys.clear();
       return;
     }
+    if(this.gateDeadline){this.arriveAtQuay();return;}
     if (this.controls.helpOpen) return;
     const [px, py, pz] = slime.position,
       bed = this.bed(px, pz),
@@ -876,7 +926,7 @@ export class OceanAdventure {
     const nx = run.x + fx * this.boatSpeed * dt,
       nz = run.z + fz * this.boatSpeed * dt;
     const end = this.boatSpeed < 0 ? -3.7 : 4.1;
-    if (this.bed(nx + fx * end, nz + fz * end) < SEA_LEVEL - 0.88 && this.bed(nx, nz) < SEA_LEVEL - 0.88) {
+    if (this.hullClear(nx + fx * end, nz + fz * end) && this.hullClear(nx,nz)) {
       run.x = nx;
       run.z = nz;
     } else this.boatSpeed = 0;
@@ -908,6 +958,7 @@ export class OceanAdventure {
     window.removeEventListener('pagehide', this.onPageHide);
     window.removeEventListener('keyup', this.keyUpFn);
     this.deps.ctx.ocean?.endVoyageWake();
+    this.gates.dispose();
     this.controls.dispose();
     this.islands.dispose();
     this.ship.dispose();

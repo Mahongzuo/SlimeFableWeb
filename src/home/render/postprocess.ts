@@ -1,5 +1,8 @@
+import {islandLookAt} from '../islands/outer/maps';
+import {marineHorizon} from './marine-horizon';
 import {OCEAN_CAUSTICS_GLSL} from './ocean-light';
 import * as THREE from 'three';
+import {ISLAND_FILMIC} from './filmic';
 import {GTAOPass} from './gtao';
 import type {PostProcessHook} from './pipeline';
 
@@ -43,6 +46,7 @@ uniform float uOcean;
 uniform float uOvercast;
 uniform vec3 uWaveNormal;
 uniform float uCamDepth;
+uniform float uOuterAir;
 
 const float PI = 3.14159265359;
 
@@ -65,6 +69,7 @@ vec3 multiBounceAO(float ao, vec3 albedo) {
   return max(vec3(ao), ((ao * a + b) * ao + c) * ao);
 }
 
+${marineHorizon}
 void main() {
   // Subtle underwater optical refraction ripple when camera is submerged
   vec4 nearView = uInvProj * vec4(vUv * 2.0 - 1.0, -1.0, 1.0);
@@ -121,9 +126,9 @@ void main() {
       : exp(-y0 * hFall) * (1.0 - exp(-dy * hFall)) / (dy * hFall);
     float opticalDepth = uFogDensity * effDist * max(expInt, 0.0);
     // Smooth distance aerial perspective far out on the ocean horizon
-    float horizonAerial = smoothstep(680.0, 2700.0, dist) * 1.15;
+    float horizonAerial = smoothstep(680.0, 2700.0, dist) * mix(1.15, 0.38, smoothstep(12.0, 120.0, worldPos.y));
     // Cap land/tree fog gracefully so stylized silhouettes always read cleanly and evenly
-    float landCap = mix(0.32, 0.96, smoothstep(180.0, 900.0, dist));
+    float landCap = mix(0.32, mix(0.96, 0.46, smoothstep(12.0, 120.0, worldPos.y)), smoothstep(180.0, 900.0, dist));
     float fogAmount = min(clamp(1.0 - exp(-(opticalDepth + horizonAerial)), 0.0, 0.98), landCap);
 
     vec3 horizonDir = normalize(vec3(rd.x, max(rd.y, 0.05), rd.z));
@@ -134,7 +139,29 @@ void main() {
     vec3 sunTint = mix(vec3(1.0, 0.48, 0.20), vec3(1.0, 0.94, 0.82), smoothstep(0.0, 0.32, max(sunDir.y, 0.0)));
     float mieGlow = pow(cosTheta, 7.0) * uFogInscatter * smoothstep(-0.04, 0.10, sunDir.y) * uDaylight;
     vec3 fogCol = fogBase + sunTint * (mieGlow * 0.35);
-    col = mix(col, fogCol, fogAmount * (1.0 - seaGrade));
+    // At the last ocean rings, filtered colour can straddle water and sky
+    // while the nearest depth still belongs to water. Use the same airlight
+    // there as the surface and dome, including the cloud panorama.
+    if(dist>1200. && abs(worldPos.y-uSeaLevel)<60.){
+      float marine=smoothstep(1200.,2300.,dist)*(1.-smoothstep(15.,60.,abs(worldPos.y-uSeaLevel)));
+      fogCol=mix(fogCol,seaAirlight(horizonRadiance(rd.xz,tSkyView,tClouds,uUseClouds,uDaylight)),marine);
+    }
+    vec3 homeAir=mix(col,fogCol,fogAmount*(1.-seaGrade));
+    // Cangque's source sh_light.js: 650 m humid scale height and spectral extinction.
+    // The harbor keeps its own weather model; blend only over the northern island.
+    float islandAir=max(uOuterAir,1.-smoothstep(-1400.,-800.,worldPos.z))*(1.-seaGrade);
+    float k=rd.y/650.;
+    float od=abs(k*dist)<.001?dist:(1.-exp(clamp(-k*dist,-80.,20.)))/k;
+    // Match the source's reference view in this LUT/PMREM pipeline; its low-horizon
+    // radiance is brighter than the source skyLut, so unit optical depth over-whitens the basin.
+    od*=exp(-max(uCamPos.y,0.)/650.)*.38;
+    od*=1.+max(0.,uFogDensity-.00014)*1100.;
+    vec3 trans=exp(-od*vec3(.00030,.00034,.00040));
+    vec3 clearSky=texture2D(tSkyView,dirToSkyUV(normalize(vec3(rd.x,max(rd.y,0.)+.035,rd.z)))).rgb;
+    vec3 blueSky=texture2D(tSkyView,dirToSkyUV(normalize(vec3(-sunDir.z,.1,sunDir.x)))).rgb*vec3(1.07,1.,.93);
+    vec3 inscatter=mix(clearSky,blueSky,.39*exp(-od*.00015));
+    inscatter*=mix(vec3(1.),vec3(1.10,.98,.78),uDaylight*(1.-smoothstep(.10,.55,sunDir.y)));
+    col=mix(homeAir,col*trans+inscatter*(1.-exp(-od*.00033)),islandAir);
   }
 
   // 4. Underwater HDR Post-Processing: spectral absorption, animated seabed caustics, volumetric sun shafts & plankton bokeh!
@@ -256,8 +283,8 @@ uniform float uBias;
 uniform float uDaylight;
 void main() {
   float night = 1.0 - smoothstep(0.05, 0.55, uDaylight);
-  float effTargetKey = mix(uTargetKey, 0.082, night);
-  float maxEv = mix(5.5, 1.65, night);
+  float effTargetKey = mix(uTargetKey, 0.058, night);
+  float maxEv = mix(5.5, 1.25, night);
   float avgL = max(texture2D(tExposure, vec2(0.5)).r, 0.02);
   float evMult = clamp((effTargetKey / avgL) * exp2(uBias), 0.30, maxEv);
   vec3 c = texture2D(tHdr, vUv).rgb * evMult;
@@ -306,11 +333,13 @@ uniform sampler2D tLocalLuma;
 uniform float uTargetKey;
 uniform float uBias;
 uniform float uShadowBoost;
+uniform float uSourceIsland;
 uniform float uHighlightCompress;
 uniform float uSaturation;
 uniform float uFade;
 uniform float uDaylight;
 
+${ISLAND_FILMIC}
 // Crisp stylized Filmic / Narkowicz ACES curve with clean highlight roll-off and rich chroma retention
 vec3 stylizedFilmic(vec3 x) {
   // Subtle matrix pre-lift keeps sky blue & meadow green vivid through the shoulder
@@ -324,8 +353,8 @@ vec3 stylizedFilmic(vec3 x) {
 
 void main() {
   float night = 1.0 - smoothstep(0.05, 0.55, uDaylight);
-  float effTargetKey = mix(uTargetKey, 0.082, night);
-  float maxEv = mix(5.5, 1.65, night);
+  float effTargetKey = mix(uTargetKey, 0.058, night);
+  float maxEv = mix(5.5, 1.25, night);
   float avgL = max(texture2D(tExposure, vec2(0.5)).r, 0.02);
   float evMult = clamp((effTargetKey / avgL) * exp2(uBias), 0.30, maxEv);
 
@@ -342,7 +371,7 @@ void main() {
   // Gentle shadow lift + light highlight recovery; restrain night shadow lift so UDS moonlit shadows keep depth
   float midLog = log2(max(effTargetKey, 0.06));
   float delta = localLogL - midLog;
-  float effShadowBoost = uShadowBoost * mix(1.0, 0.32, night);
+  float effShadowBoost = uShadowBoost * mix(1.0, 0.22, night);
   float compressedDelta = delta >= 0.0
     ? delta * (1.0 - uHighlightCompress)
     : delta * (1.0 - effShadowBoost);
@@ -351,14 +380,14 @@ void main() {
   col *= localGain;
 
   // Airy luminous HDR Bloom (sun rim, cloud silver lining, water sparkles, glowing shards/portals/lanterns)
-  col += localSample.rgb * mix(0.22, 0.28, night);
+  col += localSample.rgb * mix(0.18, 0.14, night);
 
   // Crisp Stylized Filmic tone mapping -> linear [0..1] display-referred
   col = stylizedFilmic(max(col, vec3(0.0)) * mix(1.12, 1.04, night));
 
   // Day split-tone (cool shadow / warm sun) transitions smoothly into UDS moonlit indigo night grade
   float l0 = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  vec3 shadowTint = mix(vec3(0.95, 0.99, 1.06), vec3(0.84, 0.92, 1.12), night);
+  vec3 shadowTint = mix(vec3(1.035, 1.005, .966), vec3(.96, .95, 1.025), night);
   vec3 highTint = mix(vec3(1.03, 1.01, 0.97), vec3(0.96, 1.00, 1.06), night);
   col *= mix(shadowTint, highTint, smoothstep(0.08, 0.70, l0));
 
@@ -368,7 +397,7 @@ void main() {
   float curSat = (maxC - minC) / max(maxC, 1e-4);
   float vib = (uSaturation - 1.0) * (1.0 - curSat * 0.45);
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col = mix(vec3(l), col, 1.0 + vib);
+  col = mix(vec3(l), col, mix(0.98, 0.88, night) + 0.52 * vib);
 
   // Clean crisp contrast lift (neutral black floor at night so shadows stay deep instead of milky gray)
   col = clamp((col - 0.5) * 1.04 + mix(0.515, 0.500, night), 0.0, 1.0);
@@ -385,6 +414,15 @@ void main() {
   float sunlit = smoothstep(.009,.09, dot(hdr.rgb, vec3(.2126,.7152,.0722)));
   col = mix(col, mix(optical, painted, .44 * sunlit), hdr.a);
 
+  vec3 filmInput=(hdr.rgb+localSample.rgb*.04)*evMult*mix(vec3(1.13,1.012,.86),vec3(1.06,1.,.94),night);
+  // Local exposure has a limited influence on the film response, especially in deep shade.
+  vec3 film=islandFilmic(filmInput*mix(1.,localGain,.22)*1.55);
+  col=mix(col,film,mix(.94,.45,night));
+  vec3 sourceFilm=islandFilmic((hdr.rgb+localSample.rgb*.04)*.8*mix(vec3(1.13,1.012,.86),vec3(1.06,1.,.94),night));
+  col=mix(col,sourceFilm,uSourceIsland*(1.-night));
+  // Lift the moonlit toe smoothly while emissive signs keep their daytime white point.
+  float moonLuma=dot(col,vec3(.2126,.7152,.0722));
+  col*=1.+night*.58*(1.-smoothstep(.015,.24,moonLuma));
   // Fade-in transition from pale sky mist
   col = mix(vec3(0.84, 0.92, 0.98), col, uFade);
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
@@ -467,7 +505,7 @@ export class HomePostProcess implements PostProcessHook {
         uSeaLevel: {value: -0.38},
         uTime: {value: 0},
         uOcean: {value: 0}, uOvercast: {value: 0}, uWaveNormal: {value: new THREE.Vector3(0,1,0)},
-        uCamDepth: {value: 0},
+        uCamDepth: {value: 0}, uOuterAir:{value:0},
       },
     });
 
@@ -518,6 +556,7 @@ export class HomePostProcess implements PostProcessHook {
         uTargetKey: {value: 0.24},
         uBias: {value: 0},
         uShadowBoost: {value: 0.28},
+        uSourceIsland:{value:0},
         uHighlightCompress: {value: 0.34},
         uSaturation: {value: 1.06},
         uFade: {value: 1},
@@ -562,6 +601,7 @@ export class HomePostProcess implements PostProcessHook {
     cu.uInvProj.value.copy(camera.projectionMatrixInverse);
     cu.uCamWorld.value.copy(camera.matrixWorld);
     cu.uCamPos.value.copy(camera.position);
+    cu.uOuterAir.value=islandLookAt(camera.position.x,camera.position.z);
     cu.uSunDir.value.copy(sunDir);
     cu.uNear.value = camera.near;
     cu.uFar.value = camera.far;
@@ -640,6 +680,7 @@ export class HomePostProcess implements PostProcessHook {
 
     // 5. Final Local Exposure + AgX Filmic -> linear display-referred resolvedTarget
     const fu = this.finalMat.uniforms;
+    fu.uSourceIsland.value=cu.uOuterAir.value;
     fu.tHdr.value = this.litHdrRT.texture;
     fu.tExposure.value = nextAdapt.texture;
     fu.tLocalLuma.value = this.localRT.texture;

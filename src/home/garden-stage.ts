@@ -86,6 +86,14 @@ export function createGardenStage() {
     islandCoast: null as IslandCoastSystem | null,
     ocean: null as OceanSystem | null,
     grassField: null as any,
+    pressDashGrass: (from: readonly number[], to: readonly number[]) => {
+      const trail = meadowMotion.trail;
+      for (let i = 0; i < trail.length; i++) {
+        const t = (i + .5) / trail.length;
+        trail[i].set(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t,
+          from[2] + (to[2] - from[2]) * t, .86);
+      }
+    },
     groundY: (x: number, z: number) =>
       lakeEdge(x, z) < 1
         ? Math.max(inland(x, z), LAKE.level)
@@ -296,6 +304,7 @@ export function createGardenStage() {
     }
 
     for (const fn of hooks) fn(time, dt);
+    if(ctx.historyDuelActive?.())return;
 
     const pos = slimeObj?.position;
     meadowMotion.updateContact(dt, slimeObj, pos ? ctx.grassField.groundAt(pos[0], pos[2]) : null);
@@ -312,7 +321,6 @@ export function createGardenStage() {
     for (const band of bow.children) (band as any).material.opacity = 0.24 * weather.rainbow;
 
     const fogDens = (0.00014 + 0.00095 * weather.fog * weather.fog + 0.00038 * weather.rain) * params.fogDensityScale;
-    if (ctx.renderCottage?.(time)) return;
     pipeline.render(
       dt,
       {

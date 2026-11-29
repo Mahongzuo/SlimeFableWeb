@@ -1,3 +1,4 @@
+import {scorchCropMaterial} from '../magic/scorch-material';
 import {architectureMap} from '../home/architecture-surfaces';
 import {inland, pathDistance, TERRACE} from '../world/map';
 import {fence, signpost, trees, tufts} from './kit';
@@ -122,7 +123,9 @@ function buildInteractiveWheatField(z: ZoneContext) {
   const {T} = z;
   const U = z.ctx.U;
   const spots: [number, number, number, number, number][] = [];
-  for (const [cx, cz] of [[-46, -13], [-57, -15], [-68, -16], [-79, -19]]) {
+  const fields=[[-46,-13],[-57,-15],[-68,-16],[-79,-19]];
+  z.ctx.magicWheatAt=(x:number,z:number)=>fields.some(([cx,cz])=>Math.abs(x-cx)<=3.04&&Math.abs(z-cz)<=4.12);
+  for (const [cx, cz] of fields) {
     for (let row = 0; row < 8; row++) {
       for (let hill = 0; hill < 15; hill++) {
         const x = cx + (row - 3.5) * .74 + .13 * Math.sin(hill * .34);
@@ -219,6 +222,7 @@ function buildInteractiveWheatField(z: ZoneContext) {
       );
   };
   mat.customProgramCacheKey = () => 'interactive-wheat-field-v1';
+  scorchCropMaterial(mat,z.ctx);
   climateMaterial(mat, 'terrain');
 
   const mesh = new T.InstancedMesh(geo, mat, spots.length);
@@ -297,7 +301,7 @@ export const farm: ZoneBuilder = z => {
         .5, top - low + .15, 4.4);
     }
   }
-  root.add(signpost(z, -33, 8, -Math.PI / 2, '梯田农场', '播种 · 浇水 · 收获'));
+  root.add(signpost(z, -33, 8, -Math.PI / 2, '梯田农场'));
   const soil = z.toon(0x8b6b4a), plots: PlotSpot[] = [];
   for (let k = 1; k <= 3; k++) for (let r = 0; r < 3; r++) {
     const x = TERRACE.first - (k - .5) * TERRACE.width, zz = 8 + r * 6, plot = new T.Mesh(new T.BoxGeometry(7, .16, 4), soil); plot.name = 'farm-plot';
@@ -452,7 +456,7 @@ export const farm: ZoneBuilder = z => {
       block('stall-brace', wood, x + sx * .8, y + 1.98, stall.z - .35, .1, .65, .1, sx * .65);
       block('stall-footing', P.gravel, x + sx, y + .1, stall.z + .65, .3, .2, .3);
     }
-    const sign = signpost(z, x, stall.z, 0, dx ? '种子铺' : '收购站', dx ? '随机种子 · 5 贝壳／包' : '作物鲜鱼 · 按图鉴价');
+    const sign = signpost(z, x, stall.z, 0, dx ? '种子铺' : '收购站', dx ? '5 贝壳／包' : '作物 · 鲜鱼');
     // Reuse the shared canvas sign, hanging just the board under the canopy.
     const board = sign.children[sign.children.length - 1]; sign.remove(board); board.position.set(x, y + 1.7, stall.z + .85); root.add(board);
     for (let i = 0; i < 3; i++) block('stall-goods', dx ? straw : 0x8d9e58, x - .65 + i * .65, y + 1.08, stall.z, .45, .22, .5);
@@ -549,7 +553,7 @@ export const farm: ZoneBuilder = z => {
         for (const group of groups) {
           const material = materials[group.materialIndex], map = material.map;
           const finish = mesh.name === 'barn-wall' ? 'boards' : /^(barn-roof|roof-tiles|barn-eave|barn-ridge)$/.test(mesh.name) ? 'shingles' : undefined;
-          const key = finish ?? (map ? 'farm-signs' : passable ? 'farm-details-fx' : 'farm-structures');
+          const key = mesh.name==='farm-plot'?'farm-plot-soil':finish ?? (map ? 'farm-signs' : passable ? 'farm-details-fx' : 'farm-structures');
           if (!surfaces.has(key)) surfaces.set(key, {position: [], normal: [], color: [], uv: []});
           const surface = surfaces.get(key)!;
           let slot = 0;
@@ -589,6 +593,7 @@ export const farm: ZoneBuilder = z => {
       if (name === 'boards' || name === 'shingles') map = architectureMap(T, name);
       const material = z.toon(0xffffff, {noCache: true, map});
       material.vertexColors = true;
+      if(name==='farm-plot-soil')scorchCropMaterial(material,z.ctx);
       const mesh = new T.Mesh(geometry, material); mesh.name = name;
       mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh);
     }

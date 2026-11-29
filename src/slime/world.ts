@@ -3,10 +3,29 @@ import {WaterPatch} from './water-mask';
 import {TriangleWorld} from './mesh-collision';
 import {HeightAtlas,HeightField,HeightFieldData} from './height-field';
 /** Serializable collision data, shared verbatim with the simulation Worker. Metres, Y up. */
-export interface GroundSurface {min:[number,number];max:[number,number];height:number;slope?:[number,number];grid?:{width:number;height:number;values:number[]}}
+export type MagicFloor = {pits:Record<number,number>;ice:Record<number,number>};
+export const floorKey=(x:number,z:number)=> (x+4096)+(z+4096)*8192;
+export function pitOffset(data:MagicFloor|undefined,x:number,z:number){
+  if(!data)return 0;
+  const ix=Math.floor(x), iz=Math.floor(z), k=floorKey(ix,iz), a=x-ix,b=z-iz;
+  const p=data.pits;
+  return a+b<=1 ? (p[k]??0)*(1-a-b)+(p[k+1]??0)*a+(p[k+8192]??0)*b :
+    (p[k+8193]??0)*(a+b-1)+(p[k+1]??0)*(1-b)+(p[k+8192]??0)*(1-a);
+}
+
+/** Optional straight left and right edges evaluated at the lower and upper Z bounds. */
+export interface SurfaceFootprint {min:[number,number];max:[number,number];edges?:[number,number,number,number]}
+export function inSurfaceFootprint(f:SurfaceFootprint,x:number,z:number){
+ if(x<f.min[0]||x>f.max[0]||z<f.min[1]||z>f.max[1])return false;
+ if(!f.edges)return true;
+ const t=(z-f.min[1])/(f.max[1]-f.min[1]);
+ const [left0,left1,right0,right1]=f.edges;
+ return x>=left0+(left1-left0)*t && x<=right0+(right1-right0)*t;
+}
+export interface GroundSurface extends SurfaceFootprint {height:number;slope?:[number,number];grid?:{width:number;height:number;values:number[]}}
 /** Open water the body floats on: XZ rectangle, surface height, and how deep the jelly sits in it. */
-export interface FluidVolume {min:[number,number];max:[number,number];level:number;sink?:number;circle?:boolean}
-export interface WorldDefinition {indexBoxes?:boolean;boxes:Box[];surfaces:GroundSurface[];triangles?:number[];height?:HeightFieldData;heights?:HeightFieldData[];water?:WaterPatch[];fluids?:FluidVolume[];bounds?:{min:Vec;max:Vec}}
+export interface FluidVolume extends SurfaceFootprint {level:number;sink?:number;circle?:boolean}
+export interface WorldDefinition {magicFloor?:MagicFloor;indexBoxes?:boolean;boxes:Box[];surfaces:GroundSurface[];triangles?:number[];height?:HeightFieldData;heights?:HeightFieldData[];water?:WaterPatch[];fluids?:FluidVolume[];bounds?:{min:Vec;max:Vec}}
 export interface CollisionWorld {refreshBoxes:()=>void;definition:WorldDefinition;boxes:Box[];terrain:(x:number,z:number)=>number|null;support:(x:number,z:number,footY?:number,ignoreFluid?:boolean)=>number|null;projectPoint:(p:Vec,r:number,ignoreFluid?:boolean)=>void;moveCapsule:(p:Vec,d:Vec,r?:number,height?:number)=>{position:Vec;squeezed:boolean};cast:(a:Vec,b:Vec,r?:number,camera?:boolean)=>{point:Vec;t:number}|null;fluid:(x:number,z:number)=>number|null;
  /** First climbable wall from p along a horizontal direction: contact point at p's height, outward normal (XZ), wall top. */
  wall:(p:Vec,dir:[number,number],reach:number)=>WallHit|null}
@@ -45,10 +64,12 @@ export function createWorld(definition:WorldDefinition):CollisionWorld {
  const near=(x:number,z:number)=>definition.indexBoxes?(grid.get(Math.floor(x/8))?.get(Math.floor(z/8))??empty):cachedBoxes;
  const STEP=.34,SKIN=.07,DIRS:[number,number][]=[[1,0],[-1,0],[0,1],[0,-1],[.7071,.7071],[-.7071,.7071],[.7071,-.7071],[-.7071,-.7071]];
  /** True when any footprint sample stands on a column taller than a step: a wall for a body whose feet are at y. */
- const wall=(x:number,z:number,y:number,r:number)=>{if(!hf)return false;if(hf.raw(x,z)>y+STEP)return true;for(const [dx,dz] of DIRS)if(hf.raw(x+dx*r,z+dz*r)>y+STEP)return true;return false};
- function terrain(x:number,z:number):number|null {let result:number|null=null;for(const s of definition.surfaces){if(x<s.min[0]||x>s.max[0]||z<s.min[1]||z>s.max[1])continue;let y=s.height+(x-s.min[0])*(s.slope?.[0]??0)+(z-s.min[1])*(s.slope?.[1]??0);if(s.grid){const g=s.grid,gx=(x-s.min[0])/(s.max[0]-s.min[0])*(g.width-1),gz=(z-s.min[1])/(s.max[1]-s.min[1])*(g.height-1),ix=Math.min(g.width-2,Math.floor(gx)),iz=Math.min(g.height-2,Math.floor(gz)),tx=gx-ix,tz=gz-iz;const at=(a:number,b:number)=>g.values[a+b*g.width];y+=(at(ix,iz)*(1-tx)+at(ix+1,iz)*tx)*(1-tz)+(at(ix,iz+1)*(1-tx)+at(ix+1,iz+1)*tx)*tz;}result=y;}return result;}
+ const offset=(x:number,z:number)=>pitOffset(definition.magicFloor,x,z);
+ const column=(x:number,z:number)=>(hf?.raw(x,z)??-1e4)+offset(x,z);
+ const wall=(x:number,z:number,y:number,r:number)=>{if(!hf)return false;if(column(x,z)>y+STEP)return true;for(const [dx,dz] of DIRS)if(column(x+dx*r,z+dz*r)>y+STEP)return true;return false};
+ function terrain(x:number,z:number):number|null {let result:number|null=null;for(const s of definition.surfaces){if(!inSurfaceFootprint(s,x,z))continue;let y=s.height+(x-s.min[0])*(s.slope?.[0]??0)+(z-s.min[1])*(s.slope?.[1]??0);if(s.grid){const g=s.grid,gx=(x-s.min[0])/(s.max[0]-s.min[0])*(g.width-1),gz=(z-s.min[1])/(s.max[1]-s.min[1])*(g.height-1),ix=Math.min(g.width-2,Math.floor(gx)),iz=Math.min(g.height-2,Math.floor(gz)),tx=gx-ix,tz=gz-iz;const at=(a:number,b:number)=>g.values[a+b*g.width];y+=(at(ix,iz)*(1-tx)+at(ix+1,iz)*tx)*(1-tz)+(at(ix,iz+1)*(1-tx)+at(ix+1,iz+1)*tx)*tz;}result=y;}return result===null?null:result+offset(x,z);}
 function inFluid(f:FluidVolume,x:number,z:number){
- if(x<f.min[0]||x>f.max[0]||z<f.min[1]||z>f.max[1])return false;
+ if(!inSurfaceFootprint(f,x,z))return false;
  if(!f.circle)return true;
  const dx=(2*x-f.min[0]-f.max[0])/(f.max[0]-f.min[0]),dz=(2*z-f.min[1]-f.max[1])/(f.max[1]-f.min[1]);
  return dx*dx+dz*dz<=1;
@@ -65,13 +86,15 @@ function support(x:number,z:number,footY=Infinity,ignoreFluid=false):number|null
   if(lx>=b.min[0]&&lx<=b.max[0]&&lz>=b.min[2]&&lz<=b.max[2])y=Math.max(y??-100,b.max[1]);
  }
  const exact=mesh?.height(x,z,footY+.38);if(exact!==null&&exact!==undefined)y=Math.max(y??-100,exact);
- if(hf){const hh=hf.at(x,z);if(hh!==null&&hh<=footY+.38)y=Math.max(y??-100,hh);}
+ if(hf){const raw=hf.at(x,z);const hh=raw===null?null:raw+offset(x,z);if(hh!==null&&hh<=footY+.38)y=Math.max(y??-100,hh);}
  if(!ignoreFluid)for(const f of definition.fluids??[])if(inFluid(f,x,z))y=Math.max(y??-100,f.level-(f.sink??.14));
+ const ice=definition.magicFloor?.ice[floorKey(Math.round(x),Math.round(z))];
+ if(ice!==undefined)y=Math.max(y??-100,ice);
  return y;
 }
 function projectPoint(p:Vec,r:number,ignoreFluid=false){
  mesh?.project(p,r);
- hf?.pushOut(p,SKIN);
+ if(offset(p[0],p[2])>-.001)hf?.pushOut(p,SKIN);
  const g=support(p[0],p[2],p[1],ignoreFluid);if(g!==null&&p[1]<g+r&&p[1]>g-.7)p[1]=g+r;
  // beside a box (below its top) particles keep the surface skin, on top of it only their own radius
  const cand=r+SKIN<=1?near(p[0],p[2]):cachedBoxes;
@@ -100,7 +123,7 @@ function projectPoint(p:Vec,r:number,ignoreFluid=false){
  }
 }
 /** Grazing a corner: when only the side of the footprint is blocked, nudge across the move axis so the body slides round it. */
-function deflect(out:Vec,x:number,z:number,r:number,axis:0|2,amount:number){if(!hf||hf.raw(x,z)>out[1]+STEP)return;let bx=0,bz=0;for(const [dx,dz] of DIRS)if(hf.raw(x+dx*r,z+dz*r)>out[1]+STEP){bx-=dx;bz-=dz}const side=axis===0?bz:bx,along=axis===0?bx:bz;if(Math.abs(side)<.5||Math.abs(along)>Math.abs(side)*1.6)return;const k=axis===0?2:0,t=Math.sign(side)*amount*.8,q=out[k]+t;if(!(k===2?wall(out[0],q,out[1],r):wall(q,out[2],out[1],r)))out[k]=q;}
+function deflect(out:Vec,x:number,z:number,r:number,axis:0|2,amount:number){if(!hf||column(x,z)>out[1]+STEP)return;let bx=0,bz=0;for(const [dx,dz] of DIRS)if(column(x+dx*r,z+dz*r)>out[1]+STEP){bx-=dx;bz-=dz}const side=axis===0?bz:bx,along=axis===0?bx:bz;if(Math.abs(side)<.5||Math.abs(along)>Math.abs(side)*1.6)return;const k=axis===0?2:0,t=Math.sign(side)*amount*.8,q=out[k]+t;if(!(k===2?wall(out[0],q,out[1],r):wall(q,out[2],out[1],r)))out[k]=q;}
 function moveCapsule(p:Vec,delta:Vec,r=.27,height=.56):{position:Vec;squeezed:boolean}{
  const out:Vec=[...p];const steps=Math.max(1,Math.ceil(Math.hypot(delta[0],delta[2])/.10));let squeezed=false;
  for(let s=0;s<steps;s++) {
@@ -147,12 +170,12 @@ function rayBox(a:Vec,b:Vec,c:CachedBox,expand=0):number|null {
  }
  return lo;
 }
-function cast(a:Vec,b:Vec,r=.04,camera=false):{point:Vec;t:number}|null {let best=mesh?.cast(a,b,r)??1;let hit=best<1;for(let i=0;i<cachedBoxes.length;i++){const c=cachedBoxes[i];if(camera&&!c.b.camera)continue;const t=rayBox(a,b,c,r);if(t!==null&&t<best){best=t;hit=true}}const n=Math.max(8,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/.12));for(let i=1;i<=n;i++){let t=i/n;if(t>=best)break;let x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t;let floor=terrain(x,z);if(hf){const hh=hf.raw(x,z);if(hh>-1e3&&(floor===null||hh>floor))floor=hh;}if(floor!==null&&y-r<=floor){best=t;hit=true;break}}return hit?{t:best,point:a.map((v,i)=>v+(b[i]-v)*best) as Vec}:null;}
+function cast(a:Vec,b:Vec,r=.04,camera=false):{point:Vec;t:number}|null {let best=mesh?.cast(a,b,r)??1;let hit=best<1;for(let i=0;i<cachedBoxes.length;i++){const c=cachedBoxes[i];if(camera&&!c.b.camera)continue;const t=rayBox(a,b,c,r);if(t!==null&&t<best){best=t;hit=true}}const n=Math.max(8,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/.12));for(let i=1;i<=n;i++){let t=i/n;if(t>=best)break;let x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t;let floor=terrain(x,z);if(hf){const hh=column(x,z);if(hh>-1e3&&(floor===null||hh>floor))floor=hh;}if(floor!==null&&y-r<=floor){best=t;hit=true;break}}return hit?{t:best,point:a.map((v,i)=>v+(b[i]-v)*best) as Vec}:null;}
 
 /** Height-field walls are cell-aligned, so the normal comes from the height gradient around the contact; boxes use their face (or OBB local face). */
 function wallHit(p:Vec,dir:[number,number],reach:number):WallHit|null{
  const l=Math.hypot(dir[0],dir[1])||1,dx=dir[0]/l,dz=dir[1]/l,y=p[1]+.12;let best:WallHit|null=null;
- if(hf){for(let d=0;d<=reach;d+=.04){const x=p[0]+dx*d,z=p[2]+dz*d,h=hf.raw(x,z);if(h>y+STEP){if(hf.isNoCling(x,z))break;let gx=0,gz=0;for(const [ox,oz] of DIRS){const hh=hf.raw(x+ox*.18,z+oz*.18);if(hh>y+STEP){gx-=ox;gz-=oz}}const gl=Math.hypot(gx,gz);const n:Vec=gl>1e-3?[gx/gl,0,gz/gl]:[-dx,0,-dz];let top=h;for(const [ox,oz] of DIRS)top=Math.max(top,Math.min(h+.6,hf.raw(x+ox*.1,z+oz*.1)));best={point:[x-dx*.02,p[1],z-dz*.02],normal:n,top,distance:d};break}}}
+ if(hf){for(let d=0;d<=reach;d+=.04){const x=p[0]+dx*d,z=p[2]+dz*d,h=column(x,z);if(h>y+STEP){if(hf.isNoCling(x,z))break;let gx=0,gz=0;for(const [ox,oz] of DIRS){const hh=column(x+ox*.18,z+oz*.18);if(hh>y+STEP){gx-=ox;gz-=oz}}const gl=Math.hypot(gx,gz);const n:Vec=gl>1e-3?[gx/gl,0,gz/gl]:[-dx,0,-dz];let top=h;for(const [ox,oz] of DIRS)top=Math.max(top,Math.min(h+.6,column(x+ox*.1,z+oz*.1)));best={point:[x-dx*.02,p[1],z-dz*.02],normal:n,top,distance:d};break}}}
  const cand=reach<=.9?near(p[0],p[2]):cachedBoxes;
  for(let ci=0;ci<cand.length;ci++){
   const c=cand[ci],b=c.b;

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type {ZoneContext} from '../../zones/types';
 import {climateMaterial} from '../climate-material';
 import {sampleInlandGrassColor, sampleTerrainRoadWeight} from '../../world/terrain-mesh';
+import {magicTexture,magicFieldShader,islandMagicUniforms,islandMagicFieldShader} from '../../magic/environment-surfaces';
 import {MeadowSurface, triangleGround, FIELD_GLSL, meadowViewDistance, CANDIDATES_PER_METRE, CELL_METRES, type MeadowArea} from './meadow-field';
 import {EXPANSION_THEMES, expansionGroundAt, expansionSurfaceWeights, slotForTile} from '../../world/expansion';
 import {rng} from '../../templates/random';
@@ -353,12 +354,14 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
     shader.uniforms.uSlimePos = U.uSlimePos ?? {value: new THREE.Vector4(0,0,0,0)};
     shader.uniforms.uSunDir = U.uSunDir ?? {value: new THREE.Vector3(0.4, 0.7, 0.5)};
     shader.uniforms.uSunColor = U.uSunColor ?? {value: new THREE.Color(0xfff1d5)};
+    shader.uniforms.uWildMagic = {value:magicTexture(z.ctx)};
     shader.uniforms.uMeadowField = {value:surface.texture};
     shader.uniforms.uFieldRect = {value:new THREE.Vector4(...surface.area.min,...surface.area.max)};
     shader.vertexShader =
       `${MEADOW_WIND_GLSL}
        uniform vec4 uSlimePos;
        ${FIELD_GLSL}
+       ${magicFieldShader}
        varying float vFlowerTip;
        varying vec3 vFlowerWorld;\n` +
       shader.vertexShader.replace(
@@ -376,7 +379,8 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
         if (fade <= 0.002) {
           transformed = vec3(0.0, -40.0, 0.0);
         } else {
-          transformed *= fade;
+          vec4 env=magicField(fInst.xz);transformed *= fade*(1.-env.r*.98)*(1.-.995*smoothstep(.06,.35,env.a));
+          transformed.y-=env.a*1.5/max(.01,length(instanceMatrix[1].xyz));
           float bend = vFlowerTip * vFlowerTip;
           // Limit wind travel relative to this stem's height, including its instance scale.
           float sw = meadowWave(fInst.xz) * (.17 * uMeadowWind) * max(0.,transformed.y) * bend;
@@ -482,7 +486,7 @@ function bladeShape(segments:number){
   return geo;
 }
 
-function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE.Color, blade:[number,number],approachTint?:THREE.Color) {
+function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE.Color, blade:[number,number],approachTint?:THREE.Color,island=false) {
   const geo=bladeShape(BAND_SEGMENTS[band]);
   const rows=Math.max(1,Math.ceil(surface.cells.length/32));
   const data=new Float32Array(32*rows*4);
@@ -496,6 +500,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
     uTrail:U.uMeadowTrail??{value:Array.from({length:4},()=>new THREE.Vector4(0,-999,0,0))},
     uSunDir:U.uSunDir??{value:new THREE.Vector3(.4,.8,.2)},uSunColor:U.uSunColor??{value:new THREE.Color(0xfff1cd)},
     uBudget:{value:1},uQuality:U.uGrassDensity??{value:1},uTint:{value:tint},uEntranceTint:{value:approachTint??tint},
+    ...(island?islandMagicUniforms(z.ctx):{uWildMagic:{value:magicTexture(z.ctx)}}),
     uBlade:{value:new THREE.Vector2(...blade)},
     uMeadowField:{value:surface.texture}, uFieldRect:{value:new THREE.Vector4(...surface.area.min,...surface.area.max)},
     uPattern:{value:grassPattern()},uCells:{value:cells},uAlbedo:U.uGrassAlbedoScale??{value:1},
@@ -504,6 +509,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
   const mat=new THREE.ShaderMaterial({uniforms,side:THREE.DoubleSide,lights:true,
     vertexShader:`
       ${FIELD_GLSL}
+      ${island?islandMagicFieldShader:magicFieldShader}
       ${MEADOW_WIND_GLSL}
       #include <shadowmap_pars_vertex>
       attribute float aRank;
@@ -522,7 +528,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         float seed=fract(p.z+aRank*.381+cell.z);
         vec2 wild=vec2(cos(seed*31.),sin(seed*31.));
         vec2 root=cell.xy+o+wild*(.025+.055*seed);
-        vec4 field=meadowSample(root);
+        vec4 field=meadowSample(root);vec4 magic=magicField(root);field.x-=magic.a*1.5;
         float camD=length(root-cameraPosition.xz);
         float nearD=min(camD,length(root-uSlimePos.xz));
         float keep=pow(5.4/max(5.4,nearD),1.30)*mix(.50,1.,uQuality);
@@ -547,7 +553,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         float gust=(.5+.5*meadowWave(root))*wind;
         vec2 lean=wild*(.18+.24*tall)+vec2(.84,.54)*(.24*gust);
         lean+=.85*pressure*awaySum/max(.001,totalWeight);
-        h*=uBlade.x*(1.-.24*pressure);
+        h*=mix(1.,.08,smoothstep(.07,.38,magic.a))*mix(1.,.13,magic.r);lean*=1.-.88*magic.g;h*=uBlade.x*(1.-.24*pressure);
         lean/=max(1.,length(lean));
         vec2 eye=cameraPosition.xz-root;eye/=max(.001,length(eye));
         vec2 right=vec2(-eye.y,eye.x);
@@ -572,7 +578,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         col+=col*vec3(.51,.44,.14)*t*t*gust*day;
         if(uSeason>1.5)col*=uSeason>2.5?vec3(.84,.95,1.01):vec3(1.12,1.04,.78);
         col=mix(col,vec3(.70,.80,.85),uSnow*(.2+.55*t));
-        vColor=col*(1.-uWet*.15)*mix(1.,uAlbedo,.38);
+        col=mix(col,vec3(.045,.032,.025),magic.r*.93);col=mix(col,vec3(.42,.72,.89)*(.45+.55*day),magic.g*.84);col+=vec3(.65,.12,.008)*magic.b*t;vColor=col*(1.-uWet*.15)*mix(1.,uAlbedo,.38);
       }`,
     fragmentShader:`
     #include <packing>
@@ -635,7 +641,9 @@ function distantFlower(kind:FlowerSpecies) {
   farHeads.set(kind,geo);return geo;
 }
 
-function scatterFlowers(z:ZoneContext,surface:MeadowSurface,count:number,theme:string,group:THREE.Group,rect?:PreserveRect){
+type FlowerSites = readonly (readonly [number,number])[];
+
+function scatterFlowers(z:ZoneContext,surface:MeadowSurface,count:number,theme:string,group:THREE.Group,rect?:PreserveRect,sites:FlowerSites=[]){
   const area=surface.area, ground=surface.sample.bind(surface);
   const seed=rng('flowers-'+area.min.join('/')+theme).next;
   const palette=habitats[theme]?.bloom??flowers;
@@ -667,6 +675,7 @@ function scatterFlowers(z:ZoneContext,surface:MeadowSurface,count:number,theme:s
     }
     if(picked)drift(...picked,n%palette.length);
   }
+  for(const [i,[x,zz]] of sites.entries())drift(x,zz,i%palette.length);
   if(rect?.biome==='marsh'||rect?.biome==='bamboo'){
     // Walk a few cross-sections out of the basin, planting short drifts along its actual bank.
     const middle=(rect.minX+rect.maxX)*.5;
@@ -721,14 +730,15 @@ interface FieldHandle {
 }
 
 function makeField(z:ZoneContext, count:number, area:MeadowArea,
-    ground:(x:number,z:number)=>number, cover:(x:number,z:number)=>number, theme:string,tint:THREE.Color, withFlowers:boolean, rect?:PreserveRect):FieldHandle{
+    ground:(x:number,z:number)=>number, cover:(x:number,z:number)=>number, theme:string,tint:THREE.Color, withFlowers:boolean,
+    rect?:PreserveRect, flowerSites?:FlowerSites,island=false):FieldHandle{
   const surface=new MeadowSurface(area,ground,cover);
   const group=new THREE.Group();group.name='grass-tufts';group.userData.walkThrough=true;
   const entrance=theme==='trail'?new THREE.Color():undefined;
   if(entrance)sampleInlandGrassColor((area.min[0]+area.max[0])/2<0?-68:0,111,entrance,new THREE.Color());
-  const bands=BAND_END.map((_,i)=>grassBand(z,surface,i,tint,habitats[theme]?.blade??[1,1],entrance));
+  const bands=BAND_END.map((_,i)=>grassBand(z,surface,i,tint,habitats[theme]?.blade??[1,1],entrance,island));
   for(const band of bands)group.add(band.mesh);
-  const bloom=withFlowers?scatterFlowers(z,surface,count,theme,group,rect):null;
+  const bloom=withFlowers?scatterFlowers(z,surface,count,theme,group,rect,flowerSites):null;
   const visible=BAND_END.map(()=>[] as THREE.Vector3[]);
   const sphere=new THREE.Sphere(new THREE.Vector3(),7.2);
   group.userData.theme=theme;group.userData.candidatesPerSquareMetre=CANDIDATES_PER_METRE;
@@ -781,6 +791,8 @@ export class HomeMeadows {
   groundAt(x: number, z: number): number | null {
     return this.surfaceAt(x,z)?.sample(x,z) ?? null;
   }
+  magicProtected(x:number,z:number){return isPointGrassExcluded(x,z,this.boxes);}
+  magicCover(x:number,z:number){const s=this.surfaceAt(x,z);return s && this.native.some(f=>f.surface===s)?s.sample(x,z,1)*s.sample(x,z,3):0;}
   rainHeight(x:number, z:number, solid:number):number {
     const surface=this.surfaceAt(x,z);
     if(!surface)return solid;
@@ -792,6 +804,12 @@ export class HomeMeadows {
     return Math.max(solid,ground)+cover*patch*.34;
   }
   register(field:FieldHandle){this.native.push(field);}
+  addIslandMeadow(parent:THREE.Scene,area:MeadowArea,ground:(x:number,z:number)=>number,cover:(x:number,z:number)=>number,flowers=0){
+    const zone={ctx:this.ctx,T:this.ctx.THREE} as ZoneContext;
+    const field=makeField(zone,flowers,area,ground,cover,'park',new THREE.Color(0x77a94e),flowers>0,undefined,undefined,true);
+    field.group.name='沧阙岛·凝露港草甸';parent.add(field.group);this.register(field);
+    return ()=>{const i=this.native.indexOf(field);if(i>=0)this.native.splice(i,1);field.dispose();};
+  }
   addLandscapeMeadow(parent:THREE.Group,area:MeadowArea,ground:(x:number,z:number)=>number,cover:(x:number,z:number)=>number,flowers:number){
     const zone={ctx:this.ctx,T:this.ctx.THREE} as ZoneContext;
     const field=makeField(zone,flowers,area,ground,cover,'park',new THREE.Color(0x77a94e),true);
@@ -855,17 +873,22 @@ export class HomeMeadows {
 }
 
 export function createChunkedGrassISM(z:ZoneContext,count:number,area:MeadowArea,
-  avoid:(x:number,zz:number)=>boolean,colors=[0x6fb84d,0xffe066,0xffb3c6,0xffffff]){
+  avoid:(x:number,zz:number)=>boolean,colors=[0x6fb84d,0xffe066,0xffb3c6,0xffffff],
+  planting?:{cover?:(x:number,z:number)=>number; flowerSites:FlowerSites}){
   const theme=z.rect?.id??'park';
   const tint=new THREE.Color(),temp=new THREE.Color();
   sampleInlandGrassColor((area.min[0]+area.max[0])/2,(area.min[1]+area.max[1])/2,tint,temp);
+  const quaySide=theme==='harbor'||theme==='park';
+  const roadAtGround=quaySide?triangleGround(sampleTerrainRoadWeight):sampleTerrainRoadWeight;
   const cover=(x:number,zz:number)=>{
     if(avoid(x,zz))return 0;
-    const road=Math.max(sampleTerrainRoadWeight(x,zz),approachWear(x,zz));
+    const road=Math.max(roadAtGround(x,zz),approachWear(x,zz));
+    // The rendered stone and soil shoulders use interpolated values on the 1 m ground grid.
+    const verge=quaySide?1-THREE.MathUtils.smoothstep(road,.10,.54):1-road;
     const shoreline=theme==='lake'?Math.min(1,Math.max(0,(lakeEdge(x,zz)-1.12)*5)):1;
-    return (1-road)*shoreline*(theme==='lake'?.75:1);
+    return verge*shoreline*(theme==='lake'?.75:1)*(planting?.cover?.(x,zz)??1);
   };
-  const field=makeField(z,count,area,triangleGround(z.ground),cover,theme,tint,colors.length>1);
+  const field=makeField(z,count,area,triangleGround(z.ground),cover,theme,tint,colors.length>1,undefined,planting?.flowerSites);
   z.ctx.grassField?.register(field);
   return field.group;
 }

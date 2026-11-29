@@ -118,21 +118,27 @@ export function buildQuay(ctx:any) {
     const source=mesh.material, mat=source.clone(), original=source.onBeforeCompile;
     mat.onBeforeCompile=(shader:any,renderer:any)=>{
       original.call(source,shader,renderer);
-      shader.uniforms.quayStone={value:finishMap(T,'stone')};shader.uniforms.quayRain=wet;
+      shader.uniforms.quayRain=wet;
       shader.vertexShader='varying vec3 vQuayPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',
         '#include <project_vertex>\n vQuayPoint=(modelMatrix*vec4(transformed,1.)).xyz;');
       const quaySnippet = `
         vec2 q=vQuayPoint.xz-vec2(10.,17.);
         float r=length(q);
         float area=(1.-smoothstep(9.55,9.72,r))*(1.-smoothstep(.03,.08,abs(vQuayPoint.y)));
-        vec3 stone=texture2D(quayStone,vQuayPoint.xz*.36).rgb;
+        float slab=slabFace(vQuayPoint.xz,vec2(1.42,.56),.038);
+        vec3 stone=mix(vec3(.31,.275,.225),vec3(.60,.535,.435),slab)*(.78+.44*mineral.r);
+        plazaCoverage=area;
+        reliefHeight=mix(reliefHeight,.007*mineral.b+.016*slab,area);
+        stoneFinish=mix(stoneFinish,mix(.94,mineral.g,slab),area);
+        finishWeight=max(finishWeight,area);
         float trim=max(1.-smoothstep(.06,.085,abs(r-9.48)),1.-smoothstep(.025,.055,abs(r-8.98)));
         float mid=1.-smoothstep(.035,.06,abs(r-1.5));
         stone=mix(stone,vec3(.30,.36,.32),trim*.78);
         stone=mix(stone,vec3(.74,.62,.36),mid);
         diffuseColor.rgb=mix(diffuseColor.rgb,stone*(1.-.12*quayRain),area);`;
-      const anchor = shader.fragmentShader.includes('// __TERRAIN_SPLAT_END__') ? '// __TERRAIN_SPLAT_END__' : '#include <color_fragment>';
-      shader.fragmentShader='varying vec3 vQuayPoint; uniform sampler2D quayStone; uniform float quayRain;\n'+shader.fragmentShader.replace(anchor, anchor + '\n' + quaySnippet);
+      const anchor = '// __TERRAIN_SPLAT_END__';
+      if(!shader.fragmentShader.includes(anchor))return;
+      shader.fragmentShader='varying vec3 vQuayPoint; uniform float quayRain;\n'+shader.fragmentShader.replace(anchor, anchor + '\n' + quaySnippet);
     };
     mat.customProgramCacheKey=()=>source.customProgramCacheKey()+'-book-quay-v2';
     mesh.material=mat;

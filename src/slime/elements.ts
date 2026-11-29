@@ -1,6 +1,13 @@
 import {comboData} from './combo-data';
-/** Default starting element for SlimeCharacter (1 = Wind / 风). */
-export const DEFAULT_ELEMENT = 1;
+/** Keyboard and HUD order. Game logic keeps using the authored element IDs. */
+export const ELEMENT_ORDER = [1,2,0,3,5,4] as const;
+export const DEFAULT_ELEMENT:number = ELEMENT_ORDER[0];
+export function elementForKey(code:string){
+ return /^Digit[1-6]$/.test(code)?ELEMENT_ORDER[Number(code.at(-1))-1]:undefined;
+}
+export function elementShortcut(element:number){
+ return ELEMENT_ORDER.findIndex(id=>id===element)+1;
+}
 // Element colours are sRGB. The glass shader handles absorption separately.
 export const elements=[
  {name:'水',tag:'WATER',color:'#327DDE',rim:'#A8D8FF',icon:'◉',trail:'涟漪水痕',life:8},

@@ -22,8 +22,8 @@ test('RPG reticle uses equipped skill reach, occlusion and point-blank burst def
   assert.equal(skillAimStatus(origin,[0,0,3],SKILL_KITS[5].E,()=>false),'far');
   assert.equal(skillAimStatus(origin,[0,0,3],SKILL_KITS[3].E,()=>false),'ready');
   assert.equal(skillAimStatus(origin,[0,0,3],SKILL_KITS[3].E,blocked),'blocked');
-  for(const d of [SKILL_KITS[0].R,SKILL_KITS[0].Q,SKILL_KITS[1].R,SKILL_KITS[2].Q])assert.ok(isSelfSkill(d));
-  assert.equal(isSelfSkill(SKILL_KITS[3].Q),false);
+  for(const d of [SKILL_KITS[0].R,SKILL_KITS[0].Q,SKILL_KITS[2].R])assert.ok(isSelfSkill(d));
+  for(const d of [SKILL_KITS[1].R,SKILL_KITS[1].Q,SKILL_KITS[2].Q,SKILL_KITS[3].Q])assert.equal(isSelfSkill(d),false);
 });
 test('lightning on selected farther opponent and chain ordered from selected opponent',()=>{
   const nearer:Vec=[1,0,1],chosen:Vec=[2,0,2];

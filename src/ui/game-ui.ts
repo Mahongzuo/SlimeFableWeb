@@ -102,7 +102,7 @@ export class GameUI {
       </div>
       <div class="keys card"><span class="k"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></span><span>移动 · <span class="key">Shift</span> 冲刺</span>
         <span class="k"><span class="key">空格</span></span><span>两段跳 · 空中再按化伞</span><span class="k"><span class="key">E</span><span class="key">R</span><span class="key">Q</span></span><span>属性战技 / 连携 / 元素爆发</span>
-        <span class="k"><span class="key">F</span></span><span>互动 / 种植 · <span class="key">左键</span> 四段连击 · <span class="key">右键</span> 向前冲刺</span>
+        <span class="k"><span class="key">F</span></span><span>互动 / 种植 · <span class="key">左键</span> 轻点连击 / 按住元素施法 · <span class="key">右键</span> 向前冲刺</span>
         <span class="k"><span class="key">G</span></span><span>瞄准 + <span class="key">左键</span> 发射分身 · <span class="key">X</span> 收回</span>
         <span class="k"><span class="key">F1</span> / <span class="key">F2</span> / <span class="key">F3</span></span><span>帮助教程 / 快捷菜单 / 隐藏UI</span></div>
       <div class="crosshair hidden"><i></i><i></i><i></i><i></i></div></div>
@@ -151,7 +151,12 @@ export class GameUI {
       else if (act === 'pause') this.h.pause(); else if (act === 'close') this.h.closePanel(); else if (act === 'respawn') this.h.respawn(); else if (act === 'title') this.h.toTitle();
       else if (act === 'show') this.h.showDay(this.bookState.selected); else if (act === 'today') { this.h.showToday(); } else if (act === 'go' && t.dataset.id) this.h.go(t.dataset.id);
     });
-    root.addEventListener('change', e => { const t = e.target as HTMLSelectElement; if(t.hasAttribute('data-clock') && /^\d{2}:\d{2}$/.test(t.value)){const [h,m]=t.value.split(':').map(Number);this.h.setTime(h*60+m);this.skyPanel();}
+    root.addEventListener('change', e => { const t = e.target as HTMLSelectElement; if(t.hasAttribute('data-clock')){
+        const hour=this.root.querySelector<HTMLSelectElement>('[data-clock="hour"]')!;
+        const minute=this.root.querySelector<HTMLSelectElement>('[data-clock="minute"]')!;
+        this.h.setTime(Number(hour.value)*60+Number(minute.value));
+        this.$('[data-clock-mode]').textContent='已固定家园时刻';
+      }
       else if(t.dataset.weather!==undefined)this.h.weather(weatherMode(t.value)); else if (t.dataset.quality !== undefined) this.h.quality(t.value as QualitySetting); });
   }
   private $(s: string) { return this.root.querySelector(s) as HTMLElement; }
@@ -265,11 +270,14 @@ export class GameUI {
     const minute=this.h.getTime();
     const now=new Date(Date.now()+8*3600000);
     const display=minute??now.getUTCHours()*60+now.getUTCMinutes();
-    const value=[Math.floor(display/60),display%60].map(x=>String(x).padStart(2,'0')).join(':');
+    const options=(count:number,selected:number)=>Array.from({length:count},(_,n)=>
+      `<option value="${n}"${n===selected?' selected':''}>${String(n).padStart(2,'0')}</option>`).join('');
     this.panel(`<div class="overlay"><section class="pause card grain"><h2>天气与时间</h2>
       <p data-sky-status>${this.skyStatus}</p><div class="stack">${this.weatherSelect()}
-      <label>家园时刻 <input type="time" data-clock value="${value}"></label>
-      <span>${minute===null?'正在跟随北京时间':'已固定家园时刻'}</span>
+      <div class="home-weather" role="group" aria-label="家园时刻">家园时刻
+        <label><select data-clock="hour" aria-label="小时">${options(24,Math.floor(display/60))}</select> 时</label>
+        <label><select data-clock="minute" aria-label="分钟">${options(60,display%60)}</select> 分</label></div>
+      <span data-clock-mode>${minute===null?'正在跟随北京时间':'已固定家园时刻'}</span>
       <button class="btn" data-act="sync-clock">跟随北京时间</button>
       <button class="btn primary" data-act="resume">回到家园</button></div></section></div>`);
   }
@@ -382,7 +390,7 @@ export class GameUI {
         }).join('')}
         <div class="souvenirs">${all.map(c => { const got = info.souvenirs.includes(c.id); return `<div class="souvenir ${got ? 'got' : ''}"><div class="seal">${got ? '✦' : '?'}</div><b>${got ? esc(c.souvenir) : '尚未获得'}</b><small>${dayLabel(c.day)} · ${c.year}</small></div>`; }).join('')}</div></div>`;
     } else {
-      const rows: [string, string][] = [['<span class="key">F1</span>', '随时打开 / 关闭帮助与主要玩法教程（含完整按键速查）'], ['<span class="key">F2</span>', '展开 / 收起右上角快捷菜单（建造 / 天气时间 / 史书 / 手账 / 暂停）'], ['<span class="key">F3</span>', '隐藏 / 恢复全部界面，进入纯净沉浸玩法'], ['<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>', '移动；按住 <span class="key">Shift</span> 冲刺'], ['<span class="key">右键</span>', '家园探索向前冲刺突进一小段（自动防穿模、防掉地）'], ['<span class="key">空格</span>', '二段跳后，空中再按可舒展成伞形，再按收拢'], ['<span class="key">8</span>', '家园天气与时间'], ['朝墙走', '贴住墙面：推向墙往上爬，拉开往下滑，左右横移；爬到顶自动翻上去'], ['<span class="key">空格</span> / <span class="key">T</span>', '贴墙时：蹬墙跳 / 松手落下'], ['<span class="key">F</span>', '互动：翻开史书、进入时光门、种田、观察/投喂来访小动物'], ['<span class="key">V</span>', '开启 / 退出家园自由建造模式（Q/E 旋转，R 缩放，左键摆放，右键拆除）'], ['<span class="key">J</span>', '打开 / 合上史书'], ['<span class="key">B</span>', '图鉴、背包、栖地来客与家园成长手账'], ['公园门口', '凝露小厨：切火属性（3）用收成做料理；委托板：每天三个委托，交货换贝壳'], ['<span class="key">F</span>（地块 / 码头）', '种田：水属性浇水翻倍、火属性烧草催暖、风属性授粉变异、雷属性充能洒水泉；钓鱼：甩竿收线'], ['<span class="key">1</span>–<span class="key">6</span>', '切换水、风、火、雷、暗、物（同步切换滑翔伞造型与培育效果）'], ['<span class="key">G</span> + <span class="key">左键</span>', '过肩瞄准并炮弹发射分身（40m 射程，最多 5 团）'], ['<span class="key">X</span>', '按住收回分身（高空回程自动撑小伞）'], ['<span class="key">C</span>', '按住摊开身体，钻低矮缝隙'], ['<span class="key">左键</span>', '四段连击'], ['<span class="key">滚轮</span>', '镜头远近'], ['<span class="key">T</span>', '卡住时回到出生点'], ['<span class="key">Esc</span>', '暂停']];
+      const rows: [string, string][] = [['<span class="key">F1</span>', '随时打开 / 关闭帮助与主要玩法教程（含完整按键速查）'], ['<span class="key">F2</span>', '展开 / 收起右上角快捷菜单（建造 / 天气时间 / 史书 / 手账 / 暂停）'], ['<span class="key">F3</span>', '隐藏 / 恢复全部界面，进入纯净沉浸玩法'], ['<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>', '移动；按住 <span class="key">Shift</span> 冲刺'], ['<span class="key">右键</span>', '家园探索向前冲刺突进一小段（自动防穿模、防掉地）'], ['<span class="key">空格</span>', '二段跳后，空中再按可舒展成伞形，再按收拢'], ['<span class="key">8</span>', '家园天气与时间'], ['朝墙走', '贴住墙面：推向墙往上爬，拉开往下滑，左右横移；爬到顶自动翻上去'], ['<span class="key">空格</span> / <span class="key">T</span>', '贴墙时：蹬墙跳 / 松手落下'], ['<span class="key">F</span>', '互动：翻开史书、进入时光门、种田、观察/投喂来访小动物'], ['<span class="key">V</span>', '开启 / 退出家园自由建造模式（Q/E 旋转，R 缩放，左键摆放，右键拆除）'], ['<span class="key">J</span>', '打开 / 合上史书'], ['<span class="key">B</span>', '图鉴、背包、栖地来客与家园成长手账'], ['公园门口', '凝露小厨：切火属性（2）用收成做料理；委托板：每天三个委托，交货换贝壳'], ['<span class="key">F</span>（地块 / 码头）', '种田：水属性浇水翻倍、火属性烧草催暖、风属性授粉变异、雷属性充能洒水泉；钓鱼：甩竿收线'], ['<span class="key">1</span>–<span class="key">6</span>', '切换风、火、水、雷、物、暗（同步切换滑翔伞造型与培育效果）'], ['<span class="key">G</span> + <span class="key">左键</span>', '过肩瞄准并炮弹发射分身（40m 射程，最多 5 团）'], ['<span class="key">X</span>', '按住收回分身（高空回程自动撑小伞）'], ['<span class="key">C</span>', '按住摊开身体，钻低矮缝隙'], ['<span class="key">左键</span>', '轻点四段连击，长按使用当前属性的野外能力'], ['<span class="key">滚轮</span>', '镜头远近'], ['<span class="key">T</span>', '卡住时回到出生点'], ['<span class="key">Esc</span>', '暂停']];
       left = `<div class="page" style="grid-column:1/3"><h2>操作</h2><p class="sub">鼠标转动镜头（点击画面自动锁定视角，或按住中键拖动）。家园里点右键可向前冲刺突进，10 月 21 日战斗中点右键闪避。</p><div class="controls-list">${rows.map(([k, v]) => `<span class="k">${k}</span><span>${v}</span>`).join('')}</div></div>`;
     }
     this.panel(`<div class="overlay"><div class="book grain">${tabs}${left}${right}</div></div>`);

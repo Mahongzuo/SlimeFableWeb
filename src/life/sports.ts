@@ -1,6 +1,7 @@
 import type {LifeData} from './state';
 import {changeShells} from './shell-wallet';
 import {RANCH_SPECIES_MAP} from './ranch';
+import {personById} from '../../content/people';
 
 export const disciplines=['football','basketball','tennis','badminton','swim'] as const;
 export type Sport=typeof disciplines[number];
@@ -72,20 +73,27 @@ const profiles:Record<string,Entry>={
   'house-sparrow':[[4,2,1,4,2,1],[56,49,61,65,45],'善于抢短球。'],
   'golden-eagle':[[4,3,4,5,3,1],[78,80,79,85,47],'高点击球有力。'],
 };
-export interface Athlete {id:string;species:string;name:string;asset:string;size:number;traits:Traits;rating:number;tip:string}
+export interface Athlete {id:string;species:string;name:string;asset:string;size:number;traits:Traits;rating:number;tip:string;personId?:string}
 export function entrants(life:LifeData,sport:Sport):Athlete[]{
   const ranch=life.home?.ranch;
   const rows=[...visitorIds.map(s=>'ranch-'+s),...(ranch?.discovered??[])];
   const choices=Array.from(new Set(rows)).map(species=>({species,id:species,name:''}));
   for(const a of ranch?.animals??[])choices.unshift({species:a.speciesId,id:a.id,name:a.name});
   const index=disciplines.indexOf(sport);
-  return choices.flatMap(c=>{
+  const athletes:Athlete[]=choices.flatMap(c=>{
     const def=RANCH_SPECIES_MAP[c.species];if(!def)return [];
     const fallback:Entry=[[3,3,3,3,3,2],[61,60,61,60,55],'节奏平稳，攻守均衡。'];
     const [traits,ratings,tip]=profiles[c.species.replace('ranch-','')]??fallback;
     if(sport==='swim'&&traits[5]<4)return [];
     return [{...c,name:c.name||def.name,asset:def.asset,size:def.size,traits,rating:ratings[index],tip}];
   });
+  const follower=life.people?.following;
+  const person=follower && life.people?.known[follower] && personById.get(follower);
+  if(person){
+    const athlete:Athlete={id:'person-'+person.id,personId:person.id,species:'person',asset:'',size:1.7,name:person.name,traits:[3,3,3,3,3,4],rating:65,tip:'同行伙伴，可选择队伍。'};
+    athletes.unshift(athlete);
+  }
+  return athletes;
 }
 export function trainingFactors(rating:number){
   const gain=(rating-50)/10;

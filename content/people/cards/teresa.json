@@ -1,0 +1,46 @@
+{
+  "id": "teresa",
+  "order": 17,
+  "name": "阿维拉的德肋撒",
+  "island": "four-harbors",
+  "era": "文艺复兴时期",
+  "field": "修院与写作",
+  "aliases": [
+    "Teresa of Ávila",
+    "大德兰"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "浅色披肩配深色面纱",
+    "棕袍与执笔姿态"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 1.05,
+    "face": "round",
+    "presentation": "feminine",
+    "hair": "bun",
+    "cap": "mantle",
+    "dress": "habit",
+    "cloth": "#694638",
+    "trim": "#f1e1bf",
+    "accent": "#473a33",
+    "accessory": "brooch",
+    "tool": "brush"
+  },
+  "story": {
+    "intro": "德肋撒来自西班牙的阿维拉。她改革修院生活，也通过写作讲述祈祷与内在经验。",
+    "topics": [
+      {
+        "title": "想象一座城堡",
+        "text": "《内心城堡》把人的内在世界比作有许多居室的城堡，以这幅图景谈论灵修。",
+        "source": "https://www.vatican.va/content/benedict-xvi/en/audiences/2011/documents/hf_ben-xvi_aud_20110202.html"
+      },
+      {
+        "title": "写给同伴的书",
+        "text": "《全德之路》面向修院中的同伴，为共同生活与祈祷提出了具体的思考。",
+        "source": "https://www.vatican.va/content/benedict-xvi/en/audiences/2011/documents/hf_ben-xvi_aud_20110202.html"
+      }
+    ]
+  }
+}

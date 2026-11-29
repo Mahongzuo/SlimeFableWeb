@@ -1,3 +1,4 @@
+import {elementShortcut} from '../slime/elements';
 import * as T from 'three';
 import {seasonExhibit} from './season-entry';
 import {Stage} from './stage';
@@ -137,11 +138,11 @@ function updateQuestHud() {
     const n = layout.nodes[nextIdx];
     const el = slimeElements[n.element];
     if (n.kind === 'ring') {
-      branch = `穿越「${n.label}」星环（按 C 滑行 · ${n.element + 1} ${el.name}）`;
+      branch = `穿越「${n.label}」星环（按 C 滑行 · ${elementShortcut(n.element)} ${el.name}）`;
     } else if (n.kind === 'split' && !bridgeOpen) {
-      branch = `双板召唤光桥 → 点亮「${n.label}」（${n.element + 1} ${el.name}）`;
+      branch = `双板召唤光桥 → 点亮「${n.label}」（${elementShortcut(n.element)} ${el.name}）`;
     } else {
-      branch = `切至 ${n.element + 1} · ${el.name}属性，点亮「${n.label}」`;
+      branch = `切至 ${elementShortcut(n.element)} · ${el.name}属性，点亮「${n.label}」`;
     }
   } else {
     branch = `前往中央圣台，按 F 触发「${spec.finale}」`;
@@ -374,8 +375,8 @@ function step(rawDt: number) {
           activateNode(n.index);
         } else {
           const el = slimeElements[n.element];
-          promptSpec = {p: n.pos, title: `切至 ${el.name} 属性点亮「${n.label}」`, sub: `按 ${n.element + 1} 键或 F 键共振`};
-          quickHtml = `<button data-quick="node">按 ${n.element + 1} / F · 切至${el.name}属性点亮</button>`;
+          promptSpec = {p: n.pos, title: `切至 ${el.name} 属性点亮「${n.label}」`, sub: `按 ${elementShortcut(n.element)} 键或 F 键共振`};
+          quickHtml = `<button data-quick="node">按 ${elementShortcut(n.element)} / F · 切至${el.name}属性点亮</button>`;
         }
       }
     }

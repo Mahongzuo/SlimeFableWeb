@@ -1,0 +1,13 @@
+.people-panel{box-sizing:border-box;width:min(460px,94vw);max-height:82dvh;overflow:auto;padding:22px;color:#362e25;background:#faf2dd;border:2px solid #866f46;border-radius:15px;box-shadow:0 12px 45px #18182054;font:15px/1.55 system-ui,sans-serif}
+.people-panel::backdrop{background:#16283370}
+.people-panel h2{margin:.15em 0 .55em;color:#443620;font-size:1.55em}
+.people-panel header{display:flow-root}.people-panel header img{float:right;object-fit:contain;margin-left:8px}.people-panel header h2{margin:.03em 0}
+.people-panel small,.people-panel a{color:#536a59}
+.people-panel input{box-sizing:border-box;width:100%;padding:8px;border:1px solid #a49978;border-radius:7px;font:inherit}
+.people-panel button,.people-swing button{font:inherit;color:#344637;background:#fffaf0;border:1px solid #a39472;border-radius:7px;padding:6px 12px;cursor:pointer}
+.people-panel footer,.people-swing{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;margin-top:10px}
+.people-panel details{padding:7px 0;border-bottom:1px solid #d7c7a8}.people-panel summary{cursor:pointer;font-weight:650}
+.people-list{display:grid;gap:5px;margin-top:10px}.people-list button{text-align:left}.people-list small{display:block}
+.people-list img{float:left;object-fit:contain;margin-right:10px}
+.people-swing{position:fixed;z-index:40;left:50%;bottom:10%;transform:translateX(-50%);justify-content:center;width:max-content;max-width:92vw;background:#fff6dfed;color:#382f26;border:1px solid #9c855b;border-radius:10px;padding:8px}
+.people-swing[hidden]{display:none}

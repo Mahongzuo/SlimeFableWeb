@@ -1,3 +1,4 @@
+import {elementShortcut} from '../slime/elements';
 import './chronicle.css';
 import * as T from 'three';
 import {levels} from '../../content/levels/registry';
@@ -203,7 +204,7 @@ function currentGoalText(): string {
     const done = state.devicesDone.filter(Boolean).length;
     if (done < 2) {
       const nextDev = layout.devices.find((_, i) => !state.devicesDone[i])!;
-      return `切 ${ELEMENT_LABELS[nextDev.element]} 属性（键 ${nextDev.element + 1}）靠近共鸣柱按 F（${done}/2）`;
+      return `切 ${ELEMENT_LABELS[nextDev.element]} 属性（键 ${elementShortcut(nextDev.element)}）靠近共鸣柱按 F（${done}/2）`;
     }
     return `登上终点主台按 F · ${spec.finaleLabel}`;
   }
@@ -347,7 +348,7 @@ function handleInteract() {
     true,
   );
   if (res.wrongElement !== null) {
-    ui.toast(`请先按数字键 ${res.wrongElement + 1} 切换为「${ELEMENT_LABELS[res.wrongElement]}」属性`, 2400);
+    ui.toast(`请先按数字键 ${elementShortcut(res.wrongElement)} 切换为「${ELEMENT_LABELS[res.wrongElement]}」属性`, 2400);
     slime.setMood('Hurt', 0.4, 40);
   } else if (res.activatedDevice >= 0) {
     chime(523.25 + res.activatedDevice * 110, 0.45);
@@ -474,7 +475,7 @@ function step(rawDelta: number) {
             prompt = {
               ...at,
               title: dev.label,
-              sub: slime.element === dev.element ? '按 F 点亮' : `按数字键 ${dev.element + 1} 切换${ELEMENT_LABELS[dev.element]}属性`,
+              sub: slime.element === dev.element ? '按 F 点亮' : `按数字键 ${elementShortcut(dev.element)} 切换${ELEMENT_LABELS[dev.element]}属性`,
             };
           }
           break;

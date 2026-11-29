@@ -30,6 +30,7 @@ with sync_playwright() as pw:
         st='__level.game.diagnostics.state'
         def read(path):return p.evaluate(st+path)
         def key(k):p.keyboard.press(k)
+        def element(i):key(('3','1','2','4','6','5')[i])
         def wait(expr):p.wait_for_function(st+expr)
         def at(x,z):
             p.evaluate(walk,[x,z])
@@ -90,10 +91,10 @@ with sync_playwright() as pw:
             pin=read('.spec.pin');at(pin[0]+.81,pin[1]);key('g');wait('.step===1')
         if story=='slides':
             goto(j);key('4');key('f');assert read('.mask')==0
-            key(str(j+1));key('f');wait('.mask & '+str(1<<j))
+            element(j);key('f');wait('.mask & '+str(1<<j))
         elif story=='flyby':operate(j);wait('.step===1');window(j,2,False)
         elif story=='lamps':
-            goto(j);key('f');assert read('.checks')==1;key('5');key('f');wait('.step===2')
+            goto(j);key('f');assert read('.checks')==1;element(4);key('f');wait('.step===2')
         elif story in ('classroom','lever'):take_gauge(j)
         elif story=='typewood':
             flat(True);operate(j);wait('.step===1');goto(2+j);flat(False);jump_at();wait('.step===2')
@@ -109,7 +110,7 @@ with sync_playwright() as pw:
             flat(True);operate(j);wait('.count===1');goto(2+j);flat(False);jump_at();wait('.step===2')
         elif story=='survey':
             operate(j);assert read('.checks')==1
-            key('2');key('f');wait('.step===1');flat(True);key('1');goto(2+j);wait('.count===1')
+            element(1);key('f');wait('.step===1');flat(True);element(0);goto(2+j);wait('.count===1')
         elif story=='inkstone':
             flat(True);operate(j);wait('.step===1');steady(2);wait('.step===2')
         elif story=='islands':
@@ -118,7 +119,7 @@ with sync_playwright() as pw:
         elif story=='silverplate':
             operate(j);wait('.step===1');steady(j);wait('.step===2')
         elif story=='dispatch':
-            goto(j);key(str(3+j));key('f');wait('.mask & '+str(1<<j))
+            goto(j);element(2+j);key('f');wait('.mask & '+str(1<<j))
         elif story=='penny':
             operate(j);wait('.step===1');steady(2);wait('.step===2')
         trail_probe=None
@@ -154,14 +155,14 @@ with sync_playwright() as pw:
             if view!='play':snap(view)
         key('F1');p.locator('#gate-help[open]').wait_for();key('Escape');p.locator('#gate-help').wait_for(state='hidden')
         if story=='slides':
-            goto(op);key(str(op+1));key('f');wait('.step===2');goal();flat(True);wait('.inFocus');key('f')
+            goto(op);element(op);key('f');wait('.step===2');goal();flat(True);wait('.inFocus');key('f')
         elif story=='flyby':window(op,3,True)
         elif story=='lamps':operate(2);wait('.count===1');key('x')
         elif story=='classroom':take_gauge(op)
         elif story=='typewood':goto(2+op);wait('.count===1');flat(True);operate(op)
         elif story=='courtyard':
             # At the right desk alone the route does not complete; the chosen ink ring must be filled first.
-            flat(False);goto(1);key('3');key('f');assert read('.step')==2 and read('.count')==0
+            flat(False);goto(1);element(2);key('f');assert read('.step')==2 and read('.count')==0
             flat(True);at(*read('.inkPoint'));wait('.count===1');operate(1)
         elif story=='lift':window(op,3,bool(op))
         elif story=='lever':take_gauge(op);flat(False);goto(2);jump_at()
@@ -176,9 +177,9 @@ with sync_playwright() as pw:
         elif story=='inkstone':goto(op);flat(False);jump_at()
         elif story=='islands':goto(2+op);flat(False);jump_at()
         elif story=='lobster':pulse(op,True);operate(2)
-        elif story=='silverplate':key('1');operate(2)
+        elif story=='silverplate':element(0);operate(2)
         elif story=='dispatch':
-            goto(op);key(str(3+op));key('f');wait('.mask===3');steady(2)
+            goto(op);element(2+op);key('f');wait('.mask===3');steady(2)
         elif story=='penny':goto(j);flat(False);jump_at()
         wait('.ready');confirm()
         p.wait_for_function('__level.phase==="done"');snap('final')

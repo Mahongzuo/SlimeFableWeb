@@ -57,12 +57,17 @@ test('UE UDS 风格夜景：后处理约束夜间目标曝光与 EV 上限，天
   const pipeSrc = read('../src/home/render/pipeline.ts');
   const grassSrc = read('../src/home/foliage/grass-ism.ts');
 
-  assert.match(postSrc, /float effTargetKey = mix\(uTargetKey,\s*0\.082,\s*night\)/);
-  assert.match(postSrc, /float maxEv = mix\(5\.5,\s*1\.65,\s*night\)/);
+  const targets=[...postSrc.matchAll(/float effTargetKey = mix\(uTargetKey,\s*([\d.]+),\s*night\)/g)].map(m=>Number(m[1]));
+  const ceilings=[...postSrc.matchAll(/float maxEv = mix\(5\.5,\s*([\d.]+),\s*night\)/g)].map(m=>Number(m[1]));
+  assert.equal(targets.length,2);assert.equal(ceilings.length,2);
+  assert.equal(targets[0],targets[1]);assert.equal(ceilings[0],ceilings[1]);
+  assert.ok(targets[0]>0 && targets[0]<=.06);
+  assert.ok(ceilings[0]>=1 && ceilings[0]<=1.3);
   assert.match(postSrc, /fu\.uDaylight\.value\s*=\s*daylight/);
   assert.match(atmoSrc, /wideMoonGlow/, 'atmosphere should include UDS-style wide moonlight glow');
   assert.match(atmoSrc, /mwBand/, 'atmosphere should include subtle Milky Way band');
   assert.match(cloudSrc, /moonLight/, 'clouds should include cool-silver moonlight scattering at night');
-  assert.match(pipeSrc, /environmentIntensity = p\.envIntensity \* \(0\.26 \+ 0\.74 \* daylight\)/);
+  const env=pipeSrc.match(/environmentIntensity = p\.envIntensity \* \(([\d.]+) \+ ([\d.]+) \* daylight\)/);
+  assert.ok(env && Number(env[1])>0 && Number(env[1])<=.10 && Math.abs(Number(env[1])+Number(env[2])-1)<1e-6);
   assert.match(grassSrc, /vec3\(\.052,\.088,\.135\)/);
 });

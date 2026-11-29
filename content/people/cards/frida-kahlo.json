@@ -1,0 +1,46 @@
+{
+  "id": "frida-kahlo",
+  "order": 6,
+  "name": "弗里达·卡洛",
+  "island": "atlantis",
+  "era": "近现代",
+  "field": "绘画",
+  "aliases": [
+    "Frida Kahlo",
+    "芙烈达·卡萝"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "盘辫与盛开的花冠",
+    "相连的眉毛和宽幅彩裙"
+  ],
+  "look": {
+    "height": 1.61,
+    "presentation": "feminine",
+    "skin": "#be8568",
+    "hair": "braids",
+    "cap": "flowers",
+    "dress": "dress",
+    "cloth": "#254c55",
+    "trim": "#b63a41",
+    "accent": "#e7b04d",
+    "accessory": "necklace",
+    "tool": "palette",
+    "brows": "joined"
+  },
+  "story": {
+    "intro": "墨西哥画家弗里达·卡洛常画自己。在一幅自画像里，她剪去长发，换上宽大的西装。",
+    "topics": [
+      {
+        "title": "地上散落着什么",
+        "text": "在1940年的《剪短头发的自画像》中，地上散落许多发绺。卡洛坐在椅上，手里还拿着剪刀。",
+        "source": "https://www.moma.org/collection/works/78333"
+      },
+      {
+        "title": "服装也能说话",
+        "text": "画中宽大的西装和短发改变了她以往常用的形象。看她的自画像时，可以先问衣着和姿势在讲什么。",
+        "source": "https://www.moma.org/collection/works/78333"
+      }
+    ]
+  }
+}

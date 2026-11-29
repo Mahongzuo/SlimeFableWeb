@@ -51,6 +51,16 @@ SETUP = """([[x,z],[dx,dz],dummies])=>{
     __slime.combat.targets[i].position=p; __slime.targetMeshes[i]?.position.fromArray(p);});
   const slash=__slime.slashVfx, skill=__slime.skillVfx;
   const slashUpdate=slash.update.bind(slash), skillUpdate=skill.update.bind(skill);
+  const magic=__slime.magic, magicUpdate=magic.update.bind(magic);
+  magic.update=dt=>{
+    if(fx.held)return;
+    const step=Math.max(0,Math.min(dt,fx.stopAt-fx.clock));
+    if(magic.cutting){
+      if(!fx.cutStarted){magic.cut('start',-.24,.26);fx.cutStarted=true;}
+      magic.cut(fx.clock>=.55?'end':'move',-.24+.48*Math.min(1,fx.clock/.55),.26-.52*Math.min(1,fx.clock/.55));
+    }
+    magicUpdate(step);
+  };
   // The character steps the slash system first and the skill system second, with the same dt.
   slash.update=(dt,...rest)=>{ if(fx.held){fx.step=0;return;}
     fx.step=Math.max(0,Math.min(dt,fx.stopAt-fx.clock)); fx.clock+=fx.step; slashUpdate(fx.step,...rest); };
@@ -61,11 +71,11 @@ SETUP = """([[x,z],[dx,dz],dummies])=>{
 
 PLACE = """([eye,target])=>{
   const fx=window.qaFx, [x,z]=fx.home, [dx,dz]=fx.dir, y=__slime.world.terrain(x,z)??0;
-  __slime.slashVfx.reset(); __slime.skillVfx.reset(); __slime.skills.reset();
+  __slime.cancelMagicInput(); __slime.slashVfx.reset(); __slime.skillVfx.reset(); __slime.skills.reset();
   __slime.teleport([x,y+.03,z]); __slime.forward=[dx,0,dz]; __slime.yaw=Math.atan2(-dx,-dz); __slime.velocity=[0,0,0];
   for(const t of __slime.combat.targets){t.health=t.maxHealth;t.aura=null;}
   fx.view=[fx.at(eye[1],eye[0],eye[2]),fx.at(target[1],target[0],target[2])];
-  fx.held=false; fx.clock=0; fx.stopAt=Infinity;
+  fx.held=false; fx.cutStarted=false; fx.clock=0; fx.stopAt=Infinity;
 }"""
 
 CAST = """([el,kind,arg])=>{
@@ -96,7 +106,7 @@ def guide(page, errors):
         page.keyboard.press("F1")
         page.wait_for_function("__game.state==='guide'")
         page.locator('[data-guide-sec="combat"]').click()
-        for skill in ["水牢泡", "岚刃回旋", "熔火喷发", "万钧雷狱", "千裂", "陨岳"]:
+        for skill in ["凝时回澜", "天穹龙卷", "天坠爆炎", "万钧雷狱", "蚀界黑洞", "断界一线"]:
             line = page.locator("article.g-card li").filter(has_text=skill).first
             line.scroll_into_view_if_needed()
             assert line.is_visible(), (name, skill)

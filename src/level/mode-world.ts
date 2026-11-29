@@ -1,3 +1,4 @@
+import {elementForKey} from '../slime/elements';
 import {bindHelpHint,readingHelp} from './help-state';
 import './mode-world.css';
 import * as T from 'three';
@@ -129,7 +130,8 @@ addEventListener('keydown',e=>{
  if(e.code==='Space')e.preventDefault();if(e.repeat)return;
  if(e.code==='KeyC'){actor.keys.add(e.code);return;}
  const keys:Record<string,string>={KeyQ:'aim',KeyG:'fire',KeyX:'recall',KeyJ:'attack',KeyF:'use',Space:'jump'};
- if(/^Digit[1-6]$/.test(e.code))actor.setElement(Number(e.code.slice(5))-1);
+ const element=elementForKey(e.code);
+ if(element!==undefined)actor.setElement(element);
  if(keys[e.code]&&(shot||!['KeyQ','KeyG','KeyX'].includes(e.code)))perform(keys[e.code]);
 });
 addEventListener('keyup',e=>{if(motion.includes(e.code)||e.code==='KeyC')actor.keys.delete(e.code);});

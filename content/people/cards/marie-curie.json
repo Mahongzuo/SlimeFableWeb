@@ -1,0 +1,46 @@
+{
+  "id": "marie-curie",
+  "order": 19,
+  "name": "玛丽·居里",
+  "island": "atlantis",
+  "era": "近现代",
+  "field": "物理与化学",
+  "aliases": [
+    "居里夫人",
+    "Marie Curie"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "收起的波发",
+    "深色高领与浅色领口"
+  ],
+  "look": {
+    "height": 1.64,
+    "face": "long",
+    "presentation": "feminine",
+    "skin": "#d8b69d",
+    "hair": "bun",
+    "hairColor": "#635348",
+    "dress": "dress",
+    "cloth": "#323a45",
+    "trim": "#e8dfce",
+    "accent": "#708693",
+    "accessory": "brooch",
+    "tool": "prism"
+  },
+  "story": {
+    "intro": "居里夫人研究放射性，与皮埃尔·居里一同发现了钋和镭。她曾分别获得物理学奖和化学奖。",
+    "topics": [
+      {
+        "title": "矿石里的线索",
+        "text": "居里夫妇测量矿物的放射性。某些样品的表现难以用已知元素解释，这促使他们继续分离和研究其中的物质。",
+        "source": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/"
+      },
+      {
+        "title": "两门学科里的奖",
+        "text": "她分享了1903年诺贝尔物理学奖，又获得1911年诺贝尔化学奖。两次表彰都与研究放射性物质有关。",
+        "source": "https://www.nobelprize.org/prizes/physics/1903/marie-curie/facts/"
+      }
+    ]
+  }
+}

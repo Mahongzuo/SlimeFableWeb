@@ -1,0 +1,42 @@
+{
+  "id": "su-shi",
+  "order": 7,
+  "name": "苏轼",
+  "island": "cangque",
+  "era": "宋",
+  "field": "书法与诗词",
+  "aliases": [
+    "苏东坡"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "折角方巾",
+    "温褐短须和宽袖"
+  ],
+  "look": {
+    "build": 1.08,
+    "face": "round",
+    "hair": "topknot",
+    "beard": "short",
+    "cap": "scholar",
+    "cloth": "#496358",
+    "trim": "#d5c7a1",
+    "accent": "#af7759",
+    "tool": "brush"
+  },
+  "story": {
+    "intro": "苏轼既是诗人也是书法家。《黄州寒食诗》留下了他亲笔写下的两首诗。",
+    "topics": [
+      {
+        "title": "黄州的寒食节",
+        "text": "苏轼谪居黄州时写了两首寒食诗，记下当地的雨、春天和自己的处境。",
+        "source": "https://digitalarchive.npm.gov.tw/Collection/Detail?dep=P&id=14714"
+      },
+      {
+        "title": "为什么要看原迹",
+        "text": "除了读诗，还可以沿着手卷比较字的大小、浓淡和行距，看墨迹怎样随着书写变化。",
+        "source": "https://digitalarchive.npm.gov.tw/Collection/Detail?dep=P&id=14714"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "einstein",
+  "order": 5,
+  "name": "爱因斯坦",
+  "island": "atlantis",
+  "era": "近现代",
+  "field": "物理",
+  "aliases": [
+    "阿尔伯特·爱因斯坦",
+    "Albert Einstein"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "横向蓬开的银白乱发",
+    "灰白短髭与厚眉"
+  ],
+  "look": {
+    "build": 1.02,
+    "face": "long",
+    "age": "elder",
+    "skin": "#d5ab91",
+    "hair": "flyaway",
+    "hairColor": "#e4e0d8",
+    "beard": "moustache",
+    "dress": "jacket",
+    "cloth": "#788183",
+    "trim": "#dee0cd",
+    "accent": "#504c48",
+    "accessory": "none",
+    "tool": "slate",
+    "brows": "bushy",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "爱因斯坦研究过光照在物质上为什么能释放电子。他对光电效应的解释是其诺贝尔物理学奖表彰的贡献。",
+    "topics": [
+      {
+        "title": "光照在金属上",
+        "text": "在合适条件下，光能使电子离开金属表面。爱因斯坦用一份一份的光能量来解释这种现象。",
+        "source": "https://www.nobelprize.org/uploads/2018/06/advanced-physicsprize2005.pdf"
+      },
+      {
+        "title": "奖项里写了什么",
+        "text": "1921年诺贝尔物理学奖特别提到他发现光电效应定律。这个具体问题把他的光量子想法与实验联系起来。",
+        "source": "https://www.nobelprize.org/uploads/2018/06/advanced-physicsprize2005.pdf"
+      }
+    ]
+  }
+}

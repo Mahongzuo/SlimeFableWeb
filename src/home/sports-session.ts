@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {spawnPackModel,type SpawnedPackModel} from './model-pack';
+import {personById} from '../../content/people';
+import {createPersonModel} from './people/model';
 import {disturbAnimalWater,disturbWater} from './water-waves';
 import {SportsMatch,flightPosition,type SportInput} from './sports-match';
 import type {Court} from './sports-park';
@@ -15,6 +17,7 @@ export class SportsSession {
   private my:string[]=[];private them:string[]=[];private count=1;private doubles=false;
   private panel=document.createElement('section');private meter?:HTMLProgressElement;private board?:HTMLElement;private status?:HTMLElement;
   private group=new T.Group();private models:SpawnedPackModel[]=[];private ball:T.Mesh;private shadow:T.Mesh;
+  private peopleModels=new Map<number,ReturnType<typeof createPersonModel>>();
   private keys=new Set<string>();private held=false;private charge=0;private stick=[0,0];private locked=false;
   private help=false;private helpView=document.createElement('section');private intro=0;private id=0;private wave=0;
   private result:ReturnType<typeof settleSport>=null;private origin:[number,number,number]=[0,0,0];
@@ -109,8 +112,11 @@ export class SportsSession {
     const log=sportsLog(this.host.life),me:Athlete={id:'player',name:'史莱姆',species:'slime',asset:'',size:.8,rating:log.ability,traits:[3,3,3,3,3,3],tip:''};
     const get=(id:string)=>this.choices.find(a=>a.id===id)!;
     this.match=new SportsMatch(c.sport,[me,...this.my.map(get)],this.them.map(get));this.id=log.matches+1;
-    for(const p of this.match.players.slice(1)){
-      const m=spawnPackModel(T,p.athlete.asset,Math.max(.65,Math.min(1.4,p.athlete.size)),{outline:false,castShadow:true});
+    for(const [i,p] of this.match.players.slice(1).entries()){
+      const person=p.athlete.personId && personById.get(p.athlete.personId);
+      const human=person?createPersonModel(person):undefined;
+      if(human){human.group.traverse(o=>o.layers.set(3));this.peopleModels.set(i+1,human);}
+      const m=human??spawnPackModel(T,p.athlete.asset,Math.max(.65,Math.min(1.4,p.athlete.size)),{outline:false,castShadow:true});
       const ring=new T.Mesh(new T.RingGeometry(.44,.52,28),new T.MeshBasicMaterial({color:p.team===0?0x33bfc1:0xe98c53,side:T.DoubleSide}));
       ring.rotation.x=-Math.PI/2;ring.position.y=.035;m.group.add(ring);m.group.userData.sportRing=ring;
       this.group.add(m.group);this.models.push(m);
@@ -141,7 +147,7 @@ export class SportsSession {
       strings.position.copy(head.position);strings.scale.y=1.3;racket.add(head,grip,strings);this.rackets.push(racket);this.group.add(racket);
     }
     this.intro=2;this.wave=0;this.panel.className='sports-panel playing'+(c.sport==='basketball'?' basketball':'');this.title(sportsNames[c.sport]);
-    this.board=this.paragraph('动物正在入场');this.status=this.paragraph('');
+    this.board=this.paragraph('选手正在入场');this.status=this.paragraph('');
     this.meter=document.createElement('progress');this.meter.max=1;this.panel.append(this.meter);
     const labels={football:['传球 / 蓄力射门','冲刺'],basketball:['传球 / 蓄力投篮','抢板 / 封盖'],tennis:['发球 / 挥拍','高吊'],badminton:['发球 / 挥拍','轻吊 / 扣杀'],swim:['划水','跃入 / 蹬壁']}[c.sport];
     const primary=btn(labels[0],()=>{}),alt=btn(labels[1],()=>this.act(0,true));
@@ -218,10 +224,26 @@ export class SportsSession {
         if(moving)g.rotation.y=Math.atan2(dx,dz);
         g.position.set(wx,y,wz);g.userData.sportRing.visible=!wet;
         model.setPose?.(wet?(p.finish?'float':'swim'):moving?'run':'idle');
+        const human=this.peopleModels.get(i);
+        if(human){
+          const strike=m.lastHit===i && m.flight && m.flight.age<.45;
+          let action=strike?(m.net?'swing':c.sport==='football'?'kick':'throw'):moving?'run':'idle';
+          if(swim&&p.wet){
+            if(p.distance<1.1)action='dive';
+            else if(p.distance>49.65||p.distance>=24.65&&!p.split)action='wall-touch';
+            else if(p.split&&p.distance<25.7)action='swim-turn';
+            else action='swim';
+          }
+          human.pose(action,t,false);
+        }
       }
       if(wet&&!p.finish&&this.wave<=0)(i?disturbAnimalWater:disturbWater)(this.host.ctx,x,z,.18);
       const racket=this.rackets[i];
-      if(racket){racket.position.set(x+.32,y+.28,z+.16);racket.rotation.z=(p.team?1:-1)*(.52+(m.lastHit===i&&m.flight?Math.max(0,.32-m.flight.age)*4:0));}
+      if(racket){
+        const human=this.peopleModels.get(i);
+        if(human){if(racket.parent!==human.hand)human.hand.add(racket);racket.position.set(0,0,0);racket.rotation.x=Math.PI*.45;}
+        else{racket.position.set(x+.32,y+.28,z+.16);racket.rotation.z=(p.team?1:-1)*(.52+(m.lastHit===i&&m.flight?Math.max(0,.32-m.flight.age)*4:0));}
+      }
     });
     if(this.wave<=0)this.wave=.42;
     for(const i of m.splash.splice(0)){const p=m.players[i];this.host.splash(c.x+p.x,c.z+p.z,c.y-.152);}
@@ -285,7 +307,7 @@ export class SportsSession {
     }
     disposable.forEach(o=>o.dispose());this.rackets=[];this.gear.rotation.set(0,0,0);
     for(const m of this.models){const r=m.group.userData.sportRing;r.geometry.dispose();r.material.dispose();r.removeFromParent();m.dispose();m.group.removeFromParent();}
-    this.models=[];this.match=null;this.group.visible=false;
+    this.models=[];this.peopleModels.clear();this.match=null;this.group.visible=false;
   }
   stop(){
     if(!this.court)return;

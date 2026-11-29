@@ -1,7 +1,8 @@
 import {SANS, tagTexture} from '../home/paper';
-import {getNativeTreeSpots} from '../home/garden-regions';
+import {gardenRoads, getNativeTreeSpots} from '../home/garden-regions';
+import {createChunkedGrassISM} from '../home/foliage/grass-ism';
 import {pathDistance} from '../world/map';
-import {signpost, trees, tufts} from './kit';
+import {signpost, trees} from './kit';
 import type {Box} from '../slime/types';
 import type {ZoneBuilder} from './types';
 import {critterField} from './critter-field';
@@ -19,11 +20,12 @@ function makeMushroomTextures(T: any, topHex: string, midHex: string, rimHex: st
   eg.fillRect(0, 0, S, S);
 
   // Canvas y = 0 corresponds to UV v = 1 (cap apex), y = S corresponds to UV v = 0 (underside stem join).
-  const splitY = Math.round(S * 0.62); // Top 62% = dome exterior, bottom 38% = radial gills
+  const splitY = Math.round(S * 0.63);
   const topGrad = g.createLinearGradient(0, 0, 0, splitY);
   topGrad.addColorStop(0.0, topHex);
-  topGrad.addColorStop(0.62, midHex);
-  topGrad.addColorStop(0.92, rimHex);
+  topGrad.addColorStop(0.58, midHex);
+  topGrad.addColorStop(0.88, rimHex);
+  topGrad.addColorStop(0.965, midHex);
   topGrad.addColorStop(1.0, '#f4e7cb');
   g.fillStyle = topGrad;
   g.fillRect(0, 0, S, splitY);
@@ -31,19 +33,20 @@ function makeMushroomTextures(T: any, topHex: string, midHex: string, rimHex: st
   // Soft storybook spots distributed organically across the cap dome (with wrap-around along X)
   let seed = topHex.charCodeAt(1) * 997 + midHex.charCodeAt(3) * 131;
   const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 30; i++) {
     const sx = rand() * S;
-    const sy = 26 + rand() * (splitY - 72);
-    const rx = 11 + rand() * 17;
-    const ry = rx * (0.72 + rand() * 0.28);
+    const sy = 32 + rand() * (splitY - 89);
+    const rx = i < 13 ? 16 + rand() * 12 : 4 + rand() * 8;
+    const ry = rx * (0.64 + rand() * 0.4);
+    const tilt = (rand() - .5) * .8;
     for (const off of [-S, 0, S]) {
       const grad = g.createRadialGradient(sx + off, sy, rx * 0.12, sx + off, sy, rx);
       grad.addColorStop(0, spotHex);
-      grad.addColorStop(0.72, spotHex);
+      grad.addColorStop(0.78, spotHex);
       grad.addColorStop(1, 'rgba(255,248,232,0)');
       g.fillStyle = grad;
       g.beginPath();
-      g.ellipse(sx + off, sy, rx, ry, 0, 0, Math.PI * 2);
+      g.ellipse(sx + off, sy, rx, ry, tilt, 0, Math.PI * 2);
       g.fill();
 
       // Gentle fairy-tale nocturnal glow on cap spots
@@ -52,7 +55,7 @@ function makeMushroomTextures(T: any, topHex: string, midHex: string, rimHex: st
       eGrad.addColorStop(1, 'rgba(0,0,0,0)');
       eg.fillStyle = eGrad;
       eg.beginPath();
-      eg.ellipse(sx + off, sy, rx * 1.15, ry * 1.15, 0, 0, Math.PI * 2);
+      eg.ellipse(sx + off, sy, rx * 1.15, ry * 1.15, tilt, 0, Math.PI * 2);
       eg.fill();
     }
   }
@@ -68,7 +71,10 @@ function makeMushroomTextures(T: any, topHex: string, midHex: string, rimHex: st
   for (let i = 0; i < gillCount; i++) {
     const x = (i / gillCount) * S;
     g.fillStyle = i % 2 === 0 ? 'rgba(132,98,66,0.28)' : 'rgba(255,248,228,0.24)';
-    g.fillRect(x, splitY, Math.max(2, S / gillCount * 0.45), S - splitY);
+    g.beginPath(); g.moveTo(x, splitY);
+    g.lineTo(x + S / gillCount * .42, splitY);
+    g.lineTo(x + S / gillCount * .12, S);
+    g.closePath(); g.fill();
   }
   // Subtle warm bioluminescent tint under the gills at night
   const egGill = eg.createLinearGradient(0, splitY, 0, S);
@@ -110,25 +116,29 @@ export const park: ZoneBuilder = z => {
     m.castShadow = m.receiveShadow = true; parent.add(m); return m;
   };
   const box = new T.BoxGeometry(1, 1, 1);
-  root.add(signpost(z, 16, 34, Math.PI, '风车公园', '蘑菇弹跳 · 环形跑酷'));
+  root.add(signpost(z, 16, 34, Math.PI, '风车公园'));
 
   const towerY = z.ground(20, 64);
   const mushroomSites = [[-18, 40, .65], [-18, 49, .9], [-12, 44, 1.15], [-6, 48, 1.4], [-3, 55, .8]];
-  // Strictly bottom-to-top LatheGeometry profile so outward normals face OUTSIDE (fixes inside-out transparent look!)
+  const ringLaunchSpeed = 23.5;
+  const sightseeingLaunchSpeed = ringLaunchSpeed * Math.sqrt(3);
   const capProfile = (r: number) => {
-    const pts: any[] = [
-      new T.Vector2(0.001, -0.04),
-      new T.Vector2(r * 0.34, -0.055),
-      new T.Vector2(r * 0.72, -0.068),
-      new T.Vector2(r * 0.94, -0.045),
-      new T.Vector2(r * 1.00, 0.015),
-    ];
-    for (let i = 1; i <= 10; i++) {
-      const t = i / 10;
-      const a = (1 - t) * Math.PI * 0.48;
-      pts.push(new T.Vector2(Math.max(0.001, Math.sin(a) * r), Math.cos(a) * r * 0.40));
+    const pts = [[0,-.105],[.28,-.14],[.47,-.151],[.64,-.158],[.79,-.153],
+      [.91,-.132],[.977,-.093],[1,-.03],[.991,.025]]
+      .map(([radius,y]) => new T.Vector2(r * radius, y));
+    for (let i = 1; i <= 14; i++) {
+      const angle = (1 - i / 14) * Math.PI * .49;
+      pts.push(new T.Vector2(Math.max(.001, Math.sin(angle) * r), Math.cos(angle) * r * .40));
     }
-    const geo = new T.LatheGeometry(pts, 32);
+    const geo = new T.LatheGeometry(pts, 56);
+    const positions = geo.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
+      const weight = (Math.hypot(x, z) / r) ** 3;
+      const around = Math.atan2(x, z);
+      const scallop = .012 * Math.cos(around * 9) + .008 * Math.sin(around * 3);
+      positions.setXYZ(i, x * (1 + scallop * weight), y + scallop * weight, z * (1 + scallop * weight));
+    }
     geo.computeVertexNormals();
     return geo;
   };
@@ -136,15 +146,21 @@ export const park: ZoneBuilder = z => {
   const stemProfile = () => {
     const pts = [
       new T.Vector2(0.001, 0.0),
-      new T.Vector2(0.62, 0.0),
-      new T.Vector2(0.56, 0.16),
-      new T.Vector2(0.45, 0.42),
-      new T.Vector2(0.41, 0.68),
-      new T.Vector2(0.52, 0.75), // soft annulus skirt ring
-      new T.Vector2(0.39, 0.81),
-      new T.Vector2(0.36, 1.02),
+      new T.Vector2(0.62, 0.0), new T.Vector2(0.62, .10), new T.Vector2(.56,.20),
+      new T.Vector2(0.48, 0.34), new T.Vector2(0.39, 0.54), new T.Vector2(.39,.65),
+      new T.Vector2(.46,.72), new T.Vector2(.49,.77), new T.Vector2(.46,.81),
+      new T.Vector2(.38,.85), new T.Vector2(.36,.97), new T.Vector2(.38,1.07),
     ];
-    const geo = new T.LatheGeometry(pts, 18);
+    const geo = new T.LatheGeometry(pts, 32);
+    const p = geo.attributes.position, colors: number[] = [];
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), angle = Math.atan2(x,z);
+      const fiber = .035 * Math.sin(angle * 12 + 1.7 * y);
+      const shade = .70 + .28 * Math.min(1,y * 2.1) + fiber;
+      p.setXYZ(i, x * (1 + fiber) + .085 * Math.sin(y * Math.PI), y, z * (1 + fiber));
+      colors.push(shade, shade * (.84 + .16 * y), shade * (.76 + .22 * y));
+    }
+    geo.setAttribute('color', new T.Float32BufferAttribute(colors,3));
     geo.computeVertexNormals();
     return geo;
   };
@@ -160,19 +176,19 @@ export const park: ZoneBuilder = z => {
   const stems: Part[] = [];
   const mushrooms = mushroomSites.map(([x, zz, h], i) => {
     const y = z.ground(x, zz), radius = 1.38;
-    stems.push([x, y, zz, .92, h, .92]);
+    stems.push([x, y - .14, zz, .92, h + .14, .92]);
     const [topHex, midHex, rimHex, spotHex] = capPalettes[i % capPalettes.length];
     const tex = makeMushroomTextures(T, topHex, midHex, rimHex, spotHex);
     const capMat = z.toon(0xffffff, {
       noCache: true,
-      roughness: 0.56,
+      roughness: 0.68,
       metalness: 0.02,
       ...(tex.map ? {map: tex.map} : {}),
     });
     if (tex.emissiveMap) {
       capMat.emissive = new T.Color(0xffe9be);
       capMat.emissiveMap = tex.emissiveMap;
-      capMat.emissiveIntensity = 0.26;
+      capMat.emissiveIntensity = 0.16;
       capMat.needsUpdate = true;
     }
     const cap = new T.Mesh(sharedCapGeo, capMat);
@@ -180,9 +196,11 @@ export const park: ZoneBuilder = z => {
     cap.position.set(x, y + h, zz);
     cap.castShadow = cap.receiveShadow = true;
     root.add(cap);
-    return {x, z: zz, top: y + h + radius * 0.40, radius, cap, pulse: 0};
+    return {x, z: zz, top: y + h + radius * 0.40, radius, cap, ring: i < 2 ? i + 1 : -1, pulse: 0};
   });
-  batch('mushroom-stems', sharedStemGeo, 0xf6e6c8, stems);
+  const stemBatch = batch('mushroom-stems', sharedStemGeo, 0xf6e6c8, stems);
+  stemBatch.material = stemBatch.material.clone();
+  stemBatch.material.vertexColors = true;
 
   // Clockwise route around the playground; rings 2/3 require the nearby bounce caps.
   const route = [[-12, 35, 1.2], [-18, 40, 3.5], [-18, 49, 3.5], [-23, 69, 1.3], [-7, 76, 1.6], [21, 75, 1.4], [26, 55, 1.6], [23, 37, 1.2]];
@@ -489,20 +507,27 @@ export const park: ZoneBuilder = z => {
   }
   const parkNativeTrees = getNativeTreeSpots('park');
   root.add(trees(z, spots, [0x5db84d, 0x78cb54, 0x4aa85c]));
-  root.add(tufts(z, 5000, {min: [-30, 30], max: [31, 80]}, (x, zz) => (x>=6.7 && x<=13.3 && zz<40) || pathDistance(x, zz) < 2.45
+  root.add(createChunkedGrassISM(z, 5000, {min: [-30, 30], max: [31, 80]}, (x, zz) => !!gardenRoads.typeAt(x, zz) || pathDistance(x, zz) < 2.45
     || playAreas.some(([cx, cz, w, d]) => Math.abs(x - cx) < w / 2 + .32 && Math.abs(zz - cz) < d / 2 + .32)
     || (Math.abs(x - 20) < 1.35 && zz > 53 && zz < 63)
     || Math.hypot(x + 18.5, zz - 65.0) < 2.65
     || spots.some(([tx, tz, ts]) => Math.hypot(x - tx, zz - tz) < Math.max(0.80, ts * 0.58 + 0.38))
     || parkNativeTrees.some(([tx, tz, r]) => Math.hypot(x - tx, zz - tz) < r)
     || mushroomSites.some(([mx, mz]) => Math.hypot(x - mx, zz - mz) < 1.05)
-    || picnicSites.some(([px, pz]) => x > px - .35 && x < px + 2.1 && zz > pz - .35 && zz < pz + 1.9)));
+    || picnicSites.some(([px, pz]) => x > px - .35 && x < px + 2.1 && zz > pz - .35 && zz < pz + 1.9),
+    undefined, {flowerSites: [[5.6,34], [15.6,34]]}));
   const homes: [number, number][] = [[-10, 45], [8, 50], [-18, 66], [24, 44], [-4, 72], [14, 72]];
   const updateCritters = critterField(z, root, 'park', homes);
   let clock = 0, started = 0, lastRing = 0, target = 0, hasPrevious = false;
   let px = 0, py = 0, pz = 0;
   let swingAngle = 0, swingVel = 0, ridingSwing = false, swingRideTime = 0, swingStarted = false, lastBoxAngle = 0;
   let seatLocalX = 0, dismountCooldown = 0, moveHoldTime = 0, moveReleasedSinceMount = false;
+  const sharedSwing:import('../home/people/swing').CompanionSwing={
+    rider:null,seat:[swingX,pivotY-seatRadius,swingZ],angle:0,reach:true,
+    pump:()=>{if(sharedSwing.rider && sharedSwing.reach)swingVel=Math.max(-1.65,swingVel-.65);},
+    reset:()=>{ridingSwing=false;swingRideTime=0;swingStarted=false;dismountCooldown=.8;sharedSwing.rider=null;}
+  };
+  z.ctx.companionSwing=sharedSwing;
   const highlight = () => rings.forEach((r, i) => { r.mesh.material.emissive.setHex(i === target ? 0xffbf49 : 0x000000); r.mesh.material.emissiveIntensity = i === target ? .85 : 0; });
   highlight();
   const life = plazaLife(z, root, [4.2, 36.8], [19.5, 33.5], zoneBoxes);
@@ -524,11 +549,11 @@ export const park: ZoneBuilder = z => {
     const activeDash = !!player.isDashing;
 
     if (!ridingSwing) {
-      const canMount = dismountCooldown <= 0 && !player.clinging && !activeJump && !activeDash
+      const canMount = sharedSwing.rider!=='partner' && dismountCooldown <= 0 && !player.clinging && !activeJump && !activeDash
         && Math.abs(x - swingX) < 0.84
         && Math.abs(zz - prevSeatZ) < 0.46
         && y >= prevSeatTopY - 0.24 && y <= prevSeatTopY + 0.28;
-      if (canMount) {
+      if (canMount || sharedSwing.rider==='player') {
         ridingSwing = true;
         seatLocalX = Math.max(-0.52, Math.min(0.52, x - swingX));
         swingRideTime = 0;
@@ -549,7 +574,7 @@ export const park: ZoneBuilder = z => {
           moveHoldTime = 0;
         }
       }
-      if (wantDismount) {
+      if (wantDismount && sharedSwing.rider!=='player') {
         ridingSwing = false;
         dismountCooldown = 0.45;
         swingRideTime = 0;
@@ -564,7 +589,7 @@ export const park: ZoneBuilder = z => {
       }
     }
 
-    if (ridingSwing) {
+    if (ridingSwing && sharedSwing.rider!=='player') {
       swingRideTime += sdt;
       if (swingRideTime < 1.0) {
         // Hold steady for 1.0s after mounting the seat before starting to swing
@@ -586,6 +611,9 @@ export const park: ZoneBuilder = z => {
         swingVel += acc * sdt;
         swingAngle = Math.max(-0.62, Math.min(0.62, swingAngle + swingVel * sdt));
       }
+    } else if(sharedSwing.rider){
+      swingVel+=(-(9.8/ropeLen)*Math.sin(swingAngle)-.21*swingVel)*sdt;
+      swingAngle=Math.max(-.65,Math.min(.65,swingAngle+swingVel*sdt));
     } else {
       const breeze = Math.sin(t * 1.35) * 0.04;
       const acc = -(9.8 / ropeLen) * Math.sin(swingAngle) - 0.85 * swingVel + breeze;
@@ -595,6 +623,7 @@ export const park: ZoneBuilder = z => {
 
     const nextSeatZ = swingZ - seatRadius * Math.sin(swingAngle);
     const nextSeatTopY = pivotY - seatRadius * Math.cos(swingAngle);
+    sharedSwing.seat=[swingX,nextSeatTopY,nextSeatZ];sharedSwing.angle=swingAngle;sharedSwing.reach=swingAngle>=-.13&&swingVel<.55;
     const seatNormal: [number, number, number] = [0, Math.cos(swingAngle), Math.sin(swingAngle)];
     swingPivot.rotation.x = swingAngle;
     // Keep the seat collider synchronized with the swinging wooden plank
@@ -616,8 +645,9 @@ export const park: ZoneBuilder = z => {
     for (const m of mushrooms) {
       m.pulse = Math.max(0, m.pulse - step);
       if (m.pulse === 0 && y >= m.top - .35 && y <= m.top + .55 && Math.hypot(x - m.x, zz - m.z) <= m.radius + .15 && player.velocity[1] <= .8) {
-        // Sky-high ~5x launch velocity (compensates for SlimeCharacter variable jump deceleration)
-        player.launch([player.velocity[0] * 1.08, 23.5, player.velocity[2] * 1.08]); player.mood('Happy', 1.4); m.pulse = .30;
+        const speed = target === m.ring ? ringLaunchSpeed : sightseeingLaunchSpeed;
+        player.launch([player.velocity[0] * 1.08, speed, player.velocity[2] * 1.08]);
+        player.mood('Happy', 1.4); m.pulse = .30;
       }
       const squash = Math.sin(Math.PI * m.pulse / .30);
       m.cap.scale.set(1 + .18 * squash, 1 - .42 * squash, 1 + .18 * squash);

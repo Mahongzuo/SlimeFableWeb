@@ -152,11 +152,11 @@ export class JanweekRun extends NewyearRun {
         break;
       case 'survey':
         if(!this.step&&side){
-          if(element!==1){this.reject('切换风属性（2）后才可以转动水边标。',true);return;}
+          if(element!==1){this.reject('切换风属性（1）后才可以转动水边标。',true);return;}
           this.choose(i);this.step=1;return;
         }
         if(this.step===2&&i===4&&this.flat){
-          if(element!==0){this.reject('保持水属性（1），再压下印石。',true);return;}
+          if(element!==0){this.reject('保持水属性（3），再压下印石。',true);return;}
           this.step=3;return;
         }
         break;
@@ -182,7 +182,7 @@ export class JanweekRun extends NewyearRun {
         break;
       case 'dispatch':
         if(this.step&&unmarked){
-          if(element!==i+2){this.reject(i?'右台需要雷属性（4）。':'左街口需要火属性（3）。',true);return;}
+          if(element!==i+2){this.reject(i?'右台需要雷属性（4）。':'左街口需要火属性（2）。',true);return;}
           this.choose(i);this.mask|=1<<i;if(this.mask===3)this.step=2;return;
         }
         if(this.step===2&&i===2&&this.onMark&&this.flat){this.step=3;return;}

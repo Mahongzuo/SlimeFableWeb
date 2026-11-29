@@ -108,34 +108,89 @@ function block(parent:T.Object3D,x:number,y:number,z:number,w:number,h:number,d:
 function round(parent:T.Object3D,x:number,y:number,z:number,top:number,bottom:number,h:number,mat:T.Material,n=24) {
   const m=new T.Mesh(new T.CylinderGeometry(top,bottom,h,n),mat);m.position.set(x,y,z);parent.add(m);return m;
 }
+
+type Cutaway = 'mainRoof' | 'upperStorey' | 'petRoof' | 'teaRoof';
+const cutawayFor = (name:string):Cutaway|undefined => {
+  if(name==='SM_Main_Roof'||name==='SM_Gallery_Awning')return 'mainRoof';
+  if(name.startsWith('SM_L2_')||name==='SM_Exterior_Trim')return 'upperStorey';
+  if(name==='SM_Pet_Roof')return 'petRoof';
+  if(name==='SM_Tea_Roof')return 'teaRoof';
+};
+
+function addRoomFill(material:T.MeshStandardMaterial, amount:{value:number}) {
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.uCottageFill=amount;
+    shader.uniforms.uCottageOrigin={value:new T.Vector3(HOUSE.x,HOUSE.y,HOUSE.z)};
+    shader.vertexShader='varying vec3 vCottageWorld;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',
+      '#include <worldpos_vertex>\nvCottageWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader='varying vec3 vCottageWorld;\nuniform vec3 uCottageOrigin;\nuniform float uCottageFill;\n'+
+      shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+        #include <emissivemap_fragment>
+        vec3 room = (vCottageWorld - uCottageOrigin) / ${HOUSE.scale};
+        float side = abs(room.x);
+        float main = (1.0 - smoothstep(9.65, 10.05, side))
+          * smoothstep(-9.15, -8.68, room.z) * (1.0 - smoothstep(-4.0, -2.58, room.z))
+          * (1.0 - smoothstep(5.95, 6.45, room.y));
+        float wing = smoothstep(4.98, 5.50, side) * (1.0 - smoothstep(10.55, 11.04, side))
+          * smoothstep(0.51, 1.16, room.z) * (1.0 - smoothstep(4.72, 5.54, room.z))
+          * (1.0 - smoothstep(2.46, 2.86, room.y));
+        float roomMask = max(main, wing) * smoothstep(-0.12, 0.08, room.y);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.88, 0.73) * uCottageFill * roomMask;
+      `);
+  };
+  material.customProgramCacheKey=()=> 'cottage-room-fill';
+}
+
 export class Homestead {
-  readonly rooms=new T.Group();readonly interior=new T.Scene();readonly shell=new T.Group();
+  readonly rooms=new T.Group();readonly interior=new T.Group();readonly shell=new T.Group();
   readonly boxes=houseColliders();readonly furnitureBoxes:Box[]=[];
   inside=false;
-  private zone:ReturnType<typeof houseRoom>='outside';
   private parts:T.Object3D[]=[];
   private fixtures=new T.Group();private furnitureGroups=new Map<string,T.Group>();
-  private target?:T.WebGLRenderTarget;
-  private quad=new T.Scene();private orth=new T.OrthographicCamera(-1,1,1,-1,0,1);
-  private display=new T.MeshBasicMaterial({toneMapped:false,depthTest:false,depthWrite:false});
+  private roomFill={value:.047};
+  private opacity:Record<Cutaway,number>={mainRoof:1,upperStorey:1,petRoof:1,teaRoof:1};
+  private cutaways:{mesh:T.Mesh;solid:T.MeshStandardMaterial;fade:T.MeshStandardMaterial;section:Cutaway}[]=[];
+  private viewBlend=0;
+  private roomView=new T.PerspectiveCamera();
+  private roomFocus=new T.Vector3();
   constructor(private ctx:any,private life:LifeData) {
-    this.shell.name='凝露小院';this.rooms.name='小院建筑与家具';ctx.scene.add(this.shell);
+    this.shell.name='凝露小院';this.rooms.name='小院建筑与家具';this.interior.name='小院室内伙伴';
+    ctx.scene.add(this.shell,this.interior);
     this.shell.position.set(HOUSE.x,HOUSE.y,HOUSE.z);
     this.shell.add(this.rooms);this.rooms.add(this.fixtures);
     void loader.loadAsync('/models/companions/ninglu-courtyard.glb').then(({scene})=>{
       scene.name='凝露小院原作';scene.scale.setScalar(HOUSE.scale);
+      const painted=new Map<T.MeshStandardMaterial,T.MeshStandardMaterial>();
+      const fading=new Map<Cutaway,Map<T.MeshStandardMaterial,T.MeshStandardMaterial>>();
       scene.traverse(node=>{
         if(node.name.startsWith('SM_'))this.parts.push(node);
-        if(node instanceof T.Mesh){node.castShadow=true;node.receiveShadow=true;}
+        if(!(node instanceof T.Mesh))return;
+        node.castShadow=true;node.receiveShadow=true;
+        if(!(node.material instanceof T.MeshStandardMaterial))return;
+        let solid=painted.get(node.material);
+        if(!solid){
+          solid=node.material.clone();
+          addRoomFill(solid,this.roomFill);
+          painted.set(node.material,solid);
+        }
+        node.material=solid;
+        const section=cutawayFor(node.name);
+        if(!section)return;
+        let materials=fading.get(section);
+        if(!materials){materials=new Map();fading.set(section,materials);}
+        let fade=materials.get(solid);
+        if(!fade){
+          fade=solid.clone();
+          addRoomFill(fade,this.roomFill);
+          // Alpha hashing affects the colour pass. The original solid roof still casts its shade.
+          fade.alphaHash=true;
+          materials.set(solid,fade);
+        }
+        this.cutaways.push({mesh:node,solid,fade,section});
       });
-      this.rooms.add(scene);this.cutaway();
+      this.rooms.add(scene);
     }).catch(error=>console.error('凝露小院模型加载失败',error));
-    this.interior.background=new T.Color(0xead8b9);
-    this.interior.add(new T.HemisphereLight(0xffedce,0xbba38d,1.65));
-    const sun=new T.DirectionalLight(0xffdfb2,2.1);sun.position.set(HOUSE.x-6,9,HOUSE.z+5);sun.target.position.set(HOUSE.x,0,HOUSE.z);this.interior.add(sun,sun.target);
-    for(const [x,z] of [[-3,-2],[3,2]]){const lamp=new T.PointLight(0xffb365,9,6,2);lamp.position.set(HOUSE.x+x,2.6,HOUSE.z+z);this.interior.add(lamp);}
-    this.quad.add(new T.Mesh(new T.PlaneGeometry(2,2),this.display));this.sync();
-    ctx.renderCottage=(t:number)=>this.render(t);
+    this.sync();
   }
   sync(){
     // Replace furniture instances only; shared glTF geometry and textures remain loader-owned.
@@ -206,31 +261,29 @@ export class Homestead {
       for(const [x,z] of [[-.1,-.1],[.1,.1]])round(g,x,.363,z,.02,.02,.009,wood,8);
     }
   }
-  private cutaway(){
-    for(const part of this.parts){
-      const name=part.name;
-      const main=this.zone==='lower'||this.zone==='upper';
-      part.visible=!(main&&(name==='SM_Main_Roof'||name==='SM_Gallery_Awning') ||
-        this.zone==='lower'&&(name.startsWith('SM_L2_')||name==='SM_Exterior_Trim') ||
-        this.zone==='pet'&&name==='SM_Pet_Roof' || this.zone==='tea'&&name==='SM_Tea_Roof');
+  update(p:readonly number[],dt:number){
+    const [x,y,z]=p, zone=houseRoom(x,y,z);
+    this.inside=zone!=='outside';
+    const main=zone==='lower'||zone==='upper';
+    const visible:Record<Cutaway,boolean>={mainRoof:!main,upperStorey:zone!=='lower',petRoof:zone!=='pet',teaRoof:zone!=='tea'};
+    for(const section of Object.keys(visible) as Cutaway[]){
+      this.opacity[section]=T.MathUtils.damp(this.opacity[section],visible[section]?1:0,14,dt);
     }
-  }
-  update(p:readonly number[],_dt:number){
-    const next=houseRoom(p[0],p[1],p[2]);
-    if(this.zone===next)return;
-    this.zone=next;this.inside=next!=='outside';this.cutaway();
-    if(this.inside){this.interior.add(this.rooms);this.rooms.position.copy(this.shell.position);}
-    else{this.shell.add(this.rooms);this.rooms.position.set(0,0,0);}
-  }
-  private render(time:number){
-    if(!this.inside)return false;
-    const r=this.ctx.renderer as T.WebGLRenderer,cam=this.ctx.camera as T.PerspectiveCamera;
-    const sx=r.domElement.width,sy=r.domElement.height;
-    if(!this.target){this.target=new T.WebGLRenderTarget(sx,sy,{samples:4});this.target.depthTexture=new T.DepthTexture(sx,sy);this.display.map=this.target.texture;this.display.needsUpdate=true;}
-    if(this.target.width!==sx || this.target.height!==sy)this.target.setSize(sx,sy);
-    r.setRenderTarget(this.target);r.clear();r.render(this.interior,cam);
-    r.setRenderTarget(null);r.render(this.quad,this.orth);
-    this.ctx.renderSlime?.({color:this.target.texture,depth:this.target.depthTexture,time});return true;
+    for(const {mesh,solid,fade,section} of this.cutaways){
+      const opacity=this.opacity[section];
+      fade.opacity=opacity<.002?0:opacity;
+      mesh.material=opacity>.998?solid:fade;
+    }
+    this.roomFill.value=T.MathUtils.lerp(.068,.045,this.ctx.U.uDaylight.value);
+
+    this.viewBlend=T.MathUtils.damp(this.viewBlend,this.inside?1:0,10,dt);
+    if(this.viewBlend<.002)return;
+    const camera=this.ctx.camera as T.PerspectiveCamera;
+    this.roomView.position.set(x+.46,y+2.82,z+1.50);
+    this.roomView.lookAt(this.roomFocus.set(x,y+.30,z));
+    camera.position.lerp(this.roomView.position,this.viewBlend);
+    camera.quaternion.slerp(this.roomView.quaternion,this.viewBlend);
+    camera.updateMatrixWorld();
   }
 }
 

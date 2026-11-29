@@ -1,0 +1,44 @@
+{
+  "id": "kukai",
+  "order": 14,
+  "name": "空海",
+  "island": "four-harbors",
+  "era": "平安时代",
+  "field": "佛教与书法",
+  "aliases": [
+    "弘法大师",
+    "Kūkai"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸剃发",
+    "赭金袈裟与毛笔"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.1,
+    "face": "round",
+    "hair": "shaved",
+    "dress": "kasaya",
+    "cloth": "#b08038",
+    "trim": "#6a413c",
+    "accent": "#e7c273",
+    "accessory": "beads",
+    "tool": "brush"
+  },
+  "story": {
+    "intro": "日本僧人空海到唐朝求学，回国后在高野山建立修行道场。",
+    "topics": [
+      {
+        "title": "为何要渡海",
+        "text": "空海前往中国学习密教，把所学带回日本，成为日本真言宗的重要开创者。",
+        "source": "https://www.koyasan.or.jp/sp/en/kongobuji/jinai.html"
+      },
+      {
+        "title": "高野山上的道场",
+        "text": "高野山寺院记载，空海在公元816年开创当地道场。后世也以弘法大师称呼他。",
+        "source": "https://www.koyasan.or.jp/sp/en/kongobuji/jinai.html"
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import {elementForKey} from '../slime/elements';
 import './ability.css';
 import * as T from 'three';
 import {levels} from '../../content/levels/registry';
@@ -104,7 +105,8 @@ addEventListener('keydown',e=>{
  if(phase==='intro'&&e.code==='Enter'){start();return;}if(phase!=='play')return;
  if(motionKeys.has(e.code)){if(destination)actor.keys.clear();destination=null;actor.keys.add(e.code);return;}
  if(e.code==='Space')e.preventDefault();if(e.repeat)return;
- if(/^Digit[1-6]$/.test(e.code))actor.setElement(Number(e.code.slice(5))-1);
+ const element=elementForKey(e.code);
+ if(element!==undefined)actor.setElement(element);
  if(e.code==='KeyF')interact();if(e.code==='KeyJ')attack();if(e.code==='KeyX')recall();
  if(e.code==='KeyG')shoot(l.pads[aim]);if(e.code==='KeyQ'&&padCount===2)aim=1-aim;
  if(e.code==='KeyC')actor.keys.add('KeyC');if(e.code==='Space')actor.jump();

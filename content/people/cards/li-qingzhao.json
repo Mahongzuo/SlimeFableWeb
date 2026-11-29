@@ -1,0 +1,43 @@
+{
+  "id": "li-qingzhao",
+  "order": 1,
+  "name": "李清照",
+  "island": "cangque",
+  "era": "宋",
+  "field": "诗词",
+  "aliases": [
+    "易安居士"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "偏侧高髻与长簪",
+    "青绿褙子与浅色长裙"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.91,
+    "presentation": "feminine",
+    "hair": "bun",
+    "dress": "ruqun",
+    "cloth": "#688c85",
+    "trim": "#ded9b5",
+    "accent": "#c68a7e",
+    "accessory": "hairpin",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "词人李清照曾与赵明诚一道搜集书籍与金石拓本。她把收藏的聚散写进了《金石录后序》。",
+    "topics": [
+      {
+        "title": "书上的字，也藏在石头上？",
+        "text": "金石研究会用到古代器物和碑刻上的字。李清照与赵明诚一起收藏、校勘这些文字，也收藏书画。",
+        "source": "https://sowen.scholars.harvard.edu/sites/g/files/omnuum3386/files/sowen/files/owen_stephen_-_an_anthology_of_chinese_literature_-_beginnings_to_1911.pdf"
+      },
+      {
+        "title": "翻到书的最后",
+        "text": "赵明诚整理古代铭刻，编成《金石录》。李清照写下后序，回忆两人整理藏品的生活，也记下后来迁徙时的散失。",
+        "source": "https://sowen.scholars.harvard.edu/sites/g/files/omnuum3386/files/sowen/files/owen_stephen_-_an_anthology_of_chinese_literature_-_beginnings_to_1911.pdf"
+      }
+    ]
+  }
+}

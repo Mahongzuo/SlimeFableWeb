@@ -6,6 +6,11 @@
 export type SkillSlot = 'E' | 'R' | 'Q';
 
 export type SkillArchetype =
+  | 'time_stop'
+  | 'twister'
+  | 'blast'
+  | 'singularity'
+  | 'cleave'
   | 'projectile'
   | 'ring'
   | 'dome'
@@ -56,12 +61,12 @@ export const MAX_SKILL_ENERGY = 100;
 export const PASSIVE_ENERGY_PER_SEC = 5.0;
 
 export const ELEMENT_ROLES: readonly {element: number; role: string; style: string}[] = [
-  {element: 0, role: '潮汐控场法师', style: '水牢禁锢 + 回澜推波 + 沧海倾覆'},
-  {element: 1, role: '高速游击刺客', style: '疾风穿身 + 龙卷聚怪 + 岚刃回旋'},
-  {element: 2, role: '爆破元素法师', style: '爆炎轰击 + 龙息扫射 + 熔火喷发'},
+  {element: 0, role: '潮汐控场法师', style: '寒霜冰路 + 回澜推波 + 凝时回澜'},
+  {element: 1, role: '高速游击刺客', style: '草木复苏 + 岚刃回旋 + 天穹龙卷'},
+  {element: 2, role: '爆破元素法师', style: '燃身龙息 + 熔火喷发 + 天坠爆炎'},
   {element: 3, role: '链式雷电法师', style: '定点落雷 + 连锁闪电 + 万钧雷狱'},
-  {element: 4, role: '蚀界咒术师', style: '影袭咬合 + 蚀渊牵引 + 千裂碎空'},
-  {element: 5, role: '重装破韧战士', style: '岩拳破地 + 裂地石脊 + 陨岳砸落'},
+  {element: 4, role: '蚀界咒术师', style: '引力牵引 + 千裂碎空 + 蚀界黑洞'},
+  {element: 5, role: '重装破韧战士', style: '蓄力碎地 + 裂地石脊 + 断界一线'},
 ];
 
 /**
@@ -69,7 +74,7 @@ export const ELEMENT_ROLES: readonly {element: number; role: string; style: stri
  * shot / ring / dome, dash / vortex / returning blades, lobbed blast / sustained cone / eruption with fallout,
  * strike / chain / caged storm, ground-runner / pulling field / delayed shatter, uppercut / marching line / leap.
  */
-export const SKILL_KITS: readonly Record<SkillSlot, SkillDef>[] = [
+export const LEGACY_SKILL_KITS: readonly Record<SkillSlot, SkillDef>[] = [
   // 0: WATER — 潮汐控场法师
   {
     E: {
@@ -180,6 +185,30 @@ export const SKILL_KITS: readonly Record<SkillSlot, SkillDef>[] = [
   },
 ];
 
+// Exploration puzzles keep their original move set. Home and the combat RPG share these slots.
+const [water, wind, fire, volt, dark, stone] = LEGACY_SKILL_KITS;
+export const SKILL_KITS: readonly Record<SkillSlot, SkillDef>[] = [
+  {...water, Q: {...water.Q, name:'凝时回澜', shortName:'凝时', icon:'⌛', archetype:'time_stop',
+    duration:2.5, desc:'凝住身边的魔法现场；再按住 Q 倒放近六秒的野外变化，松手定格，再点 Q 恢复。战斗中定住近处敌人。'}},
+  {...wind, R: {...wind.Q, slot:'R', cooldown:9, damage:26, energyCost:0, energyGain:24,
+    desc:'三道岚刃呈扇形飞出再折返，沿两段路径切过目标。'},
+    Q: {...wind.R, slot:'Q', name:'天穹龙卷', shortName:'龙卷', archetype:'twister', cooldown:15, damage:50,
+      energyCost:100, energyGain:0, range:8, radius:2.4, desc:'召下风眼，按住 Q 引导移动；风柱经过火、霜与浅水会带上相应的元素。'}},
+  {...fire, R: {...fire.Q, slot:'R', cooldown:10, damage:30, energyCost:0, energyGain:24, radius:3.1,
+    desc:'近身火柱喷起，落下的小型熔岩弹覆盖周围。'},
+    Q: {...fire.Q, name:'天坠爆炎', shortName:'天坠', icon:'☀️', archetype:'blast', range:8, radius:5,
+      desc:'在落点上空展开符文环，坠火穿过法阵，引爆五米内的地面。'}},
+  {...volt, Q: {...volt.Q, desc:'雷柱结成牢笼，五道分叉落雷依次击中，收尾的接地电弧铺满牢笼。'}},
+  {...dark, R: {...dark.Q, slot:'R', damage:28, cooldown:10, energyCost:0, energyGain:24, radius:3.2,
+    desc:'在目标区域划开裂痕，短暂停顿后合力震碎空间。'},
+    Q: {...dark.R, slot:'Q', name:'蚀界黑洞', shortName:'黑洞', archetype:'singularity', cooldown:17, damage:64,
+      range:8, energyCost:100, energyGain:0, desc:'打开吸积盘，按住 Q 卷起附近木石，松手后黑洞坍缩并向四周弹出碎块。'}},
+  {...stone, R:{...stone.R,name:'裂地石脊'},
+    Q: {...stone.Q, name:'断界一线', shortName:'断界', icon:'✴', archetype:'cleave', range:12,
+      desc:'按 Q 定住镜头，再用左键或手指划线，松开切过沿线目标；右键或再次按 Q 取消。'}},
+];
+export const CHANNEL_NAMES = ['寒霜吐息','复苏之风','燃身龙息','引雷','引力牵引','蓄力碎地'] as const;
+
 export type ReactionKind =
   | 'Vaporize'
   | 'ElectroCharge'
@@ -268,6 +297,7 @@ export interface CombatHudSnapshot {
 /** Stateful ARPG skill cooldown, energy & 1.0s element-switch cooldown manager. */
 export interface SkillCheckpoint { energy:number; switchCd:number; cooldowns:[string,number][] }
 export class SkillRuntime {
+  constructor(private readonly kits = SKILL_KITS) {}
   checkpoint():SkillCheckpoint {
     return {energy:this.energy,switchCd:this.switchCd,cooldowns:Array.from(this.cds)};
   }
@@ -297,7 +327,7 @@ export class SkillRuntime {
   }
 
   canCast(el: number, slot: SkillSlot): {ok: boolean; reason?: 'cd' | 'energy'; cdLeft: number; def: SkillDef} {
-    const def = SKILL_KITS[el]?.[slot] ?? SKILL_KITS[0][slot];
+    const def = this.kits[el]?.[slot] ?? this.kits[0][slot];
     const cdLeft = this.getCooldown(el, slot);
     if (cdLeft > 0.01) return {ok: false, reason: 'cd', cdLeft, def};
     if (def.energyCost > 0 && this.energy + 0.01 < def.energyCost) {
@@ -339,7 +369,7 @@ export class SkillRuntime {
   }
 
   snapshot(el: number): CombatHudSnapshot {
-    const kit = SKILL_KITS[el] ?? SKILL_KITS[0];
+    const kit = this.kits[el] ?? this.kits[0];
     const slots: SkillSlot[] = ['E', 'R', 'Q'];
     return {
       element: el,

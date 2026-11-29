@@ -3,6 +3,17 @@ import {SERIF, paperCard, tagTexture} from '../home/paper';
 import {createChunkedGrassISM} from '../home/foliage/grass-ism';
 import {createBroadleafTreesISM} from '../home/foliage/tree-ism';
 import type {ZoneContext} from './types';
+
+/** Bury the complete footprint of a sign post on uneven ground. */
+export function signPostFoot(ground: ZoneContext['ground'], x: number, z: number, yaw: number, halfWidth: number, halfDepth: number) {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  let floor = ground(x, z);
+  for (const dx of [-halfWidth, halfWidth]) for (const dz of [-halfDepth, halfDepth]) {
+    floor = Math.min(floor, ground(x + dx * c + dz * s, z - dx * s + dz * c));
+  }
+  return floor - .14;
+}
+
 /**
  * Small shared builders for zone scenery. Everything is low-poly toon, instanced where it repeats.
  * Names matter for collision: trunks/posts are solid, `foliage`/`leaf`/`flower`/`grass`/`crop` are not.
@@ -11,16 +22,32 @@ export function signpost(z: ZoneContext, x: number, zz: number, yaw: number, tit
   const {T} = z, g = new T.Group(); g.name = 'signpost'; g.position.set(x, z.ground(x, zz), zz); g.rotation.y = yaw;
   g.userData.signTitle = title;
   const panelY = 1.75, panelHeight = .75, panelDepth = .16;
-  const postHeight = panelY - panelHeight / 2 + .045;
+  const top = panelY - panelHeight / 2 + .045;
   const wood = z.toon(0x8a6a48);
-  const leg = new T.CylinderGeometry(.060, .080, postHeight, 6);
   for (const dx of [-.62, .62]) {
-    const post = new T.Mesh(leg, wood); post.name = 'sign-support';
-    post.position.set(dx, postHeight / 2, 0); post.castShadow = true; g.add(post);
+    const px = x + dx * Math.cos(yaw), pz = zz - dx * Math.sin(yaw);
+    const foot = Math.min(g.position.y, signPostFoot(z.ground, px, pz, yaw, .08, .08)) - g.position.y;
+    const post = new T.Mesh(new T.CylinderGeometry(.060, .080, top - foot, 6), wood);
+    post.name = 'sign-support'; post.position.set(dx, (top + foot) / 2, 0);
+    post.castShadow = true; g.add(post);
   }
-  const tex = tagTexture(T, (c, w, h) => { paperCard(c, w, h); c.fillStyle = '#2f2a24'; c.textAlign = 'center'; c.font = `700 74px ${SERIF}`; c.fillText(title, w / 2 - 6, sub ? 118 : 150); if (sub) { c.font = `500 34px ${SERIF}`; c.fillStyle = '#6b5f50'; c.fillText(sub, w / 2 - 6, 180); } });
-  const paper = z.toon(0xffffff, {map: tex});
-  const board = new T.Mesh(new T.BoxGeometry(1.5, panelHeight, panelDepth), [wood, wood, wood, wood, paper, paper]);
+  function face(label:string) {
+    const tex=tagTexture(T,(c,w,h)=>{
+      paperCard(c,w,h);c.textAlign='center';c.textBaseline='middle';
+      function line(text:string,y:number,size:number,weight:number,ink:string) {
+        c.font=`${weight} ${size}px ${SERIF}`;
+        const fit=Math.min(1,(w-70)/Math.max(1,c.measureText(text).width));
+        c.font=`${weight} ${Math.floor(size*fit)}px ${SERIF}`;
+        c.fillStyle=ink;c.fillText(text,w/2,y);
+      }
+      line(label,sub?h*.43:h*.50,72,700,'#2f2a24');
+      if(sub)line(sub,h*.68,34,500,'#6b5f50');
+    });
+    return z.toon(0xffffff,{map:tex});
+  }
+  const front=face(title);
+  const back=title.includes('→')?face('← '+title.replace('→','').trim()):front;
+  const board = new T.Mesh(new T.BoxGeometry(1.5, panelHeight, panelDepth), [wood, wood, wood, wood, front, back]);
   board.name = 'sign-panel'; board.position.y = panelY; board.castShadow = true; g.add(board); return g;
 }
 /**

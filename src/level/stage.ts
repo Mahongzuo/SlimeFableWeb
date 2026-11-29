@@ -1,3 +1,4 @@
+import {activeMagicScreen} from '../magic/contracts';
 import * as THREE from 'three';
 /** Sky, fog and ink colours a theme hands to the stage. */
 export interface StageLook {skyTop: string; skyHorizon: string; fog: [number, number]; sun: string; sunIntensity: number; hemiSky: string; hemiGround: string; ink: string; wash: string}
@@ -24,6 +25,7 @@ void main(){
   float vig = smoothstep(0.55, 1.15, length((vUv - 0.5) * vec2(uRes.x/uRes.y, 1.0)) * 1.05); col = mix(col, uWash, vig * 0.14);
   col += (hash(floor(vUv * uRes / 1.5)) - 0.5) * 0.014; col = mix(uWash, col, uFade);
   gl_FragColor = vec4(col, 1.0);
+  gl_FragDepth = texture2D(tVisibleDepth,vUv).r;
   #include <colorspace_fragment>
 }`;
 /**
@@ -84,7 +86,11 @@ export class Stage {
     r.setRenderTarget(this.normals); r.setClearColor(0x8080ff, 1); r.clear(); r.render(this.scene, this.edgeCam);
     this.scene.overrideMaterial = null; this.scene.fog = fog;
     r.setClearColor(0xffffff, 1); r.setRenderTarget(this.opaque); r.clear(); r.render(this.scene, this.camera);
-    r.setRenderTarget(null); r.render(this.compScene, this.compCam);
-    slime?.render({color: this.opaque.texture, depth: this.opaque.depthTexture, time: this.time});
+    const spell = activeMagicScreen(r);
+    const graded = spell?.stageInput(this.size.x, this.size.y);
+    this.comp.depthTest = this.comp.depthWrite = !!graded;
+    r.setRenderTarget(graded ?? null); r.render(this.compScene, this.compCam);
+    slime?.render({color: this.opaque.texture, depth: this.opaque.depthTexture, time: this.time,target:graded});
+    if (graded) spell!.resolve(graded.texture, graded.depthTexture, this.camera, this.size.x, this.size.y, true);
   }
 }

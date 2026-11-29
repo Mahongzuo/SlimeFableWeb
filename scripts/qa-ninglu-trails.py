@@ -70,13 +70,15 @@ def run(browser,base):
         wings:[-8,8].map(x=>walk([[0,6.52],[x,6.52],[x,4.29]]))};}""")
     metrics['roomFloors']=routes
     p.evaluate('enter(-7.95,-5.15)')
-    look([-26.64,2.13,13.34],[-26.95,.93,10.58]);day=shot('kitchen-day')
+    look([-26.64,2.13,13.34],[-26.95,.93,10.58]);p.evaluate('step(16)');day=shot('kitchen-day')
+    assert p.evaluate('g.cottage.inside && postArgs.daylight>.8')
     p.evaluate("a.director.setTime(90);a.director.mode='rain';a.director.update(a.director.weather.time+70);step(3)")
     night=shot('kitchen-rain-night')
     area=(350,155,600,355)
     delta=ImageStat.Stat(ImageChops.difference(Image.open(day).crop(area),Image.open(night).crop(area))).mean
-    metrics['fixedLightDayNightDelta']=delta
-    assert max(delta)<2,delta
+    metrics['roomDayNightDelta']=delta
+    assert p.evaluate('g.cottage.inside && postArgs.daylight<.15')
+    assert max(delta)>10,delta
     p.evaluate("a.director.setTime(790);a.director.mode='clear';a.director.update(a.director.weather.time+80);enter(7.95,-5.15,3.38)")
     look([-15.46,4.43,13.24],[-15.08,3.64,10.75]);shot('upstairs')
     p.evaluate('enter(-8,4.3)')

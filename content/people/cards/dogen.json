@@ -1,0 +1,42 @@
+{
+  "id": "dogen",
+  "order": 15,
+  "name": "道元",
+  "island": "four-harbors",
+  "era": "镰仓时代",
+  "field": "禅宗",
+  "aliases": [
+    "Dōgen"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "削瘦轮廓",
+    "灰蓝袈裟与素色经卷"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "face": "angular",
+    "hair": "shaved",
+    "dress": "kasaya",
+    "cloth": "#4e5863",
+    "trim": "#a9aaa4",
+    "accent": "#b7976e",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "道元从中国回到日本传授禅法。他的讲说和写作以不同形式流传下来。",
+    "topics": [
+      {
+        "title": "谁记下了这些谈话",
+        "text": "弟子怀奘记录了道元的开示。今天所见《正法眼藏随闻记》保留了这种口头教学的痕迹。",
+        "source": "https://www.sotozen.com/eng/library/leaflet/Zuimonki/index.html"
+      },
+      {
+        "title": "《正法眼藏》",
+        "text": "道元还撰写《正法眼藏》。打开这部书，可以读到他围绕修行问题所作的一篇篇论述。",
+        "source": "https://www.sotozen.com/eng/library/shobogenzo/index.html"
+      }
+    ]
+  }
+}

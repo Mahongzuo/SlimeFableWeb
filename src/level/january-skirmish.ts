@@ -1,3 +1,4 @@
+import {elementForKey} from '../slime/elements';
 import {bindHelpHint,readingHelp} from './help-state';
 import './january-skirmish.css';
 import {seasonExhibit} from './season-entry';
@@ -119,7 +120,8 @@ addEventListener('keydown',e=>{
   if(phase!=='play' && !(flight&&phase==='finale'))return;
   if(movement.has(e.code)){actor.keys.add(e.code);return;}
   if(keys[e.code]){e.preventDefault();if(!e.repeat)engage(keys[e.code]);}
-  if(/^Digit[1-6]$/.test(e.code))actor.setElement(Number(e.code.slice(-1))-1);
+  const element=elementForKey(e.code);
+  if(element!==undefined)actor.setElement(element);
 });
 addEventListener('keyup',e=>{if(movement.has(e.code))actor.keys.delete(e.code);});addEventListener('blur',()=>engage('pause'));
 const canvas=stage.renderer.domElement as HTMLCanvasElement;let drag:{x:number; y:number; distance:number}|null=null;

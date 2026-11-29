@@ -1,0 +1,45 @@
+{
+  "id": "mozart",
+  "order": 22,
+  "name": "莫扎特",
+  "island": "atlantis",
+  "era": "古典主义时期",
+  "field": "音乐",
+  "aliases": [
+    "Wolfgang Amadeus Mozart"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "卷曲浅发与领巾",
+    "红色礼服和金边"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.93,
+    "age": "young",
+    "skin": "#e0b49a",
+    "hair": "curls",
+    "hairColor": "#d9d0b8",
+    "dress": "jacket",
+    "cloth": "#a94745",
+    "trim": "#e5c388",
+    "accent": "#f3e3bf",
+    "accessory": "scarf",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "莫扎特为《魔笛》作曲。这部歌剧在1791年的维也纳首次公演。",
+    "topics": [
+      {
+        "title": "谁把文字写成音乐",
+        "text": "《魔笛》的剧本出自席卡内德，莫扎特谱曲。舞台上的故事由对白和演唱一同推进。",
+        "source": "https://kv.mozarteum.at/en/work/die-zauberflote-7137"
+      },
+      {
+        "title": "从目录里找作品",
+        "text": "《魔笛》在科歇尔目录中编号为620。查这个编号，就能在乐谱和作品资料里找到同一部歌剧。",
+        "source": "https://kv.mozarteum.at/en/work/die-zauberflote-7137"
+      }
+    ]
+  }
+}

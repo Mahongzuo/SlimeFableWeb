@@ -1,0 +1,43 @@
+{
+  "id": "raman",
+  "order": 21,
+  "name": "拉曼",
+  "island": "atlantis",
+  "era": "近现代",
+  "field": "光学",
+  "aliases": [
+    "C. V. Raman"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "浅色头巾与西服",
+    "折光棱镜"
+  ],
+  "look": {
+    "height": 1.7,
+    "face": "long",
+    "skin": "#9e674c",
+    "cap": "turban",
+    "dress": "suit",
+    "cloth": "#414d5c",
+    "trim": "#f0e6d4",
+    "accent": "#685257",
+    "accessory": "none",
+    "tool": "prism"
+  },
+  "story": {
+    "intro": "印度物理学家拉曼观察光穿过物质后的散射。他发现其中少量光的频率发生变化。",
+    "topics": [
+      {
+        "title": "从一种光里找另一种光",
+        "text": "给物质照上单色光，研究散射光的频谱，可以找到与入射光频率不同的微弱成分。",
+        "source": "https://www.nobelprize.org/prizes/themes/the-nobel-prize-in-physics-1901-2000/"
+      },
+      {
+        "title": "微弱信号有什么用",
+        "text": "这些频率变化携带分子结构和运动的信息。拉曼光谱逐渐成为研究物质的一种工具。",
+        "source": "https://www.nobelprize.org/prizes/themes/the-nobel-prize-in-physics-1901-2000/"
+      }
+    ]
+  }
+}

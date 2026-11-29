@@ -1,3 +1,4 @@
+import {DEFAULT_ELEMENT,elementForKey} from '../slime/elements';
 import * as T from 'three';
 import {levels} from '../../content/levels/registry';
 import type {LandmarkPoint, LandmarkSpec} from '../../content/levels/types';
@@ -18,7 +19,7 @@ const stage=new Stage(areciboLook), save=new Save(), art=buildArecibo(stage,rout
 const baked=bakeRegion(stage,{root:art.solids,x0:-32,z0:-12,w:40,h:41,ground:()=>null,classify:()=> 'filled'});
 const boards=makeBoards(spec.board,spec.seed), climber={leg:0,t:0,launched:false};
 type Phase='intro'|'route'|'board'|'armed'|'transmit'|'done';
-let phase:Phase='intro', paused=false, time=0, elapsed=0, transmission=0, section=0, cursor=0, element=0;
+let phase:Phase='intro', paused=false, time=0, elapsed=0, transmission=0, section=0, cursor=0, element:number=DEFAULT_ELEMENT;
 let excursion=0, returning=false, bestMs=0, medal='', tape=false;
 const point:LandmarkPoint=[...spec.spawn], keys=new Set<string>();
 const ui=new LevelUI({start,resume,restart:()=>location.reload(),home:()=>location.href='./?from='+id},'11 月 16 日　/　1974');
@@ -69,7 +70,7 @@ function start(){if(phase!=='intro'||!slime.ready)return;phase='route';ui.panel(
 function resume(){if(phase==='done'){location.reload();return;}paused=false;ui.panel(null);ui.showHud(true);refresh();}
 function pause(){if(paused||!['route','board','armed'].includes(phase))return;paused=true;keys.clear();ui.showHud(false);ui.panelPause();}
 ui.root.addEventListener('click',e=>{if((e.target as HTMLElement).closest('[data-act="pause"]'))pause();},true);
-function setElement(i:number){element=i;slime.setElement(i);if(phase==='board')refresh();}
+function setElement(i:number){element=i;slime.setElement(i,true);if(phase==='board')refresh();}
 function contact(index:number){if(phase!=='board'||paused)return;const board=boards[section];cursor=index;
   energize(board,index,element===3);redrawScreen();refresh();}
 function undo(){if(phase!=='board'||paused)return;undoContact(boards[section]);redrawScreen();refresh();}
@@ -131,7 +132,8 @@ function press(code:string){
     if(excursion>0)return;
     if((code==='Space'&&leg.action==='jump')||(code==='KeyC'&&leg.action==='slide'))climber.launched=true;
   }else if(phase==='board'){
-    if(code==='Digit4'){setElement(3);return;}if(code==='Digit1'){setElement(0);return;}
+    const selected=elementForKey(code);
+    if(selected!==undefined){setElement(selected);return;}
     if(code==='KeyZ'){undo();return;}if(code==='Enter'){nextSection();return;}
     const b=boards[section],x=cursor%b.width,y=Math.floor(cursor/b.width);
     const dx=Number(code==='ArrowRight'||code==='KeyD')-Number(code==='ArrowLeft'||code==='KeyA');

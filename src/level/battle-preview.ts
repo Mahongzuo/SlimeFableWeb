@@ -1,3 +1,5 @@
+import {bindHelpHint,readingHelp} from './help-state';
+import {MagicRuntime} from '../magic/runtime';
 import './battle-preview.css';
 import * as T from 'three';
 import {Stage} from './stage';
@@ -222,7 +224,7 @@ function checkSkirmishPropAndElement(point:Vec,element:number,onScenery:boolean)
 }
 
 const actor=new SlimeCharacter(stage,{spawn,world:ship?fleetWorld():fieldWorld(),trainingTargets:[],battleTargets:cast.map(x=>x[1]),
- defaultAim:ship,burstOnEnemy:ship,onDodgePress:startDodge,input:true,ui:false,onToast:()=>{},
+ createMagic:ship?undefined:actor=>new MagicRuntime(actor),defaultAim:ship,burstOnEnemy:ship,onDodgePress:startDodge,input:true,ui:false,onToast:()=>{},
  onReady:()=>{if(phase==='intro')startMission();},
  onFire:()=>{
   if(phase!=='play')return;
@@ -451,9 +453,12 @@ actor.combat.nextHitMultiplier=t=>{
  return mult;
 };
 
+if(!ship)bindHelpHint(()=>phase==='won'?'战斗已完成。点「查看纪念品」打开结算。':
+ phase==='reward'||phase==='relic'?'从面板上选一枚战意印记，继续前往高坡或低道。':objective[progress.step]);
+
 const controls=ship
  ?'左键发射分身 · 1–6 切换六元素（火爆桶/水留洼/雷链电/风截弹/岩破盾）· X 收回分身 · F 交互 · 右键闪避'
- :'左键连击 · E/R/Q 技能 · 1–6 切元素打反应 · Tab 锁定 / T 切敌 · F 处决破韧敌人/敲战鼓 · H 喝凝露葫芦 · 右键闪避';
+ :'左键连击 · E/R 小技 · Q 元素爆发（风暗可长按，物系划线）· 1–6 切元素打反应 · Tab 锁定 / T 切敌 · F 处决破韧敌人/敲战鼓 · H 喝凝露葫芦 · 右键闪避';
 
 function openRelicDraft(round:number,kicker:string,title:string,isMissionReward:boolean){
  phase=isMissionReward?'reward':'relic';
@@ -895,8 +900,15 @@ function ending(dt:number){
 
 stage.camera.position.set(ship?4:4.2,3.4,spawn[2]+3.5);stage.camera.lookAt(0,.75,spawn[2]-4);
 const timer=new T.Clock();
+let helpOpen=false;
 function frame(){
  const realDt=Math.min(.05,timer.getDelta());
+ const help=readingHelp();
+ if(help!==helpOpen){
+  helpOpen=help;actor.setMenuPointer('help',help);
+  if(help)actor.keys.clear();
+ }
+ if(help)return;
  const dt=juice.step(realDt);
  if(phase==='play'&&actor.mode==='paused'){phase='pause';clearAction();panel('交战暂停',spec.title,controls,'继续交战');}
  telegraphs.beginFrame();
@@ -911,7 +923,7 @@ function frame(){
   if(!ship)style.step(realDt);
   for(const enemy of enemies){
    if(phase==='play'){
-    enemy.tick(sceneDt,dt,clock,before,contact);
+    if(!actor.magicFrozen(enemy.target))enemy.tick(sceneDt,dt,clock,before,contact);
     enemy.drawTelegraph(telegraphs);
    }
   }

@@ -6,6 +6,7 @@ import {meadowGroundMaterial,sampleInlandGrassColor} from '../world/terrain-mesh
 import {animalWaterHeight,waterBirdAnchor} from './preserve-water';
 import {disturbAnimalWater} from './water-waves';
 import {valleyWater} from '../zones/lake-water';
+import {signPostFoot} from '../zones/kit';
 import {climateMaterial} from './climate-material';
 import {detailAt,detailMaterial,PreserveImpostors,WildlifeLod,type Impostor,type PlantPose} from './foliage/preserve-lod';
 import {pathEdge,trailX,makeBoardwalk,makeTrailFence} from './preserve-trails';
@@ -92,19 +93,21 @@ async function grove(root:T.Group,id:string,poses:PlantPose[],stream?:GroveStrea
   });
   if(!stream)return;
   const near=sprites?27:14,far=sprites?55:36,color=new T.Color();
-  let age=0,lastX=Infinity,lastZ=Infinity;
+  let age=0,lastX=Infinity,lastZ=Infinity,lastMagic=0;
   stream.updates.push((cam,dt)=>{
-    if(age===1&&Math.hypot(cam.x-lastX,cam.z-lastZ)<.32)return;
+    const signature=poses.reduce((n,p,i)=>n+(i+1)*((p.magic?.burn??0)+2*(p.magic?.frost??0)+(p.magic?.broken?4:0)),0);
+    if(age===1&&signature===lastMagic&&Math.hypot(cam.x-lastX,cam.z-lastZ)<.32)return;
+    lastMagic=signature;
     lastX=cam.x;lastZ=cam.z;age=Math.min(1,age+dt*1.65);
     for(const {mesh} of batches)mesh.count=0;
     for(let i=0;i<poses.length;i++){
       const p=poses[i],distance=Math.hypot(cam.x-p.x,cam.z-p.z),weight=age*detailAt(distance,near,far);
       if(sprites)sprites[i].weight=1-weight;
-      if(weight<=.001)continue;
+      if(p.magic?.broken||weight<=.001)continue;
       for(const {mesh,matrices,cones} of batches){
         const coverage=cones?weight*detailAt(distance,9,16):weight;
         if(coverage<=.001)continue;
-        color.setRGB(coverage,1,1);
+        color.setRGB(coverage,1-(p.magic?.burn??0),1-(p.magic?.frost??0));
         mesh.setMatrixAt(mesh.count,matrices[i]);mesh.setColorAt(mesh.count++,color);
       }
     }
@@ -136,7 +139,7 @@ export class BiomePreserves {
    this.fields.splice(0).forEach(remove=>remove());this.horizon?.dispose();this.layouts.clear();
    for(const a of this.wildlife){a.model.dispose();a.motes.dispose();}this.wildlife=[];
    for(const o of [...this.root.children]){if(o.name==='北岸木栏')retirePlants(o as T.Group);o.userData.releaseWater?.();if(o instanceof T.Mesh)o.geometry.dispose();}
-   this.root.clear();this.root.add(this.plantsRoot);this.rects=preserveRects(tiles);
+   this.ctx.magicGroves=[];this.root.clear();this.root.add(this.plantsRoot);this.rects=preserveRects(tiles);this.ctx.magicPreserveRects=this.rects;
    const layout=preserveLayout(tiles);
    this.plotSites=this.rects.filter(r=>r.biome!=='trail').flatMap(r=>[-1,1].map((side,i)=>({r,i,
      name:(layout.find(z=>z.id===r.biome)?.name??'')+' · '+(i?'东坡':'西坡'),
@@ -179,7 +182,7 @@ export class BiomePreserves {
      geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
      geo.setAttribute('aSplat',new T.Float32BufferAttribute(splat,2));const mat=meadowGroundMaterial(this.ctx);
      const ground=new T.Mesh(geo,mat);ground.receiveShadow=true;ground.name=r.biome;this.root.add(ground);
-     if(r.biome==='trail' && r.minZ===142)this.sign(this.root,r.minX<0?'原始森林 · 北行':'芦影沼泽 · 北行',trailX(r,143)-1.95,preserveHeight(r,trailX(r,143)-1.95,143),143);
+     if(r.biome==='trail' && r.minZ===142)this.sign(this.root,r,r.minX<0?'原始森林 · 北行':'芦影沼泽 · 北行',trailX(r,143)-1.95,143);
      this.surfaces.push({min:[r.minX,r.minZ],max:[r.maxX,r.maxZ],height:0,grid:{width:n+1,height:m+1,values}});
      if(r.biome==='marsh'||r.biome==='bamboo'){
        // Water occupies the recessed central basin. Dry ground occludes its irregular banks.
@@ -224,7 +227,9 @@ export class BiomePreserves {
        if(asset==='redwood-tree'&&poses.some(p=>Math.hypot(p.x-x,p.z-z)<3.7))continue;
        const plant={x,z,y:asset==='waterside-lily'?.182:y,height:height*rand.range(.76,1.26),yaw:rand.range(0,Math.PI*2)};
        poses.push(plant);
-       if(sprites){const sprite={...plant,asset,weight:1};sprites.push(sprite);silhouettes.push(sprite);}
+       if(sprites){const magic={height:plant.height,burn:0,frost:0,broken:false};
+         Object.assign(plant,{magic});this.ctx.magicGroves.push(plant);
+         const sprite={...plant,magic,asset,weight:1};sprites.push(sprite);silhouettes.push(sprite);}
      }
      plans.push({asset,poses,sprites});
    }
@@ -251,7 +256,7 @@ export class BiomePreserves {
      for(let i=0;i<24;i++){const a=i*Math.PI/12,x=plot.x+4.65*Math.cos(a),z=plot.z+3.65*Math.sin(a);
        pebble.position.set(x,preserveHeight(r,x,z)+.055,z);pebble.scale.set(1.25,.6,.76);pebble.rotation.y=a;pebble.updateMatrix();stones.setMatrixAt(i,pebble.matrix);}
      group.add(stones);
-     this.sign(group,plot.name,plot.x-2.8,preserveHeight(r,plot.x-2.8,plot.z-2.9),plot.z-2.9);
+     this.sign(group,r,plot.name,plot.x-2.8,plot.z-2.9);
    }
  }
  private herd(r:PreserveRect,animals:readonly string[],silhouettes:Impostor[]){
@@ -266,12 +271,16 @@ export class BiomePreserves {
      this.wildlife.push({id:sp.id,r,key,model,motes,x,z,baseX:x,baseZ:z,phase:rand.next()*6,contact:rand.next(),step:1,flying:slug==='golden-eagle'});
    });
  }
- private sign(group:T.Group,label:string,x:number,y:number,z:number){
+ private sign(group:T.Group,r:PreserveRect,label:string,x:number,z:number){
+   const ground = (px:number,pz:number) => preserveHeight(r,px,pz);
+   const y = ground(x,z), top = y + .88;
+   const foot = signPostFoot(ground,x,z,0,.045,.055);
    const c=document.createElement('canvas');c.width=384;c.height=94;const g=c.getContext('2d')!;
    g.fillStyle='#546b58';g.fillRect(0,0,384,94);g.strokeStyle='#d3bd89';g.lineWidth=3;g.strokeRect(6,6,372,82);g.font='36px SimSun,serif';g.textAlign='center';g.fillStyle='#fff2d5';g.fillText(label,192,60);
    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
    const timber=new T.MeshStandardMaterial({color:0x745940}),lettering=new T.MeshBasicMaterial({map:t});
-   const post=new T.Mesh(new T.BoxGeometry(.09,.88,.11),timber);post.position.set(x,y+.44,z);post.name='preserve-sign-support';
+   const post=new T.Mesh(new T.BoxGeometry(.09,top-foot,.11),timber);
+   post.position.set(x,(top+foot)/2,z);post.name='preserve-sign-support';
    const panel=new T.Mesh(new T.BoxGeometry(1.58,.39,.15),[timber,timber,timber,timber,lettering,lettering]);
    panel.position.set(x,y+1.04,z);panel.name='preserve-sign-panel';group.add(post,panel);
  }

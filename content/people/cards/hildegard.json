@@ -1,0 +1,46 @@
+{
+  "id": "hildegard",
+  "order": 4,
+  "name": "希尔德加德",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "修院与音乐",
+  "aliases": [
+    "宾根的希尔德加德",
+    "Hildegard of Bingen"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白色护颊与深色面纱",
+    "手执装订乐书"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.93,
+    "age": "elder",
+    "presentation": "feminine",
+    "hair": "bun",
+    "cap": "veil",
+    "dress": "habit",
+    "cloth": "#373f51",
+    "trim": "#e2d8ba",
+    "accent": "#c3a156",
+    "accessory": "pendant",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "宾根的希尔德加德是一位修院院长。她写作，也为可以在修院唱诵的词谱曲。",
+    "topics": [
+      {
+        "title": "《认识道路》是怎样的书",
+        "text": "《认识道路》（Scivias）记录了她叙述的宗教异象，以及她对这些异象的解释。",
+        "source": "https://www.vatican.va/content/benedict-xvi/en/audiences/2010/documents/hf_ben-xvi_aud_20100908.html"
+      },
+      {
+        "title": "听见修院里的歌",
+        "text": "她为礼仪歌唱创作词曲。读她的作品时，除了看文字，也可以听那些文字如何被唱出。",
+        "source": "https://www.vatican.va/content/benedict-xvi/en/audiences/2010/documents/hf_ben-xvi_aud_20100908.html"
+      }
+    ]
+  }
+}

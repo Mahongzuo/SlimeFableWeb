@@ -19,6 +19,7 @@ interface Site {
   onBoat?: boolean;
   hull?: T.Object3D;
   direction: [number, number];
+  castPoint?: [number, number];
   spot: (x: number, z: number) => FishSpot;
   level: (x: number, z: number) => number;
   wet: (x: number, z: number) => boolean;
@@ -26,15 +27,21 @@ interface Site {
   returnPort?: () => void;
 }
 const helpText =
-  '靠近钓台按 F，或登船后按 R。点击水面选点，按 F 也可朝前抛竿。浮漂下沉时按 F 提竿。按住 F 或收线按钮拉近鱼，张力偏高就松手。鱼往右冲时按 A，往左冲时按 D。保持适中张力可捞起宝箱。成功后可继续钓或收竿回到原位。Esc 收竿，Alt 临时使用鼠标。';
+  '靠近钓台按 F，或登船后按 R。点击十二米内较深的水面，或按 F 向默认落点抛竿。点到浅滩时，往水中央重选。浮漂下沉时按 F 提竿。按住 F 或收线按钮拉近鱼，张力偏高就松手。鱼往右冲时按 A，往左冲时按 D。保持适中张力可捞起宝箱。成功后可继续钓或收竿回到原位。Esc 收竿，Alt 临时使用鼠标。';
 export class HarborAngling {
   site: Site | null = null;
   session: FishingSession | null = null;
   private root = new T.Group();
-  private fish?: T.Group;
+  private fish?: ReturnType<typeof anglingFish>;
   private otter?: OtterCompanion;
   private origin = new T.Vector3();
   private target = new T.Vector3();
+  private hasAim = false;
+  private reelReachFloor = 0;
+  private fishApproach = new T.Vector3();
+  private fishLead = new T.Vector3();
+  private fishContact = new T.Vector3();
+  private fishYaw = 0;
   private cameraPos = new T.Vector3();
   private look = new T.Vector3();
   private motion = new T.Vector3();
@@ -129,7 +136,7 @@ export class HarborAngling {
   }
   private polyline(color: number) {
     const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(27), 3));
+    g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(30), 3));
     const l = new T.Line(g, new T.LineBasicMaterial({ color }));
     l.frustumCulled = false;
     return l;
@@ -169,18 +176,15 @@ export class HarborAngling {
     const [dx, dz] = site.direction;
     this.lureIndex = equippedLure(this.deps.life);
     this.target.copy(this.origin).add(new T.Vector3(dx * 5, 0, dz * 5));
-    let found = false;
+    this.hasAim = false;
+    if(site.castPoint)this.selectAim(...site.castPoint);
     for (const angle of [0, 0.24, -0.24, 0.52, -0.52, 0.85, -0.85]) {
+      if(this.hasAim)break;
       for (const d of [4.8, 6, 7.5, 3.4, 9]) {
         const x = this.origin.x + d * (dx * Math.cos(angle) - dz * Math.sin(angle)),
           z = this.origin.z + d * (dz * Math.cos(angle) + dx * Math.sin(angle));
-        if (site.wet(x, z)) {
-          this.target.set(x, site.level(x, z), z);
-          found = true;
-          break;
-        }
+        if(this.selectAim(x,z))break;
       }
-      if (found) break;
     }
     this.bob.visible = false;
     this.line.visible = false;
@@ -195,6 +199,38 @@ export class HarborAngling {
     this.otter.setPositionImmediate(this.otterAnchor.x, this.otterAnchor.z, Math.atan2(dx, dz));
     this.deps.slime.setMenuPointer('angling', true);
     this.paint();
+  }
+  private canCast(x:number,z:number) {
+    return Math.hypot(x-this.origin.x,z-this.origin.z)<=12 && this.site!.wet(x,z);
+  }
+  private selectAim(x:number,z:number) {
+    if(!this.canCast(x,z))return false;
+    this.target.set(x,this.site!.level(x,z),z);
+    this.hasAim=true;
+    return true;
+  }
+  private prepareFishPath() {
+    const site=this.site!, path=this.target.clone().sub(this.origin).setY(0);
+    const steps=Math.max(1,Math.ceil(path.length()/.35));
+    this.reelReachFloor=1;
+    for(let i=steps-1;i>0;i--){
+      const reach=i/steps;
+      if(!site.wet(this.origin.x+path.x*reach,this.origin.z+path.z*reach))break;
+      this.reelReachFloor=reach;
+    }
+    path.normalize();
+    const side=new T.Vector3(path.z,0,-path.x);
+    this.fishApproach.copy(this.target);
+    approach: for(const distance of [1.55,.8]){
+      for(const direction of [path,side,side.clone().negate()]){
+        if(![.25,.5,.75,1].every(step=>site.wet(
+          this.target.x+direction.x*distance*step,this.target.z+direction.z*distance*step)))continue;
+        this.fishApproach.addScaledVector(direction,distance);
+        break approach;
+      }
+    }
+    this.fishLead.copy(this.fishApproach);
+    this.fishYaw=Math.atan2(this.fishApproach.z-this.target.z,this.target.x-this.fishApproach.x);
   }
   private chooseOtterWater() {
     const site=this.site!;
@@ -218,13 +254,13 @@ export class HarborAngling {
     this.paint();
   }
   private rejectCast() {
-    this.note.textContent='请选择十二米内的水面，避开岸石和甲板';
+    this.note.textContent='请选择十二米内较深的水面，避开浅滩、岸石和甲板';
     this.noticeUntil=performance.now()+1600;
   }
   private noticeUntil=0;
   private cast(point = this.target) {
     const site = this.site!;
-    if (!site.wet(point.x, point.z) || Math.hypot(point.x - this.origin.x, point.z - this.origin.z) > 12) {
+    if (!this.canCast(point.x,point.z)) {
       this.rejectCast();
       return;
     }
@@ -232,6 +268,7 @@ export class HarborAngling {
     this.target.copy(point);
     this.chooseOtterWater();
     this.target.y = site.level(point.x, point.z);
+    this.prepareFishPath();
     const { life, ctx } = this.deps,
       historyDay = this.deps.isHistoryDay(),
       bonus = fishingBonuses(life);
@@ -404,7 +441,7 @@ export class HarborAngling {
     if(this.help || performance.now()>this.noticeUntil)this.note.textContent = this.help
       ? helpText
       : phase === 'aim'
-        ? waterNames[this.site.spot(this.target.x, this.target.z)] + ' · 点水面，或按 F 向前抛竿'
+        ? waterNames[this.site.spot(this.target.x, this.target.z)] + ' · 点较深的水面，或按 F 抛向默认落点'
         : phase === 'reel'
           ? '张力 ' +
             Math.round(s!.tension * 100) +
@@ -449,8 +486,9 @@ export class HarborAngling {
       const ot=this.otter!;
       ot.position.add(this.motion);
     }
-    const [dx, dz] = site.direction,
-      s = this.session;
+    const direction=this.target.clone().sub(this.origin).setY(0).normalize();
+    const [dx, ,dz] = direction.lengthSq()>0 ? direction.toArray() : [site.direction[0],0,site.direction[1]];
+    const s = this.session;
     if (!this.help) {
       s?.update(dt, this.held, this.lean);
       this.castTime += dt;
@@ -482,10 +520,18 @@ export class HarborAngling {
     });
     ot.group.position.y = ot.position.y + water;
     ot.consumeWaveImpulses();
-    const reach = s?.phase === 'reel' ? Math.max(0.25, 1 - 0.74 * s.progress) : 1;
+    const reach = s?.phase === 'reel' ? Math.max(this.reelReachFloor, 1 - .74 * T.MathUtils.clamp(s.progress,0,1)) : 1;
     const cast = Math.min(1, this.castTime / 0.6);
     const u = cast * reach;
     this.bob.position.copy(this.origin).lerp(this.target, u);
+    if(s?.phase==='reel'){
+      const spread=s.fishPos-.5;
+      const x=this.bob.position.x+dz*spread,z=this.bob.position.z-dx*spread;
+      if(site.wet(x,z)){
+        this.bob.position.x=x;
+        this.bob.position.z=z;
+      }else if(!site.wet(this.bob.position.x,this.bob.position.z))this.bob.position.copy(this.target);
+    }
     this.bob.position.y =
       T.MathUtils.lerp(this.origin.y + 0.95, site.level(this.bob.position.x, this.bob.position.z), cast) +
       Math.sin(cast * Math.PI) * 1.32 +
@@ -518,7 +564,8 @@ export class HarborAngling {
       previous.copy(tip);
     }
     this.shaft.instanceMatrix.needsUpdate = true;
-    this.ripple.visible = !s || cast >= 1 && !this.finished;
+    const mouth=this.updateFish(t,dt,dx,dz);
+    this.ripple.visible = this.hasAim && (!s || cast >= 1 && !this.finished);
     if (this.ripple.visible) {
       const pulse = (this.castTime * (s?.phase === 'bite' ? 2 : 1)) % 1;
       this.ripple.scale.setScalar(0.1 + 0.52 * pulse);
@@ -526,37 +573,20 @@ export class HarborAngling {
       this.ripple.position.copy(s?this.bob.position:this.target);
       this.ripple.position.y = site.level(this.ripple.position.x,this.ripple.position.z) + 0.026;
     }
+    const lineEnd=mouth??this.bob.position;
+    const float=this.bob.position;
     const rope = this.line.geometry.attributes.position;
     for (let j = 0; j < 9; j++) {
       const f = j / 8;
       rope.setXYZ(
         j,
-        T.MathUtils.lerp(tip.x, this.bob.position.x, f),
-        T.MathUtils.lerp(tip.y, this.bob.position.y, f) - Math.sin(f * Math.PI) * (0.25 - 0.21 * bend),
-        T.MathUtils.lerp(tip.z, this.bob.position.z, f),
+        T.MathUtils.lerp(tip.x, float.x, f),
+        T.MathUtils.lerp(tip.y, float.y, f) - Math.sin(f * Math.PI) * (0.25 - 0.21 * bend),
+        T.MathUtils.lerp(tip.z, float.z, f),
       );
     }
+    rope.setXYZ(9,lineEnd.x,lineEnd.y,lineEnd.z);
     rope.needsUpdate = true;
-    if (this.fish && s) {
-      this.fish.visible = s.phase !== 'cast' && s.phase !== 'escaped';
-      this.fish.position.copy(this.bob.position);
-      const spread =
-        s.phase === 'wait' ? Math.min(1.6, s.timer * 0.32) : s.phase === 'reel' ? s.fishPos - 0.5 : 0;
-      this.fish.position.x += dz * spread;
-      this.fish.position.z -= dx * spread;
-      this.fish.position.y -= 0.2 + Math.sin(t * 3) * 0.05;
-      if (s.phase === 'reel')
-        this.fish.position.y +=
-          Math.max(0, Math.sin(this.castTime * 3.4) - 0.71) * 2.2 * Math.abs(s.fishPos - 0.5) * 2;
-      this.fish.rotation.y = -heading + Math.sin(t * 5) * 0.28;
-      this.fish.scale.setScalar(T.MathUtils.clamp(s.catch.size / 90, 0.38, 1.65));
-      if (s.phase === 'caught') {
-        this.fish.position
-          .copy(ot.group.position)
-          .add(new T.Vector3(dx * 0.46, 0.56 + Math.sin(t * 3) * 0.04, dz * 0.46));
-        this.bob.visible = this.line.visible = false;
-      }
-    }
     const victory = s?.phase === 'caught',
       factor = 1 - Math.exp(-4 * dt);
     const focus = victory
@@ -586,6 +616,43 @@ export class HarborAngling {
       this.paintTime = t + 0.1;
       this.paint();
     }
+  }
+  private updateFish(t:number,dt:number,dx:number,dz:number) {
+    const fish=this.fish,s=this.session;
+    if(!fish||!s)return;
+    fish.visible=s.phase!=='cast' && s.phase!=='escaped';
+    if(!fish.visible)return;
+    const size=T.MathUtils.clamp(s.catch.size/90,.38,1.65);
+    fish.scale.setScalar(size);
+    if(s.phase==='caught'){
+      fish.position.copy(this.otter!.group.position);
+      fish.position.x+=dx*.46;
+      fish.position.y+=.56+Math.sin(t*3)*.04;
+      fish.position.z+=dz*.46;
+      fish.rotation.y=Math.atan2(-dx,-dz)+Math.sin(t*5)*.12;
+      this.bob.visible=this.line.visible=false;
+      return;
+    }
+    const contact=this.fishContact.copy(this.bob.position);
+    if(s.phase==='wait'){
+      const remaining=T.MathUtils.clamp(s.timer/3.2,0,1);
+      contact.x=T.MathUtils.lerp(contact.x,this.fishApproach.x,remaining);
+      contact.z=T.MathUtils.lerp(contact.z,this.fishApproach.z,remaining);
+    }
+    contact.y-=.16+Math.sin(t*3)*.025;
+    if(s.phase==='reel'){
+      contact.y+=Math.max(0,Math.sin(this.castTime*3.4)-.71)*4.4*Math.abs(s.fishPos-.5);
+      this.bob.position.y=Math.max(this.bob.position.y,contact.y+.08);
+    }
+    const vx=contact.x-this.fishLead.x,vz=contact.z-this.fishLead.z;
+    if(vx*vx+vz*vz>1e-8){
+      const turn=Math.atan2(-vz,vx)-this.fishYaw;
+      this.fishYaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-20*dt));
+    }
+    this.fishLead.copy(contact);
+    fish.rotation.y=this.fishYaw+Math.sin(t*6)*.13;
+    fish.position.copy(fish.mouth).multiplyScalar(size).applyQuaternion(fish.quaternion).negate().add(contact);
+    return s.phase==='bite'||s.phase==='reel'?contact:undefined;
   }
   stop() {
     if (!this.site) return;

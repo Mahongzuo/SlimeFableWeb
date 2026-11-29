@@ -134,21 +134,22 @@ def photograph_house(p):
         ('kitchen',[-26.72,.215,12.31],[-26.64,2.13,13.34],[-26.95,.93,10.58]),
         ('interior-day',[-26.72,.215,12.31],[-26.64,2.13,13.34],[-26.95,.93,10.58]),
     ]:
-        p.evaluate("([pos,eye,target])=>{s.teleport(pos);look(eye,target);step(2)}",[pos,eye,target]);shot(p,name)
+        p.evaluate("([pos,eye,target])=>{s.teleport(pos);look(eye,target);step(16)}",[pos,eye,target]);shot(p,name)
+    assert p.evaluate("g.cottage.inside && a.pipeline.postHook.finalMat.uniforms.uDaylight.value>.8")
     p.evaluate("a.director.setTime(90);a.director.mode='rain';a.director.update(a.director.weather.time+65);step(5)")
-    assert p.evaluate("a.director.weather.rain>.8 && a.director.sky.daylight<.15")
+    assert p.evaluate("a.director.weather.rain>.8 && a.pipeline.postHook.finalMat.uniforms.uDaylight.value<.15")
     shot(p,'interior-rain-night')
     bounds=(72,100,340,360)
     a=Image.open(OUT/'home-companions-interior-day.jpg').crop(bounds)
     b=Image.open(OUT/'home-companions-interior-rain-night.jpg').crop(bounds)
     delta=ImageStat.Stat(ImageChops.difference(a,b)).mean
-    assert max(delta)<2, delta
+    assert max(delta)>10, delta
     print('resident walls day / rain-night RGB difference',delta,flush=True)
     # The moon gate must have a continuous opening above the stone sill.
     result=p.evaluate("""()=>{const obj=g.cottage.parts.find(n=>n.name==='SM_Moon_Gate'),T=a.ctx.THREE;
         obj.updateWorldMatrix(true,true);
         const cast=(x,y)=>new T.Raycaster(new T.Vector3(-21+x,.14+y,24.6),new T.Vector3(0,0,-1),0,3.7).intersectObject(obj,true).length;
-        return {pass:[-.43,0,.43].flatMap(x=>[.23,.62,1.12].map(y=>cast(x,y))),jamb:cast(3.58,1.24)}}""")
+        return {pass:[-.43,0,.43].flatMap(x=>[.23,.62,1.12].map(y=>cast(x,y))),jamb:cast(1.4,1.24)}}""")
     assert not any(result['pass']) and result['jamb']>0,result
 
 def residence(browser,base):

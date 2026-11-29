@@ -7,7 +7,7 @@ import {climateMaterial} from '../climate-material';
 const entries:Record<string,{row:number;span:number;center:number;tile:number[]}>=atlasEntries;
 const noise='fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))';
 export const detailAt=(d:number,near:number,far:number)=>1-T.MathUtils.smoothstep(d,near,far);
-export interface PlantPose {x:number;y:number;z:number;height:number;yaw:number}
+export interface PlantPose {x:number;y:number;z:number;height:number;yaw:number;magic?:{height:number;burn:number;frost:number;broken:boolean}}
 export interface Impostor extends PlantPose {asset:string;weight:number;owner?:T.Group}
 
 /** Cutout geometry writes scene depth. Near and far representations claim complementary pixels. */
@@ -16,10 +16,14 @@ export function detailMaterial(source:T.Material,range:{value:T.Vector2},instanc
   mat.onBeforeCompile=function(shader,renderer){
     compile.call(this,shader,renderer);
     shader.uniforms.detailInterval=range;
+    if(instanced){
+      shader.fragmentShader='varying vec2 vWildTree;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.027,.017,.013),vWildTree.x*.93);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.54,.79,.91),vWildTree.y*.86);');
+      shader.vertexShader='varying vec2 vWildTree;\n'+shader.vertexShader;
+    }
     shader.fragmentShader='uniform vec2 detailInterval; varying float vDetail;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
       float grain=${noise}; if(grain<detailInterval.x || grain>=min(vDetail,detailInterval.y))discard;`);
     shader.vertexShader='varying float vDetail;\n'+shader.vertexShader.replace('#include <color_vertex>',
-      instanced?T.ShaderChunk.color_vertex.replace('vColor.xyz *= instanceColor.xyz;', 'vDetail=instanceColor.r;'):'#include <color_vertex>\n vDetail=1.;');
+      instanced?T.ShaderChunk.color_vertex.replace('vColor.xyz *= instanceColor.xyz;', 'vDetail=instanceColor.r; vWildTree=vec2(1.)-instanceColor.gb;'):'#include <color_vertex>\n vDetail=1.;');
   };
   mat.customProgramCacheKey=()=>key+'-preserve-dither-'+Number(instanced);
   return mat;
@@ -35,14 +39,16 @@ export class PreserveImpostors{
     atlas??=new T.TextureLoader().load('/models/companions/preserve-impostors.webp');
     atlas.colorSpace=T.SRGBColorSpace;
     const geo=new T.PlaneGeometry(1,1);
+    const magic=new T.InstancedBufferAttribute(new Float32Array(items.length*2),2).setUsage(T.DynamicDrawUsage);
+    geo.setAttribute('wildTree',magic);
     this.frame=new T.InstancedBufferAttribute(new Float32Array(items.length*4),4).setUsage(T.DynamicDrawUsage);
     geo.setAttribute('frameData',this.frame);
     this.rect=new T.InstancedBufferAttribute(new Float32Array(items.length*4),4).setUsage(T.DynamicDrawUsage);
     geo.setAttribute('tileRect',this.rect);
     const mat=new T.ShaderMaterial({uniforms:{map:{value:atlas},sun:ctx.U.uSunDir},
-      vertexShader:`attribute vec4 frameData,tileRect; varying vec2 tile; varying vec2 nextTile; varying float turn; varying float cut; varying float canopy;
+      vertexShader:`attribute vec2 wildTree; varying vec2 vWildTree;attribute vec4 frameData,tileRect; varying vec2 tile; varying vec2 nextTile; varying float turn; varying float cut; varying float canopy;
       void main(){
-        vec3 root=instanceMatrix[3].xyz;
+        vWildTree=wildTree;vec3 root=instanceMatrix[3].xyz;
         vec2 delta=cameraPosition.xz-root.xz;
         vec2 dir=delta/max(.0001,length(delta)), right=vec2(dir.y,-dir.x);
         vec3 world=root+vec3(right.x*position.x,position.y,right.y*position.x)*instanceMatrix[0].x;
@@ -52,11 +58,11 @@ export class PreserveImpostors{
         nextTile=tileRect.xy+(uv+vec2(mod(column+1.,8.),0.))*tileRect.zw; turn=smoothstep(.16,.84,fract(angle));
         cut=frameData.z;canopy=frameData.w;climatePoint=world;
         gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
-      }`,fragmentShader:`uniform sampler2D map;uniform vec3 sun;varying vec2 tile;varying vec2 nextTile;varying float turn;varying float cut;varying float canopy;
+      }`,fragmentShader:`varying vec2 vWildTree;uniform sampler2D map;uniform vec3 sun;varying vec2 tile;varying vec2 nextTile;varying float turn;varying float cut;varying float canopy;
         void main(){vec4 a=texture2D(map,tile), b=texture2D(map,nextTile);
         float alpha=mix(a.a,b.a,turn);if(alpha<.28||${noise}<1.-cut)discard;
         vec4 c=vec4(mix(a.rgb*a.a,b.rgb*b.a,turn)/alpha,1.);
-        vec4 diffuseColor=c;
+        c.rgb=mix(c.rgb,vec3(.027,.017,.013),vWildTree.x*.93);c.rgb=mix(c.rgb,vec3(.54,.79,.91),vWildTree.y*.86);vec4 diffuseColor=c;
         #include <alphamap_fragment>
         vec3 light=mix(vec3(.065,.095,.15),vec3(.95,.99,.94),smoothstep(-.08,.42,sun.y));
         gl_FragColor=vec4(mix(c.rgb,diffuseColor.rgb,canopy)*light,1.);
@@ -71,15 +77,16 @@ export class PreserveImpostors{
   update(){
     let count=0;
     for(const p of this.items){
-      if(p.weight<=.001||p.owner?.visible===false)continue;
+      if(p.magic?.broken||p.weight<=.001||p.owner?.visible===false)continue;
       const entry=entries[p.asset],span=p.height*entry.span;
       this.matrix.makeScale(span,span,span).setPosition(p.x,p.y+p.height*entry.center,p.z);
       this.mesh.setMatrixAt(count,this.matrix);
+      (this.mesh.geometry.getAttribute('wildTree') as T.InstancedBufferAttribute).setXY(count,p.magic?.burn??0,p.magic?.frost??0);
       const [u,v,du,dv]=entry.tile;this.rect.setXYZW(count,u,v,du,dv);
       this.frame.setXYZW(count,entry.row,p.yaw,p.weight,p.asset==='redwood-tree'||p.asset.startsWith('nature-')?1:0);count++;
     }
     this.mesh.count=count;this.mesh.visible=count>0;
-    if(count){this.mesh.instanceMatrix.needsUpdate=true;this.frame.needsUpdate=true;this.rect.needsUpdate=true;}
+    if(count){this.mesh.instanceMatrix.needsUpdate=true;this.frame.needsUpdate=true;this.rect.needsUpdate=true;(this.mesh.geometry.getAttribute('wildTree') as T.InstancedBufferAttribute).needsUpdate=true;}
   }
   dispose(){this.mesh.removeFromParent();this.mesh.dispose();this.mesh.geometry.dispose();(this.mesh.material as T.Material).dispose();}
 }

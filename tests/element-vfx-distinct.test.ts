@@ -9,14 +9,20 @@ import {
   ELEMENT_SLASH_STYLES,
 } from '../src/slime/slash-vfx';
 import {SkillVfxSystem, type SkillEffectCallbacks} from '../src/slime/skill-vfx';
-import {SKILL_KITS} from '../src/slime/skills';
-import {DEFAULT_ELEMENT, elements} from '../src/slime/elements';
+import {LEGACY_SKILL_KITS,SKILL_KITS} from '../src/slime/skills';
+import {DEFAULT_ELEMENT, ELEMENT_ORDER, elementForKey, elementShortcut, elements} from '../src/slime/elements';
 import {Combat} from '../src/slime/combat';
 import type {Vec} from '../src/slime/types';
 
 test('default slime element is Wind (1) and Physical trail is parallax crater', () => {
   assert.equal(DEFAULT_ELEMENT, 1, 'default element must be Wind (1)');
   assert.equal(elements[DEFAULT_ELEMENT].name, '风');
+  assert.deepEqual(ELEMENT_ORDER.map(id=>elements[id].name), ['风','火','水','雷','物','暗']);
+  for(const [i,id] of ELEMENT_ORDER.entries()){
+    assert.equal(elementForKey('Digit'+(i+1)),id);
+    assert.equal(elementShortcut(id),i+1);
+  }
+  assert.equal(elementForKey('Digit8'),undefined);
   assert.equal(elements[5].trail, '重压砸坑');
 
   const combat = new Combat([]);
@@ -132,7 +138,7 @@ test('skills: every element uses three different mechanics, and the bodies are b
   // 3. Each skill is cast alone: what it builds, when it lands, and that it cleans up after itself.
   const builds = new Map<string, string>();
   for (let el = 0; el < 6; el++) {
-    for (const def of Object.values(SKILL_KITS[el])) {
+    for (const def of Object.values(LEGACY_SKILL_KITS[el])) {
       const scene = new THREE.Scene();
       const vfx = new SkillVfxSystem({THREE, scene});
       const hits: {center: Vec; def: any; burst: boolean}[] = [];
@@ -196,7 +202,7 @@ test('skills: every element uses three different mechanics, and the bodies are b
       slash.playSwing(el, c, [0, 0, 0], [0, 0, -1], 0.24);
       slash.update(0.04, c * 0.1 + el);
     }
-    for (const def of Object.values(SKILL_KITS[el])) {
+    for (const def of Object.values(LEGACY_SKILL_KITS[el])) {
       skill.triggerSkill(def, [0, 0, 0], [0, 0, -1], cb);
     }
   }
@@ -218,4 +224,26 @@ test('skills: every element uses three different mechanics, and the bodies are b
   skill.dispose();
   assert.equal(slash.activeSwings, 0);
   assert.equal(skill.activeCount, 0);
+});
+
+import {SpellPress} from '../src/magic/spell-controls';
+
+test('home magic gesture separates taps, holds and pointer cancellation across frame rates',()=>{
+  const events:string[]=[];
+  const press=new SpellPress((el,phase)=>events.push(el+'-'+phase),()=>events.push('tap'));
+  press.begin(1,2,0);press.end(1,279);
+  press.begin(2,0,300);press.end(88,400);press.step(580,.03);press.end(2,680);
+  press.begin(7,5,700);press.step(990,.02);press.cancel(7);press.end(7,1210);
+  press.begin(8,1,1300);press.cancel();press.end(8,1620);
+  // Even when the GPU missed the threshold frame a long press never leaks a normal attack.
+  press.begin(9,3,1700);press.end(9,2100);
+  assert.deepEqual(events,['tap','0-start','0-hold','0-release','5-start','5-hold','5-cancel','3-start','3-release']);
+});
+
+test('home and combat RPG share six distinct ultimates and reslotted R skills',()=>{
+  assert.deepEqual(SKILL_KITS.map(kit=>kit.Q.archetype),['time_stop','twister','blast','storm','singularity','cleave']);
+  assert.deepEqual(SKILL_KITS.map(kit=>kit.R.archetype),['ring','boomerang','eruption','chain','rend','fissure']);
+  for(const kit of SKILL_KITS){
+    assert.equal(kit.R.slot,'R');assert.equal(kit.R.energyCost,0);assert.equal(kit.Q.slot,'Q');assert.equal(kit.Q.energyCost,100);
+  }
 });

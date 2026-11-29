@@ -1,3 +1,4 @@
+import {marineHorizon} from './marine-horizon';
 import {OCEAN_CAUSTICS_GLSL} from './ocean-light';
 import {islandBed, type SeaIsland} from '../voyage-islands';
 import {VoyageWake, WAKE_SAMPLE, voyageChop} from './voyage-wake';
@@ -494,6 +495,7 @@ uniform float uL1;
 uniform float uCloudCover;
 uniform float uWindScale;
 
+${marineHorizon}
 varying vec3 vWorldPos;
 varying vec4 vScreenPos;
 varying float vWaveCrest;
@@ -501,6 +503,12 @@ varying float vDist;
 varying vec2 vSwellSlope;
 
 void main() {
+  // Distant waves converge to the dome before the mesh ends. In this zone
+  // the projected waves are subpixel, so skip all near-water shading.
+  if(vDist>=2450. && cameraPosition.y>uSeaLevel){
+    gl_FragColor=vec4(seaAirlight(horizonRadiance(vWorldPos.xz-cameraPosition.xz,tSkyView,tCloudPano,uUseClouds,uDaylight)),1.);
+    return;
+  }
   // Island SDF: x = metres offshore, y = seabed height, z = owned-land box distance
   vec2 sdfUV = (vWorldPos.xz - uIslandBounds.xy) * uIslandBounds.zw;
   float inBounds = step(0.002, sdfUV.x) * step(sdfUV.x, 0.998) * step(0.002, sdfUV.y) * step(sdfUV.y, 0.998);
@@ -778,6 +786,10 @@ void main() {
 
   col *= mix(.85, 1., cloudSun);
 
+  if(vDist>650.){
+    vec3 air=horizonRadiance(vWorldPos.xz-cameraPosition.xz,tSkyView,tCloudPano,uUseClouds,uDaylight);
+    col=mix(col,seaAirlight(air),smoothstep(650.,2450.,vDist));
+  }
   float edgeAlpha = smoothstep(0.0, 0.08, max(mix(1.0, thick, hasBed), sdf.x * 0.15));
   gl_FragColor = vec4(col, max(edgeAlpha, foam * smoothstep(0.0, 0.015, thick)));
 }`;

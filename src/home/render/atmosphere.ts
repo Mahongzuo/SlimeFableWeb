@@ -1,3 +1,5 @@
+import {marineHorizon} from './marine-horizon';
+import {SEA_LEVEL} from '../layout';
 import * as THREE from 'three';
 import type {HomeRenderParams} from './params';
 
@@ -19,6 +21,7 @@ const float R_ATMO = 6460.0;
 const float H_RAYLEIGH = 8.0;
 const float H_MIE = 1.2;
 
+uniform float uSourceIsland;
 uniform float uRayleighScale;
 uniform float uMieScale;
 uniform float uMieG;
@@ -248,8 +251,16 @@ void main() {
   // Vivid cerulean zenith fading cleanly into luminous sky-aqua horizon (lets white clouds pop!)
   float clearDay = smoothstep(0.02, 0.28, sunDir.y) * (1.0 - uCloudStorm * 0.85);
   float elev = smoothstep(0.02, 0.50, max(rd.y, 0.0));
-  vec3 animeSky = mix(vec3(0.72, 0.96, 1.18), vec3(0.18, 0.56, 1.32), elev) * max(skyLum, 0.55);
-  sky = mix(sky, animeSky, clearDay * 0.62);
+  vec3 clearSky = mix(vec3(1.06, 1.00, .91), vec3(.40, .68, 1.08), elev) * max(skyLum, 0.55);
+  sky = mix(sky, clearSky, clearDay * mix(.62,.36,uSourceIsland));
+  // Original skyLut(): pearl horizon instead of saturated blue airlight, with a lifted zenith.
+  // Apply in the LUT itself so the sky, glass, IBL and aerial perspective agree.
+  float zenithLift=mix(1.,1.8,clamp(rd.y*1.4,0.,1.)*(1.-smoothstep(.5,.97,dot(rd,sunDir))));
+  sky*=mix(1.,zenithLift,uSourceIsland);
+  float ts=smoothstep(-.35,.95,dot(normalize(rd.xz+vec2(1.e-6)),normalize(sunDir.xz+vec2(1.e-6))));
+  float pearlLuma=dot(sky,vec3(.2126,.7152,.0722));
+  vec3 pearl=vec3(pearlLuma)*mix(vec3(1.03,1.,.99),vec3(1.2,1.,.72),ts)*1.12;
+  sky=mix(sky,pearl,mix(.40,uSourceIsland*.45+.40,clearDay)*mix(.90,1.,ts)*(1.-smoothstep(0.,mix(.16,.3,ts),abs(rd.y))));
   // Soft overcast desaturation when storm/rain/cloud cover is heavy
   float luma = dot(sky, vec3(0.2126, 0.7152, 0.0722));
   sky = mix(sky, vec3(luma) * vec3(0.90, 0.96, 1.03), uCloudStorm * 0.52);
@@ -281,6 +292,7 @@ uniform float uUseClouds;
 
 const float PI = 3.14159265359;
 
+${marineHorizon}
 vec2 dirToSkyUV(vec3 d) {
   float azim = atan(d.x, d.z);
   float u = azim / (2.0 * PI) + 0.5;
@@ -370,6 +382,15 @@ void main() {
     sky = sky * cloud.a + cloud.rgb;
   }
 
+  // Continue the sea behind the finite wave mesh. The angular dip changes
+  // with eye height on a sphere of Earth radius, independent of draw distance.
+  if(d.y<.045){
+    vec3 air=horizonRadiance(d.xz,tSkyView,tCloudPano,uUseClouds,uDaylight);
+    float dip=sqrt(2.*max(0.,cameraPosition.y-(${SEA_LEVEL}))/6371000.);
+    float aa=max(.0007,fwidth(d.y));
+    vec3 boundary=mix(seaAirlight(air),air,smoothstep(-dip-aa,-dip+aa,d.y));
+    sky=mix(boundary,sky,smoothstep(.002,.045,d.y));
+  }
   gl_FragColor = vec4(max(sky, vec3(0.0)), 1.0);
 }`;
 
@@ -498,8 +519,11 @@ export class PhysicalAtmosphere {
     storminess: number,
     drift: number,
     params: HomeRenderParams,
+    sourceIsland=0,
   ): boolean {
-    const hash = `${params.rayleighScale.toFixed(3)}|${params.mieScale.toFixed(3)}|${params.mieAnisotropy.toFixed(3)}|${params.ozoneScale.toFixed(3)}`;
+    for(const m of [this.transMat,this.msMat,this.skyViewMat])m.uniforms.uSourceIsland??={value:0};
+    this.skyViewMat.uniforms.uSourceIsland.value=sourceIsland;
+    const hash = `${params.rayleighScale.toFixed(3)}|${params.mieScale.toFixed(3)}|${params.mieAnisotropy.toFixed(3)}|${params.ozoneScale.toFixed(3)}|${sourceIsland.toFixed(3)}`;
     if (hash !== this.lastParamsHash) {
       this.lastParamsHash = hash;
       this.dirtyLUTs = true;

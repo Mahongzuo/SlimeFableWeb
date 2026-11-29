@@ -1,0 +1,45 @@
+{
+  "id": "wen-zhengming",
+  "order": 11,
+  "name": "文徵明",
+  "island": "cangque",
+  "era": "明",
+  "field": "园林与书画",
+  "aliases": [
+    "衡山"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "细长面形与灰髯",
+    "靛青窄领与册页"
+  ],
+  "look": {
+    "height": 1.69,
+    "build": 0.89,
+    "face": "long",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#817a67",
+    "beard": "pointed",
+    "cap": "scholar",
+    "cloth": "#546774",
+    "trim": "#b9c8ba",
+    "accent": "#c2ab7f",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "文徵明把苏州拙政园里的景致画成册页。一页只取一景，翻页就像换了一个观园的位置。",
+    "topics": [
+      {
+        "title": "一园怎样变成一本画册",
+        "text": "文徵明以拙政园为题作画，分别处理园中的景物。把它们装在册中，就能一景一景地看。",
+        "source": "https://www.metmuseum.org/art/collection/search/39654"
+      },
+      {
+        "title": "除了画，还能看什么",
+        "text": "这套册页结合书法、诗和画。同一处园景可以在画面里看形状，也可以从文字里读到另一层体验。",
+        "source": "https://www.metmuseum.org/art/collection/search/39654"
+      }
+    ]
+  }
+}

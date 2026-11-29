@@ -1,3 +1,5 @@
+import {MagicRuntime} from '../magic/runtime';
+import {MagicEnvironment} from '../magic/environment';
 import {dailyLocations,SHARD_SHELLS,SHARD_COUNT,GATE_SHELLS} from './home-rewards';
 import {seasonNames,weatherNames,weatherMode} from '../home/climate';
 import {SlimeCharacter} from '../slime/character';
@@ -6,11 +8,15 @@ import type {FluidVolume,GroundSurface} from '../slime/world';
 import {type Box,Vec} from '../slime/types';
 import {houseLot} from '../home/ninglu-layout';
 import {Homestead,HOUSE} from '../home/homestead';
-import {BiomePreserves} from '../home/biome-preserves';
-import {CompanionPanel} from '../ui/companion-panel';
 import {SportsPark} from '../home/sports-park';
 import {SportsSession} from '../home/sports-session';
+import {HistoryVisitors} from '../home/people/visitors';
+import {HistoryMap,type MapMarker} from '../home/people/map';
+import {HistoryDuel} from '../home/people/duel';
+import {beginPractice,finishPractice} from '../life/people';
 import {bindSportSite} from '../world/expansion';
+import {BiomePreserves} from '../home/biome-preserves';
+import {CompanionPanel} from '../ui/companion-panel';
 import {advanceRescue} from '../life/companion-care';
 import {HomeOrchard} from '../home/orchard';
 import {buildHomeWorld} from '../world/home-world';
@@ -26,7 +32,7 @@ import {HomeBuilder} from '../home/builder';
 import {ensureHome, type ExpandedTile} from '../life/state';
 import {Graphics, PRESET_NAMES} from './graphics';
 import type {Interactable, PlayerHandle} from '../zones/types';
-import {homeSpawn, plazaCenter, portalSlots, spawnYaw} from '../home/layout';
+import {homeSpawn, plazaCenter, portalSlots, spawnYaw,SEA_LEVEL} from '../home/layout';
 import {TimePortal} from '../home/portals';
 import {PortalParticleField} from '../home/portal-vfx';
 import {Lectern, Shards} from '../home/props';
@@ -59,10 +65,13 @@ export class Game {
   private focus: {kind: 'portal'; portal: TimePortal} | {kind: 'lectern'} | {kind: 'spot'; spot: Interactable} | null = null;
   private nativeFluids:FluidVolume[];
   readonly cottage:Homestead;
-  readonly preserves:BiomePreserves;
-  readonly companions:CompanionPanel;
   readonly sportsPark:SportsPark;
   readonly sports:SportsSession;
+  readonly people:HistoryVisitors;
+  readonly historyMap:HistoryMap;
+  readonly duel:HistoryDuel;
+  readonly preserves:BiomePreserves;
+  readonly companions:CompanionPanel;
   private guideFromCompanions=false;
   private careAt=0;
   private carePlayed=0;
@@ -112,6 +121,7 @@ export class Game {
     this.lectern = new Lectern(ctx);
     this.life = new LifeUI(); this.life.show(false);
     this.farmRegistry = new FarmRegistry({
+      magicContext: ctx,
       T: ctx.THREE,
       scene: ctx.scene,
       life: this.save.data.life,
@@ -121,6 +131,7 @@ export class Game {
       openSeedPicker: (_plotId, onPick) => this.openSeedPicker(onPick),
       onSaveChange: () => this.life.refresh(this.save.data.life),
     });
+    ctx.magicCropAt=(x:number,z:number)=>this.farmRegistry.containsSoil(x,z)||!!ctx.magicWheatAt?.(x,z);
     const home = buildHomeWorld(ctx, this.save.data.life, () => this.save.write(), {
       hud: this.life,
       historyDay: () => this.showing?.isToday && this.showing.shown.chapters.some(c => c.status === 'web'),
@@ -131,12 +142,12 @@ export class Game {
     }), world = home.world;
     this.zones = home.zones;
     this.cottage=new Homestead(ctx,this.save.data.life);
+    this.sportsPark=new SportsPark(ctx,this.save.data.life,c=>this.sports.open(c));
+    world.boxes.push(...this.sportsPark.boxes);home.footprints.push(...this.sportsPark.footprints);
     world.boxes.push(...this.cottage.boxes);
     home.footprints.push({id:'native-personal-cottage',itemId:'build-huizhou',x:HOUSE.x,y:HOUSE.y,z:HOUSE.z-.12*HOUSE.scale,yaw:0,scale:1,nativeFootprint:houseLot});
     this.preserves=new BiomePreserves(ctx,this.save.data.life,()=>this.save.write(),s=>this.ui.toast(s,3500));
     // Keep only inland river/lake fluids as base; outer ocean fluids are dynamically composed with expansions & diving
-    this.sportsPark=new SportsPark(ctx,this.save.data.life,c=>this.sports.open(c));
-    world.boxes.push(...this.sportsPark.boxes);home.footprints.push(...this.sportsPark.footprints);
     this.nativeFluids=(world.fluids??[]).filter(f=>f.min[0]>=WORLD.min[0]-1&&f.max[0]<=WORLD.max[0]+1&&f.min[1]>=WORLD.min[1]-1&&f.max[1]<=WORLD.max[1]+1);
     this.fx = new SeaFX(ctx);
     this.fish=new WaterFish(ctx.scene,id=>{
@@ -154,6 +165,8 @@ export class Game {
     ];
     this.slime = new SlimeCharacter(ctx, {
       world, spawn: homeSpawn, ui: false, trainingTargets, showCollisionBoxes: false, title: '凝露港', homeDash: true,
+      createMagic: actor => new MagicRuntime(actor, owner => new MagicEnvironment(owner)),
+      rescueGroundAt:(x,z)=>this.oceanAdventure?.islands.siteAt(x,z)?.cityFloor(x,z),
       onToast: text => this.ui.toast(text, 2200),
       onReady: () => this.ready(),
       onLand: (speed, swimming) => { if (swimming && speed > 1.2) this.waterImpact=speed; },
@@ -161,21 +174,21 @@ export class Game {
     }).attach();
     ctx.pipeline.waterBed=(x:number,z:number)=>this.slime.world.terrain(x,z)??inland(x,z);
     this.slime.arm=4.8;
-    this.slime.oceanWaveSampler=(x,z,t)=>ctx.ocean?.isOceanAt?.(x,z)?ctx.ocean.sampleWave(x,z,t):null;
-    this.ui.bindCharacter(this.slime);
-    ctx.reflectActor=(renderer:any,camera:any,target:any)=>{
-      if(this.slime.running)this.slime.renderer.renderReflection(renderer,camera,target);
-    };
     this.sports=new SportsSession({ctx,slime:this.slime,life:this.save.data.life,day:localDayKey,
       save:()=>{this.save.write();this.life.refresh(this.save.data.life);},
       splash:(x,z,y)=>this.fx.splash([x,y,z],2.5,y)});
     this.save.write();
+    this.slime.oceanWaveSampler=(x,z,t)=>this.sampleOceanWave(x,z,t);
+    this.ui.bindCharacter(this.slime);
+    ctx.reflectActor=(renderer:any,camera:any,target:any)=>{
+      if(this.slime.running)this.slime.renderer.renderReflection(renderer,camera,target);
+    };
     ctx.rainSurface=(x:number,z:number)=>{
       const world=this.slime.world;
       const solid=world.support(x,z,Infinity,true)??ctx.groundY(x,z);
       const water=world.fluid(x,z);
       if(water!==null && water>solid+.008){
-        const wave=ctx.ocean?.isOceanAt?.(x,z)?ctx.ocean.sampleWave(x,z):null;
+        const wave=this.sampleOceanWave(x,z);
         return {height:wave?wave.seaLevel+wave.height:water,water:true};
       }
       return {height:ctx.grassField.rainHeight(x,z,solid),water:false};
@@ -261,13 +274,14 @@ export class Game {
       toast: (msg, ms) => this.ui.toast(msg, ms),
       getExpansions: () => this.currentExpansions,
       isHistoryDay: () => !!(this.showing?.isToday && this.showing.shown.chapters.some(c => c.status === 'web')),
-      isPlaying: () => this.state === 'play',
+      isPlaying: () => this.state === 'play' && !this.duel?.active && !this.people?.panel.open && !this.historyMap?.open,
       refreshOceanWorld: () => this.applyDynamicWorld(),
       setOceanSurfaceBuoyancy: enabled => {
         this.oceanBuoyancy = enabled;
         this.applyDynamicWorld();
       },
     });
+    ctx.magicIsland=this.oceanAdventure.islands.magicSite;
     const near=()=>Math.hypot(this.slime.position[0]-HOUSE.x,this.slime.position[2]-HOUSE.z)<9;
     this.companions=new CompanionPanel({life:this.save.data.life,biomes:this.preserves,ranch:this.builder.ranch,near,
       help:()=>{this.guideFromCompanions=true;this.openGuide('companions');},
@@ -276,8 +290,32 @@ export class Game {
     window.addEventListener('home-companions',()=>{this.life.dex(null);this.companions.open();});
     document.addEventListener('visibilitychange',()=>{this.lastPlayable=false;if(document.hidden)this.flushPetTime();});
     window.addEventListener('pagehide',()=>this.flushPetTime());
+    window.addEventListener('pagehide', () => this.slime.magic?.endExploration());
     (window as any).__ocean = this.oceanAdventure;
     this.graphics = new Graphics(ctx, this.slime, this.zones.roots); this.graphics.set(this.save.data.quality);
+    const life=this.save.data.life;
+    const changed=()=>{this.save.write();this.life.refresh(life);};
+    let beforeHistoryLock=false,historyLocked=false;
+    const historyLock=(open:boolean)=>{
+      if(historyLocked===open)return;
+      if(open)beforeHistoryLock=this.slime.inputLock;
+      historyLocked=open;
+      this.slime.inputLock=open||beforeHistoryLock;
+      this.slime.setMenuPointer('quickMenu',open);this.slime.keys.clear();
+    };
+    this.duel=new HistoryDuel({slime:this.slime,
+      beginMatch:id=>{const seq=beginPractice(life,id);changed();return seq;},
+      finishMatch:(id,seq,won)=>{const amount=finishPractice(life,id,seq,won);changed();return amount;}});
+    ctx.historyDuelActive=()=>this.duel.active;
+    this.people=new HistoryVisitors({scene:ctx.scene,slime:this.slime,life,ocean:this.oceanAdventure,swing:ctx.companionSwing,
+      low:()=>this.graphics.preset==='low',save:changed,toast:text=>this.ui.toast(text,2600),lock:historyLock,duel:(p,el)=>this.duel.open(p.id,el)});
+    this.historyMap=new HistoryMap({scene:ctx.scene,world:this.slime.world,player:()=>this.slime.position,
+      heading:()=>this.oceanAdventure.companionDeck?this.oceanAdventure.shipHeading+Math.PI:Math.atan2(-this.slime.forward[0],-this.slime.forward[2]),
+      homeBerth:()=>{const {x,z}=this.oceanAdventure.berth();return [x,SEA_LEVEL,z];},
+      canSail:(x,z)=>this.oceanAdventure.hullClear(x,z),
+      sailing:()=>!!this.oceanAdventure.companionDeck,available:()=>this.canViewMap(),
+      menu:historyLock,markers:()=>this.mapMarkers(),notify:text=>this.ui.toast(text,2400)});
+    window.addEventListener('history-journal',()=>{if(this.state==='play'&&!this.duel.active&&!this.sports.active){this.life.dex(null);this.people.panel.list();}});
     this.graphics.onAutoChange = p => this.ui.toast(`画面有点吃力，已自动调到「${PRESET_NAMES[p]}」画质 · 暂停菜单里可以改`, 3600);
     (window as any).__graphics = this.graphics;
     window.__slime = this.slime; (window as any).__game = this;
@@ -359,13 +397,20 @@ export class Game {
     };
   }
 
+  private islandBoxes:Box[]|undefined;
+  private sampleOceanWave(x:number,z:number,time?:number){
+    const ocean=this.app.ctx.ocean;
+    if(this.oceanAdventure?.islands.siteAt(x,z)?.inlandLevel(x,z)!==undefined)return null;
+    return ocean?.isOceanAt?.(x,z)?ocean.sampleWave(x,z,time):null;
+  }
   private syncHomeBoxes() {
-    this.slime.setDynamicBoxes([...this.builderBoxes, ...this.orchardBoxes,...this.cottage.furnitureBoxes,...this.preserves.boxes]);
+    this.islandBoxes=this.oceanAdventure?.islands.boxes;
+    this.slime.setDynamicBoxes([...this.builderBoxes, ...this.orchardBoxes,...this.cottage.furnitureBoxes,...this.preserves.boxes,...(this.islandBoxes??[])]);
     this.shardLayoutDirty = true;
   }
 
   private orchardPlaying() {
-    return !this.sports?.active && this.state === 'play' && !this.life.dexOpen && !this.ui.quickMenuOpen &&
+    return !this.sports?.active && !this.historyMap?.open && !this.people?.panel.open && !this.duel?.active && !this.app.ctx.companionSwing?.rider && this.state === 'play' && !this.life.dexOpen && !this.ui.quickMenuOpen &&
       this.oceanAdventure?.mode === 'idle' && !this.oceanAdventure.angling.active;
   }
 
@@ -377,21 +422,22 @@ export class Game {
   }
 
   private syncExpansions(expansions: ExpandedTile[]) {
+    bindSportSite(expansions,this.save.data.life.sports?.site);
+    // Build undo restores a cloned tile array, so rebind before baking its coast and previews.
+    if(this.builder && expansions!==this.currentExpansions)
+      this.builder.frontier.sync(expansions,this.builder.selectedTheme);
     this.currentExpansions = expansions;
     this.preserves?.sync();
     if(this.preserves)this.syncHomeBoxes();
     this.coastalSurfaces = buildCoastalCollisionSurfaces(expansions, 96);
     this.fish.sync(expansions);
     this.oceanAdventure?.syncExpansions(expansions);
-    bindSportSite(expansions,this.save.data.life.sports?.site);
-    // Build undo restores a cloned tile array, so rebind before baking its coast and previews.
-    if(this.builder && expansions!==this.currentExpansions)
-      this.builder.frontier.sync(expansions,this.builder.selectedTheme);
     this.applyDynamicWorld();
     this.shardLayoutDirty=true;
   }
 
   private applyDynamicWorld() {
+    if(this.preserves && this.islandBoxes!==this.oceanAdventure?.islands.boxes)this.syncHomeBoxes();
     const expansions = this.currentExpansions;
     if(!this.coastalSurfaces.length)this.coastalSurfaces=buildCoastalCollisionSurfaces(expansions,96);
     const surfaces = [...this.coastalSurfaces];
@@ -406,14 +452,14 @@ export class Game {
       fluids.push(...buildOceanFluidVolumes(expansions, 76));
     }
     const bounds=computeExpandedBounds(expansions);
+    surfaces.push(...this.sportsPark.surfaces);fluids.unshift(...this.sportsPark.fluids);
+    bounds.max[0]=Math.max(bounds.max[0],this.sportsPark.courts[4].x+116);
     if(this.preserves){
       surfaces.push(...this.preserves.surfaces);
       fluids.unshift(...this.preserves.fluids);
       for(const r of this.preserves.rects)bounds.max[2]=Math.max(bounds.max[2],r.maxZ+55);
     }
     this.oceanAdventure?.islands.extend(surfaces,fluids,bounds,this.oceanBuoyancy);
-    surfaces.push(...this.sportsPark.surfaces);fluids.unshift(...this.sportsPark.fluids);
-    bounds.max[0]=Math.max(bounds.max[0],this.sportsPark.courts[4].x+116);
     this.slime.setDynamicSurfaces(surfaces, bounds, fluids);
   }
 
@@ -524,13 +570,16 @@ export class Game {
     this.ui.book({todayId: this.showing.today, shownId: this.showing.shown.day, souvenirs: this.save.data.souvenirs, visited: this.save.data.visited, completed: this.save.data.completed, imprintOrder: this.save.data.life.records['0101-trial-daily-imprint']});
   }
   private openGuide(section?: string) {
+    if(this.duel?.active){this.duel.toggleHelp();return;}
+    if(this.people?.panel.open){this.people.panel.toggleHelp();return;}
+    if(this.app.ctx.companionSwing?.rider){this.people.toggleSwingHelp();return;}
+    if(this.sports?.active){this.sports.toggleHelp();return;}
     this.ui.setQuickMenu(false);
     if (this.state === 'guide') { this.closePanel(true); return; }
     if (this.state === 'door') this.stepOutOfDoor();
     if (this.state === 'build') { this.builder.exit(); this.buildUI.show(false); }
     this.life.dex(null);
     this.ui.dismissKeysHint();
-    if(this.sports?.active){this.sports.toggleHelp();return;}
     this.panelFrom = this.state === 'title' || this.state === 'loading' ? 'title' : this.state === 'pause' ? 'pause' : this.state === 'shop' ? 'shop' : 'play';
     if (this.panelFrom === 'shop') this.buildUI.setShopHelpOpen(true);
     this.state = 'guide';
@@ -554,7 +603,7 @@ export class Game {
     if (byGesture) this.resume(); else { this.state = 'pause'; this.ui.pause(this.save.data.quality, PRESET_NAMES[this.graphics.preset]); }
   }
   private respawn() { this.slime.reset(); this.slime.yaw = spawnYaw; this.resume(); }
-  private toTitle() { this.orchard.cancel(); if (this.state === 'build') { this.builder.exit(); this.buildUI.show(false); } this.ui.setQuickMenu(false); this.ui.setImmersive(false, false); this.ui.resetKeysHint(); this.state = 'title'; this.ui.panel(null); this.ui.showHud(false); this.life.show(false); this.slime.observe(); this.app.ctx.camera.position.fromArray(TITLE_CAM.pos); this.app.ctx.controls.target.fromArray(TITLE_CAM.target); this.app.ctx.controls.update(); this.titleScreen(); }
+  private toTitle() { this.slime.magic?.endExploration(); this.orchard.cancel(); if (this.state === 'build') { this.builder.exit(); this.buildUI.show(false); } this.ui.setQuickMenu(false); this.ui.setImmersive(false, false); this.ui.resetKeysHint(); this.state = 'title'; this.ui.panel(null); this.ui.showHud(false); this.life.show(false); this.slime.observe(); this.app.ctx.camera.position.fromArray(TITLE_CAM.pos); this.app.ctx.controls.target.fromArray(TITLE_CAM.target); this.app.ctx.controls.update(); this.titleScreen(); }
   private showDay(id: DayId | null) {
     const today = realToday().id;
     this.save.data.selectedDay = id && id !== today && days[id] ? id : null; this.save.write(); this.applyShowing();
@@ -602,6 +651,18 @@ export class Game {
     this.doorLatch.add(p.slot.slot);
   }
   private key(e: KeyboardEvent) {
+    if(this.duel?.active||this.historyMap?.open)return;
+    if(this.people?.panel.open){
+      if(e.code==='F1'){e.preventDefault();if(!e.repeat)this.people.panel.toggleHelp();}
+      if(e.code==='KeyB'&&!(e.target instanceof HTMLInputElement))this.people.panel.close();
+      return;
+    }
+    if(this.app.ctx.companionSwing?.rider){
+      if(!e.repeat && e.code==='KeyF')this.people.push();
+      if(e.code==='Escape')this.people.stopSwing();
+      return;
+    }
+    if(this.state==='sky' && e.target instanceof HTMLSelectElement && e.code!=='Escape')return;
     if(this.companions.visible){if(e.code==='F1'&&!e.repeat){e.preventDefault();this.companions.showHelp();}return;}
     if (e.code === 'F1' || e.key === 'F1') {
       e.preventDefault();
@@ -655,7 +716,9 @@ export class Game {
   }
   private update(t: number, dt: number) {
     const s = this.slime;
+    if(this.duel.active){this.historyMap.update(dt);this.people.update(t,dt,false);this.duel.update(dt);this.ui.prompt(null);return;}
     if(this.sports.active && this.state==='play'){
+      this.historyMap.update(dt);this.people.update(t,dt,false);
       s.update(t,dt);this.sports.update(dt);this.followSun();this.fx.update(dt,s);
       this.ui.prompt(null);this.ui.setCrosshair(false,true,false);return;
     }
@@ -663,7 +726,7 @@ export class Game {
     this.orchard.update(dt, this.orchardPlaying());
     s.update(t, dt);
     if(this.waterImpact){
-      const wSample=this.app.ctx.ocean?.isOceanAt?.(s.position[0],s.position[2])?this.app.ctx.ocean.sampleWave(s.position[0],s.position[2],t):null;
+      const wSample=this.sampleOceanWave(s.position[0],s.position[2],t);
       const splashY=wSample?wSample.seaLevel+wSample.height:(s.world.fluid(s.position[0],s.position[2])??undefined);
       this.fx.splash(s.position,this.waterImpact,splashY);
       this.waterImpact=0;
@@ -674,12 +737,6 @@ export class Game {
     this.cottage.update(s.position,dt);
     this.builder.ranch.deck=this.oceanAdventure.companionDeck;
     this.builder.ranch.interior=this.cottage.inside?this.cottage.interior:null;
-    if(this.cottage.inside){
-      const [x,y,z]=s.position;
-      const cam=this.app.ctx.camera;
-      cam.position.set(x+.46,y+2.82,z+1.50);
-      cam.lookAt(x,y+.30,z);cam.updateMatrixWorld();
-    }
     this.preserves.update(s.position,dt);this.updatePets(Date.now());
     this.fx.update(dt, s); this.lectern.update(t);
     this.builder.update(t, dt);
@@ -691,6 +748,8 @@ export class Game {
     if(this.shardLayoutDirty || this.app.director.sky.date!==this.save.data.homeDaily?.date)this.refreshShards();
     this.shards.update(t, dt, this.state === 'play' ? s.position : [0, -99, 0]);
     for (const u of this.zones.updates) u(t, dt, this.player);
+    this.people.update(t,dt,this.state==='play');
+    this.historyMap.update(dt);
     this.farmRegistry.update(dt, this.player);
     this.graphics.update(dt, this.state === 'play');
     this.followSun();
@@ -706,7 +765,7 @@ export class Game {
     this.ui.updateCharacterHud();
     if (s.swimming && this.save.add('seenHints', 'swim')) this.ui.toast('漂起来了！水属性游得最快 · 沿浅滩或廊桥旁的石岸可以上岸', 4200);
     if(this.oceanAdventure?.angling.active){this.ui.prompt(null);this.oceanAdventure.angling.update(t,dt);return;}
-    if(this.companions.visible){this.ui.prompt(null);return;}
+    if(this.companions.visible||this.people.panel.open||this.historyMap.open||this.app.ctx.companionSwing?.rider){this.ui.prompt(null);return;}
     if (this.orchard.state.mode === 'idle') this.interact();
     else { this.focus = null; this.ui.prompt(null); }
     this.hudTimer -= dt; if (this.hudTimer <= 0) { this.hudTimer = .2; this.refreshHud(); }
@@ -725,6 +784,8 @@ export class Game {
     let spotPrompt: {title: string; sub: string} | null = null;
     if (!best) {
       const allSpots = [
+        ...this.oceanAdventure.gates.spots,
+        ...this.people.spots(),
         ...this.sportsPark.spots,
         ...this.preserves.spots(),
         ...this.preserves.plots().map((p,i):Interactable=>({id:'natural-plot-'+i,position:[p.x,this.slime.world.terrain(p.x,p.z)??0,p.z],radius:3.4,
@@ -760,12 +821,33 @@ export class Game {
   }
   /** The shadow camera covers 92 m; keep it centred on the slime (snapped to whole texels so shadows don't swim). */
   private followSun() {
-    const sun = this.app.ctx.sun; if (!sun) return; const p = this.slime.position, step = 92 / 4096 * 8;
+    const sun = this.app.ctx.sun; if (!sun || sun.userData.managedByPipeline) return; const p = this.slime.position, step = 92 / 4096 * 8;
     const x = Math.round(p[0] / step) * step, z = Math.round(p[2] / step) * step;
     if (sun.userData.offset === undefined) { sun.userData.offset = sun.position.clone().sub(sun.target.position); }
-    sun.target.position.set(x, 0, z); sun.position.copy(sun.target.position).add(sun.userData.offset); sun.target.updateMatrixWorld();
+    sun.target.position.set(x, Math.round(p[1] / step) * step, z); sun.position.copy(sun.target.position).add(sun.userData.offset); sun.target.updateMatrixWorld();
   }
   private player!: PlayerHandle;
+  private canViewMap(){
+    if(this.historyMap?.open)return true;
+    if(this.state!=='play'||this.sports.active||this.duel.active||this.people.panel.open||this.life.dexOpen||
+      this.ui.immersive||this.ui.quickMenuOpen||this.companions.visible||this.oceanAdventure.angling.active||
+      this.app.ctx.companionSwing.rider||this.orchard.state.mode!=='idle')return false;
+    return !this.slime.inputLock||!!this.oceanAdventure.companionDeck;
+  }
+  private mapMarkers():MapMarker[]{
+    const activity=(s:Interactable,kind:MapMarker['kind'],label?:string):MapMarker=>({id:s.id,kind,label:label??s.prompt()?.title??s.id,position:s.position,island:'home',radius:s.radius});
+    return [...this.people.markers(),...this.sportsPark.spots.map(s=>activity(s,'activity',s.prompt()?.title.split(' · ')[0])),
+      ...this.zones.interactables.filter(s=>/fish|angl|park-rings|cook-stove|request-board|forest-treehouse/i.test(s.id)).map(s=>{
+        const marker=activity(s,'activity');
+        if(s.id==='forest-treehouse'){
+          marker.position=[-70,this.slime.world.support(-70,91,3,true)??0,91];
+          marker.detail='到达树屋梯脚后攀上木梯，夜里可以在平台上看萤火虫。';
+        }
+        return marker;
+      }),
+      ...this.builder.ranch.getInteractables(this.player).map(s=>activity(s,'animal')),
+      ...this.preserves.spots().map(s=>activity(s,'animal'))];
+  }
   private makePlayer(): PlayerHandle {
     const s = this.slime, ui = this.ui;
     return {

@@ -51,9 +51,10 @@ export class LifeUI {
     this.coins = this.root.querySelector('.coins b')!;
     this.fish = this.root.querySelector('.fishing')!;
     this.root.addEventListener('click', e => {
-      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-companions],[data-dextab],[data-donate],[data-adopt],[data-sell],[data-eat],[data-upgraderod],[data-buybait]');
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-people],[data-companions],[data-dextab],[data-donate],[data-adopt],[data-sell],[data-eat],[data-upgraderod],[data-buybait]');
       if (!t || !this.currentLife) return;
       const life = this.currentLife;
+      if(t.hasAttribute('data-people')){window.dispatchEvent(new Event('history-journal'));return;}
       if(t.hasAttribute('data-companions')){window.dispatchEvent(new Event('home-companions'));return;}
       if (t.dataset.dextab) {
         this.dexTab = t.dataset.dextab as JournalTab;
@@ -160,6 +161,7 @@ export class LifeUI {
 
     const header = `<header>
       <div class="dex-tabs">
+        <button class="d-tab" data-people>历史人物</button>
         <button class="d-tab ${this.dexTab === 'home' ? 'on' : ''}" data-dextab="home">🏡 手账 &amp; 来客</button>
         <button class="d-tab ${this.dexTab === 'museum' ? 'on' : ''}" data-dextab="museum">🏛️ 时光博物苑</button>
         <button class="d-tab ${this.dexTab === 'ranch' ? 'on' : ''}" data-dextab="ranch">🦌 稀兽 &amp; 牧场</button>

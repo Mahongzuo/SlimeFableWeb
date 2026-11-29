@@ -4,6 +4,7 @@ import {deliver, requester, today} from '../life/requests';
 import {SERIF, paperCard, tagTexture} from '../home/paper';
 import type {Box} from '../slime/types';
 import type {PlayerHandle, ZoneContext} from './types';
+import {signPostFoot} from './kit';
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const needs = (n: Record<string, number>) => Object.entries(n).map(([k, c]) => `${ITEMS[k].icon}${ITEMS[k].name}×${c}`).join(' ');
 /**
@@ -45,7 +46,7 @@ export function plazaLife(z: ZoneContext, root: any, stove: [number, number], bo
     prompt: () => {
       const list = cookable(life);
       if (!list.length) { const n = nearest(life); return {title: '凝露小厨', sub: `差一点就能做${ITEMS[n.recipe.id].name}：${needs(n.recipe.needs)}`}; }
-      const r = list[0]; return player?.element === FIRE ? {title: `做一份${ITEMS[r.id].name}`, sub: needs(r.needs)} : {title: `可以做${ITEMS[r.id].name}了`, sub: '先切到火属性（3）点着灶火'};
+      const r = list[0]; return player?.element === FIRE ? {title: `做一份${ITEMS[r.id].name}`, sub: needs(r.needs)} : {title: `可以做${ITEMS[r.id].name}了`, sub: '先切到火属性（2）点着灶火'};
     },
     act: () => {
       const r = cookable(life)[0]; if (!r) return;
@@ -56,11 +57,16 @@ export function plazaLife(z: ZoneContext, root: any, stove: [number, number], bo
   // ---- request board
   const by = z.ground(board[0], board[1]), bYaw = -Math.PI * .8;
   const b = new T.Group(); b.name = 'request-board'; b.position.set(board[0], by, board[1]); b.rotation.y = bYaw; b.userData.skipHeightBake = true; root.add(b);
-  addObb(board[0], by, board[1], bYaw, 'request-board-post-l', -.997, 0, .12, .12, 0, 2.2, true);
-  addObb(board[0], by, board[1], bYaw, 'request-board-post-r', .997, 0, .12, .12, 0, 2.2, true);
   addObb(board[0], by, board[1], bYaw, 'request-board-panel', 0, 0, 1.9, .17, .85, 2.05, true);
   addObb(board[0], by, board[1], bYaw, 'request-board-roof', 0, 0, 2.2, .50, 2.15, 2.26, true);
-  for (const x of [-.997, .997]) { const p = new T.Mesh(new T.BoxGeometry(.12, 2.2, .12), wood); p.name='notice-support'; p.position.set(x, 1.1, 0); p.castShadow = true; b.add(p); }
+  for (const x of [-.997, .997]) {
+    const px = board[0] + x * Math.cos(bYaw), pz = board[1] - x * Math.sin(bYaw);
+    const foot = Math.min(0, signPostFoot(z.ground, px, pz, bYaw, .06, .06) - by);
+    addObb(board[0], by, board[1], bYaw, x < 0 ? 'request-board-post-l' : 'request-board-post-r',
+      x, 0, .12, .12, foot, 2.2, true);
+    const p = new T.Mesh(new T.BoxGeometry(.12, 2.2 - foot, .12), wood);
+    p.name='notice-support'; p.position.set(x, (2.2 + foot) / 2, 0); p.castShadow = true; b.add(p);
+  }
   const panel = new T.Mesh(new T.BoxGeometry(1.9, 1.2, .17), z.toon(0x9c7a52)); panel.name='notice-panel'; panel.position.y = 1.45; panel.castShadow = true; b.add(panel);
   const roof = new T.Mesh(new T.BoxGeometry(2.2, .1, .5), z.toon(0x5d6266)); roof.position.y = 2.2; b.add(roof);
   const boardTex = tagTexture(T, (g, w, h) => { g.fillStyle = '#9c7a52'; g.fillRect(0, 0, w, h); g.fillStyle = '#f6e7c8'; g.fillRect(0, 0, w, 64); g.fillStyle = '#9d3b27'; g.textAlign = 'center'; g.font = `900 46px ${SERIF}`; g.fillText('委 托 板', w / 2, 48);

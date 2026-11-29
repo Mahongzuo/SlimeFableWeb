@@ -84,16 +84,21 @@ export const lake: ZoneBuilder = z => {
   ]);
   instances('pier-barrel-water', new T.CircleGeometry(.284, 20).rotateX(-Math.PI / 2), 0x548d8a, [[cx - .66, deckY + .4, 107.65, 1, 1, 1]]);
   const fish = fishingSpot(z, 'fish-pier', [cx, deckY, cz - LAKE.rz + 10], [0, 1], 'lake');
-  root.add(signpost(z, cx + 3.5, cz - LAKE.rz - 4, Math.PI, '镜湖', '码头尽头可以钓鱼'));
+  root.add(signpost(z, cx + 3.5, cz - LAKE.rz - 4, Math.PI, '镜湖'));
 
-  const eastX = cx + LAKE.rx * 1.15, westX = cx - LAKE.rx * 1.15;
-  const eastY = z.ground(eastX, cz), westY = z.ground(westX, cz);
-  instances('east-fishing-flat-rock', new T.CylinderGeometry(1, 1.2, 1, 7), 0x87978d, [[eastX, eastY + .25, cz, 1.35, .7, 1.15]]);
+  const eastX = cx + LAKE.rx + .1, westX = cx - LAKE.rx * 1.15;
+  const eastTop = z.ground(eastX, cz) + .44, westY = z.ground(westX, cz);
+  const eastBase = z.ground(eastX - 1.62, cz) - .12;
+  const eastRock = instances('east-fishing-flat-rock', new T.CylinderGeometry(1, 1.2, 1, 7), 0x87978d,
+    [[eastX, (eastTop + eastBase) * .5, cz, 1.35, eastTop - eastBase, 1.15]]);
+  // The rock is buried in the slope. Cast from both faces so the shadow reaches the near side of the contact.
+  eastRock.material = eastRock.material.clone();
+  eastRock.material.shadowSide = T.DoubleSide;
   instances('west-fallen-log', new T.CylinderGeometry(.35, .42, 3.6, 9), 0x806046, [[westX - .8, z.ground(westX - .8, cz + 2) + .38, cz + 2, 1, 1, 1, .3, Math.PI / 2]]);
-  const fishEast = fishingSpot(z, 'fish-east', [eastX, eastY + .6, cz], [-1, 0], 'lake');
+  const fishEast = fishingSpot(z, 'fish-east', [eastX, eastTop, cz], [-1, 0], 'lake', [cx + LAKE.rx * .71, cz + .55]);
   const fishWest = fishingSpot(z, 'fish-west', [westX, westY, cz], [1, 0], 'lake');
-  root.add(signpost(z, eastX, cz - 2.3, -Math.PI / 2, '听水石', '静候鱼来'));
-  root.add(signpost(z, westX - .5, cz - 2.3, Math.PI / 2, '枕木湾', '湖畔垂钓'));
+  root.add(signpost(z, eastX + .35, cz - 2.3, -Math.PI / 2, '听水石'));
+  root.add(signpost(z, westX - .5, cz - 2.3, Math.PI / 2, '枕木湾'));
 
   const reeds: Part[] = [], tips: Part[] = [], rocks: Part[] = [], pebbles: Part[] = [];
   for (let clump = 0; clump < 6; clump++) {
@@ -126,7 +131,7 @@ export const lake: ZoneBuilder = z => {
     {name: 'lake-pavilion-roof-eave', min: [cx - 2.55, pavilionY + 3.18, pavilionZ - 2.55], max: [cx + 2.55, pavilionY + 3.52, pavilionZ + 2.55], camera: true},
     {name: 'lake-pavilion-roof-top', min: [cx - 1.35, pavilionY + 3.50, pavilionZ - 1.35], max: [cx + 1.35, pavilionY + 4.28, pavilionZ + 1.35], camera: true},
     // Solid flat fishing boulder on east bank
-    {name: 'lake-east-rock', min: [eastX - 1.25, eastY - 0.15, cz - 1.08], max: [eastX + 1.25, eastY + 0.60, cz + 1.08], camera: false, climbable: false},
+    {name: 'lake-east-rock', min: [eastX - 1.25, eastBase, cz - 1.08], max: [eastX + 1.25, eastTop, cz + 1.08], camera: false, climbable: false},
   ];
   // Solid walkable/blocking OBBs for all lakeside boulders
   rocks.forEach(([rx, ry, rz, sx, sy, sz, yaw = 0], idx) => {
@@ -231,7 +236,7 @@ export const lake: ZoneBuilder = z => {
   instances('fishing-drying-net-fx', box, P.ropeWet, net);
   const buckets: Part[] = [], handles: Part[] = [], grooves: Part[] = [];
   for (const x of [eastX, westX]) {
-    const zz = cz + 1.5, y = z.ground(x, zz);
+    const zz = cz + (x === eastX ? 1.85 : 1.5), y = z.ground(x, zz);
     wood.push([x, y + .46, zz, .6, .16, .48]);
     for (const dz of [-.17, .17]) for (const side of [-1, 1])
       beam(wood, [x + side * .25, y + .04, zz + dz], [x - side * .2, y + .39, zz + dz], .1);

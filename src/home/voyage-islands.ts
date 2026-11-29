@@ -1,3 +1,7 @@
+import {maps,outerReserve,coastMargin} from './islands/outer/maps';
+import {OuterIsland} from './islands/outer/island';
+import {CangqueIsland,reservedWater,islandMargin} from './islands/cangque/island';
+import type {HomeMeadows} from './foliage/grass-ism';
 import supports from './island-supports.json';
 import profiles from './island-rock-profiles.json';
 import * as T from 'three';
@@ -7,7 +11,7 @@ import type {MarineModels, IslandSpecimen} from './marine-models';
 import {SEA_LEVEL} from './layout';
 import {offshoreDepth} from '../world/island-coast';
 import type {GroundSurface, FluidVolume} from '../slime/world';
-import type {Vec} from '../slime/types';
+import type {Box,Vec} from '../slime/types';
 
 const CELL = 384,
   PATCH = 80,
@@ -333,6 +337,29 @@ function bedPatch(rect: Rect, height: Height, material: T.Material, step: number
 }
 
 export class VoyageIslands {
+  readonly cangque?:CangqueIsland;
+  readonly outer:OuterIsland[]=[];
+  private siteBoxes:Box[]=[];
+  get boxes(){return this.siteBoxes;}
+  siteAt(x:number,z:number){return this.outer.find(i=>coastMargin(i.map,x,z)<255)??this.cangque;}
+  siteBed(x:number,z:number){return this.siteAt(x,z)?.bed(x,z);}
+  updateSites(x:number,z:number,q:number){
+    let changed=false;
+    for(const i of [this.cangque,...this.outer])if(i?.update(x,z,q))changed=true;
+    if(changed)this.siteBoxes=[...(this.cangque?.boxes??[]),...this.outer.flatMap(i=>i.boxes)];
+    return changed;
+  }
+  readonly magicSite={
+    bed:(x:number,z:number)=>this.siteBed(x,z),
+    plantsNear:(x:number,z:number,r:number)=>this.siteAt(x,z)?.plantsNear(x,z,r)??[],
+    paintPlant:(id:string,b:number,f:number,broken?:boolean)=>{
+      const site=this.outer.find(i=>id.startsWith(i.map.id+':'));if(site)site.paintPlant(id,b,f,broken);else this.cangque?.paintPlant(id,b,f);
+    },
+    solid:(id:string)=>this.outer.find(i=>id.startsWith(i.map.id+':'))?.solid(id),
+    soilCover:(x:number,z:number)=>{const i=this.siteAt(x,z);return i instanceof OuterIsland&&i.bed(x,z)!==undefined?i.cover(x,z):undefined;},
+    waterLevel:(x:number,z:number)=>{const i=this.siteAt(x,z);if(!(i instanceof OuterIsland))return;
+      const y=i.bed(x,z);return i.inlandLevel(x,z)??(y!==undefined&&y<SEA_LEVEL&&y>SEA_LEVEL-1.3?SEA_LEVEL:undefined);},
+  };
   private tiles = new Map<string, Tile>();
   private patches = new Map<string, BedPatch[]>();
   private floorMat = new T.MeshStandardMaterial({color: 0xd4d5cb, roughness: 0.93});
@@ -350,7 +377,10 @@ export class VoyageIslands {
     private scene: T.Scene,
     scenery = true,
     private models?: MarineModels,
+    meadow?:()=>HomeMeadows|undefined,
+    ctx?:any,
   ) {
+    if(meadow){this.cangque=new CangqueIsland(scene,meadow,ctx);for(const map of maps)this.outer.push(new OuterIsland(map,scene,meadow,ctx));}
     const splat = scenery ? getTerrainSplatTextures() : null;
     if (models) {
       const load = (file: string) => {
@@ -410,7 +440,7 @@ export class VoyageIslands {
         const present = shore >= 350 && (shore <= 900 || voyageNoise(seed ^ 711, a, b) > 0.48);
         const islandRect: Rect = [i.x - PATCH, i.z - PATCH, i.x + PATCH, i.z + PATCH];
         const hasIsland =
-          present && (!home || subtract(islandRect, home)[0]?.every((v, k) => v === islandRect[k]));
+          present && !reservedWater(i.x,i.z) && (!this.outer.length || !outerReserve(i.x,i.z)) && (!home || subtract(islandRect, home)[0]?.every((v, k) => v === islandRect[k]));
         const near = Math.max(Math.abs(gx - a), Math.abs(gz - b)) < 2;
         const previous = this.tiles.get(id);
         if (hasIsland && (!previous || previous.mesh.userData.near !== near)) {
@@ -429,6 +459,8 @@ export class VoyageIslands {
         keep.add(patchKey);
         if (this.patches.has(patchKey)) continue;
         const rect: Rect = [a * CELL, b * CELL, (a + 1) * CELL, (b + 1) * CELL];
+        // The permanent island supplies both its own bed and its collision in these interior cells.
+        if(this.cangque && [0,.5,1].every(u=>[0,.5,1].every(v=>Math.min(islandMargin(rect[0]+u*CELL,rect[1]+v*CELL),...maps.map(m=>coastMargin(m,rect[0]+u*CELL,rect[1]+v*CELL)))<-120)))continue;
         const parts = subtract(rect, home).flatMap((q) => subtract(q, hasIsland ? islandRect : undefined));
         const patches = parts.map(q => bedPatch(q, base, this.floorMat, near ? 12 : 24));
         this.patches.set(patchKey, patches);
@@ -457,6 +489,7 @@ export class VoyageIslands {
     for (const r of t.mesh.userData.resources) r.dispose();
   }
   clear() {
+    this.cangque?.clear();for(const i of this.outer)i.clear();this.siteBoxes=[];
     this.tiles.forEach((t) => this.remove(t));
     this.tiles.clear();
     this.patches.forEach((p) => this.drop(p));
@@ -471,12 +504,14 @@ export class VoyageIslands {
     this.sandMat.dispose();
   }
   bed(x: number, z: number, base: number) {
+    const land=this.siteBed(x,z);if(land!==undefined)return land;
     const tile = this.tiles.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL));
     if (!tile) return base;
     const y = tile.ground(x,z);
     return tile.outcrops?.top(x,z,y) ?? y;
   }
   renderedBed(x:number,z:number) {
+    const land=this.siteBed(x,z);if(land!==undefined)return land;
     const id=Math.floor(x/CELL)+','+Math.floor(z/CELL),tile=this.tiles.get(id);
     if(tile && Math.abs(x-tile.island.x)<PATCH && Math.abs(z-tile.island.z)<PATCH){
       const ground=tile.ground(x,z);return tile.outcrops?.top(x,z,ground)??ground;
@@ -503,6 +538,8 @@ export class VoyageIslands {
       for (const [x, z, X, Z] of subtract(rect, [bounds.min[0], bounds.min[2], bounds.max[0], bounds.max[2]])) {
         fluids.push({min: [x, z], max: [X, Z], level: SEA_LEVEL, sink: 0.14});
       }
+    this.cangque?.extend(surfaces,fluids);for(const i of this.outer)i.extend(surfaces,fluids);
+    if(this.cangque?.hasTerrain||this.outer.some(i=>i.hasTerrain))bounds.max[1]=Math.max(bounds.max[1],1600);
     bounds.min = [Math.min(bounds.min[0], rect[0]), SEA_LEVEL - 2006, Math.min(bounds.min[2], rect[1])];
     bounds.max = [Math.max(bounds.max[0], rect[2]), bounds.max[1], Math.max(bounds.max[2], rect[3])];
   }

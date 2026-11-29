@@ -42,8 +42,8 @@ function buildNormalTexture(heights: Float32Array, size: number, strength: numbe
       const inv = 1 / Math.hypot(dx, dy, 1);
       const p = (i + j * size) * 4;
       img.data[p] = Math.round(127.5 * (1 - dx * inv));
-      img.data[p + 1] = Math.round(127.5 * (1 - dy * inv));
-      img.data[p + 2] = Math.round(255 * inv);
+      img.data[p + 1] = Math.round(127.5 * (1 + dy * inv));
+      img.data[p + 2] = Math.round(127.5 * (1 + inv));
       img.data[p + 3] = 255;
     }
   }

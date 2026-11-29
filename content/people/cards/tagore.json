@@ -1,0 +1,45 @@
+{
+  "id": "tagore",
+  "order": 20,
+  "name": "泰戈尔",
+  "island": "atlantis",
+  "era": "近现代",
+  "field": "诗歌",
+  "aliases": [
+    "Rabindranath Tagore"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "披肩银发与长白须",
+    "深红长袍"
+  ],
+  "look": {
+    "height": 1.81,
+    "age": "elder",
+    "skin": "#b18268",
+    "hair": "long",
+    "hairColor": "#d4c9b0",
+    "beard": "long",
+    "dress": "shawl",
+    "cloth": "#785046",
+    "trim": "#cbac8a",
+    "accent": "#533e37",
+    "accessory": "scarf",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "泰戈尔用孟加拉语写诗。他把部分诗作译成英语，英语诗集《吉檀迦利》也让更多读者接触到他的作品。",
+    "topics": [
+      {
+        "title": "诗如何去往另一种语言",
+        "text": "英语版《吉檀迦利》收录了泰戈尔译写的诗歌。语言改变后，诗也进入了新的读者群。",
+        "source": "https://www.nobelprize.org/prizes/literature/1913/tagore/article/"
+      },
+      {
+        "title": "诗歌以外",
+        "text": "泰戈尔也写歌曲、小说和剧本。他于1913年获得诺贝尔文学奖。",
+        "source": "https://www.nobelprize.org/prizes/literature/1913/tagore/article/"
+      }
+    ]
+  }
+}

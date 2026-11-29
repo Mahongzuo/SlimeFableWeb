@@ -415,7 +415,17 @@ void main() {
   // Surface slope: detail maps along the flow, entry ripples, rain rings. Calm water keeps a still mirror.
   float t = uWaterTime;
   float amp = mix(0.05, 0.26, uWind) * (1.0 - 0.75 * uCalm) + 0.05 * uRain;
-  vec2 slope = wDetailSlope(vWorld.xz, uFlow, t) * amp;
+  #ifdef CANAL_WAVES
+    // Three original canal wave scales drift independently in metre space.
+    mat2 r1=mat2(.8,.6,-.6,.8),r2=mat2(.34,-.94,.94,.34);
+    vec2 p=vWorld.xz,flow=uFlow*t*.07;
+    vec2 a=texture2D(tWaterNormal0,p/11.3+flow).rg*2.-1.;
+    vec2 b=r1*(texture2D(tWaterNormal0,(p*r1)/5.9+.31-flow).rg*2.-1.);
+    vec2 c=r2*(texture2D(tWaterNormal0,(p*r2)/3.1+.7+flow.yx).rg*2.-1.);
+    vec2 slope=-(a*.5+b*.34+c*.2)*(.8+uWind*.4);
+  #else
+    vec2 slope = wDetailSlope(vWorld.xz, uFlow, t) * amp;
+  #endif
   if (length(uFlow) > 0.4) {
     vec2 along = normalize(uFlow);
     vec2 streakUV = vec2(dot(vWorld.xz, vec2(along.y, -along.x)) * 1.6, dot(vWorld.xz, along) * 0.22 - t * 0.9);
@@ -430,7 +440,9 @@ void main() {
       slope += vec2(rainRings(vWorld.xz + vec2(e, 0.0), t) - c0, rainRings(vWorld.xz + vec2(0.0, e), t) - c0) * 0.58 * uRain * rainFade;
     }
   }
-  slope /= 1.0 + dist * 0.025;
+  #ifndef CANAL_WAVES
+    slope /= 1.0 + dist * 0.025;
+  #endif
   vec3 N = normalize(vec3(slope.x, 1.0, slope.y));
   #ifdef MAPPED_WATER_BED
   if (vBedDepth <= 0.) discard;
@@ -555,6 +567,7 @@ void main() {
 
 export interface InlandWaterOptions {
   band?: WaterBand;
+  canalWaves?: THREE.Texture;
   mappedBed?: boolean;
   sloped?: boolean;
   animalContacts?: THREE.Vector4[];
@@ -587,7 +600,7 @@ export function createInlandWaterMaterial(
     name: 'InlandWater',
     side: opts.puddle ? THREE.FrontSide : THREE.DoubleSide,
     forceSinglePass: true,
-    defines: opts.sloped?{SLOPED_WATER:1}:opts.mappedBed?{MAPPED_WATER_BED:1}:{},
+    defines: {...(opts.sloped?{SLOPED_WATER:1}:opts.mappedBed?{MAPPED_WATER_BED:1}:{}),...(opts.canalWaves?{CANAL_WAVES:1}:{})},
     vertexShader: INLAND_VERT,
     fragmentShader: INLAND_FRAG,
     transparent: true,
@@ -597,6 +610,7 @@ export function createInlandWaterMaterial(
     uniforms: {
       ...shared,
       ...bandUniforms(opts.band ?? LAKE_BAND),
+      tWaterNormal0:opts.canalWaves?{value:opts.canalWaves}:shared.tWaterNormal0,
       contacts: {value: contacts},
       animalContacts: {value: opts.animalContacts ?? Array.from({length:8},()=>new THREE.Vector4(0,0,-100,0))},
       uLevel: {value: 0},

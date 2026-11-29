@@ -1,0 +1,42 @@
+{
+  "id": "francis",
+  "order": 16,
+  "name": "亚西西的方济各",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "方济各会",
+  "aliases": [
+    "Francis of Assisi"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "褐色兜帽和长袍",
+    "浅色束绳"
+  ],
+  "look": {
+    "build": 0.92,
+    "skin": "#c69877",
+    "hair": "tonsure",
+    "beard": "short",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#805e46",
+    "trim": "#b89369",
+    "accent": "#e8d5a8"
+  },
+  "story": {
+    "intro": "亚西西的方济各选择简朴的生活，方济各会也从追随他的团体中发展起来。",
+    "topics": [
+      {
+        "title": "为什么穿朴素的袍子",
+        "text": "方济各倡导清贫，和同伴一起生活并外出宣讲。简单的衣装与生活方式成了这个团体的特征。",
+        "source": "https://www.vatican.va/content/benedict-xvi/en/audiences/2010/documents/hf_ben-xvi_aud_20100127.html"
+      },
+      {
+        "title": "写给万物的歌",
+        "text": "他的《万物颂》歌咏太阳、月亮等受造之物。读这首歌，可以看见他如何用自然景物表达信仰。",
+        "source": "https://www.vatican.va/content/benedict-xvi/en/audiences/2010/documents/hf_ben-xvi_aud_20100127.html"
+      }
+    ]
+  }
+}

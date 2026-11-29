@@ -1,7 +1,7 @@
 import './slime-hud.css';
 import type {SlimeCharacter} from '../slime/character';
-import {elements} from '../slime/elements';
-import type {SkillSlot} from '../slime/skills';
+import {ELEMENT_ORDER,elements} from '../slime/elements';
+import {CHANNEL_NAMES,type SkillSlot} from '../slime/skills';
 
 interface HudFeatures {
   elements: boolean;
@@ -18,30 +18,58 @@ export function mountSlimeHud(
   root.className = 'slime-hud';
   root.hidden = true;
   const health = features.health ? '<label class="health-meter card">生命 <span></span><progress aria-label="生命值"></progress></label>' : '';
-  const jewels = features.elements ? `<div class="elements card" role="group" aria-label="切换元素">${elements.map((e, i) =>
-    `<button class="el" data-el="${i}" style="--c:${e.color}" aria-label="${e.name}属性"><kbd>${i+1}</kbd><i></i><span>${e.name}</span><em class="el-cd"></em></button>`
-  ).join('')}</div>` : '';
+  const jewels = features.elements ? `<div class="elements card" role="group" aria-label="切换元素">${ELEMENT_ORDER.map((id,i)=>{
+    const e=elements[id];
+    return `<button class="el" data-el="${id}" style="--c:${e.color}" aria-label="${e.name}属性"><kbd>${i+1}</kbd><i></i><span>${e.name}</span><em class="el-cd"></em></button>`;
+  }).join('')}</div>` : '';
   const skills = features.skills ? `<div class="skills-dock card" id="skills-dock"><div class="sk-role" id="sk-role"></div>
-    <div class="sk-row">${(['E','R','Q'] as const).map(slot =>
+    <div class="sk-row">${actor.canChannel?'<button class="sk-btn channel-btn" type="button" aria-label="点按普攻，长按施放环境魔法"><b class="sk-ico">✦</b><span class="sk-name"></span></button>':''}${(['E','R','Q'] as const).map(slot =>
       `<button class="sk-btn${slot==='Q'?' sk-ult':''}" data-skill="${slot}">${slot==='Q'?'<span class="sk-ring"></span>':''}<span class="sk-key">${slot}</span><b class="sk-ico"></b><span class="sk-name"></span><em class="sk-cd"></em></button>`
     ).join('')}</div></div>` : '';
   root.innerHTML = `<div class="element-stack">${health}${jewels}</div>${skills}`;
   parent.appendChild(root);
 
   const elementButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.el'), button =>
-    ({button, mask:button.querySelector<HTMLElement>('.el-cd')!}));
-  const skillButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.sk-btn'), button => ({
+    ({button, id:Number(button.dataset.el), mask:button.querySelector<HTMLElement>('.el-cd')!}));
+  const skillButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-skill]'), button => ({
     button, icon:button.querySelector('b')!, name:button.querySelector('.sk-name')!,
     mask:button.querySelector<HTMLElement>('.sk-cd')!,
   }));
+  const channelButton=root.querySelector<HTMLButtonElement>('.channel-btn');
+  const channelName=channelButton?.querySelector('.sk-name');
   const role = root.querySelector('.sk-role');
   const healthBar = root.querySelector('progress');
   const healthText = root.querySelector('.health-meter span');
+  const ult=actor.magic?root.querySelector<HTMLButtonElement>('[data-skill="Q"]'):null;
+  function bindHold(button:HTMLButtonElement|null,onDown:(id:number)=>void,onUp:(id:number,cancel:boolean)=>void){
+    if(!button)return;
+    let pointer:number|null=null;
+    button.addEventListener('pointerdown',event=>{
+      if(pointer!==null||event.button!==0||root.hidden||!actor.magicInputAvailable)return;
+      event.preventDefault();pointer=event.pointerId;
+      button.setPointerCapture(pointer);onDown(pointer);
+    });
+    const finish=(event:PointerEvent)=>{
+      if(event.pointerId!==pointer)return;
+      onUp(pointer,event.type!=='pointerup');pointer=null;
+    };
+    button.addEventListener('pointerup',finish);
+    button.addEventListener('pointercancel',finish);
+    button.addEventListener('lostpointercapture',finish);
+    button.addEventListener('contextmenu',event=>event.preventDefault());
+  }
+  bindHold(channelButton,id=>actor.beginPrimary(id),(id,cancel)=>cancel?actor.cancelPrimary(id):actor.endPrimary(id));
+  bindHold(ult,()=>actor.pressUltimate(),(_id,cancel)=>cancel?actor.cancelMagicInput():actor.releaseUltimate());
   root.addEventListener('click', event => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
     if (!button || root.hidden || actor.mode !== 'play') return;
     if (button.dataset.el !== undefined) actor.setElement(Number(button.dataset.el));
-    else if (button.dataset.skill) actor.castSkill(button.dataset.skill as SkillSlot);
+    else if(button===ult){
+      // A keyboard-generated activation has no matching pointerdown.
+      if(event.detail===0){actor.pressUltimate();actor.releaseUltimate();}
+    }else if(button===channelButton){
+      if(event.detail===0)actor.attack();
+    }else if (button.dataset.skill) actor.castSkill(button.dataset.skill as SkillSlot);
     nextRefresh = 0;
   });
   let nextRefresh = 0;
@@ -59,8 +87,8 @@ export function mountSlimeHud(
       healthBar.value = hp.current;
       healthText.textContent = Math.ceil(Math.max(0,hp.current)) + ' / ' + hp.max;
     }
-    elementButtons.forEach(({button,mask}, index) => {
-      const active = index === state.element;
+    elementButtons.forEach(({button,id,mask}) => {
+      const active = id === state.element;
       const cooling = !active && state.switchCd > 0.01;
       button.classList.toggle('active',active);
       button.setAttribute('aria-pressed',String(active));
@@ -68,6 +96,7 @@ export function mountSlimeHud(
       mask.style.setProperty('--cd-pct', cooling ? Math.round(100*state.switchCd/state.switchMax)+'%' : '0%');
       mask.textContent = cooling ? state.switchCd.toFixed(1) : '';
     });
+    if(channelName)channelName.textContent=CHANNEL_NAMES[state.element];
     if (role) role.textContent = element.icon+' '+element.name+' · '+state.role;
     for (const {button,icon,name,mask} of skillButtons) {
       const skill = state.skills.find(s => s.slot === button.dataset.skill)!;

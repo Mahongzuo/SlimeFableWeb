@@ -1,0 +1,45 @@
+{
+  "id": "shen-zhou",
+  "order": 10,
+  "name": "沈周",
+  "island": "cangque",
+  "era": "明",
+  "field": "山水画",
+  "aliases": [
+    "石田"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "宽袍方巾",
+    "灰白长须与折扇"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.12,
+    "age": "elder",
+    "hair": "bun",
+    "hairColor": "#b0a79a",
+    "beard": "long",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#847550",
+    "trim": "#373e40",
+    "accent": "#f0d09e",
+    "tool": "fan"
+  },
+  "story": {
+    "intro": "沈周是明代山水画家。留传的《合璧山水图》把不同画家的笔墨放在同一卷中。",
+    "topics": [
+      {
+        "title": "为什么叫合璧",
+        "text": "沈周去世时长卷还未画完。后来弟子文徵明重新见到这件作品，又在画上补笔。",
+        "source": "https://www.metmuseum.org/art/collection/search/39556"
+      },
+      {
+        "title": "山水如何展开",
+        "text": "手卷可以逐段展开。近树、山坡和水面先后进入视线，读画也有行进的方向。",
+        "source": "https://www.metmuseum.org/art/collection/search/39556"
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import {scorchCropMaterial} from '../magic/scorch-material';
 import {CROP_META, CROPS, ITEMS, type PlantStyle} from '../life/catalog';
 import {
   applyElementAttackToPlot,
@@ -28,6 +29,7 @@ export interface FarmPlotSpec {
   soilOffsetY?: number;
   /** True when the bed already renders its own recessed soil box (avoids coplanar Z-fighting). */
   hasOwnSoil?: boolean;
+  ownSoilMaterial?: any;
   /** Prevents random weeds when watered (e.g. Stone Courtyard Bed). */
   noWeeds?: boolean;
   /** Extra harvest yield per crop (e.g. Large Fertile Bed). */
@@ -37,6 +39,7 @@ export interface FarmPlotSpec {
 }
 
 export interface FarmRegistryHost {
+  magicContext?:object;
   T: any;
   scene: any;
   life: LifeData;
@@ -122,6 +125,8 @@ export class FarmRegistry {
   readonly root: any;
   private geos: SharedGeos;
   private plots = new Map<string, LivePlotVisual>();
+  private cropMaterial:any;
+  private weedMaterial:any;
   private player: PlayerHandle | null = null;
   private acc = 0;
   private m4: any;
@@ -137,6 +142,8 @@ export class FarmRegistry {
     this.root.name = 'farm-registry-root';
     host.scene.add(this.root);
     this.geos = createSharedGeos(T);
+    this.cropMaterial=scorchCropMaterial(host.toon(0xffffff,{noCache:true}),host.magicContext);
+    this.weedMaterial=scorchCropMaterial(host.toon(0x6b8f3a,{noCache:true}),host.magicContext);
     this.m4 = new T.Matrix4();
     this.q = new T.Quaternion();
     this.eul = new T.Euler();
@@ -147,6 +154,15 @@ export class FarmRegistry {
 
   getInteractables(): Interactable[] {
     return [...this.plots.values()].map(p => p.interactable);
+  }
+
+  containsSoil(x:number,z:number):boolean {
+    for(const {spec} of this.plots.values()){
+      const dx=x-spec.x,dz=z-spec.z,c=Math.cos(spec.yaw??0),s=Math.sin(spec.yaw??0);
+      // Inverse of the bed's rotation about the Three.js Y axis.
+      if(Math.abs(dx*c-dz*s)<=spec.width*.5 && Math.abs(dx*s+dz*c)<=spec.depth*.5)return true;
+    }
+    return false;
   }
 
   getPlotCount(): number {
@@ -188,7 +204,7 @@ export class FarmRegistry {
     if (!spec.hasOwnSoil) {
       soilMesh = new T.Mesh(
         new T.PlaneGeometry(spec.width, spec.depth).rotateX(-Math.PI / 2),
-        this.host.toon(SOIL_DRY, {noCache: true}),
+        scorchCropMaterial(this.host.toon(SOIL_DRY, {noCache: true}),this.host.magicContext),
       );
       soilMesh.name = 'crop-soil-tint';
       soilMesh.position.y = 0.004;
@@ -197,9 +213,9 @@ export class FarmRegistry {
 
     const cap = Math.max(1, spec.rows * spec.cols);
     const [bGeo, aGeo] = geoPairFor(this.geos, 'leafy');
-    const bodyMesh = new T.InstancedMesh(bGeo, this.host.toon(0xffffff), cap);
-    const accentMesh = new T.InstancedMesh(aGeo, this.host.toon(0xffffff), cap);
-    const weedMesh = new T.InstancedMesh(this.geos.weed, this.host.toon(0x6b8f3a), Math.min(10, cap));
+    const bodyMesh = new T.InstancedMesh(bGeo, this.cropMaterial, cap);
+    const accentMesh = new T.InstancedMesh(aGeo, this.cropMaterial, cap);
+    const weedMesh = new T.InstancedMesh(this.geos.weed, this.weedMaterial, Math.min(10, cap));
     for (const m of [bodyMesh, accentMesh, weedMesh]) {
       m.count = 0;
       m.castShadow = true;
@@ -462,9 +478,8 @@ export class FarmRegistry {
     if (key === v.key) return;
     v.key = key;
 
-    if (v.soilMesh) {
-      (v.soilMesh.material as any).color.setHex(wet ? SOIL_WET : SOIL_DRY);
-    }
+    const soilMaterial=v.soilMesh?.material??v.spec.ownSoilMaterial;
+    soilMaterial?.color.setHex(wet ? SOIL_WET : SOIL_DRY);
 
     v.bodyMesh.count = v.accentMesh.count = v.weedMesh.count = 0;
     if (!s) return;
@@ -539,6 +554,7 @@ export class FarmRegistry {
 
   dispose() {
     this.root.removeFromParent();
+    this.cropMaterial.dispose?.();this.weedMaterial.dispose?.();
     for (const live of this.plots.values()) {
       if (live.soilMesh) {
         live.soilMesh.geometry?.dispose?.();

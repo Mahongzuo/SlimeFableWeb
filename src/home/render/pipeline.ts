@@ -1,4 +1,6 @@
+import {activeMagicScreen} from '../../magic/contracts';
 import * as THREE from 'three';
+import {ISLAND_FILMIC} from './filmic';
 import {PhysicalAtmosphere} from './atmosphere';
 import {DynamicIBL} from './ibl';
 import {createHomeMaterialFactory} from './pbr-materials';
@@ -7,6 +9,8 @@ import {CALIBRATED_PARAMS} from './calibrated-params';
 import {PerfHud} from './perf-hud';
 import {createWaterShared, WATER_LAYER, type WaterShared} from './water-surface';
 import {StaticBatcher} from './static-batch';
+import {islandLookAt} from '../islands/outer/maps';
+import {islandSunTransmittance} from '../islands/cangque/lighting';
 
 export interface HomePassPlugin {
   resize?(w: number, h: number): void;
@@ -109,29 +113,10 @@ uniform float uFade;
 uniform float uSaturation;
 varying vec2 vUv;
 
-// Neutral AgX-like filmic curve for clean display-referred linear output before sRGB encode
-vec3 agxCurve(vec3 x) {
-  const mat3 M1 = mat3(
-    0.842479062253094, 0.0423282422610123, 0.0423756549057051,
-    0.0784335999999992, 0.878468636469772, 0.0784336,
-    0.0792237451477643, 0.0791661274605434, 0.879142973793104
-  );
-  const mat3 M2 = mat3(
-    1.19687900512017, -0.0528968517574562, -0.0529716355144438,
-    -0.0980208811401368, 1.15190312990417, -0.0980434501171241,
-    -0.0990297440797205, -0.0989611768448433, 1.15107367264116
-  );
-  vec3 v = max(M1 * x, vec3(1e-6));
-  v = clamp((log2(v) + 12.47393) / (4.026069 + 12.47393), 0.0, 1.0);
-  vec3 v2 = v * v;
-  vec3 v4 = v2 * v2;
-  vec3 poly = 15.5 * v4 * v2 - 40.14 * v4 * v + 31.96 * v4 - 6.868 * v2 * v + 0.4298 * v2 + 0.1191 * v - 0.00232;
-  return clamp(M2 * poly, 0.0, 1.0);
-}
-
+${ISLAND_FILMIC}
 void main() {
   vec3 col = texture2D(tColor, vUv).rgb * uExposure;
-  col = agxCurve(max(col, vec3(0.0)));
+  col = islandFilmic(col * vec3(1.07, 1., .90) * 1.55);
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(l), col, uSaturation);
   col = mix(vec3(0.78, 0.86, 0.90), col, uFade);
@@ -267,10 +252,15 @@ export class HomeRenderPipeline {
 
     const sun = (this.sun = new THREE.DirectionalLight(0xfff4df, this.params.sunIlluminance));
     sun.position.set(-28, 42, 22);
+    sun.userData.offset=sun.position.clone();
     sun.castShadow = true;
+    sun.userData.managedByPipeline=true;
     sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, {left: -52, right: 52, top: 52, bottom: -52, near: 2, far: 160});
-    sun.shadow.bias = -0.00035;
+    Object.assign(sun.shadow.camera, {left: -52, right: 52, top: 52, bottom: -52, near: 2, far: 1800});
+    // Preserve a ~4 cm depth offset after extending the caster depth range to 1.8 km.
+    sun.shadow.radius = 2.2;
+    sun.shadow.intensity = .86;
+    sun.shadow.bias = -0.000022;
     sun.shadow.normalBias = 0.028;
     sun.shadow.camera.layers.enable(1);
     scene.add(sun, sun.target);
@@ -510,7 +500,13 @@ export class HomeRenderPipeline {
     focusPos: THREE.Vector3;
   }) {
     const {sunDir, daylight, twilight, cloud, storminess, drift, wind, dt, focusPos} = args;
-    const p = this.params;
+    const islandLook=islandLookAt(focusPos.x,focusPos.z);
+    const p = islandLook>0?{...this.params,
+      rayleighScale:THREE.MathUtils.lerp(this.params.rayleighScale,1,islandLook),
+      mieScale:THREE.MathUtils.lerp(this.params.mieScale,.0085/.003996,islandLook),
+      ozoneScale:THREE.MathUtils.lerp(this.params.ozoneScale,1,islandLook),
+      skyLuminanceScale:THREE.MathUtils.lerp(this.params.skyLuminanceScale,16/15,islandLook),
+    }:this.params;
 
     const skyUpdated = this.atmosphere.update(
       this.renderer,
@@ -521,23 +517,26 @@ export class HomeRenderPipeline {
       storminess,
       drift,
       p,
+      islandLook,
     );
     this.ibl.update(this.renderer, this.scene, sunDir, daylight, storminess, skyUpdated);
-    (this.scene as any).environmentIntensity = p.envIntensity * (0.26 + 0.74 * daylight);
+    (this.scene as any).environmentIntensity = p.envIntensity * (0.10 + 0.90 * daylight);
 
     // Shadow-casting sun light follows the focus area with texel snapping to prevent shadow shimmer
     const lightDir = this.sunOffset;
     lightDir.copy(sunDir).multiplyScalar(sunDir.y < 0 ? -1 : 1);
     lightDir.y = Math.max(0.18, lightDir.y);
     lightDir.normalize();
-    // Other systems place the sun at focus + offset (55 m along the light direction)
-    const ud = this.sun.userData as {offset?: THREE.Vector3};
-    (ud.offset ??= new THREE.Vector3()).copy(lightDir).multiplyScalar(55);
-
-    const snap = 2.0;
-    this.sunTargetPos.set(Math.round(focusPos.x / snap) * snap, 0, Math.round(focusPos.z / snap) * snap);
+    this.sun.userData.offset.copy(lightDir).multiplyScalar(700);
+    // Snap in the LIGHT's image plane, at one actual shadow texel (not 2 world metres).
+    const right=this.sun.shadow.camera.up.clone().cross(lightDir).normalize();
+    const up=lightDir.clone().cross(right).normalize();
+    const texel=(this.sun.shadow.camera.right-this.sun.shadow.camera.left)/this.sun.shadow.mapSize.x;
+    this.sunTargetPos.copy(focusPos)
+      .addScaledVector(right,Math.round(focusPos.dot(right)/texel)*texel-focusPos.dot(right))
+      .addScaledVector(up,Math.round(focusPos.dot(up)/texel)*texel-focusPos.dot(up));
     this.sun.target.position.copy(this.sunTargetPos);
-    this.sun.position.copy(this.sunTargetPos).addScaledVector(lightDir, 68);
+    this.sun.position.copy(this.sunTargetPos).addScaledVector(lightDir,700);
     this.sun.target.updateMatrixWorld();
 
     this.atmosphere.computeSunColor(sunDir, daylight, this.sun.color);
@@ -546,22 +545,27 @@ export class HomeRenderPipeline {
       this.sun.color.lerp(this.tmpColor.setHex(0xfffaf0), Math.min(0.45, (sunDir.y - 0.16) * 1.1));
     }
     const elevAtten = Math.min(1, Math.max(0.18, (sunDir.y + 0.14) / 0.42));
-    const dayInt = p.sunIlluminance * elevAtten * (1 - 0.52 * storminess);
-    const nightInt = 0.36 * (1 - 0.45 * storminess);
+    // Source E0=16 and ground-light gain=1.35; transmittance stays spectral, not normalised.
+    this.sun.color.lerp(islandSunTransmittance(sunDir.y,this.tmpColor),islandLook*daylight);
+    this.sun.color.b *= 1 - .12 * daylight;
+    this.sun.color.g *= 1 - .022 * daylight;
+    const dayInt = .94 * THREE.MathUtils.lerp(p.sunIlluminance*elevAtten,16*1.35,islandLook) * (1 - 0.52 * storminess);
+    const nightInt = 0.23 * (1 - 0.45 * storminess);
     this.sun.intensity = nightInt + (dayInt - nightInt) * daylight;
 
-    // Opposite ocean/sky bounce light for luminous cool-filled shadows
+    // Broad sand and stone bounce fills sheltered walls throughout the archipelago.
     this.bounceLight.position.set(-lightDir.x * 40, 22, -lightDir.z * 40);
     this.bounceLight.color.setRGB(
-      0.56 + 0.34 * twilight,
-      0.82 - 0.10 * twilight,
-      1.0 - 0.22 * twilight,
+      0.70 + .30 * daylight,
+      0.76 + .13 * daylight,
+      0.87 - .17 * daylight,
     );
-    this.bounceLight.intensity = p.sunBounceIntensity * (0.14 + 0.86 * daylight) * (1 - 0.32 * storminess);
+    this.bounceLight.intensity = (p.sunBounceIntensity * (0.09 + .76 * daylight) + dayInt * .039 * daylight) * (1 - 0.32 * storminess);
 
-    this.hemi.color.setHex(daylight > 0.2 ? 0x82ceff : 0x2c4f82).lerp(this.tmpColor.setHex(0xffc088), twilight * 0.42);
-    this.hemi.groundColor.setHex(daylight > 0.2 ? 0x6c8f78 : 0x122238);
-    this.hemi.intensity = p.hemiIntensity * (0.28 + 0.72 * daylight);
+    const skyFill=THREE.MathUtils.smoothstep(daylight,.08,.5);
+    this.hemi.color.setHex(0x505777).lerp(this.tmpColor.setHex(0xffefd7),skyFill).lerp(this.tmpColor.setHex(0xffc088), twilight * 0.42);
+    this.hemi.groundColor.setHex(0x282736).lerp(this.tmpColor.setHex(0xb29d7f),skyFill);
+    this.hemi.intensity = p.hemiIntensity * (.22 + .70 * daylight) + .062 * dayInt * daylight;
 
     this.atmosphere.skyDome.position.copy(this.camera.position);
 
@@ -904,6 +908,9 @@ export class HomeRenderPipeline {
     perf.frameStart(r.shadowMap.autoUpdate || r.shadowMap.needsUpdate);
 
     const {x,y,z}=this.camera.position;
+    const islandLook=islandLookAt(x,z);
+    const farLimit=THREE.MathUtils.lerp(3200,10000,islandLook);
+    if(Math.abs(this.camera.far-farLimit)>1){this.camera.far=farLimit;this.camera.updateProjectionMatrix();}
     const inlandNormal:[number,number,number]=[0,1,0];
     const inlandLevel=this.inlandWaterLevel(x,z,inlandNormal);
     // A pond can be shallower than the usual 14 cm near plane. Keep the bed in the
@@ -916,6 +923,8 @@ export class HomeRenderPipeline {
     }
     this.camera.updateMatrixWorld();
     this.scene.updateMatrixWorld();
+    this.scene.userData.cangqueShadows?.update(r,this.sun);
+    for(const shadows of this.scene.userData.outerShadows??[])shadows.update(r,this.sun);
     this.batcher.update(dt);
     this.warmupTick(dt);
 
@@ -936,7 +945,7 @@ export class HomeRenderPipeline {
     perf.begin('clouds');
     const domeU = (this.atmosphere.skyDome.material as THREE.ShaderMaterial).uniforms;
     if (this.cloudHook) {
-      this.cloudHook.update(r, this.camera.position, env.sunDir, this.time, env.cloud, env.wind, env.fog, env.storminess, env.daylight, this.params);
+      this.cloudHook.update(r, this.camera.position, env.sunDir, this.time, env.cloud, env.wind, env.fog, env.storminess, env.daylight, islandLook>0?{...this.params,cloudCoverageBias:THREE.MathUtils.lerp(this.params.cloudCoverageBias,-.08,islandLook)}:this.params);
       const on = this.cloudHook.enabled ? 1 : 0;
       domeU.tCloudPano.value = this.cloudHook.texture;
       domeU.uUseClouds.value = on;
@@ -1011,7 +1020,7 @@ export class HomeRenderPipeline {
       });
     } else {
       this.fallbackResolveMat.uniforms.tColor.value = this.hdrTarget.texture;
-      this.fallbackResolveMat.uniforms.uExposure.value = Math.pow(2, this.params.exposureBias) * 0.72;
+      this.fallbackResolveMat.uniforms.uExposure.value = Math.pow(2, this.params.exposureBias) * (0.52 + 0.20 * env.daylight);
       this.fallbackResolveMat.uniforms.uFade.value = fade;
       this.fallbackResolveMat.uniforms.uSaturation.value = this.params.saturation;
       this.quadMesh.material = this.fallbackResolveMat;
@@ -1020,7 +1029,18 @@ export class HomeRenderPipeline {
     }
 
     // 5. Blit linear resolvedTarget to screen with sRGB encoding (sharpened when the scene was scaled down)
-    this.blitMat.uniforms.tColor.value = this.resolvedTarget.texture;
+    const spell = activeMagicScreen(r);
+    let magicColor = this.resolvedTarget.texture;
+    let magicDepth = this.hdrTarget.depthTexture!;
+    if (spell && slime && !actorInScene) {
+      const composed = spell.copyScene(magicColor, magicDepth, this.resolvedTarget.width, this.resolvedTarget.height);
+      slime.render({color:magicColor,depth:magicDepth,time:this.time,target:composed});
+      magicColor = composed.texture; magicDepth = composed.depthTexture;
+      actorInScene = true;
+    }
+    const resolvedColor = spell?.resolve(magicColor,magicDepth,this.camera,
+      this.resolvedTarget.width,this.resolvedTarget.height) ?? this.resolvedTarget.texture;
+    this.blitMat.uniforms.tColor.value = resolvedColor;
     this.blitMat.uniforms.uSharpen.value = Math.min(0.6, (1 - this.sceneScale) * 1.6);
     this.quadMesh.material = this.blitMat;
     r.setRenderTarget(null);
@@ -1030,7 +1050,7 @@ export class HomeRenderPipeline {
     // 6. SlimeCharacter on top, using the linear resolvedTarget + exact scene depth
     perf.begin('slime');
     if (!actorInScene) slime?.render({
-      color: this.resolvedTarget.texture,
+      color: resolvedColor,
       depth: this.hdrTarget.depthTexture!,
       time: this.time,
     });

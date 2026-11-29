@@ -1,0 +1,43 @@
+{
+  "id": "rumi",
+  "order": 13,
+  "name": "鲁米",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "苏菲诗歌",
+  "aliases": [
+    "Rumi",
+    "贾拉勒丁·鲁米"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "层叠头巾",
+    "长髯与绿袍"
+  ],
+  "look": {
+    "skin": "#bd8b66",
+    "hair": "waves",
+    "beard": "long",
+    "cap": "turban",
+    "dress": "cross-robe",
+    "cloth": "#586853",
+    "trim": "#d7a858",
+    "accent": "#704950",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "鲁米以波斯语写作。他的苏菲诗作《玛斯纳维》把故事和宗教思考织在一起。",
+    "topics": [
+      {
+        "title": "一本书的名字",
+        "text": "《玛斯纳维》是鲁米的重要长诗，也是许多抄书人一再传写的作品。",
+        "source": "https://www.metmuseum.org/art/collection/search/446547"
+      },
+      {
+        "title": "从抄本接近一首诗",
+        "text": "大都会艺术博物馆收藏的《玛斯纳维》抄本，保存着后人抄写与装饰这部作品的痕迹。",
+        "source": "https://www.metmuseum.org/art/collection/search/446547"
+      }
+    ]
+  }
+}

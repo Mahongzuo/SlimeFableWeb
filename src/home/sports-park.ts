@@ -33,15 +33,15 @@ export class SportsPark {
     log.site=bindSportSite(home.expansions,log.site,[...home.placed,...home.trees,...home.paving,...(home.voxels??[])]);
     const lands=sportLand(home.expansions),ox=lands[0].minX,loader=new GLTFLoader();
     const signs={T,ground:sportsGroundHeight,toon:ctx.mats.toon} as any;
-    const approach=signpost({...signs,ground:inland},28,58.9,-Math.PI/2,'东岸运动公园','沿路向东 · 五项运动');
+    const approach=signpost({...signs,ground:inland},28,58.9,-Math.PI/2,'东岸运动公园');
     ctx.scene.add(approach);
-    ctx.scene.add(signpost({...signs,ground:inland},5.8,53.8,-.45,'东岸运动公园 →','经过风车东侧 · 场边邀请动物'));
+    ctx.scene.add(signpost({...signs,ground:inland},5.8,53.8,-.45,'运动公园 →'));
     const loads:Promise<unknown>[]=[];
     for(const [sport,dx,z,w,d] of layouts){
       const x=ox+dx,y=.79,gate:Vec=sport==='football'?[x-w/2-1,y,58.5]:[x,y,z+(sport==='badminton'?1:-1)*(d/2+1.2)];
       const court={sport,x,y,z,w,d,gate};this.courts.push(court);
       this.footprints.push({id:'native-sports-'+sport,itemId:'build-huizhou',x,y,z,yaw:0,scale:1,nativeFootprint:{name:sportsNames[sport],width:w,depth:d}});
-      const sign=signpost(signs,gate[0],gate[2],sport==='football'?-Math.PI/2:0,sportsNames[sport], 'F · 邀请比赛');
+      const sign=signpost(signs,gate[0],gate[2],sport==='football'?-Math.PI/2:0,sportsNames[sport]);
       ctx.scene.add(sign);
       this.spots.push({id:'sports-'+sport,position:gate,radius:4,prompt:()=>({title:sportsNames[sport]+' · 邀请比赛',sub:'F 挑选队友和对手'}),act:()=>enter(court)});
       for(const row of shapes[sport]){

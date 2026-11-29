@@ -1,0 +1,42 @@
+{
+  "id": "xuanzang",
+  "order": 3,
+  "name": "玄奘",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教与翻译",
+  "aliases": [
+    "三藏法师"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发与斜披袈裟",
+    "持环杖的行脚姿态"
+  ],
+  "look": {
+    "height": 1.73,
+    "face": "long",
+    "hair": "shaved",
+    "dress": "kasaya",
+    "cloth": "#b46939",
+    "trim": "#783d30",
+    "accent": "#ddad57",
+    "accessory": "beads",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "唐代僧人玄奘远赴印度求学，带着佛教典籍回到长安，投入翻译。",
+    "topics": [
+      {
+        "title": "路上见过什么",
+        "text": "玄奘穿越中亚前往印度。有关他旅程的记录也保留了沿途城市、寺院与习俗的材料。",
+        "source": "https://idp.bl.uk/discover/learning/buddhism-on-the-silk-roads/articles/transmission-of-buddhism/buddhist-travellers-and-pilgrims/"
+      },
+      {
+        "title": "带回来的书",
+        "text": "玄奘归国后主持佛典翻译，将从印度带回的典籍译为汉文。",
+        "source": "https://idp.bl.uk/discover/learning/buddhism-on-the-silk-roads/articles/transmission-of-buddhism/buddhist-travellers-and-pilgrims/"
+      }
+    ]
+  }
+}

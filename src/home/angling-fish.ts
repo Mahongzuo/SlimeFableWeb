@@ -64,7 +64,7 @@ export function disposeFish(g: T.Object3D) {
 }
 export function anglingFish(id: string, star: boolean) {
   const spec = speciesById.get(id),
-    root = new T.Group();
+    root = Object.assign(new T.Group(), {mouth:new T.Vector3(.49,-.012,0)});
   root.name = id;
   const oldColors: Record<string, [string, string]> = {
     'golden-trout': ['#b89939', '#f6d264'],
@@ -90,6 +90,7 @@ export function anglingFish(id: string, star: boolean) {
             ? 'carp'
             : 'torpedo');
   const [h, w, fork, peak] = profiles[shape] ?? profiles.carp;
+  if(shape==='pike'||shape==='jaw')root.mouth.x=.55;
   const base = new T.Color(spec?.color ?? colorsOld[0]),
     accent = new T.Color(spec?.accent ?? colorsOld[1]);
   const bodyMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.43, metalness: 0.13 });
@@ -258,6 +259,7 @@ export function anglingFish(id: string, star: boolean) {
     for (const part of [...root.children]) disposeFish(part);
     const crab = id === 'fish-river-crab',
       jelly = id === 'fish-moon-jelly';
+    root.mouth.set(crab ? .27 : jelly ? 0 : -.25, crab ? -.035 : jelly ? -.17 : -.045, 0);
     const mat = new T.MeshStandardMaterial({
       color: crab ? 0xb45f42 : jelly ? 0xd0adff : 0xd69baf,
       roughness: 0.42,
@@ -294,12 +296,29 @@ export function anglingFish(id: string, star: boolean) {
           disposeFish(object);
           return;
         }
-        const box = new T.Box3().setFromObject(object),
+        const body=object.children[0];
+        if(!(body instanceof T.Mesh) || !(body.geometry instanceof T.LatheGeometry)){
+          disposeFish(object);
+          return;
+        }
+        // The portrait JSON stores constructor parameters for these three geometries.
+        // Restore the baked transforms before facing the same local +X as the procedural fish.
+        const uv=body.geometry.attributes.uv;
+        for(let i=0;i<uv.count;i++)uv.setXY(i,(1-uv.getY(i))*1.45,uv.getX(i)*1.5);
+        body.geometry.rotateX(Math.PI/2).scale(.49,1,1);
+        body.traverse((node)=>{
+          if(!(node instanceof T.Mesh) || !(node.geometry instanceof T.ExtrudeGeometry))return;
+          const dorsal=node.parent===body;
+          node.geometry.translate(0,0,dorsal?-.006:-.007).rotateY(dorsal?Math.PI/2:-Math.PI/2);
+        });
+        object.rotation.set(0,Math.PI/2,0);
+        const box = new T.Box3().setFromObject(object,true),
           size = box.getSize(new T.Vector3()),
           center = box.getCenter(new T.Vector3());
         const scale = 1 / Math.max(size.x, size.y, size.z);
         object.position.addScaledVector(center, -scale);
         object.scale.multiplyScalar(scale);
+        root.mouth.copy(body.localToWorld(new T.Vector3(0,-.012,.263)));
         const fallback = [...root.children];
         for (const child of fallback) disposeFish(child);
         root.add(object);

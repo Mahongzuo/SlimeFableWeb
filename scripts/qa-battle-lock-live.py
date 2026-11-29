@@ -102,7 +102,7 @@ with sync_playwright() as pw:
     page.keyboard.press('e')
     page.wait_for_function('__level.enemies[0].target.hits>0')
     page.keyboard.press('Tab')
-    page.keyboard.press('3')
+    page.keyboard.press('2')
     page.keyboard.press('e')
     page.wait_for_function('__level.enemies[0].target.hits>=2')
     page.wait_for_function("Math.hypot(__slime.position[0]-__level.enemies[0].target.position[0],__slime.position[2]-__level.enemies[0].target.position[2])<5")

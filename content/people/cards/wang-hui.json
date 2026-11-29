@@ -1,0 +1,43 @@
+{
+  "id": "wang-hui",
+  "order": 12,
+  "name": "王翚",
+  "island": "cangque",
+  "era": "清",
+  "field": "山水画",
+  "aliases": [
+    "石谷"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆顶帽与茶色长衣",
+    "细髭长笔"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 0.97,
+    "hair": "braids",
+    "beard": "moustache",
+    "cap": "traveller",
+    "dress": "tunic",
+    "cloth": "#815234",
+    "trim": "#475855",
+    "accent": "#e2cb9f",
+    "tool": "brush"
+  },
+  "story": {
+    "intro": "清代画家王翚主持绘制《康熙南巡图》，把沿途的城池、山川与街市铺进长卷。",
+    "topics": [
+      {
+        "title": "这么长的旅行怎样入画",
+        "text": "这套南巡图由王翚主持，多位画家参与。连续的手卷容纳了沿途地貌与人群。",
+        "source": "https://www.metmuseum.org/ja/essays/wang-hui-1632-1717"
+      },
+      {
+        "title": "从济南到泰山",
+        "text": "第三卷从济南一带画到泰山。随着画卷展开，城门、道路和峰峦依次出现。",
+        "source": "https://www.metmuseum.org/pt/art/collection/search/49156"
+      }
+    ]
+  }
+}

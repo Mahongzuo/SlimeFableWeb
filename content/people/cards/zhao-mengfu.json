@@ -1,0 +1,40 @@
+{
+  "id": "zhao-mengfu",
+  "order": 8,
+  "name": "赵孟頫",
+  "island": "cangque",
+  "era": "元",
+  "field": "书画",
+  "aliases": [
+    "赵松雪"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "乌冠与浅青色玉带",
+    "手托横卷"
+  ],
+  "look": {
+    "hair": "topknot",
+    "beard": "short",
+    "cap": "court",
+    "cloth": "#79625f",
+    "trim": "#eee1b6",
+    "accent": "#557d70",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "赵孟頫在《双松平远图》里画出两株松树，也在画上写下自己对绘画的想法。",
+    "topics": [
+      {
+        "title": "两棵松树",
+        "text": "《双松平远图》以松树和远处的地形组织画面。近处树干的笔触和远景的疏淡形成了对照。",
+        "source": "https://www.metmuseum.org/art/collection/search/40508"
+      },
+      {
+        "title": "另一种画题",
+        "text": "赵孟頫也以画马闻名。大都会艺术博物馆所藏《人骑图》卷汇集了与这个题材有关的画作。",
+        "source": "https://www.metmuseum.org/art/collection/search/40507"
+      }
+    ]
+  }
+}

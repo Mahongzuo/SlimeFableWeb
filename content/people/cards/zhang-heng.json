@@ -1,0 +1,43 @@
+{
+  "id": "zhang-heng",
+  "order": 2,
+  "name": "张衡",
+  "island": "cangque",
+  "era": "东汉",
+  "field": "天文与仪器",
+  "aliases": [
+    "张平子"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高冠与垂带",
+    "青铜色环形仪器"
+  ],
+  "look": {
+    "height": 1.77,
+    "face": "long",
+    "hair": "topknot",
+    "beard": "pointed",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#35465e",
+    "trim": "#aa593d",
+    "accent": "#c7ac70",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "张衡造过一台观察地震方向的仪器。今天博物馆里的复原模型以古籍记载为依据。",
+    "topics": [
+      {
+        "title": "看哪颗球落下",
+        "text": "记载中的仪器有八个方向的龙首，各有一颗球。发生震动时，落下的球指示来震方向。",
+        "source": "https://collection.sciencemuseumgroup.org.uk/objects/co54055/model-of-the-zhang-heng-seismoscope"
+      },
+      {
+        "title": "模型从哪里来",
+        "text": "原器没有传到今天。研究者需要根据有限的文字，比较不同的内部机构如何让龙口松开。",
+        "source": "https://www.jstage.jst.go.jp/article/jaee/9/4/9_4_4_1/_pdf"
+      }
+    ]
+  }
+}

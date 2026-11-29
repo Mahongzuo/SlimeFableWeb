@@ -57,6 +57,9 @@ export const forest: ZoneBuilder = z => {
   // The creek follows the hills. Resolve its local interface on the same triangles the camera sees.
   const water=valleyWater(z.ctx,waterGeometry,0,0,0,.07,.81,{levelAt:slopedWaterLevel(vertices,indices),calm:.44,shoreFoam:.025});
   water.name='forest-water';root.add(water);
+  const looseRockSpots:Pose[]=[[-87,103,.82],[-85,104,.61],[-76,112,.75]].map(([x,zz,r])=>[x,z.ground(x,zz)+r*.45,zz,r*1.18,r*.84,r,zz*1.3]) as Pose[];
+  const looseRocks=batch('wild-loose-rocks',new T.DodecahedronGeometry(1),0x8d938a,looseRockSpots);
+  looseRocks.userData.skipHeightBake=true;
   batch('creek-pebbles-fx', new T.IcosahedronGeometry(1, 0), 0x929185, pebbles);
 
   const spots: [number, number, number][] = [];
@@ -297,11 +300,11 @@ export const forest: ZoneBuilder = z => {
   beam('glade-stone-lanterns', P.concrete, lanterns);
   const lights = beam('lantern-glow-fx', P.safetyYellow, glow);
   lights.material = z.toon(P.safetyYellow, {emissive: P.safetyYellow, emissiveIntensity: 1.2});
-  root.add(signpost(z, -86, 73, 0, '护林小屋', '护林防火 · 请勿采菇'));
-  root.add(signpost(z, -62, 96, -.6, '往东·凝露港', '沿石板路出林'));
+  root.add(signpost(z, -86, 73, 0, '护林小屋'));
+  root.add(signpost(z, -62, 96, -.6, '凝露港 · 东'));
 
   const forestNativeTrees = getNativeTreeSpots('forest');
-  root.add(signpost(z, -33, 53, -Math.PI / 2, '松果林', '轻手轻脚，小动物会躲'));
+  root.add(signpost(z, -33, 53, -Math.PI / 2, '松果林'));
   root.add(tufts(z, 7000, {min: [-106, 30], max: [-30, 142]}, (x, zz) => pathDistance(x, zz) < 2.4
     || creekDistance(x, zz) < 1
     || Math.hypot(x + 70, zz - 95) < 1.65 // giant treehouse trunk

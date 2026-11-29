@@ -1,0 +1,44 @@
+{
+  "id": "ni-zan",
+  "order": 9,
+  "name": "倪瓒",
+  "island": "cangque",
+  "era": "元",
+  "field": "山水画",
+  "aliases": [
+    "云林"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "窄身宽沿帽",
+    "灰髯与素袍"
+  ],
+  "look": {
+    "height": 1.79,
+    "build": 0.83,
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#807b70",
+    "beard": "pointed",
+    "cap": "traveller",
+    "cloth": "#a8a390",
+    "trim": "#45595a",
+    "accent": "#d6c6a9",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "元代画家倪瓒在《容膝斋图》中把一座小屋安放在疏树之间。",
+    "topics": [
+      {
+        "title": "去画里找小屋",
+        "text": "沿着近处的树石找，可以看到一座小亭屋；越过开阔的水面，另一岸的山才慢慢出现。",
+        "source": "https://www.npm.gov.tw/NewChineseArtDownload.ashx?bid=3907"
+      },
+      {
+        "title": "看两张书斋图",
+        "text": "故宫的研究图版同时列出倪瓒的《容膝斋图》和《紫芝山房图》。比较两幅作品里的屋舍、树和空白，是读这类画的一种办法。",
+        "source": "https://www.npm.gov.tw/NewChineseArtDownload.ashx?bid=3907"
+      }
+    ]
+  }
+}

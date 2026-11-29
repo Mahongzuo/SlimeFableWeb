@@ -52,6 +52,7 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
       add(new T.BoxGeometry(capSize, capH, capSize), postMat, sx * (w * 0.5 - t * 0.45), capH * 0.5 - 0.06, sz * (d * 0.5 - t * 0.45));
     }
     const baseSoil = add(new T.BoxGeometry(w - t * 2 - 0.02, Math.max(0.08, h - 0.08), d - t * 2 - 0.02), mat(0x5c4430, 0.96), 0, (h - 0.08) * 0.5 - 0.02, 0);
+    baseSoil.name = 'raised-bed-soil';
     baseSoil.castShadow = false;
     return {group, dispose: () => group.removeFromParent()};
   }

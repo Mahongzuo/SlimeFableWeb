@@ -332,9 +332,6 @@ def allowed(key, mat, center):
         return (mat != "Water") & ((mat != "Stone") | (center[:, 2] < 3.0))
     if key == "watermill":
         return mat not in ("Water", "Stone", "Stone_Dark")
-    if key == "pack-greenhouse" and mat in ("Poly", "Wood_Fence"):
-        # Remove the closed door leaf in front of the fixed timber jambs.
-        return center[:, 2] < 6.025
     if key == "pasture-shelter":
         if mat in ("Concrete", "Hay"):
             return center[:, 2] < 5.45
@@ -354,6 +351,39 @@ def bridge_supports(world, faces):
         if np.array_equal(keep, grown):
             return keep
         keep = grown
+
+
+def cut_greenhouse_lintels(vertices, faces, world):
+    points = world[faces]
+    bounds = points.min(1), points.max(1)
+    lintel = ((bounds[0][:, 1] >= 2.3 - 1e-5) & (bounds[1][:, 1] <= 2.42 + 1e-5)
+              & (np.abs(points[:, :, 2]).min(1) > 6.005) & (np.abs(points[:, :, 2]).max(1) < 6.095))
+    assert np.count_nonzero(lintel) == 24
+    parts = [(vertices, faces[~lintel])]
+
+    def clip_x(polygon, boundary, side):
+        result = []
+        for a, b in zip(polygon, polygon[1:] + polygon[:1]):
+            a_in, b_in = side * (a[0] - boundary) >= 0, side * (b[0] - boundary) >= 0
+            if a_in:
+                result.append(a)
+            if a_in != b_in:
+                result.append(a + (b - a) * ((boundary - a[0]) / (b[0] - a[0])))
+        return result
+
+    # Leave the jambs whole. The three exposed portions of each lintel meet the jamb sides.
+    scale = 2.35 / 2.8
+    for lo, hi in ((-1.55, -.76), (-.64, .64), (.76, 1.55)):
+        for face in faces[lintel]:
+            polygon = clip_x(clip_x(list(vertices[face]), lo * scale, 1), hi * scale, -1)
+            if len(polygon) >= 3:
+                indices = [[0, i, i + 1] for i in range(1, len(polygon) - 1)]
+                part = np.array(polygon)
+                tri = part[indices, :3]
+                valid = np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1) > 1e-9
+                if valid.any():
+                    parts.append((part, np.array(indices)[valid]))
+    return parts
 
 
 def import_mesh(model, src, bridge_frame=False):
@@ -383,6 +413,16 @@ def import_mesh(model, src, bridge_frame=False):
                 if bridge_frame
                 else allowed(key, label, world[faces].mean(1))
             )
+            if key == "pack-greenhouse" and label in ("Poly", "Wood_Fence"):
+                end = world[faces, 2]
+                # The movable door sits outside the original opening. The fixed header reaches just as far forward.
+                door = (end.min(1) >= 6.079) & (world[faces, 1].max(1) <= 2.25 + 1e-5)
+                mask = ~door
+                if label == "Poly":
+                    end = np.abs(end)
+                    sheet = (np.abs(end - 6).max(1) < .011) & (np.abs(end - 6).max(1) > .005)
+                    # Keep one double-sided sheet and drop its duplicate skin and rims.
+                    mask &= ~sheet | np.isclose(end, 6.01, atol=1e-5).all(1)
             if not np.isscalar(mask):
                 faces = faces[mask]
             elif not mask:
@@ -444,6 +484,11 @@ def import_mesh(model, src, bridge_frame=False):
             if key == "pack-greenhouse" and label == "Poly":
                 col[:] = [0.56, 0.82, 0.83]
                 alpha = 0.29
+                # Stretch the film across the inside of the end frame, clear of the lintel and jamb faces.
+                sheet = np.isclose(np.abs(world[:, 2]), 6.01, atol=1e-5)
+                inset = world[sheet].copy()
+                inset[:, 2] = np.sign(inset[:, 2]) * 5.94
+                p[sheet] = transform(inset, axes)
             if bridge_frame:
                 img = (OUT / "timber.jpg").read_bytes()
                 # Grain runs along the bridge boards, upright on the posts.
@@ -456,9 +501,12 @@ def import_mesh(model, src, bridge_frame=False):
                     1,
                 )
                 col = np.clip(col * 0.68 + 0.27, 0, 1)
-            batches[model.mat(img, alpha)].append(
-                (np.column_stack((p, normals, uv, col)), faces)
-            )
+            vertices = np.column_stack((p, normals, uv, col))
+            batch = batches[model.mat(img, alpha)]
+            if key == "pack-greenhouse" and label == "Wood_Fence":
+                batch.extend(cut_greenhouse_lintels(vertices, faces, world))
+            else:
+                batch.append((vertices, faces))
         if batches:
             model.node(name if moving else key + "-" + name, batches, pivot)
         for child in node.get("children", []):
@@ -473,12 +521,14 @@ def material_image(src, name):
     return src.jpeg(mat["pbrMetallicRoughness"]["baseColorTexture"]["index"])
 
 
-def reduce_landmarks():
+def reduce_landmarks(keys=SOURCES):
     import bpy
 
     # Run on the completed game-metre geometry so small fittings get reduced
     # together. Each import starts from a new background-only Blender scene.
     for key, ratio in [("build-red-pagoda", 0.42), ("pack-greenhouse", 0.61)]:
+        if key not in keys:
+            continue
         path = str(OUT / (key + ".glb"))
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=path)

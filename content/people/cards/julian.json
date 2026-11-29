@@ -1,0 +1,45 @@
+{
+  "id": "julian",
+  "order": 18,
+  "name": "诺里奇的朱利安",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "隐修与写作",
+  "aliases": [
+    "Julian of Norwich"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "鼠尾草色罩帽",
+    "抱书的灰发隐修者"
+  ],
+  "look": {
+    "height": 1.64,
+    "age": "elder",
+    "presentation": "feminine",
+    "hair": "long",
+    "hairColor": "#9c9285",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#59645e",
+    "trim": "#a29470",
+    "accent": "#544c42",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "朱利安在英格兰诺里奇过隐修生活。她用英语写下自己对一组宗教异象的回忆和思考。",
+    "topics": [
+      {
+        "title": "十六次启示",
+        "text": "朱利安年轻时重病，在这段经历中记下十六次宗教启示。她多年反复思考其意义。",
+        "source": "https://www.vatican.va/content/benedict-xvi/en/audiences/2010/documents/hf_ben-xvi_aud_20101201.html"
+      },
+      {
+        "title": "隐修者怎样与人相遇",
+        "text": "朱利安在与教堂相连的隐修室生活。人们可以来到那里，请她给予劝慰和指引。",
+        "source": "https://www.vatican.va/content/benedict-xvi/en/audiences/2010/documents/hf_ben-xvi_aud_20101201.html"
+      }
+    ]
+  }
+}

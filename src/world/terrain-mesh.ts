@@ -1,7 +1,9 @@
+import {magicTexture,magicFieldShader} from '../magic/environment-surfaces';
 import {climateMaterial} from '../home/climate-material';
 import {approachWear} from '../home/preserve-trails';
 import {gardenRoads} from '../home/garden-regions';
 import {riverDistance} from '../home/waterway';
+import {surfaceRelief,stoneGrain} from '../home/render/surface-relief';
 import {getTerrainSplatTextures} from '../home/render/terrain-splat';
 import {inland, lakeEdge, pathDistance, PATHS, WORLD, ZONES, zoneAt, LAKE} from './map';
 import {coastalSeabedHeightAt} from './island-coast';
@@ -56,6 +58,12 @@ export function sampleTerrainRoadWeight(x: number, zz: number): number {
   return pathW;
 }
 
+/** The sand painted on the canal banks, shared with the meadow roots. */
+export function sampleRiverBankSandWeight(x: number, z: number): number {
+  if (z >= 31.5 || Math.hypot(x - 10, z - 17) < 9.55) return 0;
+  return Math.max(0, Math.min(1, (4.8 - riverDistance(x,z)) / 1.4));
+}
+
 /** Ground meshes for every home zone (1 m grid) plus the island skirt round the new outline. */
 const meadowGroundMaterials=new WeakMap<object,any>();
 export function meadowGroundMaterial(ctx:any) {
@@ -69,7 +77,27 @@ export function meadowGroundMaterial(ctx:any) {
   const prevKey = mat.customProgramCacheKey();
   mat.onBeforeCompile = function(shader: any, renderer: any) {
     prevCompile.call(this, shader, renderer);
+    shader.uniforms.uWildMagic={value:magicTexture(ctx)};
+    shader.vertexShader='varying vec2 vWildXZ;\n'+magicFieldShader+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWildXZ=(modelMatrix*vec4(position,1.)).xz;transformed.y-=magicField((modelMatrix*vec4(position,1.)).xz).a*1.5;');
+    shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      vec2 groundXZ = (modelMatrix * vec4(position,1.)).xz;
+      vec2 pitGradient = vec2(magicField(groundXZ + vec2(1.,0.)).a - magicField(groundXZ - vec2(1.,0.)).a,
+                              magicField(groundXZ + vec2(0.,1.)).a - magicField(groundXZ - vec2(0.,1.)).a);
+      objectNormal = normalize(objectNormal + vec3(pitGradient.x,0.,pitGradient.y) * .75 * objectNormal.y);`);
+    // Apply the burn after the ground layers and daylight so bare earth retains its charcoal.
+    shader.fragmentShader = 'varying vec2 vWildXZ;\n' + magicFieldShader + shader.fragmentShader
+      .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
+        vec4 wild = magicField(vWildXZ);
+        float grain = fract(sin(dot(floor(vWildXZ * 18.), vec2(12.9898,78.233))) * 43758.5453);
+        vec3 brokenSoil = vec3(.22,.12,.057) * (.78 + .30 * grain);
+        diffuseColor.rgb = mix(diffuseColor.rgb, brokenSoil, smoothstep(.035,.40,wild.a));`)
+      .replace('#include <opaque_fragment>', `
+        vec3 charcoal = min(outgoingLight, vec3(.012,.009,.007)) * (.6 + .75 * grain);
+        outgoingLight = mix(outgoingLight, charcoal, smoothstep(.04,.77,wild.r));
+        outgoingLight = mix(outgoingLight, vec3(.54,.76,.84), wild.g * .85);
+        #include <opaque_fragment>`);
     if (!splat) return;
+    shader.uniforms.stoneGrain = {value: stoneGrain()};
     shader.uniforms.uTurfMap = {value: splat.turfAlbedo};
     shader.uniforms.uTurfNorm = {value: splat.turfNormal};
     shader.uniforms.uFlagMap = {value: splat.flagstoneAlbedo};
@@ -81,7 +109,7 @@ export function meadowGroundMaterial(ctx:any) {
     shader.uniforms.uLakeShape = {value: new T.Vector4(LAKE.center[0], LAKE.center[1], LAKE.rx, LAKE.rz)};
     shader.uniforms.uLakeLevel = {value: LAKE.level};
     shader.uniforms.uLakeTime = ctx.U?.uTime ?? {value: 0};
-    shader.fragmentShader = 'uniform sampler2D uTurfMap, uTurfNorm, uFlagMap, uFlagNorm, uSandMap, uSandNorm;\nuniform vec4 uLakeShape;\nuniform float uLakeLevel, uLakeTime;\nvarying vec3 vTurfWorld;\nvarying vec2 vSplat;\n' +
+    shader.fragmentShader = surfaceRelief + '\n' + 'uniform sampler2D uTurfMap, uTurfNorm, uFlagMap, uFlagNorm, uSandMap, uSandNorm;\nuniform vec4 uLakeShape;\nuniform float uLakeLevel, uLakeTime;\nvarying vec3 vTurfWorld;\nvarying vec2 vSplat;\n' +
       shader.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 turfUV = vTurfWorld.xz * 0.28;
@@ -125,7 +153,12 @@ export function meadowGroundMaterial(ctx:any) {
       float lip = smoothstep(0.06, 0.28, coverW) * (1.0 - smoothstep(0.28, 0.62, coverW));
       // Layer 3: Sunlit Voronoi limestone flagstones with soft crevice AO
       float stoneAO = mix(0.84, 1.0, smoothstep(0.06, 0.52, flagTex.a));
-      vec3 stoneCol = flagTex.rgb * 1.03 * stoneAO;
+      vec3 mineral=mineralAt(vTurfWorld.xz);
+      float reliefHeight=.007*mineral.b*roadW;
+      float stoneFinish=mix(.92,mineral.g+.06,smoothstep(.08,.57,flagTex.a));
+      float finishWeight=roadW*(1.-clamp(vSplat.y,0.,1.));
+      float plazaCoverage=0.;
+      vec3 stoneCol=flagTex.rgb*stoneAO*(.80+.40*mineral.r);
 
       vec3 col = meadow * grassW + soilCol * soilW + stoneCol * roadW;
       col *= 1.0 - 0.10 * lip;
@@ -140,6 +173,8 @@ export function meadowGroundMaterial(ctx:any) {
       col *= 1.0 - 0.26 * bankWet * max(sW, 0.45);
       diffuseColor.rgb = col;
       // __TERRAIN_SPLAT_END__`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor=mix(roughnessFactor,stoneFinish,finishWeight);`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       // 3D world-space normal bevels for flagstones, meadow turf & beach sand
       vec3 tN = texture2D(uTurfNorm, vTurfWorld.xz * 0.28).xyz * 2.0 - 1.0;
@@ -147,13 +182,14 @@ export function meadowGroundMaterial(ctx:any) {
       vec3 sN = texture2D(uSandNorm, vTurfWorld.xz * 0.25).xyz * 2.0 - 1.0;
       float nRoadW = smoothstep(0.42, 0.72, vSplat.x);
       float nSandW = clamp(vSplat.y, 0.0, 1.0);
-      vec2 slopeXZ = mix(tN.xy * 0.22, fN.xy * 0.72, nRoadW);
+      vec2 slopeXZ = mix(tN.xy * 0.22, fN.xy * 0.76, nRoadW)*(1.-plazaCoverage);
       slopeXZ = mix(slopeXZ, sN.xy * 0.32, nSandW);
       vec3 wPerturb = normalize(vec3(slopeXZ.x, 1.0, slopeXZ.y));
       vec3 vPerturb = normalize((viewMatrix * vec4(wPerturb, 0.0)).xyz);
-      normal = normalize(mix(normal, vPerturb, 0.65));`);
+      normal = normalize(mix(normal, vPerturb, .65 * (1. - .72 * smoothstep(.02,.48,wild.a))));
+      normal=normalFromHeight(normal,-vViewPosition,reliefHeight*(1.-sW));`);
   };
-  mat.customProgramCacheKey = () => prevKey + '-pbr-splat-v5';
+  mat.customProgramCacheKey = () => prevKey + '-pbr-splat-wild-v6';
   mat.needsUpdate = true;
   meadowGroundMaterials.set(ctx,mat);
   return mat;
@@ -171,7 +207,6 @@ export function buildInlandGround(ctx:any){
       const x = pos.getX(i) + (z.min[0] + z.max[0]) / 2, zz = pos.getZ(i) + (z.min[1] + z.max[1]) / 2, y = inland(x, zz);
       pos.setXYZ(i, x, y, zz);
       sampleInlandGrassColor(x, zz, c, tint);
-      const inSpawnQuay = Math.hypot(x - 10, zz - 17) < 9.55;
       const pathW = sampleTerrainRoadWeight(x, zz);
       let sandW = 0;
       const e = lakeEdge(x, zz);
@@ -180,10 +215,7 @@ export function buildInlandGround(ctx:any){
         sandW = Math.max(sandW, y < LAKE.level - .2 ? sw * 0.45 : sw);
         if (y < LAKE.level - .2) c.lerp(tint.setHex(MUD), sw);
       }
-      if (z.id === 'harbor' || (z.id === 'park' && zz < 33)) {
-        const edge = riverDistance(x, zz);
-        if (!inSpawnQuay && edge < 4.8 && zz < 31.5) sandW = Math.max(sandW, Math.min(1, (4.8 - edge) / 1.4));
-      }
+      if (z.id === 'harbor' || z.id === 'park') sandW = Math.max(sandW, sampleRiverBankSandWeight(x, zz));
       colors.set([c.r, c.g, c.b], i * 3);
       const approach=approachWear(x,zz);
       splats.set([approach>0 && pathW<.3 ? -.80*approach : pathW, sandW], i * 2);

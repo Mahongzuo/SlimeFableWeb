@@ -191,7 +191,7 @@ export class RanchRuntime {
       const sp = RANCH_SPECIES_MAP[spot.speciesId];
       if (!sp) continue;
       const model = spawnPackModel(this.T, sp.asset, sp.size, {
-        castShadow: false, outline: false, phaseOffset: Math.random(),
+        outline: false, phaseOffset: Math.random(),
       });
       const y = this.host.ground(spot.x, spot.z) ?? 0;
       model.group.position.set(spot.x, y, spot.z);

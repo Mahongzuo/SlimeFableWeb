@@ -1,0 +1,44 @@
+.history-map-hud{position:fixed;top:124px;right:max(18px,env(safe-area-inset-right));z-index:11;display:flex;align-items:flex-end;flex-direction:column;gap:6px;pointer-events:none;color:#fff5d9;font-family:var(--sans,system-ui)}
+.history-map-hud[hidden],.hm-status[hidden],body.ui-immersive .history-map-hud,body.ui-hidden .history-map-hud{display:none}
+.history-map-hud button,.history-map-dialog button,.history-map-dialog select{font:inherit;cursor:pointer}
+.hm-mini{width:110px;height:110px;border-radius:50%;position:relative;overflow:hidden;padding:0;background:#a6bfa9;border:3px solid #e9deb9;box-shadow:0 1px 0 2px #45625c,0 4px 10px #162c3840;pointer-events:auto}
+.hm-mini canvas{width:100%;height:100%;display:block}
+.hm-mini b,.hm-mini span{position:absolute;left:50%;transform:translateX(-50%);color:#fffadd;text-shadow:0 1px 2px #30463d;font-size:10px}
+.hm-mini b{top:1px}.hm-mini span{bottom:3px;background:#244b48cc;border-radius:10px;padding:1px 6px;white-space:nowrap}
+.hm-status{pointer-events:auto;display:flex;align-items:center;gap:5px;border:1px solid #ccbd99;background:#243e38ed;border-radius:9px;padding:4px 5px 4px 9px;font-size:12px;max-width:260px}
+.hm-status button{color:#ffe9a7;background:transparent;border:0;border-left:1px solid #827f69;padding:3px 5px;white-space:nowrap}
+.history-map-dialog{box-sizing:border-box;width:min(850px,94vw);padding:0;max-width:none;height:min(690px,90dvh);max-height:none;border:1px solid #958765;border-radius:16px;overflow:hidden;background:#f2eddd;color:#253f39;box-shadow:0 14px 65px #0f252a58;font-family:var(--sans,system-ui)}
+.history-map-dialog[open]{display:flex;flex-direction:column}.history-map-dialog::backdrop{background:#132c3080}
+.history-map-dialog header,.history-map-dialog nav,.hm-filters,.hm-card{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.history-map-dialog header{justify-content:space-between;padding:14px 19px 9px}
+.history-map-dialog header div{display:flex;gap:6px}
+.history-map-dialog h2{margin:0;font:700 clamp(20px,3vw,29px)/1.2 var(--serif,serif);letter-spacing:.06em}
+.history-map-dialog button,.history-map-dialog select{border:1px solid #a8ac95;color:#284d44;border-radius:6px;background:#faf6e8;padding:5px 10px;font-size:13px}
+.history-map-dialog button:hover,.history-map-dialog button:focus-visible{background:#dfebd7}
+.history-map-dialog nav{padding:0 17px 9px;overflow-x:auto}
+.history-map-dialog nav button{white-space:nowrap;border-color:transparent;background:transparent}
+.history-map-dialog nav [aria-pressed="true"],.hm-card button{background:#245d54;color:white;border-color:#245d54}
+.hm-sheet{position:relative;flex:1;min-height:80px;border-block:1px solid #889d8b;overflow:hidden;background:#afc9b8}
+.hm-sheet canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hm-sheet canvas:active{cursor:grabbing}
+.hm-north{position:absolute;left:14px;top:11px;color:#244941;font-size:12px;font-weight:800;pointer-events:none}
+.hm-zoom{position:absolute;right:12px;top:12px;display:flex;gap:3px}
+.hm-zoom button{min-width:32px;background:#f9f4deee}
+.hm-filters{padding:9px 16px 0;flex-wrap:wrap}
+.hm-filters [aria-pressed="true"]{background:#dce8d9;border-color:#9fb6a5}
+.hm-filters [aria-pressed="false"]{color:#79796a;text-decoration:line-through}
+.hm-filters select{margin-left:auto;max-width:46%}
+.hm-card{min-height:48px;padding:7px 16px 12px;font-size:13px;justify-content:space-between}
+.hm-card strong,.hm-card small{display:block}.hm-card small{font-size:12px;color:#53665b;margin-top:2px}
+.hm-card button{white-space:nowrap;min-width:72px;min-height:33px}
+.hm-help{padding:18px;overflow:auto;line-height:1.7}.hm-help[hidden]{display:none}
+.with-help nav,.with-help .hm-sheet,.with-help .hm-filters,.with-help .hm-card{display:none}
+@media(max-width:590px),(max-height:465px){
+ .history-map-hud{right:10px;top:122px}.hm-mini{width:72px;height:72px}.hm-mini span{font-size:9px}
+ .hm-status{font-size:10px;max-width:190px}.history-map-dialog{width:97vw;height:91dvh;border-radius:10px}
+ .history-map-dialog header{padding:8px 9px 5px}.history-map-dialog nav{padding:0 6px 5px;gap:0}
+ .history-map-dialog nav button,.history-map-dialog header button,.hm-filters button{font-size:12px;padding:4px 7px}
+ .hm-filters{gap:3px;padding:5px 7px 0}.hm-card{padding:4px 8px 6px;min-height:33px}
+ .hm-card small{font-size:11px}
+}
+

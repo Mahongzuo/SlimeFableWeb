@@ -1,3 +1,4 @@
+import {scorchCropMaterial} from '../magic/scorch-material';
 import {changeShells} from '../life/shell-wallet';
 import {BuildHistory} from './build-history';
 import {groundTile} from './jiangnan';
@@ -857,6 +858,8 @@ export class HomeBuilder {
     this.root.add(model.group);
     let disposeFarmPlot: (() => void) | undefined;
     if (def.farmBed && this.host.farmRegistry) {
+      const soil=model.group.getObjectByName('raised-bed-soil');
+      if(soil)scorchCropMaterial(soil.material,this.host.ctx);
       const innerPad = def.id === 'farm-bed-stone' ? 0.34 : 0.26;
       disposeFarmPlot = this.host.farmRegistry.registerPlot({
         id: `home-plot-${prop.id}`,
@@ -864,6 +867,7 @@ export class HomeBuilder {
         width: Math.max(1.1, (def.width - innerPad) * prop.scale),
         depth: Math.max(0.9, (def.depth - innerPad) * prop.scale),
         rows: def.farmBed.rows, cols: def.farmBed.cols,
+        hasOwnSoil:!!soil, ownSoilMaterial:soil?.material,
         soilOffsetY: def.farmBed.soilOffsetY * prop.scale,
         noWeeds: def.farmBed.noWeeds, extraYield: def.farmBed.extraYield,
       });
@@ -1025,7 +1029,7 @@ export class HomeBuilder {
       wanted.add(ev.species.id);
       if (!this.visitors.has(ev.species.id)) {
         const model = spawnPackModel(this.T, ev.species.asset, ev.species.size, {
-          castShadow: false, outline: false, phaseOffset: Math.random(),
+          outline: false, phaseOffset: Math.random(),
         });
         const [ax, az] = ev.anchor;
         const ay = this.host.ground(ax, az) ?? 0;

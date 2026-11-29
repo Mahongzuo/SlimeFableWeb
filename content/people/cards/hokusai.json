@@ -1,0 +1,44 @@
+{
+  "id": "hokusai",
+  "order": 23,
+  "name": "葛饰北斋",
+  "island": "atlantis",
+  "era": "江户时代",
+  "field": "浮世绘",
+  "aliases": [
+    "Katsushika Hokusai"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "清瘦的高额头",
+    "蓝褐宽袖与画笔"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.94,
+    "face": "long",
+    "age": "elder",
+    "hair": "tonsure",
+    "hairColor": "#8c8a80",
+    "dress": "cross-robe",
+    "cloth": "#3f6169",
+    "trim": "#8ca8a0",
+    "accent": "#c9aa7e",
+    "tool": "brush"
+  },
+  "story": {
+    "intro": "葛饰北斋设计了《富岳三十六景》系列版画。其中《神奈川冲浪里》把远处的富士山藏在近处巨浪之间。",
+    "topics": [
+      {
+        "title": "先找山，再看浪",
+        "text": "画面中巨浪高高卷起，富士山只在远处露出小小的轮廓。两者的大小来自画面的远近安排。",
+        "source": "https://www.metmuseum.org/pt/essays/hokusai-great-wave"
+      },
+      {
+        "title": "认一认这片蓝",
+        "text": "研究者分析过这幅版画里的蓝色颜料和木版印制方法。层次丰富的蓝色是它的重要特征。",
+        "source": "https://www.metmuseum.org/pt/essays/hokusai-great-wave"
+      }
+    ]
+  }
+}
