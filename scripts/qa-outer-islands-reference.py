@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         m=json.loads((root/'src/home/islands'/id/'placement.json').read_text())
         detail_view=[12,43,47,0,46,8] if id=='atlantis' else [54,56,63,0,54,0]
         views=[('detail',detail_view)] if detail else [('detail',detail_view),('overview',m['views'][0 if id=='atlantis' else 5]),('landmark',m['views'][3 if id=='atlantis' else 4]),('shore',([24,3,484,20,9,449] if id=='atlantis' else [477,2.9,-4.3,435,10,-4.3]))]
-        if args.podium:views=[('podium-face',[27,28,96,15,28,56]),('podium-grazing',[28,21.5,64,41,24,45])]
+        if args.podium:views=[('podium-face',[27,28,96,15,28,56]),('podium-grazing',[23,21.35,72,36,22,59])]
         for label,v in views:
             img=page.evaluate("async v=>(await __shot({cam:v,time:18,frames:16}))[0]",v)
             (out/('outer-islands-'+id+'-original-'+label+'.png')).write_bytes(base64.b64decode(img.split(',')[1]))

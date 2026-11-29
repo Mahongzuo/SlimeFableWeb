@@ -134,9 +134,11 @@ with sync_playwright() as pw:
             if args.podium=='after':
                 raw=p.evaluate('shot',[27,28,96,15,28,56])
                 (out/('outer-islands-'+label+'-daylight.jpg')).write_bytes(base64.b64decode(raw))
+                raw=p.evaluate('shot',[22.4,21.35,72.2,36,22,59])
+                (out/('outer-islands-'+label+'-terrace.jpg')).write_bytes(base64.b64decode(raw))
                 dx,dy,dz=m['sun'];c,n=math.cos(m['yaw']),math.sin(m['yaw'])
                 p.evaluate('measureSun',[c*dx+n*dz,dy,-n*dx+c*dz])
-            for name,view in [('face',[27,28,96,15,28,56]),('grazing',[28,21.5,64,41,24,45]),('pool',[8,44,49,2,39.95,32])]:
+            for name,view in [('face',[27,28,96,15,28,56]),('grazing',[23,21.35,72,36,22,59]),('pool',[8,44,49,2,39.95,32])]:
                 raw=p.evaluate('shot',view)
                 (out/('outer-islands-'+label+'-'+name+'.jpg')).write_bytes(base64.b64decode(raw))
             p.add_script_tag(content=(root/'scripts/qa-outer-islands-podium.js').read_text(encoding='utf8'))
@@ -152,7 +154,8 @@ with sync_playwright() as pw:
                     font=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',16)
                     for row,name in enumerate(['face','grazing']):
                         for col,(title,file) in enumerate([
-                            ('原项目','original-podium-'+name+'.png'),('移植修复前 · 港口日照','medium-podium-before-'+name+'.jpg'),
+                            ('原项目','original-podium-'+name+'.png'),
+                            (('修复后 · 从露台沿墙移动','medium-podium-after-terrace.jpg') if row else ('移植修复前 · 港口日照','medium-podium-before-face.jpg')),
                             ('移植修复后 · 原作太阳方向','medium-podium-after-'+name+'.jpg')]):
                             im=Image.open(out/('outer-islands-atlantis-'+file)).resize((480,270),Image.Resampling.LANCZOS)
                             draw.text((col*480+8,row*296+2),title,font=font,fill='white')

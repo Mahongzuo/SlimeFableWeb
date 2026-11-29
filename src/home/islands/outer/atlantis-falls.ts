@@ -41,7 +41,7 @@ export function atlantisFalls(U:any,noise:T.Texture,shadows:IslandShadows,origin
         float pl=(pulse(r,phase)+.55*pulse(r,phase-.75))*exp(-r/420.)*mix(.89,.45,clamp(r/340.,0.,1.));
         vec3 froth=vec3(.5,.45,.8)*(zenith*.8+sunColor*daylight*(.02+.07*sh))
           +vec3(.42,.25,1.)*(.1+.1*live)*(1.+3.*pl);
-        float kind=round(params.x*255.),alpha,t=clock;
+        float kind=round(params.x*255.),alpha,t=clock,frothWeight=1.;
         vec3 col;
         if(kind==3.){
           float h=params.z*16.,left=params.y*16.,tau=sqrt(h+.06),gv=dy*.5/tau;
@@ -63,8 +63,9 @@ export function atlantisFalls(U:any,noise:T.Texture,shadows:IslandShadows,origin
           col=col*(1.-F)+mix(horizon,zenith,clamp(reflection.y,0.,1.))*vec3(.2,.17,.5)*min(F,.55)*(1.-.6*rope);
           col+=sunColor*sh*daylight*.055*pow(max(0.,dot(reflection,sunDir)),mix(128.,32.,rope));
           float churn=1.-smoothstep(0.,max(.001,min(2.4,.28*(h+left))*(.55+.9*a.r)),left);
-          col=mix(col,froth*(.7+.5*b.r),clamp(churn*(.72+.2*rope+.28*b.a),0.,1.));
-          alpha=(.95+.05*a.r)*mix(.7,1.,smoothstep(0.,.12,h));
+          frothWeight=clamp(churn*(.72+.2*rope+.28*b.a),0.,1.);
+          col=mix(col,froth*(.7+.5*b.r),frothWeight);
+          alpha=mix(.72,.999,smoothstep(0.,.12,h));
         }else if(kind==4.){
           float v=params.z,gr=dx/4.,d=(1.-v)*(1.-v);
           vec4 a=band(arc,circ/1.9,v*.7-t*.09,0.,dx/1.9,gr*.7),b=band(arc,circ/.6,v*2.2-t*.23,.3,dx/.6,gr*2.2);
@@ -78,8 +79,7 @@ export function atlantisFalls(U:any,noise:T.Texture,shadows:IslandShadows,origin
         // Calibrated against fsCascade under its original sun. The harbour
         // resolves HDR through a warmer film curve and its lit marble is much
         // brighter through thin alpha than the source's deferred backing.
-        col*=vec3(.13,.18,.24);
-        if(kind==3.)alpha=mix(.72,.999,smoothstep(0.,.12,params.z*16.));
+        col*=mix(vec3(.20,.23,.27),vec3(.81,.63,.61),frothWeight);
         gl_FragColor=vec4(col,alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
