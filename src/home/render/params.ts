@@ -47,6 +47,12 @@ export interface HomeRenderParams {
   // Terrain & foliage albedo / SSS calibration
   grassAlbedoScale: number;
   grassSssStrength: number;
+
+  // Stylized Ghibli / Watercolor Field Journal pass
+  watercolorGrade: number;
+  inkStrength: number;
+  painterlyStrength: number;
+  paperGrainStrength: number;
 }
 
 export const DEFAULT_RENDER_PARAMS: HomeRenderParams = {
@@ -87,6 +93,11 @@ export const DEFAULT_RENDER_PARAMS: HomeRenderParams = {
 
   grassAlbedoScale: 0.96,
   grassSssStrength: 0.95,
+
+  watercolorGrade: 0.92,
+  inkStrength: 0.68,
+  painterlyStrength: 0.68,
+  paperGrainStrength: 0.46,
 };
 
 export interface ParamBounds {
@@ -128,6 +139,10 @@ export const RENDER_PARAM_BOUNDS: Record<keyof HomeRenderParams, ParamBounds> = 
   saturation: {min: 0.75, max: 1.35, step: 0.02, label: '色彩饱和度'},
   grassAlbedoScale: {min: 0.65, max: 1.45, step: 0.02, label: '草地反照率'},
   grassSssStrength: {min: 0.15, max: 1.8, step: 0.05, label: '草叶逆光 SSS'},
+  watercolorGrade: {min: 0.0, max: 1.0, step: 0.05, label: '水彩日光分级'},
+  inkStrength: {min: 0.0, max: 1.0, step: 0.04, label: '蘸水笔轮廓线'},
+  painterlyStrength: {min: 0.0, max: 1.0, step: 0.05, label: '水彩笔触柔化'},
+  paperGrainStrength: {min: 0.0, max: 1.0, step: 0.04, label: '冷压水彩纸纹'},
 };
 
 export function clampRenderParams(input: Partial<HomeRenderParams>): HomeRenderParams {

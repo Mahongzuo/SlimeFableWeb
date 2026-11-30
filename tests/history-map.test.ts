@@ -11,7 +11,10 @@ test('every visitor dock and landmark projects onto its island and the baked wal
     const grid=new BakedGround(island,new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2));
     assert.equal(grid.heights.length,641*641);
     assert.equal(islandSlots[island].length,islandSlotNames[island].length);
-    assert.ok(islandSlots[island].length>=20);
+    assert.equal(islandSlots[island].length,100);
+    const xs=islandSlots[island].map(p=>p[0]),zs=islandSlots[island].map(p=>p[2]);
+    assert.ok(Math.max(...xs)-Math.min(...xs)>800,island+' x span');
+    assert.ok(Math.max(...zs)-Math.min(...zs)>800,island+' z span');
     for(const position of islandSlots[island]){
       assert.equal(mapRegion(position),island);
       assert.ok(Math.abs(grid.surface(position[0],position[2])!-position[1])<.06);

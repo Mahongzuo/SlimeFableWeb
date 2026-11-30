@@ -357,6 +357,7 @@ uniform float uHighlightCompress;
 uniform float uSaturation;
 uniform float uFade;
 uniform float uDaylight;
+uniform float uWatercolor;
 
 ${ISLAND_FILMIC}
 // Crisp stylized Filmic / Narkowicz ACES curve with clean highlight roll-off and rich chroma retention
@@ -372,6 +373,7 @@ vec3 stylizedFilmic(vec3 x) {
 
 void main() {
   float night = 1.0 - smoothstep(0.05, 0.55, uDaylight);
+  float wc = clamp(uWatercolor * (1.0 - uSourceIsland), 0.0, 1.0);
   float effTargetKey = mix(uTargetKey, 0.058, night);
   float maxEv = mix(5.5, 1.25, night);
   float avgL = max(texture2D(tExposure, vec2(0.5)).r, 0.02);
@@ -390,53 +392,74 @@ void main() {
   // Gentle shadow lift + light highlight recovery; restrain night shadow lift so UDS moonlit shadows keep depth
   float midLog = log2(max(effTargetKey, 0.06));
   float delta = localLogL - midLog;
-  float effShadowBoost = uShadowBoost * mix(1.0, 0.22, night);
+  float effShadowBoost = (uShadowBoost + wc * 0.12) * mix(1.0, 0.22, night);
   float compressedDelta = delta >= 0.0
     ? delta * (1.0 - uHighlightCompress)
     : delta * (1.0 - effShadowBoost);
-  float targetLogL = midLog + compressedDelta + detail * 1.08;
+  float targetLogL = midLog + compressedDelta + detail * mix(1.08, 1.03, wc);
   float localGain = clamp(exp2(targetLogL - logL), 0.42, mix(3.0, 1.45, night));
   col *= localGain;
 
   // Airy luminous HDR Bloom (sun rim, cloud silver lining, water sparkles, glowing shards/portals/lanterns)
-  col += localSample.rgb * mix(0.18, 0.14, night);
+  col += localSample.rgb * mix(mix(0.18, 0.28, wc), 0.15, night);
 
   // Crisp Stylized Filmic tone mapping -> linear [0..1] display-referred
-  col = stylizedFilmic(max(col, vec3(0.0)) * mix(1.12, 1.04, night));
+  col = stylizedFilmic(max(col, vec3(0.0)) * mix(mix(1.12, 1.18, wc), 1.04, night));
 
-  // Day split-tone (cool shadow / warm sun) transitions smoothly into UDS moonlit indigo night grade
+  // Ghibli Watercolor split-tone: luminous cool turquoise-blue shadows x warm golden-cream sunlit highlights
   float l0 = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  vec3 shadowTint = mix(vec3(1.035, 1.005, .966), vec3(.96, .95, 1.025), night);
-  vec3 highTint = mix(vec3(1.03, 1.01, 0.97), vec3(0.96, 1.00, 1.06), night);
-  col *= mix(shadowTint, highTint, smoothstep(0.08, 0.70, l0));
+  vec3 classicShadow = mix(vec3(1.035, 1.005, .966), vec3(.96, .95, 1.025), night);
+  vec3 wcShadow = mix(vec3(0.84, 0.98, 1.13), vec3(0.92, 0.96, 1.06), night);
+  vec3 classicHigh = mix(vec3(1.03, 1.01, 0.97), vec3(0.96, 1.00, 1.06), night);
+  vec3 wcHigh = mix(vec3(1.09, 1.025, 0.895), vec3(0.97, 1.01, 1.07), night);
+  vec3 shadowTint = mix(classicShadow, wcShadow, wc);
+  vec3 highTint = mix(classicHigh, wcHigh, wc);
+  col *= mix(shadowTint, highTint, smoothstep(0.06, 0.64, l0));
 
-  // Smart vibrance + saturation (enriches midtone colors while protecting clean whites)
+  // Soft cool-cerulean ambient sky bounce in deep daytime shadows (kills muddy grey-brown shadows)
+  float shadowMask = (1.0 - smoothstep(0.03, 0.36, l0)) * (1.0 - night) * wc;
+  col += vec3(0.012, 0.032, 0.044) * shadowMask;
+
+  // Harmonize overly neon chartreuse foliage toward Ghibli emerald-meadow green (cool teal bases, warm tips)
+  float greenDom = clamp((col.g - max(col.r, col.b)) * 2.8, 0.0, 1.0) * wc * (1.0 - night);
+  float grassCool = 1.0 - smoothstep(0.16, 0.55, l0);
+  col = mix(col, col * mix(vec3(0.96, 0.97, 1.04), vec3(0.86, 0.96, 1.18), grassCool), greenDom * 0.42);
+
+  // Enrich daytime cerulean sky blues & airy cream clouds in watercolor mode
+  float blueDom = clamp((col.b - col.r) * 2.4, 0.0, 1.0) * wc * (1.0 - night);
+  col = mix(col, col * vec3(0.88, 1.03, 1.14), blueDom * 0.48);
+
+  // Smart vibrance + saturation (enriches meadow greens & turquoise sea while protecting crisp cream whites)
   float maxC = max(col.r, max(col.g, col.b));
   float minC = min(col.r, min(col.g, col.b));
   float curSat = (maxC - minC) / max(maxC, 1e-4);
-  float vib = (uSaturation - 1.0) * (1.0 - curSat * 0.45);
+  float effSat = uSaturation + wc * 0.14 * (1.0 - night);
+  float vib = (effSat - 1.0) * (1.0 - curSat * 0.48);
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col = mix(vec3(l), col, mix(0.98, 0.88, night) + 0.52 * vib);
+  col = mix(vec3(l), col, mix(mix(0.98, 1.05, wc), 0.88, night) + 0.55 * vib);
 
-  // Clean crisp contrast lift (neutral black floor at night so shadows stay deep instead of milky gray)
-  col = clamp((col - 0.5) * 1.04 + mix(0.515, 0.500, night), 0.0, 1.0);
+  // Clean crisp contrast lift
+  col = clamp((col - 0.5) * mix(1.04, 1.01, wc) + mix(mix(0.515, 0.526, wc), 0.500, night), 0.0, 1.0);
 
-  // Minimal airy edge framing (no dark muddy vignette)
+  // Minimal airy edge framing
   float vig = smoothstep(0.82, 1.55, length((vUv - 0.5) * 1.45));
   col *= 1.0 - vig * 0.04;
 
   // Bring the water towards the harbor filmic palette without globally lifting deep-sea shadows.
-  // A fixed shoulder keeps whitecaps readable as the exposure meter crosses the waterline.
-  vec3 marine = hdr.rgb * 0.76;
+  vec3 marine = hdr.rgb * mix(0.76, 0.92, wc);
   vec3 optical = marine / (vec3(1.0) + marine);
-  vec3 painted = stylizedFilmic(hdr.rgb * clamp(evMult,.75,1.30));
+  vec3 painted = stylizedFilmic(hdr.rgb * clamp(evMult, 0.75, mix(1.30, 1.55, wc)));
+  // In watercolor mode, transform muted slate bay water into sunlit Ghibli cerulean-turquoise sea
+  vec3 wcSeaTint = mix(vec3(0.76, 1.09, 1.24), vec3(0.94, 1.06, 1.12), smoothstep(0.32, 0.85, dot(painted, vec3(0.2126, 0.7152, 0.0722))));
+  painted *= mix(vec3(1.0), wcSeaTint, wc * (1.0 - night));
   float sunlit = smoothstep(.009,.09, dot(hdr.rgb, vec3(.2126,.7152,.0722)));
-  col = mix(col, mix(optical, painted, .44 * sunlit), hdr.a);
+  col = mix(col, mix(optical, painted, mix(.44, .78, wc) * sunlit), hdr.a);
 
-  vec3 filmInput=(hdr.rgb+localSample.rgb*.04)*evMult*mix(vec3(1.13,1.012,.86),vec3(1.06,1.,.94),night);
+  vec3 filmInput=(hdr.rgb+localSample.rgb*mix(.04,.16,wc))*evMult*mix(vec3(1.13,1.012,.86),vec3(1.06,1.,.94),night);
   // Local exposure has a limited influence on the film response, especially in deep shade.
   vec3 film=islandFilmic(filmInput*mix(1.,localGain,.22)*1.55);
-  col=mix(col,film,mix(.94,.45,night));
+  // In watercolor mode keep most of the vibrant Ghibli stylized grade instead of letting AgX mute it
+  col=mix(col,film,mix(mix(.94, .16, wc), .45, night));
   float sourceLuma=dot(hdr.rgb,vec3(.2126,.7152,.0722));
   vec3 cityBalance=mix(vec3(.85,.94,1.12),vec3(1.11,1.025,.84),smoothstep(.19,1.05,sourceLuma));
   vec3 sourceWhite=mix(vec3(1.13,1.012,.86),cityBalance,uIslandDayGrade);
@@ -447,12 +470,222 @@ void main() {
   col*=1.+night*.58*(1.-smoothstep(.015,.24,moonLuma));
   // Fade-in transition from pale sky mist
   col = mix(vec3(0.84, 0.92, 0.98), col, uFade);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), hdr.a);
+}`;
+
+/**
+ * Pass 5: Stylized Ghibli Watercolor Painterly Post-Process (0 extra scene passes).
+ * Combines distance-attenuated depth/normal warm-sepia dip-pen outlines,
+ * quality-scaled edge-preserving painterly brush softening, pigment edge pooling,
+ * and subtle cold-press watercolor paper tooth.
+ */
+const WATERCOLOR_PAINTERLY_FRAG = `
+precision highp float;
+varying vec2 vUv;
+
+uniform sampler2D tColor;
+uniform sampler2D tDepth;
+uniform mat4 uInvProj;
+uniform vec2 uTexel;
+uniform float uWatercolor;
+uniform float uInkStrength;
+uniform float uPainterly;
+uniform float uPaperGrain;
+uniform float uPainterlyTier;
+uniform float uDaylight;
+
+vec3 viewPosAt(vec2 uv) {
+  float d = texture2D(tDepth, clamp(uv, vec2(0.001), vec2(0.999))).x;
+  vec4 clip = vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+  vec4 vp = uInvProj * clip;
+  return vp.xyz / max(vp.w, 1e-5);
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float paperNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+    mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+void main() {
+  vec4 center = texture2D(tColor, vUv);
+  vec3 col = center.rgb;
+  float seaMask = center.a;
+  if (uWatercolor < 0.01) {
+    gl_FragColor = vec4(col, 1.0);
+    return;
+  }
+
+  float rawD = texture2D(tDepth, vUv).x;
+  bool isSky = rawD >= 0.99999;
+  vec3 vpC = viewPosAt(vUv);
+  float dist = isSky ? 500.0 : -vpC.z;
+
+  // 1. Edge-preserving painterly watercolor brush softening (tier 2: 4-sector Kuwahara, tier 1: 5-tap depth-bilateral)
+  if (!isSky && uPainterly > 0.01 && uPainterlyTier > 0.5) {
+    float radius = mix(1.35, 2.35, smoothstep(5.0, 44.0, dist));
+    vec2 stepUv = uTexel * radius;
+    float depthGate = max(0.35, dist * 0.045);
+
+    if (uPainterlyTier > 1.5) {
+      // Lightweight 4-quadrant depth-gated Kuwahara (2x2 per quadrant = 9 shared/offset taps)
+      vec3 m0 = col, m1 = col, m2 = col, m3 = col;
+      vec3 s0 = col * col, s1 = s0, s2 = s0, s3 = s0;
+      float w0 = 1.0, w1 = 1.0, w2 = 1.0, w3 = 1.0;
+
+      vec2 offs[8];
+      offs[0] = vec2(-1.0, 0.0); offs[1] = vec2(1.0, 0.0);
+      offs[2] = vec2(0.0, -1.0); offs[3] = vec2(0.0, 1.0);
+      offs[4] = vec2(-1.0, -1.0); offs[5] = vec2(1.0, -1.0);
+      offs[6] = vec2(-1.0, 1.0); offs[7] = vec2(1.0, 1.0);
+
+      vec3 sc[8];
+      float sw[8];
+      for (int i = 0; i < 8; i++) {
+        vec2 uv = clamp(vUv + offs[i] * stepUv, vec2(0.001), vec2(0.999));
+        vec3 vp = viewPosAt(uv);
+        float dw = 1.0 - smoothstep(depthGate * 0.45, depthGate * 1.4, abs(-vp.z - dist));
+        sc[i] = texture2D(tColor, uv).rgb;
+        sw[i] = dw;
+      }
+      // Q0: top-left (-1,0), (0,-1), (-1,-1)
+      m0 += sc[0]*sw[0] + sc[2]*sw[2] + sc[4]*sw[4];
+      s0 += sc[0]*sc[0]*sw[0] + sc[2]*sc[2]*sw[2] + sc[4]*sc[4]*sw[4];
+      w0 += sw[0] + sw[2] + sw[4];
+      // Q1: top-right (1,0), (0,-1), (1,-1)
+      m1 += sc[1]*sw[1] + sc[2]*sw[2] + sc[5]*sw[5];
+      s1 += sc[1]*sc[1]*sw[1] + sc[2]*sc[2]*sw[2] + sc[5]*sc[5]*sw[5];
+      w1 += sw[1] + sw[2] + sw[5];
+      // Q2: bottom-left (-1,0), (0,1), (-1,1)
+      m2 += sc[0]*sw[0] + sc[3]*sw[3] + sc[6]*sw[6];
+      s2 += sc[0]*sc[0]*sw[0] + sc[3]*sc[3]*sw[3] + sc[6]*sc[6]*sw[6];
+      w2 += sw[0] + sw[3] + sw[6];
+      // Q3: bottom-right (1,0), (0,1), (1,1)
+      m3 += sc[1]*sw[1] + sc[3]*sw[3] + sc[7]*sw[7];
+      s3 += sc[1]*sc[1]*sw[1] + sc[3]*sc[3]*sw[3] + sc[7]*sc[7]*sw[7];
+      w3 += sw[1] + sw[3] + sw[7];
+
+      m0 /= w0; m1 /= w1; m2 /= w2; m3 /= w3;
+      float v0 = dot(max(s0 / w0 - m0 * m0, vec3(0.0)), vec3(1.0));
+      float v1 = dot(max(s1 / w1 - m1 * m1, vec3(0.0)), vec3(1.0));
+      float v2 = dot(max(s2 / w2 - m2 * m2, vec3(0.0)), vec3(1.0));
+      float v3 = dot(max(s3 / w3 - m3 * m3, vec3(0.0)), vec3(1.0));
+
+      vec3 best = m0; float minV = v0;
+      if (v1 < minV) { minV = v1; best = m1; }
+      if (v2 < minV) { minV = v2; best = m2; }
+      if (v3 < minV) { best = m3; }
+      float maxV = max(max(v0, v1), max(v2, v3));
+
+      // Keep water sparkles crisp while softening terrain/stone/roofs/foliage into watercolor brush washes
+      float brushAmt = uPainterly * uWatercolor * mix(0.55, 0.86, smoothstep(5.0, 42.0, dist)) * (1.0 - seaMask * 0.72);
+      col = mix(col, best, brushAmt);
+
+      // Subtle watercolor pigment pooling ("wet-edge") where neighboring brush regions meet
+      float pool = smoothstep(0.012, 0.09, maxV - minV) * (1.0 - seaMask) * uPainterly * uWatercolor;
+      float pLum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      vec3 pooled = mix(vec3(pLum), col, 1.18) * 0.93;
+      col = mix(col, pooled, pool * 0.42);
+    } else {
+      // Medium preset: fast 5-tap depth-aware bilateral soften
+      vec3 acc = col * 2.0;
+      float wSum = 2.0;
+      vec2 crossOff[4];
+      crossOff[0] = vec2(-1.0, 0.0); crossOff[1] = vec2(1.0, 0.0);
+      crossOff[2] = vec2(0.0, -1.0); crossOff[3] = vec2(0.0, 1.0);
+      for (int i = 0; i < 4; i++) {
+        vec2 uv = clamp(vUv + crossOff[i] * stepUv, vec2(0.001), vec2(0.999));
+        vec3 vp = viewPosAt(uv);
+        vec3 s = texture2D(tColor, uv).rgb;
+        float dw = 1.0 - smoothstep(depthGate * 0.4, depthGate * 1.3, abs(-vp.z - dist));
+        float cw = exp(-dot(s - col, s - col) * 18.0);
+        float w = dw * cw;
+        acc += s * w;
+        wSum += w;
+      }
+      float brushAmt = uPainterly * uWatercolor * 0.65 * (1.0 - seaMask * 0.78);
+      col = mix(col, acc / wSum, brushAmt);
+    }
+  }
+
+  // 1.5. Ghibli Aerial Perspective Wash: shift distant olive hills/mountains toward airy cerulean-mist blue
+  if (!isSky && seaMask < 0.35) {
+    float farWash = smoothstep(70.0, 235.0, dist) * (1.0 - seaMask * 2.5) * uWatercolor * uDaylight;
+    vec3 mistCerulean = vec3(0.36, 0.56, 0.74);
+    col = mix(col, mistCerulean, clamp(farWash, 0.0, 1.0) * 0.34);
+  }
+
+  // 2. Warm Sepia Dip-Pen Silhouettes & Structural Crease Ink (distance-faded, water/sky masked)
+  float edgeMask = 0.0;
+  if (!isSky && uInkStrength > 0.01 && seaMask < 0.85) {
+    vec2 px = uTexel * mix(1.22, 0.92, smoothstep(8.0, 56.0, dist));
+    vec3 vpL = viewPosAt(vUv - vec2(px.x, 0.0));
+    vec3 vpR = viewPosAt(vUv + vec2(px.x, 0.0));
+    vec3 vpD = viewPosAt(vUv - vec2(0.0, px.y));
+    vec3 vpU = viewPosAt(vUv + vec2(0.0, px.y));
+
+    float dL = -vpL.z, dR = -vpR.z, dD = -vpD.z, dU = -vpU.z;
+    // Relative depth discontinuity catches clean architectural, tree-trunk & portal silhouettes
+    float depthJump = max(max(abs(dL - dist), abs(dR - dist)), max(abs(dD - dist), abs(dU - dist))) / max(dist, 0.65);
+    float silEdge = smoothstep(0.028, 0.092, depthJump);
+
+    // Reconstructed view-space normal crease (on medium/high/ultra) catches pavilion eaves, beams & arch bevels
+    float creaseEdge = 0.0;
+    if (uPainterlyTier > 0.5) {
+      vec3 dxL = vpC - vpL; vec3 dxR = vpR - vpC;
+      vec3 dyD = vpC - vpD; vec3 dyU = vpU - vpC;
+      vec3 nA = normalize(cross(dxL, dyD) + vec3(1e-6));
+      vec3 nB = normalize(cross(dxR, dyU) + vec3(1e-6));
+      float nDot = clamp(dot(nA, nB), -1.0, 1.0);
+      // Suppress noisy grazing-angle flat ground creases so flagstones stay spotless
+      vec3 vDir = normalize(-vpC);
+      float grazing = smoothstep(0.18, 0.42, abs(dot(nA, vDir)));
+      creaseEdge = smoothstep(0.18, 0.56, 1.0 - nDot) * grazing * 0.86;
+    }
+
+    float distFade = 1.0 - smoothstep(32.0, 96.0, dist);
+    float landMask = 1.0 - smoothstep(0.12, 0.68, seaMask);
+    // Gentle paper-tooth modulation makes lines feel hand-drawn rather than rigid digital vectors
+    float lineWobble = 0.80 + 0.30 * paperNoise(gl_FragCoord.xy * 0.16);
+    edgeMask = clamp(max(silEdge, creaseEdge) * distFade * landMask * lineWobble, 0.0, 1.0);
+
+    // Linear warm sepia ink tinted by underlying surface pigment (matches Direction A UI #3a2e25)
+    vec3 sepiaLinear = mix(vec3(0.042, 0.026, 0.018), vec3(0.022, 0.028, 0.048), 1.0 - uDaylight);
+    vec3 inkCol = mix(col * 0.34, sepiaLinear, 0.62);
+    float inkAlpha = edgeMask * uInkStrength * uWatercolor * mix(0.78, 0.44, 1.0 - uDaylight);
+    col = mix(col, inkCol, inkAlpha);
+  }
+
+  // 3. Cold-Press Watercolor Paper Tooth (warm fibrous modulation in sunlit highlights/midtones)
+  if (uPaperGrain > 0.01) {
+    float gCoarse = paperNoise(gl_FragCoord.xy * 0.14);
+    float gFine = paperNoise(gl_FragCoord.xy * 0.45 + vec2(17.3, 41.9));
+    float tooth = (gCoarse * 0.64 + gFine * 0.36) - 0.5;
+    float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    // Stronger on sunlit paper-like highlights/skies/flagstones, restrained in dark night tones
+    float toothWeight = (0.38 + 0.62 * smoothstep(0.05, 0.58, lum)) * (0.28 + 0.72 * uDaylight);
+    float amp = uPaperGrain * uWatercolor * 0.105 * toothWeight;
+    col *= 1.0 + tooth * amp * vec3(1.07, 1.0, 0.89);
+  }
+
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
 export class HomePostProcess implements PostProcessHook {
   private gtao = new GTAOPass();
   private litHdrRT: THREE.WebGLRenderTarget;
+  private tonemappedRT: THREE.WebGLRenderTarget;
   private lum64RT: THREE.WebGLRenderTarget;
   private lum16RT: THREE.WebGLRenderTarget;
   private lum4RT: THREE.WebGLRenderTarget;
@@ -469,6 +702,7 @@ export class HomePostProcess implements PostProcessHook {
   private localExtractMat: THREE.ShaderMaterial;
   private gaussMat: THREE.ShaderMaterial;
   private finalMat: THREE.ShaderMaterial;
+  private watercolorMat: THREE.ShaderMaterial;
 
   private quadScene: THREE.Scene;
   private quadCam: THREE.OrthographicCamera;
@@ -488,6 +722,7 @@ export class HomePostProcess implements PostProcessHook {
       stencilBuffer: false,
     };
     this.litHdrRT = new THREE.WebGLRenderTarget(1, 1, opts);
+    this.tonemappedRT = new THREE.WebGLRenderTarget(1, 1, opts);
     this.lum64RT = new THREE.WebGLRenderTarget(64, 64, opts);
     this.lum16RT = new THREE.WebGLRenderTarget(16, 16, opts);
     this.lum4RT = new THREE.WebGLRenderTarget(4, 4, opts);
@@ -584,6 +819,25 @@ export class HomePostProcess implements PostProcessHook {
         uSaturation: {value: 1.06},
         uFade: {value: 1},
         uDaylight: {value: 1},
+        uWatercolor: {value: 0.88},
+      },
+    });
+    this.watercolorMat = new THREE.ShaderMaterial({
+      vertexShader: FULLSCREEN_VERT,
+      fragmentShader: WATERCOLOR_PAINTERLY_FRAG,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        tColor: {value: null},
+        tDepth: {value: null},
+        uInvProj: {value: new THREE.Matrix4()},
+        uTexel: {value: new THREE.Vector2(1 / 1280, 1 / 720)},
+        uWatercolor: {value: 0.88},
+        uInkStrength: {value: 0.46},
+        uPainterly: {value: 0.52},
+        uPaperGrain: {value: 0.30},
+        uPainterlyTier: {value: 2},
+        uDaylight: {value: 1},
       },
     });
 
@@ -595,7 +849,9 @@ export class HomePostProcess implements PostProcessHook {
   }
 
   resize(w: number, h: number) {
-    this.litHdrRT.setSize(Math.max(1, w), Math.max(1, h));
+    const rw = Math.max(1, w), rh = Math.max(1, h);
+    this.litHdrRT.setSize(rw, rh);
+    this.tonemappedRT.setSize(rw, rh);
     this.gtao.resize(w, h);
   }
 
@@ -702,7 +958,9 @@ export class HomePostProcess implements PostProcessHook {
     renderer.setRenderTarget(this.localRT);
     renderer.render(this.quadScene, this.quadCam);
 
-    // 5. Final Local Exposure + AgX Filmic -> linear display-referred resolvedTarget
+    // 5. Final Local Exposure + Ghibli/Filmic Tone Mapping
+    const wcActive = args.watercolorStyle ? Math.max(0, Math.min(1, params.watercolorGrade)) : 0;
+    const wcHome = wcActive * (1 - cu.uOuterAir.value);
     const fu = this.finalMat.uniforms;
     fu.uSourceIsland.value=cu.uOuterAir.value;
     fu.uIslandDayGrade.value=cu.uIslandDayGrade.value;
@@ -716,9 +974,32 @@ export class HomePostProcess implements PostProcessHook {
     fu.uSaturation.value = params.saturation;
     fu.uFade.value = fade;
     fu.uDaylight.value = daylight;
+    fu.uWatercolor.value = wcActive;
     this.quadMesh.material = this.finalMat;
-    renderer.setRenderTarget(resolvedTarget);
-    renderer.render(this.quadScene, this.quadCam);
+
+    if (wcHome > 0.01 && (params.inkStrength > 0.01 || params.painterlyStrength > 0.01 || params.paperGrainStrength > 0.01)) {
+      renderer.setRenderTarget(this.tonemappedRT);
+      renderer.render(this.quadScene, this.quadCam);
+
+      // 6. Watercolor Painterly Pass (edge-preserving brush + warm sepia dip-pen ink + cold-press paper tooth)
+      const wu = this.watercolorMat.uniforms;
+      wu.tColor.value = this.tonemappedRT.texture;
+      wu.tDepth.value = hdrDepth;
+      wu.uInvProj.value.copy(camera.projectionMatrixInverse);
+      wu.uTexel.value.set(1 / Math.max(1, resolvedTarget.width), 1 / Math.max(1, resolvedTarget.height));
+      wu.uWatercolor.value = wcHome;
+      wu.uInkStrength.value = params.inkStrength;
+      wu.uPainterly.value = params.painterlyStrength;
+      wu.uPaperGrain.value = params.paperGrainStrength;
+      wu.uPainterlyTier.value = args.painterlyTier ?? 2;
+      wu.uDaylight.value = daylight;
+      this.quadMesh.material = this.watercolorMat;
+      renderer.setRenderTarget(resolvedTarget);
+      renderer.render(this.quadScene, this.quadCam);
+    } else {
+      renderer.setRenderTarget(resolvedTarget);
+      renderer.render(this.quadScene, this.quadCam);
+    }
 
     renderer.setRenderTarget(prevRT);
   }
@@ -726,6 +1007,7 @@ export class HomePostProcess implements PostProcessHook {
   dispose() {
     this.gtao.dispose();
     this.litHdrRT.dispose();
+    this.tonemappedRT.dispose();
     this.lum64RT.dispose();
     this.lum16RT.dispose();
     this.lum4RT.dispose();
@@ -742,6 +1024,7 @@ export class HomePostProcess implements PostProcessHook {
     this.localExtractMat.dispose();
     this.gaussMat.dispose();
     this.finalMat.dispose();
+    this.watercolorMat.dispose();
     this.quadMesh.geometry.dispose();
   }
 }

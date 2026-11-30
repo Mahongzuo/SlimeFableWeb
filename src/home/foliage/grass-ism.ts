@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {groundCover, groundCoverShader} from '../procgen/ground-cover';
 import type {ZoneContext} from '../../zones/types';
 import {climateMaterial} from '../climate-material';
 import {sampleInlandGrassColor, sampleTerrainRoadWeight} from '../../world/terrain-mesh';
@@ -506,10 +507,12 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
     uMeadowField:{value:surface.texture}, uFieldRect:{value:new THREE.Vector4(...surface.area.min,...surface.area.max)},
     uPattern:{value:grassPattern()},uCells:{value:cells},uAlbedo:U.uGrassAlbedoScale??{value:1},
     uSeason:surfaceClimate.season,uSnow:surfaceClimate.snow,uWet:surfaceClimate.wet,
+    uGroundCover:groundCover.uniform,uGroundCoverRect:{value:groundCover.rect},
   };
   const mat=new THREE.ShaderMaterial({uniforms,side:THREE.DoubleSide,lights:true,
     vertexShader:`
       ${FIELD_GLSL}
+      ${groundCoverShader}
       ${island?islandMagicFieldShader:magicFieldShader}
       ${MEADOW_WIND_GLSL}
       #include <shadowmap_pars_vertex>
@@ -573,6 +576,10 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         col=mix(col,col*vec3(1.45,1.13,.73),step(.85,seed)*.61+tall*.16);
         col*=mix(.42,.85,smoothstep(.05,.36,t))*mix(1.,1.35,smoothstep(.53,.74,t));
         col*=1.+position.x*.055;
+        // Same cover map as the ground under the blades: dim under trees and eaves, lusher in hollows, paler on humps
+        vec3 cover=groundCoverAt(root);
+        col*=mix(.56,1.,cover.r)*mix(vec3(.84,.95,.90),vec3(1.09,1.04,.84),cover.b);
+        col=mix(col,col*vec3(.74,.90,.80),smoothstep(.40,.85,cover.g)*.5);
         float day=smoothstep(-.06,.40,uSunDir.y);
         vec3 nightGrass=vec3(.052,.088,.135)*(0.82+0.35*t);
         col*=mix(nightGrass,vec3(.75,.89,.83)+uSunColor*.18,day);

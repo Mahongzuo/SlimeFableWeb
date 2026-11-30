@@ -4,12 +4,13 @@
 
 ## 必须
 1. **复用 kit**（`src/zones/kit.ts`）：
-   - `trees`：分簇树冠，随风摆动，树冠离地 ≥ 2 m，镜头不会钻进去。
+   - `trees`：骨架树（主干、分枝、枝端叶簇），随风摆动，树冠离地 ≥ 2 m，镜头不会钻进去。
    - `tufts`：五片草叶一簇，加小花，随风摆动。
    - `windy(z, mat, amount)`：给任何植物材质加风摆。
    - `fence`、`signpost`。
 2. **材质**：
-   - 一律用 `z.toon(color)`。
+   - 用 `z.toon(color)`（实际是带光照的 PBR 材质）。木、石、瓦、灰墙这类表面再套 `applyHomeSurface` 的表面贴图。
+   - 生成几何用 `src/home/procgen/` 的构造器，棱边带倒角。
    - 颜色从港口调色板取：`z.ctx.P` 里有 concrete、gravel、sand、rope、safetyYellow 等，是十六进制数值。
    - 同一类物件每个实例的明度在 ±5% 内随机，不能整片同色。
 3. **三层细节**：
@@ -35,4 +36,4 @@
 - 日文、和风装饰（鸟居、暖帘、日式灯笼）。
 
 ## 验收
-Opus 在同一时间、同一天气下截两张图（区域和港口），并排对比。细节密度明显不如港口的，退回重做。
+标准见 [凝露港美术圣经](../home-art-bible.md)。运行 `python scripts/qa-home-fidelity.py <标签> --compare base`，按圣经第 6 节的细则逐机位核对。出现禁止项或细节密度不如基线的，退回重做。

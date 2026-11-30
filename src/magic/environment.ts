@@ -54,7 +54,7 @@ export class MagicEnvironment{
   private islandField?:ReturnType<typeof islandMagicUniforms>;
   private pieces=new Map<number,Shard>();
   private nextId=0;
-  private group=new T.Group();
+  readonly group=new T.Group();
   private ice=new Map<number,T.Mesh>();
   private iceGeo=new T.BoxGeometry(1,.09,1);
   private iceMat=new T.MeshStandardMaterial({color:0x9ae5fa,transparent:true,opacity:.84,roughness:.21,metalness:.16});

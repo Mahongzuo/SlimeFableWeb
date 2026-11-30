@@ -4,7 +4,7 @@ import {slopedWaterLevel,valleyWater} from './lake-water';
 import {pathDistance} from '../world/map';
 import {getNativeTreeSpots} from '../home/garden-regions';
 import {signpost, trees, tufts, windy} from './kit';
-import {createLeafCardMaterial, getSharedPineBoughGeometry, buildBroadleafCanopyGeometry} from '../home/foliage/tree-ism';
+import {createLeafCardMaterial, getSharedPineBoughGeometry, buildBroadleafCanopyGeometry, buildBroadleafBranchGeometry, buildTaperedLimbGeometry} from '../home/foliage/tree-ism';
 import type {Box} from '../slime/types';
 import type {ZoneBuilder} from './types';
 import {critterField} from './critter-field';
@@ -119,7 +119,7 @@ export const forest: ZoneBuilder = z => {
       tips.push([x + dx * 1.12, y + .38 * size, zz + dz * 1.12, width * 1.08, size * .37, width * .92, angle]);
     }
   }
-  const pineBranches = beam('pine-branches', 0x6b5946, limbs);
+  const pineBranches = batch('pine-branches', buildTaperedLimbGeometry(), 0x6b5946, limbs);
   pineBranches.userData.walkThrough = true;
   pineBranches.userData.skipHeightBake = true;
   const needles = getSharedPineBoughGeometry();
@@ -134,6 +134,8 @@ export const forest: ZoneBuilder = z => {
   batch('treehouse-trunk', new T.CylinderGeometry(.65, .95, 8.5, 9).translate(0, 4.25, 0), 0x624832, [[-70, base, 95, 1, 1, 1]]);
   const thCanopy = batch('treehouse-foliage', buildBroadleafCanopyGeometry(), 0x3f6e44, [[-70, base + 1.4, 95, 2.5, 2.3, 2.5]]);
   thCanopy.material = pineLeafMat;
+  const thBranches = batch('treehouse-branches', buildBroadleafBranchGeometry(), 0x624832, [[-70, base + 1.4, 95, 2.5, 2.3, 2.5]]);
+  thBranches.material = homeSurfaceMaterial('bark', 0x624832, {mapping: 'vertical', vertexColors: true});
   const thDeck = beam('treehouse-platform', 0x94704a, [[-70, deck - .16, 95, 6, .32, 5.6]]);
   thDeck.userData.skipHeightBake = true;
   zoneBoxes.push({name: 'treehouse-deck', min: [-73, deck - .32, 92.2], max: [-67, deck, 97.8], camera: false});

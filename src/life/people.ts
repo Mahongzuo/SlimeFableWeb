@@ -13,14 +13,7 @@ export function visitorQuota(poolSize:number,places:number){
   return Math.min(poolSize,places,Math.max(VISITOR_FLOOR,Math.ceil(poolSize/VISITOR_DAYS)));
 }
 function spacedSlots(placeCount:number,count:number,seed:string){
-  const shift=Math.abs([...seed].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619),2166136261))%Math.max(1,placeCount-count+1);
-  const picked:number[]=[],used=new Set<number>();
-  for(let i=0;i<count;i++){
-    let slot=Math.floor(shift+i*placeCount/count)%placeCount;
-    if(used.has(slot)){for(let k=1;k<placeCount;k++){const next=(slot+k)%placeCount;if(!used.has(next)){slot=next;break;}}}
-    used.add(slot);picked.push(slot);
-  }
-  return shuffle(picked,seed+'-places');
+  return shuffle([...Array(placeCount).keys()],seed+'-places').slice(0,count);
 }
 
 export const islandNames={cangque:'沧阙岛',atlantis:'亚特兰蒂斯','four-harbors':'四津岛'};

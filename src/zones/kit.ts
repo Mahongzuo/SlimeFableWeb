@@ -3,7 +3,15 @@ import {homeSurfaceMaterial} from '../home/architecture-surfaces';
 import {SERIF, paperCard, tagTexture} from '../home/paper';
 import {createChunkedGrassISM} from '../home/foliage/grass-ism';
 import {createBroadleafTreesISM} from '../home/foliage/tree-ism';
+import {MeshBuilder, toGeometry} from '../home/procgen/mesh-builder';
 import type {ZoneContext} from './types';
+
+/** Box with eased edges, so painted timber catches a line of light along every arris. */
+function easedBox(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, ease: number) {
+  const mb = new MeshBuilder(32);
+  mb.box(x0, y0, z0, x1, y1, z1, ease);
+  return toGeometry(mb.build());
+}
 
 /** Bury the complete footprint of a sign post on uneven ground. */
 export function signPostFoot(ground: ZoneContext['ground'], x: number, z: number, yaw: number, halfWidth: number, halfDepth: number) {
@@ -83,9 +91,9 @@ export function fence(z: ZoneContext, pts: [number, number][], color = 0xe9dfc9,
   for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.2)); for (let k = i === 1 ? 0 : 1; k <= n; k++) posts.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]); }
   const g = new T.Group(); g.name = 'fence'; const m = new T.Matrix4(), q = new T.Quaternion();
   const mat = homeSurfaceMaterial('paint', color, {mapping: 'box'});
-  const post = new T.InstancedMesh(new T.BoxGeometry(.1, height, .1).translate(0, height / 2, 0), homeSurfaceMaterial('paint', color), posts.length);
+  const post = new T.InstancedMesh(easedBox(-.05, 0, -.05, .05, height, .05, .012), homeSurfaceMaterial('paint', color), posts.length);
   posts.forEach(([x, zz], i) => { m.compose(new T.Vector3(x, z.ground(x, zz), zz), q, new T.Vector3(1, 1, 1)); post.setMatrixAt(i, m); });
-  const rails = new T.InstancedMesh(new T.BoxGeometry(1, .07, .05), mat, (posts.length - 1) * 2);
+  const rails = new T.InstancedMesh(easedBox(-.5, -.035, -.025, .5, .035, .025, .009), mat, (posts.length - 1) * 2);
   for (let i = 1; i < posts.length; i++) { const [ax, az] = posts[i - 1], [bx, bz] = posts[i], ya = z.ground(ax, az), yb = z.ground(bx, bz);
     const direction = new T.Vector3(bx - ax, yb - ya, bz - az);
     const len = direction.length();

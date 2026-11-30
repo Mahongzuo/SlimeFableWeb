@@ -1000,7 +1000,7 @@ function hash2(a: number, b: number) {
  */
 export class SlashVfxSystem {
   private T: any;
-  private root: any;
+  readonly root: any;
   private slots: SlashSlot[] = [];
   private nextSlot = 0;
   private particles: DebrisParticle[] = [];

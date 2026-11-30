@@ -1,5 +1,5 @@
 import {personById} from '../../../content/people';
-import {playCombatCue} from '../../audio/effects';
+import {playCombatCue,playCue} from '../../audio/effects';
 import {MagicRuntime} from '../../magic/runtime';
 import {SlimeCharacter} from '../../slime/character';
 import {elementForKey,elements} from '../../slime/elements';
@@ -63,7 +63,8 @@ export class HistoryDuel {
       this.stage=new DuelStage(root);
       this.actor=new SlimeCharacter(this.stage,{
         mount:root,world:duelWorld(),spawn:[0,0,3],battleTargets:[[0,0,-2.5]],ui:false,input:false,
-        elementCombat:true,onCombatCue:playCombatCue,
+        elementCombat:true,onCombatCue:playCombatCue,onAction:action=>playCue(action),
+        onFire:()=>playCue('shot'),onLand:speed=>{if(speed>1.2)playCue('land');},
         createMagic:a=>new MagicRuntime(a),onToast:msg=>{if(this.phase==='fight')this.toast(msg);},
       }).attach();
       this.actor.ui.id='history-duel-character';

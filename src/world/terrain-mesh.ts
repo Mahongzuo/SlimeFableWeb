@@ -7,6 +7,7 @@ import {surfaceRelief,stoneGrain} from '../home/render/surface-relief';
 import {getTerrainSplatTextures} from '../home/render/terrain-splat';
 import {inland, lakeEdge, pathDistance, PATHS, WORLD, ZONES, zoneAt, LAKE} from './map';
 import {coastalSeabedHeightAt} from './island-coast';
+import {groundCover, groundCoverShader} from '../home/procgen/ground-cover';
 /** Grass tint per zone (sunlit sage-emerald Pine & Parcel / Ghibli meadow albedo), then 3-layer soil/flagstone paths & sand are splatted in PBR. */
 const GRASS: Record<string, number> = {harbor:0x6ba352, park:0x72aa55, lake:0x5d9c61, farm:0x7aaa50, forest:0x548f57};
 const DIRT = 0xd2b382, SAND = 0xe8d8ad, MUD = 0x87765a, SKIRT = 0x7d6b55;
@@ -64,6 +65,14 @@ export function sampleRiverBankSandWeight(x: number, z: number): number {
   return Math.max(0, Math.min(1, (4.8 - riverDistance(x,z)) / 1.4));
 }
 
+/** Value noise for ground colour; three taps of it cost less than one texture fetch pair and never tile. */
+const groundDetailShader = `
+float groundHash(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.y); }
+float groundNoise(vec2 p){
+  vec2 i = floor(p), f = fract(p), u = f * f * (3. - 2. * f);
+  return mix(mix(groundHash(i), groundHash(i + vec2(1., 0.)), u.x), mix(groundHash(i + vec2(0., 1.)), groundHash(i + vec2(1., 1.)), u.x), u.y);
+}`;
+
 /** Ground meshes for every home zone (1 m grid) plus the island skirt round the new outline. */
 const meadowGroundMaterials=new WeakMap<object,any>();
 export function meadowGroundMaterial(ctx:any) {
@@ -108,14 +117,22 @@ export function meadowGroundMaterial(ctx:any) {
       shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvTurfWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvSplat = aSplat;');
     shader.uniforms.uLakeShape = {value: new T.Vector4(LAKE.center[0], LAKE.center[1], LAKE.rx, LAKE.rz)};
     shader.uniforms.uLakeLevel = {value: LAKE.level};
+    shader.uniforms.uGroundCover = groundCover.uniform;
+    shader.uniforms.uGroundCoverRect = {value: groundCover.rect};
     shader.uniforms.uLakeTime = ctx.U?.uTime ?? {value: 0};
-    shader.fragmentShader = surfaceRelief + '\n' + 'uniform sampler2D uTurfMap, uTurfNorm, uFlagMap, uFlagNorm, uSandMap, uSandNorm;\nuniform vec4 uLakeShape;\nuniform float uLakeLevel, uLakeTime;\nvarying vec3 vTurfWorld;\nvarying vec2 vSplat;\n' +
+    shader.fragmentShader = surfaceRelief + '\n' + groundCoverShader + groundDetailShader + '\n' + 'uniform sampler2D uTurfMap, uTurfNorm, uFlagMap, uFlagNorm, uSandMap, uSandNorm;\nuniform vec4 uLakeShape;\nuniform float uLakeLevel, uLakeTime;\nvarying vec3 vTurfWorld;\nvarying vec2 vSplat;\n' +
       shader.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 turfUV = vTurfWorld.xz * 0.28;
       vec2 flagUV = vTurfWorld.xz * 0.36;
       vec2 sandUV = vTurfWorld.xz * 0.25;
-      vec3 turfTex = texture2D(uTurfMap, turfUV).rgb;
+      // Two scales of the turf map, the coarse one turned, so no tile grid shows from the air
+      vec3 turfTex = mix(texture2D(uTurfMap, turfUV).rgb, texture2D(uTurfMap, mat2(.82,-.57,.57,.82) * turfUV * .19 + .37).rgb, .42);
+      vec3 cover = groundCoverAt(vTurfWorld.xz);
+      float groundDist = length(vViewPosition);
+      vec3 groundUp = inverseTransformDirection(normalize(vNormal), viewMatrix);
+      float macro = groundNoise(vTurfWorld.xz * .043) * .62 + groundNoise(vTurfWorld.xz * .17 + 31.) * .38;
+      float patchN = groundNoise(vTurfWorld.xz * .61 + 7.);
       vec4 flagTex = texture2D(uFlagMap, flagUV);
       vec3 sandTex = texture2D(uSandMap, sandUV).rgb;
 
@@ -141,6 +158,24 @@ export function meadowGroundMaterial(ctx:any) {
       vec3 meadow = diffuseColor.rgb * mix(vec3(1.0), turfTex * 1.05, 0.84) * mix(0.88, 1.0, coverW);
       meadow *= 1.0 + brushDab * 0.055;
       meadow = mix(meadow, meadow * vec3(1.05, 1.02, 0.88), smoothstep(0.55, 0.92, mossN) * 0.22);
+      // Field-scale variation: lusher in hollows and damp ground, drier and paler on humps
+      meadow *= mix(.90, 1.09, macro);
+      meadow = mix(meadow, meadow * vec3(1.10, 1.05, .80), smoothstep(.56, .78, cover.b) * .34);
+      meadow = mix(meadow, meadow * vec3(.80, .93, .84), max(smoothstep(.44, .24, cover.b), smoothstep(.35, .8, cover.g)) * .40);
+      // Beyond the reach of the grass blades the turf keeps their clumps of light and shade
+      float tuft = groundNoise(vTurfWorld.xz * 1.9) * groundNoise(vTurfWorld.xz * .74 + 13.);
+      meadow *= 1. + (tuft - .27) * .62 * smoothstep(22., 60., groundDist);
+      // Moss and leaf litter where trees and eaves hide the sky
+      float shadeW = smoothstep(.18, .72, 1. - cover.r);
+      vec3 mossSoil = mix(vec3(.19, .23, .11), vec3(.27, .21, .13), patchN) * (.82 + .30 * turfTex.g);
+      meadow = mix(meadow, mossSoil, shadeW * (.34 + .30 * patchN));
+      // Bare earth where the slope is too steep to hold turf
+      float bareW = smoothstep(.09, .24, 1. - groundUp.y + (patchN - .5) * .07);
+      vec3 bareSoil = mix(vec3(.47, .37, .26), vec3(.36, .29, .21), patchN) * (.86 + .22 * turfTex.r);
+      meadow = mix(meadow, bareSoil, bareW * .82);
+      // Damp silt along run-off lines
+      float wetW = smoothstep(.52, .86, cover.g + (patchN - .5) * .16) * (1. - bareW);
+      meadow = mix(meadow, vec3(.24, .21, .15) * (.85 + .25 * turfTex.g), wetW * .46);
       // Layer 2: Warm trampled ochre-umber earth mottled with mossy grout & tiny pebble speckles
       vec3 earthBase = mix(vec3(0.65, 0.54, 0.39), vec3(0.52, 0.42, 0.31), soilN);
       vec3 soilCol = mix(earthBase, vec3(0.51, 0.57, 0.34), mossN * 0.52) * (0.90 + 0.18 * flagTex.a);
@@ -174,7 +209,8 @@ export function meadowGroundMaterial(ctx:any) {
       diffuseColor.rgb = col;
       // __TERRAIN_SPLAT_END__`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-      roughnessFactor=mix(roughnessFactor,stoneFinish,finishWeight);`)
+      roughnessFactor=mix(roughnessFactor,stoneFinish,finishWeight);
+      roughnessFactor=mix(roughnessFactor,.58,wetW*grassW*.7);`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       // 3D world-space normal bevels for flagstones, meadow turf & beach sand
       vec3 tN = texture2D(uTurfNorm, vTurfWorld.xz * 0.28).xyz * 2.0 - 1.0;
@@ -187,9 +223,14 @@ export function meadowGroundMaterial(ctx:any) {
       vec3 wPerturb = normalize(vec3(slopeXZ.x, 1.0, slopeXZ.y));
       vec3 vPerturb = normalize((viewMatrix * vec4(wPerturb, 0.0)).xyz);
       normal = normalize(mix(normal, vPerturb, .65 * (1. - .72 * smoothstep(.02,.48,wild.a))));
-      normal=normalFromHeight(normal,-vViewPosition,reliefHeight*(1.-sW));`);
+      normal=normalFromHeight(normal,-vViewPosition,reliefHeight*(1.-sW));`)
+        .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+      // Sky visibility dims sky light everywhere, and stands in for sun shadow beyond the shadow map's reach
+      float skyOpen = mix(.50, 1., cover.r);
+      reflectedLight.indirectDiffuse *= skyOpen;
+      reflectedLight.directDiffuse *= mix(1., mix(.56, 1., cover.r), smoothstep(48., 96., groundDist));`);
   };
-  mat.customProgramCacheKey = () => prevKey + '-pbr-splat-wild-v6';
+  mat.customProgramCacheKey = () => prevKey + '-pbr-splat-wild-v7';
   mat.needsUpdate = true;
   meadowGroundMaterials.set(ctx,mat);
   return mat;
@@ -198,6 +239,7 @@ export function meadowGroundMaterial(ctx:any) {
 export function buildInlandGround(ctx:any){
   const T=ctx.THREE,group=new T.Group(),mat=meadowGroundMaterial(ctx);
   group.name='inland-ground';
+  groundCover.init(inland, WORLD.min, WORLD.max);
   const c = new T.Color(), tint = new T.Color();
   for (const z of ZONES) {
 

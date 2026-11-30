@@ -1,4 +1,5 @@
 import type {Plane,Vector3} from 'three';
+import {desktopGame} from '../ui/desktop-window';
 import type {MagicRuntime} from '../magic/runtime';
 import {SpellPress} from '../magic/spell-controls';
 import {transientElement} from './contact-fx';
@@ -19,14 +20,20 @@ import {aimedSkillKit,LEGACY_SKILL_KITS,SkillRuntime,type CombatHudSnapshot,type
 import {SkillVfxSystem} from './skill-vfx';
 import {BattleCollider,Box,CannonImpact,CannonLaunchSpec,firstBattleContact,FrameInput,MeshFrame,Vec,Quality,Command,cannonPositionAt,clamp,distance,idlePose,mix,smooth,solveCannonLaunch} from './types';
 
-export interface SlimeRenderPass {color:any;depth:any;time:number}
+export interface SlimeRenderPass {color:any;depth:any;time:number;target?:any}
 /** Supply the same Three.js namespace used by your scene; no second renderer is created. */
-export interface SlimeContext {THREE:any;renderer:any;scene:any;camera:any;sun:any;controls:{enabled:boolean;target:any;update:()=>void};pressDashGrass?:(from:Vec,to:Vec)=>void}
+export interface SlimeContext {
+ THREE:any; renderer:any; scene:any; camera:any; sun:any; controls:{enabled:boolean;target:any;update:()=>void};
+ pressDashGrass?:(from:Vec,to:Vec)=>void;
+ magicTargetSize?:()=>{width:number;height:number};
+ prepareMagicWorld?:()=>void;
+ finishMagicLoading?:()=>Promise<void>;
+}
 export interface SlimeOptions {
   gravityScale?:number;world:WorldDefinition;spawn:Vec;mount?:HTMLElement;ui?:boolean;input?:boolean;title?:string;trainingTargets?:Vec[];showCollisionBoxes?:boolean;sceneStats?:()=>unknown;
   /** Game-layer hooks. The legacy HUD stays hidden when ui is false; toasts and landings are forwarded here. */
   onToast?:(text:string)=>void;onLand?:(speed:number,swimming:boolean)=>void;onReady?:()=>void;onCling?:(on:boolean)=>void;
-  onFire?:()=>void;
+  onFire?:()=>void;onAction?:(action:'jump'|'dodge')=>void;
   /** Encounter targets supply foot positions. The level draws their models and HUD. */
   battleTargets?:Vec[]; burstOnEnemy?:boolean; defaultAim?:boolean; onDodgePress?:()=>void;
   /** Enables crisp short forward dash on right-click in Home exploration (with wall & ground safety checks). */
@@ -220,7 +227,7 @@ export class SlimeCharacter {
   this.ridePlane={point,normal};
  }
  releaseDeck(){
-  if(this.onDeck)this.ridePlane=null;
+  if(this.onDeck){this.ridePlane=null;this.magic?.prepare();}
   this.onDeck=false;
  }
  surfaceOffset():Vec{
@@ -518,7 +525,17 @@ export class SlimeCharacter {
    this.restoreAfterMenus();
    if(lost&&!intentional&&this.mode==='play')this.pause();
   });
-  this.on(document,'mousemove',e=>{if(this.mode==='play'&&!this.magic?.cutting&&!this.pointerMenus.size&&!this.inputLock&&(document.pointerLockElement===this.ctx.renderer.domElement||this.dragging)){this.yaw-=e.movementX*.0024;this.pitch=clamp(this.pitch+e.movementY*.0022,-.32,1.18)}});
+  // Preventing the middle button's default autoscroll suppresses compatibility mousemove in WebView2.
+  this.on(document,desktopGame?'pointermove':'mousemove',e=>{
+   if(desktopGame&&e.pointerType!=='mouse')return;
+   if(this.mode!=='play'||this.magic?.cutting||this.pointerMenus.size||this.inputLock)return;
+   const canvas=this.ctx.renderer.domElement;
+   const trackpadLook=desktopGame&&e.ctrlKey&&e.target===canvas;
+   if(document.pointerLockElement===canvas||this.dragging||trackpadLook){
+    this.yaw-=e.movementX*.0024;
+    this.pitch=clamp(this.pitch+e.movementY*.0022,-.32,1.18);
+   }
+  });
   // Mouse events also report a second button pressed while the first is held.
   if(this.options.onDodgePress){
    this.on(this.ctx.renderer.domElement,'mousedown',e=>{
@@ -551,6 +568,7 @@ export class SlimeCharacter {
    }
    if(e.button===1&&!document.pointerLockElement){
     e.preventDefault();this.dragging=true;
+    if(desktopGame)this.ctx.renderer.domElement.setPointerCapture?.(e.pointerId);
    }
    if(e.button===2&&!this.options.onDodgePress){
     e.preventDefault();
@@ -571,6 +589,7 @@ export class SlimeCharacter {
    }
   });
   this.on(window,'pointercancel',e=>{
+   if(desktopGame&&e.pointerType==='mouse')this.dragging=false;
    this.press.cancel(e.pointerId);
    if(e.pointerId===this.cutPointer){this.magic?.cut('cancel',0,0);this.cutPointer=null;}
    if(e.pointerId===this.lookTouch?.id)this.lookTouch=null;
@@ -634,7 +653,7 @@ export class SlimeCharacter {
   this.umbrella.cancel();
   this.spread=Math.min(this.spread,.12);
   this.homeDashDir=[dx,dz];
-  this.homeDashTimer=HOME_DASH.duration;
+  this.homeDashTimer=HOME_DASH.duration;this.options.onAction?.('dodge');
   this.homeDashCooldown=HOME_DASH.cooldown;
   this.homeDashTrailTimer=0;
   this.forward=[dx,0,dz];
@@ -651,6 +670,7 @@ export class SlimeCharacter {
  private hadPointerLock=false;
  private restoreMouseLook=false;
  private requestMouseLook(){
+  if(desktopGame)return;
   if(this.mode!=='play'||this.pointerMenus.size||this.inputLock)return;
   if(this.unlockPending){this.restoreMouseLook=true;return;}
   if(document.pointerLockElement)return;
@@ -682,6 +702,7 @@ export class SlimeCharacter {
  }
  play(lockPointer=true){
   if(!this.ready){this.toast('身体正在生成，请稍候');return}
+  if(!this.onDeck)this.magic?.prepare();
   if(this.mode==='observe'){this.cameraHeight.reset();this.saved={position:this.ctx.camera.position.clone(),target:this.ctx.controls.target.clone(),fov:this.ctx.camera.fov,near:this.ctx.camera.near};this.yaw=0;this.pitch=.23;this.currentArm=this.arm;this.camPos.set(this.position[0],this.position[1]+1.1,this.position[2]+this.arm)}
   this.mode='play';this.ctx.controls.enabled=false;this.ctx.camera.fov=60;this.ctx.camera.near=.04;this.ctx.camera.updateProjectionMatrix();
   this.ui.classList.remove('viewing');this.ui.classList.add('playing');this.$('#observe').classList.remove('hidden');this.$('.combo').classList.remove('hidden');
@@ -747,7 +768,16 @@ export class SlimeCharacter {
   }
   this.decals.feed(frame,this.element,this.grounded&&!this.swimming);
   this.workerTimes.push(frame.simMs);this.meshTimes.push(frame.meshMs);if(this.workerTimes.length>600){this.workerTimes.shift();this.meshTimes.shift()}
-  if(!this.ready){this.ready=true;this.options.onReady?.();this.$('#status').textContent='自由观景 · 点击开始游玩';this.toast('史莱姆已就绪 · 可以开始游玩')}
+  if(!this.ready&&!this.preparingMagic){
+   if(this.magic){
+    this.preparingMagic=true;
+    this.magic.prepare().then(()=>{if(this.running)this.markReady();}).catch(error=>this.fail(String(error)));
+   }else this.markReady();
+  }
+ }
+ private preparingMagic=false;
+ private markReady(){
+  this.ready=true;this.options.onReady?.();this.$('#status').textContent='自由观景 · 点击开始游玩';this.toast('史莱姆已就绪 · 可以开始游玩');
  }
  private resolveImpacts(){
   for(const impact of this.pendingImpacts.splice(0)){
@@ -992,7 +1022,7 @@ export class SlimeCharacter {
    else{
     this.clingCooldown=r.event==='jump'?CLING.cooldown:r.event==='mantle'||r.event==='floor'||r.event==='vault'?.15:CLING.cooldown*1.5;
     this.jumps=this.grounded?0:1;
-    if(r.event==='jump'){this.impact=.12;this.jumpStretch=.26;this.face.pulse('Happy',.2,40)}
+    if(r.event==='jump'){this.options.onAction?.('jump');this.impact=.12;this.jumpStretch=.26;this.face.pulse('Happy',.2,40)}
     this.options.onCling?.(false);
    }
    if(this.grounded)this.lastSafe=[...this.position];
@@ -1014,10 +1044,10 @@ export class SlimeCharacter {
   if(this.jumpBuffer>0){
    const canFirstJump=this.grounded||this.coyoteTimer>0;
    if(canFirstJump){
-    this.velocity[1]=6.6;this.grounded=false;this.swimming=false;this.jumps=1;this.coyoteTimer=0;this.jumpBuffer=0;this.jumpRequest=false;
+    this.options.onAction?.('jump');this.velocity[1]=6.6;this.grounded=false;this.swimming=false;this.jumps=1;this.coyoteTimer=0;this.jumpBuffer=0;this.jumpRequest=false;
     this.impact=.08;this.jumpStretch=.30;this.umbrella.cancel();
    }else if(this.jumps<2){
-    this.velocity[1]=5.6;this.grounded=false;this.jumps=2;this.jumpBuffer=0;this.jumpRequest=false;
+    this.options.onAction?.('jump');this.velocity[1]=5.6;this.grounded=false;this.jumps=2;this.jumpBuffer=0;this.jumpRequest=false;
     this.airBounce=1;this.jumpStretch=.22;this.face.pulse('Happy',.2,35);this.umbrella.cancel();
    }
   }

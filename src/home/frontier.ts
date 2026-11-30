@@ -11,6 +11,7 @@ import {
   EXPANSION_THEMES,
   expansionHeight, expansionGroundAt, expansionSurfaceWeights, expansionFenceRuns, expansionSegments,
   isInsideHomeTerritory,
+  sportLand,
   slotForTile,
   type ExpansionSlot,
 } from '../world/expansion';
@@ -51,7 +52,7 @@ export class FrontierRenderer {
   private hoveredId: string | null = null;
   private selectedId: string | null = null;
   private skirtGroup: any;
-  private landKey = "";
+  private landKey?: string;
   private previewRequest?:[ExpandedTile[],ExpansionThemeId,[number,number]];
 
   constructor(private ctx: any) {
@@ -90,7 +91,8 @@ export class FrontierRenderer {
     this.rebuildOuterSkirts(expansions);
     this.previewRequest=[expansions,previewTheme,focusXZ];
     if(this.previewVisible)this.rebuildFrontierPreviews(...this.previewRequest);
-    const landKey=expansions.map(t=>t.id+':'+t.theme+':'+!!t.blank).join('|');
+    // The stage initially builds a coast before the save binds its sports park.
+    const landKey=JSON.stringify([sportLand(expansions), expansions.map(t=>[t.id,t.gx,t.gz,t.theme,!!t.blank])]);
     if(landKey!==this.landKey){this.ctx.islandCoast?.syncExpansions(expansions);this.landKey=landKey;}
     this.ctx.grassField?.syncExpansions(expansions);
   }

@@ -1,0 +1,18 @@
+Ultra Dynamic Sky, from the local SlimeFable Unreal project
+Rain/LightRain_1 → rain-light.ogg
+Rain/MediumRain_1 → rain-medium.ogg
+Rain/CloseRainLoop → rain-close.ogg
+Wind/Wind_Whistling → wind-gust.ogg
+Environment/Forest_Example/Waves/TreeWind/TreeWind_Light → wind-light.ogg
+Distant_Thunder/DistantThunderLoop → thunder.ogg
+Snow/Snow_Compress_1–3 → snow-1.ogg … snow-3.ogg
+Dust/Dust_1–3 → sand-1.ogg … sand-3.ogg
+Puddles/Puddle_01–02 → puddle-1.ogg … puddle-2.ogg
+
+Water ambience from the same project's Content directory
+Fishermans_Cabin/SFX/SW_OceanAudio → surf.ogg
+CityPark/Sound/S_469009__innorecords__relaxing-mountains-rivers-streams-running-water → river.ogg
+River recording credited in the original asset to innorecords, Freesound #469009.
+
+The Unreal SoundWave exporter supplied the WAV sources. Web copies are 32 kHz Ogg Vorbis.
+Long loops use an excerpt with a crossfaded seam. Short contacts retain their original duration.

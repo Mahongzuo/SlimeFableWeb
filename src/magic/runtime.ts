@@ -5,6 +5,7 @@ import type {Vec} from '../slime/types';
 import type {MagicEnvironment} from './environment';
 import {OriginalEffects} from './original-effects.js';
 import {MagicScreen} from './screen';
+import {drawSpellResources, waitForSpellDraws} from './prepare';
 
 type TimeMode = 'idle' | 'frozen' | 'rewind';
 type ChannelPhase = 'start' | 'hold' | 'release' | 'cancel';
@@ -15,6 +16,9 @@ export class MagicRuntime {
   private fx?: OriginalEffects;
   private environment?: MagicEnvironment;
   private readonly screen: MagicScreen;
+  private readonly light = new THREE.PointLight(0xffffff, 0, 0, 2);
+  private prepared?: Promise<void>;
+  private started = false;
   private readonly tip = new THREE.Vector3();
   private readonly point = new THREE.Vector3();
   private readonly direction = new THREE.Vector3();
@@ -38,13 +42,51 @@ export class MagicRuntime {
 
   constructor(private actor: SlimeCharacter, private createEnvironment?: (actor: SlimeCharacter) => MagicEnvironment) {
     this.screen = new MagicScreen(actor.ctx.renderer, () => this.fx?.screenState);
+    // A fixed light count keeps lit world materials on the same program when a Q lights up.
+    this.light.name = 'small-magic-spell-light';
+    if (actor.ctx.magicTargetSize) this.light.layers.enable(1);
+    actor.ctx.scene.add(this.light);
+  }
+  private resources() {
+    this.environment ??= this.createEnvironment?.(this.actor);
+    this.fx ??= new OriginalEffects(this.actor, this.environment, this.light);
+    this.fx.env = this.environment;
+    return this.fx;
+  }
+  prepare(): Promise<void> {
+    const fx = this.resources();
+    if (this.prepared) return this.prepared;
+    const {renderer, scene, camera, magicTargetSize} = this.actor.ctx;
+    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    const {width, height} = magicTargetSize?.() ?? {width: size.x, height: size.y};
+    const scratch = new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType});
+    scratch.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
+    const previous = renderer.getRenderTarget();
+    try {
+      renderer.setRenderTarget(scratch);
+      this.actor.ctx.prepareMagicWorld?.();
+      const roots = [fx.root, this.actor.slashVfx.root, this.actor.skillVfx.root, this.actor.skillVfx.thunderWarmupMeshes()];
+      if (this.environment) roots.push(this.environment.group);
+      drawSpellResources(renderer, scene, camera, roots);
+      this.screen.prepare(width, height, scratch, !magicTargetSize, target => {
+        this.actor.render({color: scratch.texture, depth: scratch.depthTexture, time: this.actor.elapsed, target});
+      });
+      const loading = this.actor.ctx.finishMagicLoading?.() ?? Promise.resolve();
+      this.prepared = loading.then(() => waitForSpellDraws(renderer.getContext()));
+    } catch (error) {
+      // Resource preloading is optional on a driver that rejects the offscreen draw.
+      // Keep the normal first-use path available and let the player enter the scene.
+      console.warn('Spell preloading could not finish', error);
+      this.prepared = Promise.resolve();
+    } finally {
+      renderer.setRenderTarget(previous);
+      scratch.dispose();
+    }
+    return this.prepared;
   }
   private get effects() {
-    if (!this.fx) {
-      this.environment = this.createEnvironment?.(this.actor);
-      this.fx = new OriginalEffects(this.actor, this.environment);
-    }
-    return this.fx;
+    this.started = true;
+    return this.resources();
   }
   private aim(reach: number, ground: boolean, locked?: Vec) {
     const {ctx, world, position} = this.actor;
@@ -203,7 +245,7 @@ export class MagicRuntime {
     }
   }
   update(dt: number) {
-    if (!this.fx || dt <= 0) return;
+    if (!this.started || !this.fx || dt <= 0) return;
     if (this.timePress >= 0) {
       this.timePress += dt;
       if (this.timePress >= .28 && this.timeMode !== 'rewind') this.setTime('rewind');
@@ -271,13 +313,17 @@ export class MagicRuntime {
   }
   endExploration() {
     this.cancel();
-    this.fx?.dispose();
     this.environment?.dispose();
-    this.fx = undefined;
     this.environment = undefined;
+    if (this.fx) this.fx.env = undefined;
+    this.started = false;
   }
   dispose() {
     this.endExploration();
+    this.fx?.dispose();
+    this.fx = undefined;
+    this.light.removeFromParent();
+    this.light.dispose();
     this.screen.dispose();
   }
 }

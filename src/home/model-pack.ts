@@ -5,6 +5,7 @@ import {climateMaterial} from './climate-material';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {clone as cloneSkeleton} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {isRanchModel, makeRanchAnimator, ranchModelUrl, type RanchPose} from './ranch-models';
+import {generatedAsset} from './generated-assets';
 
 interface CachedAsset {
   scene: any;
@@ -16,6 +17,7 @@ interface CachedAsset {
 
 const cache = new Map<string, CachedAsset>();
 const loading = new Map<string, Promise<CachedAsset | null>>();
+export const pendingPackModels = () => Array.from(loading.values());
 const queue: {id: string; resolve: (v: CachedAsset | null) => void}[] = [];
 const animalUsers=new Map<string,number>();
 function releaseAnimalAsset(id:string){
@@ -62,6 +64,8 @@ function addFoundation(T: any, id: string, root: any, floor: number) {
 function pump(T: any) {
   while (activeLoads < 2 && queue.length) {
     const {id, resolve} = queue.shift()!;
+    const generated = generatedAsset(id);
+    if (generated) { cache.set(id, generated); loading.delete(id); resolve(generated); continue; }
     activeLoads++;
     sharedLoader ??= new GLTFLoader();
     const animal = isRanchModel(id);

@@ -54,12 +54,14 @@ function relief(family: TextureFamily, u: number, v: number) {
     + .13 * fibers - knot * .15;
 }
 
-/** Small, periodic material maps shared by every finish. Paint and bare wood use the same grain. */
+/** Periodic material maps shared by every finish. Paint and bare wood use the same grain. */
 export function homeSurfaceMaps(surface: HomeSurface): SurfaceMaps {
   const family = surface === 'paint' || surface === 'thatch' ? 'timber' : surface === 'glaze' ? 'stone' : surface;
   const existing = cache.get(family);
   if (existing) return existing;
-  const size = family === 'bark' || family === 'timber' || family === 'brick' ? 128 : 64;
+  // 256 px shows grain, mortar and tile laps at arm's length. Slopes are measured per texel, so the relief is
+  // scaled to keep the depth each family had at its former 128 or 64 px.
+  const size = 256, formerSize = family === 'bark' || family === 'timber' || family === 'brick' ? 128 : 64;
   const height = new Float32Array(size * size);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) height[y * size + x] = relief(family, x / size, y / size);
@@ -70,7 +72,7 @@ export function homeSurfaceMaps(surface: HomeSurface): SurfaceMaps {
   const bark = family === 'bark';
   const timber = family === 'timber';
   const clay = family === 'clay';
-  const strength = bark ? 1.65 : clay ? 1.08 : .92;
+  const strength = (bark ? 1.65 : clay ? 1.08 : .92) * size / formerSize;
   const sample = (x: number, y: number) => height[(y & (size - 1)) * size + (x & (size - 1))];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {

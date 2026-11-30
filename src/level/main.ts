@@ -1,4 +1,5 @@
 import {modeById} from '../../content/daily-modes';
+import {bindDesktopShortcuts} from '../ui/desktop-window';
 import {levels} from '../../content/levels/registry';
 import {isWorkshop} from '../../content/turning-season';
 import {isDecemberChapter} from '../templates/december-chapters';
@@ -8,6 +9,7 @@ import {isYearendChapter} from '../templates/yearend-chapters';
 import {isMidwinterChapter} from '../templates/midwinter-chapters';
 import {isWinterChapter} from '../templates/winter-chapters';
 import {isSecond} from '../templates/season-second';
+bindDesktopShortcuts();
 /** level.html?id=MMDD-YYYY → the chapter's template decides which runtime loads. */
 const id = new URLSearchParams(location.search).get('id') ?? '';
 const mode = modeById(id);

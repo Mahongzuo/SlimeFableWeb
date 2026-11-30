@@ -23,17 +23,17 @@ export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,dayli
   }
   const dispose=()=>{for(const t of owned){t.dispose();t.image.close();}owned.length=0;};
   const [jobs,fallData]=await Promise.all([
-    Promise.allSettled(['canopy.webp','stone.webp','highlands.webp','relief.webp','canal-waves.webp','terrain-noise.png','terrain-slopes.png'].map(file=>texture(file))),
+    Promise.allSettled(['canopy.webp','stone.webp','highlands.webp','canal-waves.webp','terrain-noise.png','terrain-slopes.png'].map(file=>texture(file))),
     Promise.allSettled([bytes('mountain-falls',signal)]).then(([job])=>job),
   ]);
   for(const job of jobs)if(job.status==='rejected'){dispose();throw job.reason;}
   if(fallData.status==='rejected'){dispose();throw fallData.reason;}
-  const [canopy,grain,highlands,relief,waves,terrainNoise,terrainSlopes]=jobs.map(j=>(j as PromiseFulfilledResult<T.Texture>).value);
+  const [canopy,grain,highlands,waves,terrainNoise,terrainSlopes]=jobs.map(j=>(j as PromiseFulfilledResult<T.Texture>).value);
   const falls=new T.DataTexture(new Uint8Array(fallData.value),2048,2048,T.RedFormat);
   falls.generateMipmaps=true;falls.minFilter=T.LinearMipmapLinearFilter;falls.magFilter=T.LinearFilter;falls.needsUpdate=true;
   waves.wrapS=waves.wrapT=grain.wrapS=grain.wrapT=T.RepeatWrapping;canopy.anisotropy=4;
   for(const t of [terrainNoise,terrainSlopes]){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;}
-  const uniforms={terrainNoise:{value:terrainNoise},terrainSlopes:{value:terrainSlopes},canopy:{value:canopy},grain:{value:grain},highlands:{value:highlands},relief:{value:relief},courtMask:{value:mask},
+  const uniforms={terrainNoise:{value:terrainNoise},terrainSlopes:{value:terrainSlopes},canopy:{value:canopy},grain:{value:grain},highlands:{value:highlands},courtMask:{value:mask},
     turfMap:{value:getTerrainSplatTextures()?.turfAlbedo},stoneGrain:{value:stoneGrain()},falls:{value:falls},daylight,
     crownQuality:{value:0},crownPixels:{value:256},crownSun:ctx.U.uSunDir};
   let highCanopy:T.Texture|undefined,requestedHigh=false;
@@ -72,7 +72,7 @@ export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,dayli
           #endif
         `}`);
       shader.fragmentShader=`varying vec3 cqPosition;
-        uniform sampler2D highlands,relief,grain,falls;
+        uniform sampler2D highlands,grain,falls;
         uniform float daylight;
         ${surfaceRelief}
         vec3 landColor(){vec2 uv=(cqPosition.xz+vec2(3072.,4224.))/6144.;

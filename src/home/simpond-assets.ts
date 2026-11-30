@@ -113,6 +113,7 @@ interface CachedSimPondAsset {
 
 const assetCache = new Map<SimPondSpeciesId, CachedSimPondAsset>();
 const assetLoading = new Map<SimPondSpeciesId, Promise<CachedSimPondAsset | null>>();
+export const pendingPondModels = () => Array.from(assetLoading, ([id, promise]) => assetCache.has(id) ? null : promise).filter(p => p !== null);
 const wingTexCache = new Map<string, THREE.Texture>();
 let sharedLoader: GLTFLoader | null = null;
 let sharedTexLoader: THREE.TextureLoader | null = null;

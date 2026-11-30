@@ -1,77 +1,100 @@
-import {arrange,songbook,tuneSeconds,type Island,type Note} from './score';
-import {voice} from './instruments';
-import {attachEffects,noiseBuffer} from './effects';
-import {output,preferences} from './mix';
+import {attachEffects} from './effects';
+import {islandTracks,trackGain} from './island-tracks';
+import {output} from './mix';
+import {playRecording,RecordingLoops} from './recordings';
+import type {Island} from './score';
 
-export class Playlist {
-  private last=new Map<Island,number>();
-  constructor(private storage?:Pick<Storage,'getItem'|'setItem'>){}
-  next(island:Island){
-    const key='slimefable.playlist.'+island;
-    let previous=this.last.get(island)??-1;
-    if(previous<0){
-      try{
-        const saved=this.storage?.getItem(key);
-        if(saved && /^[0-2]$/.test(saved))previous=Number(saved);
-      }catch{}
-    }
-    const index=(previous+1)%songbook[island].length;
-    try{this.storage?.setItem(key,String(index));}catch{}
-    this.last.set(island,index);
-    return songbook[island][index];
-  }
+interface Soundscape {
+  island:Island|null; shore:number; river:number; rain:number; snow:number; wind:number; sandy:boolean;
+  submerged:boolean; sheltered:boolean; reading:boolean;
 }
-interface Soundscape {island:Island|null; shore:number; rain:number; wind:number; submerged:boolean; sheltered:boolean; reading:boolean}
-const quiet:Soundscape={island:null,shore:0,rain:0,wind:0,submerged:false,sheltered:false,reading:false};
-type Playing={notes:Note[]; index:number; start:number; beat:number; end:number; gain:GainNode; title:string};
+const quiet:Soundscape={island:null,shore:0,river:0,rain:0,snow:0,wind:0,sandy:false,submerged:false,sheltered:false,reading:false};
+export type SurfaceSound='snow'|'sand'|'puddle';
+export function weatherLevels(scene:Soundscape){
+  const {rain,wind,snow}=scene,open=scene.sheltered?.28:1;
+  return {
+    surf:.74*scene.shore*open,river:.72*scene.river*open,
+    'rain-light':Math.min(1,rain*4)*(1-rain)*.82*open,
+    'rain-medium':rain*(1-.48*rain)*.72*open,
+    'rain-close':rain*rain*.74*open,
+    'wind-light':wind*(1-.55*scene.shore)*.64*open,
+    'wind-gust':Math.max(0,wind-.38+snow*.32)*.86*open,
+    thunder:Math.max(0,rain-.82)*1.6*open,
+  };
+}
 
 export class ExplorationAudio {
   private ctx?:AudioContext;
-  private beds:GainNode[]=[];
   private scene={...quiet};
-  private playlist=new Playlist();
-  private playing?:Playing;
-  private nextAt=0;
+  private environment?:RecordingLoops;
+  private movement?:RecordingLoops;
+  private lastSurface=new Map<SurfaceSound,number>();
   private duck?:GainNode;
   private water?:BiquadFilterNode;
   private biteUntil=0;
+  private nextSandAt=0;
+  private media?:HTMLAudioElement;
+  private trackGain?:GainNode;
+  private current:Island|null=null;
+  private switchTimer?:number;
 
   constructor(){
-    // Gates navigate to a separate document. Returning in this tab continues each island's rotation.
-    try{this.playlist=new Playlist(window.sessionStorage);}catch{}
     const unlock=()=>{
       if(document.hidden)return;
-      if(!this.ctx){
+      let ctx=this.ctx;
+      if(!ctx){
         if(typeof AudioContext==='undefined')return;
-        try{this.init(new AudioContext());}catch{return;}
+        ctx=new AudioContext();this.init(ctx);
       }
-      const ctx=this.ctx!;
       if(ctx.state!=='running')void ctx.resume().catch(()=>{});
+      if(this.media?.paused&&this.scene.island&&this.switchTimer===undefined)this.selectTrack();
     };
-    // A mobile pointerdown may precede user activation. Retry on pointerup and keydown.
     for(const event of ['pointerup','keydown','click'])window.addEventListener(event,unlock,{capture:true,passive:true});
-    const sync=()=>{
-      const ctx=this.ctx;if(!ctx)return;
-      void (document.hidden?ctx.suspend():ctx.resume()).catch(()=>{});
+    const suspend=()=>{this.media?.pause();void this.ctx?.suspend().catch(()=>{});};
+    const resume=()=>{
+      if(!this.ctx||document.hidden)return;
+      void this.ctx.resume().catch(()=>{});
+      if(this.switchTimer===undefined)this.selectTrack();
     };
-    document.addEventListener('visibilitychange',sync);
-    window.addEventListener('pagehide',()=>{void this.ctx?.suspend().catch(()=>{});});
-    window.addEventListener('pageshow',sync);
+    document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
+    window.addEventListener('pagehide',suspend);window.addEventListener('pageshow',resume);
   }
   private init(ctx:AudioContext){
     this.ctx=ctx;
     this.duck=ctx.createGain();this.duck.connect(output(ctx,'music'));
+    this.trackGain=ctx.createGain();this.trackGain.connect(this.duck);
+    this.media=new Audio();this.media.loop=true;this.media.preload='auto';
+    ctx.createMediaElementSource(this.media).connect(this.trackGain);
     this.water=ctx.createBiquadFilter();this.water.type='lowpass';this.water.Q.value=.5;
     this.water.connect(output(ctx,'ambient'));
-    for(const [hz,rate] of [[490,.74],[1550,1.14],[310,.88]]){
-      const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-      source.buffer=noiseBuffer(ctx);source.loop=true;source.playbackRate.value=rate;
-      filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=.58;
-      gain.gain.value=0;source.connect(filter).connect(gain).connect(this.water);
-      source.start(0,rate);this.beds.push(gain);
-    }
+    this.environment=new RecordingLoops(ctx,this.water,.23);
+    this.movement=new RecordingLoops(ctx,output(ctx,'recorded'),.025);
     attachEffects(ctx,()=>{this.biteUntil=ctx.currentTime+.85;this.setDuck();});
-    window.setInterval(()=>this.tick(),90);
+  }
+  private selectTrack(){
+    const media=this.media,ctx=this.ctx,island=this.scene.island;
+    if(!media||!ctx)return;
+    if(!island){media.pause();this.current=null;return;}
+    if(document.hidden)return;
+    if(this.current!==island){
+      media.src=islandTracks[island];this.current=island;
+      const gain=this.trackGain!.gain;
+      gain.cancelScheduledValues(ctx.currentTime);gain.setValueAtTime(0,ctx.currentTime);
+      gain.linearRampToValueAtTime(trackGain[island],ctx.currentTime+.65);
+    }
+    if(media.paused)void media.play().catch(()=>{/* Retry on the next user gesture. */});
+  }
+  private switchTrack(){
+    window.clearTimeout(this.switchTimer);this.switchTimer=undefined;
+    if(!this.ctx||!this.trackGain)return;
+    if(!this.current){this.selectTrack();return;}
+    const t=this.ctx.currentTime,gain=this.trackGain.gain;
+    gain.cancelScheduledValues(t);gain.setTargetAtTime(0,t,.085);
+    this.switchTimer=window.setTimeout(()=>{
+      this.switchTimer=undefined;
+      if(this.current&&this.scene.island===this.current)gain.setTargetAtTime(trackGain[this.current],this.ctx!.currentTime,.16);
+      this.selectTrack();
+    },360);
   }
   private setDuck(){
     if(!this.ctx||!this.duck)return;
@@ -79,53 +102,30 @@ export class ExplorationAudio {
     const level=t<this.biteUntil ? .38 : this.scene.reading ? .46 : 1;
     this.duck.gain.setTargetAtTime(level,t,.14);
   }
+  motion(kind:'crawl'|'swim'|null){
+    this.movement?.set('slime/ue-crawl.ogg',kind==='crawl'?.55:0);
+    this.movement?.set('slime/water-loop.ogg',kind==='swim'?.42:0);
+  }
+  surface(kind:SurfaceSound,level=.72){
+    const ctx=this.ctx;
+    if(!ctx||ctx.state!=='running'||document.hidden)return;
+    const count=kind==='puddle'?2:3;
+    const i=((this.lastSurface.get(kind)??Math.floor(Math.random()*count)) + 1 + Math.floor(Math.random()*(count-1)))%count;
+    this.lastSurface.set(kind,i);
+    playRecording(ctx,this.water!,'environment/'+kind+'-'+(i+1)+'.ogg',level);
+  }
   update(scene:Soundscape){
-    if(scene.island!==this.scene.island){
-      this.fadeOut();this.nextAt=(this.ctx?.currentTime??0)+.45;
-    }
+    const changed=scene.island!==this.scene.island;
     this.scene=scene;
+    if(changed)this.switchTrack();
     const ctx=this.ctx;if(!ctx||ctx.state!=='running')return;
-    const t=ctx.currentTime;
     this.setDuck();
-    this.water!.frequency.setTargetAtTime(scene.submerged?410:scene.sheltered?1300:3700,t,.28);
-    const surf=.61+.39*Math.sin(t*.68+.65*Math.sin(t*.21));
-    const levels=[
-      .27*scene.shore*surf,
-      .17*scene.rain*(scene.sheltered?.28:1),
-      .105*scene.wind*(scene.sheltered?.30:1),
-    ];
-    this.beds.forEach((bed,i)=>bed.gain.setTargetAtTime(levels[i],t,.32));
-  }
-  private fadeOut(){
-    const p=this.playing,ctx=this.ctx;
-    if(!p||!ctx)return;
-    const t=ctx.currentTime;
-    const level=p.gain.gain.value;
-    p.gain.gain.cancelScheduledValues(t);p.gain.gain.setValueAtTime(level,t);
-    p.gain.gain.linearRampToValueAtTime(0,t+.65);
-    window.setTimeout(()=>p.gain.disconnect(),720);
-    this.playing=undefined;
-  }
-  private tick(){
-    const ctx=this.ctx,island=this.scene.island;
-    if(!island||!ctx||ctx.state!=='running'||document.hidden)return;
-    const t=ctx.currentTime;
-    if(this.playing&&t>=this.playing.end){
-      this.fadeOut();this.nextAt=t+20+Math.random()*20;
-    }
-    if(!this.playing){
-      if(t<this.nextAt)return;
-      const song=this.playlist.next(island),start=t+.04,gain=ctx.createGain();
-      gain.gain.setValueAtTime(.01,t);gain.gain.linearRampToValueAtTime(.85,t+.85);
-      gain.connect(this.duck!);
-      this.playing={notes:arrange(song),index:0,start,beat:60/song.bpm,end:start+tuneSeconds(song)+.35,gain,title:song.title};
-    }
-    const p=this.playing;
-    while(p.index<p.notes.length){
-      const n=p.notes[p.index],when=p.start+n.beat*p.beat;
-      if(when>t+.32)break;
-      p.index++;
-      if(!preferences.muted && preferences.music>0 && when>=t-.035)voice(ctx,p.gain,n,Math.max(when,t),p.beat);
+    this.water!.frequency.setTargetAtTime(scene.submerged?490:scene.sheltered?1600:16000,ctx.currentTime,.28);
+    for(const [name,level] of Object.entries(weatherLevels(scene)))
+      this.environment!.set('environment/'+name+'.ogg',level);
+    if(scene.sandy&&scene.wind>.52&&!scene.sheltered&&!scene.submerged&&ctx.currentTime>=this.nextSandAt){
+      this.surface('sand',scene.wind*.32);
+      this.nextSandAt=ctx.currentTime+3+Math.random()*5;
     }
   }
 }

@@ -69,7 +69,7 @@ function adaptMaterial(material) {
 }
 
 export class OriginalEffects {
-  constructor(actor, env) {
+  constructor(actor, env, light) {
     this.actor = actor;
     this.env = env;
     this.root = new THREE.Group();
@@ -91,7 +91,7 @@ export class OriginalEffects {
     }};
     this.beam = createBeam(this.air);
     this.root.add(this.beam.mesh);
-    const sample = (x,z) => env?.sample(x*UNIT,z*UNIT);
+    const sample = (x,z) => this.env?.sample(x*UNIT,z*UNIT);
     const ground = (x,z) => (actor.world.terrain(x*UNIT,z*UNIT) ?? actor.position[1]) / UNIT;
     this.world = {
       ground, atlas, trees: [], water: -1e5, start: {x:0,z:0},
@@ -120,12 +120,12 @@ export class OriginalEffects {
         for(let ix=Math.floor(cx-radius-.5);ix<=Math.ceil(cx+radius+.5);ix++){
           for(let iz=Math.floor(cz-radius-.5);iz<=Math.ceil(cz+radius+.5);iz++){
             const dx=Math.max(0,Math.abs(ix-cx)-.5),dz=Math.max(0,Math.abs(iz-cz)-.5);
-            if(dx*dx+dz*dz<=radius*radius)total+=env?.sample(ix,iz)?.fire??0;
+            if(dx*dx+dz*dz<=radius*radius)total+=this.env?.sample(ix,iz)?.fire??0;
           }
         }
         return total;
       },
-      drain:()=>[],quench:(x,z)=>env?.sample(x*HAND_UNIT,z*HAND_UNIT)?.fire??0,
+      drain:()=>[],quench:(x,z)=>this.env?.sample(x*HAND_UNIT,z*HAND_UNIT)?.fire??0,
       ignite:noop,regrow:noop,scorch:noop,fan:noop,
     };
     const ctx = {air:this.air,world:this.world,fx:this.fx,fire:this.fire,scene:this.root,camera:this.camera};
@@ -141,9 +141,8 @@ export class OriginalEffects {
     this.flames.mesh.visible=false;
     this.root.traverse(o=>adaptMaterial(o.material));
     this.screenState={active:false,point:v(),holeCenter:v(),cleave:null};
-    this.light=new THREE.PointLight(0xffffff,0,0,2);
-    this.light.name='small-magic-spell-light';
-    actor.ctx.scene.add(this.light);
+    this.light=light;
+    this.root.visible=false;
     this.point=v();
     this.elapsed=0;
     this.ray=v();
@@ -319,9 +318,8 @@ export class OriginalEffects {
     s.point.copy(c.busy||c.post.haze>.002?this.point:nearStorm&&!h.busy&&b.phase==='idle'&&!w.busy?this.point:physical(point));
     s.holeCenter.copy(h.centre).multiplyScalar(UNIT);
     const lamp=[b.light,w.light,h.light].reduce((a,k)=>k.power>a.power?k:a);
-    this.light.intensity=lamp.power*3;
-    this.light.visible=lamp.power>.01;
-    if(this.light.visible){
+    this.light.intensity=lamp.power>.01?lamp.power*3:0;
+    if(this.light.intensity){
       this.light.position.set(lamp.x,lamp.y,lamp.z).multiplyScalar(UNIT);
       this.light.distance=lamp.r*UNIT;this.light.color.setRGB(...lamp.c);
     }
@@ -335,10 +333,10 @@ export class OriginalEffects {
     this.stormLeft=0;this.fireballs.length=0;this.lastPour=this.lastBodyFire=this.lastTap=-2;
     this.beam.mesh.visible=false;this.flames.mesh.visible=false;
     this.air.uniforms.uWind.value.z=.55;this.activeElement=-1;
-    this.screenState.active=false;this.root.visible=false;this.light.visible=false;
+    this.screenState.active=false;this.root.visible=false;this.light.intensity=0;
   }
   dispose(){
-    this.root.removeFromParent();this.light.removeFromParent();this.light.dispose();
+    this.root.removeFromParent();
     const materials=new Set(),geometries=new Set(),textures=new Set();
     this.root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);});
     for(const mat of materials){if(mat.map)textures.add(mat.map);mat.dispose();}

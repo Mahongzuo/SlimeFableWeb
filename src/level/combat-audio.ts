@@ -1,9 +1,13 @@
 /**
  * Procedural WebAudio synthesizer shared by Defense (Gate 3), Skirmish (Gate 5) and RPG (Gate 6).
- * Zero external audio assets; safe in headless & SSR environments; includes throttle & persistent mute.
+ * Recorded player actions and synthesized challenge cues; safe in headless & SSR environments; includes throttle & persistent mute.
  */
 
+import type {CombatCue} from '../slime/combat-impact';
+import {playElementSound,warmElementSounds} from '../audio/element-audio';
+import {RecordingLoops} from '../audio/recordings';
 import {output} from '../audio/mix';
+import {playSlimeSample,warmSlimeSamples,type SlimeCue} from '../audio/slime-samples';
 
 const MUTE_KEY = 'slimefable.combatAudioMuted';
 
@@ -18,6 +22,7 @@ export class CombatAudio {
   private ctx: AudioContext | null = null;
   private noiseBuf: AudioBuffer | null = null;
   private master: GainNode | null = null;
+  private recordedVolume:GainNode|null=null;
   private ambientVolume:GainNode|null=null;
   private airGain: GainNode | null = null;
   private airLevel = 0.08;
@@ -30,6 +35,7 @@ export class CombatAudio {
     this._muted = v;
     writeMute(v);
     if (this.master && this.ctx) {
+      this.recordedVolume?.gain.setTargetAtTime(v?0:.72,this.ctx.currentTime,.02);
       this.ambientVolume?.gain.setTargetAtTime(v?0:.72,this.ctx.currentTime,.02);
       this.master.gain.setTargetAtTime(v ? 0 : 0.72, this.ctx.currentTime, 0.02);
     }
@@ -50,9 +56,12 @@ export class CombatAudio {
         const master = ctx.createGain();
         master.gain.value = this._muted ? 0 : 0.72;
         master.connect(output(ctx,'effects'));
+        this.recordedVolume=ctx.createGain();this.recordedVolume.gain.value=master.gain.value;
+        this.recordedVolume.connect(output(ctx,'recorded'));
         this.ambientVolume=ctx.createGain();this.ambientVolume.gain.value=master.gain.value;
         this.ambientVolume.connect(output(ctx,'ambient'));
         this.ctx = ctx;
+        warmSlimeSamples(ctx);warmElementSounds(ctx);
         this.master = master;
         const len = Math.floor(ctx.sampleRate * 1.6);
         const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -76,18 +85,13 @@ export class CombatAudio {
   /** Optional ambient wind/sea loop (replaces legacy DodgeAudio wind bed). */
   startAmbient(mode: 'ship' | 'field' | 'defense') {
     const ctx = this.ensure();
-    if (!ctx || !this.master || !this.noiseBuf || this.airGain) return;
-    const src = ctx.createBufferSource();
-    src.buffer = this.noiseBuf;
-    src.loop = true;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = mode === 'ship' ? 620 : mode === 'field' ? 1050 : 480;
-    const gain = ctx.createGain();
-    this.airLevel = mode === 'defense' ? 0.045 : 0.095;
-    gain.gain.value = this.airLevel;
-    src.connect(filter).connect(gain).connect(this.ambientVolume!);
-    src.start();
+    if(!ctx||!this.ambientVolume||this.airGain)return;
+    const gain=ctx.createGain();
+    this.airLevel=mode==='defense'?.22:.48;
+    gain.gain.value=this.airLevel;gain.connect(this.ambientVolume);
+    const loops=new RecordingLoops(ctx,gain);
+    loops.set('environment/wind-light.ogg',mode==='ship'?.30:.72);
+    if(mode==='ship')loops.set('environment/surf.ogg',.82);
     this.airGain = gain;
   }
 
@@ -153,6 +157,12 @@ export class CombatAudio {
     src.connect(flt).connect(env).connect(this.master);
     src.start(t, Math.random() * 0.6);
     src.stop(t + dur + 0.03);
+  }
+
+  playAction(cue:SlimeCue,strength=1){
+    if(this._muted)return;
+    const ctx=this.ensure();
+    if(ctx&&this.recordedVolume)playSlimeSample(ctx,this.recordedVolume,cue,strength);
   }
 
   // ---- Defense SFX ----
@@ -262,12 +272,8 @@ export class CombatAudio {
 
   // ---- Skirmish & ARPG SFX ----
 
-  playCloneFire(element: number) {
-    if (!this.gate('fire', 55)) return;
-    const pitch = [540, 680, 390, 760, 310, 250][element % 6] ?? 480;
-    const j = 0.94 + Math.random() * 0.12;
-    this.tone(pitch * j, pitch * 0.46 * j, 0.14, 'triangle', 0.14);
-    this.noise(0.09, 0.10, 1100, 1.3);
+  playCloneFire(_element:number){
+    if(this.gate('fire',55))this.playAction('shot');
   }
 
   playCloneBurst(element: number) {
@@ -277,14 +283,8 @@ export class CombatAudio {
     this.noise(0.14, 0.13, element === 2 ? 640 : 1550, 1.1);
   }
 
-  playHitmarker(isCrit = false) {
-    if (!this.gate('hitm', 40)) return;
-    if (isCrit) {
-      this.tone(1320, 1760, 0.11, 'triangle', 0.15);
-      this.tone(1980, 2420, 0.09, 'sine', 0.10, 0.025);
-    } else {
-      this.tone(810, 630, 0.075, 'triangle', 0.085);
-    }
+  playHitmarker(isCrit=false){
+    if(this.gate('hitm',65))this.playAction(isCrit?'combatHeavy':'combatHit');
   }
 
   playBarrelExplode() {
@@ -306,12 +306,18 @@ export class CombatAudio {
     this.noise(0.18, 0.09, 1300, 1.6);
   }
 
-  playSlash(comboIdx: number, element: number) {
-    if (!this.gate('slash', 65)) return;
-    const scale = 1 + comboIdx * 0.14;
-    const base = [420, 560, 340, 620, 280, 220][element % 6] ?? 400;
-    this.noise(0.13 + (comboIdx === 3 ? 0.07 : 0), comboIdx === 3 ? 0.20 : 0.13, 1200 * scale, 1.4);
-    this.tone(base * scale, base * 0.55, comboIdx === 3 ? 0.20 : 0.11, comboIdx === 3 ? 'sawtooth' : 'triangle', comboIdx === 3 ? 0.13 : 0.09, 0, 1600);
+  playCombatCue(cue:CombatCue){
+    if(this._muted)return;
+    const ctx=this.ensure();
+    if(!ctx||!this.master||playElementSound(ctx,this.master,cue))return;
+    switch(cue.weight){
+      case 'cast': this.playAction('combatCast',cue.source?.kind==='basic'&&cue.source.step===3?1.1:.92);break;
+      case 'break': this.playPoiseBreak();break;
+      case 'execute': this.playExecuteSlam();break;
+      case 'reaction': this.playReaction(cue.reaction);break;
+      case 'heavy': this.playHitmarker(true);this.playCloneBurst(cue.element);break;
+      case 'contact': this.playHitmarker();break;
+    }
   }
 
   playEnemyWindupFlash() {
@@ -334,10 +340,8 @@ export class CombatAudio {
     this.tone(1480, 1520, 0.22, 'sine', 0.06, 0.13);
   }
 
-  playPlayerHurt() {
-    if (!this.gate('hurt', 110)) return;
-    this.tone(175, 78, 0.20, 'sawtooth', 0.18, 0, 620);
-    this.noise(0.16, 0.16, 420, 0.9);
+  playPlayerHurt(){
+    if(this.gate('hurt',110))this.playAction('combatHit');
   }
 
   playPoiseBreak() {
@@ -346,11 +350,7 @@ export class CombatAudio {
     this.noise(0.24, 0.20, 2100, 1.1);
   }
 
-  playExecuteSlam() {
-    this.tone(140, 42, 0.42, 'sawtooth', 0.24, 0, 650);
-    this.tone(520, 1040, 0.24, 'triangle', 0.16, 0.05);
-    this.noise(0.32, 0.24, 920, 0.8);
-  }
+  playExecuteSlam(){this.playAction('combatHeavy',1.15);}
 
   playWarDrum() {
     this.tone(118, 54, 0.46, 'triangle', 0.26);

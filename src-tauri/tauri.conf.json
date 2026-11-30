@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "史莱姆寓言",
+  "version": "../package.json",
+  "identifier": "com.slimefable.game",
+  "build": { "frontendDist": "../dist" },
+  "app": {
+    "windows": [{
+      "title": "史莱姆寓言 · 凝露港", "create": false,
+      "width": 1280, "height": 800, "minWidth": 800, "minHeight": 520,
+      "center": true, "fullscreen": true, "dragDropEnabled": false
+    }],
+    "security": { "capabilities": [{
+      "identifier": "desktop-display", "windows": ["main"],
+      "permissions": ["core:window:allow-is-fullscreen", "core:window:allow-set-fullscreen"]
+    }] }
+  },
+  "bundle": {
+    "active": true,
+    "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"],
+    "category": "Game",
+    "resources": { "notices/": "notices/" },
+    "windows": {
+      "webviewInstallMode": { "type": "offlineInstaller" },
+      "nsis": { "installMode": "currentUser", "languages": ["SimpChinese", "English"] }
+    },
+    "macOS": { "minimumSystemVersion": "14.0", "signingIdentity": "-" }
+  }
+}

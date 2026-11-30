@@ -87,11 +87,11 @@ export function getTerrainSplatTextures(): TerrainSplatTextures | null {
   const flagH = new Float32Array(size * size);
 
   const stonePalette: [number, number, number][] = [
-    [224, 214, 190], // warm cream limestone
-    [211, 200, 174], // sandy flagstone
-    [232, 223, 202], // bright sun-bleached cobble
-    [198, 191, 172], // weathered sage limestone
-    [218, 204, 178], // warm ochre-cream
+    [235, 224, 200], // sunlit cream limestone
+    [224, 211, 184], // warm sandstone flagstone
+    [242, 234, 214], // bright sun-bleached cobble
+    [214, 205, 184], // weathered warm sage-stone
+    [230, 215, 186], // warm ochre-cream
   ];
 
   for (let j = 0; j < size; j++) {
@@ -136,10 +136,10 @@ export function getTerrainSplatTextures(): TerrainSplatTextures | null {
 
       const pal = stonePalette[Math.floor(cellTint[bestId] * stonePalette.length) % stonePalette.length];
       const shade = 0.92 + 0.16 * grain;
-      // Soft sunlit mossy olive-sand mortar between flagstones (Pine & Parcel harmony, never harsh black cracks)
-      const mR = 148 + grain * 22;
-      const mG = 152 + grain * 24;
-      const mB = 118 + grain * 18;
+      // Warm sepia-moss hand-inked mortar between sunlit cream flagstones
+      const mR = 132 + grain * 24;
+      const mG = 130 + grain * 24;
+      const mB = 100 + grain * 18;
       const sR = Math.min(255, pal[0] * shade);
       const sG = Math.min(255, pal[1] * shade);
       const sB = Math.min(255, pal[2] * shade);

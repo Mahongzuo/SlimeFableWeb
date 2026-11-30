@@ -225,15 +225,9 @@ function checkSkirmishPropAndElement(point:Vec,element:number,onScenery:boolean)
 
 const actor=new SlimeCharacter(stage,{spawn,world:ship?fleetWorld():fieldWorld(),trainingTargets:[],battleTargets:cast.map(x=>x[1]),
  createMagic:ship?undefined:actor=>new MagicRuntime(actor),defaultAim:ship,burstOnEnemy:ship,onDodgePress:startDodge,input:true,ui:false,onToast:()=>{},
- elementCombat:!ship,
- onCombatCue:({weight,element,source,reaction})=>{
-  if(weight==='cast')audio.playSlash(source?.kind==='basic'?source.step:source?.kind==='skill'&&source.slot==='Q'?3:1,element);
-  else if(weight==='break')audio.playPoiseBreak();
-  else if(weight==='execute')audio.playExecuteSlam();
-  else if(weight==='reaction')audio.playReaction(reaction);
-  else if(weight==='heavy'){audio.playHitmarker(true);audio.playCloneBurst(element);}
-  else audio.playHitmarker();
- },
+ elementCombat:!ship,onAction:action=>audio.playAction(action),
+ onLand:(speed,wet)=>{if(speed>1.2)audio.playAction(wet?'splash':'land');},
+ onCombatCue:cue=>audio.playCombatCue(cue),
  onReady:()=>{if(phase==='intro')startMission();},
  onFire:()=>{
   if(phase!=='play')return;
@@ -243,7 +237,7 @@ const actor=new SlimeCharacter(stage,{spawn,world:ship?fleetWorld():fieldWorld()
  },
  onElementAttack:ev=>{
   if(phase!=='play')return;
-  if(ship)audio.playSlash(ev.comboIndex,ev.element);
+  if(ship)audio.playCombatCue({weight:'cast',element:ev.element,source:{kind:'basic',step:ev.comboIndex,batch:0}});
   if(!ship)checkFieldInteractiveSwing(ev.origin,ev.range+1.2,ev.element);
  },
  onBattleSceneryHit:stainScenery,onBattleCloneBurst:burstClone,
@@ -426,6 +420,7 @@ const enemies=cast.map(([kind,point],i)=>new EnemyActor(
   },
  },
 ));
+if(!ship)stage.openingActors.push(enemies[0].rig.root,enemies[4].rig.root);
 const lock=ship?null:mountBattleLock(actor,stage,notice);
 const linkGeometry=new T.BufferGeometry();linkGeometry.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(9),3));
 const ward=new T.Line(linkGeometry,new T.LineBasicMaterial({color:'#9ff4d1',transparent:true,opacity:.84}));
@@ -789,7 +784,7 @@ function startDodge(){
  // Allow reduced cooldown under Gale relic by shifting started check cleanly
  if(cdScale<1&&clock-dodge.started<dodgeTiming.cooldown)dodge.started=-Infinity;
  if(!dodge.begin(clock,dodgeDirection(actor.keys,actor.yaw,actor.forward)))return;
- actor.dodgePose(0);echoIndex=0;
+ audio.playAction('dodge');actor.dodgePose(0);echoIndex=0;
 }
 
 function input(event:KeyboardEvent){

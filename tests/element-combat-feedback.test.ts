@@ -188,7 +188,7 @@ test('same-beat impacts pick the strongest cue, hold its visual, and restore the
   feedback.hit('heavy',0,[0,1,-4],source,1);
   feedback.hit('break',0,[0,1,-4],source,1);
   feedback.render(camera,floor,()=>assert.notDeepEqual(camera.position.toArray(),position.toArray()));
-  assert.deepEqual(played,['break']);
+  assert.deepEqual(played,['cast','break']);
   assert.ok(camera.position.equals(position)&&camera.quaternion.equals(quaternion));
   feedback.step(.05);assert.equal(feedback.holding(1),true);
   feedback.step(.02);assert.equal(feedback.holding(1),false);

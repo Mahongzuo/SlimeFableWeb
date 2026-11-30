@@ -39,9 +39,13 @@ export class CombatImpact {
   private sign=1;
   private lastSound=-10;
   private pending?:CombatCue;
+  private pendingCast?:CombatCue;
   constructor(private scene:T.Scene, private sound?:(cue:CombatCue)=>void) {}
 
-  cast(element:number, source:AttackSource) { this.accent({weight:'cast',element,source}); }
+  cast(element:number, source:AttackSource) {
+    this.pendingCast={weight:'cast',element,source};
+    this.accent(this.pendingCast);
+  }
 
   hit(weight:ImpactWeight, element:number, point:Vec, source?:AttackSource, target?:number, reaction?:ReactionKind) {
     if (source?.kind==='skill' && source.slot!=='E') {
@@ -89,9 +93,12 @@ export class CombatImpact {
   render(camera:T.Camera, world:CollisionWorld, draw:()=>void, steady=false) {
     const cue=this.pending;
     this.pending=undefined;
-    if (cue && (this.time-this.lastSound>=.065 || weights[cue.weight].priority>=4)) {
+    const cast=this.pendingCast;
+    this.pendingCast=undefined;
+    if(cast)this.sound?.(cast);
+    if (cue && cue.weight!=='cast' && (this.time-this.lastSound>=.065 || weights[cue.weight].priority>=4)) {
       this.sound?.(cue);
-      if (cue.weight!=='cast') this.lastSound=this.time;
+      this.lastSound=this.time;
     }
     if (this.reduced.matches || steady) {this.kick=0;draw();return;}
     const age=this.time-this.kickTime;
@@ -116,7 +123,7 @@ export class CombatImpact {
   }
 
   clear() {
-    this.kick=0;this.pending=undefined;this.lastSound=-10;this.beats.clear();
+    this.kick=0;this.pending=undefined;this.pendingCast=undefined;this.lastSound=-10;this.beats.clear();
     for (const b of this.bursts) {b.age=1;b.object.visible=false;}
   }
 

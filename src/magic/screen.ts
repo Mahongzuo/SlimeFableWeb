@@ -13,6 +13,18 @@ export class MagicScreen {
     this.unbind = bindMagicScreen(renderer, this);
   }
   get active() { return !!this.state()?.active; }
+  prepare(width: number, height: number, scratch: THREE.WebGLRenderTarget, display: boolean,
+          compositeActor: (input: THREE.WebGLRenderTarget) => void) {
+    const page = this.page ??= createPage(this.renderer);
+    const input = this.copyScene(scratch.texture, scratch.depthTexture, width, height);
+    compositeActor(input);
+    if (display) {
+      page.composite(input.texture, input.depthTexture, width, height, scratch, 1);
+    } else {
+      this.output = this.target(this.output, width, height);
+      page.composite(input.texture, input.depthTexture, width, height, this.output, 1);
+    }
+  }
   private target(old: any, width: number, height: number) {
     if (!old) return new THREE.WebGLRenderTarget(width, height, {type: THREE.HalfFloatType, depthBuffer: false});
     old.setSize(width, height);
@@ -30,6 +42,7 @@ export class MagicScreen {
     const input = this.stageInput(width,height);
     if (!this.copy) {
       const material = new THREE.ShaderMaterial({
+        name: 'SmallMagicDepthCopy',
         uniforms:{ sceneColor:{value:null}, sceneDepth:{value:null} },
         depthTest:true, depthWrite:true, depthFunc:THREE.AlwaysDepth,
         vertexShader:'varying vec2 uvScene; void main(){ uvScene=uv; gl_Position=vec4(position.xy,0.,1.); }',

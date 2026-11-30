@@ -87,6 +87,7 @@ const WATER_LIGHT = /* glsl */ `
 uniform vec3 uWaterSunDir;
 uniform vec3 uWaterSunColor;
 uniform float uWaterSunPower;
+uniform float uRimStrength;
 vec3 waterLightDir() {
   return normalize(mat3(viewMatrix) * uWaterSunDir);
 }
@@ -96,6 +97,13 @@ vec3 waterLightTint() {
 float waterGlint(vec3 N, vec3 L, vec3 V, float gloss) {
   return pow(max(dot(reflect(-L, N), V), 0.0), gloss) * uWaterSunPower;
 }
+// Reflected sky stays visible on a backlit silhouette. Use both sides of the
+// surface so looking through a folded wave does not light up its whole face.
+float waterSkyRim(float normalView) {
+  float grazing = 1.0 - clamp(abs(normalView), 0.0, 1.0);
+  return grazing * grazing * uRimStrength;
+}
+const vec3 waterSkyColor = vec3(0.45, 0.91, 1.0);
 `;
 
 /** Liquid body: cel-banded depth, moving streaks and a narrow foaming crest. */
@@ -112,7 +120,8 @@ void main() {
   vec3 N = normalize(vNormalV);
   if (!gl_FrontFacing) N = -N;
   vec3 V = normalize(vViewPos);
-  float ndv = clamp(dot(N, V), 0.0, 1.0);
+  float normalView = dot(N, V);
+  float ndv = clamp(normalView, 0.0, 1.0);
   float along = uMode < 0.5 ? vUv.x : vUv.y;
   vec2 fuv = uMode < 0.5 ? vec2(vUv.x * uRep - uTime * uFlow, vUv.y * 5.0) : vec2(vUv.x * uRep, vUv.y * 3.0 - uTime * uFlow);
   float n = kNoise(fuv + uSeed);
@@ -128,7 +137,9 @@ void main() {
   float sun = max(dot(N, L), 0.0) * uWaterSunPower;
   col *= waterLightTint() * (0.52 + 0.30 * uWaterSunPower + 0.32 * sun);
   col = mix(col, uFoam * waterLightTint(), 0.36 * waterGlint(N, L, V, 40.0));
-  float a = uAlpha * (0.42 + 0.24 * max(rim, foam));
+  float skyRim = waterSkyRim(normalView);
+  col = mix(col, waterSkyColor, skyRim);
+  float a = uAlpha * (0.42 + 0.24 * max(rim, foam) + 0.24 * skyRim);
   if (a < 0.01) discard;
   gl_FragColor = vec4(col, a);
 }
@@ -303,7 +314,9 @@ void main() {
   float spec = waterGlint(N, L, V, 36.0);
   vec3 col = mix(irid, uCore, fresnel * 0.60 + spec * 0.23);
   col *= waterLightTint() * (0.66 + 0.34 * uWaterSunPower);
-  float alpha = (0.034 + fresnel * 0.42 + spec * 0.14) * uAlpha;
+  float skyRim = waterSkyRim(ndv);
+  col = mix(col, waterSkyColor, skyRim);
+  float alpha = (0.034 + fresnel * 0.42 + spec * 0.14 + skyRim * 0.32) * uAlpha;
   if (alpha < 0.01) discard;
   gl_FragColor = vec4(col, alpha);
 }
@@ -647,7 +660,7 @@ export function stoneFist(T: any, size: number, mat: any, forearm = 2) {
   return g;
 }
 
-export interface WaterOpts {alpha?: number; flow?: number; rep?: number; mode?: 0 | 1; crest?: number; seed?: number; deep?: Rgb; mid?: Rgb; foam?: Rgb}
+export interface WaterOpts {alpha?: number; rimStrength?: number; flow?: number; rep?: number; mode?: 0 | 1; crest?: number; seed?: number; deep?: Rgb; mid?: Rgb; foam?: Rgb}
 export interface FireOpts {displace?: number; freq?: number; rise?: number; hot?: number; taper?: number; seed?: number; alpha?: number; flowDir?: Rgb; palette?: readonly Rgb[]}
 export interface RockOpts {seed?: number; glow?: number; vein?: number; shade?: Rgb; base?: Rgb; light?: Rgb; glowColor?: Rgb}
 
@@ -742,10 +755,12 @@ export class VfxKit {
   water(o: WaterOpts = {}) {
     const m = this.take('water', () => this.shader(WATER_FRAG, {
       ...this.waterLight,
+      uRimStrength: {value: 0},
       uDeep: {value: this.v3([0, 0, 0])}, uMid: {value: this.v3([0, 0, 0])}, uFoam: {value: this.v3([0, 0, 0])},
       uAlpha: {value: 1}, uFlow: {value: 3}, uRep: {value: 5}, uMode: {value: 0}, uCrest: {value: 0.82},
     }));
     const u = m.uniforms;
+    u.uRimStrength.value = o.rimStrength ?? 0;
     u.uDeep.value.set(...(o.deep ?? WATER_COLORS.deep));
     u.uMid.value.set(...(o.mid ?? WATER_COLORS.mid));
     u.uFoam.value.set(...(o.foam ?? WATER_COLORS.foam));
@@ -854,11 +869,13 @@ export class VfxKit {
     return m;
   }
 
-  bubble(o: {alpha?: number; color?: Rgb; core?: Rgb} = {}) {
+  bubble(o: {alpha?: number; rimStrength?: number; color?: Rgb; core?: Rgb} = {}) {
     const m = this.take('bubble', () => this.shader(BUBBLE_FRAG, {
       ...this.waterLight,
+      uRimStrength: {value: 0},
       uColor: {value: this.v3([0, 0, 0])}, uCore: {value: this.v3([0, 0, 0])}, uAlpha: {value: 1},
     }));
+    m.uniforms.uRimStrength.value = o.rimStrength ?? 0;
     m.uniforms.uColor.value.set(...(o.color ?? WATER_COLORS.mid));
     m.uniforms.uCore.value.set(...(o.core ?? WATER_COLORS.foam));
     m.uniforms.uAlpha.value = o.alpha ?? 1;

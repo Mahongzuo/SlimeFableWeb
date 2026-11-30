@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {groundCover} from './procgen/ground-cover';
+import {bindFoliageUniforms} from './foliage/tree-ism';
 import {gardenRain, type RainSurface} from './rain-contact';
 import type {RainBody} from './rain-body';
 import {HomeClimate} from './climate';
@@ -9,13 +11,15 @@ import {HomeRenderPipeline} from './render/pipeline';
 import {OceanSystem} from './render/fft-ocean';
 import {VolumetricClouds} from './render/clouds';
 import {HomePostProcess} from './render/postprocess';
+import {getRenderStyle, setRenderStyle, type RenderStyleMode} from './render/style-pref';
 import {clampRenderParams, RENDER_PARAM_BOUNDS, type HomeRenderParams} from './render/params';
 import {IslandCoastSystem} from '../world/island-coast';
 import {waterWaves} from './water-waves';
 import {HomeMeadows} from './foliage/grass-ism';
 import {MeadowMotion} from './foliage/meadow-motion';
 import {AtmosphereMotes} from './foliage/atmosphere-motes';
-import {simpondLighting} from './simpond-assets';
+import {pendingPondModels, simpondLighting} from './simpond-assets';
+import {pendingPackModels} from './model-pack';
 
 const palette = {
   wood: 0x936f50, woodDark: 0x66513e, woodWeathered: 0x94806a, concrete: 0xb5b7a6, concreteWet: 0x889d95,
@@ -61,6 +65,7 @@ export function createGardenStage() {
     uGrassDensity: {value: 1},
   };
 
+  bindFoliageUniforms(U);
   const hooks: ((t: number, dt: number) => void)[] = [];
   const ctx: any = {
     THREE: T,
@@ -73,6 +78,21 @@ export function createGardenStage() {
     U,
     weather,
     pipeline,
+    magicTargetSize: () => pipeline.resolvedTarget,
+    prepareMagicWorld: () => pipeline.prepareScenePrograms(),
+    async finishMagicLoading() {
+      // Models already requested at spawn can introduce new lit materials while shaders link.
+      // Never hold the controls indefinitely on a slow asset download.
+      const pending = [...pendingPackModels(), ...pendingPondModels()];
+      if (!pending.length) return;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([Promise.allSettled(pending), new Promise<void>(done => {timer = setTimeout(done, 4000);})]);
+      } finally {
+        clearTimeout(timer);
+      }
+      pipeline.prepareScenePrograms();
+    },
     params,
     puddles: [
       {x: 6.1, z: 15.4, rx: 1.25, rz: 0.55, rot: 0.3},
@@ -143,6 +163,13 @@ export function createGardenStage() {
     setInstantExposure: (on: boolean) => {
       postProcess.instantExposure = on;
     },
+    getStyle: () => getRenderStyle(),
+    setStyle: (mode: RenderStyleMode) => {
+      setRenderStyle(mode);
+      postProcess.instantExposure = true;
+      step(1 / 60);
+      step(1 / 60);
+    },
     setView: (pos: [number, number, number], target: [number, number, number], minute: number, weatherMode: any) => {
       pipeline.time = Math.max(pipeline.time, 2.0);
       director.setTime(minute);
@@ -163,6 +190,7 @@ export function createGardenStage() {
     },
   };
   (window as any).__homeCalib = calibApi;
+  (window as any).__groundCover = groundCover;
 
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('tune')) {
     mountTuneOverlay(params, () => {
@@ -321,6 +349,7 @@ export function createGardenStage() {
     bow.visible = weather.rainbow > 0.01;
     for (const band of bow.children) (band as any).material.opacity = 0.24 * weather.rainbow;
 
+    groundCover.update(time, renderer, scene, [ocean.mesh]);
     const fogDens = (0.00014 + 0.00095 * weather.fog * weather.fog + 0.00038 * weather.rain) * params.fogDensityScale;
     ctx.renderCombat(()=>pipeline.render(
       dt,

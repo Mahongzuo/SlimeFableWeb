@@ -11,12 +11,20 @@
     "catalog": "tsx scripts/level-catalog.ts",
     "catalog:check": "tsx scripts/level-catalog.ts --check",
     "serve:5190": "node scripts/serve.mjs --port=5190",
-    "serve": "node scripts/serve.mjs --open"
+    "serve": "node scripts/serve.mjs --open",
+    "desktop:prepare": "node scripts/desktop/prepare.mjs",
+    "desktop:windows": "npm run build && npm run desktop:prepare && tauri build --bundles nsis",
+    "desktop:mac": "npm run build && npm run desktop:prepare && npm run desktop:mac:bundle",
+    "desktop:mac:bundle": "tauri build --target universal-apple-darwin --bundles dmg"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.11.3",
     "three": "^0.170.0",
     "tsx": "^4.20.6",
     "typescript": "~5.7.3",
     "vite": "^6.4.1"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.11.1"
   }
 }

@@ -95,6 +95,35 @@ export interface HomeMaterialOptions {
   noCache?: boolean;
 }
 
+const watercolorWeightUniform = {value: 0.88};
+
+/** Updates the global stylized soft-wrap diffuse weight on Home PBR materials (0 = classic PBR, 1 = watercolor). */
+export function setWatercolorMaterialWeight(weight: number): void {
+  watercolorWeightUniform.value = Math.max(0, Math.min(1, weight));
+}
+
+function applyWatercolorWrap(mat: THREE.MeshStandardMaterial) {
+  const prevCompile = mat.onBeforeCompile;
+  const prevKey = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'home-std'}-wcwrap`;
+  mat.onBeforeCompile = (shader, renderer) => {
+    prevCompile?.call(mat, shader, renderer);
+    shader.uniforms.uWatercolorMat = watercolorWeightUniform;
+    shader.fragmentShader = 'uniform float uWatercolorMat;\n' + shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      `#include <lights_fragment_end>
+      if (uWatercolorMat > 0.01) {
+        // Soft Ghibli sky-bounce lift on shadow side + warm sunlit pastel wrap
+        vec3 wcBounce = diffuseColor.rgb * vec3(0.055, 0.095, 0.115) * (1.0 - clamp(dot(normal, vec3(0.0, 1.0, 0.0)) * 0.5 + 0.5, 0.0, 1.0));
+        reflectedLight.indirectDiffuse += wcBounce * uWatercolorMat;
+        // Subtle sunlit Fresnel paper rim on upward-facing curved surfaces
+        float wcRim = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.0) * clamp(normal.y * 0.5 + 0.5, 0.0, 1.0);
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.14, 0.12, 0.08) * wcRim * uWatercolorMat;
+      }`,
+    );
+  };
+}
+
 /**
  * Stylized-PBR material factory replacing MeshToonMaterial inside the Home island.
  * Preserves the exact signature of ctx.mats.toon(color, opts) so all zones and props upgrade seamlessly.
@@ -111,14 +140,14 @@ export function createHomeMaterialFactory() {
     const useMicro = !opts.map && !opts.transparent && !opts.emissive;
     const mat = new THREE.MeshStandardMaterial({
       color,
-      roughness: opts.roughness ?? 0.72,
-      metalness: opts.metalness ?? 0.02,
+      roughness: opts.roughness ?? 0.76,
+      metalness: opts.metalness ?? 0.01,
       envMapIntensity: 1.08,
       emissive: opts.emissive ?? 0x000000,
       emissiveIntensity: opts.emissiveIntensity ?? 1.0,
       map: opts.map ?? null,
       normalMap: useMicro ? normalMap : null,
-      normalScale: useMicro ? new THREE.Vector2(0.18, 0.18) : new THREE.Vector2(1, 1),
+      normalScale: useMicro ? new THREE.Vector2(0.13, 0.13) : new THREE.Vector2(1, 1),
       roughnessMap: useMicro ? roughnessMap : null,
       transparent: !!opts.transparent,
       opacity: opts.opacity ?? 1.0,
@@ -126,6 +155,7 @@ export function createHomeMaterialFactory() {
       vertexColors: !!opts.vertexColors,
       depthWrite: opts.depthWrite ?? !opts.transparent,
     });
+    if (!opts.transparent && !opts.emissive) applyWatercolorWrap(mat);
     if (key) cache.set(key, mat);
     return mat;
   };

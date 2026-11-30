@@ -177,7 +177,7 @@ function rift(h: SkillHost, at: Vec, len: number, roll: number, yaw: number, lif
 export function waterOrb(h: SkillHost) {
   const T = h.T;
   const group = new T.Group();
-  const shellMat = h.kit.bubble();
+  const shellMat = h.kit.bubble({rimStrength: 0.88});
   const shell = h.mesh(h.kit.unit('sphere'), shellMat, 25, group);
   shell.scale.setScalar(0.36);
   const coreMat = h.kit.water({flow: 2.5, rep: 2, crest: 2});
@@ -208,11 +208,11 @@ export function waterPrison(h: SkillHost, pos: Vec, floorY: number, def: SkillDe
   const R = Math.min(1.35, def.radius * 0.8);
   const center: Vec = [pos[0], Math.max(pos[1], floorY + R * 0.75), pos[2]];
   const g = stage(h, center);
-  const shellMat = h.kit.bubble();
+  const shellMat = h.kit.bubble({rimStrength: 0.88});
   const shell = h.mesh(h.kit.unit('sphere'), shellMat, 25, g);
   const loops = [0, 1].map(k => {
     const tube = new StreamTube(T, 30, 7);
-    const mat = h.kit.water({flow: 9, rep: 8});
+    const mat = h.kit.water({flow: 9, rep: 8, rimStrength: 0.70});
     const mesh = h.mesh(tube.geo, mat, 24, g);
     return {tube, mat, mesh, tilt: k === 0 ? 0.55 : -0.7, dir: k === 0 ? 1 : -1};
   });
@@ -256,9 +256,9 @@ export function waterRing(h: SkillHost, origin: Vec, def: SkillDef, cb: SkillEff
   const g = stage(h, origin);
   const lip = [[1.0, 0], [1.02, 0.35], [1.05, 0.7], [1.065, 0.95], [1.03, 1.08], [0.985, 1.0]].map(p => new T.Vector2(p[0], p[1]));
   const wallGeo = new T.LatheGeometry(lip, 64);
-  const mat1 = h.kit.water({mode: 1, flow: 3.2, rep: 16, crest: 0.70});
+  const mat1 = h.kit.water({mode: 1, flow: 3.2, rep: 16, crest: 0.70, rimStrength: 0.82});
   const wall = h.mesh(wallGeo, mat1, 25, g);
-  const mat2 = h.kit.water({mode: 1, flow: 4.5, rep: 11, crest: 0.62});
+  const mat2 = h.kit.water({mode: 1, flow: 4.5, rep: 11, crest: 0.62, rimStrength: 0.46});
   const inner = h.mesh(wallGeo, mat2, 24, g);
   decal(h, 0, origin, R * 1.3, WATER_COLORS.foam, WATER_COLORS.mid, 0.7);
   let hit = false, acc = 0;

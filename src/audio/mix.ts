@@ -23,21 +23,24 @@ if(typeof window!=='undefined')window.addEventListener('storage',e=>{
   if(e.key!==key&&e.key!==null)return;
   preferences=load();refresh.dispatchEvent(new Event('change'));
 });
-const outputs=new WeakMap<BaseAudioContext,Record<Channel,GainNode>>();
+// Recorded action sounds share the effects slider and bypass the synth's low-pass filter.
+const busesByName=[...channels,'recorded'] as const;
+type Bus=typeof busesByName[number];
+const outputs=new WeakMap<BaseAudioContext,Record<Bus,GainNode>>();
 /** Existing level-specific mute/pause controls stay upstream of the shared preferences. */
-export function output(ctx:BaseAudioContext,channel:Channel){
+export function output(ctx:BaseAudioContext,channel:Bus){
   let buses=outputs.get(ctx);
   if(!buses){
     const limiter=ctx.createDynamicsCompressor();
     limiter.threshold.value=-12;limiter.knee.value=9;limiter.ratio.value=5;
     limiter.attack.value=.004;limiter.release.value=.19;limiter.connect(ctx.destination);
     const filters=ctx.createBiquadFilter();filters.type='lowpass';filters.frequency.value=3700;filters.Q.value=.55;
-    buses={music:ctx.createGain(),ambient:ctx.createGain(),effects:ctx.createGain()};
-    buses.music.connect(limiter);buses.ambient.connect(limiter);buses.effects.connect(filters).connect(limiter);
+    buses={music:ctx.createGain(),ambient:ctx.createGain(),effects:ctx.createGain(),recorded:ctx.createGain()};
+    buses.recorded.connect(limiter);buses.music.connect(limiter);buses.ambient.connect(limiter);buses.effects.connect(filters).connect(limiter);
     outputs.set(ctx,buses);
     const update=(instant:boolean)=>{
-      for(const c of channels){
-        const v=preferences.muted||document.hidden?0:preferences[c];
+      for(const c of busesByName){
+        const v=preferences.muted||document.hidden?0:preferences[c==='recorded'?'effects':c];
         if(instant)buses![c].gain.value=v;
         else buses![c].gain.setTargetAtTime(v,ctx.currentTime,.025);
       }

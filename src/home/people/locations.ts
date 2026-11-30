@@ -20,12 +20,16 @@ export const islandSlotNames:Record<OuterId,string[]>=Object.fromEntries((Object
   const base=districtNames[island],points=islandSlots[island];
   return [island,points.map((at,index)=>{
     if(index<base.length)return base[index];
+    const dx=at[0]-points[0][0],dz=at[2]-points[0][2],dist=Math.hypot(dx,dz);
     let nearest=0,best=Infinity;
     for(let i=0;i<base.length;i++){
       const p=points[i],d=(p[0]-at[0])**2+(p[2]-at[2])**2;
       if(d<best){best=d;nearest=i;}
     }
-    return base[nearest]+'旁';
+    if(dist<80)return base[nearest]+'旁';
+    const dirs=['北','东北','东','东南','南','西南','西','西北'];
+    const dir=dirs[(Math.round(Math.atan2(dx,-dz)/(Math.PI/4))%8+8)%8];
+    return base[0]+'往'+dir+Math.round(dist)+'步';
   })];
 })) as Record<OuterId,string[]>;
 export const regionNames:Record<MapRegion,string>={home:'凝露港',cangque:'沧阙岛',atlantis:'亚特兰蒂斯','four-harbors':'四津岛',sea:'外海'};

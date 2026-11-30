@@ -39,6 +39,14 @@ export const pathDistance = (x: number, z: number) => { let d = Infinity; for (c
 export const lakeEdge = (x: number, z: number) => Math.hypot((x - LAKE.center[0]) / LAKE.rx, (z - LAKE.center[1]) / LAKE.rz);
 const hills = (x: number, z: number) => 1.1 + .9 * Math.sin(x * .071 + 1.1) * Math.sin(z * .064 + .4) + .45 * Math.sin(x * .13 - z * .09 + 2) + .25 * Math.sin(z * .19 + x * .05);
 
+export const WINDMILL_STAIRS = {x: 20, front: 53.32, landing: 60.30, count: 19, firstTop: .55, lastTop: 3.33};
+const stairDepth = (WINDMILL_STAIRS.landing - WINDMILL_STAIRS.front) / WINDMILL_STAIRS.count;
+export function windmillStep(index: number) {
+  const s = WINDMILL_STAIRS;
+  return {z: s.front + (index + .5) * stairDepth, depth: stairDepth,
+    top: s.firstTop + (s.lastTop - s.firstTop) * index / (s.count - 1)};
+}
+
 /** Shared ground height for scenery, collision and building. */
 export function inland(x: number, z: number): number {
   const zone = zoneAt(x, z), d = Math.max(-30 - x, z - 30, 0), seam = smooth(2, 16, d);
@@ -54,6 +62,13 @@ export function inland(x: number, z: number): number {
     const plateau = 1 - smooth(4.6, 11.6, r);
     const mound = 3.2 * plateau;
     h = (.25 * Math.sin(x * .2) * Math.sin(z * .17) + .25) * seam * (1 - plateau * .96) + mound;
+    const s = WINDMILL_STAIRS, side = Math.abs(x - s.x);
+    if (side < 3 && z >= s.front - 1 && z <= s.landing + 1) {
+      // Cut the bed below the uphill edge of each tread, blending into the uncut shoulders.
+      const grade = s.firstTop - .13 + Math.max(0, z - s.front - stairDepth) *
+        (s.lastTop - s.firstTop) / (s.landing - s.front - stairDepth);
+      h -= Math.max(0, h - grade) * (1 - smooth(1, 3, side)) * smooth(s.front - 1, s.front, z);
+    }
   } else if (zone === 'lake') {
     const e = lakeEdge(x, z);
     h = (hills(x, z) * .7) * smooth(1.05, 1.6, e) * seam;

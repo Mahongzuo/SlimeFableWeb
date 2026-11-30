@@ -1,36 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {arrange,songbook,tuneSeconds,type Island} from '../src/audio/score';
-import {Playlist} from '../src/audio/exploration';
+import {statSync} from 'node:fs';
+import {islandTracks} from '../src/audio/island-tracks';
+import {weatherLevels} from '../src/audio/exploration';
 
-test('four independent island playlists, with complete playable scores',()=>{
-  const melodies=new Set<string>();
-  for(const songs of Object.values(songbook)){
-    assert.equal(songs.length,3);
-    for(const song of songs){
-      melodies.add(song.a);
-      assert.ok(tuneSeconds(song)>=90 && tuneSeconds(song)<=150,song.title);
-      for(const section of [song.a,song.b]){
-        assert.equal(section.split(' ').length,8);
-        assert.ok(section.split(' ').every(bar=>/^[0-9]{1,4}$/.test(bar)));
-      }
-      const notes=arrange(song);
-      assert.ok(notes.every((n,i)=>Number.isFinite(n.midi)&&n.level>0&&n.duration>0&&(!i||n.beat>=notes[i-1].beat)));
-      assert.ok(notes.every(n=>n.beat+n.duration<=48*song.beats));
-    }
+test('every island selects its supplied recording',()=>{
+  const expected={home:'凝露',cangque:'仓',atlantis:'亚特兰蒂斯','four-harbors':'四津'};
+  for(const [island,url] of Object.entries(islandTracks)){
+    const file=new URL(url);
+    assert.equal(decodeURIComponent(file.pathname).split('/').pop(),expected[island]+'.m4a');
+    assert.ok(statSync(file).size>1_000_000);
   }
-  assert.equal(melodies.size,12);
 });
-test('returning from a level in the same tab continues the island playlist',()=>{
-  const values=new Map<string,string>();
-  const storage={getItem:(key:string)=>values.get(key)??null,setItem:(k:string,v:string)=>{values.set(k,v);}};
-  assert.equal(new Playlist(storage).next('home'),songbook.home[0]);
-  assert.equal(new Playlist(storage).next('home'),songbook.home[1]);
-  assert.equal(new Playlist(storage).next('cangque'),songbook.cangque[0]);
-});
-test('leaving an island preserves its place in its three-song rotation',()=>{
-  const player=new Playlist();
-  for(let round=0;round<5;round++)for(const key of Object.keys(songbook) as Island[]){
-    assert.equal(player.next(key),songbook[key][round%3]);
-  }
+
+test('weather and water recordings follow their own location and weather inputs',()=>{
+  const scene={island:null,shore:0,river:0,rain:0,snow:0,wind:.4,sandy:false,sheltered:false,submerged:false,reading:false};
+  const calm=weatherLevels(scene),rain=weatherLevels({...scene,rain:1}),snow=weatherLevels({...scene,snow:1});
+  assert.equal(calm.surf+calm.river+calm['rain-close']+calm.thunder,0);
+  assert.ok(rain['rain-close']>0&&rain.thunder>0);
+  assert.ok(snow['wind-gust']>calm['wind-gust']&&snow['rain-medium']===0);
+  assert.ok(weatherLevels({...scene,rain:.15})['rain-light']>0);
+  assert.ok(weatherLevels({...scene,rain:1,sheltered:true})['rain-close']<rain['rain-close']);
+  assert.ok(weatherLevels({...scene,shore:1}).surf>0&&weatherLevels({...scene,river:1}).river>0);
 });

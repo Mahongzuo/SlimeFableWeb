@@ -1,9 +1,10 @@
+import {riverDistance} from '../home/waterway';
 import {ExplorationAudio} from '../audio/exploration';
 import {playCombatCue,playCue} from '../audio/effects';
 import type {Island} from '../audio/score';
 import {coastMargin,maps} from '../home/islands/outer/maps';
 import {islandMargin} from '../home/islands/cangque/island';
-import {collectTerritoryRects,territoryBoxSDF,coastExtensionAt} from '../world/island-coast';
+import {collectTerritoryRects,territoryBoxSDF,coastBeachWeight,coastExtensionAt} from '../world/island-coast';
 import {MagicRuntime} from '../magic/runtime';
 import {MagicEnvironment} from '../magic/environment';
 import {dailyLocations,SHARD_SHELLS,SHARD_COUNT,GATE_SHELLS} from './home-rewards';
@@ -98,7 +99,7 @@ export class Game {
   private soundElapsed=0;
   private stepDistance=0;
   private audioIsland:Island|null='home';
-  private bridgeDecks:Box[]=[];
+  private soundWet=false;
   private shardLayoutDirty=false;
   readonly orchard: HomeOrchard;
   private builderBoxes: Box[] = [];
@@ -185,19 +186,19 @@ export class Game {
     this.slime = new SlimeCharacter(ctx, {
       world, spawn: homeSpawn, ui: false, trainingTargets, showCollisionBoxes: false, title: '凝露港', homeDash: true,
       elementCombat:true,onCombatCue:playCombatCue,
+      onAction:action=>playCue(action),onFire:()=>playCue('shot'),
       createMagic: actor => new MagicRuntime(actor, owner => new MagicEnvironment(owner)),
       rescueGroundAt:(x,z)=>this.oceanAdventure?.islands.siteAt(x,z)?.cityFloor(x,z),
       onToast: text => this.ui.toast(text, 2200),
       onReady: () => this.ready(),
       onLand: (speed, swimming) => {
         if(swimming && speed>1.2)this.waterImpact=speed;
-        if(this.state==='play' && speed>1.2 && !this.sports?.active && !this.duel?.active)
-          playCue(swimming?'splash':'land',Math.min(1.2,speed/7));
+        if(!swimming && this.state==='play' && speed>1.2 && !this.sports?.active && !this.duel?.active)
+          playCue('land',Math.min(1.2,speed/7));
       },
       onElementAttack: ev => this.handleElementAttack(ev),
       primarySceneryContact:(from,to,radius,limit)=>this.farmRegistry.primaryContact(from,to,radius,limit),
     }).attach();
-    this.bridgeDecks=world.boxes.filter(b=>/bridge.*deck/i.test(b.name));
     ctx.pipeline.waterBed=(x:number,z:number)=>this.slime.world.terrain(x,z)??inland(x,z);
     this.slime.arm=4.8;
     this.sports=new SportsSession({ctx,slime:this.slime,life:this.save.data.life,day:localDayKey,
@@ -923,11 +924,21 @@ export class Game {
     }
   }
   private updateSound(dt:number){
+    const s=this.slime,[x,y,z]=s.position,deck=this.oceanAdventure.companionDeck;
+    const exploring=this.state==='play'&&s.mode==='play'&&!s.inputLock&&!this.sports.active&&!this.duel.active
+      &&!deck&&!this.oceanAdventure.flight?.motion&&!this.oceanAdventure.angling.active;
+    const wet=s.swimming||s.submerged;
+    if(exploring&&wet&&!this.soundWet)playCue('splash');
+    this.soundWet=wet;
+    const speed=Math.hypot(s.velocity[0],s.submerged?s.velocity[1]:0,s.velocity[2]);
+    const moving=exploring&&speed>.55&&(wet||s.grounded);
+    this.sound.motion(moving?(wet?'swim':'crawl'):null);
+    if(moving&&!wet)this.stepDistance+=Math.min(speed,7)*dt;
+    else this.stepDistance=0;
     this.soundElapsed+=dt;
     if(this.soundElapsed<.16)return;
-    const elapsed=this.soundElapsed;this.soundElapsed=0;
-    const s=this.slime,[x,y,z]=s.position,deck=this.oceanAdventure.companionDeck;
-    const home=territoryBoxSDF(x,z,this.soundRects)-coastExtensionAt(x,z);
+    this.soundElapsed=0;
+    const mainland=territoryBoxSDF(x,z,this.soundRects),extension=coastExtensionAt(x,z),home=mainland-extension;
     let margin=home,nearest:Island='home';
     const north=islandMargin(x,z);
     if(north<margin){margin=north;nearest='cangque';}
@@ -939,24 +950,20 @@ export class Game {
     this.audioIsland=margin<(nearest===this.audioIsland?46:24)?nearest:null;
     const camera=this.app.ctx.camera.position,fluid=s.world.fluid(camera.x,camera.z);
     const weather=this.app.director.weather;
-    const sheltered=this.cottage.inside||(weather.rain>.01 && (s.world.support(x,z,Infinity,true)??y)>y+1.3);
-    this.sound.update({island:this.duel.active?null:this.audioIsland,shore:Math.min(1,Math.max(0,1+margin/32)),
+    const sheltered=this.cottage.inside||((s.world.support(x,z,Infinity,true)??y)>y+1.3);
+    const shore=Math.max(margin>0?.24:0,1-Math.abs(margin)/34);
+    const river=nearest==='home'&&z>=-33?Math.max(0,1-riverDistance(x,z)/11):0;
+    const sandy=nearest==='home'&&mainland>extension*.4&&home<0&&coastBeachWeight(x,z)>.32
+      &&!wet&&weather.wet<.27&&weather.cover<.24&&Math.abs(y-(s.world.terrain(x,z)??-Infinity))<.22;
+    this.sound.update({island:this.duel.active?null:this.audioIsland,shore,river,sandy,snow:weather.snow,
       rain:weather.rain,wind:weather.wind,submerged:camera.y<(fluid??(margin>0?SEA_LEVEL:-Infinity)),
       sheltered,reading:this.state!=='play'||this.people.panel.open||this.life.dexOpen||this.sports.active});
-    if(this.state!=='play'||this.sports.active||this.duel.active||this.oceanAdventure.angling.active)return;
-    if(deck){playCue('hull',.65);return;}
-    const speed=Math.hypot(s.velocity[0],s.velocity[2]);
-    if(speed<.6||(!s.grounded&&!s.swimming)){this.stepDistance=0;return;}
-    this.stepDistance+=Math.min(speed,7)*elapsed;
-    if(this.stepDistance<1.65)return;
+    if(deck&&this.state==='play')playCue('hull',.65);
+    if(this.stepDistance<1.7||sheltered)return;
     this.stepDistance=0;
-    const wooden=this.bridgeDecks.some(b=>{
-      const cx=(b.min[0]+b.max[0])/2,cz=(b.min[2]+b.max[2])/2,dx=x-cx,dz=z-cz;
-      const c=Math.cos(b.yaw??0),sn=Math.sin(b.yaw??0);
-      return Math.abs(y-b.max[1])<.65 && Math.abs(dx*c-dz*sn)<(b.max[0]-b.min[0])/2
-        && Math.abs(dx*sn+dz*c)<(b.max[2]-b.min[2])/2;
-    });
-    playCue(s.swimming?'paddle':wooden?'wood':'grass',Math.min(.9,speed/5));
+    if(weather.cover>.24)this.sound.surface('snow');
+    else if(weather.wet>.55)this.sound.surface('puddle');
+    else if(sandy)this.sound.surface('sand');
   }
   private update(t: number, dt: number) {
     this.updateSound(dt);

@@ -1,5 +1,66 @@
 # 会话检查点
 
+## 2026-11-30 · 桌面原生全屏与自由光标
+
+Windows 和 Mac 桌面版默认原生全屏，F11 和港口 F2 菜单可以切换窗口。鼠标中键拖动或按住 Ctrl 移动指针可转向，点击攻击和菜单恢复时不再向 WebView 请求锁定光标。Windows 已测原生窗口和 3840×2160 全屏往返，Mac 全屏与触控板手感待本机试玩。[试玩说明](../desktop-trial.md) · [打包与回归](../../tasks/reports/desktop-trial.md)
+
+## 2026-11-30 · README 与 GitHub 同步
+
+README 已按当前凝露港、外海三岛、六门、六属性、存档和桌面版重写。宣传成片目录 `qa/classic-promo/` 与 Python 字节码不再入库。下一步由玩家按新说明从 `http://127.0.0.1:5180` 进港试玩。
+
+## 2026-11-30 · 五属性普攻与六属性技能音效
+
+水、风、火、雷、暗各有四段独立普攻，六种属性的 E、R、Q 各有独立施放声，物理普攻继续使用旧项目录音。凝露港和关原分别验证了 42 个实际动作，访客切磋复核水、雷两组。类型检查、2,238 项测试、构建和四岛音频回归通过。下一步由玩家试听连打响度和雷系脉冲。[32 秒试听](../../qa/evidence/element-action-audio.m4a) · [分段位置与验收](../../tasks/reports/element-action-audio.md)
+
+## 2026-11-30 · 四岛配乐与史莱姆、天气和海浪原声
+
+四岛改为各自的用户录音循环。凝露港及外岛探索使用原 Slime 的移动、跳跃、攻击和入水采样，天气使用 UltraDynamicSky 的雨、风、远雷、雪地、湿地与沙声；海浪与流水分别来自同工程的 Fishermans_Cabin 和 CityPark。无头浏览器核对了四岛曲尾循环、移动启停、真实水面和雪沙接触、音量与后台续播。类型检查、2,236 项测试及生产构建通过，下一步由玩家试听音量平衡。[58 秒试听](../../qa/evidence/island-audio-preview.m4a) · [来源及验证](../../tasks/reports/slime-recorded-audio.md)
+
+## 2026-11-30 · 水系普攻与 E、R 边缘光
+
+四段普攻的水流、E 泡膜和 R 浪壁加了淡青色菲涅耳边光。已从凝露港木靶旁核对六招的日间与夜间画面，Q 凝时保持原效果。下一步由玩家确认常规视角下的亮度。[对照图与试玩路线](../../tasks/reports/water-combat-rim.md)
+
+## 2026-11-30 · 风车石阶与羽毛球场岸坡
+
+19 级石阶已全部露出，史莱姆能步行登上木平台再走回坡脚。首次加载会按存档中的运动公园位置生成岸坡，默认和东移园址均已核对草根落点。两处各留有三个角度的实景，待用户试玩确认。[实景与回归记录](../../tasks/reports/home-windmill-court-bank.md)
+
+## 2026-11-30 · 凝露港画质提升第二轮
+
+垂柳换成生成的骨架树，松的针叶层和松枝加密，月洞门换成生成建筑（真实圆洞、六角漏窗、瓦垄压顶），沧阙岛约 5.5 MB 闲置贴图已删。类型检查、2,237 项测试和构建通过；与基线构建交替测量，帧时间差在 ±0.5 ms 内（测量时机器有其他负载）。沼泽保护区的垂柳和建造菜单缩略图仍是旧的；徽派民居等其余建筑仍是 GLB。下一步等用户看过垂柳和月洞门，再用同一套瓦垄生成器做徽派民居；删除 `build-moon-gate.glb` 要用户先确认。[报告与证据](../../tasks/reports/home-fidelity.md)
+
+## 2026-11-30 · 凝露港画质提升第一轮
+
+阔叶树改为骨架树（香樟、银杏、枫三种树形），地表加了坡面裸土、汇水湿泥、树下苔土和远处草丛明暗，地面和草叶按俯视烘焙的天空可见度图在树下、檐下变暗，表面贴图提到 256 px。类型检查、2,235 项测试和构建通过；高画质八机位帧时间中位数变化在 ±0.2 ms 内，主通道绘制调用多 0–11 次。垂柳、松、灌木、参数化江南建筑和路径控制贴图没有做；没有用 Worker 和 WebGPU。下一步等用户确认树和草地暗部的观感，再做垂柳与松；下线建筑 GLB 和清理沧阙闲置资源都要用户先确认。[报告与证据](../../tasks/reports/home-fidelity.md) · [美术圣经](../home-art-bible.md)
+
+## 2026-11-30 · 清透原版 4K 一分钟审片
+
+已按极致画质重录并交付 60 秒、15 镜的宣传样片，凝露港开场改为面向风车的环绕。4K/1080p 两份均保留游戏原声，音乐为零。等待用户确认样片后再继续长片。[审片文件与逐镜说明](../../tasks/reports/classic-promo.md)
+
+## 2026-11-30 · Windows / Mac 桌面试玩包
+
+Windows x64 离线安装包已生成并实际安装，隔离环境内通过网页存档导入、时光门往返和重开续档。Mac 通用 DMG 构建材料已生成，下一步在用户的 Mac 上双击脚本制作并试玩。腾讯电脑管家隔离了首次构建使用的 NSIS 0.6.1 辅助插件；最终使用的 0.5.3 插件已核对官方指纹。类型检查、2,231 项测试和构建通过。[产物、告警和验收记录](../../tasks/reports/desktop-trial.md)
+
+## 2026-11-30 · 六元素 Q 首发预热
+
+凝露港、关原战场和访客切磋现在等技能资源就绪才开放操作。RTX 4090 中画质的 12 组独立冷启动中，第一发 Q 的新增技能程序均为零。六种元素首发最长帧的中位数，港口从 3656 ms 降到 457 ms，战场从 2985 ms 降到 22 ms。港口刚进场仍会遇到场景模型串流长帧，先空跑 90 帧后首次水 Q 为 28 ms。类型检查、2231 项测试及构建通过，手机性能与本机实玩手感待用户确认。[完整逐元素对照](../../tasks/reports/magic-q-prewarm.md) · [黑洞画面](../../qa/evidence/magic-q-prewarm.jpg)
+
+## 2026-11-30 · 每岛一百个空地
+
+上一轮 48 个点里，沧阙有 10 个落在树冠里，亚特兰蒂斯有 17 个，四津有 7 个树冠和 3 个建筑。已按建筑碰撞盒和树冠半径重铺，每岛 100 处，复核后没有再落进建筑或树冠。每天的 17 位从这 100 处里按日期随机落点。 [站位总览](../../qa/evidence/history-people-slots-spread.jpg)
+
+## 2026-11-30 · 外岛访客站位铺开
+
+三座岛的访客原来挤在港口到主殿的一条街上。现在每岛 48 个站位，铺在大约一公里见方、和码头相连的平地上。每天仍抽 17 人，这 17 人的东西、南北跨度大约 1200 米。原有的港口、桥和殿前 8 处保留。地图说明改成从港口往东南西北多少步。 [站位总览](../../qa/evidence/history-people-slots-spread.jpg)
+
+## 2026-11-30 · 凝露港 3D 水彩绘本渲染升级
+
+- **做到哪**：
+  1. **画风切换状态与参数扩展**（[style-pref.ts](../../src/home/render/style-pref.ts)、[params.ts](../../src/home/render/params.ts)、[calibrated-params.ts](../../src/home/render/calibrated-params.ts)、[garden-stage.ts](../../src/home/garden-stage.ts)）：默认启用 `watercolor`（水彩绘本），保留 `classic`（清透原版）实时切换，支持 `localStorage['slimefable.renderStyle']`、`?style=` 与 `?tune=1` 4 项水彩参数滑条，外岛经 `uSourceIsland` 自动淡出。
+  2. **吉卜力分色调色与 0 额外场景 Pass 水彩后处理**（[postprocess.ts](../../src/home/render/postprocess.ts)、[pipeline.ts](../../src/home/render/pipeline.ts)、[pbr-materials.ts](../../src/home/render/pbr-materials.ts)、[terrain-splat.ts](../../src/home/render/terrain-splat.ts)、[graphics.ts](../../src/game/graphics.ts)）：恢复通透 HDR Bloom、冷青暗部×暖奶油高光、青碧海色与远山湛蓝空气透视；新增单遍全屏 `WATERCOLOR_PAINTERLY_FRAG`（分档 Kuwahara/双边水彩笔触 + 边缘积色 + 暖棕蘸水笔轮廓/折角描边 + 冷压棉纸肌理），严格保持整场景 2 次渲染；PBR 材质注入冷天空暗面补光，石板铺装暖化为象牙石板+暖棕苔缝，下调中低画质 `fogMin`。未改动 `src/slime/` 与 `src/game/game.ts`。
+  3. **UI 画风入口与柔焦联动**（[game-ui.ts](../../src/ui/game-ui.ts)、[watercolor-theme.css](../../src/ui/watercolor-theme.css)）：标题页与暂停菜单加入「画风」下拉切换，B 键手账与全局遮罩增强 `blur(5px) saturate(1.08)` 背景柔焦。
+- **验收与证据**：新增 [watercolor-render.test.ts](../../tests/watercolor-render.test.ts)；`npm run check`、`npm test`（2,231/2,231 通过）、`npm run build` 均通过；独立无头 Chrome 生产构建回归 `python scripts/qa-watercolor-render.py` 0 报错通过，4 机位前后对比与实机图留存于 [广场对比](../../qa/evidence/render-wc-compare-plaza.jpg)、[海湾对比](../../qa/evidence/render-wc-compare-coast.jpg)、[航拍对比](../../qa/evidence/render-wc-compare-aerial.jpg)、[贴地斜视对比](../../qa/evidence/render-wc-compare-lowangle.jpg)、[广场全图](../../qa/evidence/render-wc-full-plaza.jpg)、[海湾全图](../../qa/evidence/render-wc-full-coast.jpg)、[手账背景柔焦](../../qa/evidence/render-wc-journal.jpg)、[竖屏低画质](../../qa/evidence/render-wc-portrait.jpg)。
+- **下一步**：待用户本机实玩验收水彩绘本与清透原版实时切换、漫游移动时的描边稳定性及白天/黄昏/夜晚观感（可用 `?tune=1` 现场微调 4 项水彩滑条）。
+
 ## 2026-11-30 · 方向 A 水彩手账绘本风 UI 改版
 
 - **做到哪**：

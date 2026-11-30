@@ -3,7 +3,7 @@ import {recordRoutineAction} from '../life/daily-routine';
 import {homeSurfaceMaterial, nativeBuildingMaterial} from '../home/architecture-surfaces';
 import {gardenRoads, getNativeTreeSpots} from '../home/garden-regions';
 import {createChunkedGrassISM} from '../home/foliage/grass-ism';
-import {pathDistance} from '../world/map';
+import {pathDistance, WINDMILL_STAIRS, windmillStep} from '../world/map';
 import {signpost, trees} from './kit';
 import type {Box} from '../slime/types';
 import type {ZoneBuilder} from './types';
@@ -370,14 +370,12 @@ export const park: ZoneBuilder = z => {
   for (const x of [17.8, 22.2]) for (const h of [.6, 1.05]) add(timber, wood, x, towerY + h, 61.4, .16, .16, 2);
   for (const x of [18.4, 21.6]) for (const h of [.6, 1.05]) add(timber, wood, x, towerY + h, 60.5, 1.2, .16, .16);
 
-  // Close-set stone treads are embedded into the mound rather than floating above it.
-  const stairStart = z.ground(20, 53.5) + .16;
-  for (let i = 0; i < 19; i++) {
-    const zz = 53.5 + i * .36;
-    const top = stairStart + (towerY + .2 - stairStart) * i / 18;
+  for (let i = 0; i < WINDMILL_STAIRS.count; i++) {
+    const {z: zz, top, depth} = windmillStep(i);
     for (const dx of [-.48, .48]) {
-      const thickness = Math.max(.36, top - z.ground(20 + dx, zz) + .12);
-      stone(20 + dx, top - thickness / 2, zz, .94, thickness, .4);
+      const x = WINDMILL_STAIRS.x + dx;
+      const thickness = Math.max(.36, top - z.ground(x, zz - depth / 2) + .12);
+      stone(x, top - thickness / 2, zz, .94, thickness, depth - .004);
     }
   }
   // Patchwork rubber tiles sit flush on open meadow grass under the slide and relocated swing set.

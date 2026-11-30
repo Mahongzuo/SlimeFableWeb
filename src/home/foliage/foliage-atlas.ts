@@ -19,6 +19,7 @@ function makeRng(seed: number) {
  * - Q0 [0..0.5, 0.5..1]: Broadleaf tree sprig clusters
  * - Q1 [0.5..1, 0.5..1]: Pine needle bough fans
  * - Q2 [0..0.5, 0..0.5]: Graceful Jiangnan bamboo leaf fronds
+ * - Q3 [0.5..1, 0..0.5]: Weeping willow withes hanging from the top edge
  *
  * Uses alpha-bleed dilation (green RGB painted into transparent texels) so mipmaps never get dark halos.
  */
@@ -167,6 +168,34 @@ export function getFoliageAtlas(): FoliageAtlasBundle {
         `rgb(${Math.round(126 * sh)},${Math.round(176 * sh)},${Math.round(98 * sh)})`,
         `rgba(${Math.round(170 * sh)},${Math.round(212 * sh)},${Math.round(128 * sh)},0.65)`,
       );
+    }
+  }
+  ctx.restore();
+
+  // --- Quadrant 3 (Bottom-Right in canvas => UV x:[0.5..1], y:[0..0.5]): Weeping willow withes ---
+  ctx.save();
+  ctx.translate(H, H);
+  ctx.beginPath();
+  ctx.rect(0, 0, H, H);
+  ctx.clip();
+  for (let strand = 0; strand < 6; strand++) {
+    const x0 = H * (0.12 + 0.152 * strand) + (rand() - 0.5) * 14;
+    const end = H * (0.72 + 0.26 * rand());
+    const sway = (rand() - 0.5) * 36, wob = 5 + rand() * 6, phase = rand() * 6;
+    const at = (y: number) => x0 + sway * (y / H) * (y / H) + Math.sin(y * 0.021 + phase) * wob;
+    ctx.strokeStyle = '#7d8a4c';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(at(0), 0);
+    for (let y = 12; y <= end; y += 12) ctx.lineTo(at(y), y);
+    ctx.stroke();
+    let side = strand % 2 ? 1 : -1;
+    for (let y = 6; y < end; y += 11 + rand() * 5) {
+      side = -side;
+      const sh = 0.80 + 0.30 * rand() + 0.10 * (y / H);
+      drawLeaf(at(y), y, 44 + rand() * 22, 6.5 + rand() * 3, Math.PI * 0.5 - side * (0.16 + rand() * 0.3),
+        `rgb(${Math.round(150 * sh)},${Math.round(190 * sh)},${Math.round(96 * sh)})`,
+        `rgba(${Math.round(196 * sh)},${Math.round(226 * sh)},${Math.round(132 * sh)},0.6)`);
     }
   }
   ctx.restore();

@@ -50,6 +50,7 @@ export class DuelStage {
   readonly scene=new T.Scene();
   readonly controls={enabled:false,target:new T.Vector3(),update(){}};
   readonly sun=new T.DirectionalLight(0xffe2b4,2.4);
+  readonly opponentSpellLight=new T.PointLight(0xffffff,0,0,2);
   private sceneColor=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType});
   private blit=new T.Scene();
   private baked=new T.MeshBasicMaterial({map:this.sceneColor.texture,depthTest:false,depthWrite:false});
@@ -66,7 +67,7 @@ export class DuelStage {
     this.scene.background=new T.Color(0xd7e8dd);
     this.scene.fog=new T.FogExp2(0xcbdfd7,.022);
     this.sun.position.set(-14,22,9);
-    this.scene.add(this.environment,this.sun,new T.HemisphereLight(0xfff6e3,0xa4aeac,1.8));
+    this.scene.add(this.environment,this.sun,this.opponentSpellLight,new T.HemisphereLight(0xfff6e3,0xa4aeac,1.8));
     this.sceneColor.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
     this.flatCamera.position.z=1;this.blit.add(this.quad);
     this.court();
@@ -119,6 +120,7 @@ export class DuelStage {
     if(target)screen!.resolve(target.texture,target.depthTexture,this.camera,color.width,color.height,true);
   }
   dispose(){
+    this.opponentSpellLight.dispose();
     const geos=new Set<T.BufferGeometry>(),mats=new Set<T.Material>();
     this.environment.traverse(o=>{if(o instanceof T.Mesh){geos.add(o.geometry);mats.add(o.material);}});
     for(const g of geos)g.dispose();for(const m of mats)m.dispose();

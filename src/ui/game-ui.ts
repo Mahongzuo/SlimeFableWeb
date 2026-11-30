@@ -1,5 +1,7 @@
 import {channels,preferences,setPreference} from '../audio/mix';
+import {desktopGame, toggleDesktopFullscreen} from './desktop-window';
 import {weatherNames,weatherMode,type WeatherMode} from '../home/climate';
+import {getRenderStyle, setRenderStyle, RENDER_STYLE_NAMES, type RenderStyleMode} from '../home/render/style-pref';
 import {historyDetails} from './battle-history';
 import './ui.css';
 import './watercolor-theme.css';
@@ -98,6 +100,12 @@ export class GameUI {
       `<option value="${key}" ${key===mode?'selected':''}>${name}</option>`).join('');
     return `<label class="home-weather">天气 <select data-weather>${choices}</select></label>`;
   }
+  private styleSelect(){
+    const mode=getRenderStyle();
+    const choices=(['watercolor','classic'] as RenderStyleMode[]).map(key=>
+      `<option value="${key}" ${key===mode?'selected':''}>${RENDER_STYLE_NAMES[key]}</option>`).join('');
+    return `<label class="home-style">画风 <select data-render-style>${choices}</select></label>`;
+  }
   private guideSectionId = 'quickstart';
   private info: BookInfo | null = null; private hudEl: HTMLElement; private promptEl: HTMLElement; private keysEl: HTMLElement; private keysTimer = 0;
   private keysDismissed = false;
@@ -126,6 +134,7 @@ export class GameUI {
             <button class="qm-item" role="menuitem" data-act="dex"><span class="key">B</span><span class="qm-text"><b>${handIcon('journal', {size: 15})} 家园手账</b><small>日常 · 图鉴 · 账本</small></span></button>
             <button class="qm-item" role="menuitem" data-act="save-mgr"><span class="key">${handIcon('save', {size: 14})}</span><span class="qm-text"><b>存档管理</b><small>备份 · 导出 · 导入</small></span></button>
             <div class="qm-sep" role="separator"></div>
+            ${desktopGame ? '<button class="qm-item" role="menuitem" data-act="desktop-fullscreen"><span class="key">F11</span><span class="qm-text"><b>切换全屏</b><small>全屏 / 窗口</small></span></button>' : ''}
             <button class="qm-item" role="menuitem" data-act="pause"><span class="key">Esc</span><span class="qm-text"><b>${handIcon('gear', {size: 15})} 暂停菜单</b><small>画质 · 复位 · 标题</small></span></button>
           </div>
         </div>
@@ -176,6 +185,7 @@ export class GameUI {
       if (act === 'quick-menu') { this.toggleQuickMenu(); return; }
       if (act === 'immersive') { this.toggleImmersive(); return; }
       if (this._quickMenuOpen) this.setQuickMenu(false, false);
+      if (act === 'desktop-fullscreen') { void toggleDesktopFullscreen(); return; }
       if (act === 'start') this.h.start(); else if (act === 'resume') this.h.resume(); else if (act === 'book') this.h.openBook();
       else if (act === 'guide') { this.dismissKeysHint(); this.h.openGuide?.(); }
       else if (act === 'dex') this.h.openDex?.();
@@ -234,6 +244,7 @@ export class GameUI {
         this.h.setTime(Number(hour.value)*60+Number(minute.value));
         this.$('[data-clock-mode]').textContent='已固定家园时刻';
       }
+      else if(t.dataset.renderStyle!==undefined)setRenderStyle(t.value as RenderStyleMode);
       else if(t.dataset.weather!==undefined)this.h.weather(weatherMode(t.value)); else if (t.dataset.quality !== undefined) this.h.quality(t.value as QualitySetting); });
   }
   private audioSettings(){
@@ -257,7 +268,7 @@ export class GameUI {
       <h1>${slimeMark}史莱姆寓言</h1><p class="tagline">一小团果冻，穿过每一个“今天”。</p>
       <div class="today-card card grain"><i class="wc-tape t-tr t-ochre" aria-hidden="true"></i><h3>今天的档案</h3><p>${line}</p><div class="years">${chapters.map(c => `<span class="year-chip"><i style="background:${c.palette[0]}"></i>${c.year}</span>`).join('')}</div></div>
       <div class="title-actions"><button class="btn primary wax" data-act="start" ${info.ready ? '' : 'disabled'}>${info.ready ? '进入家园' : '史莱姆正在醒来…'}<span class="key">Enter</span></button><button class="btn" data-act="guide">${handIcon('book', {size: 17})}玩法教程</button><button class="btn" data-act="book">${handIcon('journal', {size: 17})}打开史书<span class="key">J</span></button><button class="btn" data-act="save-mgr">${handIcon('save', {size: 17})}存档管理</button></div>
-      <div class="title-foot"><label>画质 <select data-quality>${(['auto', 'low', 'medium', 'high', 'ultra'] as QualitySetting[]).map(q => `<option value="${q}" ${info.quality === q ? 'selected' : ''}>${PRESET_NAMES[q]}</option>`).join('')}</select></label>${this.weatherSelect()}<span data-sky-status>${this.skyStatus}</span></div>
+      <div class="title-foot"><label>画质 <select data-quality>${(['auto', 'low', 'medium', 'high', 'ultra'] as QualitySetting[]).map(q => `<option value="${q}" ${info.quality === q ? 'selected' : ''}>${PRESET_NAMES[q]}</option>`).join('')}</select></label>${this.styleSelect()}${this.weatherSelect()}<span data-sky-status>${this.skyStatus}</span></div>
       ${this.audioSettings()}
     </div></section>`;
   }
@@ -373,7 +384,7 @@ export class GameUI {
       <button class="btn" data-act="save-mgr">${handIcon('save', {size: 17})}存档管理与备份</button>
       <button class="btn" data-act="respawn">${handIcon('compass', {size: 17})}回到广场</button>
       <div class="row" style="margin:4px 0">画质 <select data-quality class="wc-select">${(['auto', 'low', 'medium', 'high', 'ultra'] as QualitySetting[]).map(q => `<option value="${q}" ${quality === q ? 'selected' : ''}>${PRESET_NAMES[q]}</option>`).join('')}</select>${preset ? `<small style="margin-left:8px;color:var(--ink-3)">当前 ${preset}</small>` : ''}</div>
-      ${this.weatherSelect()}
+      <div class="row" style="margin:2px 0;flex-wrap:wrap">${this.styleSelect()}${this.weatherSelect()}</div>
       ${this.audioSettings()}
       <button class="btn ghost small" data-act="title">返回标题</button></div></div></div>`);
   }
@@ -522,7 +533,7 @@ export class GameUI {
         <div class="souvenirs">${all.map(c => { const got = info.souvenirs.includes(c.id); return `<div class="souvenir ${got ? 'got' : ''}"><div class="seal">${got ? handIcon('seal', {size: 24}) : '?'}</div><b>${got ? esc(c.souvenir) : '尚未获得'}</b><small>${dayLabel(c.day)} · ${c.year}</small></div>`; }).join('')}</div></div>`;
     } else {
       const rows: [string, string][] = [['<span class="key">F1</span>', '随时打开 / 关闭帮助与主要玩法教程（含完整按键速查）'], ['<span class="key">F2</span>', '展开 / 收起右上角快捷菜单（建造 / 天气时间 / 史书 / 手账 / 暂停）'], ['<span class="key">F3</span>', '隐藏 / 恢复全部界面，进入纯净沉浸玩法'], ['<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>', '移动；按住 <span class="key">Shift</span> 冲刺'], ['<span class="key">右键</span>', '家园探索向前冲刺突进一小段（自动防穿模、防掉地）'], ['<span class="key">空格</span>', '二段跳后，空中再按可舒展成伞形，再按收拢'], ['<span class="key">8</span>', '家园天气与时间'], ['朝墙走', '贴住墙面：推向墙往上爬，拉开往下滑，左右横移；爬到顶自动翻上去'], ['<span class="key">空格</span> / <span class="key">T</span>', '贴墙时：蹬墙跳 / 松手落下'], ['<span class="key">F</span>', '互动：翻开史书、进入时光门、种田、观察/投喂来访小动物'], ['<span class="key">V</span>', '开启 / 完成家园建造；「扩地」在全图选地，「选择编辑」修改已摆物件'], ['<span class="key">J</span>', '打开 / 合上史书'], ['<span class="key">B</span>', '图鉴、背包、栖地来客与家园成长手账'], ['公园门口', '凝露小厨：切火属性（2）用收成做料理；委托板：每天三个委托，交货换贝壳'], ['<span class="key">F</span>（地块 / 码头）', '种田：水属性浇水翻倍、火属性烧草催暖、风属性授粉变异、雷属性充能洒水泉；钓鱼：甩竿收线'], ['<span class="key">1</span>–<span class="key">6</span>', '切换风、火、水、雷、物、暗（同步切换滑翔伞造型与培育效果）'], ['<span class="key">G</span> + <span class="key">左键</span>', '过肩瞄准并炮弹发射分身（40m 射程，最多 5 团）'], ['<span class="key">X</span>', '按住收回分身（高空回程自动撑小伞）'], ['<span class="key">C</span>', '按住摊开身体，钻低矮缝隙'], ['<span class="key">左键</span>', '轻点四段连击，长按使用当前属性的野外能力'], ['<span class="key">滚轮</span>', '镜头远近'], ['<span class="key">T</span>', '卡住时回到出生点'], ['<span class="key">Esc</span>', '暂停']];
-      left = `<div class="page" style="grid-column:1/3"><h2>操作</h2><p class="sub">鼠标转动镜头（点击画面自动锁定视角，或按住中键拖动）。家园里点右键可向前冲刺突进，10 月 21 日战斗中点右键闪避。</p><div class="controls-list">${rows.map(([k, v]) => `<span class="k">${k}</span><span>${v}</span>`).join('')}</div></div>`;
+      left = `<div class="page" style="grid-column:1/3"><h2>操作</h2><p class="sub">${desktopGame ? '按住鼠标中键拖动转动镜头，触控板可按住 Ctrl 移动光标。按 F11 切换全屏。' : '鼠标转动镜头（点击画面自动锁定视角，或按住中键拖动）。'}家园里点右键可向前冲刺突进，10 月 21 日战斗中点右键闪避。</p><div class="controls-list">${rows.map(([k, v]) => `<span class="k">${k}</span><span>${v}</span>`).join('')}</div></div>`;
     }
     this.panel(`<div class="overlay"><div class="book grain"><i class="wc-tape t-tl" aria-hidden="true"></i><i class="wc-tape t-br" aria-hidden="true"></i>${tabs}${left}${right}</div></div>`);
   }

@@ -3,12 +3,15 @@ node_modules/
 dist/
 release/
 *.tsbuildinfo
-# local QA output (screenshots, reports, logs)
+# local QA output (screenshots, reports, logs, promo masters)
 qa/shots/
 qa/evidence/
 qa/*.json
+qa/classic-promo/
 tasks/reports/
 *.log
+__pycache__/
+*.pyc
 # editors / OS
 .DS_Store
 Thumbs.db

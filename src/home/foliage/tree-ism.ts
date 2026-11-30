@@ -3,192 +3,78 @@ import {homeSurfaceMaterial} from '../architecture-surfaces';
 import type {ZoneContext} from '../../zones/types';
 import {climateMaterial} from '../climate-material';
 import {getFoliageAtlas} from './foliage-atlas';
+import {HOME_SPECIES, PLANT_MAT, homeTree, homeWillow, type HomeSpeciesId, type HomeTree} from '../procgen/plants';
+import {MeshBuilder, type BuiltMesh} from '../procgen/mesh-builder';
+import {RNG, vnorm} from '../procgen/math';
+import {toGeometry} from '../procgen/mesh-builder';
 
-function makeRng(seed: number) {
-  let s = seed | 0;
-  return () => {
-    s = (Math.imul(1664525, s) + 1013904223) | 0;
-    return (s >>> 0) / 4294967296;
-  };
-}
+const SPECIES_SEED: Record<HomeSpeciesId, number> = {camphor: 71203, ginkgo: 52817, maple: 90631};
+const treeCache = new Map<HomeSpeciesId, HomeTree>();
+const speciesTree = (species: HomeSpeciesId) => {
+  let tree = treeCache.get(species);
+  if (!tree) treeCache.set(species, tree = homeTree(SPECIES_SEED[species], HOME_SPECIES[species]));
+  return tree;
+};
 
 /**
- * Builds a Meadow-inspired volumetric broadleaf tree canopy:
- * - Multi-lobe organic inner crown core (eliminates hollow card cross-sections, UV-mapped into opaque Q0 leaf core)
- * - 32 arched leaf-sprig cluster cards distributed around the lobes with sphere-projected transferred normals
- * - Rich vertical canopy AO (deep cool-green underside -> sunlit warm-gold upper crown dabs)
- *
- * Strictly preserves:
- * - position, normal, uv, color attributes (compatible with forest.ts treehouse canopy using pineLeafMat alphaTest)
- * - Lower crown core covering (0, ~2.26, 0) while trunk rises to y = 3.05 (satisfies tests/home-waterside.test.ts)
+ * Leaf crown of a skeleton tree: clusters of leaf-sprig cards at the twig ends, shaded with the crown's normal
+ * and darker inside so it reads as a volume. Sits on the shared trunk (top at y = 3.05); two crossed sprays at
+ * the fork keep the trunk end inside foliage (tests/home-waterside.test.ts).
+ * Attributes: position, normal (unit), uv (foliage atlas Q0), color (occlusion).
+ * The index buffer is ordered so `lowDetailIndexCount` still covers every twig end.
  */
-export function buildBroadleafCanopyGeometry(): THREE.BufferGeometry {
-  const pos: number[] = [];
-  const norm: number[] = [];
-  const uv: number[] = [];
-  const col: number[] = [];
-
-  const rand = makeRng(71203);
-  const centerY = 3.46;
-  const radX = 1.72;
-  const radY = 1.28;
-
-  const pushCrownVertex = (vx: number, vy: number, vz: number, uu: number, vv: number, aoScale = 1.0) => {
-    pos.push(vx, vy, vz);
-    // Sphere-projected transferred normal with soft skyward wrap so sunlight rolls volumetrically across the crown
-    const nx = vx / radX;
-    const ny = (vy - (centerY - 0.36)) / radY + 0.24;
-    const nz = vz / radX;
-    const inv = 1 / Math.max(0.001, Math.hypot(nx, ny, nz));
-    norm.push(nx * inv, ny * inv, nz * inv);
-    uv.push(uu, vv);
-    const distNorm = Math.min(1, Math.hypot(vx / radX, (vy - centerY) / radY, vz / radX));
-    const heightAO = Math.max(0, Math.min(1, (vy - (centerY - radY)) / (radY * 2)));
-    // Meadow-style deeper underside shade + bright sunlit upper crown
-    const ao = Math.min(1.14, (0.46 + 0.28 * distNorm + 0.34 * Math.pow(heightAO, 1.15)) * aoScale);
-    col.push(ao, ao, ao);
-  };
-
-  // 1. Multi-lobe soft volumetric inner canopy core (UV mapped strictly inside opaque Q0 center [0.21..0.29, 0.71..0.79])
-  const lobes: {cx: number; cy: number; cz: number; rx: number; ry: number; rz: number}[] = [
-    {cx: 0.00, cy: 3.32, cz: 0.00, rx: 1.24, ry: 1.04, rz: 1.24}, // central core reaches down to y = 2.28 over trunk
-    {cx: 0.68, cy: 3.52, cz: 0.36, rx: 0.88, ry: 0.72, rz: 0.84},
-    {cx: -0.64, cy: 3.44, cz: 0.42, rx: 0.86, ry: 0.70, rz: 0.82},
-    {cx: 0.04, cy: 3.60, cz: -0.68, rx: 0.90, ry: 0.74, rz: 0.84},
-  ];
-  const baseBlob = new THREE.IcosahedronGeometry(1, 1);
-  const bPos = baseBlob.attributes.position;
-  for (let l = 0; l < lobes.length; l++) {
-    const lb = lobes[l];
-    const tmp: THREE.Vector3[] = [];
-    for (let i = 0; i < bPos.count; i++) {
-      const ox = bPos.getX(i), oy = bPos.getY(i), oz = bPos.getZ(i);
-      // Gentle organic lumpiness on lobe surface
-      const lump = 0.94 + 0.10 * Math.sin(ox * 3.1 + l * 1.7) * Math.cos(oz * 2.9 - oy * 2.3);
-      tmp.push(new THREE.Vector3(
-        lb.cx + ox * lb.rx * lump,
-        lb.cy + oy * lb.ry * lump,
-        lb.cz + oz * lb.rz * lump,
-      ));
-    }
-    const idx = baseBlob.index;
-    const emitIdx = (k: number) => {
-      const v = tmp[k];
-      const uu = 0.25 + Math.sin(v.x * 2.1 + v.z * 1.7) * 0.032;
-      const vv = 0.75 + Math.cos(v.y * 2.3 - v.x * 1.5) * 0.032;
-      pushCrownVertex(v.x, v.y, v.z, uu, vv, 0.90);
-    };
-    if (idx) {
-      for (let i = 0; i < idx.count; i++) emitIdx(idx.getX(i));
-    } else {
-      for (let i = 0; i < tmp.length; i++) emitIdx(i);
-    }
-  }
-  baseBlob.dispose();
-
-  // 2. Curved exterior leaf-sprig cards giving airy meadow silhouette & sunlit outer leaf dabs
-  const addCard = (cx: number, cy: number, cz: number, size: number, yaw: number, pitch: number, roll: number, u0 = 0.01, v0 = 0.51, u1 = 0.49, v1 = 0.99) => {
-    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, roll));
-    const h = size * 0.5;
-    const corners: [number, number, number, number, number][] = [
-      [-h, -h, -h * 0.16, u0, v0],
-      [h, -h, -h * 0.16, u1, v0],
-      [h, h, -h * 0.16, u1, v1],
-      [-h, h, -h * 0.16, u0, v1],
-    ];
-    const wPts = corners.map(([lx, ly, lz, uu, vv]) => {
-      const v = new THREE.Vector3(lx, ly, lz).applyQuaternion(q);
-      v.x += cx;
-      v.y += cy;
-      v.z += cz;
-      return {v, uu, vv};
-    });
-    const emit = (pt: {v: THREE.Vector3; uu: number; vv: number}) => {
-      pushCrownVertex(pt.v.x, pt.v.y, pt.v.z, pt.uu, pt.vv, 1.04);
-    };
-    emit(wPts[0]); emit(wPts[1]); emit(wPts[2]);
-    emit(wPts[0]); emit(wPts[2]); emit(wPts[3]);
-  };
-
-  // Lower-core horizontal foliage skirt directly over trunk entry + sunlit top cap
-  addCard(0, 2.34, 0, 1.58, 0.3, Math.PI * 0.48, 0.1);
-  addCard(0, 4.46, 0, 1.65, 1.1, Math.PI * 0.46, 0.2);
-
-  // 32 golden-spiral distributed leaf-cluster cards clothing the volumetric crown
-  const cards = 32;
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < cards; i++) {
-    const t = (i + 0.5) / cards;
-    const yUnit = 1 - 2 * t;
-    const ringR = Math.sqrt(Math.max(0, 1 - yUnit * yUnit));
-    const phi = i * golden;
-    const shell = 0.72 + rand() * 0.36;
-    const cx = Math.cos(phi) * ringR * radX * shell;
-    const cy = centerY + yUnit * radY * shell;
-    const cz = Math.sin(phi) * ringR * radX * shell;
-    const cardSize = 1.15 + rand() * 0.52;
-    addCard(cx, cy, cz, cardSize, phi + (rand() - 0.5) * 0.9, (rand() - 0.5) * 1.2, (rand() - 0.5) * 0.9);
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+export function buildBroadleafCanopyGeometry(species: HomeSpeciesId = 'camphor'): THREE.BufferGeometry {
+  const tree = speciesTree(species);
+  const geo = toGeometry(tree.leaves, {
+    floatNormals: true,
+    uv: leafUv,
+  });
+  geo.userData.lowDetailIndexCount = 6 * (2 + tree.tips.length * Math.ceil(HOME_SPECIES[species].cards / 2));
   return geo;
 }
 
+/** Boughs and twigs of the same tree as `buildBroadleafCanopyGeometry(species)`. Not solid: named `tree-branches`. */
+export function buildBroadleafBranchGeometry(species: HomeSpeciesId = 'camphor'): THREE.BufferGeometry {
+  return toGeometry(speciesTree(species).branches);
+}
+
+/** Atlas tile of a leaf card: broadleaf sprigs (Q0) or willow withes (Q3). */
+const leafUv = (mat: number, ea: number, eb: number): [number, number] =>
+  mat === PLANT_MAT.WITHE ? [0.51 + 0.48 * ea / 255, 0.49 - 0.48 * eb / 255] : [0.01 + 0.48 * ea / 255, 0.99 - 0.48 * eb / 255];
+
+let willow: {wood: BuiltMesh; leaves: BuiltMesh} | null = null;
+/** Weeping willow in metres (see WILLOW_SIZE): trunk and boughs, and the withe cards that hang from them. */
+export function buildWillowGeometry() {
+  willow ??= homeWillow(38211);
+  return {wood: toGeometry(willow.wood), leaves: toGeometry(willow.leaves, {floatNormals: true, uv: leafUv})};
+}
+
 /**
- * Builds a tiered pine-needle bough spray cluster using Quadrant 1 of the foliage atlas.
+ * Pine pad: a flat cloud of needle sprays (foliage atlas Q1) round a bough end. Three level cards close it from
+ * above and below, a ring of raised sprays gives the rim, and short upright sprays give the top its tufts.
+ * Unit size; forest.ts flattens and scales it per tier.
  */
 export function buildPineBoughGeometry(): THREE.BufferGeometry {
-  const pos: number[] = [];
-  const norm: number[] = [];
-  const uv: number[] = [];
-  const col: number[] = [];
+  const mb = new MeshBuilder(128), rng = RNG(5519);
+  const spray = (c: [number, number, number], yaw: number, pitch: number, half: number, ao: number) => {
+    // `pitch` 0 lies level with its tip pointing outward along `yaw`; 1.57 stands upright
+    const out: [number, number, number] = [Math.cos(yaw), 0, Math.sin(yaw)], cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const up: [number, number, number] = [out[0] * cp * half, sp * half, out[2] * cp * half];
+    const n = vnorm([c[0] * 0.45 - out[0] * sp * 0.3, 0.88, c[2] * 0.45 - out[2] * sp * 0.3]);
+    mb.mat = PLANT_MAT.LEAF; mb.ec = (rng() * 255) | 0;
+    mb.card(c, [-out[2] * half, 0, out[0] * half], up, n, ao);
+  };
+  for (let i = 0; i < 3; i++) spray([0, 0.02 * i, 0], i * 2.094 + 0.3, 0.04, 1.0, 0.62);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + rng() * 0.4, r = 0.42 + 0.14 * rng(); spray([Math.cos(a) * r, 0.1 + 0.1 * rng(), Math.sin(a) * r], a, 0.38 + 0.3 * rng(), 0.52 + 0.14 * rng(), 0.86 + 0.14 * rng()); }
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + rng(), r = 0.2 * rng(); spray([Math.cos(a) * r, 0.2 + 0.08 * rng(), Math.sin(a) * r], a, 0.95 + 0.4 * rng(), 0.4 + 0.1 * rng(), 1); }
+  return toGeometry(mb.build(true), {floatNormals: true, uv: (_m, ea, eb) => [0.51 + 0.48 * ea / 255, 0.99 - 0.48 * eb / 255]});
+}
 
-  const cards = 6;
-  for (let i = 0; i < cards; i++) {
-    const a = (i / cards) * Math.PI * 2 + 0.2;
-    const tilt = 0.28 + (i % 2) * 0.14;
-    const r = 0.35;
-    const cx = Math.cos(a) * r;
-    const cz = Math.sin(a) * r;
-    const cy = (i % 2) * 0.14;
-    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI * 0.5 - tilt, a, 0));
-    const hw = 0.95, hh = 0.95;
-    const u0 = 0.51, v0 = 0.51, u1 = 0.99, v1 = 0.99;
-    const pts = [
-      [-hw, -hh, 0, u0, v0],
-      [hw, -hh, 0, u1, v0],
-      [hw, hh, 0, u1, v1],
-      [-hw, hh, 0, u0, v1],
-    ].map(([lx, ly, lz, uu, vv]) => {
-      const v = new THREE.Vector3(lx, ly, lz).applyQuaternion(q);
-      v.x += cx;
-      v.y += cy;
-      v.z += cz;
-      return {v, uu, vv};
-    });
-
-    const emit = (pt: {v: THREE.Vector3; uu: number; vv: number}) => {
-      pos.push(pt.v.x, pt.v.y, pt.v.z);
-      const n = new THREE.Vector3(pt.v.x * 0.45, 0.88, pt.v.z * 0.45).normalize();
-      norm.push(n.x, n.y, n.z);
-      uv.push(pt.uu, pt.vv);
-      const ao = 0.65 + 0.35 * Math.min(1, Math.hypot(pt.v.x, pt.v.z) / 1.1);
-      col.push(ao, ao, ao);
-    };
-    emit(pts[0]); emit(pts[1]); emit(pts[2]);
-    emit(pts[0]); emit(pts[2]); emit(pts[3]);
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  return geo;
+/** Tapered limb along x (from -0.5 to 0.5, unit thickness) for pine branches; forest.ts scales it per tier. */
+export function buildTaperedLimbGeometry(): THREE.BufferGeometry {
+  const mb = new MeshBuilder(64);
+  mb.tube([[-0.5, 0, 0, 0.5], [-0.1, 0.04, 0, 0.42], [0.25, 0.02, 0, 0.3], [0.5, -0.03, 0, 0.16]], 6, true);
+  return toGeometry(mb.build());
 }
 
 /** Organic tapered trunk with 4 fluted root buttresses and top cap solidly penetrating into canopy core (y = 3.05). */
@@ -210,6 +96,11 @@ function buildGnarledTrunkGeometry(): THREE.BufferGeometry {
   geo.computeVertexNormals();
   return geo;
 }
+
+let foliageUniforms: any = null;
+/** The Home stage's shared uniforms (time, wind, sun), for foliage built outside a zone such as generated pack plants. */
+export function bindFoliageUniforms(U: any) { foliageUniforms = U; }
+export const foliageContext = () => ({ctx: {U: foliageUniforms ?? {uTime: {value: 0}}}}) as unknown as ZoneContext;
 
 /** Shared alpha-cutout volumetric foliage material with wind flutter + meadow sunlit crown dabs + backlit rim + climate seasons. */
 export function createLeafCardMaterial(z: ZoneContext, swayAmount = 0.06, evergreen = false): THREE.MeshStandardMaterial {
@@ -305,13 +196,21 @@ export function createLeafCardMaterial(z: ZoneContext, swayAmount = 0.06, evergr
   return mat;
 }
 
-let sharedCanopyGeo: THREE.BufferGeometry | null = null;
 let sharedTrunkGeo: THREE.BufferGeometry | null = null;
 let sharedPineGeo: THREE.BufferGeometry | null = null;
+const sharedCrowns = new Map<HomeSpeciesId, {crown: THREE.BufferGeometry; branches: THREE.BufferGeometry}>();
+const SPECIES_ORDER: HomeSpeciesId[] = ['camphor', 'maple', 'ginkgo'];
+
+/** Each grove gets one species, chosen from its palette, so neighbouring groves differ in silhouette. */
+export function speciesForPalette(colors: readonly number[]): HomeSpeciesId {
+  let h = 0;
+  for (const c of colors) h = (Math.imul(h ^ c, 0x9e3779b1) >>> 0);
+  return SPECIES_ORDER[h % SPECIES_ORDER.length];
+}
 
 /**
- * Drop-in volumetric ISM replacement for kit.ts:trees().
- * Renders ALL broadleaf trees in a zone in just 2 draw calls (tree-trunks + tree-foliage).
+ * Instanced broadleaf trees for kit.ts:trees(): three draw calls per grove.
+ * `tree-trunks` is solid and unchanged; `tree-branches` and `tree-foliage` can be walked through.
  */
 export function createBroadleafTreesISM(
   z: ZoneContext,
@@ -322,17 +221,27 @@ export function createBroadleafTreesISM(
   const g = new T.Group();
   g.name = 'trees';
   const n = spots.length;
+  const species = speciesForPalette(colors);
 
   sharedTrunkGeo ??= buildGnarledTrunkGeometry();
-  sharedCanopyGeo ??= buildBroadleafCanopyGeometry();
+  let shared = sharedCrowns.get(species);
+  if (!shared) sharedCrowns.set(species, shared = {crown: buildBroadleafCanopyGeometry(species), branches: buildBroadleafBranchGeometry(species)});
 
   const trunkMat = homeSurfaceMaterial('bark', 0x83674e, {side: THREE.DoubleSide});
+  const branchMat = homeSurfaceMaterial('bark', 0x83674e, {mapping: 'vertical', vertexColors: true});
   const leafMat = createLeafCardMaterial(z, 0.055);
 
   const trunk = new T.InstancedMesh(sharedTrunkGeo, trunkMat, n);
   trunk.name = 'tree-trunks';
-  const crown = new T.InstancedMesh(sharedCanopyGeo, leafMat, n);
+  const branches = new T.InstancedMesh(shared.branches, branchMat, n);
+  branches.name = 'tree-branches';
+  const crown = new T.InstancedMesh(shared.crown, leafMat, n);
   crown.name = 'tree-foliage';
+  // Low foliage quality draws half the cards of every cluster.
+  const quality = z.ctx.U?.uGrassDensity, crownGeo = shared.crown;
+  crown.onBeforeRender = () => {
+    crownGeo.setDrawRange(0, quality && quality.value < 0.45 ? crownGeo.userData.lowDetailIndexCount : Infinity);
+  };
 
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
@@ -348,16 +257,18 @@ export function createBroadleafTreesISM(
     q.setFromEuler(e);
     m.compose(p.set(x, y, zz), q, sc.set(s, s, s));
     trunk.setMatrixAt(i, m);
+    branches.setMatrixAt(i, m);
     crown.setMatrixAt(i, m);
     const base = colors[i % colors.length];
     crown.setColorAt(i, c.setHex(base).offsetHSL((z.rand() - 0.5) * 0.028, 0.04, (z.rand() - 0.5) * 0.07));
   });
 
   trunk.instanceMatrix.needsUpdate = true;
+  branches.instanceMatrix.needsUpdate = true;
   crown.instanceMatrix.needsUpdate = true;
   if (crown.instanceColor) crown.instanceColor.needsUpdate = true;
 
-  for (const mesh of [trunk, crown]) {
+  for (const mesh of [trunk, branches, crown]) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     g.add(mesh);

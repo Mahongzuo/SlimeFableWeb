@@ -33,6 +33,7 @@ void main(){
  * Exposes the same context shape the slime module and the harbour expose, so level code reads like home code.
  */
 export class Stage {
+  readonly openingActors: THREE.Object3D[] = [];
   readonly renderer: any; readonly scene: any; readonly camera: any; readonly sun: any; readonly controls = {enabled: false, target: new THREE.Vector3(), update() {}};
   readonly THREE = THREE; private gradient: any; private cache = new Map<string, any>(); private opaque: any; private normals: any; private normalMat: any;
   private comp: any; private compScene: any; private compCam: any; private size = new THREE.Vector2(); private edgeCam: any; time = 0;
@@ -76,6 +77,32 @@ export class Stage {
   }
   /** Mesh helper: casts and receives shadows, outlined by default. */
   add(mesh: any, parent: any = this.scene) { mesh.traverse((m: any) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); parent.add(mesh); return mesh; }
+  prepareMagicWorld() {
+    // The two opening opponents spawn at the ready callback. Draw their actual
+    // skinning, shadow and normal variants once on the loading pass's 1px target.
+    const fog = this.scene.fog, override = this.scene.overrideMaterial;
+    const hidden = this.openingActors.filter(root => !root.visible);
+    const culled: THREE.Object3D[] = [];
+    try {
+      for (const root of this.openingActors) {
+        root.visible = true;
+        root.traverse(node => {
+          if (node.frustumCulled) { culled.push(node); node.frustumCulled = false; }
+        });
+      }
+      this.renderer.render(this.scene, this.camera);
+      this.scene.fog = null;
+      this.scene.overrideMaterial = this.normalMat;
+      this.edgeCam.copy(this.camera); this.edgeCam.layers.set(LAYER.OUTLINE);
+      this.renderer.render(this.scene, this.edgeCam);
+      this.renderer.render(this.compScene, this.compCam);
+    } finally {
+      for (const root of hidden) root.visible = false;
+      for (const node of culled) node.frustumCulled = true;
+      this.scene.overrideMaterial = override;
+      this.scene.fog = fog;
+    }
+  }
   render(dt: number, slime?: {render(p: any): void}) {
     this.time += dt; const r = this.renderer;
     r.getDrawingBufferSize(this.size);

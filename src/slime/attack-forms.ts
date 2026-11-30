@@ -267,7 +267,7 @@ export class AttackFormSystem {
     const hit = dur * 0.45;
     const stream = (segs: number, flow: number, rep: number) => {
       const tube = new StreamTube(T, segs, 8);
-      const mat = this.kit.water({flow, rep});
+      const mat = this.kit.water({flow, rep, rimStrength: 0.92});
       this.mesh(inst, tube.geo, mat, 25);
       return {tube, mat};
     };

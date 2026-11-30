@@ -513,6 +513,7 @@ export interface ParticleSpawnOpts {
 export class SkillVfxSystem {
   private T: any;
   readonly root: any;
+  private thunderPrograms?: any;
   private projectiles: ActiveProjectile[] = [];
   private fxList: ActiveTimedFx[] = [];
   private time = 0;
@@ -603,6 +604,20 @@ export class SkillVfxSystem {
 
   get activeCount(): number {
     return this.projectiles.length + this.fxList.length + (this.pAliveCount > 0 ? 1 : 0);
+  }
+
+  /** Retain one owner for each program used by the short-lived thunder cage meshes. */
+  thunderWarmupMeshes() {
+    if (!this.thunderPrograms) {
+      const T = this.T, group = new T.Group();
+      group.add(this.makeShaderDisc(1, 3, 1), this.makeDarkBackingDisc(1, 0),
+        this.makeBoltStripMesh([new T.Vector3(), new T.Vector3(0,1,0)], .05, 3),
+        this.prepMesh(new T.Mesh(new T.OctahedronGeometry(.18), new T.MeshBasicMaterial({
+          transparent:true, blending:T.AdditiveBlending, depthWrite:false,
+        }))));
+      this.thunderPrograms = group;
+    }
+    return this.thunderPrograms;
   }
 
   private prepMesh(m: any, order = 24) {
@@ -1611,6 +1626,7 @@ export class SkillVfxSystem {
 
   dispose() {
     this.reset();
+    this.thunderPrograms?.traverse(mesh => { mesh.geometry?.dispose(); mesh.material?.dispose(); });
     this.kit.dispose();
     this.pGeo.dispose();
     this.pMat.dispose();

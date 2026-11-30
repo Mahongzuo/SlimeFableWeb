@@ -1,5 +1,5 @@
-"""Render the shipped scores with Web Audio, then exercise the production harbour in headless Chrome."""
-import argparse, base64, functools, http.server, json, subprocess, tempfile, threading, wave
+"""Audition the supplied recordings and exercise the production mixer in independent headless Chrome."""
+import argparse, functools, http.server, json, subprocess, tempfile, threading, wave
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -12,63 +12,27 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         try: super().handle()
         except (ConnectionError,BrokenPipeError): pass
 
-def preview(browser,temp):
-    # Bundle the exact instrument/score sources for faster-than-real-time rendering.
-    entry="export * from './src/audio/score';export * from './src/audio/instruments';export * from './src/audio/mix';export * from './src/audio/effects';"
-    script=temp/'audio.js'
-    subprocess.run(['node','node_modules/esbuild/bin/esbuild','--bundle','--platform=browser','--global-name=music',
-                    '--outfile='+str(script)],input=entry.encode(),cwd=ROOT,check=True)
-    page=browser.new_page()
-    page.add_init_script('Element.prototype.requestPointerLock=()=>Promise.resolve()')
-    page.add_script_tag(path=str(script))
-    rows=[]
+def preview(temp):
+    # Short excerpts in listening order, taken directly from the four masters and the game assets.
+    clips=[(ROOT/'src/audio'/(name+'.m4a'),16,7) for name in ['凝露','仓','亚特兰蒂斯','四津']]
+    clips += [(ROOT/'public/audio/slime'/name,0,4) for name in
+              ['ue-crawl.ogg','jump-jelly.ogg','landing.ogg','attack.ogg','water-in.ogg','water-loop.ogg']]
+    clips += [(ROOT/'public/audio/environment'/(name+'.ogg'),0,4) for name in
+              ['surf','river','rain-light','rain-close','wind-gust','snow-1','sand-1']]
     pcm=temp/'samples.wav'
+    rows=[]
     with wave.open(str(pcm),'wb') as wav:
         wav.setparams((2,2,32000,0,'NONE',''))
-        for island in ['home','cangque','atlantis','four-harbors']:
-            for idx in range(3):
-                data=page.evaluate("""async ([island,index])=>{
-                  const song=music.songbook[island][index],rate=32000,len=12;
-                  const ctx=new OfflineAudioContext(2,len*rate,rate),env=ctx.createGain(),beat=60/song.bpm;
-                  env.connect(music.output(ctx,'music'));env.gain.setValueAtTime(.01,0);
-                  env.gain.linearRampToValueAtTime(.85,.6);env.gain.setValueAtTime(.85,len-1);
-                  env.gain.linearRampToValueAtTime(0,len-.12);
-                  for(const n of music.arrange(song)){
-                    if(n.beat*beat>=len-.1)break;
-                    music.voice(ctx,env,n,n.beat*beat+.035,beat);
-                  }
-                  const buf=await ctx.startRendering(),dst=new Int16Array(buf.length*2);
-                  let peak=0,sum=0;
-                  for(let c=0;c<2;c++){const samples=buf.getChannelData(c);
-                    for(let i=0;i<samples.length;i++){const v=samples[i];dst[2*i+c]=Math.round(32767*v);
-                      peak=Math.max(peak,Math.abs(v));sum+=v*v;}}
-                  const bytes=new Uint8Array(dst.buffer);let raw='';
-                  for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));
-                  return {title:song.title,duration:music.tuneSeconds(song),peak,rms:Math.sqrt(sum/dst.length),pcm:btoa(raw)};
-                }""",[island,idx])
-                wav.writeframes(base64.b64decode(data.pop('pcm')))
-                assert .015<data['peak']<.9 and data['rms']>.007,data
-                rows.append(dict(island=island,offset=len(rows)*12,**data))
-    peak=page.evaluate("""async ()=>{
-      const ctx=new OfflineAudioContext(1,48000,48000),live=new Proxy(ctx,{get(target,key){
-        if(key==='state')return 'running';const value=Reflect.get(target,key,target);
-        return typeof value==='function'?value.bind(target):value;
-      }});
-      music.attachEffects(live,()=>{});let oscillators=0;
-      const original=ctx.createOscillator.bind(ctx);ctx.createOscillator=()=>{oscillators++;return original();};
-      for(let i=0;i<100;i++)for(const cue of ['harvest','shell','rim','bite','friend'])music.playCue(cue);
-      const data=(await ctx.startRendering()).getChannelData(0);let peak=0;for(const v of data)peak=Math.max(peak,Math.abs(v));
-      return {peak,oscillators};
-    }""")
-    assert 0<peak['peak']<.92 and peak['oscillators']==11,peak
-    meta=temp/'chapters.txt'
-    meta.write_text(';FFMETADATA1\n'+''.join('[CHAPTER]\nTIMEBASE=1/1000\nSTART=%d\nEND=%d\ntitle=%s\n'%
-        (r['offset']*1000,(r['offset']+12)*1000,r['title']) for r in rows),encoding='utf8')
-    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(pcm),'-i',str(meta),
-                    '-map_metadata','1','-map_chapters','1','-c:a','aac','-b:a','112k','-movflags','+faststart',
-                    str(OUT/'island-audio-preview.m4a')],check=True)
-    page.close()
-    return {'tracks':rows,'stackedCues':peak}
+        music_trim={'凝露':.295,'仓':.861,'亚特兰蒂斯':.490,'四津':1.641}
+        for file,start,seconds in clips:
+            data=subprocess.check_output(['ffmpeg','-v','error','-ss',str(start),'-i',str(file),'-t',str(seconds),
+                '-af',f'volume={music_trim.get(file.stem,1)},afade=t=in:d=0.015,afade=t=out:st={max(0,seconds-.25)}:d=0.25',
+                '-ar','32000','-ac','2','-f','s16le','-'])
+            rows.append({'name':file.stem,'offset':round(wav.getnframes()/32000,2),'seconds':len(data)/128000})
+            wav.writeframes(data);wav.writeframes(bytes(12800))
+    subprocess.run(['ffmpeg','-v','error','-y','-i',str(pcm),'-c:a','aac','-b:a','128k',
+                    '-movflags','+faststart',str(OUT/'island-audio-preview.m4a')],check=True)
+    return rows
 
 def harbour(browser,url):
     page=browser.new_page(viewport={'width':1024,'height':850})
@@ -76,6 +40,17 @@ def harbour(browser,url):
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.add_init_script("""Element.prototype.requestPointerLock=()=>Promise.resolve();
       localStorage.setItem('slimefable.web.save.v1',JSON.stringify({v:1,quality:'low',homeClockMinute:800}));""")
+    page.add_init_script("""const urls=new WeakMap(),buffers=new WeakMap();
+      window.soundStarts=[];window.readySounds=[];
+      const read=Response.prototype.arrayBuffer;
+      Response.prototype.arrayBuffer=async function(){const bytes=await read.call(this);urls.set(bytes,this.url);return bytes};
+      const decode=BaseAudioContext.prototype.decodeAudioData;
+      BaseAudioContext.prototype.decodeAudioData=async function(bytes){const buffer=await decode.call(this,bytes);
+        const url=urls.get(bytes);if(url){buffers.set(buffer,url);readySounds.push(url.split('/').pop())};return buffer};
+      const start=AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start=function(...args){const url=buffers.get(this.buffer);
+        if(url)soundStarts.push(url.split('/').pop());return start.apply(this,args)};
+    """)
     page.goto(url,wait_until='domcontentloaded')
     page.wait_for_function("window.__game?.state==='play' && __slime.ready",timeout=180000)
     print('Harbour ready',flush=True)
@@ -93,16 +68,67 @@ def harbour(browser,url):
         positions[island]=m['center']
     tracks={}
     for island,pos in positions.items():
-        info=page.evaluate("""([x,z])=>{
-            at(0,-600);at(x,z);
-            const titles=[],gaps=[];
-            for(let i=0;i<3;i++){a.nextAt=0;a.tick();titles.push(a.playing.title);
-              a.playing.end=a.ctx.currentTime-.01;a.tick();gaps.push(a.nextAt-a.ctx.currentTime);
-              if(a.playing)throw Error('missing silence');}
-            return {island:a.scene.island,titles,gaps};}""",pos)
-        assert info['island']==island and len(set(info['titles']))==3 and all(19.9<=d<=40 for d in info['gaps']),info
+        page.evaluate("([x,z])=>at(x,z)",pos)
+        page.wait_for_function("id=>a.current===id && a.media.readyState>=2 && !a.media.paused && a.media.currentTime>.12",arg=island,timeout=20000)
+        info=page.evaluate("()=>({island:a.scene.island,file:decodeURIComponent(a.media.currentSrc).split('/').pop(),duration:a.media.duration,loop:a.media.loop})")
+        assert info['island']==island and info['loop'] and info['duration']>120,info
+        assert info['file'].startswith({'home':'凝露','cangque':'仓','atlantis':'亚特兰蒂斯','four-harbors':'四津'}[island]),info
+        # Read the actual game music bus. An advancing media clock alone can also occur for silence.
+        peak=page.evaluate("""async ()=>{
+          a.probe??=a.ctx.createAnalyser();a.trackGain.connect(a.probe);
+          a.media.currentTime=16;
+          const pcm=new Float32Array(a.probe.fftSize);let peak=0;
+          for(let i=0;i<24&&peak<.001;i++){
+            await new Promise(r=>setTimeout(r,80));a.probe.getFloatTimeDomainData(pcm);
+            for(const n of pcm)peak=Math.max(peak,Math.abs(n));
+          }
+          a.trackGain.disconnect(a.probe);return peak;
+        }""")
+        assert peak>.001,(island,peak)
+        info['busPeakAt16s']=peak
         tracks[island]=info
-    assert page.evaluate("()=>{at(0,-600);return a.scene.island}") is None
+    page.evaluate("()=>at(0,-600)")
+    page.wait_for_function("a.scene.island===null && a.media.paused")
+    page.evaluate("""()=>{at(2,17);window.tickSlime=(n)=>{for(let i=0;i<n;i++){s.movement(.016,s.elapsed+i*.016);g.updateSound(.016);s.renderCombat(()=>{});}};
+      s.teleport([2,s.world.support(2,17,100,true)??0,17]);s.grounded=true;s.swimming=false;s.inputLock=false;
+      s.jump();tickSlime(90);
+      s.keys.add('KeyW');tickSlime(9);
+    }""")
+    page.wait_for_function("['jump-jelly.ogg','landing.ogg','ue-crawl.ogg'].every(k=>soundStarts.includes(k))")
+    before=page.evaluate("soundStarts.filter(k=>k==='ue-crawl.ogg').length")
+    page.evaluate("()=>{tickSlime(10);}")
+    assert page.evaluate("soundStarts.filter(k=>k==='ue-crawl.ogg').length")==before
+    page.evaluate("()=>{s.keys.clear();tickSlime(40);s.setElement(5,true);s.attack();tickSlime(15);}")
+    assert page.evaluate("!a.movement.layers.has('slime/ue-crawl.ogg')")
+    page.wait_for_function("soundStarts.includes('attack.ogg')")
+    page.evaluate("""()=>{const x=2,z=-63,h=s.world.fluid(x,z);if(h===null)throw Error('missing sea test point');
+      s.teleport([x,h+.5,z]);s.grounded=false;s.swimming=false;s.velocity=[0,-1,0];s.keys.clear();
+      tickSlime(28);s.keys.add('KeyW');tickSlime(12);s.keys.clear();
+      if(!s.swimming)throw Error('water contact '+JSON.stringify({h,p:s.position,v:s.velocity,ground:s.grounded}));}""")
+    page.wait_for_function("['water-in.ogg','water-loop.ogg'].every(k=>soundStarts.includes(k))")
+    page.evaluate("""()=>{const w=__app.director.weather;
+      Object.assign(w,{rain:1,wind:.92,snow:0,cover:0,wet:1});at(-6.4,-5);}""")
+    page.wait_for_function("soundStarts.includes('river.ogg')")
+    page.evaluate("""()=>{const w=__app.director.weather;
+      const x=10,z=48;at(x,z);s.position[1]=s.world.support(x,z,100,true)??0;
+      s.grounded=true;s.swimming=false;s.velocity=[3,0,0];g.updateSound(1);
+      w.cover=1;g.updateSound(1);
+    }""")
+    page.wait_for_function("['river.ogg','rain-close.ogg','wind-gust.ogg','thunder.ogg'].every(k=>soundStarts.includes(k)) && soundStarts.some(k=>k.startsWith('snow-'))")
+    page.evaluate("""()=>{const w=__app.director.weather;w.rain=0;w.wet=0;w.snow=0;w.cover=0;
+      const found=g.sound.surface.bind(g.sound);let sand=false;
+      g.sound.surface=k=>{if(k==='sand')sand=true;found(k)};
+      try{
+        for(let z=-62;z<30&&!sand;z+=2)for(let x=0;x<85&&!sand;x+=2){
+          const y=s.world.terrain(x,z),water=s.world.fluid(x,z);
+          if(y===null||(water!==null&&y<water))continue;
+          s.position=[x,y,z];s.grounded=true;s.swimming=false;s.velocity=[3,0,0];g.updateSound(.65);
+        }
+      }finally{g.sound.surface=found;}
+      if(!sand)throw Error('no dry sand contact');
+    }""")
+    page.wait_for_function("soundStarts.some(k=>k.startsWith('sand-'))")
+    sounds=page.evaluate("Array.from(new Set(soundStarts))")
     events=page.evaluate("""()=>{
       const angler=g.oceanAdventure.angling,spot=g.zones.interactables.find(i=>i.id==='fish-harbor-pier');
       const ctx=a.ctx,osc=ctx.createOscillator.bind(ctx),noise=ctx.createBufferSource.bind(ctx);
@@ -127,7 +153,7 @@ def harbour(browser,url):
     }""")
     assert all(events[k]>0 for k in ['cast','float','bite','reel','caught','net','rim']),events
     assert events['duck'] and events['netState']=='netDrop' and events['rimState']=='rebound',events
-    page.evaluate("()=>{at(2,17);a.nextAt=0;a.tick();g.pauseGame()}")
+    page.evaluate("()=>{at(2,17);g.pauseGame()}")
     page.locator('.audio-settings summary:visible').click()
     page.get_by_label('音乐音量',exact=True).focus()
     page.keyboard.press('Home')
@@ -145,7 +171,7 @@ def harbour(browser,url):
     page.evaluate("()=>{g.toTitle()}")
     page.locator('.layer-title .audio-settings summary').click()
     assert page.get_by_label('动作音效音量',exact=True).input_value()=='100'
-    page.evaluate("""()=>{window.saved=a.playing;Object.defineProperty(document,'hidden',{value:true,configurable:true});
+    page.evaluate("""()=>{window.saved=a.media.currentTime;Object.defineProperty(document,'hidden',{value:true,configurable:true});
       document.dispatchEvent(new Event('visibilitychange'));}""")
     page.wait_for_function("a.ctx.state==='suspended'")
     before=page.evaluate('a.ctx.currentTime')
@@ -153,7 +179,7 @@ def harbour(browser,url):
     assert abs(page.evaluate('a.ctx.currentTime')-before)<.01
     page.evaluate("()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));}")
     page.wait_for_function("a.ctx.state==='running'")
-    assert page.evaluate("a.playing===window.saved")
+    assert page.evaluate("Math.abs(a.media.currentTime-window.saved)<.6")
     # Both routes into the existing help dialog must survive the legacy audio changes.
     page.evaluate("localStorage.setItem('slimefable-match-muted-v1','1')")
     page.goto(url+'level.html?id=0101-match',wait_until='domcontentloaded')
@@ -173,7 +199,7 @@ def harbour(browser,url):
         assert not scroll.is_visible()
     assert not errors,errors
     page.close()
-    return {'rotation':tracks,'events':events,'settings':stored,'resumeSameSong':True,'helpSizes':['390x760','960x540']}
+    return {'islands':tracks,'recordings':sounds,'events':events,'settings':stored,'resumeSameSong':True,'helpSizes':['390x760','960x540']}
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
@@ -182,7 +208,7 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         browser=pw.chromium.launch(channel='chrome',headless=True,args=['--enable-unsafe-webgpu','--ignore-gpu-blocklist'])
         if args.only!='harbour':
-            data=preview(browser,Path(tmp))
+            data=preview(Path(tmp))
             (OUT/'island-audio-samples.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
         if args.only!='preview':
             with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(ROOT/'dist'))) as server:

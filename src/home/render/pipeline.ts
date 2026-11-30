@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import {ISLAND_FILMIC} from './filmic';
 import {PhysicalAtmosphere} from './atmosphere';
 import {DynamicIBL} from './ibl';
-import {createHomeMaterialFactory} from './pbr-materials';
+import {createHomeMaterialFactory, setWatercolorMaterialWeight} from './pbr-materials';
+import {getRenderStyle} from './style-pref';
 import {clampRenderParams, type HomeRenderParams} from './params';
 import {CALIBRATED_PARAMS} from './calibrated-params';
 import {PerfHud} from './perf-hud';
@@ -67,6 +68,8 @@ export interface PostProcessHook extends HomePassPlugin {
     params: HomeRenderParams;
     gtaoEnabled: boolean;
     shaftsEnabled: boolean;
+    watercolorStyle?: boolean;
+    painterlyTier?: 0 | 1 | 2;
     resolvedTarget: THREE.WebGLRenderTarget;
   }): void;
 }
@@ -181,6 +184,7 @@ export class HomeRenderPipeline {
 
   gtaoEnabled = true;
   shaftsEnabled = true;
+  painterlyTier: 0 | 1 | 2 = 2;
   msaaSamples = 4;
   reflScale = 0.42;
   reflEvery = 1;
@@ -465,9 +469,11 @@ export class HomeRenderPipeline {
     reflEvery?: number;
     ssr?: boolean;
     minScale?: number;
+    painterlyTier?: 0 | 1 | 2;
   }) {
     this.gtaoEnabled = opts.gtao;
     this.shaftsEnabled = opts.volumetricShafts;
+    if (opts.painterlyTier !== undefined) this.painterlyTier = opts.painterlyTier;
     const urlMsaa = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('msaa') : null;
     const msaa = urlMsaa !== null ? Math.max(0, Math.min(8, Number(urlMsaa) | 0)) : opts.msaa;
     if (this.hdrTarget.samples !== msaa) {
@@ -647,6 +653,10 @@ export class HomeRenderPipeline {
    */
   private warmupTick(dt: number) {
     if ((this.warmupIn -= dt) > 0) return;
+    this.prepareScenePrograms();
+  }
+
+  prepareScenePrograms() {
     this.warmupIn = 2;
     let meshes = 0;
     this.mirrorSkip.length = 0;
@@ -663,7 +673,15 @@ export class HomeRenderPipeline {
     } else this.detailHidden.fill(0);
     if (meshes === this.warmedMeshes) return;
     this.warmedMeshes = meshes;
-    this.renderer.compile(this.scene, this.camera);
+    // The world is rendered to linear HDR. Compiling against the default framebuffer
+    // creates a separate set of sRGB programs whenever a skill changes the mesh count.
+    const previous = this.renderer.getRenderTarget();
+    try {
+      this.renderer.setRenderTarget(this.hdrTarget);
+      this.renderer.compile(this.scene, this.camera);
+    } finally {
+      this.renderer.setRenderTarget(previous);
+    }
   }
   private warmupIn = 0.5;
   private warmedMeshes = 0;
@@ -979,6 +997,9 @@ export class HomeRenderPipeline {
       w.uUsePlanar.value = 1;
     }
 
+    const wcEnabled = getRenderStyle() === 'watercolor';
+    setWatercolorMaterialWeight(wcEnabled ? this.params.watercolorGrade * (1 - islandLook) : 0);
+
     // 3. Main HDR pass; the first water draw captures the opaque copy mid-pass
     let actorInScene = false;
     this.drawOceanActor = slime?.inOcean ? () => {
@@ -1021,6 +1042,8 @@ export class HomeRenderPipeline {
         params: this.params,
         gtaoEnabled: this.gtaoEnabled,
         shaftsEnabled: this.shaftsEnabled,
+        watercolorStyle: wcEnabled,
+        painterlyTier: this.painterlyTier,
         resolvedTarget: this.resolvedTarget,
       });
     } else {
@@ -1046,7 +1069,8 @@ export class HomeRenderPipeline {
     const resolvedColor = spell?.resolve(magicColor,magicDepth,this.camera,
       this.resolvedTarget.width,this.resolvedTarget.height) ?? this.resolvedTarget.texture;
     this.blitMat.uniforms.tColor.value = resolvedColor;
-    this.blitMat.uniforms.uSharpen.value = Math.min(0.6, (1 - this.sceneScale) * 1.6);
+    // In watercolor mode disable harsh digital unsharp-mask so painterly edges stay soft
+    this.blitMat.uniforms.uSharpen.value = wcEnabled ? 0 : Math.min(0.6, (1 - this.sceneScale) * 1.6);
     this.quadMesh.material = this.blitMat;
     r.setRenderTarget(null);
     r.render(this.quadScene, this.quadCam);

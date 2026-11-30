@@ -119,7 +119,7 @@ export class DuelOpponent {
     if(def.slot==='Q'&&this.element!==3){
       if(!this.original){
         const foe=this;
-        this.original=new OriginalEffects({ctx:{scene:this.stage.scene,camera:this.steerCam,renderer:this.stage.renderer},world:this.actor.world,get position(){return foe.target.position;}},undefined);
+        this.original=new OriginalEffects({ctx:{scene:this.stage.scene,camera:this.steerCam,renderer:this.stage.renderer},world:this.actor.world,get position(){return foe.target.position;}},undefined,this.stage.opponentSpellLight);
       }
       this.original.start(this.element,new T.Vector3(...cast.aim));
       this.burst={def,age:0,hits:0,center:[...cast.aim],end:cast.origin.map((v,i)=>v+cast.forward[i]*def.range) as Vec};
@@ -200,6 +200,7 @@ export class DuelOpponent {
     this.model.pose(pose,this.clock);
   }
   dispose(){
+    this.stage.opponentSpellLight.intensity=0;
     this.model.group.removeFromParent();this.model.dispose();
     this.effects.dispose();this.slashes.dispose();this.original?.dispose();
     for(const o of [this.warning,this.cutLine]){o.removeFromParent();o.geometry.dispose();}
