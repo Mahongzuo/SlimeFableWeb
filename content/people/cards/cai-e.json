@@ -1,0 +1,40 @@
+{
+  "id": "cai-e",
+  "order": 414,
+  "name": "蔡锷",
+  "island": "cangque",
+  "era": "清末民初",
+  "field": "政治",
+  "aliases": [
+    "松坡"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "短发薄髭",
+    "深色立领外套"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.92,
+    "hair": "parted",
+    "dress": "jacket",
+    "cloth": "#2a3140",
+    "beard": "moustache",
+    "age": "young"
+  },
+  "story": {
+    "intro": "蔡锷，1882年生于湖南邵阳，1916年在日本病逝。他做过云南都督。袁世凯称帝时，他表示反对。",
+    "topics": [
+      {
+        "title": "云南都督",
+        "text": "他担任过云南都督。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%94%A1%E9%94%B7"
+      },
+      {
+        "title": "病逝日本",
+        "text": "1916年，他在日本病逝。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%94%A1%E9%94%B7"
+      }
+    ]
+  }
+}

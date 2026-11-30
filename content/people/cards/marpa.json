@@ -1,0 +1,40 @@
+{
+  "id": "marpa",
+  "order": 516,
+  "name": "玛尔巴",
+  "island": "four-harbors",
+  "era": "宋",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.05,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#3e2a24",
+    "accessory": "none",
+    "tool": "scroll",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "玛尔巴，约1012年生，1097年去世。他几次到印度求法，是米拉日巴的老师。",
+    "topics": [
+      {
+        "title": "译师",
+        "text": "他以翻译印度经论知名。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E5%B0%94%E5%B7%B4"
+      },
+      {
+        "title": "弟子",
+        "text": "米拉日巴出自他的门下。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E5%B0%94%E5%B7%B4"
+      }
+    ]
+  }
+}

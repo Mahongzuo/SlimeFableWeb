@@ -7,6 +7,7 @@ import {SportsMatch,flightPosition,type SportInput} from './sports-match';
 import type {Court} from './sports-park';
 import type {LifeData} from '../life/state';
 import type {SlimeCharacter} from '../slime/character';
+import {recordRoutineAction} from '../life/daily-routine';
 import {entrants,reward,settleSport,sportHelp,sportsLog,sportsNames,trainingToday,traitNames,type Athlete} from '../life/sports';
 import './sports.css';
 
@@ -47,7 +48,7 @@ export class SportsSession {
     if(this.active)return;
     this.court=c;this.result=null;this.previousText='';this.resultText='';this.choices=entrants(this.host.life,c.sport);
     this.count=Math.min(5,this.choices.length);this.doubles=false;this.my=[];this.them=[];
-    const s=this.host.slime;this.origin=[...s.position];this.locked=s.inputLock;s.inputLock=true;s.keys.clear();s.setMenuPointer('quickMenu',true);
+    const s=this.host.slime;this.origin=[...s.position];this.locked=s.inputLock;s.inputLock=true;s.keys.clear();s.setMenuPointer('sports',true);
     document.body.classList.add('sports-open');this.panel.hidden=false;this.lobby();
   }
   private title(label:string){
@@ -288,6 +289,7 @@ export class SportsSession {
     const m=this.match!,sport=this.court!.sport;
     this.result=settleSport(this.host.life,this.id,sport,m.rank,this.host.day());
     if(!this.result){this.stop();return;}
+    recordRoutineAction(this.host.life,'sport_match',1,this.host.day());
     this.host.save();this.resetInputs();const r=this.result;
     this.host.slime.setMood(r.rank===1?'Happy':'Surprised',1.4);
     this.panel.className='sports-panel';this.title(sportsNames[sport]+' · '+(sport==='swim'?'第 '+r.rank+' 名':r.rank===1?'获胜':'完赛'));
@@ -312,6 +314,6 @@ export class SportsSession {
   stop(){
     if(!this.court)return;
     this.clearMatch();this.resetInputs();this.result=null;this.help=false;this.helpView.hidden=true;this.panel.hidden=true;this.court=null;
-    document.body.classList.remove('sports-open');const s=this.host.slime;s.releaseDeck();s.inputLock=this.locked;s.teleport(this.origin);s.keys.clear();s.setMenuPointer('quickMenu',false);
+    document.body.classList.remove('sports-open');const s=this.host.slime;s.releaseDeck();s.inputLock=this.locked;s.teleport(this.origin);s.keys.clear();s.setMenuPointer('sports',false);
   }
 }

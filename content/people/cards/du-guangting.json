@@ -1,0 +1,49 @@
+{
+  "id": "du-guangting",
+  "order": 358,
+  "name": "杜光庭",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "冠冕长须",
+    "近黑袍挂着坠饰"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.06,
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#1c2830",
+    "trim": "#c6a56a",
+    "accent": "#f3ead8",
+    "accessory": "pendant",
+    "tool": "book",
+    "beard": "long",
+    "skin": "#c9a080",
+    "hairColor": "#4a443c",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《广成集》作者署杜光庭，唐。",
+    "topics": [
+      {
+        "title": "作者",
+        "text": "页上署作者杜光庭，并标明唐。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BB%A3%E6%88%90%E9%9B%86"
+      },
+      {
+        "title": "版本",
+        "text": "同页写《四部丛刊初编》本。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BB%A3%E6%88%90%E9%9B%86"
+      }
+    ]
+  }
+}

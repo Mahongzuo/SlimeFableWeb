@@ -1,0 +1,50 @@
+{
+  "id": "li-jing",
+  "order": 209,
+  "name": "李靖",
+  "island": "cangque",
+  "era": "唐",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "深蓝深衣与卷轴"
+  ],
+  "look": {
+    "height": 1.83,
+    "build": 1.08,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#1e3a5f",
+    "trim": "#e6c878",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》卷六十七列传第十七是李靖。",
+    "topics": [
+      {
+        "title": "李靖的列传",
+        "text": "这一卷列着李靖。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B767"
+      },
+      {
+        "title": "同卷的李勣",
+        "text": "同卷也列着李勣。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B767"
+      }
+    ]
+  }
+}

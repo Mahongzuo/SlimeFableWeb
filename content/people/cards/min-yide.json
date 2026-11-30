@@ -1,0 +1,42 @@
+{
+  "id": "min-yide",
+  "order": 578,
+  "name": "闵一得",
+  "island": "four-harbors",
+  "era": "清",
+  "field": "道教",
+  "aliases": [
+    "懒云"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "道冠或髻",
+    "宽袍"
+  ],
+  "look": {
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#5c4030",
+    "beard": "short",
+    "tool": "book",
+    "age": "elder",
+    "height": 1.66,
+    "build": 0.84
+  },
+  "story": {
+    "intro": "闵一得，1758年生，1836年去世，号懒云。他在金盖山编道书，丛书称为《古书隐楼藏书》。",
+    "topics": [
+      {
+        "title": "金盖山",
+        "text": "他在湖州金盖山。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%97%B5%E4%B8%80%E5%BE%97"
+      },
+      {
+        "title": "藏书",
+        "text": "《古书隐楼藏书》是他编的丛书。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%97%B5%E4%B8%80%E5%BE%97"
+      }
+    ]
+  }
+}

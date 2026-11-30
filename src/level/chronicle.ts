@@ -1,3 +1,4 @@
+import {output} from '../audio/mix';
 import {elementShortcut} from '../slime/elements';
 import './chronicle.css';
 import * as T from 'three';
@@ -129,7 +130,7 @@ function chime(freq: number, dur = 0.35, gainVal = 0.055) {
   gain.gain.setValueAtTime(0.0005, t);
   gain.gain.exponentialRampToValueAtTime(gainVal, t + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0005, t + dur);
-  osc.connect(gain).connect(audio.destination);
+  osc.connect(gain).connect(output(audio,'effects'));
   osc.start(t);
   osc.stop(t + dur + 0.02);
 }
@@ -256,10 +257,10 @@ function start() {
   ui.banner(`${dayLabel(day)} · ${year}`, spec.title);
 }
 
-function resume() {
+function resume(lockPointer = true) {
   if (phase === 'done') { location.reload(); return; }
   ui.panel(null);
-  slime.play();
+  slime.play(lockPointer);
   phase = 'play';
   ui.showHud(true);
   helper.hidden = false;
@@ -366,6 +367,7 @@ function handleInteract() {
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Enter' && phase === 'intro') { start(); return; }
+  if (e.code === 'Escape' && !e.repeat && phase === 'pause') { e.preventDefault(); resume(false); return; }
   if (phase !== 'play' || e.repeat) return;
   if (e.code === 'KeyF') handleInteract();
   if (e.code === 'KeyG' && spec.mode === 'relay') shootPad();

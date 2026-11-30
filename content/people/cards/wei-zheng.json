@@ -1,0 +1,52 @@
+{
+  "id": "wei-zheng",
+  "order": 230,
+  "name": "魏征",
+  "island": "cangque",
+  "era": "唐",
+  "field": "政治",
+  "aliases": [
+    "玄成"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "深青袍与卷轴"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.96,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#5c574e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#243c4a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "joined",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》写魏征，字玄成，巨鹿曲城人。",
+    "topics": [
+      {
+        "title": "字玄成",
+        "text": "本传写魏征，字玄成，巨鹿曲城人。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B771"
+      },
+      {
+        "title": "好读书",
+        "text": "同页写他好读书，多所通涉。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B771"
+      }
+    ]
+  }
+}

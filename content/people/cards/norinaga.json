@@ -1,0 +1,47 @@
+{
+  "id": "norinaga",
+  "order": 727,
+  "name": "本居宣长",
+  "island": "four-harbors",
+  "era": "松阪",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "本居宣长的发髻",
+    "本居宣长的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.76,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#3e4a3a",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "本居宣长，1730年生于伊势松阪，1801年去世。他写《古事记传》。",
+    "topics": [
+      {
+        "title": "松阪",
+        "text": "他住在伊势的松阪。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9C%AC%E5%B1%85%E5%AE%A3%E9%95%BF"
+      },
+      {
+        "title": "古事记传",
+        "text": "《古事记传》是他的主要著作。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9C%AC%E5%B1%85%E5%AE%A3%E9%95%BF"
+      }
+    ]
+  }
+}

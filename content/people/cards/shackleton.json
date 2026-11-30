@@ -1,0 +1,47 @@
+{
+  "id": "shackleton",
+  "order": 845,
+  "name": "欧内斯特·沙克尔顿",
+  "island": "atlantis",
+  "era": "南极",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "欧内斯特·沙克尔顿的旅途帽",
+    "欧内斯特·沙克尔顿的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.0,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "欧内斯特·沙克尔顿，1874年生，1922年去世。他的船耐力号被冰困住，船员后来获救。",
+    "topics": [
+      {
+        "title": "耐力号",
+        "text": "耐力号是那艘被冰困住的船。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AC%A7%E5%86%85%E6%96%AF%E7%89%B9%C2%B7%E6%B2%99%E5%85%8B%E5%B0%94%E9%A1%BF"
+      },
+      {
+        "title": "船员",
+        "text": "船员后来获救。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AC%A7%E5%86%85%E6%96%AF%E7%89%B9%C2%B7%E6%B2%99%E5%85%8B%E5%B0%94%E9%A1%BF"
+      }
+    ]
+  }
+}

@@ -1,7 +1,13 @@
 import {scorchCropMaterial} from '../magic/scorch-material';
 import {changeShells} from '../life/shell-wallet';
+import {bindStudioPointer} from './studio/pointer';
+import {connectedSelection,landQuote,lockedLayoutItems,toggleParcel} from './studio/land';
+import {createStudioLayout,STUDIO_LAYOUTS} from './studio/layouts';
+import {createStudioVisual,updateStudioVisual,studioItemId,studioCapabilities,studioDimensionLimits,propDimensions} from './studio/models';
+import {makeStroke,moveFencePoint,studioStrokeAt,STUDIO_BRUSHES,type StudioStroke,type BrushPoint} from './studio/terrain';
 import {BuildHistory} from './build-history';
 import {groundTile} from './jiangnan';
+import {AnimalNavigation,GroundAnimalSpace,animalYaw,groundAnimalBody} from './animal-navigation';
 import {updateGrassExclusions, type GrassExcludeBox} from './foliage/grass-ism';
 import {nativeLane, quayPavilion} from './layout';
 import {allOrchardTrees,TREE_SPECIES} from '../life/orchard';
@@ -17,7 +23,9 @@ import {VoxelEngine} from './voxel-engine';
 import {BUILTIN_VOXEL_BLUEPRINTS, VOXEL_ITEMS} from './voxel-catalog';
 import {RanchRuntime} from './ranch-runtime';
 import {addItem, ensureHome, type ExpandedTile, type ExpansionThemeId, type LifeData, type PlacedProp} from '../life/state';
-import {addHomeXp, grantStarterHomeFunds, isBuildItemUnlocked, isPresetUnlocked, recordHomeAction} from '../life/unlocks';
+import {addHomeXp, grantStarterHomeFunds, isBuildItemUnlocked, isPresetUnlocked} from '../life/unlocks';
+import {recordRoutineAction} from '../life/daily-routine';
+import {captureAutoBackup, deleteLayoutSnapshot, restoreLayoutSnapshot, saveLayoutSnapshot} from '../life/home-snapshots';
 import {evaluateHabitats, recordVisitorInteraction, type HabitatEvaluation} from '../life/habitat';
 import {chargeHomeSprinkler} from '../life/cultivation';
 import {
@@ -40,7 +48,7 @@ import {
   computeDynamicFrontier,
   computeExpandedBounds,
   EXPANSION_THEMES,
-  expansionCost,
+  expansionGroundAt, tileKey,
   resolveExpansionSlot,
 } from '../world/expansion';
 import {days} from '../../content/registry';
@@ -58,6 +66,8 @@ export interface HomeBuilderHost {
   env?: () => EncounterEnv;
   ground: (x: number, z: number) => number | null;
   fluid: (x: number, z: number) => number | null;
+  animalObstacles: (x:number,z:number)=>Iterable<Box>;
+  animalGround: (x:number,z:number)=>number|null;
   syncCollision: (boxes: Box[]) => void;
   syncExpansions?: (expansions: ExpandedTile[]) => void;
   farmRegistry?: FarmRegistry;
@@ -71,6 +81,7 @@ export interface HomeBuilderHost {
 
 interface LiveProp {
   data: PlacedProp;
+  boxes: Box[];
   model: SpawnedPackModel;
   badge?: any;
   disposeFarmPlot?: () => void;
@@ -85,6 +96,7 @@ interface LiveVisitor {
   target: [number, number];
   yaw: number;
   wait: number;
+  navigation: AnimalNavigation;
 }
 
 function souvenirNameById(id: string): string {
@@ -116,6 +128,7 @@ export class HomeBuilder {
   readonly frontier: FrontierRenderer;
   readonly voxels: VoxelEngine;
   readonly ranch: RanchRuntime;
+  private readonly animalSpace: GroundAnimalSpace;
 
   private lastFrontierFocus: [number, number] = [-30, 142];
   private readonly scales = [0.85, 1.0, 1.2];
@@ -127,7 +140,6 @@ export class HomeBuilder {
   readonly history = new BuildHistory();
   tool: BuildTool = 'place';
   presetId = '';
-  private movingId = '';
   private tiles: SpawnedPackModel[] = [];
   private groupPreview: SpawnedPackModel[] = [];
   private surfacePreview: SpawnedPackModel | null = null;
@@ -147,7 +159,32 @@ export class HomeBuilder {
   private camPitch = 0.72;
   private camDist = 20;
   private keys = new Set<string>();
-  private dragging = false;
+  private priorTouchAction = "";
+  private heldInput = false;
+  private pointer?:ReturnType<typeof bindStudioPointer>;
+  private selectedProp = '';
+  private selectedStrokeId = '';
+  private pending:string[] = [];
+  private layout = '';
+  private playerXZ:[number,number] = [0,0];
+  private brush = '';
+  private brushWidth = 2;
+  private strength = .6;
+  private level = 0;
+  private bed = .85;
+  private points:BrushPoint[] = [];
+  private actionStart:Vec = [0,0,0];
+  private handle = '';
+  private draftProp:PlacedProp|null = null;
+  private picked:LiveProp|undefined;
+  private toolsGroup:any;
+  private trace:any;
+  private handleGeo:any;
+  private handleMat:any;
+  private turnHeight = 0;
+  private shapePreview:SpawnedPackModel|null=null;
+  private redrawAt=0;
+  private duplicateTemplate:PlacedProp|null=null;
   private raycaster: any;
   private pointerNDC: any;
   private T: any;
@@ -172,6 +209,12 @@ export class HomeBuilder {
     this.ghostRing.layers.set(1);
     this.ghostGroup.add(this.ghostRing);
     this.root.add(this.ghostGroup);
+    this.toolsGroup=new this.T.Group();
+    this.root.add(this.toolsGroup);
+    this.handleGeo=new this.T.SphereGeometry(.22,12,10);
+    this.handleMat=new this.T.MeshBasicMaterial({color:0xf7b645,depthTest:false});
+    this.trace=new this.T.Line(new this.T.BufferGeometry(),new this.T.LineBasicMaterial({color:0xffc95f,depthTest:false}));
+    this.trace.renderOrder=30;this.trace.frustumCulled=false;this.root.add(this.trace);
     this.frontier = new FrontierRenderer(host.ctx);
 
     this.voxels = new VoxelEngine({
@@ -181,13 +224,15 @@ export class HomeBuilder {
       souvenirs: host.souvenirs,
     });
 
+    this.animalSpace = new GroundAnimalSpace(host.animalObstacles);
     this.ranch = new RanchRuntime({
       ctx: host.ctx,
       life: host.life,
       dayKey: host.dayKey,
       env: () => host.env?.() ?? {season: 0, weather: 'clear', hour: new Date().getHours(), historyDay: true},
-      ground: host.ground,
+      ground: host.animalGround,
       fluid: host.fluid,
+      animalSpace: this.animalSpace,
       voxelPens: () => this.voxels.fencedPastures,
       save: host.save,
       toast: host.toast,
@@ -206,10 +251,282 @@ export class HomeBuilder {
     this.listeners.push({target, type, fn: fn as EventListener});
   }
 
+  get studioState() {
+    const home=this.host.life.home!;
+    return {selection:this.props.get(this.selectedProp)?.data??null,selectedStroke:this.selectedStroke??null,
+      pending:[...this.pending],layout:this.layout,brush:this.brush,brushWidth:this.brushWidth,
+      strength:this.strength,level:this.level,bed:this.bed,creative:!!home.creative,player:this.playerXZ};
+  }
+  private get selectedStroke(){return this.host.life.home?.strokes?.find(s=>s.id===this.selectedStrokeId);}
+  suspendInput(suspend:boolean){this.heldInput=suspend;this.keys.clear();this.pointer?.reset();}
+  private clearSelection(){
+    this.selectedProp='';this.selectedStrokeId='';this.toolsGroup.clear();this.trace.visible=false;
+  }
+  private panScreen(dx:number,dy:number){
+    const unit=this.camDist/Math.max(300,this.host.ctx.renderer.domElement.clientHeight);
+    const c=Math.cos(this.camYaw),s=Math.sin(this.camYaw);
+    this.camFocus[0]-=(c*dx+s*dy)*unit;
+    this.camFocus[2]-=(-s*dx+c*dy)*unit;
+    this.camFocus[1]=this.host.ground(this.camFocus[0],this.camFocus[2])??.65;
+  }
+  private pickProp(){
+    const groups=[...this.props.values()].map(v=>v.model.group);
+    this.raycaster.layers.enableAll();
+    for(const hit of this.raycaster.intersectObjects(groups,true)){
+      let obj=hit.object;
+      while(obj && !obj.userData.placedId)obj=obj.parent;
+      if(obj)return this.props.get(obj.userData.placedId);
+    }
+    return this.closestProp();
+  }
+  private drawHandles(p=this.props.get(this.selectedProp)?.data){
+    this.toolsGroup.clear();
+    const add=(key:string,x:number,y:number,z:number)=>{
+      const mesh=new this.T.Mesh(this.handleGeo,this.handleMat);
+      mesh.userData.handle=key;mesh.position.set(x,y,z);mesh.layers.set(1);
+      mesh.renderOrder=35;mesh.scale.setScalar(Math.max(1,this.camDist/16));
+      this.toolsGroup.add(mesh);
+    };
+    if(p){
+      const def=BUILD_ITEMS[p.itemId], cap=studioCapabilities(p.itemId);
+      const size=propDimensions(def,p),c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+      if(cap?.dimensions){
+        for(const sign of [-1,1]){
+          add('width'+sign,p.x+c*sign*size.width/2,p.y+.55,p.z-s*sign*size.width/2);
+          add('depth'+sign,p.x+s*sign*size.depth/2,p.y+.55,p.z+c*sign*size.depth/2);
+        }
+      }
+      if(cap?.ridge)add('ridge',p.x,p.y+3.25+(p.ridgeRise??size.width*.37),p.z);
+    }else if(this.selectedStroke){
+      const stroke=this.selectedStroke;
+      if(stroke.type==='fence')stroke.p.forEach(([x,z],i)=>add('knot'+i,x,(this.host.ground(x,z)??0)+.65,z));
+      this.line(stroke.p);
+    }
+    this.toolsGroup.updateMatrixWorld(true);
+  }
+  private line(points:BrushPoint[]){
+    const values=points.map(([x,z])=>new this.T.Vector3(x,Math.max(this.host.ground(x,z)??0,this.host.fluid(x,z)??-Infinity)+.12,z));
+    this.trace.geometry.dispose();
+    this.trace.geometry=new this.T.BufferGeometry().setFromPoints(values);
+    this.trace.layers.set(1);this.trace.visible=values.length>1;
+  }
+  private cursorKey='';
+  private brushCursor(){
+    const [x,,z]=this.ghostPos,key=[x,z,this.brushWidth,this.brush].join('/');
+    if(this.cursorKey===key&&this.trace.visible)return;
+    this.cursorKey=key;
+    this.line(Array.from({length:33},(_,i)=>[x+Math.cos(i*Math.PI/16)*this.brushWidth/2,z+Math.sin(i*Math.PI/16)*this.brushWidth/2]));
+  }
+  private beginGesture(){
+    this.actionStart=[...this.ghostPos];this.turnHeight=0;this.handle='';this.draftProp=null;this.picked=undefined;
+    if(this.expandMode||this.voxelMode||!this.pointerHit)return;
+    if(this.brush){this.points=[[this.ghostPos[0],this.ghostPos[2]]];return;}
+    this.raycaster.layers.enableAll();
+    this.handle=this.raycaster.intersectObjects(this.toolsGroup.children,false)[0]?.object.userData.handle??'';
+    if(!this.handle && !this.demolishMode && !this.presetId && !this.duplicateTemplate &&
+      (this.tool==='move'||this.tool==='place')) this.picked=this.pickProp();
+  }
+  private draftScale(p:PlacedProp,draft:PlacedProp){
+    const def=BUILD_ITEMS[p.itemId],live=this.props.get(p.id)!;
+    const base=def.sourceId?propDimensions(def,p):{width:def.width,depth:def.depth};
+    const size=propDimensions(def,draft);
+    live.model.group.scale.set(size.width/base.width,def.sourceId?1:draft.scale,size.depth/base.depth);
+    live.model.group.position.set(draft.x,draft.y,draft.z);
+  }
+  private dragGesture(dx:number,dy:number){
+    if(this.expandMode||this.voxelMode||!this.pointerHit)return;
+    const [x,,z]=this.ghostPos;
+    if(this.brush){
+      const last=this.points.at(-1);
+      if(this.points.length<4096 && (!last||Math.hypot(x-last[0],z-last[1])>=.25)){this.points.push([x,z]);this.line(this.points);}
+      return;
+    }
+    const stroke=this.selectedStroke;
+    if(this.handle.startsWith('knot') && stroke){
+      const draft=moveFencePoint(stroke,Number(this.handle.slice(4)),x,z,this.host.life.home!.expansions);
+      if(draft)this.line(draft.p);
+      return;
+    }
+    const p=this.handle?this.props.get(this.selectedProp)?.data:this.picked?.data;
+    if(!p){this.panScreen(dx,dy);return;}
+    if(this.selectedProp!==p.id){this.clearSelection();this.selectedProp=p.id;this.tool='move';}
+    const size=propDimensions(BUILD_ITEMS[p.itemId],p), cap=studioCapabilities(p.itemId);
+    const limits=studioDimensionLimits(BUILD_ITEMS[p.itemId],p);
+    const draft={...p},c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+    if(this.handle==='ridge'&&cap?.ridge){
+      this.turnHeight-=dy*this.camDist/550;
+      draft.ridgeRise=Math.min(4,Math.max(.35,(p.ridgeRise??size.width*.37)+this.turnHeight));
+    }else if(this.handle.startsWith('width')){
+      draft.width=Math.max(limits.minWidth,Math.min(limits.maxWidth,size.width+2*Number(this.handle.slice(5))*((x-this.actionStart[0])*c-(z-this.actionStart[2])*s)));
+    }else if(this.handle.startsWith('depth')){
+      draft.depth=Math.max(limits.minDepth,Math.min(limits.maxDepth,size.depth+2*Number(this.handle.slice(5))*((x-this.actionStart[0])*s+(z-this.actionStart[2])*c)));
+    }else{
+      draft.x=p.x+x-this.actionStart[0];draft.z=p.z+z-this.actionStart[2];draft.y=this.propHeight(draft);
+    }
+    this.draftProp=draft;
+    this.draftScale(p,draft);
+    if (this.handle && BUILD_ITEMS[p.itemId].sourceId && performance.now()>=this.redrawAt){
+      this.redrawAt=performance.now()+100;
+      const live=this.props.get(p.id)!,preview=this.createVisual(BUILD_ITEMS[p.itemId],0,draft);
+      preview.group.position.set(draft.x,draft.y,draft.z);preview.group.rotation.y=draft.yaw;
+      this.shapePreview?.dispose();this.shapePreview=preview;
+      this.root.add(preview.group);
+      live.model.group.visible=false;
+    }
+    this.drawHandles(draft);
+  }
+  private cancelGesture(){
+    this.shapePreview?.dispose();this.shapePreview=null;this.redrawAt=0;
+    if(this.draftProp){
+      const live=this.props.get(this.draftProp.id);
+      if(live){this.draftScale(live.data,live.data);live.model.group.visible=true;}
+    }
+    this.points=[];this.picked=undefined;this.handle='';this.draftProp=null;
+    this.trace.visible=false;this.drawHandles();
+  }
+  private endGesture(e:PointerEvent,moved:boolean){
+    const [x,,z]=this.ghostPos;
+    if(this.brush){
+      if(!this.points.length)return;
+      if(this.pointerHit)this.points.push([x,z]);
+      const home=this.host.life.home!;
+      const stroke=this.pointerHit&&makeStroke(this.brush,this.points,{width:this.brushWidth,strength:this.strength,level:this.level,bed:this.bed},home.expansions,this.host.ground);
+      this.cancelGesture();
+      if(stroke)this.writeStroke(stroke);
+      else this.host.toast('笔刷须完整落在已购扩建地内；湖泊请圈出面积');
+      return;
+    }
+    if(moved){
+      const draft=this.draftProp,stroke=this.selectedStroke,knot=this.handle;
+      this.cancelGesture();
+      if(draft)this.commitProp(draft);
+      else if(stroke&&knot.startsWith('knot')){
+        const updated=moveFencePoint(stroke,Number(knot.slice(4)),x,z,this.host.life.home!.expansions);
+        if(updated)this.writeStroke(updated);
+      }
+      return;
+    }
+    if(this.handle){this.cancelGesture();return;}
+    if(this.expandMode){
+      const id=this.frontier.pickSlot(this.raycaster);if(id)this.selectFrontierSlot(id);return;
+    }
+    if(this.voxelMode){this.clickVoxel(e.shiftKey||e.altKey,e.altKey);return;}
+    if(this.picked){
+      const p=this.picked.data;this.setTool('move');this.selectedProp=p.id;this.selectedItemId=p.itemId;
+      this.drawHandles();this.host.onChange?.();return;
+    }
+    if(this.tool==='move'){
+      this.clearSelection();this.selectedStrokeId=studioStrokeAt(this.host.life.home!.strokes??[],x,z)?.id??'';
+      this.drawHandles();this.host.onChange?.();return;
+    }
+    this.clickGround();
+  }
+  private propHeight(p:PlacedProp){
+    const ground=this.host.ground(p.x,p.z)??p.y,water=this.host.fluid(p.x,p.z);
+    return BUILD_ITEMS[p.itemId].waterAllowed&&water!==null?Math.max(water,ground):ground;
+  }
+  private writeStroke(stroke:StudioStroke|null,removeId=''){
+    const before=this.history.begin(this.host.life),home=this.host.life.home!;
+    const strokes=home.strokes??(home.strokes=[]),id=stroke?.id??removeId;
+    const index=strokes.findIndex(s=>s.id===id);
+    if(stroke && index<0)strokes.push(stroke);
+    else if(index>=0)strokes.splice(index,1,...(stroke?[stroke]:[]));
+    else return;
+    this.syncTerrain();
+    const changed=stroke??before.strokes?.find(s=>s.id===removeId);
+    if(changed){
+      const affected=[changed,before.strokes?.find(s=>s.id===changed.id)].filter((s):s is StudioStroke=>!!s);
+      const extents=affected.map(s=>({
+        minX:Math.min(...s.p.map(pt=>pt[0]))-s.w/2, maxX:Math.max(...s.p.map(pt=>pt[0]))+s.w/2,
+        minZ:Math.min(...s.p.map(pt=>pt[1]))-s.w/2, maxZ:Math.max(...s.p.map(pt=>pt[1]))+s.w/2,
+      }));
+      for(const p of home.placed){
+        const def=BUILD_ITEMS[p.itemId];if(!def)continue;
+        const size=propDimensions(def,p),pad=Math.hypot(size.width,size.depth)/2;
+        if(!extents.some(r=>p.x+pad>=r.minX&&p.x-pad<=r.maxX&&p.z+pad>=r.minZ&&p.z-pad<=r.maxZ))continue;
+        const y=this.propHeight(p);
+        if(Math.abs(y-p.y)<.002 && !def.sourceId)continue;
+        this.unmount(p.id);p.y=y;this.mountProp(p);
+      }
+    }
+    this.drawHandles();this.finishEdit(before);
+  }
+  private commitProp(draft:PlacedProp){
+    const home=this.host.life.home!;
+    const reason=this.placementProblem(draft,[...(this.host.nativeFootprints??[]),...home.placed.filter(p=>p.id!==draft.id)]);
+    if(reason){this.host.toast(reason);return;}
+    const saved=home.placed.find(p=>p.id===draft.id);
+    if(!saved)return;
+    const before=this.history.begin(this.host.life);
+    this.unmount(saved.id);Object.assign(saved,draft);this.mountProp(saved);this.drawHandles();this.finishEdit(before);
+  }
+  studioAction(action:string,value?:any){
+    if(!this.active || this.heldInput)return;
+    const home=ensureHome(this.host.life),live=this.props.get(this.selectedProp),stroke=this.selectedStroke;
+    if(action==='creative'){home.creative=value===undefined?!home.creative:!!value;this.host.save();}
+    else if(action==='layout')this.layout=STUDIO_LAYOUTS.some(l=>l.id===value)?value:'';
+    else if(action==='cancelExpand'){this.pending=[];this.selectedSlotId=null;this.layout='';this.setExpandMode(false);}
+    else if(action==='brush'){
+      const def=STUDIO_BRUSHES.find(b=>b.id===value);if(!def)return;
+      this.setTool('move');this.brush=def.id;this.brushWidth=def.width;
+    }else if(['brushWidth','strength','level','bed'].includes(action)&&Number.isFinite(value)){
+      if(action==='brushWidth')this.brushWidth=Math.min(7,Math.max(.55,value));
+      if(action==='strength')this.strength=Math.min(1.5,Math.max(.1,value));
+      if(action==='level')this.level=Math.min(3,Math.max(-3,value));
+      if(action==='bed')this.bed=Math.min(4,Math.max(.2,value));
+    }else if(['selectTool','clearSelection','deselect'].includes(action)){this.setTool('move');}
+    else if(action==='duplicate'&&live){
+      const source={...live.data};this.selectItem(source.itemId);this.duplicateTemplate=source;
+      this.previewYaw=source.yaw;this.previewScaleIdx=1;this.ghostAssetKey='';this.refreshGhostModel();
+    }else if(action==='delete'){
+      if(stroke){this.clearSelection();this.writeStroke(null,stroke.id);return;}
+      if(live){
+        const before=this.history.begin(this.host.life);this.removeProp(live.data);this.clearSelection();this.finishEdit(before);return;
+      }
+    }else if(action==='edit' && live && value){
+      const p={...live.data},cap=studioCapabilities(p.itemId);
+      const limits=studioDimensionLimits(BUILD_ITEMS[p.itemId],p);
+      for(const key of ['width','depth','ridgeRise','yaw','scale'] as const){
+        if(!Number.isFinite(value[key]))continue;
+        if((key==='width'||key==='depth')&&!cap?.dimensions || key==='ridgeRise'&&!cap?.ridge)continue;
+        if(key==='yaw')p.yaw=value.yaw;
+        else if(key==='width')p.width=Math.max(limits.minWidth,Math.min(limits.maxWidth,value.width));
+        else if(key==='depth')p.depth=Math.max(limits.minDepth,Math.min(limits.maxDepth,value.depth));
+        else p[key]=Math.max(key==='scale'?.2:.35,Math.min(4,value[key]));
+      }
+      if(cap?.cabin){
+        if(['cedar','dark','pale'].includes(value.wood))p.wood=value.wood;
+        if(typeof value.deck==='boolean')p.deck=value.deck;
+        if(typeof value.chimney==='boolean')p.chimney=value.chimney;
+      }
+      this.commitProp(p);return;
+    }else if(action==='strokeEdit'&&stroke&&value){
+      const base=this.host.ground(...stroke.p[0])??0;
+      const next=makeStroke(stroke.type,stroke.p,{width:value.w??value.width??stroke.w,
+        strength:value.strength??stroke.strength,bed:value.bed??stroke.bed,
+        level:0},home.expansions,this.host.ground);
+      if(!next){this.host.toast('调整后笔刷超出领地');return;}
+      const water=Number.isFinite(value.level)?value.level:stroke.level;
+      this.writeStroke({...next,id:stroke.id,level:water,target:stroke.target,p:stroke.p,knots:stroke.knots});return;
+    }
+    this.host.onChange?.();
+  }
+  private removeProp(p:PlacedProp){
+    const home=this.host.life.home!;
+    this.unmount(p.id);home.placed.splice(home.placed.findIndex(q=>q.id===p.id),1);
+    delete home.souvenirSlots[p.id];delete this.host.life.plots['home-plot-'+p.id];
+    if(home.machines)delete home.machines[p.id];if(home.fishing?.ponds)delete home.fishing.ponds[p.id];
+    changeShells(this.host.life,p.paidShells??BUILD_ITEMS[p.itemId].price,'refund','build');
+  }
+
   private bindEvents() {
     const dom = this.host.ctx.renderer.domElement;
+    this.on(dom,'contextmenu',e=>{if(this.active)e.preventDefault();});
     this.on(window, 'keydown', e => {
-      if (!this.active) return;
+      if (!this.active || this.heldInput || (e.target as HTMLElement)?.matches?.('input,select,textarea')) return;
+      if (!e.repeat && ['Delete','Backspace'].includes(e.code) && (this.selectedProp || this.selectedStrokeId)) {
+        e.preventDefault();this.studioAction('delete');return;
+      }
       if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyR', 'ShiftLeft', 'ShiftRight', 'Backspace', 'Delete'].includes(e.code)) {
         this.keys.add(e.code);
       }
@@ -217,6 +534,12 @@ export class HomeBuilder {
         e.preventDefault(); this.restore(e.shiftKey || e.code === 'KeyY'); return;
       }
       if (!e.repeat) {
+        if(this.selectedProp && ['KeyQ','KeyE','KeyR'].includes(e.code)){
+          const p=this.props.get(this.selectedProp)!.data;
+          if(e.code==='KeyR')this.transform(true);
+          else this.studioAction('edit',{yaw:p.yaw+(e.code==='KeyQ'?1:-1)*Math.PI/12});
+          return;
+        }
         if (e.code === 'KeyQ') {
           if (this.voxelMode) { this.voxelRot = (this.voxelRot + 1) % 4; this.host.toast(`积木朝向：${this.voxelRot * 90}°`, 1000); }
           else this.previewYaw += Math.PI / 12;
@@ -230,46 +553,20 @@ export class HomeBuilder {
       }
     });
     this.on(window, 'keyup', e => this.keys.delete(e.code));
-    this.on(dom, 'pointermove', e => {
-      if (!this.active) return;
-      const rect = dom.getBoundingClientRect();
-      this.pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      this.pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      if (this.dragging) {
-        this.camYaw -= e.movementX * 0.006;
-        this.camPitch = Math.max(0.32, Math.min(1.28, this.camPitch + e.movementY * 0.005));
-      } else if (this.expandMode) {
-        this.raycaster.setFromCamera(this.pointerNDC, this.host.ctx.camera);
-        this.frontier.setHoveredSlot(this.frontier.pickSlot(this.raycaster));
-      } else {
+    this.pointer=bindStudioPointer(dom,{
+      active:()=>this.active&&!this.heldInput,
+      aim:(x,y)=>{
+        const r=dom.getBoundingClientRect();
+        this.pointerNDC.set((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);
         this.updatePointerWorld();
-      }
-    });
-    this.on(dom, 'pointerdown', e => {
-      if (!this.active) return;
-      if (e.button === 2) {
-        this.dragging = true;
-        return;
-      }
-      if (e.button === 0) {
-        const rect = dom.getBoundingClientRect();
-        this.pointerNDC.set((e.clientX - rect.left) / rect.width * 2 - 1, 1 - (e.clientY - rect.top) / rect.height * 2);
-        if (this.expandMode) {
-          this.raycaster.setFromCamera(this.pointerNDC, this.host.ctx.camera);
-          const hitSlot = this.frontier.pickSlot(this.raycaster);
-          if (hitSlot) this.selectFrontierSlot(hitSlot);
-          return;
-        }
-        this.updatePointerWorld();
-        if (this.voxelMode) {
-          this.clickVoxel(e.shiftKey || e.altKey, e.altKey);
-          return;
-        }
-        this.clickGround();
-      }
-    });
-    this.on(window, 'pointerup', e => {
-      if (e.button === 2) this.dragging = false;
+      },
+      begin:()=>this.beginGesture(),
+      drag:(dx,dy)=>this.dragGesture(dx,dy),
+      end:(e,moved)=>this.endGesture(e,moved),
+      cancel:()=>this.cancelGesture(),
+      pan:(dx,dy)=>this.panScreen(dx,dy),
+      zoom:ratio=>{this.camDist=Math.max(8,Math.min(70,this.camDist*ratio));},
+      orbit:(dx,dy)=>{this.camYaw-=dx*.006;this.camPitch=Math.max(.32,Math.min(1.45,this.camPitch+dy*.005));}
     });
     this.on(dom, 'wheel', e => {
       if (!this.active) return;
@@ -281,9 +578,13 @@ export class HomeBuilder {
   enter(playerPos: Vec) {
     if (this.active) return;
     this.history.clear();
-    this.active = true;
+    captureAutoBackup(this.host.life);
+    this.toolsGroup.visible=true; this.active = true;
     this.keys.clear();
-    this.dragging = false;
+    const canvas=this.host.ctx.renderer.domElement;
+    this.priorTouchAction=canvas.style.touchAction; canvas.style.touchAction="none";
+    this.playerXZ=[playerPos[0],playerPos[2]];
+    this.heldInput=false;
     this.lastVoxelCell = null;
     const cam = this.host.ctx.camera;
     this.savedCam = {pos: cam.position.clone(), target: this.host.ctx.controls.target.clone(), fov: cam.fov};
@@ -309,7 +610,8 @@ export class HomeBuilder {
     this.expandMode = false;
     this.voxelMode = false;
     this.keys.clear();
-    this.dragging = false;
+    this.host.ctx.renderer.domElement.style.touchAction=this.priorTouchAction;
+    this.pointer?.reset(); this.pending=[]; this.layout=""; this.toolsGroup.visible=false;
     this.ghostGroup.visible = false;
     this.frontier.setPreviewVisible(false);
     this.voxels.setPreview(false);
@@ -406,17 +708,8 @@ export class HomeBuilder {
       this.demolishMode = false;
       this.voxelMode = false;
       this.voxels.setPreview(false);
-      const home = ensureHome(this.host.life);
-      const focus: [number, number] = [this.camFocus[0], this.camFocus[2]];
-      const avail = computeDynamicFrontier(home.expansions, focus, 8);
-      if (!this.selectedSlotId || !avail.some(s => s.id === this.selectedSlotId)) {
-        this.selectedSlotId = avail[0]?.id ?? null;
-      }
-      this.lastFrontierFocus = focus;
-      this.frontier.sync(home.expansions, this.selectedTheme, focus);
-      this.frontier.setSelectedSlot(this.selectedSlotId);
-      if (this.selectedSlotId) this.focusOnSlot(this.selectedSlotId);
-      this.camDist = Math.max(this.camDist, 36);
+      this.pending=[]; this.layout=''; this.selectedSlotId=null;
+      this.lastFrontierFocus=[this.camFocus[0],this.camFocus[2]];
     }
     if (this.active) {
       this.ghostGroup.visible = !on && !this.demolishMode && !this.voxelMode;
@@ -428,9 +721,9 @@ export class HomeBuilder {
   selectFrontierSlot(slotId: string) {
     const slot = resolveExpansionSlot(slotId);
     if (!slot) return;
-    this.selectedSlotId = slot.id;
-    this.frontier.setSelectedSlot(slot.id);
-    this.focusOnSlot(slot.id);
+    this.pending=toggleParcel(this.host.life.home!.expansions,this.pending,slot.id);
+    this.selectedSlotId=this.pending.at(-1)??null;
+    this.frontier.setSelectedSlot(this.selectedSlotId);
     this.host.onChange?.();
   }
 
@@ -468,56 +761,48 @@ export class HomeBuilder {
   }
 
   confirmExpand(slotId?: string, theme?: ExpansionThemeId): boolean {
-    const home = ensureHome(this.host.life);
-    const id = slotId ?? this.selectedSlotId;
-    const th = theme ?? this.selectedTheme;
-    if (!id) {
-      this.host.toast('请先移动镜头并选择一块绿色虚线边疆地块', 2400);
-      return false;
+    const home=ensureHome(this.host.life);
+    const explicit=slotId&&resolveExpansionSlot(slotId);
+    const pending=explicit?[tileKey(explicit.gx,explicit.gz)]:this.pending;
+    if (!pending.length || connectedSelection(home.expansions,pending).length!==pending.length) {
+      this.host.toast('请在地图上选与家园相连的地块'); return false;
     }
-    const targetSlot = resolveExpansionSlot(id);
-    if (!targetSlot) {
-      this.host.toast('该区域不可开垦', 2000);
-      return false;
+    const locked=lockedLayoutItems(this.host.life,this.layout);
+    if(locked.length){this.host.toast('整景含未解锁物件：'+locked[0].name);return false;}
+    const cost=landQuote(home.expansions,pending,this.layout,!!home.sandboxFreeExpand,!!home.creative);
+    if(cost>this.host.life.coins){this.host.toast('贝壳不足，已保留选地');return false;}
+    const slot={...resolveExpansionSlot(pending[pending.length-1])!,blank:!theme};
+    const ground=(x:number,z:number)=>expansionGroundAt(x,z,slot,theme??'farmland');
+    const design=this.layout?createStudioLayout(this.layout,slot,ground):null;
+    const before=this.history.begin(this.host.life);
+    if(!changeShells(this.host.life,-cost,'spend'))return false;
+    for(const id of pending){
+      const s=resolveExpansionSlot(id)!;
+      home.expansions.push({id,gx:s.gx,gz:s.gz,theme:theme??'farmland',blank:!theme,unlockedAt:Date.now()});
     }
-    const avail = computeDynamicFrontier(home.expansions, [(targetSlot.min[0] + targetSlot.max[0]) * 0.5, (targetSlot.min[1] + targetSlot.max[1]) * 0.5], 24);
-    const slot = avail.find(s => s.gx === targetSlot.gx && s.gz === targetSlot.gz);
-    if (!slot) {
-      this.host.toast('请先选择一块与当前已拥有领土相邻的边疆地块', 2400);
-      return false;
+    if(design)home.strokes!.push(...design.strokes);
+    this.syncTerrain();
+    for(const o of design?.objects??[]){
+      const itemId=studioItemId(o.type), def=BUILD_ITEMS[itemId];
+      const floor=this.host.ground(o.x,o.z)??ground(o.x,o.z);
+      const p:PlacedProp={id:crypto.randomUUID(),itemId,x:o.x,z:o.z,y:def.waterAllowed?Math.max(floor,this.host.fluid(o.x,o.z)??floor):floor,
+        scale:o.scale,yaw:o.yaw,paidShells:home.creative?0:def.price};
+      home.placed.push(p);this.mountProp(p);
     }
-    const cost = expansionCost(home.expansions.length, !!home.sandboxFreeExpand);
-    if (this.host.life.coins < cost) {
-      this.host.toast(`贝壳不足：开垦「${slot.name}」需要 ${cost} 🐚（当前 ${this.host.life.coins} 🐚）`, 3200);
-      return false;
+    if(!home.creative){
+      addHomeXp(this.host.life,36*pending.length);
+      recordRoutineAction(this.host.life,'home_build',1,this.host.dayKey());
     }
-    const before = this.history.begin(this.host.life);
-    changeShells(this.host.life, -(cost), 'spend');
-    home.expansions.push({
-      id: slot.id,
-      gx: slot.gx,
-      gz: slot.gz,
-      theme: th,
-      unlockedAt: Date.now(),
-    });
-    const focus: [number, number] = [(slot.min[0] + slot.max[0]) * 0.5, (slot.min[1] + slot.max[1]) * 0.5];
-    this.lastFrontierFocus = focus;
-    this.frontier.sync(home.expansions, th, focus);
+    this.pending=[];this.layout='';this.selectedSlotId=null;
+    this.focusOnSlot(slot.id);this.camDist=27;
+    this.selectItem('cedar');this.finishEdit(before);
+    this.host.toast('已开垦 '+pending.length+' 块地，可以开始布置');return true;
+  }
+
+  private syncTerrain() {
+    const home=this.host.life.home!;
+    this.frontier.sync(home.expansions,this.selectedTheme,this.frontierFocus,home.strokes);
     this.host.syncExpansions?.(home.expansions);
-    const nextAvail = computeDynamicFrontier(home.expansions, focus, 8);
-    this.selectedSlotId = nextAvail[0]?.id ?? null;
-    this.frontier.setSelectedSlot(this.selectedSlotId);
-    const xp = addHomeXp(this.host.life, 36);
-    recordHomeAction(this.host.life, this.host.dayKey(), 'build', 1);
-    this.finishEdit(before);
-    const tDef = EXPANSION_THEMES[th];
-    this.host.toast(
-      xp.leveledUp
-        ? `🎉 开垦成功！「${slot.name} · ${tDef.name}」已无缝并入（累计 ${home.expansions.length} 块），升至 Lv.${xp.newLevel}！`
-        : `🗺️ 开垦成功！「${slot.name} · ${tDef.name}」已并入家园（累计 ${home.expansions.length} 块）！`,
-      4200,
-    );
-    return true;
   }
 
   private clickVoxel(lineMode: boolean, eyedropper: boolean) {
@@ -555,8 +840,10 @@ export class HomeBuilder {
       if (!bp) return;
       const res = this.voxels.stampBlueprint(bp, tx, ty, tz, this.voxelRot);
       if (!res.ok) { this.host.toast(res.reason ?? '无法放置蓝图', 2400); return; }
-      addHomeXp(this.host.life, Math.min(40, res.placed * 2));
-      recordHomeAction(this.host.life, this.host.dayKey(), 'build', 1);
+      if(!home.creative){
+        addHomeXp(this.host.life, Math.min(40, res.placed * 2));
+        recordRoutineAction(this.host.life, 'home_build', 1, this.host.dayKey());
+      }
       this.voxelBlueprintId = '';
       this.finishEdit(before);
       const penMsg = this.voxels.fencedPastures.length ? ` · 已识别 ${this.voxels.fencedPastures.length} 座自建围栏牧场！` : '';
@@ -589,15 +876,19 @@ export class HomeBuilder {
       return;
     }
     this.lastVoxelCell = [tx, ty, tz];
-    addHomeXp(this.host.life, Math.min(15, placed * 2));
-    recordHomeAction(this.host.life, this.host.dayKey(), 'build', 1);
+    if(!this.host.life.home!.creative){
+      addHomeXp(this.host.life, Math.min(15, placed * 2));
+      recordRoutineAction(this.host.life, 'home_build', 1, this.host.dayKey());
+    }
     this.finishEdit(before);
     if (VOXEL_ITEMS[this.selectedVoxelId]?.isFence && this.voxels.fencedPastures.length) {
       this.host.toast(`🪵 栅栏已连通！当前已识别 ${this.voxels.fencedPastures.length} 座闭合围栏放牧圈`, 2400);
     }
   }
 
-  private createVisual(def: BuildItemDef, phase = 0): SpawnedPackModel {
+  private createVisual(def: BuildItemDef, phase = 0, prop?:PlacedProp): SpawnedPackModel {
+    const studio=createStudioVisual(def,prop,this.host.ground,this.host.fluid);
+    if(studio)return studio;
     if (def.asset.startsWith('procedural-')) return buildProceduralFacility(this.T, def.asset);
     return spawnPackModel(this.T, def.asset, Math.max(def.width, def.depth), {
       castShadow: def.solid || def.height > 1.8,
@@ -609,10 +900,15 @@ export class HomeBuilder {
   private refreshGhostModel() {
     const def = BUILD_ITEMS[this.selectedItemId];
     if (!def) return;
-    if (this.ghostAssetKey === def.id && this.ghostMesh) return;
+    if (this.ghostAssetKey === def.id + (this.duplicateTemplate?.id??'') && this.ghostMesh) return;
     if (this.ghostMesh) { this.ghostMesh.dispose(); this.ghostMesh = null; }
-    this.ghostAssetKey = def.id;
-    this.ghostMesh = this.createVisual(def);
+    this.ghostAssetKey = def.id + (this.duplicateTemplate?.id??'');
+    const template=this.duplicateTemplate??undefined;
+    this.ghostMesh = this.createVisual(def,0,template);
+    if(template && !def.sourceId){
+      const size=propDimensions(def,template);
+      this.ghostMesh.group.scale.set(size.width/def.width,template.scale,size.depth/def.depth);
+    }
     this.ghostGroup.add(this.ghostMesh.group);
   }
 
@@ -647,9 +943,8 @@ export class HomeBuilder {
   }
 
   private resetTool() {
-    const live = this.props.get(this.movingId);
-    if (live) live.model.group.visible = true;
-    this.movingId = ''; this.presetId = ''; this.tool = 'place';
+    this.clearSelection(); this.brush=''; this.duplicateTemplate=null;
+    this.presetId = ''; this.tool = 'place';
     for (const preview of this.groupPreview) preview.dispose();
     this.groupPreview = []; this.surfacePreview?.dispose(); this.surfacePreview = null; this.surfaceKey = '';
     if (this.ghostMesh) this.ghostMesh.group.visible = true;
@@ -666,6 +961,11 @@ export class HomeBuilder {
       this.host.toast(`积木旋转：${this.voxelRot * 90}°`, 1000);
       return;
     }
+    if(this.selectedProp){
+      const p=this.props.get(this.selectedProp)?.data;
+      if(p)this.studioAction('edit',scale?{scale:this.scales[(this.scales.indexOf(p.scale)+1)%this.scales.length]}:{yaw:p.yaw+Math.PI/12});
+      return;
+    }
     if (scale) this.previewScaleIdx = (this.previewScaleIdx + 1) % this.scales.length;
     else this.previewYaw += Math.PI / 12;
   }
@@ -673,6 +973,36 @@ export class HomeBuilder {
   restore(redo: boolean) {
     if (!this.active || !this.history.restore(this.host.life, redo)) return;
     this.resetTool(); this.rebuildFromSave(); this.host.save(); this.host.onChange?.();
+  }
+
+  saveSnapshot(name: string) {
+    const res = saveLayoutSnapshot(this.host.life, name);
+    if (res.ok && res.snapshot) {
+      this.host.save();
+      this.host.toast(`已保存布局快照「${res.snapshot.name}」`, 2400);
+      this.host.onChange?.();
+    }
+  }
+
+  restoreSnapshot(id: string) {
+    const before = this.history.begin(this.host.life);
+    const res = restoreLayoutSnapshot(this.host.life, id);
+    if (!res.ok) {
+      this.host.toast(res.reason ?? '恢复布局失败', 2800);
+      return;
+    }
+    this.resetTool();
+    this.rebuildFromSave();
+    this.finishEdit(before);
+    const diff = res.netShells > 0 ? ` · 返还 ${res.netShells}🐚` : res.netShells < 0 ? ` · 补付 ${-res.netShells}🐚` : '';
+    this.host.toast(`已恢复布局「${res.name}」${diff}`, 2800);
+  }
+
+  deleteSnapshot(id: string) {
+    if (!deleteLayoutSnapshot(this.host.life, id)) return;
+    this.host.save();
+    this.host.toast('已删除布局快照', 1800);
+    this.host.onChange?.();
   }
 
   applyPreset(id: string) {
@@ -689,7 +1019,7 @@ export class HomeBuilder {
   private hitsParcelFence(x:number,z:number,hx:number,hz:number,yaw:number){
     const extent=(axis:number,turn:number,w:number,d:number)=>Math.abs(Math.cos(axis-turn))*w+Math.abs(Math.sin(axis-turn))*d;
     return this.frontier.structuralBoxes().some(b=>{
-      if(!b.name.startsWith('parcel-fence-'))return false;
+      if(!b.name.startsWith('parcel-fence-') && !b.name.startsWith('drawn-fence-'))return false;
       const dx=x-(b.min[0]+b.max[0])*.5,dz=z-(b.min[2]+b.max[2])*.5;
       const w=(b.max[0]-b.min[0])*.5,d=(b.max[2]-b.min[2])*.5,turn=b.yaw??0;
       return [yaw,yaw+Math.PI/2,turn,turn+Math.PI/2].every(a=>
@@ -706,37 +1036,47 @@ export class HomeBuilder {
     });
   }
 
+  private placementProblem(p:PlacedProp,existing:PlacedProp[]){
+    const def=BUILD_ITEMS[p.itemId],size=propDimensions(def,p),{x,z,yaw}=p;
+    const ground=this.host.ground(x,z),fluid=this.host.fluid(x,z);
+    const check=canPlaceProp({...def,...size},x,z,1,existing,ground,fluid,this.host.life.home!.expansions,yaw);
+    if(!check.ok)return def.name+' · '+check.reason;
+    if(this.hitsParcelFence(x,z,size.width/2,size.depth/2,yaw))return '地块栅栏占地';
+    if(this.hitsOrchard(x,z,size.width/2,size.depth/2,yaw))return '树干占地';
+    if(!def.waterAllowed){
+      const c=Math.cos(yaw),s=Math.sin(yaw);
+      for(const side of [-.5,.5])for(const end of [-.5,.5]){
+        const dx=side*size.width,dz=end*size.depth,px=x+dx*c+dz*s,pz=z-dx*s+dz*c;
+        const floor=this.host.ground(px,pz),water=this.host.fluid(px,pz);
+        if(floor===null||water!==null&&floor<water-.08)return def.name+' · 地基需要连续陆地';
+        if(ground!==null&&Math.abs(floor-ground)>.55)return def.name+' · 地基高差太大';
+      }
+    }
+    return '';
+  }
+
   private propPlan() {
-    const home = ensureHome(this.host.life);
+    const home = this.host.life.home!;
     const preset = HOME_PRESETS.find(p => p.id === this.presetId);
     const entries = preset?.items ?? [{itemId: this.selectedItemId, dx: 0, dz: 0, yaw: 0, scale: 1}];
     const items: PlacedProp[] = [];
-    const cost = this.movingId ? 0 : (preset?.discountPrice ?? BUILD_ITEMS[this.selectedItemId].price);
+    const cost = home.creative ? 0 : (preset?.discountPrice ?? BUILD_ITEMS[this.selectedItemId].price);
     let reason = cost > this.host.life.coins ? '贝壳不足' : '';
-    if (!preset && !this.movingId && !isBuildItemUnlocked(this.host.life, this.selectedItemId)) reason = '物件尚未解锁';
-    const existing = [...(this.host.nativeFootprints ?? []), ...home.placed.filter(p => p.id !== this.movingId)];
+    if (!preset && !isBuildItemUnlocked(this.host.life, this.selectedItemId,home)) reason = '物件尚未解锁';
+    const existing = [...(this.host.nativeFootprints ?? []), ...home.placed];
     for (const entry of entries) {
-      const def = BUILD_ITEMS[entry.itemId], scale = (entry.scale ?? 1) * this.currentScale;
+      const def = BUILD_ITEMS[entry.itemId], copied = this.duplicateTemplate;
+      const scale = (entry.scale ?? 1) * this.currentScale * (copied?.scale ?? 1);
       const c = Math.cos(this.previewYaw), s = Math.sin(this.previewYaw);
       const x = this.ghostPos[0] + (entry.dx * c + entry.dz * s) * this.currentScale;
       const z = this.ghostPos[2] + (entry.dz * c - entry.dx * s) * this.currentScale;
       const ground = this.host.ground(x, z), fluid = this.host.fluid(x, z);
       const yaw = this.previewYaw + entry.yaw;
-      const check = canPlaceProp(def, x, z, scale, existing, ground, fluid, home.expansions, yaw);
-      if(!reason && this.hitsParcelFence(x,z,def.width*scale/2,def.depth*scale/2,yaw))reason='地块栅栏占地';
-      if(!reason && this.hitsOrchard(x,z,def.width*scale/2,def.depth*scale/2,yaw))reason='树干占地';
-      if (!reason && !check.ok) reason = def.name + ' · ' + check.reason;
-      if (!reason && !def.waterAllowed) {
-        for (const side of [-.5, .5]) for (const end of [-.5, .5]) {
-          const dx = side * def.width * scale, dz = end * def.depth * scale;
-          const px = x + dx * Math.cos(yaw) + dz * Math.sin(yaw), pz = z - dx * Math.sin(yaw) + dz * Math.cos(yaw);
-          const floor = this.host.ground(px, pz), water = this.host.fluid(px, pz);
-          if (floor === null || (water !== null && floor < water - .08)) reason = def.name + ' · 地基需要连续陆地';
-          else if (ground !== null && Math.abs(floor - ground) > .55) reason = def.name + ' · 地基高差太大';
-        }
-      }
       const y = def.waterAllowed && fluid !== null ? Math.max(ground ?? fluid, fluid) : ground ?? 0;
-      const item = {id: this.movingId, itemId: def.id, x, y, z, yaw, scale};
+      const item:PlacedProp = {...(copied??{}),id: '', itemId: def.id, x, y, z, yaw, scale};
+      if(copied?.width)item.width=copied.width*this.currentScale;
+      if(copied?.depth)item.depth=copied.depth*this.currentScale;
+      if(!reason)reason=this.placementProblem(item,existing);
       items.push(item); existing.push(item);
     }
     return {items, cost, reason};
@@ -746,7 +1086,8 @@ export class HomeBuilder {
     const [x, , z] = this.ghostPos;
     const hits = [...this.props.values()].filter(({data: p}) => {
       const d = BUILD_ITEMS[p.itemId], dx = x - p.x, dz = z - p.z, c = Math.cos(p.yaw), s = Math.sin(p.yaw);
-      return Math.abs(dx * c - dz * s) <= d.width * p.scale / 2 + .18 && Math.abs(dx * s + dz * c) <= d.depth * p.scale / 2 + .18;
+      const size=propDimensions(d,p);
+      return Math.abs(dx*c-dz*s)<=size.width/2+.18 && Math.abs(dx*s+dz*c)<=size.depth/2+.18;
     });
     return hits.sort((a, b) => Math.hypot(a.data.x - x, a.data.z - z) - Math.hypot(b.data.x - x, b.data.z - z))[0];
   }
@@ -760,22 +1101,9 @@ export class HomeBuilder {
       if (!live && !tile) { this.host.toast('请点选自建物件或地面'); return; }
       const before = this.history.begin(this.host.life);
       if (live) {
-        const p = live.data; this.unmount(p.id); home.placed.splice(home.placed.findIndex(q => q.id === p.id), 1);
-        delete home.souvenirSlots[p.id]; delete this.host.life.plots['home-plot-' + p.id];
-        if (home.machines) delete home.machines[p.id];
-        if (home.fishing?.ponds) delete home.fishing.ponds[p.id];
-        changeShells(this.host.life, p.paidShells ?? BUILD_ITEMS[p.itemId].price, 'refund');
+        this.removeProp(live.data);
       } else { home.paving.splice(home.paving.indexOf(tile!), 1); this.syncTiles(); }
       this.finishEdit(before); return;
-    }
-    if (this.tool === 'move' && !this.movingId) {
-      const live = this.closestProp(); if (!live) { this.host.toast('请点选要移动的自建物件'); return; }
-      this.movingId = live.data.id; this.selectedItemId = live.data.itemId;
-      this.previewYaw = live.data.yaw;
-      const scale = live.data.scale;
-      if (!this.scales.includes(scale)) this.scales.push(scale);
-      this.previewScaleIdx = this.scales.indexOf(scale);
-      live.model.group.visible = false; this.refreshGhostModel(); this.host.onChange?.(); return;
     }
     if (this.tool !== 'place' && this.tool !== 'move') {
       const {x, z, reason} = this.cell();
@@ -788,27 +1116,23 @@ export class HomeBuilder {
     const plan = this.propPlan();
     if (plan.reason) { this.host.toast(plan.reason); return; }
     const before = this.history.begin(this.host.life);
-    changeShells(this.host.life, -(plan.cost), 'spend');
+    changeShells(this.host.life, -(plan.cost), 'spend', 'build');
     const listTotal = plan.items.reduce((sum, item) => sum + BUILD_ITEMS[item.itemId].price, 0);
     let listSpent = 0, allocated = 0;
     for (const item of plan.items) {
-      if (this.movingId) {
-        this.unmount(this.movingId);
-        const saved = home.placed.find(p => p.id === this.movingId)!;
-        this.mountProp(Object.assign(saved, item));
-      } else {
-        listSpent += BUILD_ITEMS[item.itemId].price;
-        const paid = Math.round(plan.cost * listSpent / Math.max(1, listTotal));
-        item.paidShells = paid - allocated; allocated = paid;
-        item.id = crypto.randomUUID(); home.placed.push(item);
-        this.mountProp(item);
-      }
+      listSpent += BUILD_ITEMS[item.itemId].price;
+      const paid = Math.round(plan.cost * listSpent / Math.max(1, listTotal));
+      item.paidShells = paid - allocated; allocated = paid;
+      item.id = crypto.randomUUID(); home.placed.push(item);
+      this.mountProp(item);
     }
-    if (!this.movingId) {
+    if (!home.creative) {
       addHomeXp(this.host.life, this.presetId ? 28 : BUILD_ITEMS[this.selectedItemId].category === 'house' ? 16 : 8);
-      recordHomeAction(this.host.life, this.host.dayKey(), 'build', 1);
+      recordRoutineAction(this.host.life, 'home_build', 1, this.host.dayKey());
     }
-    if (this.movingId || this.presetId) this.resetTool();
+    const placed=plan.items.length===1 ? plan.items[0].id : '';
+    this.resetTool();
+    if(placed){this.selectedProp=placed;this.tool='move';this.drawHandles();}
     this.finishEdit(before);
   }
 
@@ -851,10 +1175,14 @@ export class HomeBuilder {
   private mountProp(prop: PlacedProp) {
     const def = BUILD_ITEMS[prop.itemId];
     if (!def) return;
-    const model = this.createVisual(def, Math.random());
+    const model = this.createVisual(def, Math.random(), prop);
     model.group.position.set(prop.x, prop.y, prop.z);
     model.group.rotation.y = prop.yaw;
-    model.group.scale.setScalar(prop.scale);
+    if(!def.sourceId){
+      const size=propDimensions(def,prop);
+      model.group.scale.set(size.width/def.width,prop.scale,size.depth/def.depth);
+    }
+    model.group.userData.placedId=prop.id;
     this.root.add(model.group);
     let disposeFarmPlot: (() => void) | undefined;
     if (def.farmBed && this.host.farmRegistry) {
@@ -872,7 +1200,8 @@ export class HomeBuilder {
         noWeeds: def.farmBed.noWeeds, extraYield: def.farmBed.extraYield,
       });
     }
-    this.props.set(prop.id, {data: prop, model, disposeFarmPlot});
+    const boxes=propCollisionParts(prop,this.host.ground,this.host.fluid);
+    this.props.set(prop.id, {data: prop, model, boxes, disposeFarmPlot});
   }
 
   rebuildFromSave() {
@@ -882,8 +1211,7 @@ export class HomeBuilder {
     }
     this.props.clear();
     const home = ensureHome(this.host.life);
-    this.frontier.sync(home.expansions, this.selectedTheme);
-    this.host.syncExpansions?.(home.expansions);
+    this.syncTerrain();
     for (const p of home.placed) this.mountProp(p);
     this.voxels.rebuildAll();
     this.syncTiles();
@@ -920,8 +1248,8 @@ export class HomeBuilder {
       exclusions.push({
         x: p.x,
         z: p.z,
-        hx: def.width * p.scale * 0.5 + 0.22,
-        hz: def.depth * p.scale * 0.5 + 0.22,
+        hx: propDimensions(def,p).width * 0.5 + 0.22,
+        hz: propDimensions(def,p).depth * 0.5 + 0.22,
         yaw: p.yaw,
       });
     }
@@ -962,10 +1290,9 @@ export class HomeBuilder {
   }
 
   private syncCollisionAndHabitats() {
-    const home = ensureHome(this.host.life);
     // Note: quayPavilion is already registered in base world boxes by buildQuay() with its exact width scale.
     const boxes: Box[] = [];
-    for (const p of home.placed) boxes.push(...propCollisionParts(p));
+    for (const live of this.props.values()) boxes.push(...live.boxes);
     boxes.push(...this.voxels.collisionBoxes,...this.frontier.structuralBoxes());
     this.host.syncCollision(boxes);
     this.syncGrassExclusionMask();
@@ -974,7 +1301,7 @@ export class HomeBuilder {
   }
 
   /** Elemental melee slashes or skills accelerate nearby Artisan POIs & heat Hot Springs! */
-  handleElementAttack(ev: {origin: Vec; forward?: Vec; range?: number; radius: number; element: number}) {
+  handleElementAttack(ev: {origin: Vec; forward?: Vec; range?: number; radius: number; element: number; contact?:boolean},blocked?:(from:Vec,to:Vec)=>boolean) {
     const home = ensureHome(this.host.life);
     const now = Date.now();
     const reach = (ev.range ?? 0) * 0.5;
@@ -984,6 +1311,7 @@ export class HomeBuilder {
     for (const prop of home.placed) {
       const d = Math.hypot(prop.x - cx, prop.z - cz);
       if (d > ev.radius + reach + 2.2) continue;
+      if (ev.contact && (Math.abs(prop.y-ev.origin[1])>2 || blocked?.(ev.origin,[prop.x,prop.y,prop.z]))) continue;
       if (PROP_TO_MACHINE[prop.itemId] && home.machines?.[prop.id]) {
         const res = boostMachineWithElement(this.host.life, prop.id, ev.element, now);
         if (res.ok) {
@@ -998,9 +1326,11 @@ export class HomeBuilder {
       }
     }
     if (changed) {
-      recordHomeAction(this.host.life, this.host.dayKey(), 'element', 1);
+      recordRoutineAction(this.host.life, 'artisan_work', 1, this.host.dayKey());
+      recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.host.save();
     }
+    return changed;
   }
 
   /** Called each play frame to drive bounce-pad voxels & ranch pets following the slime. */
@@ -1038,6 +1368,7 @@ export class HomeBuilder {
         this.visitors.set(ev.species.id, {
           speciesId: ev.species.id, evalData: ev, model,
           anchor: [ax, az], pos: [ax, az], target: [ax, az], yaw: Math.random() * Math.PI * 2, wait: 1.5,
+          navigation: new AnimalNavigation(),
         });
       }
     }
@@ -1096,6 +1427,7 @@ export class HomeBuilder {
                 if (col.ok) {
                   const def = ITEMS[col.outputId!];
                   addHomeXp(this.host.life, col.goldStar ? 22 : 14);
+                  recordRoutineAction(this.host.life, 'artisan_work', 1, dayKey);
                   this.host.save();
                   player.mood('Happy', 1.2);
                   this.host.toast(`🎉 收获 ${def?.icon ?? ''}${def?.name ?? col.outputId}×${col.count}${col.goldStar ? `（★金标赏金 +${col.bonusCoins}🐚）` : ''}`, 3400);
@@ -1105,7 +1437,8 @@ export class HomeBuilder {
               }
               const boost = boostMachineWithElement(this.host.life, prop.id, player.element, now);
               if (boost.ok) {
-                recordHomeAction(this.host.life, dayKey, 'element', 1);
+                recordRoutineAction(this.host.life, 'artisan_work', 1, dayKey);
+                recordRoutineAction(this.host.life, 'farm_element', 1, dayKey);
                 this.host.save();
                 player.mood('Happy', 0.8);
                 this.host.toast(`${boost.goldStar ? '✨ 完美元素共鸣！已升级金标品质 · ' : '⚡ 元素加速成功 · '}进度 ${Math.round(boost.progress * 100)}%`, 2600);
@@ -1129,6 +1462,7 @@ export class HomeBuilder {
             }
             const res = startMachine(this.host.life, prop.id, craftable[0].id, now);
             if (res.ok) {
+              recordRoutineAction(this.host.life, 'artisan_work', 1, dayKey);
               this.host.save();
               this.host.toast(`${meta.icon} 已开始「${craftable[0].name}」，再按 F 或挥砍元素可主动提速！`, 3000);
               this.host.onChange?.();
@@ -1173,6 +1507,7 @@ export class HomeBuilder {
               home.lastStargazeDay = dayKey;
               addItem(this.host.life, 'seed-starlight', 1);
               addHomeXp(this.host.life, 18);
+              recordRoutineAction(this.host.life, 'stargaze_or_museum', 1, dayKey);
               this.host.save();
               this.host.toast(`🔭 观星获赠 🌟星露荧光花种子 ×1！今日野外稀兽：${list || '已被你全部结识！'}`, 4800);
             } else {
@@ -1295,6 +1630,7 @@ export class HomeBuilder {
             const res = claimDriftBottle(this.host.life, dayKey, mmdd);
             if (!res.ok) { this.host.toast('今天的潮汐漂流瓶已经全部捡完啦，明天再来！', 2400); return; }
             const rItem = ITEMS[res.rewardId!];
+            recordRoutineAction(this.host.life, 'drift_bottle', 1, dayKey);
             this.host.save();
             player.mood('Happy', 1.4);
             this.host.toast(`🍾 获得 ${rItem?.icon ?? '🎁'}${rItem?.name ?? ''}！${res.note}`, 5200);
@@ -1317,7 +1653,7 @@ export class HomeBuilder {
               return;
             }
             const watered = chargeHomeSprinkler(this.host.life, Date.now());
-            const ev = recordHomeAction(this.host.life, dayKey, 'element', 1);
+            const ev = recordRoutineAction(this.host.life, 'farm_element', 1, dayKey);
             this.host.save();
             player.mood('Happy', 1.0);
             this.host.toast(`⚡ 洒水泉已满电！${watered > 0 ? `已自动浇透 ${watered} 块作物，` : ''}12 小时自动保水${ev.completedTasks.length ? ' · 今日手账完成！' : ''}`, 3600);
@@ -1356,6 +1692,7 @@ export class HomeBuilder {
     }
 
     for (const v of this.visitors.values()) {
+      if(!v.model.group.visible)continue;
       const sp = v.evalData.species;
       const fav = ITEMS[sp.favoriteCrop];
       const hasFav = (this.host.life.bag[sp.favoriteCrop] ?? 0) > 0;
@@ -1376,7 +1713,7 @@ export class HomeBuilder {
           }
           const res = recordVisitorInteraction(this.host.life, sp.id, dayKey, fed);
           const xp = addHomeXp(this.host.life, fed ? 18 : 10);
-          const ev = recordHomeAction(this.host.life, dayKey, 'visit', 1);
+          const ev = recordRoutineAction(this.host.life, 'wildlife_meet', 1, dayKey);
           if (res.giftedSeed) addItem(this.host.life, res.giftedSeed, 1);
           this.host.save();
           player.mood('Happy', 1.1);
@@ -1402,44 +1739,56 @@ export class HomeBuilder {
     updatePackAnimations(dt);
 
     for (const live of this.props.values()) {
-      const crystal = live.model.group.getObjectByName('spin-crystal');
+      const p=live.data;
+      if(BUILD_ITEMS[p.itemId]?.sourceId){
+        updateStudioVisual(live.model,p,time,dt,this.host.ctx.camera.position,this.host.ground,this.host.fluid);
+        continue;
+      }
+      const crystal = p.itemId.startsWith('poi-')?live.model.group.getObjectByName('spin-crystal'):null;
       if (crystal) {
         const running = !!ensureHome(this.host.life).machines?.[live.data.id];
         crystal.rotation.y = time * (running ? 3.8 : 1.4);
       }
     }
 
+    const camera=this.host.ctx.camera.position;
     for (const v of this.visitors.values()) {
-      const dx = v.target[0] - v.pos[0], dz = v.target[1] - v.pos[1];
-      const dist = Math.hypot(dx, dz);
-      if (dist > 0.12) {
-        const step = Math.min(dist, 0.72 * dt);
-        v.pos[0] += (dx / dist) * step;
-        v.pos[1] += (dz / dist) * step;
-        const targetYaw = Math.atan2(dx, dz);
-        let diff = targetYaw - v.yaw;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        v.yaw += diff * Math.min(1, dt * 5);
-        v.model.setMotion?.(true);
-      } else {
-        v.model.setMotion?.(false);
-        v.wait -= dt;
-        if (v.wait <= 0) {
-          v.wait = 2.4 + Math.random() * 3.2;
-          const ang = Math.random() * Math.PI * 2;
-          const r = 0.8 + Math.random() * 2.6;
-          v.target = [v.anchor[0] + Math.cos(ang) * r, v.anchor[1] + Math.sin(ang) * r];
-        }
+      const group=v.model.group;
+      if(Math.hypot(camera.x-v.pos[0],camera.z-v.pos[1])>68)continue;
+      this.animalSpace.refresh(time,[camera.x,camera.y,camera.z]);
+      const body=groundAnimalBody(v.evalData.species.size);
+      const height=(x:number,z:number)=>{
+        const ground=this.host.animalGround(x,z);
+        return ground===null?null:Math.max(ground,this.host.fluid(x,z)??ground);
+      };
+      const [x,z]=v.pos,y=height(x,z);
+      let from:Vec|undefined=y===null?undefined:[x,y,z];
+      if(!from||this.animalSpace.blocked(from,from,body)){
+        from=this.animalSpace.placement(x,z,body,height);
+        v.navigation.reset();
+        if(from)v.target=[from[0],from[2]];
       }
-      const gy = this.host.ground(v.pos[0], v.pos[1]) ?? 0;
-      const fl = this.host.fluid(v.pos[0], v.pos[1]);
-      const y = fl !== null && gy < fl ? fl : gy;
-      v.model.group.position.set(v.pos[0], y, v.pos[1]);
-      v.model.group.rotation.y = v.yaw;
+      group.visible=!!from;
+      if(!from)continue;
+      const start=from;
+      const next=v.navigation.advance(start,v.target,.72,dt,.14,(px,pz)=>this.animalSpace.probe(start,px,pz,body,height));
+      if(next){
+        v.yaw=animalYaw(v.yaw,Math.atan2(next[0]-start[0],next[2]-start[2]),dt);
+        v.wait=2.5;
+      }else if((v.wait-=dt)<=0){
+        v.wait=2.4+Math.random()*3.2;
+        const angle=Math.random()*Math.PI*2,r=.8+Math.random()*2.6;
+        v.target=[v.anchor[0]+Math.cos(angle)*r,v.anchor[1]+Math.sin(angle)*r];
+        v.navigation.reset();
+      }
+      const end=next??start;
+      v.pos=[end[0],end[2]];
+      group.position.set(...end);
+      group.rotation.y=v.yaw;
+      v.model.setMotion?.(!!next);
     }
 
-    if (!this.active) return;
+    if (!this.active || this.heldInput) return;
 
     const mx = (this.keys.has('KeyD') ? 1 : 0) - (this.keys.has('KeyA') ? 1 : 0);
     const mz = (this.keys.has('KeyW') ? 1 : 0) - (this.keys.has('KeyS') ? 1 : 0);
@@ -1468,8 +1817,14 @@ export class HomeBuilder {
     cam.lookAt(this.camFocus[0], this.camFocus[1] + 0.5, this.camFocus[2]);
     cam.updateMatrixWorld();
 
+    if(this.expandMode){this.ghostGroup.visible=false;this.voxels.setPreview(false);return;}
     this.updatePointerWorld();
 
+    if(this.brush || this.selectedProp || this.selectedStrokeId){
+      this.ghostGroup.visible=false;
+      if(this.brush && !this.points.length && this.pointerHit)this.brushCursor();
+      return;
+    }
     // Voxel mode preview
     if (this.voxelMode) {
       this.ghostGroup.visible = false;
@@ -1507,7 +1862,7 @@ export class HomeBuilder {
     if (!show) return;
     let [x, y, z] = this.ghostPos;
     const painting = this.tool !== 'place' && this.tool !== 'move';
-    const selecting = this.tool === 'move' && !this.movingId;
+    const selecting = this.tool === 'move';
     if (this.ghostMesh) this.ghostMesh.group.visible = !this.presetId && !painting && !selecting;
     let radius = 1;
     if (painting) {
@@ -1540,6 +1895,7 @@ export class HomeBuilder {
   }
 
   dispose() {
+    this.pointer?.dispose();this.handleGeo.dispose();this.handleMat.dispose();this.trace.geometry.dispose();this.trace.material.dispose();
     for (const {target, type, fn} of this.listeners) target.removeEventListener(type, fn);
     for (const live of this.props.values()) {
       live.disposeFarmPlot?.();

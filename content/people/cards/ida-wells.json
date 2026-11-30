@@ -1,0 +1,47 @@
+{
+  "id": "ida-wells",
+  "order": 826,
+  "name": "艾达·韦尔斯",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "艾达·韦尔斯的发簪",
+    "艾达·韦尔斯的手中的书"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.88,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3d5c4a",
+    "accessory": "hairpin",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "艾达·韦尔斯，1862年生，1931年去世。她办报，记录私刑并反对它。",
+    "topics": [
+      {
+        "title": "报纸",
+        "text": "她用报纸记下私刑。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%89%BE%E8%BE%BE%C2%B7%E9%9F%A6%E5%B0%94%E6%96%AF"
+      },
+      {
+        "title": "年份",
+        "text": "1931年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%89%BE%E8%BE%BE%C2%B7%E9%9F%A6%E5%B0%94%E6%96%AF"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "keichu",
+  "order": 730,
+  "name": "契冲",
+  "island": "four-harbors",
+  "era": "大阪",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "契冲的剃发会衣",
+    "契冲的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 1.0,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#3d5c4a",
+    "accessory": "none",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "契冲，1640年生，1701年去世。他写《万叶代匠记》。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《万叶代匠记》是他为《万叶集》作的注释。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A5%91%E5%86%B2"
+      },
+      {
+        "title": "年份",
+        "text": "1701年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A5%91%E5%86%B2"
+      }
+    ]
+  }
+}

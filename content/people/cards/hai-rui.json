@@ -1,0 +1,52 @@
+{
+  "id": "hai-rui",
+  "order": 234,
+  "name": "海瑞",
+  "island": "cangque",
+  "era": "明",
+  "field": "政治",
+  "aliases": [
+    "汝贤"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "长须无冠",
+    "旧褐短衣与手杖"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.8,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#6a6460",
+    "beard": "long",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#8a7048",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《明史》写海瑞，字汝贤，琼山人。",
+    "topics": [
+      {
+        "title": "字汝贤",
+        "text": "本传写海瑞，字汝贤，琼山人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7226"
+      },
+      {
+        "title": "同卷的丘橓",
+        "text": "这一卷还列着丘橓。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7226"
+      }
+    ]
+  }
+}

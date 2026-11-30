@@ -1,0 +1,50 @@
+{
+  "id": "newton",
+  "order": 41,
+  "name": "牛顿",
+  "island": "atlantis",
+  "era": "近代",
+  "field": "数学与光学",
+  "aliases": [
+    "Isaac Newton",
+    "艾萨克·牛顿"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "披肩的灰白长发",
+    "深色外套与书"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#ddd6c8",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a3f4b",
+    "trim": "#cfc6b4",
+    "accent": "#8e2f2f",
+    "tool": "book",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#f0d2b8"
+  },
+  "story": {
+    "intro": "剑桥大学图书馆保存着牛顿最大的一批科学手稿，其中有《光学》的草稿和他亲手改过的付印稿。",
+    "topics": [
+      {
+        "title": "《光学》的底稿",
+        "text": "Add. 3970 大约写于1670至1710年。目录里能找到《光学》付印稿、第三卷开头的草稿，以及「疑问」部分的几种稿本，上面有他的修改。",
+        "source": "https://cudl.lib.cam.ac.uk/view/MS-ADD-03970"
+      },
+      {
+        "title": "卢卡斯讲座教授",
+        "text": "同一馆的牛顿手稿总目写道：他1661年入学，1669至1701年担任卢卡斯数学教授。馆藏还包括《原理》第一版上他自己的批注本。",
+        "source": "https://cudl.lib.cam.ac.uk/collections/newton"
+      }
+    ]
+  }
+}

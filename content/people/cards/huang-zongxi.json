@@ -1,0 +1,52 @@
+{
+  "id": "huang-zongxi",
+  "order": 257,
+  "name": "黄宗羲",
+  "island": "cangque",
+  "era": "明末",
+  "field": "思想",
+  "aliases": [
+    "太冲"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "风帽长须",
+    "深茶袍与书册"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.02,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#6a6460",
+    "beard": "long",
+    "cap": "hood",
+    "dress": "cross-robe",
+    "cloth": "#4a3428",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》写黄宗羲，字太冲，余姚人。",
+    "topics": [
+      {
+        "title": "字太冲",
+        "text": "本传写黄宗羲，字太冲，余姚人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7480"
+      },
+      {
+        "title": "黄尊素长子",
+        "text": "同页写他是明御史黄尊素的长子。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7480"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "pei-songzhi",
+  "order": 267,
+  "name": "裴松之",
+  "island": "cangque",
+  "era": "南朝",
+  "field": "史学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽短须",
+    "茶褐短褐与书册"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#7a6248",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《宋书》列着裴松之，《三国志》诸葛亮传题他作注。",
+    "topics": [
+      {
+        "title": "宋书列名",
+        "text": "《宋书》这一卷列着裴松之。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E6%9B%B8/%E5%8D%B764"
+      },
+      {
+        "title": "为诸葛亮传作注",
+        "text": "《三国志》诸葛亮传题南朝宋裴松之注。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B735"
+      }
+    ]
+  }
+}

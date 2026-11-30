@@ -1,0 +1,47 @@
+{
+  "id": "yi-sun-sin",
+  "order": 792,
+  "name": "李舜臣",
+  "island": "atlantis",
+  "era": "朝鲜",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "李舜臣的短外套",
+    "李舜臣的腰间的带子"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.76,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "李舜臣是朝鲜水军将领，龟船与他有关，1598年去世。",
+    "topics": [
+      {
+        "title": "龟船",
+        "text": "龟船是与他连在一起的船。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%8E%E8%88%9C%E8%87%A3"
+      },
+      {
+        "title": "年份",
+        "text": "1598年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%8E%E8%88%9C%E8%87%A3"
+      }
+    ]
+  }
+}

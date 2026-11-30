@@ -1,0 +1,48 @@
+{
+  "id": "wang-bo",
+  "order": 105,
+  "name": "王勃",
+  "island": "cangque",
+  "era": "唐",
+  "field": "文章",
+  "aliases": [
+    "王子安",
+    "Wang Bo"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "少年束发",
+    "浅红袍与笔"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.76,
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#c46a6a",
+    "trim": "#f7f1e6",
+    "accent": "#f4efe4",
+    "accessory": "pendant",
+    "tool": "brush"
+  },
+  "story": {
+    "intro": "维基文库《滕王阁序》的作者栏写着王勃。",
+    "topics": [
+      {
+        "title": "滕王阁序",
+        "text": "这一页作者栏写着王勃。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BB%95%E7%8E%8B%E9%96%A3%E5%BA%8F"
+      },
+      {
+        "title": "单独成页",
+        "text": "这篇序在文库里自己占一页。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BB%95%E7%8E%8B%E9%96%A3%E5%BA%8F"
+      }
+    ]
+  }
+}

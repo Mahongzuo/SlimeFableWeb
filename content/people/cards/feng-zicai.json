@@ -1,0 +1,50 @@
+{
+  "id": "feng-zicai",
+  "order": 221,
+  "name": "冯子材",
+  "island": "cangque",
+  "era": "清",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽长须",
+    "暗绿短褐与手杖"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.12,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#6a6460",
+    "beard": "long",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#3e4a38",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "broad",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》列传二百四十六以冯子材起首。",
+    "topics": [
+      {
+        "title": "列传二百四十六",
+        "text": "这一卷以冯子材起首。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7459"
+      },
+      {
+        "title": "同卷的王孝祺",
+        "text": "同卷也列着王孝祺。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7459"
+      }
+    ]
+  }
+}

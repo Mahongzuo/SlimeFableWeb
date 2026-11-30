@@ -1,0 +1,47 @@
+{
+  "id": "hallaj",
+  "order": 701,
+  "name": "哈拉智",
+  "island": "four-harbors",
+  "era": "巴格达",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "哈拉智的念珠",
+    "哈拉智的长袍"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#4a4034",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "哈拉智，858年生，922年在巴格达被处死。人们用一句极短的话记住他。",
+    "topics": [
+      {
+        "title": "巴格达",
+        "text": "922年他在巴格达被处死。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E6%8B%89%E6%99%BA"
+      },
+      {
+        "title": "年份",
+        "text": "他生于858年。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E6%8B%89%E6%99%BA"
+      }
+    ]
+  }
+}

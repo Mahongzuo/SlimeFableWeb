@@ -1,0 +1,40 @@
+{
+  "id": "tue-trung",
+  "order": 561,
+  "name": "慧忠上士",
+  "island": "four-harbors",
+  "era": "陈朝",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.96,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#2f3a44",
+    "accessory": "none",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "慧忠上士是陈朝宗室，在家修行。陈仁宗把他当作老师。",
+    "topics": [
+      {
+        "title": "宗室",
+        "text": "他属于陈朝宗室。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%85%A7%E5%BF%A0%E4%B8%8A%E5%A3%AB"
+      },
+      {
+        "title": "老师",
+        "text": "陈仁宗向他问过法。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%85%A7%E5%BF%A0%E4%B8%8A%E5%A3%AB"
+      }
+    ]
+  }
+}

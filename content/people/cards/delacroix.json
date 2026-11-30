@@ -1,0 +1,47 @@
+{
+  "id": "delacroix",
+  "order": 929,
+  "name": "欧仁·德拉克罗瓦",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "欧仁·德拉克罗瓦的调色板",
+    "欧仁·德拉克罗瓦的围巾"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.92,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b3d3d",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "欧仁·德拉克罗瓦，1798年生，1863年去世。他画《自由引导人民》。",
+    "topics": [
+      {
+        "title": "画题",
+        "text": "《自由引导人民》是他的画。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AC%A7%E4%BB%81%C2%B7%E5%BE%B7%E6%8B%89%E5%85%8B%E7%BD%97%E7%93%A6"
+      },
+      {
+        "title": "年份",
+        "text": "1863年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AC%A7%E4%BB%81%C2%B7%E5%BE%B7%E6%8B%89%E5%85%8B%E7%BD%97%E7%93%A6"
+      }
+    ]
+  }
+}

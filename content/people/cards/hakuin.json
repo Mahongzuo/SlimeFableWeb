@@ -1,0 +1,40 @@
+{
+  "id": "hakuin",
+  "order": 541,
+  "name": "白隐慧鹤",
+  "island": "four-harbors",
+  "era": "江户",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.02,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "kasaya",
+    "cloth": "#2f3a44",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "白隐慧鹤，1686年生，1769年去世。他中兴日本临济宗。",
+    "topics": [
+      {
+        "title": "临济",
+        "text": "临济宗在他手里重新兴盛。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%99%BD%E9%9A%90%E6%85%A7%E9%B9%A4"
+      },
+      {
+        "title": "骏河",
+        "text": "他主要在骏河一带活动。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%99%BD%E9%9A%90%E6%85%A7%E9%B9%A4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "gregory-i",
+  "order": 625,
+  "name": "额我略一世",
+  "island": "four-harbors",
+  "era": "罗马",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "额我略一世的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#2c3a32",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "额我略一世大约540年生，604年去世。他从罗马派奥古斯丁去英格兰。教会歌曲里的额我略圣咏用他的名字。",
+    "topics": [
+      {
+        "title": "派往英格兰",
+        "text": "他派出的奥古斯丁后来到了肯特。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A2%9D%E6%88%91%E7%95%A5%E4%B8%80%E4%B8%96"
+      },
+      {
+        "title": "圣咏",
+        "text": "额我略圣咏用的是他的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A2%9D%E6%88%91%E7%95%A5%E4%B8%80%E4%B8%96"
+      }
+    ]
+  }
+}

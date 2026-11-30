@@ -1,0 +1,52 @@
+{
+  "id": "qian-yi",
+  "order": 311,
+  "name": "钱乙",
+  "island": "cangque",
+  "era": "宋",
+  "field": "医学",
+  "aliases": [
+    "钱仲阳"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾无须",
+    "浅青短衣与书册"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.9,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "tunic",
+    "cloth": "#8aa0ae",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#d7a888"
+  },
+  "story": {
+    "intro": "维基文库《小儿药证直诀》的作者署钱乙。",
+    "topics": [
+      {
+        "title": "作者钱乙",
+        "text": "这一页的作者署钱乙，并标明宋。",
+        "source": "https://zh.wikisource.org/wiki/%E5%B0%8F%E5%85%92%E8%97%A5%E8%AD%89%E7%9B%B4%E8%A8%A3"
+      },
+      {
+        "title": "钱仲阳传",
+        "text": "同页列有钱仲阳传。",
+        "source": "https://zh.wikisource.org/wiki/%E5%B0%8F%E5%85%92%E8%97%A5%E8%AD%89%E7%9B%B4%E8%A8%A3"
+      }
+    ]
+  }
+}

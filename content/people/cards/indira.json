@@ -1,0 +1,47 @@
+{
+  "id": "indira",
+  "order": 830,
+  "name": "英迪拉·甘地",
+  "island": "atlantis",
+  "era": "印度",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "英迪拉·甘地的发簪",
+    "英迪拉·甘地的西装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.0,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "英迪拉·甘地，1917年生，1984年去世。她两度任印度总理。",
+    "topics": [
+      {
+        "title": "总理",
+        "text": "她两度担任印度总理。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%B1%E8%BF%AA%E6%8B%89%C2%B7%E7%94%98%E5%9C%B0"
+      },
+      {
+        "title": "年份",
+        "text": "1984年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%B1%E8%BF%AA%E6%8B%89%C2%B7%E7%94%98%E5%9C%B0"
+      }
+    ]
+  }
+}

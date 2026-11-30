@@ -1,0 +1,49 @@
+{
+  "id": "li-shanlan",
+  "order": 321,
+  "name": "李善兰",
+  "island": "cangque",
+  "era": "清",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾与长须",
+    "青衿抱着卷轴"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.08,
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#1e3a4a",
+    "trim": "#c0a874",
+    "accent": "#efe4cc",
+    "accessory": "none",
+    "tool": "scroll",
+    "beard": "long",
+    "skin": "#c9a07e",
+    "hairColor": "#3a342c",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写李善兰，并称清朝数学家。",
+    "topics": [
+      {
+        "title": "页首的年份",
+        "text": "页首写1811年—1882年。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E6%9D%8E%E5%96%84%E8%98%AD"
+      },
+      {
+        "title": "括注里的另一组年份",
+        "text": "同页括注又写1810–1882。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E6%9D%8E%E5%96%84%E8%98%AD"
+      }
+    ]
+  }
+}

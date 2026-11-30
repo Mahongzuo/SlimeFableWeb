@@ -1,0 +1,42 @@
+{
+  "id": "aurobindo",
+  "order": 598,
+  "name": "奥罗宾多",
+  "island": "four-harbors",
+  "era": "本地治里",
+  "field": "印度教",
+  "aliases": [
+    "室利·奥罗宾多"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "奥罗宾多的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#1e3050",
+    "accessory": "none",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "室利·奥罗宾多，1872年生，1950年在本地治里去世。他后来在那里办了道院。",
+    "topics": [
+      {
+        "title": "本地治里",
+        "text": "后半生他住在本地治里。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%A4%E5%88%A9%C2%B7%E9%98%BF%E7%BD%97%E9%A2%91%E5%A4%9A"
+      },
+      {
+        "title": "道院",
+        "text": "道院是他在那里建立的团体。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%A4%E5%88%A9%C2%B7%E9%98%BF%E7%BD%97%E9%A2%91%E5%A4%9A"
+      }
+    ]
+  }
+}

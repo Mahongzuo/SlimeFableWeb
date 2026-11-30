@@ -1,0 +1,49 @@
+{
+  "id": "sima-qian",
+  "order": 49,
+  "name": "司马迁",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "史学",
+  "aliases": [
+    "司马子长",
+    "Sima Qian"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高髻与朝冠",
+    "深青袍与书册"
+  ],
+  "look": {
+    "height": 1.78,
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#2a2118",
+    "beard": "short",
+    "cap": "court",
+    "dress": "scholar",
+    "cloth": "#243044",
+    "trim": "#c2a36a",
+    "accent": "#efe6d4",
+    "accessory": "sash",
+    "tool": "book",
+    "brows": "level",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "司马迁在《太史公自序》里说自己生在龙门，十岁就诵读古文。",
+    "topics": [
+      {
+        "title": "一百三十篇",
+        "text": "同一篇自序列出十二本纪、十表、八书、三十世家和七十列传，合计一百三十篇。",
+        "source": "https://ctext.org/shiji/tai-shi-gong-zi-xu"
+      },
+      {
+        "title": "龙门与出游",
+        "text": "自序写他生在龙门，十岁诵古文，二十岁南游江淮。",
+        "source": "https://ctext.org/shiji/tai-shi-gong-zi-xu/zh"
+      }
+    ]
+  }
+}

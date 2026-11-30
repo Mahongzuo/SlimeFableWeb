@@ -1,0 +1,48 @@
+{
+  "id": "han-guangwu",
+  "order": 144,
+  "name": "汉光武帝",
+  "island": "cangque",
+  "era": "东汉",
+  "field": "帝王",
+  "aliases": [
+    "刘秀"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "旅巾与短须",
+    "绿袍与书"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.96,
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "cross-robe",
+    "cloth": "#2a4a3a",
+    "trim": "#e6dcc8",
+    "accent": "#f4efe4",
+    "accessory": "sash",
+    "tool": "book",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《后汉书》卷一上是光武帝纪。",
+    "topics": [
+      {
+        "title": "光武帝纪",
+        "text": "这一卷题为光武帝纪第一上。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B71%E4%B8%8A"
+      },
+      {
+        "title": "本纪开卷",
+        "text": "它是《后汉书》本纪的起卷。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B71%E4%B8%8A"
+      }
+    ]
+  }
+}

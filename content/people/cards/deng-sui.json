@@ -1,0 +1,52 @@
+{
+  "id": "deng-sui",
+  "order": 190,
+  "name": "邓绥",
+  "island": "cangque",
+  "era": "东汉",
+  "field": "后妃与女主",
+  "aliases": [
+    "和熹邓皇后"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠圆髻",
+    "深青衣与卷轴"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.94,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "court",
+    "dress": "dress",
+    "cloth": "#2f4f62",
+    "trim": "#e6c878",
+    "accent": "#f4efe6",
+    "accessory": "brooch",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#d7a888"
+  },
+  "story": {
+    "intro": "维基文库《后汉书》皇后纪写和熹邓皇后，讳绥。",
+    "topics": [
+      {
+        "title": "讳绥",
+        "text": "本传写和熹邓皇后讳绥。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B710%E4%B8%8A"
+      },
+      {
+        "title": "禹之孙",
+        "text": "同页写她是太傅禹之孙。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B710%E4%B8%8A"
+      }
+    ]
+  }
+}

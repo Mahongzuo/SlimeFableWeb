@@ -1,0 +1,47 @@
+{
+  "id": "fatimah",
+  "order": 712,
+  "name": "法蒂玛",
+  "island": "four-harbors",
+  "era": "麦地那",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "法蒂玛的发髻或长发",
+    "法蒂玛的裙装"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.76,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3d4c6b",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "法蒂玛是穆罕默德的女儿，阿里的妻子，哈桑和侯赛因的母亲。632年去世。",
+    "topics": [
+      {
+        "title": "女儿",
+        "text": "她是穆罕默德的女儿。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B3%95%E8%92%82%E7%8E%9B"
+      },
+      {
+        "title": "子女",
+        "text": "哈桑和侯赛因是她的儿子。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B3%95%E8%92%82%E7%8E%9B"
+      }
+    ]
+  }
+}

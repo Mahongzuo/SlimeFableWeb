@@ -80,7 +80,7 @@ function support(x:number,z:number,footY=Infinity,ignoreFluid=false):number|null
  const cand=near(x,z);
  for(let i=0;i<cand.length;i++){
   const c=cand[i],b=c.b;
-  if(b.max[1]>footY+.38||x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;
+  if(b.walkable===false||b.max[1]>footY+.38||x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;
   let lx=x,lz=z;
   if(c.hasYaw){const dx=x-c.cx,dz=z-c.cz;lx=c.cx+dx*c.cos-dz*c.sin;lz=c.cz+dx*c.sin+dz*c.cos;}
   if(lx>=b.min[0]&&lx<=b.max[0]&&lz>=b.min[2]&&lz<=b.max[2])y=Math.max(y??-100,b.max[1]);
@@ -133,7 +133,7 @@ function moveCapsule(p:Vec,delta:Vec,r=.27,height=.56):{position:Vec;squeezed:bo
   const cand=r<=.9?near(out[0],out[2]):cachedBoxes;
   for(let pass=0;pass<2;pass++)for(let ci=0;ci<cand.length;ci++){
    const c=cand[ci],b=c.b;
-   if(out[1]+height<=b.min[1]||out[1]>=b.max[1]-.03||b.max[1]<=out[1]+.32)continue;
+   if(out[1]+height<=b.min[1]||out[1]>=b.max[1]||b.walkable!==false&&b.stepUp!==false&&b.max[1]<=out[1]+.32)continue;
    if(out[0]<c.x0-r||out[0]>c.x1+r||out[2]<c.z0-r||out[2]>c.z1+r)continue;
    let lx=out[0],lz=out[2];
    if(c.hasYaw){const ox=out[0]-c.cx,oz=out[2]-c.cz;lx=c.cx+ox*c.cos-oz*c.sin;lz=c.cz+ox*c.sin+oz*c.cos;}

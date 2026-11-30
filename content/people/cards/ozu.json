@@ -1,0 +1,47 @@
+{
+  "id": "ozu",
+  "order": 986,
+  "name": "小津安二郎",
+  "island": "atlantis",
+  "era": "东京",
+  "field": "表演",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "小津安二郎的围巾",
+    "小津安二郎的深色西装"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.88,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c2830",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "小津安二郎，1903年生，1963年去世。他导演《东京物语》。",
+    "topics": [
+      {
+        "title": "东京物语",
+        "text": "《东京物语》是他的电影。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%8F%E6%B4%A5%E5%AE%89%E4%BA%8C%E9%83%8E"
+      },
+      {
+        "title": "年份",
+        "text": "1963年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%8F%E6%B4%A5%E5%AE%89%E4%BA%8C%E9%83%8E"
+      }
+    ]
+  }
+}

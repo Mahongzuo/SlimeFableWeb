@@ -1,0 +1,42 @@
+{
+  "id": "parshvanatha",
+  "order": 603,
+  "name": "巴苏婆那",
+  "island": "four-harbors",
+  "era": "古印度",
+  "field": "耆那教",
+  "aliases": [
+    "巴湿伐那陀"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "巴苏婆那的轮廓",
+    "白衣剃发"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.82,
+    "skin": "#a56b45",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#f4f1ea",
+    "accessory": "beads",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "巴苏婆那，也称巴湿伐那陀。耆那教把他算作第二十三代祖师，排在大雄之前。",
+    "topics": [
+      {
+        "title": "次第",
+        "text": "他是第二十三代祖师。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B7%B4%E6%B9%BF%E4%BC%90%E9%82%A3%E9%99%80"
+      },
+      {
+        "title": "顺序",
+        "text": "传统把他放在大雄的前一代。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B7%B4%E6%B9%BF%E4%BC%90%E9%82%A3%E9%99%80"
+      }
+    ]
+  }
+}

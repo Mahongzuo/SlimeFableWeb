@@ -1,6 +1,6 @@
 ---
 agent: codex
-files: tasks/cards/home-companions.md, tasks/reports/home-companions.md, docs/progress.md, docs/session/active.md, public/models/companions/*, src/life/{state,ranch,companion-care,companion-catalog,shell-wallet,orchard,cultivation,requests,artisan,unlocks,museum,voyage,fishing,catalog}.ts, src/game/{save,game}.ts, src/home/{builder,build-history,voxel-engine,ranch-models,ranch-runtime,model-pack,garden-stage,garden-regions,homestead,biome-preserves,companion-world,ocean-adventure,voyage-ship,frontier,build-catalog}.ts, src/home/render/water-surface.ts, src/world/{home-world,expansion,island-coast}.ts, src/zones/farm-loop.ts, src/ui/{life-ui,companion-panel,guide-catalog}.ts, src/ui/companion-panel.css, scripts/{import-home-companions,import-companion-residence,qa-home-companions}.py, tests/home-longterm-systems.test.ts, tests/*ranch*.test.ts, tests/home-companions.test.ts, qa/evidence/home-companions-*
+files: tasks/cards/home-companions.md, tasks/reports/home-companions.md, docs/progress.md, docs/session/active.md, public/models/companions/*, src/life/{state,ranch,companion-care,companion-catalog,shell-wallet,orchard,cultivation,requests,artisan,unlocks,museum,voyage,fishing,catalog}.ts, src/game/{save,game}.ts, src/home/{builder,build-history,voxel-engine,ranch-models,ranch-runtime,model-pack,garden-stage,garden-regions,homestead,biome-preserves,companion-world,ocean-adventure,voyage-ship,frontier,build-catalog}.ts, src/home/ecology/catalog.generated.json, src/home/render/water-surface.ts, src/world/{home-world,expansion,island-coast}.ts, src/zones/farm-loop.ts, src/ui/{life-ui,companion-panel,guide-catalog}.ts, src/ui/companion-panel.css, scripts/{import-home-companions,import-companion-residence,qa-home-companions,fix-companion-eyes,qa-starter-preview}.py, tests/home-longterm-systems.test.ts, tests/*ranch*.test.ts, tests/home-companions.test.ts, qa/evidence/home-companions-*
 checks: check,test,build
 ---
 # 临水小院、伙伴与自然区
@@ -15,3 +15,5 @@ F1 指南与触屏入口同步交付。独立禁指针锁的后台浏览器验�
 按玩家侧面截图重新选用可再发布的整栋房屋，改造真实入口、四向外立面与四室陈设，并留存玩家高度的侧面和室内证据。
 
 沼泽与竹溪的地形提供已知水深，水面材质可选读取该深度，使浅滩在远区的颜色与水底透视一致。
+
+幼宠预览修正可改 `scripts/fix-companion-eyes.py`、`scripts/qa-starter-preview.py` 和 `src/home/ecology/catalog.generated.json`。收敛橘猫和垂耳兔眼部突出与高光，同步近远景模型及生态目录校验值。领养相机按实际模型包围盒和画布比例取景，回归十只幼宠与横竖屏。

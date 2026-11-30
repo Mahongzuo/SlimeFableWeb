@@ -1,0 +1,48 @@
+{
+  "id": "liu-bei",
+  "order": 173,
+  "name": "刘备",
+  "island": "cangque",
+  "era": "三国",
+  "field": "帝王",
+  "aliases": [
+    "蜀汉先主"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸浅袍",
+    "短须与软冠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.08,
+    "face": "round",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#2a2118",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "cross-robe",
+    "cloth": "#e6dcc0",
+    "trim": "#6a3030",
+    "accent": "#2a4a3a",
+    "accessory": "sash",
+    "tool": "scroll",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "维基文库《三国志》卷三十二是蜀书先主传。",
+    "topics": [
+      {
+        "title": "先主传",
+        "text": "这一卷题为蜀书先主传。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B732"
+      },
+      {
+        "title": "陈寿所作",
+        "text": "页上标明作者是陈寿。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B732"
+      }
+    ]
+  }
+}

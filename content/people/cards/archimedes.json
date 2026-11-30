@@ -1,0 +1,47 @@
+{
+  "id": "archimedes",
+  "order": 869,
+  "name": "阿基米德",
+  "island": "atlantis",
+  "era": "叙拉古",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阿基米德的眼镜",
+    "阿基米德的西装"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.92,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "阿基米德约公元前287年生于叙拉古，公元前212年城陷时去世。他研究几何和力学。",
+    "topics": [
+      {
+        "title": "叙拉古",
+        "text": "他在叙拉古研究。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%9F%BA%E7%B1%B3%E5%BE%B7"
+      },
+      {
+        "title": "年份",
+        "text": "公元前212年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%9F%BA%E7%B1%B3%E5%BE%B7"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "aquino",
+  "order": 832,
+  "name": "科拉松·阿基诺",
+  "island": "atlantis",
+  "era": "菲律宾",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "科拉松·阿基诺的发簪",
+    "科拉松·阿基诺的西装"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.76,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "科拉松·阿基诺，1933年生，2009年去世。1986年后她任菲律宾总统。",
+    "topics": [
+      {
+        "title": "总统",
+        "text": "她任菲律宾总统。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%A7%91%E6%8B%89%E6%9D%BE%C2%B7%E9%98%BF%E5%9F%BA%E8%AF%BA"
+      },
+      {
+        "title": "年份",
+        "text": "1986年上任，2009年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%A7%91%E6%8B%89%E6%9D%BE%C2%B7%E9%98%BF%E5%9F%BA%E8%AF%BA"
+      }
+    ]
+  }
+}

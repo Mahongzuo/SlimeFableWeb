@@ -1,0 +1,47 @@
+{
+  "id": "kenzo-tange",
+  "order": 977,
+  "name": "丹下健三",
+  "island": "atlantis",
+  "era": "东京",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "丹下健三的图板",
+    "丹下健三的西装"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.76,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a4450",
+    "accessory": "none",
+    "tool": "slate"
+  },
+  "story": {
+    "intro": "丹下健三，1913年生，2005年去世。他设计东京代代木的体育馆，也设计广岛和平纪念公园的建筑。",
+    "topics": [
+      {
+        "title": "代代木",
+        "text": "代代木体育馆在东京。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%B9%E4%B8%8B%E5%81%A5%E4%B8%89"
+      },
+      {
+        "title": "广岛",
+        "text": "广岛和平纪念公园的建筑由他设计。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%B9%E4%B8%8B%E5%81%A5%E4%B8%89"
+      }
+    ]
+  }
+}

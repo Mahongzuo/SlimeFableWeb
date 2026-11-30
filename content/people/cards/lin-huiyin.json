@@ -1,0 +1,52 @@
+{
+  "id": "lin-huiyin",
+  "order": 329,
+  "name": "林徽因",
+  "island": "cangque",
+  "era": "现代",
+  "field": "营造",
+  "aliases": [
+    "林徽音"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "齐耳短发",
+    "青灰套装夹着石板"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.8,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "bob",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2f3d4a",
+    "trim": "#e6dcc8",
+    "accent": "#c4b08a",
+    "accessory": "necklace",
+    "tool": "slate",
+    "beard": "none",
+    "skin": "#e4b898",
+    "hairColor": "#2a1c14",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写林徽因，原名林徽音，1904年至1955年。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "页上写她原名林徽音。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E6%9E%97%E5%BE%BD%E5%9B%A0"
+      },
+      {
+        "title": "页上的称呼",
+        "text": "同页称她为中国建筑师、诗人。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E6%9E%97%E5%BE%BD%E5%9B%A0"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "epicurus",
+  "order": 993,
+  "name": "伊壁鸠鲁",
+  "island": "atlantis",
+  "era": "雅典",
+  "field": "哲学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "伊壁鸠鲁的学者帽",
+    "伊壁鸠鲁的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.84,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#6b3d3d",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "伊壁鸠鲁，公元前341年生，公元前270年去世。他在雅典办了称为花园的学园。",
+    "topics": [
+      {
+        "title": "花园",
+        "text": "花园是他的学园的名称。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E5%A3%81%E9%B8%A0%E9%B2%81"
+      },
+      {
+        "title": "雅典",
+        "text": "学园在雅典。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E5%A3%81%E9%B8%A0%E9%B2%81"
+      }
+    ]
+  }
+}

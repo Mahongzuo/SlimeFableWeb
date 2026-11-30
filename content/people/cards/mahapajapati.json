@@ -1,0 +1,43 @@
+{
+  "id": "mahapajapati",
+  "order": 566,
+  "name": "大爱道",
+  "island": "four-harbors",
+  "era": "古印度",
+  "field": "佛教",
+  "aliases": [
+    "摩诃波阇波提"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发袈裟",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.56,
+    "build": 0.8,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "none",
+    "accessory": "none",
+    "dress": "kasaya",
+    "cloth": "#3d3428",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "大爱道，也称摩诃波阇波提。她是佛陀的姨母，也是比丘尼僧团的第一位。",
+    "topics": [
+      {
+        "title": "姨母",
+        "text": "她是佛陀的姨母，并抚养过他。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E7%88%B1%E9%81%93"
+      },
+      {
+        "title": "第一位",
+        "text": "比丘尼僧团从她这里算起。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E7%88%B1%E9%81%93"
+      }
+    ]
+  }
+}

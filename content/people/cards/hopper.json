@@ -1,0 +1,47 @@
+{
+  "id": "hopper",
+  "order": 894,
+  "name": "格蕾丝·霍普",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "格蕾丝·霍普的眼镜",
+    "格蕾丝·霍普的发髻"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.92,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "格蕾丝·霍普，1906年生，1992年去世。她推动计算机使用编译程序，科博尔语言和她有关。",
+    "topics": [
+      {
+        "title": "编译",
+        "text": "编译程序是她推动的工具名称。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E8%95%BE%E4%B8%9D%C2%B7%E9%9C%8D%E7%8F%80"
+      },
+      {
+        "title": "科博尔",
+        "text": "科博尔语言和她有关。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E8%95%BE%E4%B8%9D%C2%B7%E9%9C%8D%E7%8F%80"
+      }
+    ]
+  }
+}

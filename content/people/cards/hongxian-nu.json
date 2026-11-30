@@ -1,0 +1,43 @@
+{
+  "id": "hongxian-nu",
+  "order": 454,
+  "name": "红线女",
+  "island": "cangque",
+  "era": "当代",
+  "field": "戏曲",
+  "aliases": [
+    "邝健廉"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "波浪长发",
+    "深红旗袍"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.84,
+    "presentation": "feminine",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#8e1e2d",
+    "accessory": "brooch",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "红线女，1924年生于广州，2013年去世。原名邝健廉。她演粤剧，唱腔后来称为红腔。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "她原名邝健廉。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A2%E7%BA%BF%E5%A5%B3"
+      },
+      {
+        "title": "红腔",
+        "text": "粤剧里把她的唱法称为红腔。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A2%E7%BA%BF%E5%A5%B3"
+      }
+    ]
+  }
+}

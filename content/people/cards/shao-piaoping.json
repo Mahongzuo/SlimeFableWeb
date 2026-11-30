@@ -1,0 +1,41 @@
+{
+  "id": "shao-piaoping",
+  "order": 481,
+  "name": "邵飘萍",
+  "island": "cangque",
+  "era": "民国",
+  "field": "新闻",
+  "aliases": [
+    "邵振青"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "短髭眼镜",
+    "黑西装"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#1a1c22",
+    "accessory": "glasses",
+    "beard": "moustache",
+    "age": "young"
+  },
+  "story": {
+    "intro": "邵飘萍，1886年生于浙江东阳，1926年在北京遇害。原名邵振青。他创办《京报》。",
+    "topics": [
+      {
+        "title": "京报",
+        "text": "《京报》由他在北京创办。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%82%B5%E9%A3%98%E8%90%8D"
+      },
+      {
+        "title": "1926年",
+        "text": "1926年，他在北京遇害。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%82%B5%E9%A3%98%E8%90%8D"
+      }
+    ]
+  }
+}

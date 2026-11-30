@@ -1,0 +1,49 @@
+{
+  "id": "fan-zhongyan",
+  "order": 100,
+  "name": "范仲淹",
+  "island": "cangque",
+  "era": "北宋",
+  "field": "文章",
+  "aliases": [
+    "范希文",
+    "Fan Zhongyan"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠与短须",
+    "石青袍与卷轴"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.05,
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#2a2118",
+    "beard": "short",
+    "cap": "court",
+    "dress": "scholar",
+    "cloth": "#2a4a58",
+    "trim": "#e4d2ae",
+    "accent": "#f6f1e6",
+    "accessory": "sash",
+    "tool": "scroll",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《岳阳楼记》的作者栏写着范仲淹。",
+    "topics": [
+      {
+        "title": "岳阳楼记",
+        "text": "这一页作者栏写着范仲淹。",
+        "source": "https://zh.wikisource.org/wiki/%E5%B2%B3%E9%99%BD%E6%A8%93%E8%A8%98"
+      },
+      {
+        "title": "单独成页",
+        "text": "这篇记在文库里自己占一页。",
+        "source": "https://zh.wikisource.org/wiki/%E5%B2%B3%E9%99%BD%E6%A8%93%E8%A8%98"
+      }
+    ]
+  }
+}

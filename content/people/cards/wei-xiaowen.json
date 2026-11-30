@@ -1,0 +1,48 @@
+{
+  "id": "wei-xiaowen",
+  "order": 168,
+  "name": "北魏孝文帝",
+  "island": "cangque",
+  "era": "北魏",
+  "field": "帝王",
+  "aliases": [
+    "元宏"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾深衣",
+    "短须与书册"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.86,
+    "face": "long",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#24180f",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#243044",
+    "trim": "#d8c7a4",
+    "accent": "#efe6d4",
+    "accessory": "sash",
+    "tool": "book",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "维基文库《魏书》卷七上是高祖纪，页上写到孝文。",
+    "topics": [
+      {
+        "title": "高祖纪",
+        "text": "这一卷题为高祖纪第七上。",
+        "source": "https://zh.wikisource.org/wiki/%E9%AD%8F%E6%9B%B8/%E5%8D%B77%E4%B8%8A"
+      },
+      {
+        "title": "孝文",
+        "text": "同一页写到孝文。",
+        "source": "https://zh.wikisource.org/wiki/%E9%AD%8F%E6%9B%B8/%E5%8D%B77%E4%B8%8A"
+      }
+    ]
+  }
+}

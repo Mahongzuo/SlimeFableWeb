@@ -1,0 +1,40 @@
+{
+  "id": "muso-soseki",
+  "order": 545,
+  "name": "梦窗疏石",
+  "island": "four-harbors",
+  "era": "室町",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#243044",
+    "accessory": "none",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "梦窗疏石，1275年生，1351年去世。他是临济宗僧人，西芳寺和天龙寺的庭园与他有关。",
+    "topics": [
+      {
+        "title": "两座庭园",
+        "text": "西芳寺和天龙寺的庭园都和他连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%A6%E7%AA%97%E7%96%8F%E7%9F%B3"
+      },
+      {
+        "title": "临济",
+        "text": "他属于临济宗。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%A6%E7%AA%97%E7%96%8F%E7%9F%B3"
+      }
+    ]
+  }
+}

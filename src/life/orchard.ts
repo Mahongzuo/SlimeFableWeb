@@ -53,7 +53,7 @@ export function allOrchardTrees(life: LifeData): OrchardTree[] {
 export function buySapling(life: LifeData, species: TreeSpecies, count: number): boolean {
   const spec = TREE_SPECIES[species];
   if (!spec || !Number.isSafeInteger(count) || count <= 0 || count * spec.price > life.coins) return false;
-  changeShells(life, -(count * spec.price), 'spend');
+  changeShells(life, -(count * spec.price), 'spend', 'shop');
   addItem(life, spec.saplingId, count);
   return true;
 }

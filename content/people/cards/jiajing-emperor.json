@@ -1,0 +1,48 @@
+{
+  "id": "jiajing-emperor",
+  "order": 157,
+  "name": "嘉靖帝",
+  "island": "cangque",
+  "era": "明",
+  "field": "帝王",
+  "aliases": [
+    "明世宗"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "浅袍方巾",
+    "短须与书"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 0.84,
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#3a3024",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#d7cbb0",
+    "trim": "#5a4030",
+    "accent": "#6a2430",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "维基文库《明史》卷十七是世宗本纪，页上有嘉靖年号。",
+    "topics": [
+      {
+        "title": "世宗本纪",
+        "text": "这一卷题为本纪第十七，世宗一。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B717"
+      },
+      {
+        "title": "嘉靖年号",
+        "text": "同一页写到嘉靖。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B717"
+      }
+    ]
+  }
+}

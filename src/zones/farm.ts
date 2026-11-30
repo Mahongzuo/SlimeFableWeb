@@ -1,5 +1,5 @@
 import {scorchCropMaterial} from '../magic/scorch-material';
-import {architectureMap} from '../home/architecture-surfaces';
+import {homeSurfaceMaterial} from '../home/architecture-surfaces';
 import {inland, pathDistance, TERRACE} from '../world/map';
 import {fence, signpost, trees, tufts} from './kit';
 import {climateMaterial} from '../home/climate-material';
@@ -551,8 +551,15 @@ export const farm: ZoneBuilder = z => {
         }
         normalMatrix.getNormalMatrix(matrix);
         for (const group of groups) {
-          const material = materials[group.materialIndex], map = material.map;
-          const finish = mesh.name === 'barn-wall' ? 'boards' : /^(barn-roof|roof-tiles|barn-eave|barn-ridge)$/.test(mesh.name) ? 'shingles' : undefined;
+          const material = materials[group.materialIndex];
+          const surfaceMap = material.map?.isDataTexture === true;
+          const map = surfaceMap ? null : material.map;
+          const timber = surfaceMap || /^(?:barn-(?:door|trim)|cart-(?:bed|handles|legs|sides)|plot-frame|window-lattice|stall-(?:bamboo-beam|brace|counter|front|post)|well-(?:axle|beam|grip|post)|scarecrow-timber|bundled-sticks-fx)$/.test(mesh.name);
+          const masonry = /^(?:terrace-(?:wall|stairs)|well-stone|drying-yard|stall-footing)$/.test(mesh.name);
+          const finish = mesh.name === 'barn-wall' ? 'boards'
+            : /^(barn-roof|roof-tiles|barn-eave|barn-ridge|stall-bamboo-roof)$/.test(mesh.name) ? 'shingles'
+            : timber ? (passable ? 'farm-timber-fx' : 'farm-timber')
+            : masonry ? 'farm-masonry' : undefined;
           const key = mesh.name==='farm-plot'?'farm-plot-soil':finish ?? (map ? 'farm-signs' : passable ? 'farm-details-fx' : 'farm-structures');
           if (!surfaces.has(key)) surfaces.set(key, {position: [], normal: [], color: [], uv: []});
           const surface = surfaces.get(key)!;
@@ -567,7 +574,7 @@ export const farm: ZoneBuilder = z => {
             vertex.fromBufferAttribute(pos, k).applyMatrix4(matrix);
             normal.fromBufferAttribute(normals, k).applyMatrix3(normalMatrix).normalize();
             surface.position.push(vertex.x, vertex.y, vertex.z); surface.normal.push(normal.x, normal.y, normal.z);
-            if (finish) {
+            if (finish === 'boards' || finish === 'shingles') {
               surface.color.push(.94, .92, .88);
               // Project in world metres across adjacent bricks and roof courses.
               const u = Math.abs(normal.x) > .7 ? vertex.z : vertex.x;
@@ -575,7 +582,11 @@ export const farm: ZoneBuilder = z => {
               surface.uv.push(u * .55, v * .55);
             } else {
               surface.color.push(base.r, base.g, base.b);
-              surface.uv.push(map ? (slot + uv.getX(k)) / 3 : 0, map ? uv.getY(k) : 0);
+              if (timber || masonry) {
+                surface.uv.push(uv.getX(k), uv.getY(k));
+              } else {
+                surface.uv.push(map ? (slot + uv.getX(k)) / 3 : 0, map ? uv.getY(k) : 0);
+              }
             }
           }
         }
@@ -590,8 +601,11 @@ export const farm: ZoneBuilder = z => {
       geometry.computeBoundingSphere();
       let map = null;
       if (name === 'farm-signs') map = atlasTexture;
-      if (name === 'boards' || name === 'shingles') map = architectureMap(T, name);
-      const material = z.toon(0xffffff, {noCache: true, map});
+      const material = name === 'boards' || name === 'shingles'
+        ? homeSurfaceMaterial(name === 'boards' ? 'paint' : 'clay', 0xffffff, {finish: name, vertexColors: true})
+        : name === 'farm-masonry' || name.startsWith('farm-timber')
+        ? homeSurfaceMaterial(name === 'farm-masonry' ? 'stone' : 'timber', 0xffffff, {vertexColors: true})
+        : z.toon(0xffffff, {noCache: true, map});
       material.vertexColors = true;
       if(name==='farm-plot-soil')scorchCropMaterial(material,z.ctx);
       const mesh = new T.Mesh(geometry, material); mesh.name = name;

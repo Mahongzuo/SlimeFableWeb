@@ -1,0 +1,51 @@
+{
+  "id": "ouyi",
+  "order": 351,
+  "name": "蕅益智旭",
+  "island": "four-harbors",
+  "era": "明",
+  "field": "佛教",
+  "aliases": [
+    "藕益智旭"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "长脸戒疤",
+    "靛蓝袈裟持卷"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 0.84,
+    "face": "long",
+    "age": "mature",
+    "hair": "tonsure",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#2a3d5c",
+    "trim": "#d8c8a4",
+    "accent": "#f4efe4",
+    "accessory": "none",
+    "tool": "scroll",
+    "beard": "none",
+    "skin": "#c9a07e",
+    "hairColor": "#241810",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《阅藏知津》的作者行写藕益智旭，并标明明代。",
+    "topics": [
+      {
+        "title": "作者行的写法",
+        "text": "作者行写藕益智旭。同页正文又写明代蕅益智旭。",
+        "source": "https://zh.wikisource.org/wiki/%E9%96%B1%E8%97%8F%E7%9F%A5%E6%B4%A5"
+      },
+      {
+        "title": "卷数",
+        "text": "同页写全书共四十四卷。",
+        "source": "https://zh.wikisource.org/wiki/%E9%96%B1%E8%97%8F%E7%9F%A5%E6%B4%A5"
+      }
+    ]
+  }
+}

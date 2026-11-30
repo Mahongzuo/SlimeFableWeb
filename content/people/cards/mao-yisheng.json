@@ -1,0 +1,41 @@
+{
+  "id": "mao-yisheng",
+  "order": 462,
+  "name": "茅以升",
+  "island": "cangque",
+  "era": "当代",
+  "field": "工程",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "白发眼镜",
+    "灰蓝西装持板"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "hair": "parted",
+    "hairColor": "#e6e2da",
+    "dress": "suit",
+    "cloth": "#8d939c",
+    "accessory": "glasses",
+    "tool": "slate",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "茅以升，1896年生于江苏镇江，1989年在北京去世。他主持设计钱塘江大桥，这座桥在1937年建成。",
+    "topics": [
+      {
+        "title": "镇江人",
+        "text": "他是江苏镇江人。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8C%85%E4%BB%A5%E5%8D%87"
+      },
+      {
+        "title": "钱塘江桥",
+        "text": "钱塘江大桥于1937年落成。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8C%85%E4%BB%A5%E5%8D%87"
+      }
+    ]
+  }
+}

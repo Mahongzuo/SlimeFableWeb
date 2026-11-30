@@ -1,0 +1,49 @@
+{
+  "id": "huiyuan",
+  "order": 338,
+  "name": "慧远",
+  "island": "four-harbors",
+  "era": "东晋",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "短髭光头",
+    "深青僧袍抱书"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.94,
+    "face": "oval",
+    "age": "elder",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#243044",
+    "trim": "#cbb892",
+    "accent": "#efe6d4",
+    "accessory": "none",
+    "tool": "book",
+    "beard": "moustache",
+    "skin": "#c9a07e",
+    "hairColor": "#2a241c",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《梁高僧传》卷六写释慧远，本姓贾氏，雁门楼烦人。",
+    "topics": [
+      {
+        "title": "本姓",
+        "text": "页上写本姓贾氏，雁门楼烦人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%A2%81%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B7%E5%85%AD"
+      },
+      {
+        "title": "少年游学",
+        "text": "同页写他弱而好书，年十三随舅令狐氏游学许、洛。",
+        "source": "https://zh.wikisource.org/wiki/%E6%A2%81%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B7%E5%85%AD"
+      }
+    ]
+  }
+}

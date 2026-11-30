@@ -1,0 +1,47 @@
+{
+  "id": "marquez",
+  "order": 917,
+  "name": "加西亚·马尔克斯",
+  "island": "atlantis",
+  "era": "哥伦比亚",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "加西亚·马尔克斯的手中的书",
+    "加西亚·马尔克斯的外套"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.76,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2f4f5c",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "加西亚·马尔克斯，1927年生，2014年去世。他写《百年孤独》，1982年获诺贝尔文学奖。",
+    "topics": [
+      {
+        "title": "百年孤独",
+        "text": "《百年孤独》是他的小说。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8A%A0%E5%A4%AB%E5%88%97%E5%B0%94%C2%B7%E5%8A%A0%E8%A5%BF%E4%BA%9A%C2%B7%E9%A9%AC%E5%B0%94%E5%85%8B%E6%96%AF"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1982年他获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8A%A0%E5%A4%AB%E5%88%97%E5%B0%94%C2%B7%E5%8A%A0%E8%A5%BF%E4%BA%9A%C2%B7%E9%A9%AC%E5%B0%94%E5%85%8B%E6%96%AF"
+      }
+    ]
+  }
+}

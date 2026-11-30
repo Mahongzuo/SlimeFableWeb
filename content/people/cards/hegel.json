@@ -1,0 +1,47 @@
+{
+  "id": "hegel",
+  "order": 999,
+  "name": "格奥尔格·黑格尔",
+  "island": "atlantis",
+  "era": "柏林",
+  "field": "哲学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "格奥尔格·黑格尔的学者帽",
+    "格奥尔格·黑格尔的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.92,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#3e4a3a",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "格奥尔格·黑格尔，1770年生，1831年在柏林去世。他写《精神现象学》，并在柏林讲学。",
+    "topics": [
+      {
+        "title": "精神现象学",
+        "text": "《精神现象学》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E5%A5%A5%E5%B0%94%E6%A0%BC%C2%B7%E5%A8%81%E5%BB%89%C2%B7%E5%BC%97%E9%87%8C%E5%BE%B7%E9%87%8C%E5%B8%8C%C2%B7%E9%BB%91%E6%A0%BC%E5%B0%94"
+      },
+      {
+        "title": "柏林",
+        "text": "他后来在柏林讲学。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E5%A5%A5%E5%B0%94%E6%A0%BC%C2%B7%E5%A8%81%E5%BB%89%C2%B7%E5%BC%97%E9%87%8C%E5%BE%B7%E9%87%8C%E5%B8%8C%C2%B7%E9%BB%91%E6%A0%BC%E5%B0%94"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "kou-qianzhi",
+  "order": 572,
+  "name": "寇谦之",
+  "island": "four-harbors",
+  "era": "北魏",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "道冠或髻",
+    "宽袍"
+  ],
+  "look": {
+    "hair": "topknot",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#3d3428",
+    "beard": "long",
+    "tool": "scroll",
+    "age": "elder",
+    "height": 1.68,
+    "build": 0.86
+  },
+  "story": {
+    "intro": "寇谦之，365年生，448年去世。北魏时他重整天师道，平城给他立过道坛。",
+    "topics": [
+      {
+        "title": "天师道",
+        "text": "他改订了天师道的规矩。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AF%87%E8%B0%A6%E4%B9%8B"
+      },
+      {
+        "title": "平城",
+        "text": "平城的道坛是朝廷为他设立的。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AF%87%E8%B0%A6%E4%B9%8B"
+      }
+    ]
+  }
+}

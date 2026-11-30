@@ -3,6 +3,9 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type {Box} from '../slime/types';
 import type {LifeData} from '../life/state';
 import {changeShells} from '../life/shell-wallet';
+import {applyHomeSurface,homeSurfaceMaterial} from './architecture-surfaces';
+import type {HomeSurface} from './home-surface-maps';
+import {createWindowGlass,takeCottagePanes} from './window-glass';
 
 import {HOUSE,houseColliders,houseRoom,canFurnish} from './ninglu-layout';
 export {HOUSE} from './ninglu-layout';
@@ -58,10 +61,19 @@ export function placeFurniture(life:LifeData,kind:string,x:number,z:number,turn:
     const [fw,fd]=footprint(f.kind,f.turn);
     return Math.abs(x-f.x)<(w+fw)/2+.14 && Math.abs(z-f.z)<(d+fd)/2+.14;
   }))return false;
-  if(!item && !changeShells(life,-furnishings[kind].price,'spend'))return false;
+  if(!item && !changeShells(life,-furnishings[kind].price,'spend','cottage'))return false;
   if(item)Object.assign(item,{x,z,turn,stored:false});
-  else data.furniture.push({id:crypto.randomUUID(),kind,x,z,turn});
+  else data.furniture.push({id:crypto.randomUUID(),kind,x,z,turn,paidShells:furnishings[kind].price});
   return true;
+}
+export function sellFurniture(life:LifeData,id:string) {
+  const data=cottageData(life), idx=data.furniture.findIndex(f=>f.id===id);
+  if(idx<0)return {ok:false,refund:0};
+  const item=data.furniture[idx];
+  const refund=Math.max(0,item.paidShells??0);
+  data.furniture.splice(idx,1);
+  if(refund>0)changeShells(life,refund,'refund','cottage');
+  return {ok:true,refund};
 }
 
 const courtPigments:Record<string,number>={timber:0x78543e,wood:0xa17a54,paper:0xe9d8ab,stone:0xa39e91,leaf:0x608157,blossom:0xc9848b,glaze:0x65988e,lacquer:0x985546,bronze:0xa18556,ink:0x403d38};
@@ -80,6 +92,10 @@ function loadAsset(asset:string):Promise<T.Group>{
             const shade=asset==='Bookshelf'?0x926c49:palette[mat.name];
             if(shade!==undefined)mat.color.setHex(shade);
             mat.metalness=Math.min(mat.metalness,.09);mat.roughness=Math.max(mat.roughness,.63);
+            const name=mat.name;
+            const surface=asset==='Bookshelf'||/^(?:wood(?:_dark)?|timber)$/i.test(name)?'timber'
+              :name==='lacquer'?'paint':name==='stone'?'stone':name==='glaze'?'glaze':undefined;
+            if(surface&&!mat.normalMap)applyHomeSurface(mat,surface,'face');
           }
         }
       });
@@ -100,7 +116,8 @@ function fitModel(parent:T.Object3D,asset:string,x:number,z:number,y:number,w:nu
   return holder;
 }
 function finish(hex:number,roughness=.82){return new T.MeshStandardMaterial({color:hex,roughness});}
-const wood=finish(0x875c40),dark=finish(0x534036),jade=finish(0x5e897c),linen=finish(0xe3b898);
+const wood=homeSurfaceMaterial('timber',0x94684a,{weather:false}),
+  dark=homeSurfaceMaterial('timber',0x5e4738,{weather:false}),jade=finish(0x5e897c),linen=finish(0xe3b898);
 const lit=new T.MeshBasicMaterial({color:0xffe6aa});
 function block(parent:T.Object3D,x:number,y:number,z:number,w:number,h:number,d:number,mat:T.Material) {
   const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m;
@@ -117,8 +134,17 @@ const cutawayFor = (name:string):Cutaway|undefined => {
   if(name==='SM_Tea_Roof')return 'teaRoof';
 };
 
+function cottageSurface(name:string):HomeSurface|undefined {
+  if(/_(?:Roof|Awning)$/.test(name))return 'clay';
+  if(/_(?:Walls|Shell)$/.test(name))return 'plaster';
+  if(/_(?:Foundation|Walkways|Moon_Gate)$/.test(name))return 'stone';
+  if(/_(?:Gallery|Floor|Stair|Bridge|Trim)$/.test(name))return 'timber';
+}
+
 function addRoomFill(material:T.MeshStandardMaterial, amount:{value:number}) {
-  material.onBeforeCompile=shader=>{
+  const before=material.onBeforeCompile,key=material.customProgramCacheKey();
+  material.onBeforeCompile=function(shader,renderer){
+    before.call(this,shader,renderer);
     shader.uniforms.uCottageFill=amount;
     shader.uniforms.uCottageOrigin={value:new T.Vector3(HOUSE.x,HOUSE.y,HOUSE.z)};
     shader.vertexShader='varying vec3 vCottageWorld;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',
@@ -138,7 +164,7 @@ function addRoomFill(material:T.MeshStandardMaterial, amount:{value:number}) {
         totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.88, 0.73) * uCottageFill * roomMask;
       `);
   };
-  material.customProgramCacheKey=()=> 'cottage-room-fill';
+  material.customProgramCacheKey=()=>key+'-cottage-room-fill';
 }
 
 export class Homestead {
@@ -150,6 +176,7 @@ export class Homestead {
   private roomFill={value:.047};
   private opacity:Record<Cutaway,number>={mainRoof:1,upperStorey:1,petRoof:1,teaRoof:1};
   private cutaways:{mesh:T.Mesh;solid:T.MeshStandardMaterial;fade:T.MeshStandardMaterial;section:Cutaway}[]=[];
+  private upperGlass=createWindowGlass();
   private viewBlend=0;
   private roomView=new T.PerspectiveCamera();
   private roomFocus=new T.Vector3();
@@ -160,27 +187,41 @@ export class Homestead {
     this.shell.add(this.rooms);this.rooms.add(this.fixtures);
     void loader.loadAsync('/models/companions/ninglu-courtyard.glb').then(({scene})=>{
       scene.name='凝露小院原作';scene.scale.setScalar(HOUSE.scale);
-      const painted=new Map<T.MeshStandardMaterial,T.MeshStandardMaterial>();
+      const painted=new Map<T.MeshStandardMaterial,Map<HomeSurface|undefined,T.MeshStandardMaterial>>();
       const fading=new Map<Cutaway,Map<T.MeshStandardMaterial,T.MeshStandardMaterial>>();
+      const lowerGlass=createWindowGlass();
       scene.traverse(node=>{
         if(node.name.startsWith('SM_'))this.parts.push(node);
         if(!(node instanceof T.Mesh))return;
         node.castShadow=true;node.receiveShadow=true;
         if(!(node.material instanceof T.MeshStandardMaterial))return;
-        let solid=painted.get(node.material);
+        const surface=cottageSurface(node.name);
+        let finishes=painted.get(node.material);
+        if(!finishes){finishes=new Map();painted.set(node.material,finishes);}
+        let solid=finishes.get(surface);
         if(!solid){
           solid=node.material.clone();
+          if(surface)applyHomeSurface(solid,surface,'face');
           addRoomFill(solid,this.roomFill);
-          painted.set(node.material,solid);
+          finishes.set(surface,solid);
         }
         node.material=solid;
         const section=cutawayFor(node.name);
+        if(/^(?:SM_L[12]_Walls|SM_(?:Pet|Tea)_Shell|SM_Exterior_Trim)$/.test(node.name)){
+          const panes=takeCottagePanes(node.geometry);
+          if(panes){
+            const mesh=new T.Mesh(panes,section==='upperStorey'?this.upperGlass:lowerGlass);
+            mesh.name='cottage-window-panes';
+            node.add(mesh);
+          }
+        }
         if(!section)return;
         let materials=fading.get(section);
         if(!materials){materials=new Map();fading.set(section,materials);}
         let fade=materials.get(solid);
         if(!fade){
           fade=solid.clone();
+          if(surface)applyHomeSurface(fade,surface,'face');
           addRoomFill(fade,this.roomFill);
           // Alpha hashing affects the colour pass. The original solid roof still casts its shade.
           fade.alphaHash=true;
@@ -269,6 +310,7 @@ export class Homestead {
     for(const section of Object.keys(visible) as Cutaway[]){
       this.opacity[section]=T.MathUtils.damp(this.opacity[section],visible[section]?1:0,14,dt);
     }
+    this.upperGlass.opacity=.43*this.opacity.upperStorey;
     for(const {mesh,solid,fade,section} of this.cutaways){
       const opacity=this.opacity[section];
       fade.opacity=opacity<.002?0:opacity;

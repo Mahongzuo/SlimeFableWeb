@@ -1,0 +1,51 @@
+{
+  "id": "henry-viii",
+  "order": 379,
+  "name": "亨利八世",
+  "island": "atlantis",
+  "era": "英格兰",
+  "field": "政治",
+  "aliases": [
+    "显理弟八"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "宽肩短须",
+    "暗褐冠袍"
+  ],
+  "look": {
+    "height": 1.86,
+    "build": 1.28,
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#3a241c",
+    "trim": "#c6a56a",
+    "accent": "#f3ead8",
+    "accessory": "sash",
+    "tool": "none",
+    "beard": "short",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《大英国志·显理第八纪》写显理弟七死，次子即位，号显理弟八。",
+    "topics": [
+      {
+        "title": "即位",
+        "text": "页上写次子即位，号显理弟八。",
+        "source": "https://zh.wikisource.org/wiki/%E5%A4%A7%E8%8B%B1%E5%9C%8B%E5%BF%97/%E6%98%BE%E7%90%86%E7%AC%AC%E5%85%AB%E7%BA%AA"
+      },
+      {
+        "title": "年岁",
+        "text": "同页写新王年十八。",
+        "source": "https://zh.wikisource.org/wiki/%E5%A4%A7%E8%8B%B1%E5%9C%8B%E5%BF%97/%E6%98%BE%E7%90%86%E7%AC%AC%E5%85%AB%E7%BA%AA"
+      }
+    ]
+  }
+}

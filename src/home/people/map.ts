@@ -56,7 +56,7 @@ export class HistoryMap {
       if(event.code==='F1'){event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)this.toggleHelp();return;}
       // Let native buttons and selects handle keyboard navigation.
       if(!['Tab','Enter','Space','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Home','End'].includes(event.code))event.stopImmediatePropagation();
-    }else if(event.code==='KeyM'&&!event.repeat&&this.host.available()&&!document.querySelector('dialog[open]')&&!(event.target instanceof HTMLInputElement)){
+    }else if(event.code==='KeyM'&&!event.repeat&&this.host.available()&&!document.querySelector('dialog[open]')&&!(event.target instanceof HTMLElement && event.target.closest('input,textarea,select,[contenteditable="true"]'))){
       event.preventDefault();event.stopImmediatePropagation();this.show();
     }
   };
@@ -107,6 +107,7 @@ export class HistoryMap {
     document.body.append(this.hud,this.dialog);window.addEventListener('keydown',this.boundKey,true);
   }
   get open(){return this.dialog.open;}
+  get trackedRegion():MapRegion|null{return this.tracked?(this.spots.find(s=>s.id===this.tracked)?.island??null):null;}
   show(){
     if(this.open||!this.host.available()||document.querySelector('dialog[open]'))return;
     this.refreshSpots();this.dialog.showModal();this.host.menu(true);this.locate();
@@ -254,10 +255,10 @@ export class HistoryMap {
   }
   update(dt:number){
     this.elapsed+=dt;
-    // An idle map does not inspect layout or gameplay overlays every animation frame.
-    if(!this.open&&!this.tracked&&this.repaint>0){this.repaint-=dt;this.lookup-=dt;return;}
     const available=this.host.available(),hidden=!available||this.open;
     if(this.hud.hidden!==hidden)this.hud.hidden=hidden;
+    // An idle map does not inspect layout or gameplay overlays every animation frame.
+    if(!this.open&&!this.tracked&&this.repaint>0){this.repaint-=dt;this.lookup-=dt;return;}
     if(!available&&!this.open){this.dots.visible=this.arrows.visible=false;this.repaint=.15;return;}
     if(this.job){
       const deadline=performance.now()+.85;

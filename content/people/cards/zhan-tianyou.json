@@ -1,0 +1,39 @@
+{
+  "id": "zhan-tianyou",
+  "order": 461,
+  "name": "詹天佑",
+  "island": "cangque",
+  "era": "清末民初",
+  "field": "工程",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "短髭",
+    "深西装与罗盘"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.96,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#243044",
+    "tool": "compass",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "詹天佑，1861年生于广东南海，1919年在汉口去世。他主持修建京张铁路，青龙桥一带用了人字形线路。",
+    "topics": [
+      {
+        "title": "京张铁路",
+        "text": "京张铁路由他主持，1909年通车。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A9%B9%E5%A4%A9%E4%BD%91"
+      },
+      {
+        "title": "青龙桥",
+        "text": "青龙桥附近的线路做成了人字形。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A9%B9%E5%A4%A9%E4%BD%91"
+      }
+    ]
+  }
+}

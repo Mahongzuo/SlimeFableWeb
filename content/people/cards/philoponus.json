@@ -1,0 +1,48 @@
+{
+  "id": "philoponus",
+  "order": 123,
+  "name": "菲洛波诺斯",
+  "island": "four-harbors",
+  "era": "古代晚期",
+  "field": "基督教与自然哲学",
+  "aliases": [
+    "John Philoponus"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "眼镜与方巾",
+    "褐外套与书"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.86,
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#2a2118",
+    "beard": "pointed",
+    "cap": "scholar",
+    "dress": "jacket",
+    "cloth": "#6a5344",
+    "trim": "#f4f0e6",
+    "accent": "#1c3a4a",
+    "accessory": "glasses",
+    "tool": "book",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科有一篇题为菲洛波诺斯的专条。",
+    "topics": [
+      {
+        "title": "百科专条",
+        "text": "斯坦福哲学百科的条目题为 Philoponus。",
+        "source": "https://plato.stanford.edu/entries/philoponus/"
+      },
+      {
+        "title": "单独成条",
+        "text": "菲洛波诺斯在这套百科里自己占一条。",
+        "source": "https://plato.stanford.edu/entries/philoponus/"
+      }
+    ]
+  }
+}

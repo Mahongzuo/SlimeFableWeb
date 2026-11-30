@@ -1,0 +1,49 @@
+{
+  "id": "pasteur",
+  "order": 88,
+  "name": "巴斯德",
+  "island": "atlantis",
+  "era": "十九世纪",
+  "field": "微生物",
+  "aliases": [
+    "Louis Pasteur"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "白发与尖须",
+    "黑套装"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "face": "long",
+    "age": "elder",
+    "hair": "parted",
+    "hairColor": "#ddd8d0",
+    "beard": "pointed",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#1a1a1a",
+    "trim": "#f7f4ee",
+    "accent": "#f2f2f2",
+    "accessory": "glasses",
+    "tool": "none",
+    "brows": "bushy",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "科学史研究所有路易·巴斯德的传记。巴斯德研究所的沿革页也写到他。",
+    "topics": [
+      {
+        "title": "一篇传记",
+        "text": "科学史研究所的页面标题就是路易·巴斯德的传记。",
+        "source": "https://www.sciencehistory.org/education/scientific-biographies/louis-pasteur/"
+      },
+      {
+        "title": "研究所的沿革",
+        "text": "巴斯德研究所的历史页写到巴斯德。",
+        "source": "https://www.pasteur.fr/en/institut-pasteur/history"
+      }
+    ]
+  }
+}

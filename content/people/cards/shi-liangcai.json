@@ -1,0 +1,40 @@
+{
+  "id": "shi-liangcai",
+  "order": 482,
+  "name": "史量才",
+  "island": "cangque",
+  "era": "民国",
+  "field": "新闻",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "圆眼镜",
+    "深灰长衫"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.04,
+    "hair": "parted",
+    "face": "round",
+    "dress": "scholar",
+    "cloth": "#4a4e55",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "史量才，1880年生于江苏江宁，1934年在沪杭公路上遇害。他接办《申报》，把这份报纸做成上海的大报。",
+    "topics": [
+      {
+        "title": "申报",
+        "text": "他是《申报》的主持人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%B2%E9%87%8F%E6%89%8D"
+      },
+      {
+        "title": "1934年",
+        "text": "1934年，他从杭州回上海的路上遇害。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%B2%E9%87%8F%E6%89%8D"
+      }
+    ]
+  }
+}

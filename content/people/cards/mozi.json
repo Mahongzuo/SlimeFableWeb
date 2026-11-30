@@ -1,0 +1,52 @@
+{
+  "id": "mozi",
+  "order": 248,
+  "name": "墨子",
+  "island": "cangque",
+  "era": "战国",
+  "field": "思想",
+  "aliases": [
+    "墨翟"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "风帽短须",
+    "麻色短衣与手杖"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "hood",
+    "dress": "tunic",
+    "cloth": "#c2b48a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《墨子》署作者墨翟，《史记》称他为宋之大夫。",
+    "topics": [
+      {
+        "title": "作者墨翟",
+        "text": "《墨子》这一页的作者署墨翟。",
+        "source": "https://zh.wikisource.org/wiki/%E5%A2%A8%E5%AD%90"
+      },
+      {
+        "title": "宋之大夫",
+        "text": "《史记》这一卷写墨翟，宋之大夫。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7074"
+      }
+    ]
+  }
+}

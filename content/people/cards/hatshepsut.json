@@ -1,0 +1,47 @@
+{
+  "id": "hatshepsut",
+  "order": 758,
+  "name": "哈特谢普苏特",
+  "island": "atlantis",
+  "era": "埃及",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "哈特谢普苏特的披风",
+    "哈特谢普苏特的裙装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "mantle",
+    "dress": "dress",
+    "cloth": "#6b3d4a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "哈特谢普苏特是公元前十五世纪的埃及女法老。戴尔巴赫里的祭庙是她留下的建筑。",
+    "topics": [
+      {
+        "title": "祭庙",
+        "text": "祭庙在戴尔巴赫里。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E7%89%B9%E8%B0%A2%E6%99%AE%E8%8B%8F%E7%89%B9"
+      },
+      {
+        "title": "身份",
+        "text": "她以法老的身份统治。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E7%89%B9%E8%B0%A2%E6%99%AE%E8%8B%8F%E7%89%B9"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "augustus",
+  "order": 762,
+  "name": "奥古斯都",
+  "island": "atlantis",
+  "era": "罗马",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "奥古斯都的冠冕",
+    "奥古斯都的袍服"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.76,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#3d5c4a",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "奥古斯都是罗马第一位皇帝，公元14年去世。",
+    "topics": [
+      {
+        "title": "名号",
+        "text": "奥古斯都是他的尊号。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A5%A5%E5%8F%A4%E6%96%AF%E9%83%BD"
+      },
+      {
+        "title": "年份",
+        "text": "公元14年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A5%A5%E5%8F%A4%E6%96%AF%E9%83%BD"
+      }
+    ]
+  }
+}

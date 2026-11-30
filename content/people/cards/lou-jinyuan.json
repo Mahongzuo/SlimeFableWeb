@@ -1,0 +1,40 @@
+{
+  "id": "lou-jinyuan",
+  "order": 577,
+  "name": "娄近垣",
+  "island": "four-harbors",
+  "era": "清",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "道冠或髻",
+    "宽袍"
+  ],
+  "look": {
+    "hair": "topknot",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#1e3a5c",
+    "beard": "short",
+    "tool": "scroll",
+    "age": "mature",
+    "height": 1.72,
+    "build": 0.92
+  },
+  "story": {
+    "intro": "娄近垣，1689年生于松江，1776年去世。他是正一派道士，雍正、乾隆时曾应召入京。",
+    "topics": [
+      {
+        "title": "松江人",
+        "text": "他是松江人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A8%84%E8%BF%91%E5%9E%A3"
+      },
+      {
+        "title": "入京",
+        "text": "雍正、乾隆两朝，他应召到过北京。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A8%84%E8%BF%91%E5%9E%A3"
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 import type {Box} from '../slime/types';
 import {propCollisionParts,BUILD_ITEMS} from './build-catalog';
 import {climateMaterial} from './climate-material';
+import {homeSurfaceMaterial} from './architecture-surfaces';
 import {spawnPackModel} from './model-pack';
 import {valleyWater} from '../zones/lake-water';
 import {inland} from '../world/map';
@@ -105,7 +106,7 @@ export function groundTile(ctx:any, finish:GroundFinish, x:number,z:number, heig
 export function buildQuay(ctx:any) {
   const treeBoxes:Box[]=[];
   const T=ctx.THREE, root=new T.Group();root.name='props-book-quay';
-  const stone=ctx.mats.toon(0x95a59e),wood=ctx.mats.toon(0x785e49);
+  const stone=homeSurfaceMaterial('stone',0x95a59e);
   function block(mat:any,x:number,y:number,z:number,w:number,h:number,d:number) {
     const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat); m.position.set(x,y,z);
     m.receiveShadow=m.castShadow=true;root.add(m);
@@ -147,7 +148,7 @@ export function buildQuay(ctx:any) {
   // openings go through the full wall thickness, with a single continuous coping.
   // Exact 3D OBB colliders match the curb, pierced piers around the moon hole, lintel & top coping
   // (skipped from 2.5D heightfield bake so the opening never drops the coping height!).
-  const lime=ctx.mats.toon(0xe3dfce),tile=ctx.mats.toon(0x506760);
+  const lime=homeSurfaceMaterial('plaster',0xe3dfce,{mapping:'face'}),tile=homeSurfaceMaterial('clay',0x506760);
   const wall=(x:number,z:number,yaw:number,length:number,wallIdx:number)=>{
     const frame=new T.Group();frame.position.set(x,0,z);frame.rotation.y=yaw;frame.userData.skipHeightBake=true;root.add(frame);
     const outline=new T.Shape();outline.moveTo(-length/2,.18);outline.lineTo(length/2,.18);

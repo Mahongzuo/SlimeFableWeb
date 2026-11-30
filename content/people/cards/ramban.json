@@ -1,0 +1,40 @@
+{
+  "id": "ramban",
+  "order": 610,
+  "name": "纳赫曼尼德",
+  "island": "four-harbors",
+  "era": "加泰罗尼亚",
+  "field": "犹太教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "纳赫曼尼德的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#5a4034",
+    "beard": "short",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "纳赫曼尼德，1194年生于赫罗纳，1270年去世。1263年他参加巴塞罗那的辩论，后来到阿卡。",
+    "topics": [
+      {
+        "title": "1263年",
+        "text": "巴塞罗那的辩论在这一年举行。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%B3%E8%B5%AB%E6%9B%BC%E5%B0%BC%E5%BE%B7"
+      },
+      {
+        "title": "阿卡",
+        "text": "辩论之后，他到了阿卡。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%B3%E8%B5%AB%E6%9B%BC%E5%B0%BC%E5%BE%B7"
+      }
+    ]
+  }
+}

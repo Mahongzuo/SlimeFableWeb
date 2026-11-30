@@ -29,6 +29,12 @@ export interface DexEntry { starlight?: boolean;n: number; first: number; /** bi
 export interface RequestState {id: string; item: string; count: number; reward: number; done: boolean}
 
 export interface PlacedProp {
+  width?: number;
+  depth?: number;
+  ridgeRise?: number;
+  wood?: 'cedar' | 'dark' | 'pale';
+  deck?: boolean;
+  chimney?: boolean;
   nativeFootprint?: {width:number;depth:number;name:string};
   paidShells?: number;
   id: string;
@@ -61,6 +67,7 @@ export interface VisitorRecord {
 
 export type ExpansionThemeId = 'farmland' | 'jiangnan' | 'meadow' | 'coast';
 export interface ExpandedTile {
+  blank?: boolean;
   id: string;
   gx: number;
   gz: number;
@@ -178,7 +185,98 @@ export interface ActiveBuff {
   until: number;
 }
 
+export type ShellSource =
+  | 'gate' | 'shard' | 'daily' | 'request' | 'farm' | 'fish' | 'artisan'
+  | 'ranch' | 'sport' | 'voyage' | 'people' | 'ecology' | 'marine' | 'museum'
+  | 'codex' | 'build' | 'cottage' | 'shop' | 'other';
+
+export interface ShellLedgerEntry {
+  at: number;
+  delta: number;
+  kind: 'earn' | 'spend' | 'refund' | 'grant';
+  source: ShellSource;
+}
+
+export interface ShellLedger {
+  day: string;
+  todayEarned: number;
+  todaySpent: number;
+  todayBySource: Partial<Record<ShellSource, number>>;
+  totalSpent: number;
+  totalBySource: Partial<Record<ShellSource, number>>;
+  recent: ShellLedgerEntry[];
+}
+
+export type RoutineTrack = 'farm' | 'craft' | 'companion' | 'sport' | 'explore' | 'harbor';
+export type RoutineActionKind =
+  | 'farm_water'
+  | 'farm_element'
+  | 'farm_harvest'
+  | 'orchard_action'
+  | 'fish_catch'
+  | 'cook_dish'
+  | 'artisan_work'
+  | 'pet_care'
+  | 'wildlife_meet'
+  | 'sport_match'
+  | 'park_rings'
+  | 'ecology_spot'
+  | 'marine_spot'
+  | 'voyage_sail'
+  | 'people_meet'
+  | 'people_duel'
+  | 'drift_bottle'
+  | 'stargaze_or_museum'
+  | 'home_build';
+
+export interface DailyRoutineTask {
+  id: string;
+  track: RoutineTrack;
+  kind: RoutineActionKind;
+  title: string;
+  hint: string;
+  target: number;
+  progress: number;
+  rewardCoins: number;
+  rewardXp: number;
+  activity: number;
+  done: boolean;
+}
+
+export interface DailyRoutineState {
+  day: string;
+  tasks: DailyRoutineTask[];
+  activity: number;
+  /** Claimed activity tier thresholds: 25 | 50 | 75 | 100 */
+  claimedTiers: number[];
+  /** Number of extra activity grants from requests / shards / gates today */
+  requestActivity: number;
+  shardBuckets: number;
+  gateActivity: number;
+  /** Tracks whether today already counted toward checkIn.totalDays */
+  checkedIn?: boolean;
+}
+
+export interface CheckInState {
+  totalDays: number;
+  lastDay?: string;
+  claimedMilestones: number[];
+}
+
+export interface HomeLayoutSnapshot {
+  id: string;
+  name: string;
+  savedAt: number;
+  placed: PlacedProp[];
+  paving: GroundTile[];
+  strokes: import('../home/studio/terrain').StudioStroke[];
+  voxels: VoxelBlockData[];
+  souvenirSlots: Record<string, string>;
+}
+
 export interface HomeBuildState {
+  creative?: boolean;
+  strokes?: import('../home/studio/terrain').StudioStroke[];
   trees: import('./orchard').OrchardTree[];
   nativeTreeHarvests: Record<string, number>;
   gardenTerrain?: 1;
@@ -218,6 +316,10 @@ export interface HomeBuildState {
   hotSpringUntil?: number;
   /** Last day a weather prayer was offered at the Time Observatory / Chime. */
   lastStargazeDay?: string;
+  /** Up to 3 manually saved layout snapshots. */
+  snapshots?: HomeLayoutSnapshot[];
+  /** Automatic snapshot captured upon entering build mode. */
+  autoBackup?: HomeLayoutSnapshot | null;
 }
 
 export interface LifeData {
@@ -226,7 +328,10 @@ export interface LifeData {
   sailing?: import('./voyage').SailingLog;
   earnedShells?: number;
   capacityFloor?: number;
-  cottage?: {ninglu?:boolean; furnished?: boolean; furniture: {id: string; kind: string; x: number; z: number; turn: number; stored?: boolean}[]; plants: {asset: string; x: number; z: number}[]};
+  wallet?: ShellLedger;
+  dailyRoutine?: DailyRoutineState;
+  checkIn?: CheckInState;
+  cottage?: {ninglu?:boolean; furnished?: boolean; furniture: {id: string; kind: string; x: number; z: number; turn: number; stored?: boolean; paidShells?: number}[]; plants: {asset: string; x: number; z: number}[]};
   coins: number;
   bag: Record<string, number>;
   dex: Record<string, DexEntry>;
@@ -250,6 +355,7 @@ export const freshFishing = (): FishingProgressState => ({
 });
 
 export const freshHome = (): HomeBuildState => ({
+  strokes: [],
   trees: [],
   nativeTreeHarvests: {},
   paving: [],
@@ -272,6 +378,8 @@ export const freshHome = (): HomeBuildState => ({
   activeBuffs: [],
   driftBottles: null,
   hotSpringUntil: 0,
+  snapshots: [],
+  autoBackup: null,
 });
 
 export function ensureHome(life: LifeData): HomeBuildState {
@@ -285,8 +393,9 @@ export function ensureHome(life: LifeData): HomeBuildState {
       ...life.home,
       trees: Array.isArray(life.home.trees) ? life.home.trees : [],
       nativeTreeHarvests: life.home.nativeTreeHarvests ?? {},
-      bodyShape: 'dome',
+      bodyShape: life.home.bodyShape === 'ball' ? 'ball' : 'dome',
       placed: Array.isArray(life.home.placed) ? life.home.placed : [],
+      strokes: Array.isArray(life.home.strokes) ? life.home.strokes : [],
       paving: Array.isArray(life.home.paving) ? life.home.paving : [],
       expansions: Array.isArray(life.home.expansions) ? life.home.expansions : [],
       unlocks: Array.isArray(life.home.unlocks) ? life.home.unlocks : [],
@@ -313,10 +422,34 @@ export function ensureHome(life: LifeData): HomeBuildState {
       activeBuffs: Array.isArray(life.home.activeBuffs) ? life.home.activeBuffs : [],
       driftBottles: life.home.driftBottles ?? null,
       hotSpringUntil: typeof life.home.hotSpringUntil === 'number' ? life.home.hotSpringUntil : 0,
+      snapshots: Array.isArray(life.home.snapshots) ? life.home.snapshots.slice(0, 3) : [],
+      autoBackup: life.home.autoBackup && typeof life.home.autoBackup === 'object' ? life.home.autoBackup : null,
     };
   }
   return life.home;
 }
+
+/** Maps ranch species IDs to canonical ITEMS critter-* dex keys. */
+export const RANCH_TO_CRITTER_DEX: Record<string, string> = {
+  'ranch-pheasant': 'critter-golden-pheasant',
+  'ranch-hare': 'critter-rabbit',
+  'ranch-red-panda': 'critter-spirit-panda',
+  'ranch-snow-fox': 'critter-snow-fox',
+  'ranch-white-deer': 'critter-white-deer',
+  'ranch-otter': 'critter-otter',
+  'ranch-crane': 'critter-crane',
+  'ranch-nine-deer': 'critter-nine-deer',
+  'ranch-hedgehog': 'critter-hedgehog',
+  'ranch-lop-eared-rabbit': 'critter-rabbit',
+  'ranch-great-horned-owl': 'critter-owl',
+  'ranch-chipmunk': 'critter-squirrel',
+};
+
+export const LEGACY_CRITTER_ALIAS: Record<string, string> = {
+  'critter-pheasant': 'critter-golden-pheasant',
+  'critter-hare': 'critter-rabbit',
+  'critter-red-panda': 'critter-spirit-panda',
+};
 
 export const freshLife = (): LifeData => ({coins: 0, bag: {}, dex: {}, plots: {}, requests: null, records: {}, home: freshHome()});
 export function addItem(life: LifeData, id: string, n = 1) { life.bag[id] = (life.bag[id] ?? 0) + n; if (life.bag[id] <= 0) delete life.bag[id]; }

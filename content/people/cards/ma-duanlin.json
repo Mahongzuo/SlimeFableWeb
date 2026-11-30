@@ -1,0 +1,52 @@
+{
+  "id": "ma-duanlin",
+  "order": 271,
+  "name": "马端临",
+  "island": "cangque",
+  "era": "元",
+  "field": "史学",
+  "aliases": [
+    "贵与"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾无须",
+    "浅绛短衣与书册"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.9,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "tunic",
+    "cloth": "#c48a6a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《文献通考》署作者马端临，字贵与，江西乐平人。",
+    "topics": [
+      {
+        "title": "字贵与",
+        "text": "这一页写马端临，字贵与，江西乐平人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%87%E7%8D%BB%E9%80%9A%E8%80%83"
+      },
+      {
+        "title": "廷鸾之子",
+        "text": "同页写他是宋宰相廷鸾之子。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%87%E7%8D%BB%E9%80%9A%E8%80%83"
+      }
+    ]
+  }
+}

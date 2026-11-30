@@ -1,0 +1,48 @@
+{
+  "id": "li-yu",
+  "order": 99,
+  "name": "李煜",
+  "island": "cangque",
+  "era": "五代",
+  "field": "词",
+  "aliases": [
+    "李后主",
+    "Li Yu"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发无冠",
+    "浅紫袍与卷轴"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.86,
+    "face": "oval",
+    "age": "young",
+    "hair": "long",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#c4b6d4",
+    "trim": "#f7f4ee",
+    "accent": "#6a3048",
+    "accessory": "pendant",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "维基文库把一页《虞美人》标在李煜名下。",
+    "topics": [
+      {
+        "title": "李煜的虞美人",
+        "text": "这一页作者栏写着李煜。",
+        "source": "https://zh.wikisource.org/wiki/%E8%99%9E%E7%BE%8E%E4%BA%BA_(%E6%9D%8E%E7%85%9C)"
+      },
+      {
+        "title": "五代词页",
+        "text": "作者栏旁边写的时代是五代。",
+        "source": "https://zh.wikisource.org/wiki/%E8%99%9E%E7%BE%8E%E4%BA%BA_(%E6%9D%8E%E7%85%9C)"
+      }
+    ]
+  }
+}

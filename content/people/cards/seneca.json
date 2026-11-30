@@ -1,0 +1,47 @@
+{
+  "id": "seneca",
+  "order": 994,
+  "name": "塞涅卡",
+  "island": "atlantis",
+  "era": "罗马",
+  "field": "哲学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "塞涅卡的学者帽",
+    "塞涅卡的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.92,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#3d5c4a",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "塞涅卡约公元前4年生，公元65年在尼禄下令后去世。他写书信，也做过尼禄的老师。",
+    "topics": [
+      {
+        "title": "书信",
+        "text": "书信是他留下的文体。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A1%9E%E6%B6%85%E5%8D%A1"
+      },
+      {
+        "title": "尼禄",
+        "text": "他做过尼禄的老师。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A1%9E%E6%B6%85%E5%8D%A1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "purcell",
+  "order": 945,
+  "name": "亨利·普塞尔",
+  "island": "atlantis",
+  "era": "伦敦",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "亨利·普塞尔的围巾",
+    "亨利·普塞尔的外套"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 1.0,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "elder",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b3d3d",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "亨利·普塞尔，1659年生，1695年去世。他写歌剧《狄朵与埃涅阿斯》。",
+    "topics": [
+      {
+        "title": "歌剧",
+        "text": "《狄朵与埃涅阿斯》是他的歌剧。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%A8%E5%88%A9%C2%B7%E6%99%AE%E5%A1%9E%E5%B0%94"
+      },
+      {
+        "title": "年份",
+        "text": "1695年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%A8%E5%88%A9%C2%B7%E6%99%AE%E5%A1%9E%E5%B0%94"
+      }
+    ]
+  }
+}

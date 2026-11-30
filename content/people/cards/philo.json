@@ -1,0 +1,48 @@
+{
+  "id": "philo",
+  "order": 78,
+  "name": "斐洛",
+  "island": "four-harbors",
+  "era": "古代",
+  "field": "犹太思想",
+  "aliases": [
+    "亚历山大的斐洛",
+    "Philo of Alexandria"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "包头与长须",
+    "乳白袍与卷轴"
+  ],
+  "look": {
+    "height": 1.77,
+    "face": "long",
+    "age": "elder",
+    "hair": "waves",
+    "hairColor": "#6a6054",
+    "beard": "long",
+    "cap": "turban",
+    "dress": "habit",
+    "cloth": "#f3efe4",
+    "trim": "#2456a0",
+    "accent": "#e7d7a4",
+    "accessory": "sash",
+    "tool": "scroll",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科为亚历山大的斐洛立了专条。新教堂的天主教百科也有他的条目。",
+    "topics": [
+      {
+        "title": "哲学百科",
+        "text": "斯坦福哲学百科的条目讨论这位亚历山大的斐洛。",
+        "source": "https://plato.stanford.edu/entries/philo/"
+      },
+      {
+        "title": "天主教百科",
+        "text": "新教堂的天主教百科也列有斐洛。",
+        "source": "https://www.newadvent.org/cathen/12023a.htm"
+      }
+    ]
+  }
+}

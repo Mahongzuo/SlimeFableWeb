@@ -1,0 +1,52 @@
+{
+  "id": "yuan-chonghuan",
+  "order": 217,
+  "name": "袁崇焕",
+  "island": "cangque",
+  "era": "明",
+  "field": "将领",
+  "aliases": [
+    "元素"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "玄青深衣与卷轴"
+  ],
+  "look": {
+    "height": 1.77,
+    "build": 0.98,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#242833",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "joined",
+    "nose": "strong",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《明史》写袁崇焕，字元素，东莞人。",
+    "topics": [
+      {
+        "title": "字元素",
+        "text": "本传写袁崇焕，字元素，东莞人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7259"
+      },
+      {
+        "title": "万历进士",
+        "text": "同页写他是万历四十七年进士。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7259"
+      }
+    ]
+  }
+}

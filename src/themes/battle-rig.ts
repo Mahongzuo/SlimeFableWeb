@@ -375,7 +375,7 @@ export function createBattleRig(ship:boolean,variant?:BattleVariant) {
     s,k:s==='L'?-1:1,arm:twoBoneSolver(joints['Arm'+s],joints['Elbow'+s],.30,.285),
     leg:twoBoneSolver(joints['Thigh'+s],joints['Shin'+s],.31,.28)
   }));
-  let active='',age=-1,dead=false,clock=0,hitAge=1,hitSide=1;
+  let active='',age=-1,dead=false,clock=0,hitAge=1,hitSide=1,holdHit=false;
   const position=vec(),previousPosition=vec(),heading=vec(0,0,1),delta=vec(),target=vec(),pole=vec();
   const from=vec(),shaft=vec(),clamped=vec(),correction=new T.Quaternion(),parentQ=new T.Quaternion();
   const dropStart=vec(),dropEnd=ship?vec(.68,-.136,-.13):vec(.22,.036,.49),dropStartQ=new T.Quaternion();
@@ -417,7 +417,7 @@ export function createBattleRig(ship:boolean,variant?:BattleVariant) {
     active=name;
   }
   function update(dt:number,speed:number) {
-    clock+=dt;hitAge+=dt;
+    clock+=dt;if(!holdHit)hitAge+=dt;
     frame.previousBase.copy(frame.bladeBase);frame.previousTip.copy(frame.bladeTip);
     frame.release=false;frame.sweep=false;frame.sweepStart=0;frame.sweepEnd=1;
     if(dead){frame.phase='down';}
@@ -438,7 +438,8 @@ export function createBattleRig(ship:boolean,variant?:BattleVariant) {
       actions[active].setEffectiveTimeScale(active==='watch'?1:T.MathUtils.clamp(speed/(active==='walk'?1.05:2.1),.42,1.55));
     }
     mixer.update(dt);
-    const snap=hitAge<.34?Math.sin(Math.PI*hitAge/.34)*Math.exp(-hitAge*7):0;
+    const ageOfFlinch=holdHit?Math.max(.038,hitAge):hitAge;
+    const snap=ageOfFlinch<.34?Math.sin(Math.PI*ageOfFlinch/.34)*Math.exp(-ageOfFlinch*7):0;
     joints.Flinch.rotation.set(-.18*snap,.44*hitSide*snap,-.26*hitSide*snap);
     root.getWorldPosition(position);root.getWorldQuaternion(invRoot).invert();
     delta.copy(position).sub(previousPosition).applyQuaternion(invRoot);delta.y=0;
@@ -486,7 +487,7 @@ export function createBattleRig(ship:boolean,variant?:BattleVariant) {
     return frame;
   }
   function reset(){
-    mixer.stopAllAction();active='';age=-1;dead=false;clock=0;hitAge=1;enraged=false;exposed=false;stun=0;
+    mixer.stopAllAction();active='';age=-1;dead=false;clock=0;hitAge=1;holdHit=false;enraged=false;exposed=false;stun=0;
     if(ship){joints.Hat.position.set(0,0,0);joints.Hat.quaternion.identity();}
     frame.phase='approach';heading.set(0,0,1);root.getWorldPosition(previousPosition);
     play('watch',true,0);update(0,0);
@@ -507,6 +508,7 @@ export function createBattleRig(ship:boolean,variant?:BattleVariant) {
       age=-1;stun=seconds;play('broken-standard',false,.09);return true;
     },
     hit(side:number){if(!dead){hitAge=0;hitSide=side<0?-1:1;}},
+    setHitHold(hold:boolean){holdHit=hold;},
     defeat(){
       if(dead)return;
       const item=ship?joints.Hat:joints.Pole;

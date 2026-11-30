@@ -1,0 +1,48 @@
+{
+  "id": "maimonides",
+  "order": 66,
+  "name": "迈蒙尼德",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "犹太思想",
+  "aliases": [
+    "摩西·迈蒙尼德",
+    "Maimonides"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "包头与尖须",
+    "米色袍与书"
+  ],
+  "look": {
+    "height": 1.78,
+    "face": "long",
+    "age": "elder",
+    "hair": "parted",
+    "hairColor": "#4a4034",
+    "beard": "pointed",
+    "cap": "turban",
+    "dress": "habit",
+    "cloth": "#e6d7b8",
+    "trim": "#6b4028",
+    "accent": "#f7f1e4",
+    "accessory": "sash",
+    "tool": "book",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科有迈蒙尼德条目。维基文库有《迷途指津》的英文页，并写明 Maimonides。",
+    "topics": [
+      {
+        "title": "百科条目",
+        "text": "斯坦福哲学百科为迈蒙尼德立了专条。",
+        "source": "https://plato.stanford.edu/entries/maimonides/"
+      },
+      {
+        "title": "迷途指津",
+        "text": "维基文库的《迷途指津》页面写到 Maimonides。",
+        "source": "https://en.wikisource.org/wiki/The_Guide_for_the_Perplexed"
+      }
+    ]
+  }
+}

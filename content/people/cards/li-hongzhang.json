@@ -1,0 +1,52 @@
+{
+  "id": "li-hongzhang",
+  "order": 238,
+  "name": "李鸿章",
+  "island": "cangque",
+  "era": "清",
+  "field": "政治",
+  "aliases": [
+    "少荃"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "暗紫短衣与卷轴"
+  ],
+  "look": {
+    "height": 1.75,
+    "build": 1.16,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#5c574e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "tunic",
+    "cloth": "#4a3d58",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》写李鸿章，字少荃，安徽合肥人。",
+    "topics": [
+      {
+        "title": "字少荃",
+        "text": "本传写李鸿章，字少荃，安徽合肥人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7411"
+      },
+      {
+        "title": "父文安",
+        "text": "同页写其父文安。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7411"
+      }
+    ]
+  }
+}

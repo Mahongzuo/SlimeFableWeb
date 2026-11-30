@@ -1,0 +1,49 @@
+{
+  "id": "fotucheng",
+  "order": 341,
+  "name": "佛图澄",
+  "island": "four-harbors",
+  "era": "东晋",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "长须光头",
+    "暗绛袈裟拄杖"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 0.84,
+    "face": "long",
+    "age": "elder",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#5a2e24",
+    "trim": "#d4b483",
+    "accent": "#f6efe2",
+    "accessory": "beads",
+    "tool": "staff",
+    "beard": "long",
+    "skin": "#c48460",
+    "hairColor": "#3a342c",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《梁高僧传》卷九写竺佛图澄，西域人，本姓帛氏。",
+    "topics": [
+      {
+        "title": "本姓",
+        "text": "页上写西域人，本姓帛氏。",
+        "source": "https://zh.wikisource.org/wiki/%E6%A2%81%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B7%E4%B9%9D"
+      },
+      {
+        "title": "出家",
+        "text": "同页写他少出家。",
+        "source": "https://zh.wikisource.org/wiki/%E6%A2%81%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B7%E4%B9%9D"
+      }
+    ]
+  }
+}

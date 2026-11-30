@@ -1,0 +1,52 @@
+{
+  "id": "xian-furen",
+  "order": 222,
+  "name": "冼夫人",
+  "island": "cangque",
+  "era": "南朝",
+  "field": "将领",
+  "aliases": [
+    "谯国夫人"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "风帽圆髻",
+    "深赭深衣与手杖"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 1.04,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "elder",
+    "hair": "bun",
+    "hairColor": "#4a4642",
+    "beard": "none",
+    "cap": "hood",
+    "dress": "cross-robe",
+    "cloth": "#6a4030",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "skin": "#c47a62"
+  },
+  "story": {
+    "intro": "维基文库《隋书》写谯国夫人，高凉洗氏之女。",
+    "topics": [
+      {
+        "title": "谯国夫人",
+        "text": "本传称她谯国夫人。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9A%8B%E6%9B%B8/%E5%8D%B780"
+      },
+      {
+        "title": "高凉洗氏",
+        "text": "同页写她是高凉洗氏之女。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9A%8B%E6%9B%B8/%E5%8D%B780"
+      }
+    ]
+  }
+}

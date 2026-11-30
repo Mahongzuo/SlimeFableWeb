@@ -1,3 +1,5 @@
+import {addStudioItems, propDimensions} from './studio/model-catalog';
+import {studioCollisionParts} from './studio/model-collision';
 import {landscapeAssetUrl} from './architecture-assets';
 import {propStructures} from '../world/linqi/prop-structures';
 import {valleyHeight,riverLevel} from './waterway';
@@ -7,7 +9,7 @@ import type {Box, Vec} from '../slime/types';
 import type {ExpandedTile, HomeBuildState, PlacedProp} from '../life/state';
 import {isInsideHomeTerritory} from '../world/expansion';
 
-export type BuildCategory = 'farm' | 'house' | 'plant' | 'facility';
+export type BuildCategory = 'farm' | 'house' | 'plant' | 'facility' | 'animal' | 'decor';
 
 export interface FarmBedSpec {
   rows: number;
@@ -18,6 +20,7 @@ export interface FarmBedSpec {
 }
 
 export interface BuildItemDef {
+  sourceId?: string;
   id: string;
   name: string;
   category: BuildCategory;
@@ -292,6 +295,7 @@ export const BUILD_CATALOG: BuildItemDef[] = [
   },
 ];
 
+addStudioItems(BUILD_CATALOG);
 export const BUILD_ITEMS: Record<string, BuildItemDef> = Object.fromEntries(BUILD_CATALOG.map(i => [i.id, i]));
 
 /** Curated DreamWorld-inspired one-click landscape presets players can place & customize. */
@@ -418,6 +422,9 @@ export function canPlaceProp(
   }
   if (groundY === null) return {ok: false, reason: '此处无法落脚'};
   const inWater = fluidLevel !== null && groundY < fluidLevel - 0.08;
+  if (item.category==='animal' && item.tags.includes('water') && !inWater) {
+    return {ok:false,reason:'这种动物需要可游动的水面'};
+  }
   if (inWater && !item.waterAllowed) {
     return {ok: false, reason: '该建筑不能建在深水中'};
   }
@@ -430,7 +437,7 @@ export function canPlaceProp(
       margin*(Math.abs(Math.cos(angle-rotation))*w + Math.abs(Math.sin(angle-rotation))*d);
     const separated=[yaw,yaw+Math.PI/2,p.yaw,p.yaw+Math.PI/2].some(angle=>{
       const distance=Math.abs((x-p.x)*Math.cos(angle)-(z-p.z)*Math.sin(angle));
-      return distance>=extent(angle,yaw,item.width*scale,item.depth*scale)+extent(angle,p.yaw,p.nativeFootprint?.width??other.width*p.scale,p.nativeFootprint?.depth??other.depth*p.scale);
+      return distance>=extent(angle,yaw,item.width*scale,item.depth*scale)+extent(angle,p.yaw,p.nativeFootprint?.width??propDimensions(other,p).width,p.nativeFootprint?.depth??propDimensions(other,p).depth);
     });
     if (!separated) {
       return {ok: false, reason: `与已摆放的「${p.nativeFootprint?.name??other.name}」重叠`};
@@ -445,8 +452,9 @@ const isTreeDef = (def: BuildItemDef) => def.category === 'plant' && def.tags.in
 export function buildPropCollisionBox(prop: PlacedProp): Box | null {
   const def = BUILD_ITEMS[prop.itemId];
   if (!def || !def.solid) return null;
-  const hw = (def.width * prop.scale) * 0.50;
-  const hd = (def.depth * prop.scale) * 0.50;
+  const dimensions = propDimensions(def,prop);
+  const hw = dimensions.width / 2;
+  const hd = dimensions.depth / 2;
   const h = def.farmBed ? Math.max(0.35, def.height * prop.scale) : def.height * prop.scale;
   const min: Vec = [prop.x - hw, prop.y - 0.12, prop.z - hd];
   const max: Vec = [prop.x + hw, prop.y + h, prop.z + hd];
@@ -456,18 +464,21 @@ export function buildPropCollisionBox(prop: PlacedProp): Box | null {
 
 // Emit exact oriented 3D collision boxes (OBBs) for every structural sub-part so rotated
 // buildings, archways, bridges and walls match their rendered geometry with zero staircasing.
-export function propCollisionParts(prop:PlacedProp):Box[] {
+export function propCollisionParts(prop:PlacedProp, ground?:(x:number,z:number)=>number|null, fluid?:(x:number,z:number)=>number|null):Box[] {
   const def=BUILD_ITEMS[prop.itemId],structure=propStructures[prop.itemId];
+  if(def?.sourceId)return studioCollisionParts(def,prop,ground,fluid);
   if(!structure){
     const box=buildPropCollisionBox(prop);return box?[box]:[];
   }
   const k=Math.max(def.width,def.depth)*prop.scale/structure.span;
+  const dimensions=propDimensions(def,prop);
+  const sx=k*dimensions.width/(def.width*prop.scale),sz=k*dimensions.depth/(def.depth*prop.scale);
   const c=Math.cos(prop.yaw),s=Math.sin(prop.yaw),boxes:Box[]=[];
   const yaw=Math.abs(prop.yaw)>1e-5?prop.yaw:undefined;
   const treeProp=isTreeDef(def);
   for(const [dx,dz,w,d,lo,hi,kind] of structure.parts){
-    const x=prop.x+(dx*c+dz*s)*k,z=prop.z+(dz*c-dx*s)*k;
-    const hx=w*k/2,hz=d*k/2;
+    const x=prop.x+dx*c*sx+dz*s*sz,z=prop.z+dz*c*sz-dx*s*sx;
+    const hx=w*sx/2,hz=d*sz/2;
     boxes.push({
       name:`${prop.id}-${boxes.length}-${kind}`,
       min:[x-hx,prop.y+lo*k,z-hz],

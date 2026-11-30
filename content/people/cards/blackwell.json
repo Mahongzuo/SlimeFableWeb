@@ -1,0 +1,47 @@
+{
+  "id": "blackwell",
+  "order": 866,
+  "name": "伊丽莎白·布莱克威尔",
+  "island": "atlantis",
+  "era": "纽约",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "伊丽莎白·布莱克威尔的眼镜",
+    "伊丽莎白·布莱克威尔的发髻"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.88,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "伊丽莎白·布莱克威尔，1821年生，1910年去世。1849年她毕业于纽约日内瓦医学院。",
+    "topics": [
+      {
+        "title": "1849年",
+        "text": "这一年她从日内瓦医学院毕业。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E4%B8%BD%E8%8E%8E%E7%99%BD%C2%B7%E5%B8%83%E8%8E%B1%E5%85%8B%E5%A8%81%E5%B0%94"
+      },
+      {
+        "title": "年份",
+        "text": "1910年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E4%B8%BD%E8%8E%8E%E7%99%BD%C2%B7%E5%B8%83%E8%8E%B1%E5%85%8B%E5%A8%81%E5%B0%94"
+      }
+    ]
+  }
+}

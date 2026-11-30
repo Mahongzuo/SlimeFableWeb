@@ -152,7 +152,12 @@ function outcropSurfaces(i: SeaIsland, layout: IslandSpecimen[], height: Height)
     const patch: GroundSurface = {height:0, min:[cx-r,cz-r], max:[cx+r,cz+r], grid:{width:steps+1,height:steps+1,values}};
     return patch;
   });
-  return {patches, top};
+  const boxes:Box[]=rocks.map(p=>{
+    const x=i.x+p.x,z=i.z+p.z,r=p.size*.36;
+    return {name:'voyage-island-outcrop',yaw:p.yaw,min:[x-r,p.y-p.size*.1,z-r],
+      max:[x+r,top(x,z)-p.size*.06,z+r],walkable:false,climbable:false,camera:false};
+  });
+  return {patches, top, boxes};
 }
 function buildTile(i: SeaIsland, seed: number, height: Height, near: boolean, sandMat: T.MeshStandardMaterial, models?: MarineModels): Tile {
   const root = new T.Group();
@@ -340,13 +345,17 @@ export class VoyageIslands {
   readonly cangque?:CangqueIsland;
   readonly outer:OuterIsland[]=[];
   private siteBoxes:Box[]=[];
+  private syncBoxes(){
+    this.siteBoxes=[...(this.cangque?.boxes??[]),...this.outer.flatMap(i=>i.boxes),
+      ...Array.from(this.tiles.values()).flatMap(t=>t.outcrops?.boxes??[])];
+  }
   get boxes(){return this.siteBoxes;}
   siteAt(x:number,z:number){return this.outer.find(i=>coastMargin(i.map,x,z)<255)??this.cangque;}
   siteBed(x:number,z:number){return this.siteAt(x,z)?.bed(x,z);}
   updateSites(x:number,z:number,q:number){
     let changed=false;
     for(const i of [this.cangque,...this.outer])if(i?.update(x,z,q))changed=true;
-    if(changed)this.siteBoxes=[...(this.cangque?.boxes??[]),...this.outer.flatMap(i=>i.boxes)];
+    if(changed)this.syncBoxes();
     return changed;
   }
   readonly magicSite={
@@ -476,6 +485,7 @@ export class VoyageIslands {
         this.drop(parts);
         this.patches.delete(id);
       }
+    this.syncBoxes();
     return true;
   }
   private drop(parts: BedPatch[]) {
@@ -498,6 +508,7 @@ export class VoyageIslands {
   }
   dispose() {
     this.clear();
+    this.cangque?.skyline.dispose();for(const island of this.outer)island.skyline.dispose();
     this.floorMat.dispose();
     this.sandMat.map?.dispose();
     this.sandMat.normalMap?.dispose();
@@ -514,7 +525,7 @@ export class VoyageIslands {
     const land=this.siteBed(x,z);if(land!==undefined)return land;
     const id=Math.floor(x/CELL)+','+Math.floor(z/CELL),tile=this.tiles.get(id);
     if(tile && Math.abs(x-tile.island.x)<PATCH && Math.abs(z-tile.island.z)<PATCH){
-      const ground=tile.ground(x,z);return tile.outcrops?.top(x,z,ground)??ground;
+      return tile.ground(x,z);
     }
     const patches=this.patches.get(id+'/near')??this.patches.get(id+'/far')??[];
     for(const {solid:p} of patches){

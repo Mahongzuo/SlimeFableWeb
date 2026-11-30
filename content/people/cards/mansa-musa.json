@@ -1,0 +1,47 @@
+{
+  "id": "mansa-musa",
+  "order": 779,
+  "name": "曼萨·穆萨",
+  "island": "atlantis",
+  "era": "马里",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "曼萨·穆萨的冠冕",
+    "曼萨·穆萨的袍服"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.92,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#5c4a32",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "曼萨·穆萨是马里的曼萨。1324年他去麦加朝觐。约1337年去世。廷巴克图的学问在他的时代受人注意。",
+    "topics": [
+      {
+        "title": "朝觐",
+        "text": "1324年他前往麦加。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9B%BC%E8%90%A8%C2%B7%E7%A9%86%E8%90%A8"
+      },
+      {
+        "title": "廷巴克图",
+        "text": "廷巴克图的学问在他的时代受人注意。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9B%BC%E8%90%A8%C2%B7%E7%A9%86%E8%90%A8"
+      }
+    ]
+  }
+}

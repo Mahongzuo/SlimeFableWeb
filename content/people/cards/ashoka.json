@@ -1,0 +1,47 @@
+{
+  "id": "ashoka",
+  "order": 781,
+  "name": "阿育王",
+  "island": "atlantis",
+  "era": "孔雀王朝",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阿育王的冠冕",
+    "阿育王的袍服"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.88,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#2f4f5c",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "阿育王是孔雀王朝的国王，约公元前232年去世。摩崖和石柱诏书留到现在，诏书里他护持佛教。",
+    "topics": [
+      {
+        "title": "诏书",
+        "text": "摩崖和石柱诏书留到现在。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E8%82%B2%E7%8E%8B"
+      },
+      {
+        "title": "佛教",
+        "text": "诏书里他表示护持佛教。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E8%82%B2%E7%8E%8B"
+      }
+    ]
+  }
+}

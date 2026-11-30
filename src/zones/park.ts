@@ -1,4 +1,6 @@
 import {SANS, tagTexture} from '../home/paper';
+import {recordRoutineAction} from '../life/daily-routine';
+import {homeSurfaceMaterial, nativeBuildingMaterial} from '../home/architecture-surfaces';
 import {gardenRoads, getNativeTreeSpots} from '../home/garden-regions';
 import {createChunkedGrassISM} from '../home/foliage/grass-ism';
 import {pathDistance} from '../world/map';
@@ -100,13 +102,13 @@ function makeMushroomTextures(T: any, topHex: string, midHex: string, rimHex: st
 export const park: ZoneBuilder = z => {
   const {T} = z, root = new T.Group();
   const mesh = (name: string, geometry: any, color: number, x: number, y: number, zz: number, parent = root) => {
-    const m = new T.Mesh(geometry, z.toon(color));
+    const m = new T.Mesh(geometry, nativeBuildingMaterial(z, name, color));
     m.name = name; m.position.set(x, y, zz); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
   };
   // Batch repeated parts by geometry/material, including benches, masonry and ladders.
   type Part = [number, number, number, number, number, number, number?, number?, number?];
   const batch = (name: string, geometry: any, color: number, parts: Part[], parent = root) => {
-    const m = new T.InstancedMesh(geometry, z.toon(color), parts.length), dummy = new T.Object3D(), shade = new T.Color();
+    const m = new T.InstancedMesh(geometry, nativeBuildingMaterial(z, name, color), parts.length), dummy = new T.Object3D(), shade = new T.Color();
     m.name = name;
     parts.forEach(([x, y, zz, sx, sy, sz, rx = 0, rz = 0, ry = 0], i) => {
       dummy.position.set(x, y, zz); dummy.scale.set(sx, sy, sz); dummy.rotation.set(rx, ry, rz);
@@ -243,13 +245,13 @@ export const park: ZoneBuilder = z => {
   swingGroup.userData.skipHeightBake = true;
   root.add(swingGroup);
 
-  const swingTimberMat = z.toon(0x8e623f);
-  const swingDarkMat = z.toon(0x5c3e28);
-  const swingStoneMat = z.toon(0xa8aca2);
+  const swingTimberMat = homeSurfaceMaterial('timber', 0x9c714c);
+  const swingDarkMat = homeSurfaceMaterial('timber', 0x694b32);
+  const swingStoneMat = homeSurfaceMaterial('stone', 0xa8aca2);
   const swingIronMat = z.toon(0x465258);
   const swingRopeMat = z.toon(0xe6d3a3);
-  const swingSeatMat = z.toon(0xdc8266);
-  const swingTrimMat = z.toon(0xf4dfba);
+  const swingSeatMat = homeSurfaceMaterial('paint', 0xdc8266);
+  const swingTrimMat = homeSurfaceMaterial('paint', 0xf4dfba);
 
   const addSwingPart = (geo: any, mat: any, px: number, py: number, pz: number, rx = 0, ry = 0, rz = 0, parent = swingGroup) => {
     const m = new T.Mesh(geo, mat);
@@ -350,7 +352,7 @@ export const park: ZoneBuilder = z => {
   batch('flowerbed-brick-border', box, 0xc98d78, bricks).name = 'garden-brick-border';
   const blooms = batch('park-flowers', new T.IcosahedronGeometry(1, 0), 0xffffff, flowers), tint = new T.Color();
   flowers.forEach((_, i) => blooms.setColorAt(i, tint.setHex([0xf1a4b2, 0xf6cc6e, 0xb4a1d5][i % 3])));
-  // Shared colour-per-instance batches keep all added furniture to five draw calls.
+  // Repeated furniture shares one colour-per-instance batch per surface and shape.
   type Detail = {part: Part; color: number};
   const timber: Detail[] = [], round: Detail[] = [], soft: Detail[] = [], fruit: Detail[] = [], hoops: Detail[] = [];
   const fountainStone: Detail[] = [], fountainMetal: Detail[] = [];
@@ -495,7 +497,9 @@ export const park: ZoneBuilder = z => {
   };
   details('park-fountain-stone', box, fountainStone).userData.skipHeightBake = true;
   details('park-fountain-metal', new T.CylinderGeometry(1, 1, 1, 10), fountainMetal).userData.skipHeightBake = true;
-  details('park-solid-wood-stone', box, timber);
+  details('park-solid-wood-stone', box, timber.filter(d => d.color !== P.concrete && d.color !== tile));
+  details('park-stairs-stone', box, timber.filter(d => d.color === P.concrete));
+  details('park-stall-clay', box, timber.filter(d => d.color === tile));
   details('park-solid-bamboo-metal', new T.CylinderGeometry(1, 1, 1, 10), round);
   details('park-cloth-kites-fx', box, soft);
   details('park-tanghulu-pebbles-fx', new T.IcosahedronGeometry(1, 1), fruit);
@@ -668,8 +672,10 @@ export const park: ZoneBuilder = z => {
           if (target === rings.length) {
             const elapsed = Math.max(1, Math.round((crossedAt - started) * 1000)), best = z.life.records['park-rings'];
             const record = !Number.isFinite(best) || elapsed < best;
-            if (record) { z.life.records['park-rings'] = elapsed; z.save(); }
-            player.toast(`完成！${(elapsed / 1000).toFixed(2)} 秒${record ? ' · 新纪录！' : ''}`); player.mood('Happy'); target = 0;
+            if (record) z.life.records['park-rings'] = elapsed;
+            const ev = recordRoutineAction(z.life, 'park_rings');
+            if (record || ev.completedTasks.length) z.save();
+            player.toast(`完成！${(elapsed / 1000).toFixed(2)} 秒${record ? ' · 新纪录！' : ''}${ev.completedTasks.length ? ' · 今日日常完成！' : ''}`); player.mood('Happy'); target = 0;
           }
           highlight();
         }

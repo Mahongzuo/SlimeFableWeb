@@ -1,0 +1,42 @@
+{
+  "id": "durkheim",
+  "order": 407,
+  "name": "埃米尔·涂尔干",
+  "island": "atlantis",
+  "era": "法国",
+  "field": "社会",
+  "aliases": [
+    "涂尔干"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "短须宽额",
+    "深蓝西装"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.08,
+    "hair": "waves",
+    "face": "round",
+    "dress": "suit",
+    "cloth": "#243456",
+    "beard": "short",
+    "tool": "book",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "埃米尔·涂尔干，1858年生于法国埃皮纳勒，1917年在巴黎去世。他先在波尔多大学任教，后来到索邦。",
+    "topics": [
+      {
+        "title": "两所大学",
+        "text": "他从波尔多大学转到巴黎索邦。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%83%E7%B1%B3%E5%B0%94%C2%B7%E6%B6%82%E5%B0%94%E5%B9%B2"
+      },
+      {
+        "title": "书名",
+        "text": "他写过《社会分工论》和《自杀论》。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%83%E7%B1%B3%E5%B0%94%C2%B7%E6%B6%82%E5%B0%94%E5%B9%B2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "wilberforce",
+  "order": 817,
+  "name": "威廉·威伯福斯",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "威廉·威伯福斯的西装",
+    "威廉·威伯福斯的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.76,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "威廉·威伯福斯，1759年生，1833年去世。他推动英国议会在1807年禁止奴隶贸易。1833年，废除奴隶制的法案通过，他也在这一年去世。",
+    "topics": [
+      {
+        "title": "1807年",
+        "text": "这一年议会禁止奴隶贸易。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A8%81%E5%BB%89%C2%B7%E5%A8%81%E4%BC%AF%E7%A6%8F%E6%96%AF"
+      },
+      {
+        "title": "1833年",
+        "text": "废除奴隶制的法案在这一年通过。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A8%81%E5%BB%89%C2%B7%E5%A8%81%E4%BC%AF%E7%A6%8F%E6%96%AF"
+      }
+    ]
+  }
+}

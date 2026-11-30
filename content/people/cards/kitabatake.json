@@ -1,0 +1,47 @@
+{
+  "id": "kitabatake",
+  "order": 722,
+  "name": "北畠亲房",
+  "island": "four-harbors",
+  "era": "京都",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "北畠亲房的发髻",
+    "北畠亲房的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#3d5c4a",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "北畠亲房，1293年生，1354年去世。他写《神皇正统记》。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《神皇正统记》成于1339年前后。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8C%97%E7%95%A0%E4%BA%B2%E6%88%BF"
+      },
+      {
+        "title": "年份",
+        "text": "1354年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8C%97%E7%95%A0%E4%BA%B2%E6%88%BF"
+      }
+    ]
+  }
+}

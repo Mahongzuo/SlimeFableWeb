@@ -1,0 +1,40 @@
+{
+  "id": "shantideva",
+  "order": 520,
+  "name": "寂天",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#6b2a22",
+    "accessory": "none",
+    "tool": "scroll",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "寂天大约生活在八世纪，在那烂陀寺。著作题为《入菩萨行论》。",
+    "topics": [
+      {
+        "title": "那烂陀",
+        "text": "他和那烂陀寺连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AF%82%E5%A4%A9"
+      },
+      {
+        "title": "书名",
+        "text": "《入菩萨行论》题在他的名下。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AF%82%E5%A4%A9"
+      }
+    ]
+  }
+}

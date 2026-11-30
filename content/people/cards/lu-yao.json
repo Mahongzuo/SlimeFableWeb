@@ -1,0 +1,41 @@
+{
+  "id": "lu-yao",
+  "order": 433,
+  "name": "路遥",
+  "island": "cangque",
+  "era": "当代",
+  "field": "文学",
+  "aliases": [
+    "王卫国"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "短发厚眉",
+    "灰蓝夹克"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 1.02,
+    "hair": "parted",
+    "dress": "jacket",
+    "cloth": "#5e6b78",
+    "beard": "none",
+    "age": "mature",
+    "brows": "bushy"
+  },
+  "story": {
+    "intro": "路遥，1949年生于陕西清涧，1992年在西安去世。原名王卫国。中篇小说《人生》和长篇小说《平凡的世界》都署这个笔名。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "他原名王卫国。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E9%81%A5"
+      },
+      {
+        "title": "两部小说",
+        "text": "《人生》与《平凡的世界》是他的代表作。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E9%81%A5"
+      }
+    ]
+  }
+}

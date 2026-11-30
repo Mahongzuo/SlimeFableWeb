@@ -1,0 +1,42 @@
+{
+  "id": "bai-yuchan",
+  "order": 574,
+  "name": "白玉蟾",
+  "island": "four-harbors",
+  "era": "南宋",
+  "field": "道教",
+  "aliases": [
+    "葛长庚"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "道冠或髻",
+    "宽袍"
+  ],
+  "look": {
+    "hair": "flyaway",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#e8e4dc",
+    "beard": "none",
+    "tool": "none",
+    "age": "young",
+    "height": 1.7,
+    "build": 0.78
+  },
+  "story": {
+    "intro": "白玉蟾，本姓葛，名长庚。他是南宋人，在武夷山一带活动，属于金丹派南宗。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "他本姓葛，名长庚。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%99%BD%E7%8E%89%E8%9F%BE"
+      },
+      {
+        "title": "武夷山",
+        "text": "他的行踪多在武夷山。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%99%BD%E7%8E%89%E8%9F%BE"
+      }
+    ]
+  }
+}

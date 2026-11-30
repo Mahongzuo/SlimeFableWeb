@@ -1,0 +1,42 @@
+{
+  "id": "porres",
+  "order": 660,
+  "name": "波雷斯",
+  "island": "four-harbors",
+  "era": "利马",
+  "field": "基督教",
+  "aliases": [
+    "马丁·德·波雷斯"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "波雷斯的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#3d3428",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "马丁·德·波雷斯，1579年生于利马，1639年去世。他是道明会的辅理修士。",
+    "topics": [
+      {
+        "title": "利马",
+        "text": "他生在利马。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E9%A9%AC%E6%B1%80%C2%B7%E5%BE%B7%C2%B7%E6%B3%A2%E9%9B%B7%E6%96%AF"
+      },
+      {
+        "title": "辅理修士",
+        "text": "他在道明会里做辅理修士，不是神父。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E9%A9%AC%E6%B1%80%C2%B7%E5%BE%B7%C2%B7%E6%B3%A2%E9%9B%B7%E6%96%AF"
+      }
+    ]
+  }
+}

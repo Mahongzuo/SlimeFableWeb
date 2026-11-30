@@ -1,0 +1,42 @@
+{
+  "id": "guru-gobind",
+  "order": 595,
+  "name": "哥宾德",
+  "island": "four-harbors",
+  "era": "锡克",
+  "field": "锡克教",
+  "aliases": [
+    "哥宾德·辛格"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "哥宾德的轮廓",
+    "缠头与长髯"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.05,
+    "skin": "#8d5a3c",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#a85a18",
+    "beard": "long",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "哥宾德·辛格，1666年生，1708年去世。他是第十代祖师。1699年建立卡尔萨，并把师位传给《阿底格兰特》。",
+    "topics": [
+      {
+        "title": "卡尔萨",
+        "text": "卡尔萨在1699年建立。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%A4%E9%B2%81%E5%93%A5%E5%AE%BE%E5%BE%B7%C2%B7%E8%BE%9B%E6%A0%BC"
+      },
+      {
+        "title": "师位",
+        "text": "他把祖师的位子传给经典，不再传给下一个人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%A4%E9%B2%81%E5%93%A5%E5%AE%BE%E5%BE%B7%C2%B7%E8%BE%9B%E6%A0%BC"
+      }
+    ]
+  }
+}

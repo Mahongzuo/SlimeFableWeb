@@ -1,0 +1,47 @@
+{
+  "id": "augustine-canterbury",
+  "order": 675,
+  "name": "坎特伯雷的奥古斯丁",
+  "island": "four-harbors",
+  "era": "坎特伯雷",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "坎特伯雷的奥古斯丁的剃发会衣",
+    "坎特伯雷的奥古斯丁的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.0,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#5c4a32",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "坎特伯雷的奥古斯丁由额我略一世派往英格兰，597年前后到达，后来任坎特伯雷大主教，约604年去世。",
+    "topics": [
+      {
+        "title": "派遣",
+        "text": "派他出发的是额我略一世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9D%8E%E7%89%B9%E4%BC%AF%E9%9B%B7%E7%9A%84%E5%A5%A5%E5%8F%A4%E6%96%AF%E4%B8%81"
+      },
+      {
+        "title": "教座",
+        "text": "大主教座设在坎特伯雷。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9D%8E%E7%89%B9%E4%BC%AF%E9%9B%B7%E7%9A%84%E5%A5%A5%E5%8F%A4%E6%96%AF%E4%B8%81"
+      }
+    ]
+  }
+}

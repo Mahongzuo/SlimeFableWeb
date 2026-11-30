@@ -1,0 +1,40 @@
+{
+  "id": "khedrup-je",
+  "order": 529,
+  "name": "克主杰",
+  "island": "four-harbors",
+  "era": "明",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.88,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#2f3a44",
+    "accessory": "none",
+    "tool": "book",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "克主杰，1385年生，1438年去世。他是宗喀巴的弟子，后来被追认为班禅额尔德尼的前身。",
+    "topics": [
+      {
+        "title": "师承",
+        "text": "他师从宗喀巴。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E4%B8%BB%E6%9D%B0"
+      },
+      {
+        "title": "班禅",
+        "text": "后世把他追认为班禅一系的开始。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E4%B8%BB%E6%9D%B0"
+      }
+    ]
+  }
+}

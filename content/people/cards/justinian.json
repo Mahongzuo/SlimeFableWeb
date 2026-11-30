@@ -1,0 +1,47 @@
+{
+  "id": "justinian",
+  "order": 766,
+  "name": "查士丁尼",
+  "island": "atlantis",
+  "era": "君士坦丁堡",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "查士丁尼的冠冕",
+    "查士丁尼的袍服"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.88,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#6b5344",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "查士丁尼下令编成《民法大全》。圣索菲亚大教堂在他在位时重建。565年去世。",
+    "topics": [
+      {
+        "title": "法典",
+        "text": "《民法大全》在他的任内编成。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9F%A5%E5%A3%AB%E4%B8%81%E5%B0%BC%E4%B8%80%E4%B8%96"
+      },
+      {
+        "title": "教堂",
+        "text": "圣索菲亚大教堂在他在位时重建。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9F%A5%E5%A3%AB%E4%B8%81%E5%B0%BC%E4%B8%80%E4%B8%96"
+      }
+    ]
+  }
+}

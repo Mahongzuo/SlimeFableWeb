@@ -1,0 +1,50 @@
+{
+  "id": "zhou-yu",
+  "order": 202,
+  "name": "周瑜",
+  "island": "cangque",
+  "era": "三国",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "波浪发无冠",
+    "朱红裙衣与折扇"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.94,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "young",
+    "hair": "waves",
+    "hairColor": "#2a1818",
+    "beard": "none",
+    "cap": "none",
+    "dress": "ruqun",
+    "cloth": "#a33b3b",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "sash",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《三国志》吴书这一卷把周瑜与鲁肃写在一起。",
+    "topics": [
+      {
+        "title": "周瑜的一卷",
+        "text": "卷题写着周瑜。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B754"
+      },
+      {
+        "title": "同卷的鲁肃",
+        "text": "同一卷也标着鲁肃。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B754"
+      }
+    ]
+  }
+}

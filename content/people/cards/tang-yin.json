@@ -1,0 +1,52 @@
+{
+  "id": "tang-yin",
+  "order": 288,
+  "name": "唐寅",
+  "island": "cangque",
+  "era": "明",
+  "field": "书画",
+  "aliases": [
+    "伯虎"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "浅绛衣与笔"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 0.94,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "tunic",
+    "cloth": "#c48a6a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "brush",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《明史》写唐寅，字伯虎，一字子畏。",
+    "topics": [
+      {
+        "title": "字伯虎",
+        "text": "本传写唐寅，字伯虎，一字子畏。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7286"
+      },
+      {
+        "title": "弘治乡试",
+        "text": "同页写他举弘治十一年乡试。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7286"
+      }
+    ]
+  }
+}

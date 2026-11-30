@@ -1,0 +1,42 @@
+{
+  "id": "hyujeong",
+  "order": 548,
+  "name": "休静",
+  "island": "four-harbors",
+  "era": "朝鲜",
+  "field": "佛教",
+  "aliases": [
+    "西山大师"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.94,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "kasaya",
+    "cloth": "#5c3a28",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "休静，1520年生，1604年去世，号西山。他是朝鲜僧人，住妙香山。",
+    "topics": [
+      {
+        "title": "号西山",
+        "text": "人们称他西山大师。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E5%B1%B1%E5%A4%A7%E5%B8%88"
+      },
+      {
+        "title": "妙香山",
+        "text": "他和妙香山连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E5%B1%B1%E5%A4%A7%E5%B8%88"
+      }
+    ]
+  }
+}

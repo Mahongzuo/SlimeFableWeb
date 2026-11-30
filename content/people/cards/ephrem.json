@@ -1,0 +1,42 @@
+{
+  "id": "ephrem",
+  "order": 627,
+  "name": "厄弗冷",
+  "island": "four-harbors",
+  "era": "叙利亚",
+  "field": "基督教",
+  "aliases": [
+    "叙利亚的厄弗冷"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "厄弗冷的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#243044",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "叙利亚的厄弗冷大约306年生，373年去世。他在尼西比斯和埃德萨写圣诗。",
+    "topics": [
+      {
+        "title": "两座城",
+        "text": "他先后住在尼西比斯和埃德萨。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8E%84%E5%BC%97%E5%86%B7"
+      },
+      {
+        "title": "圣诗",
+        "text": "他留下的主要是叙利亚语圣诗。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8E%84%E5%BC%97%E5%86%B7"
+      }
+    ]
+  }
+}

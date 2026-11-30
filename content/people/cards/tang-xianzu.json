@@ -1,0 +1,47 @@
+{
+  "id": "tang-xianzu",
+  "order": 59,
+  "name": "汤显祖",
+  "island": "cangque",
+  "era": "明",
+  "field": "戏曲",
+  "aliases": [
+    "汤若士",
+    "Tang Xianzu"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "波浪发与朝冠",
+    "绯红袍与扇"
+  ],
+  "look": {
+    "height": 1.79,
+    "face": "oval",
+    "age": "mature",
+    "hair": "waves",
+    "hairColor": "#24160f",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#8e2438",
+    "trim": "#f0d7a4",
+    "accent": "#f7f1e4",
+    "accessory": "necklace",
+    "tool": "fan"
+  },
+  "story": {
+    "intro": "维基文库的《牡丹亭》页面同时写到还魂。",
+    "topics": [
+      {
+        "title": "牡丹亭",
+        "text": "文库把这部戏曲题为《牡丹亭》。",
+        "source": "https://zh.wikisource.org/wiki/%E7%89%A1%E4%B8%B9%E4%BA%AD"
+      },
+      {
+        "title": "还魂",
+        "text": "同一页面的文字里有「还魂」。",
+        "source": "https://zh.wikisource.org/wiki/%E7%89%A1%E4%B8%B9%E4%BA%AD"
+      }
+    ]
+  }
+}

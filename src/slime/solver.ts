@@ -227,6 +227,8 @@ export class SlimeSolver {
    wFx=wRy*wUpZ-wRz*wUpY;wFy=wRz*wUpX-wRx*wUpZ;wFz=wRx*wUpY-wRy*wUpX;
   }
   const waveHeave=waveNorm?clamp((input.waterWaveVelY??0)*.085,-.10,.10):0;
+  const castLean=input.pose.lean??0,castLift=input.pose.lift??0;
+  const casting=castLean!==0||castLift!==0;
 
   for(const p of ps){
    p.old=[...p.p];
@@ -280,6 +282,10 @@ export class SlimeSolver {
     sy=1;
    }
    let ox=rx*sx,oy=ry*sy,oz=rz*sx;
+   if(!s&&casting){
+    const crown=smooth((p.rest[1]+.16)/.38)*(1-input.spread)*(1-glide);
+    ox+=input.pose.forward[0]*castLean*crown;oz+=input.pose.forward[2]*castLean*crown;oy+=castLift*crown;
+   }
    if(!s&&tiltNorm){
     // Soft vertical heave squash/stretch on waves + tilt along wave slope or swinging seat plane
     if(waveNorm&&!rp){oy*=1-waveHeave;ox*=1+waveHeave*.42;oz*=1+waveHeave*.42;}
@@ -302,7 +308,7 @@ export class SlimeSolver {
    }
 
    for(let k=0;k<3;k++){
-    let stiffness=(s?380:140)*(1+.72*glide);
+    let stiffness=(s?380:casting?210:140)*(1+.72*glide);
     if(!s&&k===1&&p.p[1]<target[1])stiffness*=upwardRestore;
     const carrier=s?s.v[k]:this.centerVelocity[k];
     const acc=(target[k]-p.p[k])*stiffness+(carrier-p.v[k])*(s?26:16)+(k===1&&!s&&!input.submerged?-2.2:0);
@@ -333,7 +339,13 @@ export class SlimeSolver {
    const bodyRx=mix(.29*domeWidth,1.485,input.spread)+attraction*.22;
    const bodyRy=mix(.28*domeHeight,.05,input.spread)*(1+jumpStretch*.32);
    const axes:Vec=s?[s.radius*1.18*shrink,s.radius*.95*shrink,s.radius*1.18*shrink]:[bodyRx,bodyRy,bodyRx];
-   if(!s&&input.pose.active){axes[0]*=Math.max(input.pose.stretch[0],input.pose.stretch[2]);axes[2]*=Math.max(input.pose.stretch[0],input.pose.stretch[2]);axes[1]*=input.pose.stretch[1]}
+   if(!s&&input.pose.active){
+    const width=Math.max(input.pose.stretch[0],input.pose.stretch[2]);
+    const lean=Math.abs(castLean)*.55;
+    axes[0]=axes[0]*width+Math.abs(input.pose.forward[0])*lean;
+    axes[2]=axes[2]*width+Math.abs(input.pose.forward[2])*lean;
+    axes[1]=axes[1]*input.pose.stretch[1]+Math.max(0,castLift)*.65;
+   }
    const glide=s?smooth(s.glideAmount):bodyGlide;
    axes[0]*=1+glide;axes[2]*=1+glide;
    if(!s&&cl)axes[1]=Math.max(axes[1],.42);

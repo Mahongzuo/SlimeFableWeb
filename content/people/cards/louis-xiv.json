@@ -1,0 +1,47 @@
+{
+  "id": "louis-xiv",
+  "order": 770,
+  "name": "路易十四",
+  "island": "atlantis",
+  "era": "凡尔赛",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "路易十四的冠冕",
+    "路易十四的袍服"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 1.0,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#3d5c4a",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "路易十四是法国国王，宫廷在凡尔赛，1715年去世。他在位七十二年。",
+    "topics": [
+      {
+        "title": "凡尔赛",
+        "text": "宫廷设在凡尔赛宫。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E6%98%93%E5%8D%81%E5%9B%9B"
+      },
+      {
+        "title": "年份",
+        "text": "1715年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E6%98%93%E5%8D%81%E5%9B%9B"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "wu-daozi",
+  "order": 286,
+  "name": "吴道子",
+  "island": "cangque",
+  "era": "唐",
+  "field": "书画",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "束发无冠",
+    "赭衣与画板"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.02,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#a85a32",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "palette",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《唐朝名画录》写吴道子天纵其能，独步当世。",
+    "topics": [
+      {
+        "title": "天纵其能",
+        "text": "这一页写惟吴道子，天纵其能。",
+        "source": "https://zh.wikisource.org/wiki/%E5%94%90%E6%9C%9D%E5%90%8D%E7%95%AB%E9%8C%84"
+      },
+      {
+        "title": "独步当世",
+        "text": "同页写他独步当世。",
+        "source": "https://zh.wikisource.org/wiki/%E5%94%90%E6%9C%9D%E5%90%8D%E7%95%AB%E9%8C%84"
+      }
+    ]
+  }
+}

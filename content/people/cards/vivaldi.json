@@ -1,0 +1,47 @@
+{
+  "id": "vivaldi",
+  "order": 946,
+  "name": "安东尼奥·维瓦尔第",
+  "island": "atlantis",
+  "era": "威尼斯",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "安东尼奥·维瓦尔第的围巾",
+    "安东尼奥·维瓦尔第的外套"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.88,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d5c4a",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "安东尼奥·维瓦尔第，1678年生，1741年去世。他写《四季》。",
+    "topics": [
+      {
+        "title": "四季",
+        "text": "《四季》是他的小提琴协奏曲。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E4%B8%9C%E5%B0%BC%E5%A5%A5%C2%B7%E7%BB%B4%E7%93%A6%E5%B0%94%E7%AC%AC"
+      },
+      {
+        "title": "年份",
+        "text": "1741年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E4%B8%9C%E5%B0%BC%E5%A5%A5%C2%B7%E7%BB%B4%E7%93%A6%E5%B0%94%E7%AC%AC"
+      }
+    ]
+  }
+}

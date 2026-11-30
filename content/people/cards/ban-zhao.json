@@ -1,0 +1,50 @@
+{
+  "id": "ban-zhao",
+  "order": 50,
+  "name": "班昭",
+  "island": "cangque",
+  "era": "东汉",
+  "field": "史学",
+  "aliases": [
+    "曹大家",
+    "Ban Zhao"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "发髻与发簪",
+    "赭色襦裙与卷轴"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.86,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "bun",
+    "hairColor": "#241810",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "ruqun",
+    "cloth": "#8d4034",
+    "trim": "#e6d3a4",
+    "accent": "#f4efe4",
+    "tool": "scroll",
+    "brows": "arched",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《后汉书·列女传》称她名昭，字惠班，是班彪的女儿、曹世叔的妻子。",
+    "topics": [
+      {
+        "title": "续成汉书",
+        "text": "本传说哥哥班固的《汉书》还缺八表和天文志，和帝命她在东观藏书阁接着写成。",
+        "source": "https://ctext.org/hou-han-shu/lie-nv-zhuan"
+      },
+      {
+        "title": "女诫七篇",
+        "text": "同一篇传记写她作《女诫》七篇，开头说自己十四岁到曹家，至今四十多年。",
+        "source": "https://ctext.org/hou-han-shu/lie-nv-zhuan/zh"
+      }
+    ]
+  }
+}

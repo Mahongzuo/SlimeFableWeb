@@ -1,0 +1,47 @@
+{
+  "id": "ho-chi-minh",
+  "order": 815,
+  "name": "胡志明",
+  "island": "atlantis",
+  "era": "河内",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "胡志明的西装",
+    "胡志明的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 1.0,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "胡志明，1890年生，1969年去世。他领导越南的独立运动。",
+    "topics": [
+      {
+        "title": "独立",
+        "text": "他的名字和越南独立连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E5%BF%97%E6%98%8E"
+      },
+      {
+        "title": "年份",
+        "text": "1969年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E5%BF%97%E6%98%8E"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "he-zehui",
+  "order": 471,
+  "name": "何泽慧",
+  "island": "cangque",
+  "era": "当代",
+  "field": "科学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "短发眼镜",
+    "灰蓝套装"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.8,
+    "presentation": "feminine",
+    "hair": "bob",
+    "cap": "none",
+    "accessory": "glasses",
+    "dress": "suit",
+    "cloth": "#5c6a78",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "何泽慧，1914年生于苏州，2011年去世。她研究核物理，是钱三强的妻子，曾在德国和法国的实验室工作。",
+    "topics": [
+      {
+        "title": "苏州人",
+        "text": "她是苏州人。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BD%95%E6%B3%BD%E6%85%A7"
+      },
+      {
+        "title": "核物理",
+        "text": "她的研究在核物理，后来在原子能研究机构工作。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BD%95%E6%B3%BD%E6%85%A7"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "wang-bi",
+  "order": 253,
+  "name": "王弼",
+  "island": "cangque",
+  "era": "三国",
+  "field": "思想",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾无须",
+    "浅碧深衣与折扇"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.86,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#c9d5cc",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《三国志》写山阳王弼好论儒道，并注《易》。",
+    "topics": [
+      {
+        "title": "山阳王弼",
+        "text": "这一节写山阳王弼。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B728"
+      },
+      {
+        "title": "注易",
+        "text": "同页写他好论儒道，注《易》。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B728"
+      }
+    ]
+  }
+}

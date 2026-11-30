@@ -1,0 +1,371 @@
+import * as T from 'three';
+import type {Box,Vec} from '../../slime/types';
+import {record, type LifeData} from '../../life/state';
+import {changeShells} from '../../life/shell-wallet';
+import {addHomeXp} from '../../life/unlocks';
+import {recordRoutineAction} from '../../life/daily-routine';
+import {LAKE, inland, lakeEdge} from '../../world/map';
+import {SEA_LEVEL} from '../layout';
+import {riverLevel, riverDistance, valleyHeight} from '../waterway';
+import {formatCompassBearing} from '../voyage-controls';
+import {ecologyById, ecologyCatalog, ecologyLogKey, ecologyPoint, ecologySeen, ecologyZones, trackEcology,
+  trackedEcology, type EcologyPoint, type EcologySpecies} from './catalog';
+import {EcologyModels, type EcologyModel} from './models';
+import {EcologyObstacles, type AnimalEnvelope} from './obstacles';
+import {AnimalNavigation,animalYaw} from '../animal-navigation';
+
+interface EcologyHost {
+  scene:T.Scene;
+  camera:T.Camera;
+  life:LifeData;
+  ground:(x:number,z:number)=>number|undefined;
+  terrain?:(x:number,z:number)=>number|null;
+  bed:(x:number,z:number)=>number;
+  isSea:(x:number,z:number)=>boolean;
+  obstacles?:(x:number,z:number)=>Iterable<Box>;
+  seed?:number;
+  save:()=>void;
+  toast:(message:string,ms?:number)=>void;
+}
+type Station = {species:EcologySpecies; point:EcologyPoint; phase:number};
+type Anchor = {x:number;y:number;z:number};
+interface Sighting {
+  station:Station; anchor:Anchor; models:EcologyModel[]; group:T.Group;
+  far:boolean; pending:boolean; elapsed:number; visibleFor:number;
+}
+const nearWater=(p:EcologyPoint)=>p.water==='lake'?LAKE.level:p.water==='river'?riverLevel:SEA_LEVEL;
+const stationOffsets=[[0,0],[2,0],[-2,0],[0,2],[0,-2],[4,0],[-4,0],[0,4],[0,-4],[5,4],[-5,4],[5,-4],[-5,-4],[9,0],[-9,0],[0,9],[0,-9],[13,9],[-13,9],[13,-9],[-13,-9],[20,0],[-20,0],[0,20],[0,-20]];
+const dryIsland=(s:EcologySpecies)=>s.zone==='cangque'||s.zone==='four'||s.zone==='atlantis';
+export function ecologySpawnDistance(s:EcologySpecies) {
+  return s.zone==='lane'&&s.length>=4?34:s.length>=4?26:21;
+}
+
+type EcologyGround=Pick<EcologyHost,'ground'|'bed'|'isSea'|'terrain'>;
+export function ecologyStationFloor(s:EcologySpecies,p:EcologyPoint,x:number,z:number,world:EcologyGround) {
+  if(p.water==='lake')return lakeEdge(x,z)<.96?inland(x,z):undefined;
+  if(p.water==='river')return riverDistance(x,z)<1.8?valleyHeight(x,z):undefined;
+  if(p.water==='ocean'){
+    if(!world.isSea(x,z))return undefined;
+    return s.zone==='reef'||s.zone==='tide'?world.ground(x,z):world.bed(x,z);
+  }
+  return dryIsland(s)?world.ground(x,z):world.terrain?.(x,z)??inland(x,z);
+}
+
+export function resolveEcologyAnchor(s:EcologySpecies,p:EcologyPoint,world:EcologyGround):Anchor|undefined {
+  const surface=nearWater(p), bottom=s.motion==='bottom';
+  for(const [dx,dz] of stationOffsets){
+    const x=p.x+dx,z=p.z+dz;
+    const floor=ecologyStationFloor(s,p,x,z,world);
+    if(floor===undefined||!Number.isFinite(floor))continue;
+    const radius=Math.min(3,Math.max(.45,s.length*.31));
+    if(!p.water){
+      if(floor<SEA_LEVEL+.12)continue;
+      const sides=[[x+radius,z],[x-radius,z],[x,z+radius],[x,z-radius]];
+      if(sides.some(([a,b])=>{
+        const adjacent=ecologyStationFloor(s,p,a,b,world);
+        return adjacent===undefined||Math.abs(adjacent-floor)>Math.max(.36,s.length*.19);
+      }))continue;
+      return {x,y:floor,z};
+    }
+    const minimum=Math.min(4.8,Math.max(.31,s.length*.48));
+    const surrounding=[[x+radius,z],[x-radius,z],[x,z+radius],[x,z-radius]];
+    if(surface-floor<minimum||surrounding.some(([a,b])=>{
+      const y=ecologyStationFloor(s,p,a,b,world);
+      return y===undefined||surface-y<minimum*.82;
+    }))continue;
+    if(bottom){
+      if(surface-floor>(s.zone==='deep'?46:14)||surrounding.some(([a,b])=>
+        Math.abs(ecologyStationFloor(s,p,a,b,world)!-floor)>Math.max(.6,s.length*.42)))continue;
+      return {x,y:floor+.025,z};
+    }
+    const y=s.motion==='float'?surface-.055:Math.max(floor+Math.max(.26,s.length*.28),surface-p.depth);
+    return {x,y,z};
+  }
+  return undefined;
+}
+
+export class ArchipelagoEcology {
+  readonly root=new T.Group();
+  private modelPool=new EcologyModels();
+  private readonly stations:Station[];
+  private readonly stationById:Map<string,Station>;
+  private readonly obstacles=new EcologyObstacles();
+  private active=new Map<string,Sighting>();
+  private readonly chaser:HTMLElement;
+  private readonly chaserText:HTMLElement;
+  private readonly button:HTMLButtonElement;
+  private readonly look=new T.Vector3();
+  private readonly normal=new T.Vector3();
+  private readonly projected=new T.Vector3();
+  private readonly lastCamera=new T.Vector3();
+  private failed=new Map<string,number>();
+  private lastScan=-Infinity;
+  private lastTrim=-Infinity;
+  private stopped=false;
+  private generation=0;
+  private lastPosition:Vec|null=null;
+
+  constructor(private host:EcologyHost) {
+    this.stations=ecologyCatalog.map((species,index)=>{
+      const point=ecologyPoint(species,host.seed);
+      return {species,point,phase:(index*.683+point.heading)%8};
+    });
+    this.stationById=new Map(this.stations.map(station=>[station.species.id,station]));
+    this.root.name='archipelago-ecology';
+    host.scene.add(this.root);
+    this.chaser=document.createElement('aside');
+    this.chaser.className='ecology-chaser';this.chaser.hidden=true;
+    this.chaserText=document.createElement('span');
+    this.button=document.createElement('button');this.button.type='button';this.button.textContent='×';
+    this.button.setAttribute('aria-label','取消动物追踪');
+    this.button.addEventListener('click',()=>{
+      trackEcology(null);this.chaser.hidden=true;
+    });
+    this.chaser.append(this.chaserText,this.button);document.body.append(this.chaser);
+  }
+  private remove(id:string) {
+    const sighting=this.active.get(id);
+    if(!sighting)return;
+    this.active.delete(id);
+    sighting.group.removeFromParent();
+    for(const model of sighting.models)model.dispose();
+  }
+  private begin(station:Station,anchor:Anchor,far:boolean,time:number,schoolSize:number) {
+    const {species}=station, generation=this.generation,group=new T.Group();
+    group.name='ecology-'+species.id;group.userData.species=species.id;
+    const sighting={station,anchor,far,group,models:[],pending:true,elapsed:0,visibleFor:0};
+    this.active.set(species.id,sighting);
+    Promise.allSettled(Array.from({length:species.motion==='school'?schoolSize:1},
+      (_,i)=>this.modelPool.create(species,far,station.phase+i*.77))).then(results=>{
+      const models=results.flatMap(r=>r.status==='fulfilled'?[r.value]:[]);
+      if(this.stopped||generation!==this.generation||this.active.get(species.id)!==sighting||models.length!==results.length){
+        models.forEach(model=>model.dispose());
+        if(this.active.get(species.id)===sighting){
+          this.remove(species.id);this.failed.set(species.id,time+8);
+        }
+        return;
+      }
+      Object.assign(sighting,{models,pending:false});
+      for(const model of models){model.root.visible=false;group.add(model.root);}
+      this.root.add(group);
+    });
+  }
+  private scan(t:number,pos:Vec,quality:number) {
+    const [x,y,z]=pos,tracking=trackedEcology();
+    this.obstacles.reset(this.host.obstacles?.(x,z)??[],x,z,67);
+    let pending=0;
+    const cap=quality<.5?7:quality<.85?10:13;
+    const nearby=this.stations.flatMap(station=>{
+      const {point,species}=station;
+      const d=Math.hypot(point.x-x,point.z-z);
+      const max=ecologySpawnDistance(species);
+      const surface=nearWater(point);
+      if(d>max+21)return [];
+      if(point.water==='ocean'&&(y<surface-8||species.zone==='deep')&&species.motion!=='bottom'&&
+        Math.abs(y-(surface-point.depth))>13)return [];
+      if(species.zone==='deep'&&y>surface-3.5)return [];
+      return [{station,weight:d-(tracking===species.id?70:0)-(this.active.has(species.id)?4:0)}];
+    }).sort((a,b)=>a.weight-b.weight);
+    const desired=new Set<string>();
+    for(const {station} of nearby){
+      if(desired.size>=cap)break;
+      const s=station.species;
+      if((this.failed.get(s.id)??-Infinity)>t)continue;
+      const old=this.active.get(s.id);
+      const anchor=old?.anchor??resolveEcologyAnchor(s,station.point,this.host)??
+        resolveEcologyAnchor(s,ecologyPoint(s),this.host);
+      if(!anchor)continue;
+      const actualDistance=Math.hypot(anchor.x-x,anchor.y-y,anchor.z-z);
+      if(actualDistance>ecologySpawnDistance(s)+(old?7:0))continue;
+      if(station.point.water&&Math.abs(y-anchor.y)>Math.max(12,s.length*2.1))continue;
+      desired.add(s.id);
+      const canFar=s.motion==='school'||!!s.far;
+      const far=canFar&&tracking!==s.id&&actualDistance>(old?.far?13:17);
+      if(old?.pending){pending++;continue;}
+      if(old&&old.far===far)continue;
+      if(pending>=3)continue;
+      if(old)this.remove(s.id);
+      pending++;
+      this.begin(station,anchor,far,t,quality<.5?2:3);
+    }
+    for(const id of this.active.keys())if(!desired.has(id))this.remove(id);
+    if(t-this.lastTrim>4){this.lastTrim=t;this.modelPool.trim();}
+    const wanted=tracking?ecologyById.get(tracking):undefined;
+    this.chaser.hidden=!wanted;
+    if(wanted){
+      const p=this.active.get(wanted.id)?.anchor??this.stationById.get(wanted.id)!.point;
+      this.host.camera.getWorldDirection(this.look);
+      const bearing=formatCompassBearing(x,z,Math.atan2(this.look.x,this.look.z),p.x,p.z);
+      const distance=Math.hypot(x-p.x,z-p.z);
+      const depth='y' in p?Math.max(0,SEA_LEVEL-p.y):p.depth;
+      const hint=depth>1.7&&ecologyPoint(wanted).water==='ocean'?(' · 约 '+Math.round(depth)+' 米深'):'';
+      this.chaserText.textContent=`${wanted.name} · ${bearing.label}${distance>10?'':' · 留意视野'}${hint}`;
+    }
+  }
+
+  private clearance(station:Station,anchor:Anchor,preferred:Vec,model:EcologyModel,body:AnimalEnvelope,player:Vec) {
+    const candidates=[[preferred[0],preferred[2]],...stationOffsets.map(([dx,dz])=>[anchor.x+dx,anchor.z+dz])];
+    for(const [x,z] of candidates){
+      const target=this.positionAt(station,anchor,model,x,z,preferred[1]);
+      if(target&&Math.hypot(target[0]-player[0],target[1]-player[1],target[2]-player[2])<=ecologySpawnDistance(station.species)+2&&
+        !this.obstacles.blocked(target,target,body))return target;
+    }
+    return undefined;
+  }
+
+  private positionAt(station:Station,anchor:Anchor,model:EcologyModel,x:number,z:number,y:number):Vec|undefined {
+    const {species:s,point}=station, floor=ecologyStationFloor(s,point,x,z,this.host);
+    if(floor===undefined)return undefined;
+    if(!point.water||s.motion==='bottom'){
+      const foot=s.motion!=='fly',room=Math.max(.46,s.length*.20);
+      if(Math.abs(floor-anchor.y)>room||!point.water&&floor<SEA_LEVEL+.12)return undefined;
+      if(foot){
+        const r=Math.max(.12,Math.min(2.4,model.radius*.65));
+        for(const [px,pz] of [[x+r,z],[x-r,z],[x,z+r],[x,z-r]]){
+          const adjacent=ecologyStationFloor(s,point,px,pz,this.host);
+          if(adjacent===undefined||Math.abs(adjacent-floor)>room||!point.water&&adjacent<SEA_LEVEL+.07)return undefined;
+        }
+      }
+      const lift=s.motion==='fly'||s.motion==='hop'?Math.max(0,y-anchor.y):0;
+      return [x,floor+lift+(point.water?.035:0),z];
+    }
+    const surface=nearWater(point), floorClearance=model.height*(s.motion==='float'?.10:.55);
+    if(s.motion==='float'||s.motion==='whale')return floor+floorClearance<y?[x,y,z]:undefined;
+    const max=surface-model.height*.26, min=floor+Math.max(.14,floorClearance);
+    return min<=max?[x,Math.max(min,Math.min(y,max)),z]:undefined;
+  }
+
+  private advance(station:Station,anchor:Anchor,model:EcologyModel,aim:Vec,dt:number,player:Vec) {
+    const root=model.root,s=station.species,centered=!!station.point.water&&s.motion!=='float'&&s.motion!=='bottom';
+    const body:AnimalEnvelope={radius:model.radius+.07,bottom:centered?-model.height*.57:.035,
+      top:Math.max(.09,model.height*(centered?.59:1.1))};
+    const from:Vec=root.position.toArray();
+    if(root.visible&&this.obstacles.blocked(from,from,body)){
+      root.visible=false;
+      model.navigation.reset();
+      model.recoverIn=.48;
+      return false;
+    }
+    if(!root.visible){
+      model.recoverIn-=dt;
+      if(model.recoverIn>0)return false;
+      const clear=this.clearance(station,anchor,aim,model,body,player);
+      root.visible=!!clear;
+      if(clear)root.position.fromArray(clear);
+      model.recoverIn=.48;
+      return false;
+    }
+    const speed=Math.max(.30,Math.min(7,s.length*(s.motion==='fly'?3.1:1.42)));
+    const ground=(!station.point.water||s.motion==='bottom')&&s.motion!=='fly';
+    const probe=(x:number,z:number)=>{
+      if(Math.hypot(x-anchor.x,z-anchor.z)>21)return;
+      const to=this.positionAt(station,anchor,model,x,z,aim[1]);
+      if(!to||this.obstacles.blocked(from,to,body))return;
+      if(ground){
+        const rise=Math.max(.28,s.length*.28);
+        if(Math.abs(to[1]-from[1])>rise)return;
+        if(Math.hypot(x-from[0],z-from[2])>.55){
+          const mid=this.positionAt(station,anchor,model,(x+from[0])*.5,(z+from[2])*.5,aim[1]);
+          if(!mid||Math.abs(mid[1]-from[1])>rise)return;
+        }
+      }
+      return to;
+    };
+    const to=model.navigation.advance(from,[aim[0],aim[2]],speed,dt,Math.max(.09,Math.min(.43,s.length*.1)),probe);
+    if(to){
+      root.position.fromArray(to);
+      root.rotation.y=animalYaw(root.rotation.y,Math.atan2(to[0]-from[0],to[2]-from[2]),dt);
+      return true;
+    }
+    const atRest=this.positionAt(station,anchor,model,from[0],from[2],s.motion==='hop'?anchor.y:aim[1]);
+    if(!atRest){
+      root.visible=false;
+      model.navigation.reset();
+      model.recoverIn=.48;
+    }else{
+      atRest[1]=from[1]+(atRest[1]-from[1])*Math.min(1,dt*7);
+      if(!this.obstacles.blocked(from,atRest,body))root.position.fromArray(atRest);
+    }
+    return false;
+  }
+
+  private pose(sighting:Sighting,dt:number,t:number,pos:Vec) {
+    const {station,anchor,models}=sighting,{species:s,point,phase}=station;
+    const pace=s.motion==='fly'?.60:s.motion==='school'?.92:s.motion==='bottom'?.31:s.motion==='whale'?.26:.47;
+    const cycle=t*pace+phase;
+    const radius=s.motion==='bottom'?.42:s.motion==='fly'?3.8:s.motion==='float'?1.3:Math.min(6,Math.max(.6,s.length*.8));
+    const ax=anchor.x+Math.cos(cycle)*radius,az=anchor.z+Math.sin(cycle)*radius;
+    const stepYaw=Math.atan2(-Math.sin(cycle),Math.cos(cycle));
+    const distance=Math.hypot(pos[0]-anchor.x,pos[2]-anchor.z);
+    sighting.elapsed+=dt;
+    const refresh=sighting.elapsed>=(distance<14?.036:distance<34?.10:.22);
+    for(let i=0;i<models.length;i++){
+      const model=models[i],root=model.root;
+      const scatter=i===0?0:(i%2?1:-1)*s.length*.83;
+      const swing=s.motion==='whale'?Math.sin(cycle*.77)*Math.min(1.6,s.length*.27):
+        point.water&&s.motion!=='bottom'?Math.sin(cycle*1.43+i)*Math.min(.28,s.length*.22):0;
+      let y=anchor.y+swing;
+      if(s.motion==='fly')y+=1.15+s.length*.52+Math.sin(cycle*1.8)*.32;
+      if(s.motion==='hop'&&!point.water)y+=Math.max(0,Math.sin(cycle*6))*s.length*.22;
+      const moving=this.advance(station,anchor,model,[ax+Math.cos(stepYaw)*scatter,y+(i?.09*((i%2)*2-1):0),
+        az-Math.sin(stepYaw)*scatter],dt,pos);
+      if(s.motion==='fly')root.rotation.z=.12*Math.sin(cycle);
+      if(refresh&&root.visible)model.update(sighting.elapsed,t,moving);
+    }
+    if(refresh)sighting.elapsed=0;
+    const first=models.find(model=>model.root.visible);
+    return first?Math.hypot(pos[0]-first.root.position.x,pos[2]-first.root.position.z):Infinity;
+  }
+  update(t:number,dt:number,pos:Vec|null,quality=1,watch=true) {
+    if(!pos){
+      if(this.lastPosition){this.lastPosition=null;this.generation++;for(const id of this.active.keys())this.remove(id);}
+      this.chaser.hidden=true;return;
+    }
+    const jumped=this.lastPosition&&Math.hypot(pos[0]-this.lastPosition[0],pos[2]-this.lastPosition[2])>100;
+    this.lastPosition=[...pos];
+    if(jumped||t-this.lastScan>=.24||t<this.lastScan){
+      this.lastScan=t;this.scan(t,pos,quality);
+    }
+    const camera=this.host.camera;
+    camera.getWorldPosition(this.lastCamera);camera.getWorldDirection(this.look);
+    let discovery:EcologySpecies|undefined,seenDistance=Infinity;
+    for(const sighting of this.active.values()){
+      if(sighting.pending)continue;
+      const distance=this.pose(sighting,dt,t,pos);
+      const model=sighting.models.find(model=>model.root.visible),s=sighting.station.species;
+      if(!watch||!model?.detailed||ecologySeen(this.host.life,s))continue;
+      const target=model.root.position;
+      const radius=Math.min(30,Math.max(5.4,s.length*2.2));
+      const visibleInWater=!sighting.station.point.water||pos[1]<SEA_LEVEL+.5||s.motion==='whale'||s.motion==='float';
+      this.projected.copy(target);
+      if(!sighting.station.point.water||s.motion==='bottom')this.projected.y+=model.height*.52;
+      this.normal.copy(this.projected).sub(this.lastCamera).normalize();
+      this.projected.project(camera);
+      if(distance<radius&&visibleInWater&&Math.abs(target.y-pos[1])<Math.max(3,s.length*1.4)&&
+        this.normal.dot(this.look)>.57&&Math.abs(this.projected.x)<.96&&Math.abs(this.projected.y)<.96&&Math.abs(this.projected.z)<1){
+        sighting.visibleFor+=Math.min(.1,dt);
+      }else sighting.visibleFor=0;
+      if(sighting.visibleFor>=.65&&distance<seenDistance){discovery=s;seenDistance=distance;}
+    }
+    if(discovery&&record(this.host.life,ecologyLogKey(discovery))){
+      if(trackedEcology()===discovery.id)trackEcology(null);
+      changeShells(this.host.life,2,'earn','ecology');
+      addHomeXp(this.host.life,4);
+      const ev=recordRoutineAction(this.host.life,'ecology_spot');
+      this.host.save();
+      this.host.toast(`发现 ${discovery.name} · ${ecologyZones[discovery.zone]} · 贝壳 +2${ev.completedTasks.length?' · 今日日常完成！':''}`,2600);
+    }
+  }
+  get snapshot() {
+    return this.stations.map(({species,point})=>{
+      const a=this.active.get(species.id);
+      const actors=a?.models.filter(model=>model.root.visible).length??0;
+      return {id:species.id,point,active:actors>0,anchor:a?.anchor,far:a?.far,actors};
+    });
+  }
+  dispose() {
+    this.stopped=true;this.generation++;
+    for(const id of this.active.keys())this.remove(id);
+    this.modelPool.dispose();this.root.removeFromParent();this.chaser.remove();
+  }
+}

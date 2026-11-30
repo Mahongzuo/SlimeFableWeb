@@ -1,0 +1,47 @@
+{
+  "id": "gong-zizhen",
+  "order": 108,
+  "name": "龚自珍",
+  "island": "cangque",
+  "era": "清",
+  "field": "诗文",
+  "aliases": [
+    "龚定盦",
+    "Gong Zizhen"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发与短须",
+    "暗紫袍与卷轴"
+  ],
+  "look": {
+    "height": 1.74,
+    "face": "angular",
+    "age": "mature",
+    "hair": "long",
+    "hairColor": "#241810",
+    "beard": "short",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#3a2848",
+    "trim": "#d8c7a4",
+    "accent": "#f6f1e6",
+    "accessory": "necklace",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "维基文库《己亥杂诗》的作者栏写着龚自珍。",
+    "topics": [
+      {
+        "title": "己亥杂诗",
+        "text": "这一页作者栏写着龚自珍。",
+        "source": "https://zh.wikisource.org/wiki/%E5%B7%B1%E4%BA%A5%E9%9B%9C%E8%A9%A9"
+      },
+      {
+        "title": "单独成页",
+        "text": "这组诗在文库里自己占一页。",
+        "source": "https://zh.wikisource.org/wiki/%E5%B7%B1%E4%BA%A5%E9%9B%9C%E8%A9%A9"
+      }
+    ]
+  }
+}

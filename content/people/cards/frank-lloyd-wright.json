@@ -1,0 +1,47 @@
+{
+  "id": "frank-lloyd-wright",
+  "order": 974,
+  "name": "弗兰克·劳埃德·赖特",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "弗兰克·劳埃德·赖特的图板",
+    "弗兰克·劳埃德·赖特的西装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.92,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a4450",
+    "accessory": "none",
+    "tool": "slate"
+  },
+  "story": {
+    "intro": "弗兰克·劳埃德·赖特，1867年生，1959年去世。他设计流水别墅和纽约古根海姆博物馆。",
+    "topics": [
+      {
+        "title": "流水别墅",
+        "text": "流水别墅是他的住宅设计。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E5%85%B0%E5%85%8B%C2%B7%E5%8A%B3%E5%9F%83%E5%BE%B7%C2%B7%E8%B5%96%E7%89%B9"
+      },
+      {
+        "title": "古根海姆",
+        "text": "纽约古根海姆博物馆也由他设计。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E5%85%B0%E5%85%8B%C2%B7%E5%8A%B3%E5%9F%83%E5%BE%B7%C2%B7%E8%B5%96%E7%89%B9"
+      }
+    ]
+  }
+}

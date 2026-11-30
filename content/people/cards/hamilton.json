@@ -1,0 +1,47 @@
+{
+  "id": "hamilton",
+  "order": 1002,
+  "name": "亚历山大·汉密尔顿",
+  "island": "atlantis",
+  "era": "纽约",
+  "field": "法律",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "亚历山大·汉密尔顿的西装",
+    "亚历山大·汉密尔顿的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.76,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "亚历山大·汉密尔顿，1755年或1757年生，1804年去世。他是美国第一任财政部长，也写《联邦党人文集》里的篇章。",
+    "topics": [
+      {
+        "title": "财政",
+        "text": "他是第一任财政部长。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%C2%B7%E6%B1%89%E5%AF%86%E5%B0%94%E9%A1%BF"
+      },
+      {
+        "title": "文集",
+        "text": "《联邦党人文集》有他写的篇章。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%C2%B7%E6%B1%89%E5%AF%86%E5%B0%94%E9%A1%BF"
+      }
+    ]
+  }
+}

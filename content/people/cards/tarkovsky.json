@@ -1,0 +1,47 @@
+{
+  "id": "tarkovsky",
+  "order": 990,
+  "name": "安德烈·塔可夫斯基",
+  "island": "atlantis",
+  "era": "苏联",
+  "field": "表演",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "安德烈·塔可夫斯基的围巾",
+    "安德烈·塔可夫斯基的深色西装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.0,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c2830",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "安德烈·塔可夫斯基，1932年生，1986年去世。他导演《安德烈·卢布廖夫》和《潜行者》。",
+    "topics": [
+      {
+        "title": "卢布廖夫",
+        "text": "《安德烈·卢布廖夫》是他的电影。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E5%BE%B7%E7%83%88%C2%B7%E5%A1%94%E5%8F%AF%E5%A4%AB%E6%96%AF%E5%9F%BA"
+      },
+      {
+        "title": "潜行者",
+        "text": "《潜行者》是另一部。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E5%BE%B7%E7%83%88%C2%B7%E5%A1%94%E5%8F%AF%E5%A4%AB%E6%96%AF%E5%9F%BA"
+      }
+    ]
+  }
+}

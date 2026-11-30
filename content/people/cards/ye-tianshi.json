@@ -1,0 +1,52 @@
+{
+  "id": "ye-tianshi",
+  "order": 316,
+  "name": "叶天士",
+  "island": "cangque",
+  "era": "清",
+  "field": "医学",
+  "aliases": [
+    "叶桂"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "月白袍与折扇"
+  ],
+  "look": {
+    "height": 1.69,
+    "build": 0.92,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#e4e0d4",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《临证指南医案》写叶桂，字天士。",
+    "topics": [
+      {
+        "title": "字天士",
+        "text": "这一页写叶桂，字天士。",
+        "source": "https://zh.wikisource.org/wiki/%E8%87%A8%E8%AD%89%E6%8C%87%E5%8D%97%E9%86%AB%E6%A1%88"
+      },
+      {
+        "title": "1746年",
+        "text": "同页写着1746年。",
+        "source": "https://zh.wikisource.org/wiki/%E8%87%A8%E8%AD%89%E6%8C%87%E5%8D%97%E9%86%AB%E6%A1%88"
+      }
+    ]
+  }
+}

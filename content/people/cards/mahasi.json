@@ -1,0 +1,40 @@
+{
+  "id": "mahasi",
+  "order": 558,
+  "name": "马哈希",
+  "island": "four-harbors",
+  "era": "当代",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.8,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#5a4034",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "马哈希尊者，1904年生于缅甸，1982年去世。他在仰光主持内观禅修中心。",
+    "topics": [
+      {
+        "title": "缅甸",
+        "text": "他是缅甸僧人。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%93%88%E5%B8%8C%E5%B0%8A%E8%80%85"
+      },
+      {
+        "title": "仰光",
+        "text": "禅修中心设在仰光。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%93%88%E5%B8%8C%E5%B0%8A%E8%80%85"
+      }
+    ]
+  }
+}

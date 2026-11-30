@@ -1,0 +1,47 @@
+{
+  "id": "durer",
+  "order": 922,
+  "name": "阿尔布雷希特·丢勒",
+  "island": "atlantis",
+  "era": "纽伦堡",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阿尔布雷希特·丢勒的调色板",
+    "阿尔布雷希特·丢勒的围巾"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.76,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d5c4a",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "阿尔布雷希特·丢勒，1471年生于纽伦堡，1528年去世。他以版画知名。",
+    "topics": [
+      {
+        "title": "版画",
+        "text": "版画是他主要的作品种类。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%B0%94%E5%B8%83%E9%9B%B7%E5%B8%8C%E7%89%B9%C2%B7%E4%B8%A2%E5%8B%92"
+      },
+      {
+        "title": "纽伦堡",
+        "text": "他生于纽伦堡。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%B0%94%E5%B8%83%E9%9B%B7%E5%B8%8C%E7%89%B9%C2%B7%E4%B8%A2%E5%8B%92"
+      }
+    ]
+  }
+}

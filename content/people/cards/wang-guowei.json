@@ -1,0 +1,50 @@
+{
+  "id": "wang-guowei",
+  "order": 262,
+  "name": "王国维",
+  "island": "cangque",
+  "era": "近代",
+  "field": "思想",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "侧分眼镜",
+    "深青袍与书册"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#2c3a44",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "glasses",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库收有吴其昌1943年9月所写的《王国维先生生平及其学说》。",
+    "topics": [
+      {
+        "title": "吴其昌所作",
+        "text": "这一页的作者是吴其昌，写于1943年9月。",
+        "source": "https://zh.wikisource.org/wiki/%E7%8E%8B%E5%9C%8B%E7%B6%AD%E5%85%88%E7%94%9F%E7%94%9F%E5%B9%B3%E5%8F%8A%E5%85%B6%E5%AD%B8%E8%AA%AA"
+      },
+      {
+        "title": "风土什志",
+        "text": "同页写它收于《风土什志》。",
+        "source": "https://zh.wikisource.org/wiki/%E7%8E%8B%E5%9C%8B%E7%B6%AD%E5%85%88%E7%94%9F%E7%94%9F%E5%B9%B3%E5%8F%8A%E5%85%B6%E5%AD%B8%E8%AA%AA"
+      }
+    ]
+  }
+}

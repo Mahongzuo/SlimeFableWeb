@@ -1,0 +1,40 @@
+{
+  "id": "pachomius",
+  "order": 629,
+  "name": "帕科缪",
+  "island": "four-harbors",
+  "era": "埃及",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "帕科缪的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#1c2830",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "帕科缪大约292年生，348年去世。他在塔本尼西把隐修士组织成住在一起的修道院。",
+    "topics": [
+      {
+        "title": "塔本尼西",
+        "text": "第一座集体修道院在塔本尼西。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%95%E7%A7%91%E7%BC%AA"
+      },
+      {
+        "title": "集体",
+        "text": "他让修士住在同一座院里，不再只是单独隐居。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%95%E7%A7%91%E7%BC%AA"
+      }
+    ]
+  }
+}

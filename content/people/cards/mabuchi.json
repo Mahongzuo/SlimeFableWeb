@@ -1,0 +1,47 @@
+{
+  "id": "mabuchi",
+  "order": 726,
+  "name": "贺茂真渊",
+  "island": "four-harbors",
+  "era": "京都",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "贺茂真渊的发髻",
+    "贺茂真渊的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#6b5344",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "贺茂真渊，1697年生，1769年去世。他注释《万叶集》，是荷田春满的弟子。",
+    "topics": [
+      {
+        "title": "万叶集",
+        "text": "他的注释工作围着《万叶集》。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BA%E8%8C%82%E7%9C%9F%E6%B8%8A"
+      },
+      {
+        "title": "师承",
+        "text": "荷田春满是他的老师。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BA%E8%8C%82%E7%9C%9F%E6%B8%8A"
+      }
+    ]
+  }
+}

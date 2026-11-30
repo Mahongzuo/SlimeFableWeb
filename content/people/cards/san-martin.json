@@ -1,0 +1,47 @@
+{
+  "id": "san-martin",
+  "order": 801,
+  "name": "圣马丁",
+  "island": "atlantis",
+  "era": "布宜诺斯艾利斯",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圣马丁的短外套",
+    "圣马丁的腰间的带子"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.88,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "圣马丁是拉普拉塔的独立领袖，后来离开军务，1850年在法国去世。",
+    "topics": [
+      {
+        "title": "拉普拉塔",
+        "text": "他的事业从拉普拉塔开始。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BD%95%E5%A1%9E%C2%B7%E5%BE%B7%C2%B7%E5%9C%A3%E9%A9%AC%E4%B8%81"
+      },
+      {
+        "title": "法国",
+        "text": "1850年他在法国去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BD%95%E5%A1%9E%C2%B7%E5%BE%B7%C2%B7%E5%9C%A3%E9%A9%AC%E4%B8%81"
+      }
+    ]
+  }
+}

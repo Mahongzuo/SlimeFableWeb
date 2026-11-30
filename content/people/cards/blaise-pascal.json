@@ -1,0 +1,48 @@
+{
+  "id": "blaise-pascal",
+  "order": 130,
+  "name": "帕斯卡",
+  "island": "atlantis",
+  "era": "十七世纪",
+  "field": "数学",
+  "aliases": [
+    "Blaise Pascal"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "年轻的长发",
+    "深色外套与书"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.76,
+    "face": "long",
+    "age": "young",
+    "hair": "long",
+    "hairColor": "#3a2a1c",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2a2a2a",
+    "trim": "#f7f4ee",
+    "accent": "#f2f2f2",
+    "accessory": "none",
+    "tool": "book",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "数学史档案的传记题名写帕斯卡生于 1623 年、卒于 1662 年，并另有生卒海报。",
+    "topics": [
+      {
+        "title": "传记上的年份",
+        "text": "传记页标题写着 1623 到 1662。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/"
+      },
+      {
+        "title": "生卒海报",
+        "text": "同一档案有他的生卒海报。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/poster/lived/"
+      }
+    ]
+  }
+}

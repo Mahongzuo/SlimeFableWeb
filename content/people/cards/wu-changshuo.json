@@ -1,0 +1,43 @@
+{
+  "id": "wu-changshuo",
+  "order": 440,
+  "name": "吴昌硕",
+  "island": "cangque",
+  "era": "清末民初",
+  "field": "书画",
+  "aliases": [
+    "俊卿",
+    "仓石"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "高冠长髯",
+    "赭石长袍持笔"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.05,
+    "hair": "topknot",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#7a3e28",
+    "tool": "brush",
+    "beard": "long",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "吴昌硕，1844年生于浙江安吉，1927年去世。原名俊卿，字昌硕，号仓石。他书画并治印，1913年起任西泠印社首任社长。",
+    "topics": [
+      {
+        "title": "字号",
+        "text": "原名俊卿，字昌硕，号仓石。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%B4%E6%98%8C%E7%A1%95"
+      },
+      {
+        "title": "西泠印社",
+        "text": "1913年，他任西泠印社首任社长。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%B4%E6%98%8C%E7%A1%95"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "belisarius",
+  "order": 787,
+  "name": "贝利萨留",
+  "island": "atlantis",
+  "era": "君士坦丁堡",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "贝利萨留的短外套",
+    "贝利萨留的腰间的带子"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.76,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "贝利萨留是查士丁尼朝的统帅，约565年去世。",
+    "topics": [
+      {
+        "title": "朝廷",
+        "text": "他服务于查士丁尼。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E5%88%A9%E8%90%A8%E7%95%99"
+      },
+      {
+        "title": "年份",
+        "text": "约565年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E5%88%A9%E8%90%A8%E7%95%99"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "lu-xixing",
+  "order": 367,
+  "name": "陆西星",
+  "island": "four-harbors",
+  "era": "明",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "兜帽长须",
+    "紫褐道袍抱书"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.86,
+    "face": "oval",
+    "age": "elder",
+    "hair": "topknot",
+    "cap": "hood",
+    "dress": "cross-robe",
+    "cloth": "#3a3158",
+    "trim": "#e2d0aa",
+    "accent": "#f6efe2",
+    "accessory": "none",
+    "tool": "book",
+    "beard": "long",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《方壶外史》的作者署陆西星，并标明明代。",
+    "topics": [
+      {
+        "title": "作者",
+        "text": "页上署作者陆西星。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%B9%E5%A3%BA%E5%A4%96%E5%8F%B2"
+      },
+      {
+        "title": "卷首",
+        "text": "同页从《新梓方壶外史序》写起。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%B9%E5%A3%BA%E5%A4%96%E5%8F%B2"
+      }
+    ]
+  }
+}

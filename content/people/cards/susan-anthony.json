@@ -1,0 +1,47 @@
+{
+  "id": "susan-anthony",
+  "order": 821,
+  "name": "苏珊·安东尼",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "苏珊·安东尼的发簪",
+    "苏珊·安东尼的西装"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "苏珊·安东尼，1820年生，1906年去世。她争取美国妇女的选举权。",
+    "topics": [
+      {
+        "title": "选举权",
+        "text": "她争取的是妇女选举权。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%8F%E7%8F%8A%C2%B7%E5%AE%89%E4%B8%9C%E5%B0%BC"
+      },
+      {
+        "title": "年份",
+        "text": "1906年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%8F%E7%8F%8A%C2%B7%E5%AE%89%E4%B8%9C%E5%B0%BC"
+      }
+    ]
+  }
+}

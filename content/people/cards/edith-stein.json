@@ -1,0 +1,41 @@
+{
+  "id": "edith-stein",
+  "order": 651,
+  "name": "埃迪特·施泰因",
+  "island": "four-harbors",
+  "era": "奥斯威辛",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "埃迪特·施泰因的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.69,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "accessory": "none",
+    "dress": "habit",
+    "cloth": "#243044",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "埃迪特·施泰因，1891年生，1942年死于奥斯威辛。她原是哲学家，后来成为加尔默罗会修女。",
+    "topics": [
+      {
+        "title": "哲学家",
+        "text": "出家之前她研究哲学。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%83%E8%BF%AA%E7%89%B9%C2%B7%E6%96%BD%E6%B3%B0%E5%9B%A0"
+      },
+      {
+        "title": "1942年",
+        "text": "她在这一年死于奥斯威辛。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%83%E8%BF%AA%E7%89%B9%C2%B7%E6%96%BD%E6%B3%B0%E5%9B%A0"
+      }
+    ]
+  }
+}

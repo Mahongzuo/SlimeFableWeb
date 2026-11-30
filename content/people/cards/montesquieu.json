@@ -1,0 +1,52 @@
+{
+  "id": "montesquieu",
+  "order": 400,
+  "name": "孟德斯鸠",
+  "island": "atlantis",
+  "era": "法国",
+  "field": "思想",
+  "aliases": [
+    "察理",
+    "斯恭达"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "长脸偏分",
+    "暗青儒袍抱书"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.98,
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "scholar",
+    "cloth": "#1e3a4a",
+    "trim": "#cbb892",
+    "accent": "#efe6d4",
+    "accessory": "none",
+    "tool": "book",
+    "beard": "none",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "严复《孟德斯鸠传》写他是法国南部儿奄郡人，姓斯恭达，名察理。",
+    "topics": [
+      {
+        "title": "生年",
+        "text": "传文写生于一千六百八十九年，当路易十四之世。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AD%9F%E5%BE%B7%E6%96%AF%E9%B3%A9%E5%82%B3"
+      },
+      {
+        "title": "封号",
+        "text": "同页写世称孟德斯鸠男爵。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AD%9F%E5%BE%B7%E6%96%AF%E9%B3%A9%E5%82%B3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "fdr",
+  "order": 809,
+  "name": "富兰克林·罗斯福",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "富兰克林·罗斯福的西装",
+    "富兰克林·罗斯福的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.92,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "富兰克林·罗斯福，1882年生，1945年去世。他推行新政，从1933年起任美国总统，直到去世。",
+    "topics": [
+      {
+        "title": "新政",
+        "text": "新政是他任内的一套政策名称。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AF%8C%E5%85%B0%E5%85%8B%E6%9E%97%C2%B7%E5%BE%B7%E6%8B%89%E8%AF%BA%C2%B7%E7%BD%97%E6%96%AF%E7%A6%8F"
+      },
+      {
+        "title": "任期",
+        "text": "总统任期从1933年到1945年。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AF%8C%E5%85%B0%E5%85%8B%E6%9E%97%C2%B7%E5%BE%B7%E6%8B%89%E8%AF%BA%C2%B7%E7%BD%97%E6%96%AF%E7%A6%8F"
+      }
+    ]
+  }
+}

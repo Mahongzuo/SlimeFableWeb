@@ -47,12 +47,11 @@ export function addHomeXp(life: LifeData, amount: number): XpGainResult {
   return {leveledUp: newLevel > oldLevel, newLevel, newlyUnlocked};
 }
 
-export function isBuildItemUnlocked(life: LifeData, itemId: string): boolean {
+export function isBuildItemUnlocked(life: LifeData, itemId: string, home=ensureHome(life)): boolean {
   const def = BUILD_ITEMS[itemId];
   if (!def) return false;
-  const home = ensureHome(life);
   const lv = Math.max(home.level, levelForXp(home.xp));
-  return lv >= def.unlockLevel || home.unlocks.includes(itemId);
+  return !!home.creative || lv >= def.unlockLevel || home.unlocks.includes(itemId);
 }
 
 export function isPresetUnlocked(life: LifeData, presetId: string): boolean {
@@ -60,7 +59,7 @@ export function isPresetUnlocked(life: LifeData, presetId: string): boolean {
   if (!p) return false;
   const home = ensureHome(life);
   const lv = Math.max(home.level, levelForXp(home.xp));
-  return lv >= p.unlockLevel;
+  return !!home.creative || lv >= p.unlockLevel;
 }
 
 export function grantStarterHomeFunds(life: LifeData): boolean {
@@ -120,7 +119,7 @@ export function recordHomeAction(life: LifeData, dayKey: string, kind: DailyHome
     t.progress = Math.min(t.target, t.progress + amount);
     if (t.progress >= t.target) {
       t.done = true;
-      changeShells(life, t.rewardCoins, 'earn');
+      changeShells(life, t.rewardCoins, 'earn', 'daily');
       totalXp += t.rewardXp;
       completedTasks.push(t);
     }
@@ -128,7 +127,7 @@ export function recordHomeAction(life: LifeData, dayKey: string, kind: DailyHome
   let allDoneBonus = false;
   if (!home.daily!.claimedBonus && tasks.every(t => t.done)) {
     home.daily!.claimedBonus = true;
-    changeShells(life, 20, 'earn');
+    changeShells(life, 20, 'earn', 'daily');
     totalXp += 30;
     allDoneBonus = true;
   }

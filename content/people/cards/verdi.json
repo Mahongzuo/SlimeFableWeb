@@ -1,0 +1,47 @@
+{
+  "id": "verdi",
+  "order": 954,
+  "name": "朱塞比·威尔第",
+  "island": "atlantis",
+  "era": "意大利",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朱塞比·威尔第的围巾",
+    "朱塞比·威尔第的外套"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.92,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d5c4a",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "朱塞比·威尔第，1813年生，1901年去世。他写《茶花女》和《阿依达》。",
+    "topics": [
+      {
+        "title": "茶花女",
+        "text": "《茶花女》是他的歌剧。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9C%B1%E5%A1%9E%E4%BD%A9%C2%B7%E5%A8%81%E5%B0%94%E7%AC%AC"
+      },
+      {
+        "title": "阿依达",
+        "text": "《阿依达》是另一部。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9C%B1%E5%A1%9E%E4%BD%A9%C2%B7%E5%A8%81%E5%B0%94%E7%AC%AC"
+      }
+    ]
+  }
+}

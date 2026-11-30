@@ -1,0 +1,50 @@
+{
+  "id": "xu-zhimo",
+  "order": 284,
+  "name": "徐志摩",
+  "island": "cangque",
+  "era": "近代",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "波浪发无冠",
+    "浅色短衣与书册"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 0.9,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "young",
+    "hair": "waves",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#d5d0c6",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e8c0a8"
+  },
+  "story": {
+    "intro": "维基文库《再别康桥》的作者署徐志摩。",
+    "topics": [
+      {
+        "title": "作者徐志摩",
+        "text": "这一页的作者署徐志摩。",
+        "source": "https://zh.wikisource.org/wiki/%E5%86%8D%E5%88%A5%E5%BA%B7%E6%A9%8B"
+      },
+      {
+        "title": "收在猛虎集",
+        "text": "同页写它作于1928年11月6日，收在《猛虎集》。",
+        "source": "https://zh.wikisource.org/wiki/%E5%86%8D%E5%88%A5%E5%BA%B7%E6%A9%8B"
+      }
+    ]
+  }
+}

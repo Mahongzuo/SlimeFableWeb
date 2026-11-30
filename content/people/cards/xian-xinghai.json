@@ -1,0 +1,49 @@
+{
+  "id": "xian-xinghai",
+  "order": 319,
+  "name": "冼星海",
+  "island": "cangque",
+  "era": "民国",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "波浪短发",
+    "深青短外套与书册"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 0.9,
+    "face": "long",
+    "age": "young",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#243246",
+    "trim": "#c4b49a",
+    "accent": "#efe6d6",
+    "accessory": "none",
+    "tool": "book",
+    "beard": "none",
+    "skin": "#c99572",
+    "hairColor": "#1c140f",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写着冼星海，1905年至1945年。",
+    "topics": [
+      {
+        "title": "页首年份",
+        "text": "页首写1905年—1945年。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E5%86%BC%E6%98%9F%E6%B5%B7"
+      },
+      {
+        "title": "页上的称呼",
+        "text": "同页称他为中国作曲家、音乐活动家。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E5%86%BC%E6%98%9F%E6%B5%B7"
+      }
+    ]
+  }
+}

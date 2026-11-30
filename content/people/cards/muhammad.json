@@ -1,0 +1,47 @@
+{
+  "id": "muhammad",
+  "order": 684,
+  "name": "穆罕默德",
+  "island": "four-harbors",
+  "era": "麦地那",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "穆罕默德的缠头",
+    "穆罕默德的长髯"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#6b5434",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "穆罕默德约570年生于麦加，632年在麦地那去世。622年他迁到麦地那。古兰经与他的宣讲连在一起。",
+    "topics": [
+      {
+        "title": "麦加",
+        "text": "他生于麦加。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%A9%86%E7%BD%95%E9%BB%98%E5%BE%B7"
+      },
+      {
+        "title": "迁居",
+        "text": "622年他迁到麦地那，632年在那里去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%A9%86%E7%BD%95%E9%BB%98%E5%BE%B7"
+      }
+    ]
+  }
+}

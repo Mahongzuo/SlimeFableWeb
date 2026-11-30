@@ -1,0 +1,47 @@
+{
+  "id": "kagawa",
+  "order": 754,
+  "name": "贺川丰彦",
+  "island": "four-harbors",
+  "era": "神户",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "贺川丰彦的西装",
+    "贺川丰彦的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.92,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "贺川丰彦，1888年生，1960年去世。他住进神户的贫民区，也办合作社。",
+    "topics": [
+      {
+        "title": "神户",
+        "text": "贫民区在神户。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BA%E5%B7%9D%E4%B8%B0%E5%BD%A6"
+      },
+      {
+        "title": "合作社",
+        "text": "他推动合作社。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BA%E5%B7%9D%E4%B8%B0%E5%BD%A6"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "wesley",
+  "order": 636,
+  "name": "约翰·卫斯理",
+  "island": "four-harbors",
+  "era": "英国",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "约翰·卫斯理的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#4a5560",
+    "accessory": "none",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "约翰·卫斯理，1703年生，1791年去世。他和弟弟查理一起推动循道运动。",
+    "topics": [
+      {
+        "title": "弟弟",
+        "text": "查理·卫斯理是他的弟弟。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E5%8D%AB%E6%96%AF%E7%90%86"
+      },
+      {
+        "title": "循道",
+        "text": "循道运动从他们兄弟传开。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E5%8D%AB%E6%96%AF%E7%90%86"
+      }
+    ]
+  }
+}

@@ -53,7 +53,7 @@ export const seaInterval = (roll: number) => 300 + Math.min(1700, Math.floor(rol
 export function buyRounds(life: LifeData) {
   const log = sailingLog(life);
   if (log.run || log.reserve + 6 > 24 || life.coins < 6) return false;
-  changeShells(life, -(6), 'spend');
+  changeShells(life, -(6), 'spend', 'voyage');
   log.reserve += 6;
   return true;
 }
@@ -129,7 +129,7 @@ export function finishVoyage(life: LifeData, safe: boolean) {
   if (!run) return 0;
   const payout = safe ? run.cargo : 0;
   log.reserve = safe ? Math.min(run.purchased ?? 0, run.ammo) : 0;
-  changeShells(life, payout, 'earn');
+  changeShells(life, payout, 'earn', 'voyage');
   life.records['voyage-distance'] = Math.max(life.records['voyage-distance'] ?? 0, Math.floor(run.farthest));
   life.records['voyage-waves'] = Math.max(life.records['voyage-waves'] ?? 0, run.cleared);
   log.run = null;

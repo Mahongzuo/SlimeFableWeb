@@ -1,0 +1,42 @@
+{
+  "id": "zhang-daoling",
+  "order": 571,
+  "name": "张道陵",
+  "island": "four-harbors",
+  "era": "东汉",
+  "field": "道教",
+  "aliases": [
+    "张陵"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "道冠或髻",
+    "宽袍"
+  ],
+  "look": {
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#1c3a34",
+    "beard": "long",
+    "tool": "staff",
+    "age": "elder",
+    "height": 1.7,
+    "build": 0.9
+  },
+  "story": {
+    "intro": "张道陵，也称张陵。他在东汉时于鹤鸣山创立天师道，后世称张天师。",
+    "topics": [
+      {
+        "title": "鹤鸣山",
+        "text": "鹤鸣山是记载里创教的地方。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%A0%E9%81%93%E9%99%B5"
+      },
+      {
+        "title": "天师",
+        "text": "张天师这个称呼从他传下来。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%A0%E9%81%93%E9%99%B5"
+      }
+    ]
+  }
+}

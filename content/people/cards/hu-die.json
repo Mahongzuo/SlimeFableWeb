@@ -1,0 +1,41 @@
+{
+  "id": "hu-die",
+  "order": 499,
+  "name": "胡蝶",
+  "island": "cangque",
+  "era": "当代",
+  "field": "电影",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "波浪长发",
+    "花冠红裙"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.82,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "flowers",
+    "dress": "dress",
+    "cloth": "#8e2438",
+    "accessory": "brooch",
+    "age": "young"
+  },
+  "story": {
+    "intro": "胡蝶，1908年生于上海，1989年去世。1933年，她在电影皇后的评选里当选。",
+    "topics": [
+      {
+        "title": "电影皇后",
+        "text": "1933年的评选把电影皇后送给她。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E8%9D%B6"
+      },
+      {
+        "title": "上海演员",
+        "text": "她从上海的电影公司出道。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E8%9D%B6"
+      }
+    ]
+  }
+}

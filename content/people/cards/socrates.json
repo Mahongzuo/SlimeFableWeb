@@ -1,0 +1,47 @@
+{
+  "id": "socrates",
+  "order": 992,
+  "name": "苏格拉底",
+  "island": "atlantis",
+  "era": "雅典",
+  "field": "哲学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "苏格拉底的学者帽",
+    "苏格拉底的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#3d4c6b",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "苏格拉底大约公元前470年生于雅典，公元前399年被雅典法庭处死。柏拉图的对话记下他的谈话。",
+    "topics": [
+      {
+        "title": "雅典",
+        "text": "他在雅典跟人谈话。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%8F%E6%A0%BC%E6%8B%89%E5%BA%95"
+      },
+      {
+        "title": "年份",
+        "text": "公元前399年被法庭处死。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%8F%E6%A0%BC%E6%8B%89%E5%BA%95"
+      }
+    ]
+  }
+}

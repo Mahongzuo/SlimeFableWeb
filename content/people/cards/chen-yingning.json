@@ -1,0 +1,40 @@
+{
+  "id": "chen-yingning",
+  "order": 579,
+  "name": "陈撄宁",
+  "island": "four-harbors",
+  "era": "当代",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "道冠或髻",
+    "宽袍"
+  ],
+  "look": {
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#4a5560",
+    "accessory": "glasses",
+    "beard": "short",
+    "age": "elder",
+    "height": 1.68,
+    "build": 0.86
+  },
+  "story": {
+    "intro": "陈撄宁，1880年生，1969年去世。他研究道教学术，后来担任中国道教协会会长。",
+    "topics": [
+      {
+        "title": "会长",
+        "text": "中国道教协会会长一职，他担任过。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%99%88%E6%92%84%E5%AE%81"
+      },
+      {
+        "title": "刊物",
+        "text": "他办过《扬善》半月刊。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%99%88%E6%92%84%E5%AE%81"
+      }
+    ]
+  }
+}

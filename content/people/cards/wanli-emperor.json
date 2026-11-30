@@ -1,0 +1,48 @@
+{
+  "id": "wanli-emperor",
+  "order": 158,
+  "name": "万历帝",
+  "island": "cangque",
+  "era": "明",
+  "field": "帝王",
+  "aliases": [
+    "明神宗"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸朱袍",
+    "无须持扇"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.08,
+    "face": "round",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#24180f",
+    "beard": "none",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#c44a4a",
+    "trim": "#f7f1e0",
+    "accent": "#2a2418",
+    "accessory": "necklace",
+    "tool": "fan",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "维基文库《明史》卷二十是神宗本纪，页上有万历年号。",
+    "topics": [
+      {
+        "title": "神宗本纪",
+        "text": "这一卷题为本纪第二十，神宗一。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B720"
+      },
+      {
+        "title": "万历年号",
+        "text": "同一页写到万历。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B720"
+      }
+    ]
+  }
+}

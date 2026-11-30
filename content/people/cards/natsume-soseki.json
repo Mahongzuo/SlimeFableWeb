@@ -1,0 +1,49 @@
+{
+  "id": "natsume-soseki",
+  "order": 388,
+  "name": "夏目漱石",
+  "island": "atlantis",
+  "era": "日本",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆眼镜短髭",
+    "青灰西装抱书"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.92,
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2f3d4a",
+    "trim": "#d8d0c4",
+    "accent": "#efe6d4",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "moustache",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "作者页写夏目漱石，1867年至1916年。",
+    "topics": [
+      {
+        "title": "年份",
+        "text": "页首写1867年—1916年。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E5%A4%8F%E7%9B%AE%E6%BC%B1%E7%9F%B3"
+      },
+      {
+        "title": "页上的称呼",
+        "text": "同页称他为日本作家、评论家、英文学者。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E5%A4%8F%E7%9B%AE%E6%BC%B1%E7%9F%B3"
+      }
+    ]
+  }
+}

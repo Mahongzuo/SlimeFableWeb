@@ -1,0 +1,42 @@
+{
+  "id": "bonhoeffer",
+  "order": 643,
+  "name": "朋霍费尔",
+  "island": "four-harbors",
+  "era": "德国",
+  "field": "基督教",
+  "aliases": [
+    "迪特里希·朋霍费尔"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朋霍费尔的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a342c",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "迪特里希·朋霍费尔，1906年生，1945年在弗洛森比格被处死。他属于认信教会。",
+    "topics": [
+      {
+        "title": "认信教会",
+        "text": "认信教会是他所属的团体。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%BF%AA%E7%89%B9%E9%87%8C%E5%B8%8C%C2%B7%E6%BD%98%E9%9C%8D%E5%8D%8E"
+      },
+      {
+        "title": "1945年",
+        "text": "他在这一年被处死。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%BF%AA%E7%89%B9%E9%87%8C%E5%B8%8C%C2%B7%E6%BD%98%E9%9C%8D%E5%8D%8E"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "shen-congwen",
+  "order": 429,
+  "name": "沈从文",
+  "island": "cangque",
+  "era": "当代",
+  "field": "文学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "偏分清瘦",
+    "蓝布长衫"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.78,
+    "hair": "parted",
+    "face": "long",
+    "dress": "scholar",
+    "cloth": "#3d5a73",
+    "beard": "none",
+    "age": "mature",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "沈从文，1902年生于湖南凤凰，1988年去世。他写《边城》。后半生在历史博物馆研究古代服饰。",
+    "topics": [
+      {
+        "title": "凤凰人",
+        "text": "他是湖南凤凰人。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B2%88%E4%BB%8E%E6%96%87"
+      },
+      {
+        "title": "边城之后",
+        "text": "《边城》是他的小说。后来他转到古代服饰研究。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B2%88%E4%BB%8E%E6%96%87"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "li-shizhen",
+  "order": 61,
+  "name": "李时珍",
+  "island": "cangque",
+  "era": "明",
+  "field": "医药",
+  "aliases": [
+    "李东璧",
+    "Li Shizhen"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "旅巾与短须",
+    "橄榄色短褐与书"
+  ],
+  "look": {
+    "height": 1.72,
+    "face": "round",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#3a2a1c",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "tunic",
+    "cloth": "#6d7344",
+    "trim": "#e4d5b0",
+    "accent": "#f6f1e4",
+    "accessory": "beads",
+    "tool": "book",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "维基文库的《本草纲目》和它的序都写到时珍。",
+    "topics": [
+      {
+        "title": "纲目里的时珍",
+        "text": "书的目录页文字中有「时珍」。",
+        "source": "https://zh.wikisource.org/wiki/%E6%9C%AC%E8%8D%89%E7%B6%B1%E7%9B%AE"
+      },
+      {
+        "title": "序里的时珍",
+        "text": "单独的序页同样写到时珍。",
+        "source": "https://zh.wikisource.org/wiki/%E6%9C%AC%E8%8D%89%E7%B6%B1%E7%9B%AE/%E5%BA%8F"
+      }
+    ]
+  }
+}

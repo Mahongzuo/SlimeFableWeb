@@ -1,0 +1,49 @@
+{
+  "id": "mechthild-hackeborn",
+  "order": 682,
+  "name": "哈德维希·冯·哈克博恩",
+  "island": "four-harbors",
+  "era": "赫尔夫塔",
+  "field": "基督教",
+  "aliases": [
+    "哈克博恩的梅希蒂尔德"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "哈德维希·冯·哈克博恩的面纱或兜帽",
+    "哈德维希·冯·哈克博恩的深色会衣"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.76,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#2c3340",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "哈德维希·冯·哈克博恩，也就是哈克博恩的梅希蒂尔德，约1241年生，1299年去世。她在赫尔夫塔任修女，著作称《特别恩宠之书》。",
+    "topics": [
+      {
+        "title": "修院",
+        "text": "她一生主要在赫尔夫塔。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%85%E5%B8%8C%E7%89%B9%E5%B8%8C%E5%B0%94%E5%BE%B7%C2%B7%E5%86%AF%C2%B7%E5%93%88%E5%85%8B%E5%8D%9A%E6%81%A9"
+      },
+      {
+        "title": "书名",
+        "text": "《特别恩宠之书》记下她的记述。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%85%E5%B8%8C%E7%89%B9%E5%B8%8C%E5%B0%94%E5%BE%B7%C2%B7%E5%86%AF%C2%B7%E5%93%88%E5%85%8B%E5%8D%9A%E6%81%A9"
+      }
+    ]
+  }
+}

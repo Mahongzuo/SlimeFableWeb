@@ -1,0 +1,47 @@
+{
+  "id": "mahler",
+  "order": 958,
+  "name": "古斯塔夫·马勒",
+  "island": "atlantis",
+  "era": "维也纳",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "古斯塔夫·马勒的围巾",
+    "古斯塔夫·马勒的外套"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b5344",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "古斯塔夫·马勒，1860年生，1911年去世。他写交响曲，也在维也纳指挥歌剧。",
+    "topics": [
+      {
+        "title": "交响曲",
+        "text": "交响曲是他的主要作品。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%A4%E6%96%AF%E5%A1%94%E5%A4%AB%C2%B7%E9%A9%AC%E5%8B%92"
+      },
+      {
+        "title": "指挥",
+        "text": "他在维也纳指挥过歌剧。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%A4%E6%96%AF%E5%A1%94%E5%A4%AB%C2%B7%E9%A9%AC%E5%8B%92"
+      }
+    ]
+  }
+}

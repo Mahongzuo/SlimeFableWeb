@@ -1,6 +1,7 @@
 import type {ExpandedTile, ExpansionThemeId} from '../life/state';
 import type {GroundSurface} from '../slime/world';
 import type {Vec} from '../slime/types';
+import {studioTile, type StudioTile} from '../home/studio/terrain';
 import {inland, WORLD} from './map';
 
 export interface ExpansionThemeDef {
@@ -85,6 +86,8 @@ export const EXPANSION_THEME_LIST: ExpansionThemeDef[] = [
 ];
 
 export interface ExpansionSlot {
+  blank?:boolean;
+  studio?:StudioTile;
   id: string;
   name: string;
   gx: number;
@@ -224,11 +227,14 @@ export function resolveExpansionSlot(id: string): ExpansionSlot | null {
 }
 
 /** Resolves an ExpandedTile (supporting legacy & infinite IDs) into its canonical grid coordinates & slot. */
-export function slotForTile(tile: Pick<ExpandedTile, 'id' | 'gx' | 'gz'>): ExpansionSlot | null {
+export function slotForTile(tile: Pick<ExpandedTile, 'id' | 'gx' | 'gz' | 'blank'>): ExpansionSlot | null {
   const byId = resolveExpansionSlot(tile.id);
-  if (byId) return byId;
+  if (byId) {
+    byId.blank=tile.blank;byId.studio=studioTile(tile as ExpandedTile);
+    return byId;
+  }
   if (Number.isSafeInteger(tile.gx) && Number.isSafeInteger(tile.gz) && !isBaseCell(tile.gx, tile.gz)) {
-    return makeExpansionSlot(tile.gx, tile.gz);
+    return {...makeExpansionSlot(tile.gx, tile.gz),blank:tile.blank,studio:studioTile(tile as ExpandedTile)};
   }
   return null;
 }
@@ -261,6 +267,7 @@ export function computeDynamicFrontier(
   expansions: ExpandedTile[],
   focusXZ: [number, number] = [-30, 142],
   maxCount = 8,
+  additional: readonly string[] = [],
 ): ExpansionSlot[] {
   const owned = new Set<string>();
   const seeds: [number, number][] = [];
@@ -280,6 +287,12 @@ export function computeDynamicFrontier(
     }
   }
 
+  for (const id of additional) {
+    const slot = resolveExpansionSlot(id);
+    if (!slot) continue;
+    const key = tileKey(slot.gx, slot.gz);
+    if (!owned.has(key)) { owned.add(key); seeds.push([slot.gx, slot.gz]); }
+  }
   const reserved=new Set(preserveLayout(expansions).map(p=>tileKey(p.slot.gx,p.slot.gz)));
   const sports=sportSites.get(expansions);
   if(sports!==undefined)for(let x=1;x<sports+4;x++){
@@ -359,15 +372,17 @@ const smoothstep = (a: number, b: number, v: number) => {
  * - Along any shared edge between two infinite tiles, interior = 0 => exact 0.000 m match across ANY themes!
  */
 export function expansionHeight(x: number, z: number, slot: ExpansionSlot, theme: ExpansionThemeId): number {
+  if(slot.studio)return slot.studio.sample(x,z).height;
   const cx = Math.max(WORLD.min[0], Math.min(WORLD.max[0], x));
   const cz = Math.max(WORLD.min[1], Math.min(WORLD.max[1], z));
-  const edgeH = inland(cx, cz);
   const dWorld = Math.hypot(x - cx, z - cz);
+  if(slot.blank && dWorld>=14)return .65;
+  const edgeH = inland(cx, cz);
   const baseH = edgeH + (0.65 - edgeH) * smoothstep(0, 14, dWorld);
 
   const distEdge = Math.min(x - slot.min[0], slot.max[0] - x, z - slot.min[1], slot.max[1] - z);
   const interior = smoothstep(0, 7, distEdge);
-  if (interior <= 0) return baseH;
+  if (interior <= 0 || slot.blank) return baseH;
 
   const u = (x - slot.min[0]) / (slot.max[0] - slot.min[0]);
   const v = (z - slot.min[1]) / (slot.max[1] - slot.min[1]);
@@ -393,12 +408,16 @@ export function expansionSegments(min:number,max:number,axis:0|1):number {
 
 /** Interpolates the same pair of triangles as the visible frontier mesh. */
 export function expansionGroundAt(x: number, z: number, slot: ExpansionSlot, theme: ExpansionThemeId): number {
-  const nx = expansionSegments(slot.min[0],slot.max[0],0);
-  const nz = expansionSegments(slot.min[1],slot.max[1],1);
+  const nx = slot.studio?.nx ?? expansionSegments(slot.min[0],slot.max[0],0);
+  const nz = slot.studio?.nz ?? expansionSegments(slot.min[1],slot.max[1],1);
   const dx = (slot.max[0] - slot.min[0]) / nx, dz = (slot.max[1] - slot.min[1]) / nz;
   const gx = Math.max(0, Math.min(nx, (x - slot.min[0]) / dx)), gz = Math.max(0, Math.min(nz, (z - slot.min[1]) / dz));
   const ix = Math.min(nx - 1, Math.floor(gx)), iz = Math.min(nz - 1, Math.floor(gz));
   const fx = gx - ix, fz = gz - iz, x0 = slot.min[0] + ix * dx, z0 = slot.min[1] + iz * dz;
+  if(slot.studio){
+    const ix0=ix+(nx+1)*iz, g=slot.studio.grid;
+    return (g[ix0]*(1-fx)+g[ix0+1]*fx)*(1-fz)+(g[ix0+nx+1]*(1-fx)+g[ix0+nx+2]*fx)*fz;
+  }
   const east = expansionHeight(x0 + dx, z0, slot, theme), south = expansionHeight(x0, z0 + dz, slot, theme);
   return fx + fz <= 1
     ? expansionHeight(x0, z0, slot, theme) * (1 - fx - fz) + east * fx + south * fz
@@ -406,11 +425,16 @@ export function expansionGroundAt(x: number, z: number, slot: ExpansionSlot, the
 }
 
 /** Shared road shoulders, beach and muddy lotus basin used by terrain, meadow and gardening. */
-export function expansionSurfaceWeights(x: number, z: number, slot: ExpansionSlot, theme: ExpansionThemeId) {
+export function expansionSurfaceWeights(x: number, z: number, slot: ExpansionSlot, theme: ExpansionThemeId):{road:number;sand:number;pond:number} {
   const w = slot.max[0] - slot.min[0], h = slot.max[1] - slot.min[1];
   const u = (x - slot.min[0]) / w, v = (z - slot.min[1]) / h;
   const basin = Math.hypot((u - .5) * 2.2, (v - .5) * 2.2);
   const path = Math.min(Math.abs(u - .5) * w, Math.abs(v - .5) * h);
+  if(slot.blank || slot.studio){
+    const edit=slot.studio?.sample(x,z);
+    const original=slot.blank?{road:0,sand:0,pond:0}:expansionSurfaceWeights(x,z,{...slot,studio:undefined},theme);
+    return {road:Math.max(original.road,Math.abs(edit?.road??0)),sand:original.sand,pond:edit?.water!=null?1:slot.studio?0:original.pond};
+  }
   return {
     road: (theme === 'farmland' || (theme === 'jiangnan' && basin >= .72)) ? 1 - smoothstep(1.1, 2.15, path) : 0,
     sand: theme === 'coast' ? smoothstep(.55, .82, v) : 0,
@@ -421,6 +445,7 @@ export function expansionSurfaceWeights(x: number, z: number, slot: ExpansionSlo
 /** Two short runs separated by a generous opening. Coordinates are inside each parcel. */
 export function expansionFenceRuns(slot: ExpansionSlot,theme:ExpansionThemeId):[number,number][][] {
   const w=slot.max[0]-slot.min[0],h=slot.max[1]-slot.min[1];
+  if(slot.blank)return [];
   const mix=((Math.imul(slot.gx,31)^Math.imul(slot.gz,73))>>>0)%3;
   const alongX=theme==='coast'||mix!==1;
   const side=theme==='coast'?.67+(mix-1)*.035:mix===2?.86:.14;
@@ -438,6 +463,10 @@ export function expansionFenceRuns(slot: ExpansionSlot,theme:ExpansionThemeId):[
 export function buildExpansionSurface(tile: ExpandedTile): GroundSurface | null {
   const slot = slotForTile(tile);
   if (!slot) return null;
+  if(slot.studio){
+    const {nx,nz,grid}=slot.studio;
+    return {min:slot.min,max:slot.max,height:0,grid:{width:nx+1,height:nz+1,values:grid}};
+  }
   const spanX = slot.max[0] - slot.min[0];
   const spanZ = slot.max[1] - slot.min[1];
   const segX = expansionSegments(slot.min[0],slot.max[0],0);

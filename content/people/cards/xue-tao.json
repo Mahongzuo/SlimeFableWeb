@@ -1,0 +1,52 @@
+{
+  "id": "xue-tao",
+  "order": 275,
+  "name": "薛涛",
+  "island": "cangque",
+  "era": "唐",
+  "field": "文学",
+  "aliases": [
+    "洪度"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "花冠圆髻",
+    "浅红裙与折扇"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.88,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "young",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "flowers",
+    "dress": "dress",
+    "cloth": "#d46a78",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "sash",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e8c0a8"
+  },
+  "story": {
+    "intro": "维基文库《全唐诗》写薛涛，字洪度，工诗。",
+    "topics": [
+      {
+        "title": "字洪度",
+        "text": "本卷写薛涛，字洪度，工诗。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%A8%E5%94%90%E8%A9%A9/%E5%8D%B7803"
+      },
+      {
+        "title": "女校书",
+        "text": "同页写她被称为女校书。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%A8%E5%94%90%E8%A9%A9/%E5%8D%B7803"
+      }
+    ]
+  }
+}

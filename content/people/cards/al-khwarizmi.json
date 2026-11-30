@@ -1,0 +1,48 @@
+{
+  "id": "al-khwarizmi",
+  "order": 90,
+  "name": "花拉子密",
+  "island": "atlantis",
+  "era": "九世纪",
+  "field": "数学",
+  "aliases": [
+    "阿尔·花拉子密",
+    "Al-Khwarizmi"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "头巾与短须",
+    "沙色袍与卷轴"
+  ],
+  "look": {
+    "height": 1.74,
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#241810",
+    "beard": "short",
+    "cap": "turban",
+    "dress": "habit",
+    "cloth": "#c4a574",
+    "trim": "#1f4a6a",
+    "accent": "#f6f1e4",
+    "accessory": "sash",
+    "tool": "scroll",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "圣安德鲁斯数学史档案有花拉子密的传记和生卒海报。",
+    "topics": [
+      {
+        "title": "一份传记",
+        "text": "数学史档案为花拉子密写了传记。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/"
+      },
+      {
+        "title": "生卒海报",
+        "text": "同一档案用海报记下他在世的年份。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/poster/lived/"
+      }
+    ]
+  }
+}

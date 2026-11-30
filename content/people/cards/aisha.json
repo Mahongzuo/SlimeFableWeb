@@ -1,0 +1,49 @@
+{
+  "id": "aisha",
+  "order": 713,
+  "name": "阿伊莎",
+  "island": "four-harbors",
+  "era": "麦地那",
+  "field": "伊斯兰教",
+  "aliases": [
+    "阿伊莎·宾特·阿布·伯克尔"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阿伊莎的发髻或长发",
+    "阿伊莎的裙装"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#6b3d3d",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "阿伊莎是穆罕默德的妻子，阿布·伯克尔的女儿，传述很多圣训。约678年去世。",
+    "topics": [
+      {
+        "title": "妻子",
+        "text": "她是穆罕默德的妻子。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E4%BC%8A%E8%8E%8E%C2%B7%E5%AE%BE%E7%89%B9%C2%B7%E9%98%BF%E5%B8%83%C2%B7%E4%BC%AF%E5%85%8B%E5%B0%94"
+      },
+      {
+        "title": "圣训",
+        "text": "许多圣训由她传述。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E4%BC%8A%E8%8E%8E%C2%B7%E5%AE%BE%E7%89%B9%C2%B7%E9%98%BF%E5%B8%83%C2%B7%E4%BC%AF%E5%85%8B%E5%B0%94"
+      }
+    ]
+  }
+}

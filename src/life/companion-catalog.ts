@@ -21,7 +21,10 @@ const wild: Entry[] = [
   ['house-sparrow','家麻雀','🐦',.37,'crop-wheat','prod-feather'],['golden-eagle','金雕','🦅',1.18,'fish-carp','prod-feather'],
   ['goat','山羊','🐐',1.32,'crop-carrot','prod-milk'],
 ];
-export const starterIds = ['orange-tabby','golden-retriever','capybara',...domestic.slice(2).map(row => row[0])].map(id=>'ranch-'+id);
+export const starterIds = [
+  'capybara','golden-retriever','chick','duckling','hamster','guinea-pig',
+  'orange-tabby','lop-eared-rabbit','hedgehog','budgerigar',
+].map(id=>'ranch-'+id);
 export const importedAnimals = new Set([...domestic,...wild].map(row=>row[0]).concat('hen','pekin-duck'));
 export const companionSpecies: RanchSpeciesDef[] = [...domestic,...wild].map(([slug,name,icon,size,favoriteItem,productId],i) => ({
   id:'ranch-'+slug,asset:'ranch-'+slug,name,icon,size,favoriteItem,productId,

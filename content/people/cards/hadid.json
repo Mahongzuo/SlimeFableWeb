@@ -1,0 +1,47 @@
+{
+  "id": "hadid",
+  "order": 979,
+  "name": "扎哈·哈迪德",
+  "island": "atlantis",
+  "era": "伦敦",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "扎哈·哈迪德的图板",
+    "扎哈·哈迪德的短发"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.92,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bob",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a4450",
+    "accessory": "brooch",
+    "tool": "slate"
+  },
+  "story": {
+    "intro": "扎哈·哈迪德，1950年生，2016年去世。她设计广州歌剧院和巴库的阿利耶夫中心。",
+    "topics": [
+      {
+        "title": "广州",
+        "text": "广州歌剧院是她的设计。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%89%8E%E5%93%88%C2%B7%E5%93%88%E8%BF%AA%E5%BE%B7"
+      },
+      {
+        "title": "巴库",
+        "text": "阿利耶夫中心在巴库。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%89%8E%E5%93%88%C2%B7%E5%93%88%E8%BF%AA%E5%BE%B7"
+      }
+    ]
+  }
+}

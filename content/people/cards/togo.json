@@ -1,0 +1,47 @@
+{
+  "id": "togo",
+  "order": 803,
+  "name": "东乡平八郎",
+  "island": "atlantis",
+  "era": "日本",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "东乡平八郎的短外套",
+    "东乡平八郎的腰间的带子"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "东乡平八郎是日本海军将领，1934年去世。",
+    "topics": [
+      {
+        "title": "海军",
+        "text": "他属于日本海军。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%9C%E4%B9%A1%E5%B9%B3%E5%85%AB%E9%83%8E"
+      },
+      {
+        "title": "年份",
+        "text": "1934年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%9C%E4%B9%A1%E5%B9%B3%E5%85%AB%E9%83%8E"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "sun-buer",
+  "order": 365,
+  "name": "孙不二",
+  "island": "four-harbors",
+  "era": "金",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆髻发簪",
+    "绛色道袍执扇"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.82,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "mature",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#6d4a58",
+    "trim": "#f0e2c8",
+    "accent": "#f7f1e6",
+    "accessory": "hairpin",
+    "tool": "fan",
+    "beard": "none",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《元史》卷二百二列有孙不二。",
+    "topics": [
+      {
+        "title": "同列的人",
+        "text": "同页把她和谭处端、郝大通写在一起。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7202"
+      },
+      {
+        "title": "老师",
+        "text": "他们同师重阳王真人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7202"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "zhang-jian",
+  "order": 328,
+  "name": "张謇",
+  "island": "cangque",
+  "era": "清",
+  "field": "实业",
+  "aliases": [
+    "季直",
+    "啬庵"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "冠冕与长须",
+    "深蓝交领袍执扇"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 1.12,
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#1c2c38",
+    "trim": "#c6a56a",
+    "accent": "#f3ead8",
+    "accessory": "sash",
+    "tool": "fan",
+    "beard": "long",
+    "skin": "#c9a080",
+    "hairColor": "#4a443c",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写张謇，字季直，号啬庵，江苏海门人。",
+    "topics": [
+      {
+        "title": "生卒日期",
+        "text": "页上写1853年7月1日—1926年7月17日。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E5%BC%B5%E8%AC%87"
+      },
+      {
+        "title": "籍贯",
+        "text": "同页写他是江苏海门人。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E5%BC%B5%E8%AC%87"
+      }
+    ]
+  }
+}

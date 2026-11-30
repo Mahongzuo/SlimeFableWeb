@@ -1,0 +1,40 @@
+{
+  "id": "karo",
+  "order": 612,
+  "name": "约瑟夫·卡罗",
+  "island": "four-harbors",
+  "era": "采法特",
+  "field": "犹太教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "约瑟夫·卡罗的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3d3428",
+    "beard": "short",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "约瑟夫·卡罗，1488年生，1575年去世。他编成法典《备好的桌子》，后来也住在采法特。",
+    "topics": [
+      {
+        "title": "法典",
+        "text": "《备好的桌子》是他编的法典，也叫舒尔汉阿鲁赫。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%91%9F%E5%A4%AB%C2%B7%E5%8D%A1%E7%BD%97"
+      },
+      {
+        "title": "采法特",
+        "text": "晚年他住在采法特。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%91%9F%E5%A4%AB%C2%B7%E5%8D%A1%E7%BD%97"
+      }
+    ]
+  }
+}

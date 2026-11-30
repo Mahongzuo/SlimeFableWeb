@@ -1,0 +1,47 @@
+{
+  "id": "cervantes",
+  "order": 80,
+  "name": "塞万提斯",
+  "island": "atlantis",
+  "era": "西班牙黄金世纪",
+  "field": "小说",
+  "aliases": [
+    "Miguel de Cervantes"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "尖须与高额",
+    "铁灰色外套与书"
+  ],
+  "look": {
+    "height": 1.76,
+    "face": "long",
+    "age": "elder",
+    "hair": "parted",
+    "hairColor": "#6e675c",
+    "beard": "pointed",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#5c6168",
+    "trim": "#efe6d4",
+    "accent": "#7a2e2e",
+    "accessory": "none",
+    "tool": "book",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "英文维基文库收有《堂吉诃德》，并单列第一卷第一章。",
+    "topics": [
+      {
+        "title": "整部书",
+        "text": "文库有《堂吉诃德》的总页。",
+        "source": "https://en.wikisource.org/wiki/Don_Quixote"
+      },
+      {
+        "title": "第一章",
+        "text": "第一卷第一章有单独的页面。",
+        "source": "https://en.wikisource.org/wiki/Don_Quixote/Volume_1/Chapter_I"
+      }
+    ]
+  }
+}

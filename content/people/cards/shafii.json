@@ -1,0 +1,47 @@
+{
+  "id": "shafii",
+  "order": 692,
+  "name": "沙斐仪",
+  "island": "four-harbors",
+  "era": "开罗",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "沙斐仪的学者帽",
+    "沙斐仪的手中的书"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#4a3d5c",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "沙斐仪，767年生，820年去世。他写《里萨莱》。沙斐仪学派以他的名字称呼。",
+    "topics": [
+      {
+        "title": "里萨莱",
+        "text": "《里萨莱》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B2%99%E6%96%90%E4%BB%AA"
+      },
+      {
+        "title": "学派",
+        "text": "沙斐仪学派用他的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B2%99%E6%96%90%E4%BB%AA"
+      }
+    ]
+  }
+}

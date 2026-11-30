@@ -1,0 +1,49 @@
+{
+  "id": "ibn-hanbal",
+  "order": 693,
+  "name": "艾哈迈德·伊本·罕百勒",
+  "island": "four-harbors",
+  "era": "巴格达",
+  "field": "伊斯兰教",
+  "aliases": [
+    "伊本·罕百勒"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "艾哈迈德·伊本·罕百勒的学者帽",
+    "艾哈迈德·伊本·罕百勒的手中的书"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.84,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "elder",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#2f4f5c",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "艾哈迈德·伊本·罕百勒，780年生，855年去世。他编《穆斯纳德》。罕百里学派以他的名字称呼。",
+    "topics": [
+      {
+        "title": "穆斯纳德",
+        "text": "《穆斯纳德》是他编的圣训集。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E6%9C%AC%C2%B7%E7%BD%95%E7%99%BE%E5%8B%92"
+      },
+      {
+        "title": "学派",
+        "text": "罕百里学派用他的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E6%9C%AC%C2%B7%E7%BD%95%E7%99%BE%E5%8B%92"
+      }
+    ]
+  }
+}

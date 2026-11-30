@@ -1,0 +1,47 @@
+{
+  "id": "garbo",
+  "order": 983,
+  "name": "葛丽泰·嘉宝",
+  "island": "atlantis",
+  "era": "好莱坞",
+  "field": "表演",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "葛丽泰·嘉宝的发髻或长发",
+    "葛丽泰·嘉宝的裙装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3e4a3a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "葛丽泰·嘉宝，1905年生于瑞典，1990年去世。她在好莱坞拍电影，后来退出银幕。",
+    "topics": [
+      {
+        "title": "好莱坞",
+        "text": "她在好莱坞拍片。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%91%9B%E4%B8%BD%E6%B3%B0%C2%B7%E5%98%89%E5%AE%9D"
+      },
+      {
+        "title": "退出",
+        "text": "后来她不再演出。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%91%9B%E4%B8%BD%E6%B3%B0%C2%B7%E5%98%89%E5%AE%9D"
+      }
+    ]
+  }
+}

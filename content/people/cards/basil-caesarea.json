@@ -1,0 +1,48 @@
+{
+  "id": "basil-caesarea",
+  "order": 115,
+  "name": "大巴西略",
+  "island": "four-harbors",
+  "era": "古代晚期",
+  "field": "基督教",
+  "aliases": [
+    "Basil of Caesarea"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "长须与兜帽",
+    "墨绿袍与书"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 1.1,
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#3a3024",
+    "beard": "long",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#1e3a32",
+    "trim": "#e6d7b0",
+    "accent": "#f4efe4",
+    "accessory": "none",
+    "tool": "book",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "新教堂网站收有大巴西略的《六日创造》。",
+    "topics": [
+      {
+        "title": "六日创造",
+        "text": "这一页题为 Hexaemeron，作者栏写着 Basil。",
+        "source": "https://www.newadvent.org/fathers/3201.htm"
+      },
+      {
+        "title": "创世讲章",
+        "text": "页名指的是六日之工，不是书信集。",
+        "source": "https://www.newadvent.org/fathers/3201.htm"
+      }
+    ]
+  }
+}

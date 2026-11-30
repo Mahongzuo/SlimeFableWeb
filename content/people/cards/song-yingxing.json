@@ -1,0 +1,50 @@
+{
+  "id": "song-yingxing",
+  "order": 298,
+  "name": "宋应星",
+  "island": "cangque",
+  "era": "明",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽短须",
+    "褐衣与卷轴"
+  ],
+  "look": {
+    "height": 1.75,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#6b4a32",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《天工开物》的作者署宋应星，写明初刊于1637年。",
+    "topics": [
+      {
+        "title": "作者宋应星",
+        "text": "这一页的作者署宋应星。",
+        "source": "https://zh.wikisource.org/wiki/%E5%A4%A9%E5%B7%A5%E9%96%8B%E7%89%A9"
+      },
+      {
+        "title": "刊于1637年",
+        "text": "同页写它初刊于1637年，即明崇祯十年。",
+        "source": "https://zh.wikisource.org/wiki/%E5%A4%A9%E5%B7%A5%E9%96%8B%E7%89%A9"
+      }
+    ]
+  }
+}

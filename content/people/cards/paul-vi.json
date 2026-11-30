@@ -1,0 +1,47 @@
+{
+  "id": "paul-vi",
+  "order": 742,
+  "name": "保禄六世",
+  "island": "four-harbors",
+  "era": "罗马",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "保禄六世的剃发会衣",
+    "保禄六世的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.76,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#6b5344",
+    "accessory": "none",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "保禄六世，1897年生，1978年去世。他完成第二次梵蒂冈大公会议，1968年发出通谕《人类生命》。",
+    "topics": [
+      {
+        "title": "会议",
+        "text": "大公会议在他任内闭幕。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BF%9D%E7%A6%84%E5%85%AD%E4%B8%96"
+      },
+      {
+        "title": "通谕",
+        "text": "《人类生命》发布于1968年。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BF%9D%E7%A6%84%E5%85%AD%E4%B8%96"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "beethoven",
+  "order": 45,
+  "name": "贝多芬",
+  "island": "atlantis",
+  "era": "古典主义与浪漫主义之交",
+  "field": "音乐",
+  "aliases": [
+    "Ludwig van Beethoven"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "向两侧炸开的深色乱发",
+    "浓眉与深蓝外套"
+  ],
+  "look": {
+    "height": 1.67,
+    "build": 1.08,
+    "face": "angular",
+    "hair": "flyaway",
+    "hairColor": "#3a2a22",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#1e2740",
+    "trim": "#c9b27a",
+    "accent": "#f2efe6",
+    "tool": "scroll",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#e8c0a0"
+  },
+  "story": {
+    "intro": "贝多芬的《D小调第九交响曲》作品125写于1822至1824年，一共四个乐章。",
+    "topics": [
+      {
+        "title": "最后才唱出来",
+        "text": "国际乐谱库的曲目页把这部作品标成四个乐章，编制是四名独唱、混声合唱和管弦乐队。末乐章的选段用席勒的《欢乐颂》标题 An die Freude 列出。",
+        "source": "https://imslp.org/wiki/Symphony_No.9,_Op.125_(Beethoven,_Ludwig_van)"
+      },
+      {
+        "title": "同一首曲子的许多抄法",
+        "text": "同一页不只放总谱，还列出钢琴、弦乐和管乐的改编。可以先听末乐章人声进入的地方，再回头看前三个纯器乐乐章怎样铺到那里。",
+        "source": "https://imslp.org/wiki/Symphony_No.9,_Op.125_(Beethoven,_Ludwig_van)"
+      }
+    ]
+  }
+}

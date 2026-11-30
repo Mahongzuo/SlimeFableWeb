@@ -1,0 +1,52 @@
+{
+  "id": "bian-que",
+  "order": 304,
+  "name": "扁鹊",
+  "island": "cangque",
+  "era": "战国",
+  "field": "医学",
+  "aliases": [
+    "秦越人"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "风帽长须",
+    "麻色深衣与卷轴"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.9,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#6a6460",
+    "beard": "long",
+    "cap": "hood",
+    "dress": "cross-robe",
+    "cloth": "#c6b48a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《史记》写扁鹊姓秦氏，名越人，勃海郡郑人。",
+    "topics": [
+      {
+        "title": "名越人",
+        "text": "本传写扁鹊者，勃海郡郑人，姓秦氏，名越人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7105"
+      },
+      {
+        "title": "少时舍长",
+        "text": "同页写他少时为人舍长。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7105"
+      }
+    ]
+  }
+}

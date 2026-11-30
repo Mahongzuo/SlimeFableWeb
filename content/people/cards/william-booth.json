@@ -1,0 +1,49 @@
+{
+  "id": "william-booth",
+  "order": 745,
+  "name": "威廉·布思",
+  "island": "four-harbors",
+  "era": "伦敦",
+  "field": "宗教与社会",
+  "aliases": [
+    "卜威廉"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "威廉·布思的西装",
+    "威廉·布思的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 1.0,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "威廉·布思，1829年生，1912年去世。他和妻子创办救世军。",
+    "topics": [
+      {
+        "title": "救世军",
+        "text": "救世军是他创办的团体。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A8%81%E5%BB%89%C2%B7%E5%B8%83%E6%80%9D"
+      },
+      {
+        "title": "年份",
+        "text": "1912年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A8%81%E5%BB%89%C2%B7%E5%B8%83%E6%80%9D"
+      }
+    ]
+  }
+}

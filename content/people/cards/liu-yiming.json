@@ -1,0 +1,51 @@
+{
+  "id": "liu-yiming",
+  "order": 368,
+  "name": "刘一明",
+  "island": "four-harbors",
+  "era": "清",
+  "field": "道教",
+  "aliases": [
+    "悟元子"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸长须",
+    "松绿袍执扇"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.08,
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#2a4038",
+    "trim": "#cbb892",
+    "accent": "#efe6d4",
+    "accessory": "beads",
+    "tool": "fan",
+    "beard": "long",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "作者页写刘一明，1734年至1821年，号悟元子，别号素朴散人。",
+    "topics": [
+      {
+        "title": "两个号",
+        "text": "页上写号悟元子，别号素朴散人。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E5%8A%89%E4%B8%80%E6%98%8E"
+      },
+      {
+        "title": "页上的称呼",
+        "text": "同页称他为清代内丹家，全真道龙门派第十一代宗师。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E5%8A%89%E4%B8%80%E6%98%8E"
+      }
+    ]
+  }
+}

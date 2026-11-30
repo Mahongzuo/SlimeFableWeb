@@ -1,0 +1,47 @@
+{
+  "id": "boyle",
+  "order": 872,
+  "name": "罗伯特·波义耳",
+  "island": "atlantis",
+  "era": "伦敦",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "罗伯特·波义耳的眼镜",
+    "罗伯特·波义耳的西装"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "罗伯特·波义耳，1627年生，1691年去世。他写《怀疑的化学家》。气体的一条定律用他的名字。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《怀疑的化学家》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E4%BC%AF%E7%89%B9%C2%B7%E6%B3%A2%E4%B9%89%E8%80%B3"
+      },
+      {
+        "title": "定律",
+        "text": "那条气体定律以他的名字称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E4%BC%AF%E7%89%B9%C2%B7%E6%B3%A2%E4%B9%89%E8%80%B3"
+      }
+    ]
+  }
+}

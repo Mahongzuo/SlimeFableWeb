@@ -1,0 +1,40 @@
+{
+  "id": "liu-dunzhen",
+  "order": 497,
+  "name": "刘敦桢",
+  "island": "cangque",
+  "era": "当代",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "短髯眼镜",
+    "褐袍抱书"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.94,
+    "hair": "parted",
+    "dress": "scholar",
+    "cloth": "#6b5344",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "short",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "刘敦桢，1897年生于湖南新宁，1968年去世。他在中国营造学社研究古建筑，后来参与编写《中国古代建筑史》。",
+    "topics": [
+      {
+        "title": "新宁人",
+        "text": "他是湖南新宁人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%88%98%E6%95%A6%E6%A1%A2"
+      },
+      {
+        "title": "建筑史",
+        "text": "《中国古代建筑史》的编写有他参加。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%88%98%E6%95%A6%E6%A1%A2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "gagarin",
+  "order": 847,
+  "name": "尤里·加加林",
+  "island": "atlantis",
+  "era": "苏联",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "尤里·加加林的旅途帽",
+    "尤里·加加林的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.76,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "尤里·加加林，1934年生，1968年去世。1961年4月他进入环绕地球的轨道。",
+    "topics": [
+      {
+        "title": "1961年",
+        "text": "这一年4月他进入轨道。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%A4%E9%87%8C%C2%B7%E5%8A%A0%E5%8A%A0%E6%9E%97"
+      },
+      {
+        "title": "年份",
+        "text": "1968年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%A4%E9%87%8C%C2%B7%E5%8A%A0%E5%8A%A0%E6%9E%97"
+      }
+    ]
+  }
+}

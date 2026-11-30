@@ -1,0 +1,47 @@
+{
+  "id": "bohr",
+  "order": 881,
+  "name": "尼尔斯·玻尔",
+  "island": "atlantis",
+  "era": "哥本哈根",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "尼尔斯·玻尔的眼镜",
+    "尼尔斯·玻尔的西装"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "尼尔斯·玻尔，1885年生，1962年去世。他提出一种原子模型，并在哥本哈根建立研究所。",
+    "topics": [
+      {
+        "title": "原子模型",
+        "text": "原子模型是他提出的图像。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E5%B0%94%E6%96%AF%C2%B7%E7%8E%BB%E5%B0%94"
+      },
+      {
+        "title": "研究所",
+        "text": "研究所在哥本哈根。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E5%B0%94%E6%96%AF%C2%B7%E7%8E%BB%E5%B0%94"
+      }
+    ]
+  }
+}

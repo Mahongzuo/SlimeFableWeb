@@ -1,0 +1,40 @@
+{
+  "id": "dayananda",
+  "order": 601,
+  "name": "达耶难陀",
+  "island": "four-harbors",
+  "era": "北印度",
+  "field": "印度教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "达耶难陀的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "skin": "#8d5a3c",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#b86a28",
+    "accessory": "beads",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "达耶难陀，1824年生，1883年去世。他创办雅利安社，主张回到吠陀。",
+    "topics": [
+      {
+        "title": "雅利安社",
+        "text": "雅利安社由他创立。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%BE%BE%E8%80%B6%E9%9A%BE%E9%99%80"
+      },
+      {
+        "title": "吠陀",
+        "text": "他把吠陀当作应回到的经典。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%BE%BE%E8%80%B6%E9%9A%BE%E9%99%80"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "xiao-youmei",
+  "order": 320,
+  "name": "萧友梅",
+  "island": "cangque",
+  "era": "民国",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "分头与圆眼镜",
+    "灰西装夹着书"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.98,
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3d4654",
+    "trim": "#d7d1c6",
+    "accent": "#8aa0b4",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "moustache",
+    "skin": "#d2ae90",
+    "hairColor": "#2a241c",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写着萧友梅，1884年至1940年。",
+    "topics": [
+      {
+        "title": "页首年份",
+        "text": "页首写1884年—1940年。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E8%95%AD%E5%8F%8B%E6%A2%85"
+      },
+      {
+        "title": "两本歌集",
+        "text": "同页列《今乐初集》，1922年，并写到《新歌初集》。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E8%95%AD%E5%8F%8B%E6%A2%85"
+      }
+    ]
+  }
+}

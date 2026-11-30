@@ -1,0 +1,42 @@
+{
+  "id": "zheng-guanying",
+  "order": 485,
+  "name": "郑观应",
+  "island": "cangque",
+  "era": "清末民初",
+  "field": "实业",
+  "aliases": [
+    "陶斋"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "短髯",
+    "灰袍抱书"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#6a7078",
+    "tool": "book",
+    "beard": "short",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "郑观应，1842年生于广东香山，1922年去世。号陶斋。他写《盛世危言》，也在轮船招商局任过职。",
+    "topics": [
+      {
+        "title": "香山人",
+        "text": "他是广东香山人。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%83%91%E8%A7%82%E5%BA%94"
+      },
+      {
+        "title": "盛世危言",
+        "text": "《盛世危言》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%83%91%E8%A7%82%E5%BA%94"
+      }
+    ]
+  }
+}

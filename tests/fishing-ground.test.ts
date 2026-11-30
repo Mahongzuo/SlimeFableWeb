@@ -15,6 +15,28 @@ import { freshLife, ensureHome } from '../src/life/state';
 import { rng } from '../src/templates/random';
 import { islandBed, islandAt, islandScenery } from '../src/home/voyage-islands';
 import support from '../src/home/island-supports.json';
+import {Matrix4,Vector3} from 'three';
+import {coastMeshSampler} from '../src/world/island-coast';
+import {seatReefRock} from '../src/home/reef-garden';
+
+test('water decorations sample the actual coastal triangles on non-uniform axes and skip cut-outs',()=>{
+  const height=[[-4,-2,-3],[-6,-3,-1],[-3,-7,0]];
+  const bed=coastMeshSampler([10,11,15],[-1,2,3],(i,j)=>height[j][i],(i,j)=>i===1||j===0);
+  assert.ok(Math.abs(bed(10.3,-.4)!+3.8)<1.e-8);
+  assert.ok(Math.abs(bed(14,2.75)!+2)<1.e-8);
+  assert.equal(bed(10.7,2.6),undefined);
+  assert.equal(bed(15.01,1),undefined);
+});
+
+test('tilted reef rocks embed their actual feet and never spawn beyond the seabed mesh',()=>{
+  const bed=(x:number,z:number)=>x<4?-7+x*.21-z*.07:undefined;
+  const transform=new Matrix4().makeRotationZ(.28).scale(new Vector3(2,2,2)).setPosition(2,-6.58,0);
+  const feet=[new Vector3(-.4,.06,.1),new Vector3(.4,0,-.13),new Vector3(.14,.12,.4)];
+  assert.ok(seatReefRock(transform,feet,bed));
+  const gaps=feet.map(p=>{const at=p.clone().applyMatrix4(transform);return at.y-bed(at.x,at.z)!;});
+  assert.ok(Math.max(...gaps)<=-.014&&Math.max(...gaps)>-.03);
+  assert.equal(seatReefRock(transform.clone().setPosition(3.9,-6.3,0),feet,bed),false);
+});
 
 test('all 64 distinct journal entries can be rolled from a real fishing habitat', () => {
   const seen = new Set<string>(),

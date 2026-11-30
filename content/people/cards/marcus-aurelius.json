@@ -1,0 +1,47 @@
+{
+  "id": "marcus-aurelius",
+  "order": 764,
+  "name": "马可·奥勒留",
+  "island": "atlantis",
+  "era": "罗马",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "马可·奥勒留的冠冕",
+    "马可·奥勒留的袍服"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#4a3d5c",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "马可·奥勒留是罗马皇帝，写《沉思录》，180年去世。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《沉思录》是他留下的笔记。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%8F%AF%C2%B7%E5%A5%A5%E5%8B%92%E7%95%99"
+      },
+      {
+        "title": "年份",
+        "text": "180年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%8F%AF%C2%B7%E5%A5%A5%E5%8B%92%E7%95%99"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "robert-schumann",
+  "order": 951,
+  "name": "罗伯特·舒曼",
+  "island": "atlantis",
+  "era": "杜塞尔多夫",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "罗伯特·舒曼的围巾",
+    "罗伯特·舒曼的外套"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.88,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3e4a3a",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "罗伯特·舒曼，1810年生，1856年去世。他写钢琴套曲和艺术歌曲，并办音乐刊物。",
+    "topics": [
+      {
+        "title": "刊物",
+        "text": "他办过音乐刊物。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E4%BC%AF%E7%89%B9%C2%B7%E8%88%92%E6%9B%BC"
+      },
+      {
+        "title": "年份",
+        "text": "1856年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E4%BC%AF%E7%89%B9%C2%B7%E8%88%92%E6%9B%BC"
+      }
+    ]
+  }
+}

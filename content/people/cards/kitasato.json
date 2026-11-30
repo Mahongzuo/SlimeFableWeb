@@ -1,0 +1,47 @@
+{
+  "id": "kitasato",
+  "order": 887,
+  "name": "北里柴三郎",
+  "island": "atlantis",
+  "era": "东京",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "北里柴三郎的眼镜",
+    "北里柴三郎的西装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.76,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "北里柴三郎，1853年生，1931年去世。他分离出破伤风杆菌，后来创办北里研究所。",
+    "topics": [
+      {
+        "title": "杆菌",
+        "text": "破伤风杆菌由他分离出来。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8C%97%E9%87%8C%E6%9F%B4%E4%B8%89%E9%83%8E"
+      },
+      {
+        "title": "研究所",
+        "text": "北里研究所以他的名字称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8C%97%E9%87%8C%E6%9F%B4%E4%B8%89%E9%83%8E"
+      }
+    ]
+  }
+}

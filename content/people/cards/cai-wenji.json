@@ -1,0 +1,47 @@
+{
+  "id": "cai-wenji",
+  "order": 32,
+  "name": "蔡文姬",
+  "island": "cangque",
+  "era": "东汉",
+  "field": "诗歌",
+  "aliases": [
+    "蔡琰"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "及腰长发与一支簪",
+    "赭红襦裙"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.9,
+    "face": "oval",
+    "presentation": "feminine",
+    "hair": "long",
+    "hairColor": "#2a1c16",
+    "cap": "none",
+    "dress": "ruqun",
+    "cloth": "#8d3d32",
+    "trim": "#f3e2c4",
+    "accent": "#2f4a3c",
+    "accessory": "hairpin",
+    "tool": "scroll",
+    "skin": "#d2a07a"
+  },
+  "story": {
+    "intro": "蔡琰的传记收在《后汉书》里。传中附有她的两首诗，后人一直在对读诗句和史事。",
+    "topics": [
+      {
+        "title": "传里的两首诗",
+        "text": "宋代的《蔡宽夫诗话》说，《后汉书·蔡琰传》载有她的两首诗。诗从中原大乱写起，末段转到对父母的思念。",
+        "source": "https://ctext.org/wiki.pl?chapter=877006&if=gb"
+      },
+      {
+        "title": "诗和史怎么对",
+        "text": "有人觉得诗里的战乱和蔡邕去世的时间对不上，怀疑诗不是蔡琰所作。蔡启反驳说，诗中写到的离乱可以发生在蔡邕还在世的时候，不能只凭这一点否定。",
+        "source": "https://ctext.org/wiki.pl?chapter=877006&if=gb"
+      }
+    ]
+  }
+}

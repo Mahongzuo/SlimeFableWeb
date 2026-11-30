@@ -1,0 +1,47 @@
+{
+  "id": "abu-hanifa",
+  "order": 690,
+  "name": "阿布·哈尼法",
+  "island": "four-harbors",
+  "era": "库法",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阿布·哈尼法的学者帽",
+    "阿布·哈尼法的手中的书"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 1.0,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#3d5c4a",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "阿布·哈尼法约699年生，767年去世。他在库法讲学。哈乃斐学派以他的名字称呼。",
+    "topics": [
+      {
+        "title": "库法",
+        "text": "他在库法讲学。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%B8%83%C2%B7%E5%93%88%E5%B0%BC%E6%B3%95"
+      },
+      {
+        "title": "学派",
+        "text": "哈乃斐学派从他的名字来。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%B8%83%C2%B7%E5%93%88%E5%B0%BC%E6%B3%95"
+      }
+    ]
+  }
+}

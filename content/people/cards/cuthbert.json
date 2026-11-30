@@ -1,0 +1,40 @@
+{
+  "id": "cuthbert",
+  "order": 667,
+  "name": "库思伯特",
+  "island": "four-harbors",
+  "era": "林迪斯法恩",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "库思伯特的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#2c3a32",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "库思伯特大约634年生，687年去世。他做过林迪斯法恩的主教，后来葬在那里。",
+    "topics": [
+      {
+        "title": "主教",
+        "text": "他是林迪斯法恩的主教。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E5%8D%A1%E6%96%AF%E4%BC%AF%E7%89%B9"
+      },
+      {
+        "title": "安葬",
+        "text": "他的遗体后来仍和这座岛连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E5%8D%A1%E6%96%AF%E4%BC%AF%E7%89%B9"
+      }
+    ]
+  }
+}

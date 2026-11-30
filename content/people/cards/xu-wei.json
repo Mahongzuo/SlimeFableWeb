@@ -1,0 +1,52 @@
+{
+  "id": "xu-wei",
+  "order": 290,
+  "name": "徐渭",
+  "island": "cangque",
+  "era": "明",
+  "field": "书画",
+  "aliases": [
+    "文长"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发短须",
+    "玄衣与笔"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 0.92,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "flyaway",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#1c1a22",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "brush",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《明史》写徐渭，字文长，山阴人。",
+    "topics": [
+      {
+        "title": "字文长",
+        "text": "本传写徐渭，字文长，山阴人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7288"
+      },
+      {
+        "title": "作释毁",
+        "text": "同页写他十余岁作《释毁》。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7288"
+      }
+    ]
+  }
+}

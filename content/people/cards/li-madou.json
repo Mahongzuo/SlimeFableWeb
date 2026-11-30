@@ -1,0 +1,49 @@
+{
+  "id": "li-madou",
+  "order": 369,
+  "name": "利玛窦",
+  "island": "four-harbors",
+  "era": "明",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "短髭偏分",
+    "深灰儒袍持卷"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 1.02,
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "scholar",
+    "cloth": "#2c3338",
+    "trim": "#d8d0c4",
+    "accent": "#efe6d4",
+    "accessory": "none",
+    "tool": "scroll",
+    "beard": "moustache",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《明史》卷三百二十六写，万历年间利玛窦到了京师。",
+    "topics": [
+      {
+        "title": "到京师",
+        "text": "页上写万历时间，其国人利玛窦至京师。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7326"
+      },
+      {
+        "title": "万国全图",
+        "text": "同页写他作《万国全图》，说天下有五大洲。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7326"
+      }
+    ]
+  }
+}

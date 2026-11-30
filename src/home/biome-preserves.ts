@@ -2,6 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {preserveLayout,preserveHeight,preserveRects,type PreserveRect} from '../world/expansion';
 import {landscapeAssetUrl} from './architecture-assets';
+import {finishLandscapeMaterial, homeSurfaceMaterial} from './architecture-surfaces';
 import {meadowGroundMaterial,sampleInlandGrassColor} from '../world/terrain-mesh';
 import {animalWaterHeight,waterBirdAnchor} from './preserve-water';
 import {disturbAnimalWater} from './water-waves';
@@ -39,6 +40,7 @@ function retirePlants(group:T.Group){
     if(o.userData.cachedPlant)return;
     o.geometry.dispose();
     for(const m of Array.isArray(o.material)?o.material:[o.material]){
+      if(m.userData.sharedHomeSurface)continue;
       materials.add(m);if(m.map)textures.add(m.map);
     }
   });
@@ -78,6 +80,7 @@ async function grove(root:T.Group,id:string,poses:PlantPose[],stream?:GroveStrea
     const m=obj as T.Mesh;if(!m.isMesh)return;
     for(const mat of Array.isArray(m.material)?m.material:[m.material]){
       prepareCanopyMaterial(id,mat);
+      if(mat instanceof T.MeshStandardMaterial)finishLandscapeMaterial(id,mat,undefined);
       climateMaterial(mat,'leaves');
       if(['grass-tuft','tall-grass','meadow-patch','reeds','cattails','nature-bamboo'].includes(id))sway(mat);
     }
@@ -241,8 +244,8 @@ export class BiomePreserves {
    const stream:GroveStreaming={updates:[],materials:new Set()};group.userData.stream=stream;
    for(const plan of this.layouts.get(r.biome)??[])void grove(group,plan.asset,plan.poses,stream,plan.sprites);
    if(r.biome==='redwoods'){
-     const bark=new T.MeshStandardMaterial({color:0x76593e,roughness:1});
-     const cap=new T.MeshStandardMaterial({color:0x987e56,roughness:1});
+     const bark=homeSurfaceMaterial('bark',0x896a4e);
+     const cap=homeSurfaceMaterial('timber',0xac926a);
      for(const [dx,dz,angle] of [[-8,7,.66],[8,-5,1.4],[-11,-3,-.24]]){
        const log=new T.Mesh(new T.CylinderGeometry(.34,.46,4.8,12),[bark,cap,cap]);
        log.rotation.set(0,angle,1.54,'YXZ');log.position.set(cx+dx,preserveHeight(r,cx+dx,cz+dz)+.31,cz+dz);group.add(log);
@@ -251,7 +254,7 @@ export class BiomePreserves {
    }
    const plots=this.plots().filter(p=>p.r.biome===r.biome);
    for(const plot of plots){
-     const stones=new T.InstancedMesh(new T.DodecahedronGeometry(.24),new T.MeshStandardMaterial({color:0x9a9d88}),24);
+     const stones=new T.InstancedMesh(new T.DodecahedronGeometry(.24),homeSurfaceMaterial('stone',0x9a9d88),24);
      const pebble=new T.Object3D();
      for(let i=0;i<24;i++){const a=i*Math.PI/12,x=plot.x+4.65*Math.cos(a),z=plot.z+3.65*Math.sin(a);
        pebble.position.set(x,preserveHeight(r,x,z)+.055,z);pebble.scale.set(1.25,.6,.76);pebble.rotation.y=a;pebble.updateMatrix();stones.setMatrixAt(i,pebble.matrix);}
@@ -278,7 +281,7 @@ export class BiomePreserves {
    const c=document.createElement('canvas');c.width=384;c.height=94;const g=c.getContext('2d')!;
    g.fillStyle='#546b58';g.fillRect(0,0,384,94);g.strokeStyle='#d3bd89';g.lineWidth=3;g.strokeRect(6,6,372,82);g.font='36px SimSun,serif';g.textAlign='center';g.fillStyle='#fff2d5';g.fillText(label,192,60);
    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
-   const timber=new T.MeshStandardMaterial({color:0x745940}),lettering=new T.MeshBasicMaterial({map:t});
+   const timber=homeSurfaceMaterial('timber',0x896948),lettering=new T.MeshBasicMaterial({map:t});
    const post=new T.Mesh(new T.BoxGeometry(.09,top-foot,.11),timber);
    post.position.set(x,(top+foot)/2,z);post.name='preserve-sign-support';
    const panel=new T.Mesh(new T.BoxGeometry(1.58,.39,.15),[timber,timber,timber,timber,lettering,lettering]);

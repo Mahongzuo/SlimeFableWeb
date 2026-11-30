@@ -9,6 +9,7 @@ import {VfxKit} from './vfx-kit';
 export interface SkillEffectCallbacks {
   getTargetPositions: () => Vec[];
   castWall?: (from: Vec, to: Vec) => Vec | undefined;
+  sweepProjectile?: (from:Vec,to:Vec)=>{point:Vec;wall:boolean}|undefined;
   blocked?: (from: Vec, to: Vec) => boolean;
   sampleTerrain: (x: number, z: number) => number | null;
   onSkillHitArea: (center: Vec, def: SkillDef, isBurst?: boolean) => void;
@@ -25,6 +26,7 @@ interface ActiveProjectile {
   aimed: boolean;
   trailAcc: number;
   onStep?: (dt: number, age: number) => void;
+  callbacks?:SkillEffectCallbacks;
 }
 
 interface ActiveTimedFx {
@@ -37,7 +39,7 @@ interface ActiveTimedFx {
 
 // Element palettes: [coreHDR, midHDR, edgeHDR]
 const EL_PAL: readonly (readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]])[] = [
-  [[1.40, 2.00, 2.25], [0.18, 0.86, 1.82], [0.05, 0.34, 1.08]], // 0 Water: ice-foam -> azure -> deep cobalt
+  [[0.48, 0.76, 0.86], [0.12, 0.49, 0.69], [0.045, 0.23, 0.40]], // 0 Water: foam -> teal blue -> deep blue
   [[1.55, 2.15, 1.80], [0.34, 1.62, 0.96], [0.10, 0.72, 0.48]], // 1 Wind: mint-white -> luminous emerald -> jade
   [[2.45, 2.10, 1.05], [2.05, 0.64, 0.10], [1.18, 0.12, 0.02]], // 2 Fire: incandescent -> molten flame -> crimson ember
   [[2.10, 2.05, 2.55], [0.98, 0.50, 2.25], [0.42, 0.14, 1.32]], // 3 Volt: blinding white-blue -> plasma violet -> indigo
@@ -546,14 +548,14 @@ export class SkillVfxSystem {
   private pMat: any;
   private pPoints: any;
 
-  constructor(private ctx: {THREE: any; scene: any}) {
+  constructor(private ctx: {THREE: any; scene: any; sun?: import('three').DirectionalLight}) {
     this.T = ctx.THREE;
     this.root = new this.T.Group();
     this.root.name = 'slime-skill-vfx';
     ctx.scene.add(this.root);
 
     const T = this.T;
-    this.kit = new VfxKit(T);
+    this.kit = new VfxKit(T, ctx.sun);
     this.host = {
       T,
       kit: this.kit,
@@ -888,14 +890,14 @@ export class SkillVfxSystem {
             return;
           }
         }
-        this.spawnProjectile(def, origin, fwd, aimPoint);
+        this.spawnProjectile(def, origin, fwd, aimPoint, cb.sweepProjectile?cb:undefined);
         this.emitRadialBurst([origin[0] + fx * 0.55, origin[1] + 0.35, origin[2] + fz * 0.55], def.element, 24, 0.35, 3.0);
         cb.onSpawnBurst([origin[0] + fx * 0.6, origin[1] + 0.45, origin[2] + fz * 0.6], def.element, 10, 1.8);
         return;
       }
       case 'ring':
       case 'sweep':
-        waterRing(h, origin, def, cb);
+        waterRing(h, def.range>0?ahead(def.range):origin, def, cb);
         return;
       case 'dome':
         waterDome(h, origin, def, cb);
@@ -989,7 +991,7 @@ export class SkillVfxSystem {
   }
 
   /** Projectile bodies come from skill-forms: Water's caged bubble (default) and Fire's rolling blast. */
-  private spawnProjectile(def: SkillDef, origin: Vec, forward: Vec, aimPoint?: Vec) {
+  private spawnProjectile(def: SkillDef, origin: Vec, forward: Vec, aimPoint?: Vec, callbacks?:SkillEffectCallbacks) {
     const body = def.element === 2 ? fireball(this.host) : waterOrb(this.host);
     const g = body.group;
     g.rotation.y = Math.atan2(forward[0], forward[2]);
@@ -999,21 +1001,24 @@ export class SkillVfxSystem {
 
     const speed = def.projectileSpeed ?? 14;
     const aimDist = aimPoint ? Math.hypot(aimPoint[0] - start[0], aimPoint[2] - start[2]) : 0;
+    const precise = callbacks && aimPoint ? new this.T.Vector3(...aimPoint).sub(new this.T.Vector3(...start)) : undefined;
+    const preciseDistance = precise?.length()??0;
     this.projectiles.push({
       def,
       pos: start,
-      vel: [
+      vel: precise&&preciseDistance>.01?precise.normalize().multiplyScalar(speed).toArray():[
         forward[0] * speed,
         aimPoint ? speed * (aimPoint[1] + .52 - start[1]) / Math.max(.4, aimDist) : 0,
         forward[2] * speed,
       ],
       age: 0,
       // A locked shot bursts where the target stood at cast time; a free shot flies its full range.
-      maxAge: aimPoint ? Math.max(0.06, aimDist / speed) : Math.max(0.55, def.range / speed),
+      maxAge: precise ? Math.min(def.range-.62, Math.max(.16,preciseDistance+.18))/speed : aimPoint ? Math.max(0.06, aimDist / speed) : Math.max(0.55, def.range / speed),
       mesh: g,
       aimed: !!aimPoint,
       trailAcc: 0,
       onStep: body.step,
+      callbacks,
     });
   }
 
@@ -1502,20 +1507,25 @@ export class SkillVfxSystem {
     }
   }
 
-  update(dt: number, cb: SkillEffectCallbacks) {
+  update(dt: number, fallback: SkillEffectCallbacks) {
     this.time += dt;
-    const targets = cb.getTargetPositions();
+    this.kit.syncWaterLight();
+    const targets = fallback.getTargetPositions();
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i];
+      const cb=p.callbacks??fallback;
       const from: Vec = [...p.pos];
+      const travel=p.callbacks?Math.min(dt,Math.max(0,p.maxAge-p.age)):dt;
       p.age += dt;
-      p.pos[0] += p.vel[0] * dt;
-      p.pos[2] += p.vel[2] * dt;
-      p.pos[1] += p.vel[1] * dt;
+      p.pos[0] += p.vel[0] * travel;
+      p.pos[2] += p.vel[2] * travel;
+      p.pos[1] += p.vel[1] * travel;
       const ty = cb.sampleTerrain(p.pos[0], p.pos[2]);
       if (!p.aimed && ty !== null) p.pos[1] = Math.max(ty + 0.42, p.pos[1] + (ty + 0.48 - p.pos[1]) * Math.min(1, dt * 8));
-      const wall = cb.castWall?.(from, p.pos);
-      if (wall) p.pos = wall;
+      const contact=cb.sweepProjectile?.(from,p.pos);
+      const wall = cb.sweepProjectile ? contact?.wall : cb.castWall?.(from, p.pos);
+      if (contact) p.pos=contact.point;
+      else if (Array.isArray(wall)) p.pos=wall;
       p.mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
       p.onStep?.(dt, p.age);
 
@@ -1548,8 +1558,8 @@ export class SkillVfxSystem {
         });
       }
 
-      let hitTarget = false;
-      for (const tp of targets) {
+      let hitTarget = !!contact&&!contact.wall;
+      if (!cb.sweepProjectile) for (const tp of targets) {
         const heightGap = cb.castWall ? tp[1] + .52 - p.pos[1] : 0;
         if (Math.hypot(tp[0] - p.pos[0], heightGap, tp[2] - p.pos[2]) < 1.05) {
           hitTarget = true;

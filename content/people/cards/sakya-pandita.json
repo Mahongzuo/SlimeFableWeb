@@ -1,0 +1,40 @@
+{
+  "id": "sakya-pandita",
+  "order": 526,
+  "name": "萨迦班智达",
+  "island": "four-harbors",
+  "era": "元",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#243044",
+    "accessory": "none",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "萨迦班智达，1182年生，1251年去世。他是萨迦派的学者，十三世纪四十年代到凉州，与阔端相见。",
+    "topics": [
+      {
+        "title": "萨迦",
+        "text": "他属于萨迦派。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E8%BF%A6%E7%8F%AD%E6%99%BA%E8%BE%BE"
+      },
+      {
+        "title": "凉州",
+        "text": "他在凉州与阔端见面。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E8%BF%A6%E7%8F%AD%E6%99%BA%E8%BE%BE"
+      }
+    ]
+  }
+}

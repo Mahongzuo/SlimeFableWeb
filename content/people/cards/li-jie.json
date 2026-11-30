@@ -1,0 +1,50 @@
+{
+  "id": "li-jie",
+  "order": 299,
+  "name": "李诫",
+  "island": "cangque",
+  "era": "宋",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "木色短衣与卷轴"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.06,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "tunic",
+    "cloth": "#8a7040",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《营造法式》署宋将作少监李诫奉敕撰。",
+    "topics": [
+      {
+        "title": "作者李诫",
+        "text": "这一页的作者署李诫，并标明北宋。",
+        "source": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F"
+      },
+      {
+        "title": "奉敕撰",
+        "text": "同页写通直郎试将作少监李诫奉敕撰。",
+        "source": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F"
+      }
+    ]
+  }
+}

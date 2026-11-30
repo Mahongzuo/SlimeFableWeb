@@ -1,0 +1,49 @@
+{
+  "id": "theodora",
+  "order": 767,
+  "name": "西奥多拉",
+  "island": "atlantis",
+  "era": "君士坦丁堡",
+  "field": "统治者",
+  "aliases": [
+    "狄奥多拉"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "西奥多拉的披风",
+    "西奥多拉的裙装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.76,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "mantle",
+    "dress": "dress",
+    "cloth": "#6b3d4a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "西奥多拉是查士丁尼的皇后，出身演艺，548年去世。",
+    "topics": [
+      {
+        "title": "皇后",
+        "text": "她是查士丁尼的皇后。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8B%84%E5%A5%A5%E5%A4%9A%E6%8B%89"
+      },
+      {
+        "title": "年份",
+        "text": "548年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8B%84%E5%A5%A5%E5%A4%9A%E6%8B%89"
+      }
+    ]
+  }
+}

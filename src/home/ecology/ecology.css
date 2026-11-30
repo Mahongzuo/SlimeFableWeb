@@ -1,0 +1,40 @@
+.ecology-chaser {
+  position: fixed; z-index: 11; left: 12px; top: 45%;
+  display: flex; align-items: center; gap: 8px;
+  max-width: calc(100% - 24px); padding: 6px 8px 6px 13px;
+  background-color: var(--paper, #f8f1e1);
+  background-image: var(--wc-paper-grain, none), linear-gradient(160deg, rgba(255,252,244,.92), rgba(235,222,196,.88));
+  background-size: 160px 160px, 100% 100%;
+  color: var(--ink, #3a2e25); border: 1.6px solid rgba(58, 46, 37, .65);
+  border-radius: 10px 13px 11px 9px; box-shadow: var(--shadow-soft);
+  font: 700 13px/1.35 var(--sans, system-ui);
+}
+.ecology-chaser[hidden], .ecology-list [hidden] { display: none !important; }
+body.ui-immersive .ecology-chaser { display: none; }
+#life-ui:has(.dex:not(.hidden) .ecology-list) { z-index: 45; }
+.ecology-chaser button { color: var(--stamp, #bd4732); background: transparent; border: 0; padding: 4px 8px; font-size: 16px; }
+.ecology-list { padding: 10px 6px 14px; color: var(--ink); }
+.ecology-list h3 { margin: 8px 0 9px; font-family: var(--serif, serif); }
+.ecology-list h3 small { margin-left: 7px; color: var(--sea-deep, #2a6660); }
+.ecology-list p { margin: 0 0 12px; color: var(--ink-2); }
+.ecology-list label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 12px; }
+.ecology-list input {
+  min-width: 10rem; max-width: 100%; flex: 1; padding: 7px 11px;
+  border: 1.4px solid rgba(91, 74, 58, .5); border-radius: 10px 12px 11px 9px; color: var(--ink); background: #fffdf7;
+}
+.ecology-list ul { padding: 0; margin: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 7px; }
+.ecology-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-width: 0; padding: 8px 10px; border: 1.3px solid rgba(91, 74, 58, .4); border-radius: 10px 12px 11px 9px; background: linear-gradient(160deg, #fffcf5, #f5ebd7);
+}
+.ecology-list li small { display: block; margin-top: 2px; color: var(--ink-2); }
+.ecology-list li button {
+  flex: none; min-height: 32px; padding: 4px 10px; border-radius: 9px 11px 10px 8px;
+  border: 1.3px solid rgba(42, 102, 96, .52); color: var(--sea-deep); background: var(--sea-wash); font-weight: 700;
+}
+.ecology-list a { display: inline-block; margin-top: 10px; color: var(--sea-deep); text-decoration: underline; }
+@media (max-width: 700px) {
+  .ecology-chaser { top: 36%; max-width: 76vw; }
+  .ecology-list { padding: 8px 4px; }
+  .ecology-list li button { min-height: 40px; }
+}

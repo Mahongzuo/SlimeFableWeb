@@ -1,0 +1,50 @@
+{
+  "id": "jia-sixie",
+  "order": 300,
+  "name": "贾思勰",
+  "island": "cangque",
+  "era": "北魏",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "斗笠短须",
+    "旧褐短衣与书册"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.08,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "parted",
+    "hairColor": "#6a6460",
+    "beard": "short",
+    "cap": "straw",
+    "dress": "tunic",
+    "cloth": "#8a7048",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《齐民要术》的作者署贾思勰。",
+    "topics": [
+      {
+        "title": "作者贾思勰",
+        "text": "这一页的作者署贾思勰，并标明北魏。",
+        "source": "https://zh.wikisource.org/wiki/%E9%BD%8A%E6%B0%91%E8%A6%81%E8%A1%93"
+      },
+      {
+        "title": "书为十卷",
+        "text": "同页写《齐民要术》十卷。",
+        "source": "https://zh.wikisource.org/wiki/%E9%BD%8A%E6%B0%91%E8%A6%81%E8%A1%93"
+      }
+    ]
+  }
+}

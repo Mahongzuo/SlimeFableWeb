@@ -1,0 +1,47 @@
+{
+  "id": "shingen",
+  "order": 791,
+  "name": "武田信玄",
+  "island": "atlantis",
+  "era": "甲斐",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "武田信玄的短外套",
+    "武田信玄的腰间的带子"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "武田信玄是甲斐的战国大名，1521年生，1573年去世。",
+    "topics": [
+      {
+        "title": "甲斐",
+        "text": "他的领地在甲斐。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AD%A6%E7%94%B0%E4%BF%A1%E7%8E%84"
+      },
+      {
+        "title": "年份",
+        "text": "1573年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AD%A6%E7%94%B0%E4%BF%A1%E7%8E%84"
+      }
+    ]
+  }
+}

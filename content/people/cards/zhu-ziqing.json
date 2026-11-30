@@ -1,0 +1,49 @@
+{
+  "id": "zhu-ziqing",
+  "order": 107,
+  "name": "朱自清",
+  "island": "cangque",
+  "era": "近现代",
+  "field": "散文",
+  "aliases": [
+    "朱佩弦",
+    "Zhu Ziqing"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "圆眼镜与短发",
+    "长衫"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "face": "round",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1c140f",
+    "beard": "none",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#3a4550",
+    "trim": "#f2efe8",
+    "accent": "#e6e0d4",
+    "accessory": "glasses",
+    "tool": "book",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "维基文库《背影》的作者栏写着朱自清。",
+    "topics": [
+      {
+        "title": "背影",
+        "text": "这一页作者栏写着朱自清。",
+        "source": "https://zh.wikisource.org/wiki/%E8%83%8C%E5%BD%B1"
+      },
+      {
+        "title": "单独成页",
+        "text": "这篇散文在文库里自己占一页。",
+        "source": "https://zh.wikisource.org/wiki/%E8%83%8C%E5%BD%B1"
+      }
+    ]
+  }
+}

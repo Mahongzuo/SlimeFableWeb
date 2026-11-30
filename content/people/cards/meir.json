@@ -1,0 +1,47 @@
+{
+  "id": "meir",
+  "order": 829,
+  "name": "果尔达·梅厄",
+  "island": "atlantis",
+  "era": "以色列",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "果尔达·梅厄的发簪",
+    "果尔达·梅厄的西装"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.92,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "果尔达·梅厄，1898年生，1978年去世。她曾任以色列总理。",
+    "topics": [
+      {
+        "title": "总理",
+        "text": "她的职务是以色列总理。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9E%9C%E5%B0%94%E8%BE%BE%C2%B7%E6%A2%85%E5%8E%84"
+      },
+      {
+        "title": "年份",
+        "text": "1978年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9E%9C%E5%B0%94%E8%BE%BE%C2%B7%E6%A2%85%E5%8E%84"
+      }
+    ]
+  }
+}

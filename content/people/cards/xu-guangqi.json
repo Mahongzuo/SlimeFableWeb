@@ -1,0 +1,52 @@
+{
+  "id": "xu-guangqi",
+  "order": 297,
+  "name": "徐光启",
+  "island": "cangque",
+  "era": "明",
+  "field": "科学",
+  "aliases": [
+    "子先"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "暗青袍与书册"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 1.02,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#1f4d4a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《明史》写徐光启，字子先，上海人。",
+    "topics": [
+      {
+        "title": "字子先",
+        "text": "本传写徐光启，字子先，上海人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7251"
+      },
+      {
+        "title": "学天文",
+        "text": "同页写他从西洋人利玛窦学天文。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7251"
+      }
+    ]
+  }
+}

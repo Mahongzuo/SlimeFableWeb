@@ -1,0 +1,50 @@
+{
+  "id": "huangfu-mi",
+  "order": 309,
+  "name": "皇甫谧",
+  "island": "cangque",
+  "era": "西晋",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "暗赭袍与卷轴"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.04,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#6a6460",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#6a4030",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《针灸甲乙经》的作者署皇甫谧。",
+    "topics": [
+      {
+        "title": "作者皇甫谧",
+        "text": "这一页的作者署皇甫谧，并标明西晋。",
+        "source": "https://zh.wikisource.org/wiki/%E9%87%9D%E7%81%B8%E7%94%B2%E4%B9%99%E7%B6%93"
+      },
+      {
+        "title": "宋人校正",
+        "text": "同页写宋高保衡、孙奇、林亿等校正，书为八卷。",
+        "source": "https://zh.wikisource.org/wiki/%E9%87%9D%E7%81%B8%E7%94%B2%E4%B9%99%E7%B6%93"
+      }
+    ]
+  }
+}

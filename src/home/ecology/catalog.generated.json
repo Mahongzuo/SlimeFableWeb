@@ -1,0 +1,4968 @@
+[
+  {
+    "id": "cat",
+    "name": "家猫",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.65,
+    "legacy": [
+      "ranch-orange-tabby"
+    ],
+    "model": "/models/companions/orange-tabby.glb",
+    "far": "/models/companions/orange-tabby-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Orange Tabby\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 946164,
+    "triangles": 17329,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Trot",
+      "Run",
+      "Sit",
+      "Meow"
+    ],
+    "sha256": "2206b7cef4213b8e8f20f19d629a4cf7a774b7c854a0466cb5ab590b4454ff8e"
+  },
+  {
+    "id": "dog",
+    "name": "家犬",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 1.15,
+    "legacy": [
+      "ranch-golden-retriever"
+    ],
+    "model": "/models/companions/golden-retriever.glb",
+    "far": "/models/companions/golden-retriever-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Golden Retriever\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1958712,
+    "triangles": 29451,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Trot",
+      "Run",
+      "Sit",
+      "Bark"
+    ],
+    "sha256": "5e4eb1016bfe82a083027fb089da8321da66f38ae60e3e713929e72ca03e0a0d"
+  },
+  {
+    "id": "chicken",
+    "name": "家鸡",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.53,
+    "legacy": [
+      "ranch-chick",
+      "ranch-hen"
+    ],
+    "model": "/models/companions/hen.glb",
+    "far": "/models/companions/hen-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Hen\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1136852,
+    "triangles": 16359,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Peck",
+      "Call",
+      "Fly",
+      "Glide"
+    ],
+    "sha256": "c6b1d2875cb75af0043cc407f0f56bec923599c2e2ecd82a637343a065f7e373"
+  },
+  {
+    "id": "domestic-duck",
+    "name": "家鸭",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.59,
+    "legacy": [
+      "ranch-duckling",
+      "ranch-pekin-duck"
+    ],
+    "model": "/models/companions/pekin-duck.glb",
+    "far": "/models/companions/pekin-duck-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Pekin Duck\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1067992,
+    "triangles": 14238,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Peck",
+      "Call",
+      "Fly",
+      "Glide"
+    ],
+    "sha256": "e51825fd00eea04cbbb75c3c0fadc60b7deb47c864a2c81b6c3ec01a0662e4c5"
+  },
+  {
+    "id": "rabbit",
+    "name": "家兔",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "hop",
+    "length": 0.55,
+    "legacy": [
+      "ranch-lop-eared-rabbit"
+    ],
+    "model": "/models/companions/lop-eared-rabbit.glb",
+    "far": "/models/companions/lop-eared-rabbit-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Lop Eared Rabbit\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 694052,
+    "triangles": 10513,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Trot",
+      "Run",
+      "Sit",
+      "Sniff"
+    ],
+    "sha256": "6b10184a9d5f3d5e2bf5e94f247f3815a835fca5e6f60360974dd2749ec462d1"
+  },
+  {
+    "id": "hamster",
+    "name": "仓鼠",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.29,
+    "legacy": [
+      "ranch-hamster"
+    ],
+    "model": "/models/companions/hamster.glb",
+    "far": "/models/companions/hamster-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Hamster\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 690820,
+    "triangles": 10524,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Trot",
+      "Run",
+      "Sit",
+      "Sniff"
+    ],
+    "sha256": "b0a101b425be45b294ad369107c27be3cec0f4b2c496a793f5f828eb7d7c32ac"
+  },
+  {
+    "id": "guinea-pig",
+    "name": "豚鼠",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.37,
+    "legacy": [
+      "ranch-guinea-pig"
+    ],
+    "model": "/models/companions/guinea-pig.glb",
+    "far": "/models/companions/guinea-pig-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Guinea Pig\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 682484,
+    "triangles": 10501,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Trot",
+      "Run",
+      "Sit",
+      "Sniff"
+    ],
+    "sha256": "7c9a05af75f8ca48b65fd4db6e0e1b86b5b633d98ddb72e0da0c42cc098e0d9d"
+  },
+  {
+    "id": "hedgehog",
+    "name": "刺猬",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.35,
+    "legacy": [
+      "ranch-hedgehog",
+      "critter-hedgehog"
+    ],
+    "model": "/models/companions/hedgehog.glb",
+    "far": "/models/companions/hedgehog-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Hedgehog\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1866908,
+    "triangles": 19829,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Trot",
+      "Run",
+      "Sit",
+      "Sniff"
+    ],
+    "sha256": "829fc9faf76baf0fad28f22e250714323b7ff4cb290e79db0323019a55245c0f"
+  },
+  {
+    "id": "budgerigar",
+    "name": "虎皮鹦鹉",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "fly",
+    "length": 0.31,
+    "legacy": [
+      "ranch-budgerigar"
+    ],
+    "model": "/models/companions/budgerigar.glb",
+    "far": "/models/companions/budgerigar-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Budgerigar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1151020,
+    "triangles": 15640,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Peck",
+      "Call",
+      "Fly",
+      "Glide"
+    ],
+    "sha256": "1431b16b8c7da8a6947b87e35b4f57412c92ce01451b3bce26306bb0c54240f1"
+  },
+  {
+    "id": "house-sparrow",
+    "name": "家麻雀",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "fly",
+    "length": 0.22,
+    "legacy": [
+      "ranch-house-sparrow"
+    ],
+    "model": "/models/companions/house-sparrow.glb",
+    "far": "/models/companions/house-sparrow-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"House Sparrow\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1049020,
+    "triangles": 14177,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Peck",
+      "Call",
+      "Fly",
+      "Glide"
+    ],
+    "sha256": "aef1b403b89c39ec28f694287e4e921adec68e4d929061c0def0469cc21a2dae"
+  },
+  {
+    "id": "goat",
+    "name": "山羊",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 1.08,
+    "legacy": [
+      "ranch-goat"
+    ],
+    "model": "/models/companions/goat.glb",
+    "far": "/models/companions/goat-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Goat\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1105648,
+    "triangles": 18279,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Trot",
+      "Gallop",
+      "Graze",
+      "Rear"
+    ],
+    "sha256": "28d682fe6def1d053743bac37db8a9da60e3dee096007e27cd8bf8e4b038a6d5"
+  },
+  {
+    "id": "hare",
+    "name": "草甸野兔",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "hop",
+    "length": 0.62,
+    "legacy": [
+      "ranch-hare",
+      "visitor-hare",
+      "critter-rabbit"
+    ],
+    "model": "/models/ranch/hare.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "见仓库原动物署名",
+      "license": "CC BY 4.0",
+      "page": "/models/ranch/NOTICE.md",
+      "credit": "Original model by vinish.dev, CC BY 4.0. https://vinish.dev/free-3d-models/ Adapted for SlimeFable Web. See NOTICE.md."
+    },
+    "bytes": 1039780,
+    "triangles": 14001,
+    "clips": [
+      "Sniff",
+      "Sit",
+      "Run",
+      "Trot",
+      "Walk",
+      "Idle"
+    ],
+    "sha256": "df56d27db5ddd667557cb6395653ef550420560dec5791b7f003bb6863fa0ca8"
+  },
+  {
+    "id": "golden-pheasant",
+    "name": "红腹锦鸡",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.95,
+    "legacy": [
+      "ranch-pheasant",
+      "critter-golden-pheasant"
+    ],
+    "model": "/models/ranch/pheasant.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "见仓库原动物署名",
+      "license": "CC BY 4.0",
+      "page": "/models/ranch/NOTICE.md",
+      "credit": "Original model by vinish.dev, CC BY 4.0. https://vinish.dev/free-3d-models/ Adapted for SlimeFable Web. See NOTICE.md."
+    },
+    "bytes": 1563428,
+    "triangles": 20654,
+    "clips": [
+      "Glide",
+      "Fly",
+      "Call",
+      "Peck",
+      "Walk",
+      "Idle"
+    ],
+    "sha256": "93cfdfdbb790e89eebbdb99cad54e8c5b7d774ab1621a1fd6fe1d5d30c6d168f"
+  },
+  {
+    "id": "brown-bear",
+    "name": "棕熊",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 2.1,
+    "legacy": [
+      "ranch-bear"
+    ],
+    "model": "/models/companions/bear.glb",
+    "far": "/models/companions/bear-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Brown Bear\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 208992,
+    "triangles": 3010,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run"
+    ],
+    "sha256": "14c824105656608c58cc515ebee1b3e116d5f137fe8adc61aa906d1e35d5e170"
+  },
+  {
+    "id": "moose",
+    "name": "驼鹿",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 2.1,
+    "legacy": [
+      "ranch-bull-moose"
+    ],
+    "model": "/models/companions/bull-moose.glb",
+    "far": "/models/companions/bull-moose-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Bull Moose\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 239792,
+    "triangles": 3620,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run"
+    ],
+    "sha256": "c015074d9d6e47c82428650d155e0ed344dc39eb6a4f9747b55ed16f82e965f8"
+  },
+  {
+    "id": "great-horned-owl",
+    "name": "大角鸮",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "fly",
+    "length": 0.93,
+    "legacy": [
+      "ranch-great-horned-owl",
+      "critter-owl"
+    ],
+    "model": "/models/companions/great-horned-owl.glb",
+    "far": "/models/companions/great-horned-owl-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Great Horned Owl\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1169088,
+    "triangles": 15917,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Peck",
+      "Call",
+      "Fly",
+      "Glide"
+    ],
+    "sha256": "4b9858034c1853dfad69d4cebb33eb9676ed0076ef4237ddbe11b345783f55d8"
+  },
+  {
+    "id": "chipmunk",
+    "name": "花栗鼠",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.35,
+    "legacy": [
+      "ranch-chipmunk"
+    ],
+    "model": "/models/companions/chipmunk.glb",
+    "far": "/models/companions/chipmunk-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Chipmunk\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 924688,
+    "triangles": 13320,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Trot",
+      "Run",
+      "Sit",
+      "Sniff"
+    ],
+    "sha256": "7d46a6caae81b38f7c6fe65bf9aac90403df77fa9d99ba286345ccf5e314b70d"
+  },
+  {
+    "id": "golden-eagle",
+    "name": "金雕",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "fly",
+    "length": 2.05,
+    "legacy": [
+      "ranch-golden-eagle"
+    ],
+    "model": "/models/companions/golden-eagle.glb",
+    "far": "/models/companions/golden-eagle-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Golden Eagle\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1328440,
+    "triangles": 18623,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Peck",
+      "Call",
+      "Fly",
+      "Glide"
+    ],
+    "sha256": "abc0ef9bc15b905be25b5c3aa38df69c4b8caba464300e44ae1b7ecc1170b74f"
+  },
+  {
+    "id": "sika-deer",
+    "name": "梅花鹿",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 1.5,
+    "legacy": [
+      "ranch-deer",
+      "visitor-deer"
+    ],
+    "model": "/models/ranch/deer.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "Original model by vinish.dev, CC BY 4.0. https://vinish.dev/free-3d-models/ Adapted for SlimeFable Web. See NOTICE.md."
+    },
+    "bytes": 392088,
+    "triangles": 6928,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run"
+    ],
+    "sha256": "3ce2e77b1f626d89a463097b60c671a1c28a500658cbe90ceace826ee93a841f"
+  },
+  {
+    "id": "red-fox",
+    "name": "赤狐",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.96,
+    "legacy": [
+      "ranch-fox",
+      "visitor-fox"
+    ],
+    "model": "/models/ranch/fox.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "见仓库原动物署名",
+      "license": "CC BY 4.0",
+      "page": "/models/ranch/NOTICE.md",
+      "credit": "Fox by PixelMannen (CC0), tomkranis, Asobo Studio and scurest (CC BY 4.0). https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox Adapted for SlimeFable Web. See NOTICE.md."
+    },
+    "bytes": 357036,
+    "triangles": 4576,
+    "clips": [
+      "Run",
+      "Walk",
+      "Survey"
+    ],
+    "sha256": "792656603291fc568361fd7991ec13baa55c6ffa82b32f72db89f9198adc7ca3"
+  },
+  {
+    "id": "arctic-fox",
+    "name": "北极狐",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.85,
+    "legacy": [
+      "ranch-snow-fox",
+      "critter-snow-fox"
+    ],
+    "model": "/models/ranch/snow-fox.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "见仓库原动物署名",
+      "license": "CC BY 4.0",
+      "page": "/models/ranch/NOTICE.md",
+      "credit": "Fox by PixelMannen (CC0), tomkranis, Asobo Studio and scurest (CC BY 4.0). https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox Adapted for SlimeFable Web. See NOTICE.md."
+    },
+    "bytes": 346180,
+    "triangles": 4576,
+    "clips": [
+      "Run",
+      "Walk",
+      "Survey"
+    ],
+    "sha256": "7b97bb9573e4fe18798d80122bac52e1f28c665714229ee40a96af7e3c67ce85"
+  },
+  {
+    "id": "red-panda",
+    "name": "小熊猫",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.88,
+    "legacy": [
+      "ranch-red-panda",
+      "visitor-red-panda",
+      "critter-spirit-panda"
+    ],
+    "model": "/models/ranch/red-panda.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "见仓库原动物署名",
+      "license": "CC0",
+      "page": "/models/ranch/NOTICE.md",
+      "credit": "Cozy Animals 3D Models by Gamideo, CC0. https://dragofive.itch.io/cozy-animals-3d Adapted for SlimeFable Web. See NOTICE.md."
+    },
+    "bytes": 743768,
+    "triangles": 9420,
+    "clips": [
+      "gesture",
+      "walk",
+      "idle"
+    ],
+    "sha256": "413bfddd13bc437ad4db9b25d5d0ef5c9a237805ab95c60e373447bd4d3db5cf"
+  },
+  {
+    "id": "zebra",
+    "name": "斑马",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 1.9,
+    "legacy": [
+      "ranch-zebra"
+    ],
+    "model": "/models/companions/zebra.glb",
+    "far": "/models/companions/zebra-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Zebra\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 277064,
+    "triangles": 3348,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run"
+    ],
+    "sha256": "92c2b149233d8bed4f3e1d295cb166d1f233a2e8e522fde8213b92ebb7ca0322"
+  },
+  {
+    "id": "gazelle",
+    "name": "汤氏瞪羚",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 1.22,
+    "legacy": [
+      "ranch-thomsons-gazelle"
+    ],
+    "model": "/models/companions/thomsons-gazelle.glb",
+    "far": "/models/companions/thomsons-gazelle-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Thomson's Gazelle\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 204352,
+    "triangles": 3289,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run"
+    ],
+    "sha256": "0aa0b92d7334fe4dbe23a9a4ad192d544c1d9d63808d37349e3398112443aef4"
+  },
+  {
+    "id": "warthog",
+    "name": "疣猪",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 1.34,
+    "legacy": [
+      "ranch-warthog"
+    ],
+    "model": "/models/companions/warthog.glb",
+    "far": "/models/companions/warthog-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Warthog\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 226780,
+    "triangles": 3474,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run"
+    ],
+    "sha256": "180f076fa2012099cf16a9f270994ccdcc491c1be63974060ec4b58c962853e2"
+  },
+  {
+    "id": "rhino",
+    "name": "犀牛",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 2.7,
+    "legacy": [],
+    "model": "/models/ecology/rhino.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal/Rhino.glb"
+    },
+    "bytes": 103776,
+    "triangles": 464,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "967f1c942b13c8f94fcd71af790d0a924c116dedebd56353dc58db58365fd0d8"
+  },
+  {
+    "id": "elephant",
+    "name": "非洲象",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 4.2,
+    "legacy": [],
+    "model": "/models/ecology/elephant.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal006/Elephant.glb"
+    },
+    "bytes": 97360,
+    "triangles": 528,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "ab6303c398e9bfcf5d247aec008c307d67398dca86362ac3db6d63a78940a19c"
+  },
+  {
+    "id": "lion",
+    "name": "狮子",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 2.4,
+    "legacy": [],
+    "model": "/models/ecology/lion.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal006/Lion.glb"
+    },
+    "bytes": 99328,
+    "triangles": 588,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "22f8b01f5b114857a6165fadc16fef38ae1e139fbd9c7abb0c95636fa4e2e06a"
+  },
+  {
+    "id": "eland",
+    "name": "大羚羊",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 1.8,
+    "legacy": [],
+    "model": "/models/ecology/eland.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal009/Eland.glb"
+    },
+    "bytes": 101220,
+    "triangles": 784,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "87db2363912a5542b2bf38c89186ca4958f3ed89f3a163e949fb715da170e9b0"
+  },
+  {
+    "id": "ostrich",
+    "name": "鸵鸟",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 1.9,
+    "legacy": [],
+    "model": "/models/ecology/ostrich.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal013/Ostrich.glb"
+    },
+    "bytes": 93840,
+    "triangles": 542,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "f60b191eac5b627bc4fb812434cf39acd9ee8130021c1f81a55c57fbd5372c4c"
+  },
+  {
+    "id": "poitoudonkey",
+    "name": "驴",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 1.4,
+    "legacy": [],
+    "model": "/models/ecology/poitoudonkey.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal009/Poitoudonkey.glb"
+    },
+    "bytes": 98704,
+    "triangles": 698,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "15d10f28b78e2ed9cdecd24640eccae2b7fbf9c3486248d26dbfb624add43e83"
+  },
+  {
+    "id": "highland-cow",
+    "name": "家牛",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 1.9,
+    "legacy": [],
+    "model": "/models/ecology/highland-cow.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal005/HighlandCow.glb"
+    },
+    "bytes": 103616,
+    "triangles": 678,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "f96d28080bf8aaaf2bbaaed93af64096a5855979c9e1a633b725d29f97b31d4a"
+  },
+  {
+    "id": "sheep",
+    "name": "绵羊",
+    "kind": "land",
+    "zone": "four",
+    "motion": "land",
+    "length": 1,
+    "legacy": [],
+    "model": "/models/ecology/sheep.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal005/Sheep.glb"
+    },
+    "bytes": 107420,
+    "triangles": 828,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "1abb8e37f9c6323c3ad39780d1671eb071c4670df6dc5d7e5389902a96d4c21e"
+  },
+  {
+    "id": "pigeon",
+    "name": "原鸽",
+    "kind": "land",
+    "zone": "four",
+    "motion": "fly",
+    "length": 0.42,
+    "legacy": [],
+    "model": "/models/ecology/pigeon.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal013/Pigeon.glb"
+    },
+    "bytes": 92768,
+    "triangles": 554,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "69e6e834f8d711b3693d3d21a311779a8257a771b43aa2ac99632b798c40c3be"
+  },
+  {
+    "id": "koala",
+    "name": "树袋熊",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.74,
+    "legacy": [],
+    "model": "/models/ecology/koala.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal007/Koala.glb"
+    },
+    "bytes": 104716,
+    "triangles": 732,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c"
+  },
+  {
+    "id": "mole",
+    "name": "鼹鼠",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.31,
+    "legacy": [],
+    "model": "/models/ecology/mole.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal007/Mole.glb"
+    },
+    "bytes": 99776,
+    "triangles": 576,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "d2abd76c175dc910a1b836cabe1cb18836ef3c41f7c331d0412cd0795668b0d8"
+  },
+  {
+    "id": "quail",
+    "name": "鹌鹑",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.34,
+    "legacy": [],
+    "model": "/models/ecology/quail.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal007/Quail.glb"
+    },
+    "bytes": 96504,
+    "triangles": 508,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "462d5980c6ae0ee922e5ddd20eacccda4ff08bdd1d5baf0d767085179b6feeb1"
+  },
+  {
+    "id": "tasmanian-devil",
+    "name": "袋獾",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.73,
+    "legacy": [],
+    "model": "/models/ecology/tasmanian-devil.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal007/TasmanianDevil.glb"
+    },
+    "bytes": 100388,
+    "triangles": 606,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "e02ec4e264812692c86528cb36e1d6c2fbb3447aefea184b279f834f40f1b67a"
+  },
+  {
+    "id": "aye-aye",
+    "name": "指猴",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.61,
+    "legacy": [],
+    "model": "/models/ecology/aye-aye.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal008/Aye-aye.glb"
+    },
+    "bytes": 107008,
+    "triangles": 810,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "122846b64fffd8a9b925d3a2385685ce2a5bc99a6a3fbbfcd9608f274a7a1c3b"
+  },
+  {
+    "id": "chinchilla",
+    "name": "长尾毛丝鼠",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.44,
+    "legacy": [],
+    "model": "/models/ecology/chinchilla.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal008/Chinchilla.glb"
+    },
+    "bytes": 100388,
+    "triangles": 624,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "b8570a48a444f42de9881ca9becac3c19a353263246ca861273e4fd94af4e110"
+  },
+  {
+    "id": "hoopoe",
+    "name": "戴胜",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "fly",
+    "length": 0.45,
+    "legacy": [],
+    "model": "/models/ecology/hoopoe.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal008/Hoopoe.glb"
+    },
+    "bytes": 101004,
+    "triangles": 598,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "73046e1528675bf8094e22823d95c3cc8d48e2b9a0f2313d628d535730435935"
+  },
+  {
+    "id": "proboscismonkey",
+    "name": "长鼻猴",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.9,
+    "legacy": [],
+    "model": "/models/ecology/proboscismonkey.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal008/Proboscismonkey.glb"
+    },
+    "bytes": 102756,
+    "triangles": 680,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "cd5a496dcfb128e8009c0ae9693f617d000a56dcdd48db1ad7b92e8185311bcb"
+  },
+  {
+    "id": "tiger",
+    "name": "虎",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 2.4,
+    "legacy": [],
+    "model": "/models/ecology/tiger.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal008/Tiger.glb"
+    },
+    "bytes": 106812,
+    "triangles": 778,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "1d6920ffae3cc64a655f41bdeaa9a978532e32018f02abc2a9d051dd6d548976"
+  },
+  {
+    "id": "tarsier",
+    "name": "眼镜猴",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "hop",
+    "length": 0.39,
+    "legacy": [],
+    "model": "/models/ecology/tarsier.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal009/Tarsier.glb"
+    },
+    "bytes": 100756,
+    "triangles": 766,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "029d7903f245c4a2d9667dad7fd8f3855c5e50e14f1cc2e11c99ead5872eacd2"
+  },
+  {
+    "id": "wild-boar",
+    "name": "野猪",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 1.4,
+    "legacy": [],
+    "model": "/models/ecology/wild-boar.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal012/WildBoar.glb"
+    },
+    "bytes": 93308,
+    "triangles": 542,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "a2bf485c651904604b1f1763b8d0eaa3e41f03879f0c887ae52915641961879e"
+  },
+  {
+    "id": "barn-owl",
+    "name": "仓鸮",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "fly",
+    "length": 0.85,
+    "legacy": [],
+    "model": "/models/ecology/barn-owl.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal013/BarnOwl.glb"
+    },
+    "bytes": 91784,
+    "triangles": 520,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "6219f98a1582cba03bcfa45cdd9971c8e740a56eb2d4c7f873a8a10f28796fdb"
+  },
+  {
+    "id": "greathornbill",
+    "name": "双角犀鸟",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "fly",
+    "length": 1.25,
+    "legacy": [],
+    "model": "/models/ecology/greathornbill.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal013/Greathornbill.glb"
+    },
+    "bytes": 90524,
+    "triangles": 470,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "dfb68bc9967db33e989cb47234555ba0d9b23c869ef6b480263ef64ec8375d70"
+  },
+  {
+    "id": "turaco",
+    "name": "蕉鹃",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "fly",
+    "length": 0.68,
+    "legacy": [],
+    "model": "/models/ecology/turaco.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal013/Turaco.glb"
+    },
+    "bytes": 98128,
+    "triangles": 694,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "2f6dcda1f03641bf7d9e1abe359e71302317032f425744595754b0af2ed5e527"
+  },
+  {
+    "id": "marmot",
+    "name": "旱獭",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.61,
+    "legacy": [],
+    "model": "/models/ecology/marmot.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animalB/Marmot.glb"
+    },
+    "bytes": 165892,
+    "triangles": 370,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "0dfe1f8d955c1f017fd2ec7b1e12eeec652d8b77100d81d638935c4e0d9a3b2e"
+  },
+  {
+    "id": "bat",
+    "name": "蝙蝠",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "fly",
+    "length": 0.59,
+    "legacy": [],
+    "model": "/models/ecology/bat.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal/Bat.glb"
+    },
+    "bytes": 96720,
+    "triangles": 376,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "a963bc9d31a15884567cd9d43d08fbdc013c12943b8e3e03b194aab36a42d0c0"
+  },
+  {
+    "id": "squirrel",
+    "name": "松鼠",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 0.45,
+    "legacy": [
+      "critter-squirrel"
+    ],
+    "model": "/models/ecology/squirrel.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal006/Squirrel.glb"
+    },
+    "bytes": 99416,
+    "triangles": 584,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "3ab524a913649fb08cc1fc264173a21ea04363f6f89d0d128eaaaa1ed714676f"
+  },
+  {
+    "id": "horse",
+    "name": "马",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 1.85,
+    "legacy": [],
+    "model": "/models/ecology/horse.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal012/PalominoHorse.glb"
+    },
+    "bytes": 93272,
+    "triangles": 550,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "f23381582c1b0a3e22e3b17bc5104109fa8486f9dad370fe4ce5076ba82dd556"
+  },
+  {
+    "id": "gorilla",
+    "name": "大猩猩",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 1.24,
+    "legacy": [],
+    "model": "/models/ecology/gorilla.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal012/BabyGorilla.glb"
+    },
+    "bytes": 99540,
+    "triangles": 720,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "d44aacd0fb64e28328ada3b2d72953eb34347367ca166fb6363f3e34d6b8fee9"
+  },
+  {
+    "id": "bird-of-paradise",
+    "name": "极乐鸟",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "fly",
+    "length": 0.48,
+    "legacy": [],
+    "model": "/models/ecology/bird-of-paradise.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal009/Bird-of-paradise.glb"
+    },
+    "bytes": 92448,
+    "triangles": 528,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "5bd89ba175009a03f1db677cc92c3cb87fbf22d66a48baf85a95f2a353c2f9ac"
+  },
+  {
+    "id": "capegroundsquirrel",
+    "name": "南非地松鼠",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 0.46,
+    "legacy": [],
+    "model": "/models/ecology/capegroundsquirrel.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal009/Capegroundsquirrel.glb"
+    },
+    "bytes": 95932,
+    "triangles": 640,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "8efbac0f801797d6be2e6e8b0f839b68adfbe0377acca04710595d7faf0a52d0"
+  },
+  {
+    "id": "mouflon",
+    "name": "欧洲盘羊",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 1.12,
+    "legacy": [],
+    "model": "/models/ecology/mouflon.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal011/Mouflon.glb"
+    },
+    "bytes": 96376,
+    "triangles": 652,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "9fc20e6430b0bb6a9caa643bbf8ed08b9989961890d340208cb993f5f76640cb"
+  },
+  {
+    "id": "rat",
+    "name": "褐家鼠",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 0.31,
+    "legacy": [],
+    "model": "/models/ecology/rat.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animalB/Rat.glb"
+    },
+    "bytes": 155092,
+    "triangles": 308,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "c334c76425a9bf0b3216d0e8b17f818130cb37eef27b67ec73f0161614597068"
+  },
+  {
+    "id": "ladybug",
+    "name": "瓢虫",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "fly",
+    "length": 0.17,
+    "legacy": [
+      "critter-ladybug"
+    ],
+    "model": "/models/ecology/ladybug.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/ladybug.glb",
+      "credit": "\"Ladybug\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 348540,
+    "triangles": 9086,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "24f5da0b6c615996d05b9d5483e72e50e32715ebd1b307efaf7ce7849718a31c"
+  },
+  {
+    "id": "honey-bee",
+    "name": "蜜蜂",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "fly",
+    "length": 0.18,
+    "legacy": [],
+    "model": "/models/ecology/honey-bee.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/honey-bee.glb",
+      "credit": "\"Honey Bee\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 369808,
+    "triangles": 7458,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "b79f0f7022d87de76fb2e8a78578624effc6e493bf89c1e4a54fa1341246581e"
+  },
+  {
+    "id": "dragonfly",
+    "name": "蜻蜓",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "fly",
+    "length": 0.26,
+    "legacy": [
+      "critter-dragonfly"
+    ],
+    "model": "/models/ecology/dragonfly.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/dragonfly.glb",
+      "credit": "\"Dragonfly\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 244012,
+    "triangles": 5714,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "78a51162860cff30e9079e8a67501ceda1accede17c260dc8613adfc853dc99a"
+  },
+  {
+    "id": "wasp",
+    "name": "胡蜂",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "fly",
+    "length": 0.17,
+    "legacy": [],
+    "model": "/models/ecology/wasp.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/wasp.glb",
+      "credit": "\"Wasp\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 243032,
+    "triangles": 5776,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "22276ea5253a221f20fdc3099da174ca104535611f4db5f81a4ca05d3d562211"
+  },
+  {
+    "id": "house-fly",
+    "name": "家蝇",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "fly",
+    "length": 0.14,
+    "legacy": [],
+    "model": "/models/ecology/house-fly.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/house-fly.glb",
+      "credit": "\"House Fly\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 278712,
+    "triangles": 5938,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "f7b1bc8b7bcb53c69381b8bf17d9c41e3507dca7ed38d665e215a92ecd4e5574"
+  },
+  {
+    "id": "grasshopper",
+    "name": "蝗虫",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "hop",
+    "length": 0.19,
+    "legacy": [],
+    "model": "/models/ecology/grasshopper.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/grasshopper.glb",
+      "credit": "\"Grasshopper\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 210612,
+    "triangles": 4360,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "f69727f01d0079fb8ceb9cc9187066f087baebac7d49ff162e2f0a5274551513"
+  },
+  {
+    "id": "praying-mantis",
+    "name": "螳螂",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.24,
+    "legacy": [],
+    "model": "/models/ecology/praying-mantis.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/praying-mantis.glb",
+      "credit": "\"Praying Mantis\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 182444,
+    "triangles": 3786,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "66266b25fea74ca48c5ee7895f58e7d43045ad10ec08ad1f26dc89e8c53c5fc9"
+  },
+  {
+    "id": "ant",
+    "name": "蚂蚁",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.09,
+    "legacy": [],
+    "model": "/models/ecology/ant.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/ant.glb",
+      "credit": "\"Ant\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 167828,
+    "triangles": 4032,
+    "clips": [
+      "Idle",
+      "Walk"
+    ],
+    "sha256": "48565e04cdbb9d27f2d80bdcb088d097e52dd4d624b5f3060573b6b1e1efc85e"
+  },
+  {
+    "id": "firefly",
+    "name": "萤火虫",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "fly",
+    "length": 0.16,
+    "legacy": [
+      "critter-firefly"
+    ],
+    "model": "/models/ecology/firefly.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/firefly.glb",
+      "credit": "\"Firefly\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 311288,
+    "triangles": 7710,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "3580d6139ab7eca1527111a8292532d9991f8f6378ec12e05d322449a8d58408"
+  },
+  {
+    "id": "cicada",
+    "name": "蝉",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "fly",
+    "length": 0.24,
+    "legacy": [],
+    "model": "/models/ecology/cicada.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/cicada.glb",
+      "credit": "\"Cicada\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 205004,
+    "triangles": 4444,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "9c0fbdc7f8d0ab64fe5baf9df6565a855fd554141da2267518c8c22b23fbd4cc"
+  },
+  {
+    "id": "stag-beetle",
+    "name": "锹甲",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.22,
+    "legacy": [],
+    "model": "/models/ecology/stag-beetle.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/stag-beetle.glb",
+      "credit": "\"Stag Beetle\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 307884,
+    "triangles": 7562,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "c746098686e4275d01cf9baecda473d40f84ff4100c89502142dec0ef33820ec"
+  },
+  {
+    "id": "rhinoceros-beetle",
+    "name": "独角仙",
+    "kind": "land",
+    "zone": "harbor",
+    "motion": "land",
+    "length": 0.24,
+    "legacy": [],
+    "model": "/models/ecology/rhinoceros-beetle.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/insects",
+      "url": "https://vinish-models.pages.dev/insects/rhinoceros-beetle.glb",
+      "credit": "\"Rhinoceros Beetle\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 303008,
+    "triangles": 7426,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Fly"
+    ],
+    "sha256": "449739099176d50a2cc0c5aea59fa9999ce2f343ba859bdf8450491c2ed790b7"
+  },
+  {
+    "id": "komodo-dragon",
+    "name": "科莫多巨蜥",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 1.8,
+    "legacy": [],
+    "model": "/models/ecology/komodo-dragon.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-komodo-dragon-9ed37a2d",
+      "url": "https://cdn.3dassets.dev/assets/22431/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 321956,
+    "triangles": 6656,
+    "clips": [],
+    "sha256": "52b262d173073ee5181a9394d5189fe1fec42024289fbfdf2de2d50ce9ef7618"
+  },
+  {
+    "id": "bearded-dragon",
+    "name": "鬃狮蜥",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 0.54,
+    "legacy": [],
+    "model": "/models/ecology/bearded-dragon.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-bearded-dragon-e483e52f",
+      "url": "https://cdn.3dassets.dev/assets/22427/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 373848,
+    "triangles": 7736,
+    "clips": [],
+    "sha256": "6e908ea6fbc62fe0ff22efdb8ee7c6517bd9922cdc49b8e0b69731634e5ac746"
+  },
+  {
+    "id": "leopard-gecko",
+    "name": "豹纹守宫",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 0.35,
+    "legacy": [],
+    "model": "/models/ecology/leopard-gecko.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-leopard-gecko-51132cf8",
+      "url": "https://cdn.3dassets.dev/assets/22425/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 318912,
+    "triangles": 6576,
+    "clips": [],
+    "sha256": "1c702022d04041824f3c65556d8b4f49f32f441fbf1f0971f8d05e8996122925"
+  },
+  {
+    "id": "gila-monster",
+    "name": "吉拉毒蜥",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 0.52,
+    "legacy": [],
+    "model": "/models/ecology/gila-monster.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-gila-monster-c64b10c5",
+      "url": "https://cdn.3dassets.dev/assets/22426/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 265080,
+    "triangles": 5456,
+    "clips": [],
+    "sha256": "7e03945cad9bc208f75d8f55a99a386b9b894f3c4df3c6407dfe7bdd4e9a3f13"
+  },
+  {
+    "id": "tokay-gecko",
+    "name": "大壁虎",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 0.44,
+    "legacy": [],
+    "model": "/models/ecology/tokay-gecko.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-tokay-gecko-8ba1c24e",
+      "url": "https://cdn.3dassets.dev/assets/22428/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 318884,
+    "triangles": 6576,
+    "clips": [],
+    "sha256": "7b9202e0c24e53b85c4cd03ac25089f1bdcc65d190c77530c171748655f960ea"
+  },
+  {
+    "id": "galapagos-giant-tortoise",
+    "name": "加拉帕戈斯象龟",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 1.14,
+    "legacy": [],
+    "model": "/models/ecology/galapagos-giant-tortoise.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-galapagos-giant-tor-c38aae69",
+      "url": "https://cdn.3dassets.dev/assets/22443/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 122284,
+    "triangles": 2448,
+    "clips": [],
+    "sha256": "c1945d44828b5382408e57f9877f6dc5b90b60cf3aee33e9ddbdcde4d86e1fb3"
+  },
+  {
+    "id": "king-cobra",
+    "name": "眼镜王蛇",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "snake",
+    "length": 1.75,
+    "legacy": [],
+    "model": "/models/ecology/king-cobra.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-king-cobra-hooded-77955001",
+      "url": "https://cdn.3dassets.dev/assets/22436/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 149652,
+    "triangles": 3064,
+    "clips": [],
+    "sha256": "0607100dcbe7307dc502258e935fd1afbf46cf09779bc98f7d83b598a939caf3"
+  },
+  {
+    "id": "rattlesnake",
+    "name": "响尾蛇",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "snake",
+    "length": 0.82,
+    "legacy": [],
+    "model": "/models/ecology/rattlesnake.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-rattlesnake-coiled--12103b7f",
+      "url": "https://cdn.3dassets.dev/assets/22438/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 169308,
+    "triangles": 3456,
+    "clips": [],
+    "sha256": "3e06849455e0a9404ee7ac7c7a606f955a79f7965b79c78e5037414ed074de1a"
+  },
+  {
+    "id": "corn-snake",
+    "name": "玉米锦蛇",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "snake",
+    "length": 0.79,
+    "legacy": [],
+    "model": "/models/ecology/corn-snake.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-corn-snake-4abcde7c",
+      "url": "https://cdn.3dassets.dev/assets/22439/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 142256,
+    "triangles": 2896,
+    "clips": [],
+    "sha256": "4521bca1473868b7de598a53863f7f84632cb388f6309f05a59d3f3da54d1085"
+  },
+  {
+    "id": "emperor-scorpion",
+    "name": "帝王蝎",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 0.28,
+    "legacy": [],
+    "model": "/models/ecology/emperor-scorpion.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-emperor-scorpion-9e9b00be",
+      "url": "https://cdn.3dassets.dev/assets/22457/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 240288,
+    "triangles": 4968,
+    "clips": [],
+    "sha256": "30abe5cc81318540b7f8ade62466f79b55544c8faa3c6b602f14696cd5e25464"
+  },
+  {
+    "id": "mexican-red-knee-tarantula",
+    "name": "墨西哥红膝捕鸟蛛",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "land",
+    "length": 0.24,
+    "legacy": [],
+    "model": "/models/ecology/mexican-red-knee-tarantula.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-mexican-red-knee-ta-7ccec55b",
+      "url": "https://cdn.3dassets.dev/assets/22456/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 167364,
+    "triangles": 3432,
+    "clips": [],
+    "sha256": "86c11636ba517008ec872a7d1bfbd91e23dd03ef332343359731a5734138ba03"
+  },
+  {
+    "id": "giant-centipede",
+    "name": "巨人蜈蚣",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "snake",
+    "length": 0.36,
+    "legacy": [],
+    "model": "/models/ecology/giant-centipede.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-giant-centipede-fec46e6e",
+      "url": "https://cdn.3dassets.dev/assets/22459/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 524360,
+    "triangles": 10872,
+    "clips": [],
+    "sha256": "3649af89f6e9778ff14d129ee07132ec850adf2b567b7e3ba90b2cc29f6339f2"
+  },
+  {
+    "id": "reticulated-python",
+    "name": "网纹蟒",
+    "kind": "land",
+    "zone": "atlantis",
+    "motion": "snake",
+    "length": 1.16,
+    "legacy": [],
+    "model": "/models/ecology/reticulated-python.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-reticulated-python--0c5fcbc7",
+      "url": "https://cdn.3dassets.dev/assets/22441/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 142428,
+    "triangles": 2896,
+    "clips": [],
+    "sha256": "9479b2371d5fda82c892c9f8b15c24fb89cb4361cd3310d9b25712f14748751d"
+  },
+  {
+    "id": "giraffe",
+    "name": "长颈鹿",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 2.9,
+    "legacy": [],
+    "model": "/models/ecology/giraffe.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/wildlife",
+      "url": "https://models.vinish.dev/wildlife/giraffe.glb",
+      "credit": "\"Giraffe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 491420,
+    "triangles": 8092,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run"
+    ],
+    "sha256": "ab9db93c6eb1dbb18788c2516260c13d3ba47aab709adf3a74115fae030802f9"
+  },
+  {
+    "id": "camel",
+    "name": "单峰驼",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 2.55,
+    "legacy": [],
+    "model": "/models/ecology/camel.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/wildlife",
+      "url": "https://models.vinish.dev/wildlife/camel.glb",
+      "credit": "\"Camel\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 452220,
+    "triangles": 9148,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run"
+    ],
+    "sha256": "699e5b63b9daefd85a88a5bf5b42ce3c8e2dba8802cd22bb3e7020273165b853"
+  },
+  {
+    "id": "wolf",
+    "name": "灰狼",
+    "kind": "land",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 1.28,
+    "legacy": [],
+    "model": "/models/ecology/wolf.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/animals",
+      "url": "https://models.vinish.dev/animals/wolf.glb",
+      "credit": "\"Wolf\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 349116,
+    "triangles": 6768,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run"
+    ],
+    "sha256": "f5b6bc8a8f8020d7f53abf112c95351825c2905c29085ce05021931b4df81ead"
+  },
+  {
+    "id": "rainbow-trout",
+    "name": "虹鳟",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.62,
+    "legacy": [
+      "fish-rainbow-trout"
+    ],
+    "model": "/models/ecology/rainbow-trout.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/freshwater-fish",
+      "url": "https://vinish-models.pages.dev/freshwater-fish/rainbow-trout.glb",
+      "credit": "\"Rainbow Trout\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 366060,
+    "triangles": 11832,
+    "clips": [
+      "Swim",
+      "Idle"
+    ],
+    "sha256": "ec084f7c48ad972c4435f70866ab79f8e320f80c70b529f24b441f6e4b69304d"
+  },
+  {
+    "id": "carp",
+    "name": "鲤鱼（含锦鲤）",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.7,
+    "legacy": [
+      "fish-carp",
+      "fish-koi",
+      "fish-jade-carp",
+      "fish-spring-koi"
+    ],
+    "model": "/models/ecology/carp.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/freshwater-fish",
+      "url": "https://vinish-models.pages.dev/freshwater-fish/common-carp.glb",
+      "credit": "\"Common Carp\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 362224,
+    "triangles": 11624,
+    "clips": [
+      "Swim",
+      "Idle"
+    ],
+    "sha256": "4a30a4840f57a1034e5650b436b3a2dd30c020cc6fbe40f442f22bb1a629243c"
+  },
+  {
+    "id": "northern-pike",
+    "name": "北方狗鱼",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.82,
+    "legacy": [
+      "fish-northern-pike"
+    ],
+    "model": "/models/ecology/northern-pike.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/freshwater-fish",
+      "url": "https://vinish-models.pages.dev/freshwater-fish/northern-pike.glb",
+      "credit": "\"Northern Pike\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 354000,
+    "triangles": 10960,
+    "clips": [
+      "Swim",
+      "Idle"
+    ],
+    "sha256": "a2745b90c16fe034ad28373017fc73d12f8c2eb2087a03a0ba1625e3f6bb9ff0"
+  },
+  {
+    "id": "channel-catfish",
+    "name": "斑点叉尾鮰",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.68,
+    "legacy": [],
+    "model": "/models/ecology/channel-catfish.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/freshwater-fish",
+      "url": "https://vinish-models.pages.dev/freshwater-fish/channel-catfish.glb",
+      "credit": "\"Channel Catfish\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 370356,
+    "triangles": 12760,
+    "clips": [
+      "Swim",
+      "Idle"
+    ],
+    "sha256": "9affe3a1a8f717d3e4c0f9169e2a4488ac3fb1694b738b426923ed8b7f70c415"
+  },
+  {
+    "id": "european-perch",
+    "name": "河鲈",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.46,
+    "legacy": [],
+    "model": "/models/ecology/european-perch.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/freshwater-fish",
+      "url": "https://vinish-models.pages.dev/freshwater-fish/european-perch.glb",
+      "credit": "\"European Perch\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 375144,
+    "triangles": 12300,
+    "clips": [
+      "Swim",
+      "Idle"
+    ],
+    "sha256": "9d0d6683ecd8288dff7e2c59d8ac946e9c9fa284e54e15fc5dace254babdb8cd"
+  },
+  {
+    "id": "largemouth-bass",
+    "name": "大口黑鲈",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.53,
+    "legacy": [],
+    "model": "/models/ecology/largemouth-bass.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/freshwater-fish",
+      "url": "https://vinish-models.pages.dev/freshwater-fish/largemouth-bass.glb",
+      "credit": "\"Largemouth Bass\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 370140,
+    "triangles": 12301,
+    "clips": [
+      "Swim",
+      "Idle"
+    ],
+    "sha256": "5dcaedc86188382198134a22f96cee93d6ef135e2ddb7d7704f3869f0456c21a"
+  },
+  {
+    "id": "atlantic-salmon",
+    "name": "大西洋鲑",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.74,
+    "legacy": [],
+    "model": "/models/ecology/atlantic-salmon.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/freshwater-fish",
+      "url": "https://vinish-models.pages.dev/freshwater-fish/atlantic-salmon.glb",
+      "credit": "\"Atlantic Salmon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 355000,
+    "triangles": 11832,
+    "clips": [
+      "Swim",
+      "Idle"
+    ],
+    "sha256": "18d30fdbf5eea482b31c3f068231fdec96e845ab61244222ce5fe6f0e08402d6"
+  },
+  {
+    "id": "goldfish",
+    "name": "金鱼",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.35,
+    "legacy": [],
+    "model": "/models/ecology/goldfish.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/freshwater-fish",
+      "url": "https://vinish-models.pages.dev/freshwater-fish/goldfish.glb",
+      "credit": "\"Goldfish\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 331580,
+    "triangles": 11112,
+    "clips": [
+      "Swim",
+      "Idle"
+    ],
+    "sha256": "29a695f1efaa3c669e9c81013e76a88bf98a150918d0467207cfe471d11d0ee7"
+  },
+  {
+    "id": "sturgeon",
+    "name": "鲟鱼",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.86,
+    "legacy": [],
+    "model": "/models/ecology/sturgeon.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/freshwater-fish",
+      "url": "https://vinish-models.pages.dev/freshwater-fish/sturgeon.glb",
+      "credit": "\"Sturgeon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 434968,
+    "triangles": 13648,
+    "clips": [
+      "Swim",
+      "Idle"
+    ],
+    "sha256": "63f80777c9023947c5f8b6ce3a3efba17825b965ae983b4d38b1b3bd326fc00b"
+  },
+  {
+    "id": "bluegill",
+    "name": "蓝鳃太阳鱼",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.38,
+    "legacy": [],
+    "model": "/models/ecology/bluegill.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/freshwater-fish",
+      "url": "https://vinish-models.pages.dev/freshwater-fish/bluegill.glb",
+      "credit": "\"Bluegill\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 348748,
+    "triangles": 11578,
+    "clips": [
+      "Swim",
+      "Idle"
+    ],
+    "sha256": "444461be7c104ea7d2a65236b6d928e98d8f8c99ee66399d3f19b9800cbf9aee"
+  },
+  {
+    "id": "grey-heron",
+    "name": "苍鹭",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "fly",
+    "length": 1.3,
+    "legacy": [
+      "ranch-grey-heron"
+    ],
+    "model": "/models/companions/grey-heron.glb",
+    "far": "/models/companions/grey-heron-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Grey Heron\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1125128,
+    "triangles": 14628,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Peck",
+      "Call",
+      "Fly",
+      "Glide"
+    ],
+    "sha256": "d42d81241e4f51b99d77b6f48e76fc8548672fe7a9406fec2332c18ac0e94314"
+  },
+  {
+    "id": "great-crested-grebe",
+    "name": "凤头䴙䴘",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "float",
+    "length": 0.62,
+    "legacy": [
+      "ranch-great-crested-grebe"
+    ],
+    "model": "/models/companions/great-crested-grebe.glb",
+    "far": "/models/companions/great-crested-grebe-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Great Crested Grebe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1069392,
+    "triangles": 14159,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Peck",
+      "Call",
+      "Fly",
+      "Glide"
+    ],
+    "sha256": "3d54a6036ad5e6c9af5df793077a251d5f63abeb59385fc7f1e6bb83279e1c9c"
+  },
+  {
+    "id": "mute-swan",
+    "name": "疣鼻天鹅",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "float",
+    "length": 1.15,
+    "legacy": [
+      "ranch-mute-swan"
+    ],
+    "model": "/models/companions/mute-swan.glb",
+    "far": "/models/companions/mute-swan-far.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/",
+      "credit": "\"Mute Swan\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 1092384,
+    "triangles": 14239,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Peck",
+      "Call",
+      "Fly",
+      "Glide"
+    ],
+    "sha256": "136939ed961483d2a8e7a43fcbeb1c43bdbfe518e4b3952f7e169c083cb7896d"
+  },
+  {
+    "id": "red-crowned-crane",
+    "name": "丹顶鹤",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "fly",
+    "length": 1.45,
+    "legacy": [
+      "ranch-crane",
+      "critter-crane"
+    ],
+    "model": "/models/ranch/crane.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "见仓库原动物署名",
+      "license": "CC BY 4.0",
+      "page": "/models/ranch/NOTICE.md",
+      "credit": "Original model by vinish.dev, CC BY 4.0. https://vinish.dev/free-3d-models/ Adapted for SlimeFable Web. See NOTICE.md."
+    },
+    "bytes": 1272216,
+    "triangles": 14566,
+    "clips": [
+      "Glide",
+      "Fly",
+      "Call",
+      "Peck",
+      "Walk",
+      "Idle"
+    ],
+    "sha256": "9878076a17665d7533b9c4ece7e6c2f1c6a0d2ec5ff47580e590073d6b700cd7"
+  },
+  {
+    "id": "capybara",
+    "name": "水豚",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "land",
+    "length": 1.06,
+    "legacy": [
+      "ranch-capybara",
+      "visitor-capybara"
+    ],
+    "model": "/models/ranch/capybara.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "见仓库原动物署名",
+      "license": "CC0",
+      "page": "/models/ranch/NOTICE.md",
+      "credit": "Cozy Animals 3D Models by Gamideo, CC0. https://dragofive.itch.io/cozy-animals-3d Adapted for SlimeFable Web. See NOTICE.md."
+    },
+    "bytes": 782944,
+    "triangles": 9366,
+    "clips": [
+      "swim",
+      "swimIdle",
+      "gesture",
+      "walk",
+      "idle"
+    ],
+    "sha256": "741ef35137e3fa38b82df8c7692b506032b99fd9d7936cb86617683193bb290e"
+  },
+  {
+    "id": "eurasian-otter",
+    "name": "欧亚水獭",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "land",
+    "length": 0.98,
+    "legacy": [
+      "ranch-otter",
+      "critter-otter"
+    ],
+    "model": "/models/ranch/otter.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "见仓库原动物署名",
+      "license": "CC0",
+      "page": "/models/ranch/NOTICE.md",
+      "credit": "Cozy Animals 3D Models by Gamideo, CC0. https://dragofive.itch.io/cozy-animals-3d Adapted for SlimeFable Web. See NOTICE.md."
+    },
+    "bytes": 796440,
+    "triangles": 9414,
+    "clips": [
+      "swim",
+      "swimIdle",
+      "gesture",
+      "walk",
+      "idle"
+    ],
+    "sha256": "dfffd4755b88ee33d3d9ef233bb23b42ed41ccad1df539417487b8d3cde92b17"
+  },
+  {
+    "id": "platypus",
+    "name": "鸭嘴兽",
+    "kind": "fresh",
+    "zone": "river",
+    "motion": "swim",
+    "length": 0.58,
+    "legacy": [],
+    "model": "/models/ecology/platypus.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal/Platypus.glb"
+    },
+    "bytes": 108016,
+    "triangles": 504,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "191d40cd5ae9969d22221426f5d7e15bcdc67bbaede6c24d5f5dee204df3b7d7"
+  },
+  {
+    "id": "elephantnose-fish",
+    "name": "象鼻鱼",
+    "kind": "fresh",
+    "zone": "river",
+    "motion": "swim",
+    "length": 0.33,
+    "legacy": [],
+    "model": "/models/ecology/elephantnose-fish.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal012/ElephantnoseFish.glb"
+    },
+    "bytes": 94184,
+    "triangles": 604,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "5f4c39a429af31afb53a8e345f944679a4f7188a31d88f99b4dbe821feb87d70"
+  },
+  {
+    "id": "american-bullfrog",
+    "name": "美国牛蛙",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "hop",
+    "length": 0.32,
+    "legacy": [],
+    "model": "/models/ecology/american-bullfrog.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-american-bullfrog-1ca64428",
+      "url": "https://cdn.3dassets.dev/assets/22446/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 271352,
+    "triangles": 5600,
+    "clips": [],
+    "sha256": "54e4fb90f0be0b6d31ea88954a06482009cd8a771e9444d4eb92fe9e9877c384"
+  },
+  {
+    "id": "axolotl",
+    "name": "墨西哥钝口螈",
+    "kind": "fresh",
+    "zone": "lake",
+    "motion": "swim",
+    "length": 0.37,
+    "legacy": [],
+    "model": "/models/ecology/axolotl.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/reptiles-amphibians-and-minibeasts-axolotl-dc46e579",
+      "url": "https://cdn.3dassets.dev/assets/22448/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 373380,
+    "triangles": 7728,
+    "clips": [],
+    "sha256": "289202cf9387103e8f3ba5cf756923ad90161c50bd360c58102d7a7c59840290"
+  },
+  {
+    "id": "humpback-whale",
+    "name": "座头鲸",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 11,
+    "legacy": [],
+    "model": "/models/ecology/humpback-whale.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/sea-life",
+      "url": "https://models.vinish.dev/sealife/whale.glb",
+      "credit": "\"Whale\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 502060,
+    "triangles": 12564,
+    "clips": [
+      "Swim",
+      "Blow"
+    ],
+    "sha256": "26eede0122326745250d1639093fba3883c96e0b903d353c725c9c754ac9ea21"
+  },
+  {
+    "id": "bottlenose-dolphin",
+    "name": "宽吻海豚",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 2.9,
+    "legacy": [],
+    "model": "/models/ecology/bottlenose-dolphin.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/sea-life",
+      "url": "https://models.vinish.dev/sealife/dolphin.glb",
+      "credit": "\"Dolphin\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 338496,
+    "triangles": 8696,
+    "clips": [
+      "Swim",
+      "Leap"
+    ],
+    "sha256": "07a3298f51717500f99485c47516370fac6e06c7bae378fc3837aba6b3026c66"
+  },
+  {
+    "id": "sperm-whale",
+    "name": "抹香鲸",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 12,
+    "legacy": [],
+    "model": "/models/ecology/sperm-whale.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-sperm-whale-ba965812",
+      "url": "https://cdn.3dassets.dev/assets/5860/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 79788,
+    "triangles": 1612,
+    "clips": [],
+    "sha256": "fcef743443bd36e54ff9aac75fd60d62a7b696ed19ce5c397173a56be9113b28"
+  },
+  {
+    "id": "blue-whale",
+    "name": "蓝鲸",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 19,
+    "legacy": [],
+    "model": "/models/ecology/blue-whale.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-blue-whale-fe73dc4a",
+      "url": "https://cdn.3dassets.dev/assets/5862/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 80364,
+    "triangles": 1624,
+    "clips": [],
+    "sha256": "3324b3d5c3bdff9001e7d8d769d36530ceaafcf9b165a5a568888eb46dd89af8"
+  },
+  {
+    "id": "orca",
+    "name": "虎鲸",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 6,
+    "legacy": [],
+    "model": "/models/ecology/orca.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-orca-983c3514",
+      "url": "https://cdn.3dassets.dev/assets/5861/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 96904,
+    "triangles": 1984,
+    "clips": [],
+    "sha256": "0117b79b7b4e2afb0da5f7fb500c0f7eff596140152a106f9e3c026aaa2ac242"
+  },
+  {
+    "id": "pilot-whale",
+    "name": "领航鲸",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 4.1,
+    "legacy": [],
+    "model": "/models/ecology/pilot-whale.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-pilot-whale-d80d7425",
+      "url": "https://cdn.3dassets.dev/assets/5863/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 92476,
+    "triangles": 1876,
+    "clips": [],
+    "sha256": "b3de09b922397b98518df997f3d6a0fc3a4791cbfad89014920b834a08daf727"
+  },
+  {
+    "id": "whale-shark",
+    "name": "鲸鲨",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "swim",
+    "length": 8.7,
+    "legacy": [],
+    "model": "/models/ecology/whale-shark.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-whale-shark-4fb7587f",
+      "url": "https://cdn.3dassets.dev/assets/5864/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 80012,
+    "triangles": 1616,
+    "clips": [],
+    "sha256": "e465990623fc92958f2c2f01bd858a6eb0a9aedbcf97df0b1d20f1fa9019d437"
+  },
+  {
+    "id": "basking-shark",
+    "name": "姥鲨",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "swim",
+    "length": 7.1,
+    "legacy": [],
+    "model": "/models/ecology/basking-shark.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-basking-shark-89a00fe1",
+      "url": "https://cdn.3dassets.dev/assets/5865/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 131848,
+    "triangles": 2696,
+    "clips": [],
+    "sha256": "42a74b423c310cb85d377da9c9fe44fead072205d5f7fba22c7dcc3bb82df732"
+  },
+  {
+    "id": "ocean-sunfish",
+    "name": "翻车鱼",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "swim",
+    "length": 2.6,
+    "legacy": [],
+    "model": "/models/ecology/ocean-sunfish.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-ocean-sunfish-ad65cc8b",
+      "url": "https://cdn.3dassets.dev/assets/5866/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 54924,
+    "triangles": 1092,
+    "clips": [],
+    "sha256": "1c7dda088a796477297ea6cfa8db71a0e6ee1a3c8da96546f545d17daaaaa746"
+  },
+  {
+    "id": "great-white-shark",
+    "name": "大白鲨",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "swim",
+    "length": 4.5,
+    "legacy": [],
+    "model": "/models/ecology/great-white-shark.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-great-white-shark-3cb0a8f2",
+      "url": "https://cdn.3dassets.dev/assets/5867/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 80048,
+    "triangles": 1616,
+    "clips": [],
+    "sha256": "d5542800018734416f2c5d4e09c83d221a2d73ea838218016c654a1b20eda997"
+  },
+  {
+    "id": "scalloped-hammerhead",
+    "name": "路氏双髻鲨",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "swim",
+    "length": 3.2,
+    "legacy": [],
+    "model": "/models/ecology/scalloped-hammerhead.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-scalloped-hammerhead-5ec42bda",
+      "url": "https://cdn.3dassets.dev/assets/5868/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 92208,
+    "triangles": 1868,
+    "clips": [],
+    "sha256": "3d54f7fa3f6347a5930a10575ef1feee1d860220450dd6cdd410c10cbb463e69"
+  },
+  {
+    "id": "tiger-shark",
+    "name": "鼬鲨",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "swim",
+    "length": 3.8,
+    "legacy": [],
+    "model": "/models/ecology/tiger-shark.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-tiger-shark-0de97360",
+      "url": "https://cdn.3dassets.dev/assets/5871/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 80040,
+    "triangles": 1616,
+    "clips": [],
+    "sha256": "13803931dec08f17b8c7a689be0ed79441ef6407e5b566f4209ef21aedd4fc04"
+  },
+  {
+    "id": "mako-shark",
+    "name": "灰鲭鲨",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "swim",
+    "length": 2.7,
+    "legacy": [],
+    "model": "/models/ecology/mako-shark.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-mako-shark-225df98d",
+      "url": "https://cdn.3dassets.dev/assets/5869/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 79996,
+    "triangles": 1616,
+    "clips": [],
+    "sha256": "73070778f75cbe64ddc0d0ebe79ff2d31d1c6af5f028574939876032ff744120"
+  },
+  {
+    "id": "bluefin-tuna",
+    "name": "蓝鳍金枪鱼",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "school",
+    "length": 1.4,
+    "legacy": [],
+    "model": "/models/ecology/bluefin-tuna.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-bluefin-tuna-bccc7e93",
+      "url": "https://cdn.3dassets.dev/assets/5870/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 81908,
+    "triangles": 1640,
+    "clips": [],
+    "sha256": "865f3f5e7172ce5e59f8656763ab040346914e784287fbd0dfee69498eb6b969"
+  },
+  {
+    "id": "blue-marlin",
+    "name": "蓝枪鱼",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "swim",
+    "length": 2.6,
+    "legacy": [
+      "fish-summer-marlin"
+    ],
+    "model": "/models/ecology/blue-marlin.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-blue-marlin-89ff265c",
+      "url": "https://cdn.3dassets.dev/assets/5873/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 91140,
+    "triangles": 1832,
+    "clips": [],
+    "sha256": "9c7cedcab3e9c5d282a2227221995447b8464d477267c5dd4ee0e4ff828767e6"
+  },
+  {
+    "id": "swordfish",
+    "name": "剑鱼",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "swim",
+    "length": 2.7,
+    "legacy": [
+      "fish-swordfish"
+    ],
+    "model": "/models/ecology/swordfish.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-swordfish-99498cb7",
+      "url": "https://cdn.3dassets.dev/assets/5872/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 91116,
+    "triangles": 1832,
+    "clips": [],
+    "sha256": "a8ccca0939a480db250eca9ae5c6ba79f500ef827a62ea5c45e784dde91c2986"
+  },
+  {
+    "id": "mahi-mahi",
+    "name": "鬼头刀",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "school",
+    "length": 0.95,
+    "legacy": [
+      "fish-dorado"
+    ],
+    "model": "/models/ecology/mahi-mahi.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-mahi-mahi-65ecf8f3",
+      "url": "https://cdn.3dassets.dev/assets/5874/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 81888,
+    "triangles": 1640,
+    "clips": [],
+    "sha256": "53d4199146ce9de3961deff5598dc9835d0b34816af3d99b16b66c650dadb26d"
+  },
+  {
+    "id": "barracuda",
+    "name": "梭鱼",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "school",
+    "length": 1.1,
+    "legacy": [],
+    "model": "/models/ecology/barracuda.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-barracuda-6583ed54",
+      "url": "https://cdn.3dassets.dev/assets/5875/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 81848,
+    "triangles": 1640,
+    "clips": [],
+    "sha256": "7c068c9e677f5e968808e275727882cbbf55a5e103be611928e7c6beaaa25ae4"
+  },
+  {
+    "id": "flying-fish",
+    "name": "飞鱼",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "school",
+    "length": 0.56,
+    "legacy": [
+      "fish-flying-fish"
+    ],
+    "model": "/models/ecology/flying-fish.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-flying-fish-ddebc6f7",
+      "url": "https://cdn.3dassets.dev/assets/5876/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 81920,
+    "triangles": 1640,
+    "clips": [],
+    "sha256": "0ca159fe192a48f1b9915d0146a17f75e1419d4ca8c7b2671d120e0f0d4b4ccf"
+  },
+  {
+    "id": "harbour-porpoise",
+    "name": "港湾鼠海豚",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 1.75,
+    "legacy": [],
+    "model": "/models/ecology/harbour-porpoise.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-harbour-porpoise-52f8c317",
+      "url": "https://cdn.3dassets.dev/assets/5896/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 80464,
+    "triangles": 1624,
+    "clips": [],
+    "sha256": "3ffe0006aee1671e6852cb0eb871daab65a42ad6212b7732d5942e26daf99360"
+  },
+  {
+    "id": "manta-ray",
+    "name": "蝠鲼",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 4.4,
+    "legacy": [],
+    "model": "/models/ecology/manta-ray.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-manta-ray-fab4463c",
+      "url": "https://cdn.3dassets.dev/assets/5878/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 75224,
+    "triangles": 1516,
+    "clips": [],
+    "sha256": "62a1d872ff20d74d1d0820bcc0cbde9c28f3613d3dc9e559932f2e1f93811a22"
+  },
+  {
+    "id": "southern-stingray",
+    "name": "南方魟",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 1.1,
+    "legacy": [],
+    "model": "/models/ecology/southern-stingray.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-southern-stingray-a3bd4c7a",
+      "url": "https://cdn.3dassets.dev/assets/5877/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 49184,
+    "triangles": 972,
+    "clips": [],
+    "sha256": "4565f30502f5dc6a26a836c0c86d2f4d2544349f6cdb681b87b5cbac9ed8c4ed"
+  },
+  {
+    "id": "eagle-ray",
+    "name": "鹰鳐",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 2.1,
+    "legacy": [],
+    "model": "/models/ecology/eagle-ray.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-eagle-ray-c5cabcdb",
+      "url": "https://cdn.3dassets.dev/assets/5880/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 164896,
+    "triangles": 3384,
+    "clips": [],
+    "sha256": "11e36df79bce0cf346bbd062413dd5f6031549073b2267969e2e9866f621b629"
+  },
+  {
+    "id": "green-sea-turtle",
+    "name": "绿海龟",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 1.15,
+    "legacy": [],
+    "model": "/models/ecology/green-sea-turtle.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-green-sea-turtle-6b07ba8e",
+      "url": "https://cdn.3dassets.dev/assets/5881/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 75620,
+    "triangles": 1508,
+    "clips": [],
+    "sha256": "d28f546b8ba785abdc1c27ec26e6ae38a98ea9129603cb703ae71e422d675663"
+  },
+  {
+    "id": "leatherback-turtle",
+    "name": "棱皮龟",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 1.48,
+    "legacy": [],
+    "model": "/models/ecology/leatherback-turtle.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-leatherback-turtle-5a06e8a2",
+      "url": "https://cdn.3dassets.dev/assets/5883/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 124028,
+    "triangles": 2516,
+    "clips": [],
+    "sha256": "7dc8877a87492bb383eabd977c07c48ec5657dd59b4f903abeb69d044eee4982"
+  },
+  {
+    "id": "dugong",
+    "name": "儒艮",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "whale",
+    "length": 2.7,
+    "legacy": [],
+    "model": "/models/ecology/dugong.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-dugong-1866fb5e",
+      "url": "https://cdn.3dassets.dev/assets/5899/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 117532,
+    "triangles": 2412,
+    "clips": [],
+    "sha256": "174bbc6dde3b6154418828cf70d27d34900e09c30b70a9ab40041adc22defeab"
+  },
+  {
+    "id": "giant-squid",
+    "name": "大王乌贼",
+    "kind": "sea",
+    "zone": "deep",
+    "motion": "jelly",
+    "length": 3.5,
+    "legacy": [],
+    "model": "/models/ecology/giant-squid.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-giant-squid-54115d2b",
+      "url": "https://cdn.3dassets.dev/assets/5887/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 250908,
+    "triangles": 5176,
+    "clips": [],
+    "sha256": "45c023d3815211d2fba172e9791a930908f90ad1b82e6c3ce4144f96d7f8f66b"
+  },
+  {
+    "id": "vampire-squid",
+    "name": "幽灵蛸",
+    "kind": "sea",
+    "zone": "deep",
+    "motion": "jelly",
+    "length": 0.63,
+    "legacy": [],
+    "model": "/models/ecology/vampire-squid.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-vampire-squid-b6524bb7",
+      "url": "https://cdn.3dassets.dev/assets/5885/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 217208,
+    "triangles": 4472,
+    "clips": [],
+    "sha256": "4ccce70efd8a055ee27b3cefc77df87dea26714de7951fd9b4e68b7f31753f9d"
+  },
+  {
+    "id": "anglerfish",
+    "name": "深海鮟鱇",
+    "kind": "sea",
+    "zone": "deep",
+    "motion": "swim",
+    "length": 0.81,
+    "legacy": [],
+    "model": "/models/ecology/anglerfish.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-anglerfish-b6ecb869",
+      "url": "https://cdn.3dassets.dev/assets/5890/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 110080,
+    "triangles": 2226,
+    "clips": [],
+    "sha256": "1a5d774eec6b83a630ca38fc67f5f37a0252c182f774517c6c4077c5a485a96b"
+  },
+  {
+    "id": "viperfish",
+    "name": "蝰鱼",
+    "kind": "sea",
+    "zone": "deep",
+    "motion": "swim",
+    "length": 0.7,
+    "legacy": [],
+    "model": "/models/ecology/viperfish.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-viperfish-5d0b8a68",
+      "url": "https://cdn.3dassets.dev/assets/5891/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 88008,
+    "triangles": 1752,
+    "clips": [],
+    "sha256": "7b71efccb05cb3e58b904c3e45932ebc312a7f12ab3753bf221be98ec2da7db8"
+  },
+  {
+    "id": "gulper-eel",
+    "name": "宽咽鱼",
+    "kind": "sea",
+    "zone": "deep",
+    "motion": "snake",
+    "length": 1.2,
+    "legacy": [],
+    "model": "/models/ecology/gulper-eel.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-gulper-eel-6f1ab7d8",
+      "url": "https://cdn.3dassets.dev/assets/5892/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 83576,
+    "triangles": 1704,
+    "clips": [],
+    "sha256": "1f79e7c6a88d5cb6e13102e81c1f40a0198c455f8690d56439397b0fdeea0bb5"
+  },
+  {
+    "id": "giant-isopod",
+    "name": "大王具足虫",
+    "kind": "sea",
+    "zone": "deep",
+    "motion": "bottom",
+    "length": 0.64,
+    "legacy": [],
+    "model": "/models/ecology/giant-isopod.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-giant-isopod-024a92ce",
+      "url": "https://cdn.3dassets.dev/assets/5893/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 306624,
+    "triangles": 6336,
+    "clips": [],
+    "sha256": "88b4fbb11cf7c8839b8d368eec3d24171cad785f6f5beb1a582c4957bbaf5e17"
+  },
+  {
+    "id": "clownfish",
+    "name": "小丑鱼",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "school",
+    "length": 0.37,
+    "legacy": [],
+    "model": "/models/ecology/clownfish.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/sea-life",
+      "url": "https://models.vinish.dev/sealife/reef-fish.glb",
+      "credit": "\"Reef Fish\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 204704,
+    "triangles": 6434,
+    "clips": [
+      "Swim",
+      "Dart"
+    ],
+    "sha256": "20964721a5ee0c61be455c5282ebebeb4c6da968331658023a71eca4839959ad"
+  },
+  {
+    "id": "common-octopus",
+    "name": "普通章鱼",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "bottom",
+    "length": 1.1,
+    "legacy": [],
+    "model": "/models/ecology/common-octopus.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/sea-life",
+      "url": "https://models.vinish.dev/sealife/octopus.glb",
+      "credit": "\"Octopus\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 679484,
+    "triangles": 13192,
+    "clips": [
+      "Idle",
+      "Swim"
+    ],
+    "sha256": "f7ea11b84aba87398145246a9a363fd911b46275896ac586bca2a757606a04f9"
+  },
+  {
+    "id": "moon-jellyfish",
+    "name": "海月水母",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "jelly",
+    "length": 0.53,
+    "legacy": [
+      "fish-moon-jelly"
+    ],
+    "model": "/models/ecology/moon-jellyfish.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/sea-life",
+      "url": "https://models.vinish.dev/sealife/jellyfish.glb",
+      "credit": "\"Jellyfish\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 205036,
+    "triangles": 5672,
+    "clips": [
+      "Pulse"
+    ],
+    "sha256": "eec04567b2bc25cfbc8082e1dde1db299effec7b529903f5c57c86bd3b4eea69"
+  },
+  {
+    "id": "seahorse",
+    "name": "海马",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "hover",
+    "length": 0.37,
+    "legacy": [],
+    "model": "/models/ecology/seahorse.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/sea-life",
+      "url": "https://models.vinish.dev/sealife/seahorse.glb",
+      "credit": "\"Seahorse\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 162092,
+    "triangles": 3060,
+    "clips": [
+      "Swim"
+    ],
+    "sha256": "75a163031b81136f1b360f44c5e454373225a52e4e7050e3d98a2225ca6e4396"
+  },
+  {
+    "id": "shore-crab",
+    "name": "滨海蟹",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "bottom",
+    "length": 0.58,
+    "legacy": [
+      "visitor-crab"
+    ],
+    "model": "/models/ecology/shore-crab.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "vinish.dev",
+      "license": "CC BY 4.0",
+      "page": "https://vinish.dev/free-3d-models/sea-life",
+      "url": "https://models.vinish.dev/sealife/crab.glb",
+      "credit": "\"Crab\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+    },
+    "bytes": 420808,
+    "triangles": 7328,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Snap"
+    ],
+    "sha256": "0a038d5ecc263c5485544639b6bb2504afb642c89524a40266e923eda2680ad5"
+  },
+  {
+    "id": "california-sea-lion",
+    "name": "加州海狮",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "whale",
+    "length": 2.25,
+    "legacy": [],
+    "model": "/models/ecology/california-sea-lion.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-california-sea-lion-58ed43ba",
+      "url": "https://cdn.3dassets.dev/assets/5894/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 118188,
+    "triangles": 2424,
+    "clips": [],
+    "sha256": "c80d5cdd35d6fbc0f452e7e6aa67892d4a22789bc9bd2baa3da6b8cd212faf48"
+  },
+  {
+    "id": "sea-otter",
+    "name": "海獭",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "float",
+    "length": 1.13,
+    "legacy": [],
+    "model": "/models/ecology/sea-otter.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-sea-otter-floating-27352205",
+      "url": "https://cdn.3dassets.dev/assets/5895/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 221996,
+    "triangles": 4572,
+    "clips": [],
+    "sha256": "2dcbc7cce6453d3bebb8199f98dbd0d848122322e774266cb2034c2222a13e26"
+  },
+  {
+    "id": "portuguese-man-o-war",
+    "name": "僧帽水母",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "float",
+    "length": 0.67,
+    "legacy": [],
+    "model": "/models/ecology/portuguese-man-o-war.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/open-ocean-and-deep-sea-life-portuguese-man-o-war-6b94147a",
+      "url": "https://cdn.3dassets.dev/assets/5888/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 120484,
+    "triangles": 2472,
+    "clips": [],
+    "sha256": "2f7fc84d09530d5315102705fc6d8df34b7d8a2d13f175762ed919814a640373"
+  },
+  {
+    "id": "blue-tang",
+    "name": "蓝倒吊",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "school",
+    "length": 0.52,
+    "legacy": [],
+    "model": "/models/ecology/blue-tang.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal006/BlueTang.glb"
+    },
+    "bytes": 97604,
+    "triangles": 542,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "d3a0027afdba931e3383166f8363caff4449f0cf4d929198547c823f752b4030"
+  },
+  {
+    "id": "sawfish",
+    "name": "锯鳐",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 2.65,
+    "legacy": [],
+    "model": "/models/ecology/sawfish.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal008/Sawfish.glb"
+    },
+    "bytes": 94056,
+    "triangles": 428,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "bba881b21ab190298a825843c63316511131589c98a4d3dd7947a8c0ec1408e0"
+  },
+  {
+    "id": "moorishidol",
+    "name": "镰鱼",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "school",
+    "length": 0.48,
+    "legacy": [],
+    "model": "/models/ecology/moorishidol.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal009/Moorishidol.glb"
+    },
+    "bytes": 93076,
+    "triangles": 576,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "b9ae3ef17f438f15ee59674ae4c1472dba1bea23d9b6439140fe9db5d6027194"
+  },
+  {
+    "id": "parrotfish",
+    "name": "鹦嘴鱼",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "school",
+    "length": 0.62,
+    "legacy": [],
+    "model": "/models/ecology/parrotfish.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal008/Parrotfish.glb"
+    },
+    "bytes": 99680,
+    "triangles": 602,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "ac22a6e6af4416da81aac6b3be5a0ce7dbabaaebedb4d65370b8fe37bf0b5751"
+  },
+  {
+    "id": "sweetlips",
+    "name": "胡椒鲷",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "school",
+    "length": 0.56,
+    "legacy": [],
+    "model": "/models/ecology/sweetlips.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal011/Sweetlips.glb"
+    },
+    "bytes": 100264,
+    "triangles": 770,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "7f578c3b5ff1b0ecace4d6ca08f2c463a7f4333acf02b6e0989bcf38012d9297"
+  },
+  {
+    "id": "chimaera",
+    "name": "银鲛",
+    "kind": "sea",
+    "zone": "deep",
+    "motion": "swim",
+    "length": 0.86,
+    "legacy": [],
+    "model": "/models/ecology/chimaera.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal012/Chimaera.glb"
+    },
+    "bytes": 87688,
+    "triangles": 402,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "ad556d3887ed3efff463b578993438b20a7f91e067f03c1356f62162007552bc"
+  },
+  {
+    "id": "grunt-sculpin",
+    "name": "短棘虎鱼",
+    "kind": "sea",
+    "zone": "deep",
+    "motion": "bottom",
+    "length": 0.39,
+    "legacy": [],
+    "model": "/models/ecology/grunt-sculpin.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/animal011/GruntSculpin.glb"
+    },
+    "bytes": 89908,
+    "triangles": 464,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "5e1e4d27db916bb20f296712b81eb652011990fab43e1ae277bfe226121bb926"
+  },
+  {
+    "id": "fin-whale",
+    "name": "长须鲸",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 15,
+    "legacy": [],
+    "model": "/models/ecology/fin-whale.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-fin-whale-80318f37",
+      "url": "https://cdn.3dassets.dev/assets/39328/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 138200,
+    "triangles": 8556,
+    "clips": [],
+    "sha256": "ca2ce93825772fa9548dcebac72231a6d8e6387afbbe757cbed1999f3452215a"
+  },
+  {
+    "id": "grey-whale",
+    "name": "灰鲸",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 11,
+    "legacy": [],
+    "model": "/models/ecology/grey-whale.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-grey-whale-ef7c1f90",
+      "url": "https://cdn.3dassets.dev/assets/39326/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 152168,
+    "triangles": 9444,
+    "clips": [],
+    "sha256": "d71dff11eb361b7787a08986d5d0b4628abbef8c02132ce91704a72132aed735"
+  },
+  {
+    "id": "beluga-whale",
+    "name": "白鲸",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 4,
+    "legacy": [],
+    "model": "/models/ecology/beluga-whale.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-beluga-whale-5e58750f",
+      "url": "https://cdn.3dassets.dev/assets/39327/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 124068,
+    "triangles": 8148,
+    "clips": [],
+    "sha256": "80a98d1efd0148bce949f0dedb233b122af104302fd1a8609da47489eca82dc9"
+  },
+  {
+    "id": "narwhal",
+    "name": "独角鲸",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 4.5,
+    "legacy": [],
+    "model": "/models/ecology/narwhal.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-narwhal-c38c4037",
+      "url": "https://cdn.3dassets.dev/assets/39333/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 152624,
+    "triangles": 9408,
+    "clips": [],
+    "sha256": "0e7f703965302aef02b8b1406e13f9929a94810119a59203419b7f191e111597"
+  },
+  {
+    "id": "spinner-dolphin",
+    "name": "长吻飞旋海豚",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 2,
+    "legacy": [],
+    "model": "/models/ecology/spinner-dolphin.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-spinner-dolphin-c9600d6b",
+      "url": "https://cdn.3dassets.dev/assets/39331/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 133548,
+    "triangles": 8412,
+    "clips": [],
+    "sha256": "e345b40a09a12d9e401b5cf7c3eccbc500755fd80e82178e459f87142abd35d0"
+  },
+  {
+    "id": "risso-dolphin",
+    "name": "灰海豚",
+    "kind": "sea",
+    "zone": "lane",
+    "motion": "whale",
+    "length": 2.8,
+    "legacy": [],
+    "model": "/models/ecology/risso-dolphin.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-risso-dolphin-45072853",
+      "url": "https://cdn.3dassets.dev/assets/39329/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 135620,
+    "triangles": 8364,
+    "clips": [],
+    "sha256": "b31763b7fcb6663f54be32c2c74697cd0d0840faf56a93c0fd0db555b0081a21"
+  },
+  {
+    "id": "blacktip-reef-shark",
+    "name": "黑鳍礁鲨",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "swim",
+    "length": 1.7,
+    "legacy": [],
+    "model": "/models/ecology/blacktip-reef-shark.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-blacktip-reef-shark-8d095121",
+      "url": "https://cdn.3dassets.dev/assets/39334/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 193880,
+    "triangles": 12312,
+    "clips": [],
+    "sha256": "76dd6da77c9258a2d07d8db6fe06f539bf6eb2ddf1e8db73d29c5c9da35dd3ca"
+  },
+  {
+    "id": "whitetip-reef-shark",
+    "name": "白鳍礁鲨",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "swim",
+    "length": 1.55,
+    "legacy": [],
+    "model": "/models/ecology/whitetip-reef-shark.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-whitetip-reef-shark-2c2586f4",
+      "url": "https://cdn.3dassets.dev/assets/39335/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 193236,
+    "triangles": 12312,
+    "clips": [],
+    "sha256": "a2db95307aebab5b1e26c89b442d78d0d8ecb0abfa52814d22bac8d32fec39d2"
+  },
+  {
+    "id": "nurse-shark",
+    "name": "护士鲨",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "swim",
+    "length": 2.15,
+    "legacy": [],
+    "model": "/models/ecology/nurse-shark.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-nurse-shark-4b188028",
+      "url": "https://cdn.3dassets.dev/assets/39338/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 197564,
+    "triangles": 12600,
+    "clips": [],
+    "sha256": "1f48867efae0cba8b2953613f835310cba4d08a078aa9e1e40a1fa3bac3878ad"
+  },
+  {
+    "id": "cownose-ray",
+    "name": "牛鼻鲼",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 1.3,
+    "legacy": [],
+    "model": "/models/ecology/cownose-ray.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-cownose-ray-f53e982f",
+      "url": "https://cdn.3dassets.dev/assets/39341/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 118364,
+    "triangles": 7588,
+    "clips": [],
+    "sha256": "92866eed40a16c00eb75015bfeea6226e56836a2ab112499862d0572fd6aee06"
+  },
+  {
+    "id": "bluespotted-stingray",
+    "name": "蓝点魟",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 0.86,
+    "legacy": [],
+    "model": "/models/ecology/bluespotted-stingray.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-bluespotted-stingray-644f6373",
+      "url": "https://cdn.3dassets.dev/assets/39337/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 111972,
+    "triangles": 6748,
+    "clips": [],
+    "sha256": "a9c1ba75a8aba7baab288a027ca6e1c72ec917022fda61e5e7b643234b4d477f"
+  },
+  {
+    "id": "loggerhead-turtle",
+    "name": "蠵龟",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 1.1,
+    "legacy": [],
+    "model": "/models/ecology/loggerhead-turtle.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-loggerhead-turtle-3bc323f1",
+      "url": "https://cdn.3dassets.dev/assets/39340/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 134856,
+    "triangles": 8044,
+    "clips": [],
+    "sha256": "03db7bc11d631c0dd6021ab7388ae444691bffeeb76b5a81366cd521ce2f59ec"
+  },
+  {
+    "id": "hawksbill-turtle",
+    "name": "玳瑁",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 1,
+    "legacy": [],
+    "model": "/models/ecology/hawksbill-turtle.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-hawksbill-turtle-f09f91bd",
+      "url": "https://cdn.3dassets.dev/assets/39342/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 140296,
+    "triangles": 8044,
+    "clips": [],
+    "sha256": "efe810fd81c1d90a988ac01df9d678eab58edc01c6d020ed2cc439b5cda35ca1"
+  },
+  {
+    "id": "leafy-seadragon",
+    "name": "叶海龙",
+    "kind": "sea",
+    "zone": "reef",
+    "motion": "hover",
+    "length": 0.5,
+    "legacy": [],
+    "model": "/models/ecology/leafy-seadragon.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-leafy-seadragon-cfed69e6",
+      "url": "https://cdn.3dassets.dev/assets/39346/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 181160,
+    "triangles": 10940,
+    "clips": [],
+    "sha256": "bc61c9351fa5b1881a23b6825324bc097ccefba510b4ee96964ba2822c804ea4"
+  },
+  {
+    "id": "harbour-seal",
+    "name": "港海豹",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "whale",
+    "length": 1.72,
+    "legacy": [],
+    "model": "/models/ecology/harbour-seal.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-harbour-seal-7ee4abc0",
+      "url": "https://cdn.3dassets.dev/assets/39351/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 139628,
+    "triangles": 8320,
+    "clips": [],
+    "sha256": "cdbb74988fbb0b157ca0d9fe20cb4f19e4e7ed44de54a285d46da14cc800fcbe"
+  },
+  {
+    "id": "grey-seal",
+    "name": "灰海豹",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "whale",
+    "length": 2.05,
+    "legacy": [],
+    "model": "/models/ecology/grey-seal.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-grey-seal-c5e1176b",
+      "url": "https://cdn.3dassets.dev/assets/39353/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 134040,
+    "triangles": 8320,
+    "clips": [],
+    "sha256": "ada0fe672849b0f7b3a74ebe9419e511ea90b9a37535ba7421a9332dcca6a5db"
+  },
+  {
+    "id": "lions-mane-jellyfish",
+    "name": "狮鬃水母",
+    "kind": "sea",
+    "zone": "deep",
+    "motion": "jelly",
+    "length": 1.3,
+    "legacy": [],
+    "model": "/models/ecology/lions-mane-jellyfish.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/ocean-giants-kit-lions-mane-jellyfish-71cdb2df",
+      "url": "https://cdn.3dassets.dev/assets/39355/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 195712,
+    "triangles": 12016,
+    "clips": [],
+    "sha256": "8b4a4ee67f748d45492489f67213b31458df36ef32bebe4b0abf40e336fdbef9"
+  },
+  {
+    "id": "five-arm-starfish",
+    "name": "五臂海星",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "bottom",
+    "length": 0.48,
+    "legacy": [],
+    "model": "/models/ecology/five-arm-starfish.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/underwater-reef-worlds-five-arm-star-c2c49894",
+      "url": "https://cdn.3dassets.dev/assets/7028/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 39716,
+    "triangles": 740,
+    "clips": [],
+    "sha256": "6ff1211ca622d5319e26836fb1e8d729e322dd5f96feff61de7d7435cd3e4271"
+  },
+  {
+    "id": "long-spined-urchin",
+    "name": "长棘海胆",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "bottom",
+    "length": 0.42,
+    "legacy": [],
+    "model": "/models/ecology/long-spined-urchin.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/underwater-reef-worlds-long-spined-urchin-34ff6a4a",
+      "url": "https://cdn.3dassets.dev/assets/7025/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 188288,
+    "triangles": 3040,
+    "clips": [],
+    "sha256": "6a82e796162a7730a3704bb841c4bf1cd0e906d6fdc8866ae92905a2a2408202"
+  },
+  {
+    "id": "brittle-star",
+    "name": "蛇尾",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "bottom",
+    "length": 0.42,
+    "legacy": [],
+    "model": "/models/ecology/brittle-star.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/underwater-reef-worlds-brittle-star-00cf07c3",
+      "url": "https://cdn.3dassets.dev/assets/7029/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 39676,
+    "triangles": 740,
+    "clips": [],
+    "sha256": "39e4471fed76835019d40d074ab842e7a35d5f5a012753fde99a15eb8e2d3ba4"
+  },
+  {
+    "id": "sea-cucumber",
+    "name": "海参",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "bottom",
+    "length": 0.51,
+    "legacy": [],
+    "model": "/models/ecology/sea-cucumber.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/underwater-reef-worlds-sea-cucumber-8921002a",
+      "url": "https://cdn.3dassets.dev/assets/7031/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 33224,
+    "triangles": 2440,
+    "clips": [],
+    "sha256": "e011fb67552334c1c2b5f9977c9f31a20475ef4b9dfba95c3bc89d823bb79f4c"
+  },
+  {
+    "id": "nudibranch",
+    "name": "裸鳃海蛞蝓",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "bottom",
+    "length": 0.31,
+    "legacy": [],
+    "model": "/models/ecology/nudibranch.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/underwater-reef-worlds-nudibranch-e11ba8aa",
+      "url": "https://cdn.3dassets.dev/assets/7032/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 35948,
+    "triangles": 1080,
+    "clips": [],
+    "sha256": "3f90f9ff7f0e72d306eca39cdffbee535532c5cc094c572210188780a4f19f41"
+  },
+  {
+    "id": "lobster",
+    "name": "龙虾",
+    "kind": "sea",
+    "zone": "tide",
+    "motion": "bottom",
+    "length": 0.73,
+    "legacy": [],
+    "model": "/models/ecology/lobster.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/harbor-and-tackle-lobster-9d5ce4a4",
+      "url": "https://cdn.3dassets.dev/assets/19590/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 203100,
+    "triangles": 4180,
+    "clips": [],
+    "sha256": "eba235cca6f7f8474abd1e0077794ec8fb1f1df44a913b40ce95980aa629826b"
+  },
+  {
+    "id": "triceratops",
+    "name": "三角龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 5.3,
+    "legacy": [],
+    "model": "/models/ecology/triceratops.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/dino/Triceratops.glb"
+    },
+    "bytes": 164660,
+    "triangles": 741,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "12f6a2572d870d846ff8b32f18f7f0e5819f2c8773f1b0562c590dc808c5c409"
+  },
+  {
+    "id": "stegosaurus",
+    "name": "剑龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 5.7,
+    "legacy": [],
+    "model": "/models/ecology/stegosaurus.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/dino/Stegosaurus.glb"
+    },
+    "bytes": 170408,
+    "triangles": 982,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "1c1f468813bee32c8918e1ee3e68da6d34cee4aaf84d2160c925a61c1feeef3e"
+  },
+  {
+    "id": "ankylosaurus",
+    "name": "甲龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 4.1,
+    "legacy": [],
+    "model": "/models/ecology/ankylosaurus.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/dino/Ankylosaurus.glb"
+    },
+    "bytes": 159460,
+    "triangles": 624,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "059594fe1de5de85994f26eae880609d6f09dcebe6da167a27d0424b8c14e8d5"
+  },
+  {
+    "id": "carnotaurus",
+    "name": "食肉牛龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 4.7,
+    "legacy": [],
+    "model": "/models/ecology/carnotaurus.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/dino/Carnotaurus.glb"
+    },
+    "bytes": 161068,
+    "triangles": 656,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "8fddffecd818618dadf2fb1b0022be882aaf56a9392ff19d19d70ce8d44e3047"
+  },
+  {
+    "id": "oviraptor",
+    "name": "窃蛋龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 1.75,
+    "legacy": [],
+    "model": "/models/ecology/oviraptor.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/dino/Oviraptor.glb"
+    },
+    "bytes": 186820,
+    "triangles": 1058,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "34486b4df19e4baf867d8d78cda3bf998cec2668ae10ee1c9137ad6c7354bbaf"
+  },
+  {
+    "id": "pachycephalosaurus",
+    "name": "厚头龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 2.7,
+    "legacy": [],
+    "model": "/models/ecology/pachycephalosaurus.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/dino/Pachycephalosaurus.glb"
+    },
+    "bytes": 158684,
+    "triangles": 600,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "48878df21e8738082021aeacf55d11ee80a53aa6fa49ebdba6589cc7dc1ef516"
+  },
+  {
+    "id": "tyrannosaurus",
+    "name": "霸王龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 6.8,
+    "legacy": [],
+    "model": "/models/ecology/tyrannosaurus.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/dino/Trex.glb"
+    },
+    "bytes": 154680,
+    "triangles": 520,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "11b9b92de1c9ef808896ed6bc8035b80473a8b7f925347a65021f09179af5e54"
+  },
+  {
+    "id": "pterodactylus",
+    "name": "翼手龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "fly",
+    "length": 1.45,
+    "legacy": [],
+    "model": "/models/ecology/pterodactylus.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/dino/Pterodactylus.glb"
+    },
+    "bytes": 190460,
+    "triangles": 758,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "f72c73de633cea832790bdddf06dfefeeefa89a5efb67ff1988b834b834c0ed7"
+  },
+  {
+    "id": "woolly-mammoth",
+    "name": "猛犸象",
+    "kind": "prehistoric",
+    "zone": "four",
+    "motion": "land",
+    "length": 4.8,
+    "legacy": [],
+    "model": "/models/ecology/woolly-mammoth.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-woolly-mammoth-737fa6ea",
+      "url": "https://cdn.3dassets.dev/assets/4914/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 423004,
+    "triangles": 8760,
+    "clips": [],
+    "sha256": "24ea32c1e4379c5b7e8a1b59139d8c45ecc13e2834ec30a0814c7d3313367be8"
+  },
+  {
+    "id": "smilodon",
+    "name": "剑齿虎",
+    "kind": "prehistoric",
+    "zone": "four",
+    "motion": "land",
+    "length": 2.05,
+    "legacy": [],
+    "model": "/models/ecology/smilodon.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-smilodon-9f5c8637",
+      "url": "https://cdn.3dassets.dev/assets/4916/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 239768,
+    "triangles": 4944,
+    "clips": [],
+    "sha256": "523ca70fac362da1441faabf8d3e4f54aa0acebf62b92ba56679b83cd31db867"
+  },
+  {
+    "id": "woolly-rhinoceros",
+    "name": "披毛犀",
+    "kind": "prehistoric",
+    "zone": "four",
+    "motion": "land",
+    "length": 2.95,
+    "legacy": [],
+    "model": "/models/ecology/woolly-rhinoceros.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-woolly-rhinoceros-4e3805ca",
+      "url": "https://cdn.3dassets.dev/assets/4917/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 379280,
+    "triangles": 7848,
+    "clips": [],
+    "sha256": "9b48a04191b7f5079745ee93fdca3a01b09ba820c74110ec60906e3c251a6046"
+  },
+  {
+    "id": "giant-ground-sloth",
+    "name": "大地懒",
+    "kind": "prehistoric",
+    "zone": "four",
+    "motion": "land",
+    "length": 3.2,
+    "legacy": [],
+    "model": "/models/ecology/giant-ground-sloth.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-giant-ground-sloth-eb3d0ef3",
+      "url": "https://cdn.3dassets.dev/assets/4919/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 241408,
+    "triangles": 4976,
+    "clips": [],
+    "sha256": "77e935488ad60eab9e90f5c346cdc4b6c44e363f36236575ff5bea55d4c036ea"
+  },
+  {
+    "id": "megaloceros",
+    "name": "大角鹿",
+    "kind": "prehistoric",
+    "zone": "four",
+    "motion": "land",
+    "length": 2.85,
+    "legacy": [],
+    "model": "/models/ecology/megaloceros.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-megaloceros-3186bd94",
+      "url": "https://cdn.3dassets.dev/assets/4918/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 334260,
+    "triangles": 6912,
+    "clips": [],
+    "sha256": "fd0742818947e85528eb5d9d35e0d7c7046c0474b60c81c1b81f254dde1b4675"
+  },
+  {
+    "id": "brachiosaurus",
+    "name": "腕龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 8.5,
+    "legacy": [],
+    "model": "/models/ecology/brachiosaurus.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-brachiosaurus-1f1de62d",
+      "url": "https://cdn.3dassets.dev/assets/4896/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 279688,
+    "triangles": 5776,
+    "clips": [],
+    "sha256": "8550f7c92c890a0cdbd5a490a24e3fa71c2449432048aafa29f450ca218072c7"
+  },
+  {
+    "id": "parasaurolophus",
+    "name": "副栉龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 4.5,
+    "legacy": [],
+    "model": "/models/ecology/parasaurolophus.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-parasaurolophus-24b234db",
+      "url": "https://cdn.3dassets.dev/assets/4903/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 227104,
+    "triangles": 4680,
+    "clips": [],
+    "sha256": "79af1fd9a72a63f33ceac5cecc64d82791f171e3606e324d33d7274a90a8e408"
+  },
+  {
+    "id": "velociraptor",
+    "name": "伶盗龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 1.95,
+    "legacy": [],
+    "model": "/models/ecology/velociraptor.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-velociraptor-feathered-29934bbd",
+      "url": "https://cdn.3dassets.dev/assets/4890/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 424924,
+    "triangles": 8800,
+    "clips": [],
+    "sha256": "1ee9cba2ca2180a0a3e9291def562054a420e10055f33e52051a405b05f69fbf"
+  },
+  {
+    "id": "allosaurus",
+    "name": "异特龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "land",
+    "length": 5.8,
+    "legacy": [],
+    "model": "/models/ecology/allosaurus.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-allosaurus-f3570ae2",
+      "url": "https://cdn.3dassets.dev/assets/4886/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 391688,
+    "triangles": 8080,
+    "clips": [],
+    "sha256": "051b3032fd1bb5d37f3bae2e7402cb9a1fd5e24590b32b86872a6f868880c548"
+  },
+  {
+    "id": "pteranodon",
+    "name": "无齿翼龙",
+    "kind": "prehistoric",
+    "zone": "cangque",
+    "motion": "fly",
+    "length": 4.2,
+    "legacy": [],
+    "model": "/models/ecology/pteranodon.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-pteranodon-soaring-53b9c4c3",
+      "url": "https://cdn.3dassets.dev/assets/4912/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 164180,
+    "triangles": 3352,
+    "clips": [],
+    "sha256": "1d27870519c78a4091e3a1aecb67de4bd4092c79d25d58c23c6539cc24eb0a01"
+  },
+  {
+    "id": "plesiosaurus",
+    "name": "蛇颈龙",
+    "kind": "prehistoric",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 4.4,
+    "legacy": [],
+    "model": "/models/ecology/plesiosaurus.glb",
+    "axis": "+z",
+    "source": {
+      "creator": "Gobkit",
+      "license": "CC0",
+      "page": "https://gobkit.com/freebies",
+      "url": "https://gobkit.com/freebies/dino/Plesiosaurus.glb"
+    },
+    "bytes": 157020,
+    "triangles": 644,
+    "clips": [
+      "idle",
+      "attack",
+      "dead",
+      "walk"
+    ],
+    "sha256": "89223e862136b7a559a7eed50af0860525debec843d47c98505a6ee37c745d7a"
+  },
+  {
+    "id": "ichthyosaurus",
+    "name": "鱼龙",
+    "kind": "prehistoric",
+    "zone": "reef",
+    "motion": "whale",
+    "length": 3.3,
+    "legacy": [],
+    "model": "/models/ecology/ichthyosaurus.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-ichthyosaurus-d47cb659",
+      "url": "https://cdn.3dassets.dev/assets/4911/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 82416,
+    "triangles": 1680,
+    "clips": [],
+    "sha256": "65e55ef1bbb274f6f04726faf668482bd65f7808660a95349c0014785b30a0c2"
+  },
+  {
+    "id": "mosasaurus",
+    "name": "沧龙",
+    "kind": "prehistoric",
+    "zone": "reef",
+    "motion": "swim",
+    "length": 6.8,
+    "legacy": [],
+    "model": "/models/ecology/mosasaurus.glb",
+    "axis": "auto",
+    "source": {
+      "creator": "3D Assets",
+      "license": "CC0",
+      "page": "https://3dassets.dev/assets/dinosaurs-and-prehistoric-life-mosasaurus-85b3162e",
+      "url": "https://cdn.3dassets.dev/assets/4909/v1/model.glb",
+      "generated": true
+    },
+    "bytes": 80812,
+    "triangles": 1648,
+    "clips": [],
+    "sha256": "3ee7b41e0382d9c650fff6c8df712298653451f60389b47e87b8a385f1fe7025"
+  },
+  {
+    "id": "ammonite",
+    "name": "菊石",
+    "kind": "prehistoric",
+    "zone": "reef",
+    "motion": "hover",
+    "length": 0.56,
+    "legacy": [],
+    "source": {
+      "creator": "SlimeFable Web",
+      "license": "原创",
+      "page": ""
+    },
+    "model": ""
+  },
+  {
+    "id": "trilobite",
+    "name": "三叶虫",
+    "kind": "prehistoric",
+    "zone": "reef",
+    "motion": "bottom",
+    "length": 0.56,
+    "legacy": [],
+    "source": {
+      "creator": "SlimeFable Web",
+      "license": "原创",
+      "page": ""
+    },
+    "model": ""
+  },
+  {
+    "id": "anomalocaris",
+    "name": "奇虾",
+    "kind": "prehistoric",
+    "zone": "reef",
+    "motion": "flipper",
+    "length": 1.04,
+    "legacy": [],
+    "source": {
+      "creator": "SlimeFable Web",
+      "license": "原创",
+      "page": ""
+    },
+    "model": ""
+  },
+  {
+    "id": "eurypterid",
+    "name": "板足鲎",
+    "kind": "prehistoric",
+    "zone": "reef",
+    "motion": "bottom",
+    "length": 1.12,
+    "legacy": [],
+    "source": {
+      "creator": "SlimeFable Web",
+      "license": "原创",
+      "page": ""
+    },
+    "model": ""
+  }
+]

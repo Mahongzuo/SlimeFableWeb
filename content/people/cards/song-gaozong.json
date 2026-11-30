@@ -1,0 +1,48 @@
+{
+  "id": "song-gaozong",
+  "order": 153,
+  "name": "宋高宗",
+  "island": "cangque",
+  "era": "南宋",
+  "field": "帝王",
+  "aliases": [
+    "赵构"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "灰蓝袍与白须",
+    "软帽持卷"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.88,
+    "face": "long",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#c8c2b4",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "cross-robe",
+    "cloth": "#6a7a86",
+    "trim": "#f2efe8",
+    "accent": "#8d3a32",
+    "accessory": "scarf",
+    "tool": "scroll",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "维基文库《宋史》卷二十四是高宗本纪一。",
+    "topics": [
+      {
+        "title": "高宗本纪",
+        "text": "这一卷题为本纪第二十四，高宗一。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7024"
+      },
+      {
+        "title": "单独起卷",
+        "text": "高宗本纪在《宋史》里自己起卷。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7024"
+      }
+    ]
+  }
+}

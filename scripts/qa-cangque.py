@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     results['homeControl']=p.evaluate("""()=>{const original=land.update;land.update=()=>false;
       try{return frameStats()}finally{land.update=original;}}""")
     p.evaluate("""()=>{s.teleport([-9.15,1,6.15]);o.action('launch');if(!o.run)throw Error('launch');
-      o.deckFoot.set(.05,1.29,-2.68);o.action('helm');if(o.mode!=='boat')throw Error('helm');
+      if(o.mode!=='boat'){o.deckFoot.set(.05,1.29,-2.68);o.action('helm');}if(o.mode!=='boat')throw Error('helm');
       window.sail=async points=>{
         let steps=0,nearest=Infinity;
         for(const [x,z] of points){let reached=false;

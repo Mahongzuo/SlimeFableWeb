@@ -1,0 +1,47 @@
+{
+  "id": "khadija",
+  "order": 714,
+  "name": "海底彻",
+  "island": "four-harbors",
+  "era": "麦加",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "海底彻的发髻或长发",
+    "海底彻的裙装"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.92,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "elder",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3d5c4a",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "海底彻是穆罕默德的第一位妻子，自己经商，最早信从他。约619年去世。",
+    "topics": [
+      {
+        "title": "经商",
+        "text": "她经营自己的生意。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B5%B7%E5%BA%95%E5%BD%BB"
+      },
+      {
+        "title": "最早",
+        "text": "传统把她算作最早信从的人。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B5%B7%E5%BA%95%E5%BD%BB"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "mandela",
+  "order": 814,
+  "name": "曼德拉",
+  "island": "atlantis",
+  "era": "南非",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "曼德拉的西装",
+    "曼德拉的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.92,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "纳尔逊·曼德拉，1918年生，2013年去世。他长期被囚禁，1994年任南非总统。",
+    "topics": [
+      {
+        "title": "囚禁",
+        "text": "就任之前他被囚禁多年。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%B3%E5%B0%94%E9%80%8A%C2%B7%E6%9B%BC%E5%BE%B7%E6%8B%89"
+      },
+      {
+        "title": "总统",
+        "text": "1994年他任南非总统。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%B3%E5%B0%94%E9%80%8A%C2%B7%E6%9B%BC%E5%BE%B7%E6%8B%89"
+      }
+    ]
+  }
+}

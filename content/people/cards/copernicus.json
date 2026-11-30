@@ -1,0 +1,47 @@
+{
+  "id": "copernicus",
+  "order": 125,
+  "name": "哥白尼",
+  "island": "atlantis",
+  "era": "文艺复兴",
+  "field": "天文",
+  "aliases": [
+    "Nicolaus Copernicus"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "黑帽与深色外套",
+    "手中书册"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.95,
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#3a3024",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "jacket",
+    "cloth": "#1c2430",
+    "trim": "#e6dcc8",
+    "accent": "#f4efe4",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "圣安德鲁斯数学史档案的传记题名写哥白尼生于 1473 年、卒于 1543 年，并另有生卒海报。",
+    "topics": [
+      {
+        "title": "传记上的年份",
+        "text": "传记页标题写着 1473 到 1543。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Copernicus/"
+      },
+      {
+        "title": "生卒海报",
+        "text": "同一档案有他的生卒海报。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Copernicus/poster/lived/"
+      }
+    ]
+  }
+}

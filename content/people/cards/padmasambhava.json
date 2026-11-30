@@ -1,0 +1,40 @@
+{
+  "id": "padmasambhava",
+  "order": 525,
+  "name": "莲花生",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.88,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#7a2430",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "莲花生在八世纪应邀到吐蕃。赤松德赞在位时，他和寂护一起参与桑耶寺。",
+    "topics": [
+      {
+        "title": "入藏",
+        "text": "他在赤松德赞在位时到达吐蕃。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8E%B2%E8%8A%B1%E7%94%9F"
+      },
+      {
+        "title": "桑耶寺",
+        "text": "桑耶寺的建立和他、寂护连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8E%B2%E8%8A%B1%E7%94%9F"
+      }
+    ]
+  }
+}

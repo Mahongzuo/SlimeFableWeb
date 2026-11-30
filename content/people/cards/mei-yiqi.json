@@ -1,0 +1,40 @@
+{
+  "id": "mei-yiqi",
+  "order": 478,
+  "name": "梅贻琦",
+  "island": "cangque",
+  "era": "当代",
+  "field": "教育",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "清瘦眼镜",
+    "灰西装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.82,
+    "hair": "parted",
+    "face": "long",
+    "dress": "suit",
+    "cloth": "#b7b3ac",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "梅贻琦，1889年生于天津，1962年在台北去世。他长期担任清华大学校长，西南联合大学期间也由他主持校务。",
+    "topics": [
+      {
+        "title": "清华大学",
+        "text": "他多次出任清华大学校长。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%85%E8%B4%BB%E7%90%A6"
+      },
+      {
+        "title": "西南联大",
+        "text": "西南联合大学时期，校务由他主持。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%85%E8%B4%BB%E7%90%A6"
+      }
+    ]
+  }
+}

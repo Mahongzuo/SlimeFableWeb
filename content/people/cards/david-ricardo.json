@@ -1,0 +1,42 @@
+{
+  "id": "david-ricardo",
+  "order": 402,
+  "name": "大卫·李嘉图",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "经济",
+  "aliases": [
+    "李嘉图"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "偏分金丝眼镜",
+    "深褐西装夹书"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.98,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#3d342c",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "short",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "大卫·李嘉图，1772年生于伦敦，1823年在格洛斯特郡去世。他做过证券经纪人，后来成为英国经济学家。",
+    "topics": [
+      {
+        "title": "议会席位",
+        "text": "1819年，他以波塔灵顿选区进入英国议会。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%8D%AB%C2%B7%E6%9D%8E%E5%98%89%E5%9B%BE"
+      },
+      {
+        "title": "一部书",
+        "text": "1817年，他出版《政治经济学及赋税原理》。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%8D%AB%C2%B7%E6%9D%8E%E5%98%89%E5%9B%BE"
+      }
+    ]
+  }
+}

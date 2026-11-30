@@ -1,3 +1,4 @@
+import {output} from '../audio/mix';
 import {levels} from '../../content/levels/registry';
 import {legacySources} from '../../content/legacy-sources';
 import {generateChronicle,chronicleMedal} from '../templates/chronicle';
@@ -31,7 +32,7 @@ openChapter({id,title:s.spec.title,year:Number(id.slice(5)),gate:s.spec.gate,fac
   function chime(hz:number,duration:number,level:number){if(!audio||audio.state!=='running')return;
     const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;osc.type='sine';osc.frequency.value=hz;
     gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(level,now+.012);gain.gain.exponentialRampToValueAtTime(.001,now+duration);
-    osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+duration+.02);}
+    osc.connect(gain);gain.connect(output(audio,'effects'));osc.start(now);osc.stop(now+duration+.02);}
   const art=theatre(stage,s,builders[s.story]);let flat=false,recall=false,latched=false,shotAt=-10;let safe:Vec=[...spawn];
   art.update(0,spawn[0],spawn[2]);
   return {world:art.world,spawn,checkpoint:()=>[...safe],

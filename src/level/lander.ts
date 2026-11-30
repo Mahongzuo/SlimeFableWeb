@@ -59,10 +59,10 @@ function pause() {
   if (state !== 'play' && state !== 'transmit') return;
   pausedFrom = state; state = 'pause'; interact = false; slime.pause(); ui.showHud(false); ui.panelPause();
 }
-function resume() {
+function resume(lockPointer = true) {
   if (state !== 'pause') return;
   state = pausedFrom; ui.panel(null); ui.showHud(true);
-  if (state === 'play') slime.play();
+  if (state === 'play') slime.play(lockPointer);
 }
 function fail() {
   state = 'failed'; slime.pause(); ui.showHud(false);
@@ -117,6 +117,7 @@ function updateHud() {
 // Capture jet input before the character can also turn it into a normal double jump.
 addEventListener('keydown', e => {
   if (e.code === 'Enter' && state === 'intro') start();
+  if (e.code === 'Escape' && !e.repeat && state === 'pause') { e.preventDefault(); e.stopImmediatePropagation(); resume(false); return; }
   if (e.code === 'Escape' && (state === 'play' || state === 'transmit')) { e.stopImmediatePropagation(); pause(); return; }
   if (state !== 'play') return;
   if (e.code === 'KeyF' && !e.repeat) { e.preventDefault(); interact = true; }

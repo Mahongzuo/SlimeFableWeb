@@ -1,0 +1,42 @@
+{
+  "id": "ding-ling",
+  "order": 424,
+  "name": "丁玲",
+  "island": "cangque",
+  "era": "当代",
+  "field": "文学",
+  "aliases": [
+    "蒋冰之"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "齐耳短发",
+    "靛蓝短外套"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.86,
+    "presentation": "feminine",
+    "hair": "bob",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#243e62",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "丁玲，1904年生于湖南临澧，1986年去世。原名蒋冰之。她写小说，《莎菲女士的日记》和《太阳照在桑干河上》都用她的名字出版。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "她原名蒋冰之。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%81%E7%8E%B2"
+      },
+      {
+        "title": "两部作品",
+        "text": "《莎菲女士的日记》与《太阳照在桑干河上》署她的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%81%E7%8E%B2"
+      }
+    ]
+  }
+}

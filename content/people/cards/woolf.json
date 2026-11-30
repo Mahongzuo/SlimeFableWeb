@@ -1,0 +1,47 @@
+{
+  "id": "woolf",
+  "order": 910,
+  "name": "弗吉尼亚·伍尔夫",
+  "island": "atlantis",
+  "era": "伦敦",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "弗吉尼亚·伍尔夫的发簪",
+    "弗吉尼亚·伍尔夫的手中的书"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.0,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#6b5344",
+    "accessory": "hairpin",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "弗吉尼亚·伍尔夫，1882年生，1941年去世。她写《达洛维夫人》和《一间自己的房间》。",
+    "topics": [
+      {
+        "title": "小说",
+        "text": "《达洛维夫人》是她的小说。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E5%90%89%E5%B0%BC%E4%BA%9A%C2%B7%E4%BC%8D%E5%B0%94%E5%A4%AB"
+      },
+      {
+        "title": "书名",
+        "text": "《一间自己的房间》是另一部。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E5%90%89%E5%B0%BC%E4%BA%9A%C2%B7%E4%BC%8D%E5%B0%94%E5%A4%AB"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "zhang-boduan",
+  "order": 361,
+  "name": "张伯端",
+  "island": "four-harbors",
+  "era": "宋",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "暗褐儒袍抱书"
+  ],
+  "look": {
+    "height": 1.69,
+    "build": 0.9,
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#3e2a24",
+    "trim": "#cbb892",
+    "accent": "#efe6d4",
+    "accessory": "none",
+    "tool": "book",
+    "beard": "short",
+    "skin": "#c99878",
+    "hairColor": "#241810",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《悟真篇》作者署张伯端，北宋。",
+    "topics": [
+      {
+        "title": "作者",
+        "text": "页上署作者张伯端，并标明北宋。",
+        "source": "https://zh.wikisource.org/wiki/%E6%82%9F%E7%9C%9F%E7%AF%87"
+      },
+      {
+        "title": "收录",
+        "text": "同页写本作品收录于《正统道藏》。",
+        "source": "https://zh.wikisource.org/wiki/%E6%82%9F%E7%9C%9F%E7%AF%87"
+      }
+    ]
+  }
+}

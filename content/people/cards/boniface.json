@@ -1,0 +1,40 @@
+{
+  "id": "boniface",
+  "order": 663,
+  "name": "圣博尼法斯",
+  "island": "four-harbors",
+  "era": "德意志",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圣博尼法斯的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#243044",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "圣博尼法斯大约675年生，754年在弗里西亚去世。他在德意志传教。富尔达修道院和他有关。",
+    "topics": [
+      {
+        "title": "富尔达",
+        "text": "富尔达修道院和他的传教连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E6%B3%A2%E5%B0%BC%E6%B3%95%E7%88%B5"
+      },
+      {
+        "title": "弗里西亚",
+        "text": "754年，他在弗里西亚去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E6%B3%A2%E5%B0%BC%E6%B3%95%E7%88%B5"
+      }
+    ]
+  }
+}

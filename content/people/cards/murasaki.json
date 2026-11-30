@@ -1,0 +1,48 @@
+{
+  "id": "murasaki",
+  "order": 48,
+  "name": "紫式部",
+  "island": "atlantis",
+  "era": "平安时代",
+  "field": "物语",
+  "aliases": [
+    "Murasaki Shikibu"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "及腰长发与簪",
+    "层层紫袍"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.88,
+    "face": "oval",
+    "age": "young",
+    "presentation": "feminine",
+    "hair": "long",
+    "hairColor": "#1a1210",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#5c3d6e",
+    "trim": "#f6e7c1",
+    "accent": "#c4574a",
+    "accessory": "hairpin",
+    "tool": "brush",
+    "skin": "#f0d0b4"
+  },
+  "story": {
+    "intro": "《源氏物语》的日文名是《源氏物語》。英文文献页把作者写作紫式部。",
+    "topics": [
+      {
+        "title": "先有1882年的英译",
+        "text": "维基文库列出的早期英译是1882年的《Genji Monogatari》，译者署名为 Suyematz Kenchio。",
+        "source": "https://en.wikisource.org/wiki/The_Tale_of_Genji"
+      },
+      {
+        "title": "韦利用了六卷",
+        "text": "同一页列出亚瑟·韦利的译本：从1925年的第一卷，到1944年的《梦之桥》，中间还有《圣树》《云鬓》《蓝裤》和《船上的女士》。",
+        "source": "https://en.wikisource.org/wiki/The_Tale_of_Genji"
+      }
+    ]
+  }
+}

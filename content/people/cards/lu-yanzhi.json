@@ -1,0 +1,37 @@
+{
+  "id": "lu-yanzhi",
+  "order": 495,
+  "name": "吕彦直",
+  "island": "cangque",
+  "era": "民国",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "青年短发",
+    "深色西装"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.84,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#243044",
+    "age": "young"
+  },
+  "story": {
+    "intro": "吕彦直，1894年生，1929年去世。中山陵和广州中山纪念堂的方案都出自他的手。",
+    "topics": [
+      {
+        "title": "中山陵",
+        "text": "中山陵的图案由他绘制。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%95%E5%BD%A6%E7%9B%B4"
+      },
+      {
+        "title": "纪念堂",
+        "text": "广州中山纪念堂也是他的设计。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%95%E5%BD%A6%E7%9B%B4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "xu-da",
+  "order": 214,
+  "name": "徐达",
+  "island": "cangque",
+  "era": "明",
+  "field": "将领",
+  "aliases": [
+    "天德"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "绛色短衣与卷轴"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.06,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "tunic",
+    "cloth": "#7a3038",
+    "trim": "#e6c878",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《明史》写徐达，字天德，濠人。",
+    "topics": [
+      {
+        "title": "字天德",
+        "text": "本传写徐达，字天德。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7125"
+      },
+      {
+        "title": "同卷的常遇春",
+        "text": "同一卷也列着常遇春。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7125"
+      }
+    ]
+  }
+}

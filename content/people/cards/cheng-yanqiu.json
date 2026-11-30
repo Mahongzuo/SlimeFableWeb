@@ -1,0 +1,43 @@
+{
+  "id": "cheng-yanqiu",
+  "order": 446,
+  "name": "程砚秋",
+  "island": "cangque",
+  "era": "民国",
+  "field": "戏曲",
+  "aliases": [
+    "承麟"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "长脸圆眼镜",
+    "青衫持扇"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.04,
+    "hair": "parted",
+    "face": "long",
+    "dress": "cross-robe",
+    "cloth": "#1d3a4a",
+    "accessory": "glasses",
+    "tool": "fan",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "程砚秋，1904年生于北京，1958年去世。本姓承，满族。他演京剧旦角，唱腔后来称为程派。《锁麟囊》是他的代表戏。",
+    "topics": [
+      {
+        "title": "本姓",
+        "text": "他本姓承。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%A8%8B%E7%A0%9A%E7%A7%8B"
+      },
+      {
+        "title": "锁麟囊",
+        "text": "《锁麟囊》是他常演的剧目。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%A8%8B%E7%A0%9A%E7%A7%8B"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "nizamuddin",
+  "order": 704,
+  "name": "尼扎姆丁·奥利亚",
+  "island": "four-harbors",
+  "era": "德里",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "尼扎姆丁·奥利亚的念珠",
+    "尼扎姆丁·奥利亚的长袍"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.92,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#4a4034",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "尼扎姆丁·奥利亚，1238年生，1325年在德里去世。他属于奇什蒂耶。",
+    "topics": [
+      {
+        "title": "德里",
+        "text": "他在德里讲学，也安葬在那里。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E6%89%8E%E5%A7%86%E4%B8%81%C2%B7%E5%A5%A5%E5%88%A9%E4%BA%9A"
+      },
+      {
+        "title": "道门",
+        "text": "他属于奇什蒂耶。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E6%89%8E%E5%A7%86%E4%B8%81%C2%B7%E5%A5%A5%E5%88%A9%E4%BA%9A"
+      }
+    ]
+  }
+}

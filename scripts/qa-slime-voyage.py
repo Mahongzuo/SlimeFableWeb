@@ -37,6 +37,8 @@ with sync_playwright() as pw:
     def check(expr):
         assert page.evaluate(expr), expr
     def take_helm():
+        if page.evaluate('o.mode==="boat"'):
+            return
         check('o.mode==="deck"')
         page.evaluate("""()=>{s.yaw=o.boatYaw;
           const side=o.deckFoot.x>0?'KeyA':'KeyD';

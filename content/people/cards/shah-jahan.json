@@ -1,0 +1,47 @@
+{
+  "id": "shah-jahan",
+  "order": 778,
+  "name": "沙贾汉",
+  "island": "atlantis",
+  "era": "阿格拉",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "沙贾汉的冠冕",
+    "沙贾汉的袍服"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.84,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#3d5c4a",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "沙贾汉是莫卧儿皇帝，为穆姆塔兹·玛哈尔修建泰姬陵，1666年去世。",
+    "topics": [
+      {
+        "title": "泰姬陵",
+        "text": "泰姬陵建在阿格拉。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B2%99%E8%B4%BE%E6%B1%97"
+      },
+      {
+        "title": "年份",
+        "text": "1666年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B2%99%E8%B4%BE%E6%B1%97"
+      }
+    ]
+  }
+}

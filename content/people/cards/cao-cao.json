@@ -1,0 +1,50 @@
+{
+  "id": "cao-cao",
+  "order": 197,
+  "name": "曹操",
+  "island": "cangque",
+  "era": "三国",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "墨青深衣与折扇"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 1.05,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#2a241c",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#243038",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《三国志》卷一是武帝纪，页上标出曹操。",
+    "topics": [
+      {
+        "title": "武帝纪",
+        "text": "开篇写太祖武皇帝，沛国谯人，姓曹。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B701"
+      },
+      {
+        "title": "页上的曹操",
+        "text": "这一页标出曹操。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B701"
+      }
+    ]
+  }
+}

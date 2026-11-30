@@ -1,0 +1,40 @@
+{
+  "id": "ikkyu",
+  "order": 543,
+  "name": "一休宗纯",
+  "island": "four-harbors",
+  "era": "室町",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.8,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "kasaya",
+    "cloth": "#6b3a2a",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "一休宗纯，1394年生，1481年去世。他属于大德寺一系。",
+    "topics": [
+      {
+        "title": "大德寺",
+        "text": "他和大德寺的法脉相连。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%80%E4%BC%91%E5%AE%97%E7%BA%AF"
+      },
+      {
+        "title": "狂行",
+        "text": "后人记得他不守常例的行事。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%80%E4%BC%91%E5%AE%97%E7%BA%AF"
+      }
+    ]
+  }
+}

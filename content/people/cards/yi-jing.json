@@ -1,0 +1,49 @@
+{
+  "id": "yi-jing",
+  "order": 331,
+  "name": "义净",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "行旅帽与戒疤",
+    "褐袍拄杖"
+  ],
+  "look": {
+    "height": 1.75,
+    "build": 0.9,
+    "face": "oval",
+    "age": "mature",
+    "hair": "tonsure",
+    "cap": "traveller",
+    "dress": "habit",
+    "cloth": "#6e5438",
+    "trim": "#e2d0aa",
+    "accent": "#f6efe2",
+    "accessory": "beads",
+    "tool": "staff",
+    "beard": "none",
+    "skin": "#d0a888",
+    "hairColor": "#241810",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《宋高僧传》卷一有唐京兆大荐福寺义净传。",
+    "topics": [
+      {
+        "title": "名字与籍贯",
+        "text": "传文写释义净字文明，姓张氏，范阳人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B701"
+      },
+      {
+        "title": "传题上的寺院",
+        "text": "传题写唐京兆大荐福寺。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B701"
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "anselm",
+  "order": 68,
+  "name": "坎特伯雷的安瑟伦",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "基督教思想",
+  "aliases": [
+    "Anselm of Canterbury"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "削发与斗篷",
+    "灰修士袍与书"
+  ],
+  "look": {
+    "height": 1.76,
+    "face": "long",
+    "age": "elder",
+    "hair": "tonsure",
+    "hairColor": "#c8c0b4",
+    "beard": "short",
+    "cap": "mantle",
+    "dress": "habit",
+    "cloth": "#6e7270",
+    "trim": "#efe8dc",
+    "accent": "#d8c48a",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科有安瑟伦条目。福特汉姆中世纪史料选收有他的《宣讲》。",
+    "topics": [
+      {
+        "title": "百科条目",
+        "text": "斯坦福哲学百科为安瑟伦立了专条。",
+        "source": "https://plato.stanford.edu/entries/anselm/"
+      },
+      {
+        "title": "一篇宣讲",
+        "text": "福特汉姆的史料页用他的《宣讲》作为篇名。",
+        "source": "https://sourcebooks.fordham.edu/basis/anselm-proslogium.asp"
+      }
+    ]
+  }
+}

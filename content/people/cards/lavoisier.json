@@ -1,0 +1,47 @@
+{
+  "id": "lavoisier",
+  "order": 873,
+  "name": "安托万·拉瓦锡",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "安托万·拉瓦锡的眼镜",
+    "安托万·拉瓦锡的西装"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.84,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "安托万·拉瓦锡，1743年生，1794年在巴黎被处死。他给氧命名，并说明燃烧时质量守恒。",
+    "topics": [
+      {
+        "title": "氧",
+        "text": "氧这个名字由他所定。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E6%89%98%E4%B8%87-%E6%B4%9B%E6%9C%97%C2%B7%E5%BE%B7%C2%B7%E6%8B%89%E7%93%A6%E9%94%A1"
+      },
+      {
+        "title": "巴黎",
+        "text": "1794年他在巴黎被处死。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E6%89%98%E4%B8%87-%E6%B4%9B%E6%9C%97%C2%B7%E5%BE%B7%C2%B7%E6%8B%89%E7%93%A6%E9%94%A1"
+      }
+    ]
+  }
+}

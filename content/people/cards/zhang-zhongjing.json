@@ -1,0 +1,52 @@
+{
+  "id": "zhang-zhongjing",
+  "order": 306,
+  "name": "张仲景",
+  "island": "cangque",
+  "era": "东汉",
+  "field": "医学",
+  "aliases": [
+    "张机"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "深绛袍与书册"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#6e3038",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《伤寒论》署作者张仲景，又写南阳张机。",
+    "topics": [
+      {
+        "title": "作者张仲景",
+        "text": "这一页的作者署张仲景。",
+        "source": "https://zh.wikisource.org/wiki/%E5%82%B7%E5%AF%92%E8%AB%96"
+      },
+      {
+        "title": "南阳张机",
+        "text": "同页写汉长沙太守南阳张机。",
+        "source": "https://zh.wikisource.org/wiki/%E5%82%B7%E5%AF%92%E8%AB%96"
+      }
+    ]
+  }
+}

@@ -192,7 +192,7 @@ export class DuelOpponent {
         const travel=Math.min(dist-1.1,dt*2.3);this.moved(fwd[0]*travel,fwd[2]*travel);pose='walk';
       }
       if(this.burst||this.combat.active||this.clock<this.castUntil)pose='cast';
-      if(t.hitFlash>.67)pose='hit';
+      if(t.hitFlash>.67||this.actor.combatImpact?.holding(t.id))pose='hit';
     }
     this.model.group.position.fromArray(t.position);
     this.shadow.position.set(t.position[0],.016,t.position[2]);

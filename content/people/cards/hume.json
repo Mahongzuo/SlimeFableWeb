@@ -1,0 +1,47 @@
+{
+  "id": "hume",
+  "order": 997,
+  "name": "大卫·休谟",
+  "island": "atlantis",
+  "era": "爱丁堡",
+  "field": "哲学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "大卫·休谟的学者帽",
+    "大卫·休谟的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.76,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#2f4f5c",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "大卫·休谟，1711年生于爱丁堡，1776年去世。他写《人性论》。",
+    "topics": [
+      {
+        "title": "人性论",
+        "text": "《人性论》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%8D%AB%C2%B7%E4%BC%91%E8%B0%9F"
+      },
+      {
+        "title": "爱丁堡",
+        "text": "他生于爱丁堡。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%8D%AB%C2%B7%E4%BC%91%E8%B0%9F"
+      }
+    ]
+  }
+}

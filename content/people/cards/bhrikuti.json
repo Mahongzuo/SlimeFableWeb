@@ -1,0 +1,41 @@
+{
+  "id": "bhrikuti",
+  "order": 567,
+  "name": "尺尊公主",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高髻发簪",
+    "项饰"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "cross-robe",
+    "cloth": "#8e2438",
+    "age": "young"
+  },
+  "story": {
+    "intro": "尺尊公主来自尼婆罗，远嫁松赞干布。拉萨的寺院传统把大昭寺和她、文成公主连在一起。",
+    "topics": [
+      {
+        "title": "尼婆罗",
+        "text": "她从尼婆罗嫁到吐蕃。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BA%E5%B0%8A%E5%85%AC%E4%B8%BB"
+      },
+      {
+        "title": "大昭寺",
+        "text": "大昭寺的传说把建寺和她连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BA%E5%B0%8A%E5%85%AC%E4%B8%BB"
+      }
+    ]
+  }
+}

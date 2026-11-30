@@ -1,0 +1,47 @@
+{
+  "id": "katherine-johnson",
+  "order": 895,
+  "name": "凯瑟琳·约翰逊",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "凯瑟琳·约翰逊的眼镜",
+    "凯瑟琳·约翰逊的发髻"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 1.0,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "凯瑟琳·约翰逊，1918年生，2020年去世。她在美国国家航空航天局计算飞行轨道。",
+    "topics": [
+      {
+        "title": "轨道",
+        "text": "她的工作是计算飞行轨道。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%87%AF%E7%91%9F%E7%90%B3%C2%B7%E7%BA%A6%E7%BF%B0%E9%80%8A"
+      },
+      {
+        "title": "年份",
+        "text": "2020年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%87%AF%E7%91%9F%E7%90%B3%C2%B7%E7%BA%A6%E7%BF%B0%E9%80%8A"
+      }
+    ]
+  }
+}

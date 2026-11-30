@@ -1,0 +1,49 @@
+{
+  "id": "urabe-kanemigi",
+  "order": 723,
+  "name": "卜部兼右",
+  "island": "four-harbors",
+  "era": "京都",
+  "field": "神道",
+  "aliases": [
+    "吉田兼右"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "卜部兼右的发髻",
+    "卜部兼右的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#5c4a32",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "卜部兼右也称吉田兼右，是吉田家的当主，1573年去世。日记称《兼右卿记》，另有《神祇正宗秘要》。",
+    "topics": [
+      {
+        "title": "日记",
+        "text": "《兼右卿记》是他的日记。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%89%E7%94%B0%E5%85%BC%E5%8F%B3"
+      },
+      {
+        "title": "家名",
+        "text": "卜部是吉田家早先的姓。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%89%E7%94%B0%E5%85%BC%E5%8F%B3"
+      }
+    ]
+  }
+}

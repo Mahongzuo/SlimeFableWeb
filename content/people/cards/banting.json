@@ -1,0 +1,47 @@
+{
+  "id": "banting",
+  "order": 861,
+  "name": "弗雷德里克·班廷",
+  "island": "atlantis",
+  "era": "加拿大",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "弗雷德里克·班廷的眼镜",
+    "弗雷德里克·班廷的深色西装"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.88,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "elder",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "弗雷德里克·班廷，1891年生，1941年去世。他的研究使胰岛素用于治疗糖尿病，1923年获诺贝尔奖。",
+    "topics": [
+      {
+        "title": "胰岛素",
+        "text": "胰岛素因此被用于治疗糖尿病。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E9%9B%B7%E5%BE%B7%E9%87%8C%E5%85%8B%C2%B7%E7%8F%AD%E5%BB%B7"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1923年他获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E9%9B%B7%E5%BE%B7%E9%87%8C%E5%85%8B%C2%B7%E7%8F%AD%E5%BB%B7"
+      }
+    ]
+  }
+}

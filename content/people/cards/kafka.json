@@ -1,0 +1,47 @@
+{
+  "id": "kafka",
+  "order": 908,
+  "name": "弗兰茨·卡夫卡",
+  "island": "atlantis",
+  "era": "布拉格",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "弗兰茨·卡夫卡的手中的书",
+    "弗兰茨·卡夫卡的外套"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.84,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#4a3d5c",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "弗兰茨·卡夫卡，1883年生于布拉格，1924年去世。他写《变形记》和《审判》。",
+    "topics": [
+      {
+        "title": "变形记",
+        "text": "《变形记》是他的小说。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E5%85%B0%E8%8C%A8%C2%B7%E5%8D%A1%E5%A4%AB%E5%8D%A1"
+      },
+      {
+        "title": "审判",
+        "text": "《审判》是另一部。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E5%85%B0%E8%8C%A8%C2%B7%E5%8D%A1%E5%A4%AB%E5%8D%A1"
+      }
+    ]
+  }
+}

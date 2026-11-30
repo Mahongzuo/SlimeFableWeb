@@ -1,0 +1,47 @@
+{
+  "id": "marco-polo",
+  "order": 833,
+  "name": "马可波罗",
+  "island": "atlantis",
+  "era": "威尼斯",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "马可波罗的旅途帽",
+    "马可波罗的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "马可波罗，1254年生于威尼斯，1324年去世。他到过元世祖的朝廷，游记以他的名字流传。",
+    "topics": [
+      {
+        "title": "朝廷",
+        "text": "他到过忽必烈的朝廷。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%8F%AF%C2%B7%E6%B3%A2%E7%BD%97"
+      },
+      {
+        "title": "游记",
+        "text": "游记以他的名字流传。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%8F%AF%C2%B7%E6%B3%A2%E7%BD%97"
+      }
+    ]
+  }
+}

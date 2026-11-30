@@ -1,0 +1,40 @@
+{
+  "id": "asanga",
+  "order": 522,
+  "name": "无著",
+  "island": "four-harbors",
+  "era": "古印度",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.96,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#3d3428",
+    "accessory": "none",
+    "tool": "scroll",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "无著大约生活在四世纪。他阐述瑜伽行一派，弟弟是世亲。",
+    "topics": [
+      {
+        "title": "瑜伽行",
+        "text": "瑜伽行一派的论述从他传下来。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%97%A0%E8%91%97"
+      },
+      {
+        "title": "弟弟",
+        "text": "世亲是他的弟弟。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%97%A0%E8%91%97"
+      }
+    ]
+  }
+}

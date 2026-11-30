@@ -1,0 +1,47 @@
+{
+  "id": "puccini",
+  "order": 955,
+  "name": "贾科莫·普契尼",
+  "island": "atlantis",
+  "era": "意大利",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "贾科莫·普契尼的围巾",
+    "贾科莫·普契尼的外套"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.0,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#5c4a32",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "贾科莫·普契尼，1858年生，1924年去世。他写《波希米亚人》《蝴蝶夫人》和未完成的《图兰朵》。",
+    "topics": [
+      {
+        "title": "蝴蝶夫人",
+        "text": "《蝴蝶夫人》是他的歌剧。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BE%E7%A7%91%E8%8E%AB%C2%B7%E6%99%AE%E5%A5%91%E5%B0%BC"
+      },
+      {
+        "title": "图兰朵",
+        "text": "《图兰朵》在他去世时尚未完成。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BE%E7%A7%91%E8%8E%AB%C2%B7%E6%99%AE%E5%A5%91%E5%B0%BC"
+      }
+    ]
+  }
+}

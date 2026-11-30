@@ -1,0 +1,39 @@
+{
+  "id": "yan-yangchu",
+  "order": 475,
+  "name": "晏阳初",
+  "island": "cangque",
+  "era": "当代",
+  "field": "教育",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "背头",
+    "深蓝西装夹书"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#1c3050",
+    "tool": "book",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "晏阳初，生于四川巴中，1990年在纽约去世。他推行平民教育，二十世纪三十年代在河北定县做乡村试验。",
+    "topics": [
+      {
+        "title": "巴中人",
+        "text": "他是四川巴中人。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%99%8F%E9%98%B3%E5%88%9D"
+      },
+      {
+        "title": "定县",
+        "text": "河北定县是他做乡村平民教育试验的地方。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%99%8F%E9%98%B3%E5%88%9D"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "wu-jianquan",
+  "order": 509,
+  "name": "吴鉴泉",
+  "island": "cangque",
+  "era": "民国",
+  "field": "武艺",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "清瘦短髭",
+    "深灰长衫"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.86,
+    "hair": "parted",
+    "face": "long",
+    "dress": "scholar",
+    "cloth": "#4a4e55",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "吴鉴泉，1870年生，1942年在上海去世。他是吴全佑的儿子，后来到上海传授，这一脉称为吴氏。",
+    "topics": [
+      {
+        "title": "家传",
+        "text": "他的父亲是吴全佑。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%B4%E9%89%B4%E6%B3%89"
+      },
+      {
+        "title": "上海",
+        "text": "晚年他在上海授拳。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%B4%E9%89%B4%E6%B3%89"
+      }
+    ]
+  }
+}

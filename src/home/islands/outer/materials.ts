@@ -1,30 +1,47 @@
 import * as T from 'three';
 import {SEA_LEVEL} from '../../layout';
 import {mountainMaterial} from '../cangque/mountain-material';
-import {IslandShadows,patchIslandShadows} from '../cangque/shadows';
+import {IslandShadows,islandShadowShader,patchIslandShadows} from '../cangque/shadows';
 import {islandMagicFieldShader,islandMagicUniforms} from '../../../magic/environment-surfaces';
 import type {SiteMap} from './maps';
 import {IslandAssets} from './assets';
 
-import {sourceMaterials} from './source-materials';
+import {atlantisCityGround,sourceMaterials} from './source-materials';
 import {atlantisFalls} from './atlantis-falls';
 
 export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,signal:AbortSignal,shadows:IslandShadows){
- const [raw,canopy,grain,noise,slopes,visibility]=await Promise.all([assets.read('ground-mask'),texture('canopy.webp'),texture('stone.webp'),texture('terrain-noise.png'),texture('terrain-slopes.png'),map.id==='four-harbors'?assets.read('court-occlusion'):undefined]);
+ const [raw,canopy,grain,noise,slopes,waves,visibility]=await Promise.all([assets.read('ground-mask'),texture('canopy.webp'),texture('stone.webp'),texture('terrain-noise.png'),texture('terrain-slopes.png'),texture('canal-waves.webp'),map.id==='four-harbors'?assets.read('court-occlusion'):undefined]);
  async function texture(file:string){
    const res=await fetch(new URL('ocean/cangque/'+file,document.baseURI),{signal});
    if(!res.ok)throw Error('海岛纹理 '+file);
    return createImageBitmap(await res.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
  }
- if(signal.aborted){for(const b of [canopy,grain,noise,slopes])b.close();signal.throwIfAborted();}
- const leaf=new T.Texture(canopy),stone=new T.Texture(grain),mask=new T.DataTexture(new Uint8Array(raw),1024,1024);
- for(const tex of [leaf,stone,mask]){tex.flipY=false;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;tex.needsUpdate=true;}
+ if(signal.aborted){for(const b of [canopy,grain,noise,slopes,waves])b.close();signal.throwIfAborted();}
+ const leaf=new T.Texture(canopy),stone=new T.Texture(grain),mask=new T.DataTexture(new Uint8Array(raw),1024,1024),canalWaves=new T.Texture(waves);
+ for(const tex of [leaf,stone,mask,canalWaves]){tex.flipY=false;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;tex.needsUpdate=true;}
+ canalWaves.wrapS=canalWaves.wrapT=T.RepeatWrapping;
+ leaf.anisotropy=2;
  stone.wrapS=stone.wrapT=T.RepeatWrapping;
  const courtAO=visibility?new T.Data3DTexture(new Uint8Array(visibility),256,112,256):null;
  if(courtAO){courtAO.format=T.RGBAFormat;courtAO.minFilter=courtAO.magFilter=T.LinearFilter;courtAO.needsUpdate=true;}
  const terrainNoise=new T.Texture(noise),terrainSlopes=new T.Texture(slopes),dry=new T.DataTexture(new Uint8Array(4),1,1);
  for(const t of [terrainNoise,terrainSlopes]){t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;}dry.needsUpdate=true;
- const uniforms={terrainNoise:{value:terrainNoise},terrainSlopes:{value:terrainSlopes},falls:{value:dry},...islandMagicUniforms(ctx),atlas:{value:leaf},grain:{value:stone},mask:{value:mask},siteTime:ctx.U.uTime??{value:0}};
+ const uniforms={terrainNoise:{value:terrainNoise},terrainSlopes:{value:terrainSlopes},falls:{value:dry},...islandMagicUniforms(ctx),atlas:{value:leaf},grain:{value:stone},mask:{value:mask},siteTime:ctx.U.uTime??{value:0},
+   sitePlantQuality:{value:0},siteLeafPixels:{value:256},siteSun:ctx.U.uSunDir??{value:new T.Vector3(0,1,0)},siteDaylight:ctx.U.uDaylight??{value:1}};
+ let highLeaf:T.Texture|undefined,requestedHigh=false;
+ function setQuality(quality:number){
+   uniforms.sitePlantQuality.value=quality;
+   uniforms.atlas.value=quality>=.65&&highLeaf?highLeaf:leaf;
+   uniforms.siteLeafPixels.value=uniforms.atlas.value===leaf?256:512;
+   if(quality<.65||requestedHigh)return;
+   requestedHigh=true;
+   texture('canopy-high.webp').then(image=>{
+    if(signal.aborted){image.close();return;}
+    highLeaf=new T.Texture(image);
+    highLeaf.flipY=false;highLeaf.generateMipmaps=true;highLeaf.anisotropy=4;highLeaf.needsUpdate=true;
+    setQuality(uniforms.sitePlantQuality.value);
+   }).catch(e=>{if(!signal.aborted)console.warn(map.name,'精细叶片图集',e);});
+ }
  const center='vec3('+map.center[0].toFixed(3)+','+SEA_LEVEL.toFixed(3)+','+map.center[1].toFixed(3)+')';
  const attr='attribute float sourceAO; varying float siteAO; attribute vec4 sourceMat; varying vec4 siteMat; varying vec3 cqPosition; varying vec4 siteTint; varying vec3 siteLocal,siteBase;';
  const vertex=`siteAO=sourceAO;siteBase=color.rgb;siteLocal=position;vec4 w=vec4(transformed,1.);siteTint=vec4(1.,1.,1.,-1.);
@@ -35,18 +52,26 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
  siteTint=vec4(fract(instanceColor.rgb),floor(instanceColor.r));
  #endif
  cqPosition=(modelMatrix*w).xyz-${center};siteMat=sourceMat;`;
- const card=`vec2 cardUV=(vec2(mod(id-32.,4.),floor((id-32.)/4.))+siteMat.yz*.98+.01)/vec2(4.,3.);
+ const leafUniforms='uniform float sitePlantQuality,siteLeafPixels,siteDaylight;uniform vec3 siteSun;\n';
+ const card=`float tile=id-32.;
+ vec2 cardUV=(vec2(mod(tile,4.),floor(tile/4.))+siteMat.yz*.98+.01)/vec2(4.,3.);
  vec4 card=texture2D(atlas,cardUV);vec2 edge=abs(siteMat.yz-.5)*2.;
- if(card.a*(1.-smoothstep(.75,1.,max(edge.x,edge.y)))<.33)discard;`;
+ bool vine=tile==6.||tile>=8.;
+ float span=vine?min(length(dFdx(siteMat.yz)),length(dFdy(siteMat.yz))):max(length(dFdx(siteMat.yz)),length(dFdy(siteMat.yz)));
+ float cutout=sitePlantQuality<.45?.33:.46-.045*clamp(log2(max(1.,span*siteLeafPixels)),0.,4.);
+ if(card.a*(1.-smoothstep(vine?.95:.75,1.,max(edge.x,edge.y)))<cutout)discard;`;
  function surfaceMaterial(layer:'solid'|'terrain'|'plant',family=0){
  const main=new T.MeshStandardMaterial({vertexColors:true,side:layer==='plant'?T.DoubleSide:T.FrontSide,roughness:.73,fog:false});
+ const atlantis=map.id==='atlantis';
  main.customProgramCacheKey=()=>map.id+'-'+layer+'-'+family;
  main.onBeforeCompile=shader=>{
    shader.defines={...shader.defines,[layer==='plant'?'SITE_PLANT':layer==='terrain'?'SITE_TERRAIN':'SITE_SOLID']:1};
+   if(atlantis)shader.defines.SITE_ATLANTIS=1;
    Object.assign(shader.uniforms,uniforms);
    if(courtAO&&layer==='solid'){shader.defines.FOUR_COURT=1;shader.uniforms.courtAO={value:courtAO};}
    shader.vertexShader=attr+'\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+vertex);
-   shader.fragmentShader='varying float siteAO; varying vec4 siteMat; varying vec3 cqPosition; varying vec4 siteTint; varying vec3 siteLocal,siteBase; uniform float siteTime;uniform sampler2D atlas,grain,mask,falls;\nvec3 landColor(){return vec3(.12,.17,.06);}\n'+(layer==='terrain'?mountainMaterial+islandMagicFieldShader:layer==='solid'?'uniform sampler2D terrainNoise,terrainSlopes;\n'+sourceMaterials(family):'')+shader.fragmentShader;
+   shader.fragmentShader='varying float siteAO; varying vec4 siteMat; varying vec3 cqPosition; varying vec4 siteTint; varying vec3 siteLocal,siteBase; uniform float siteTime;uniform sampler2D atlas,grain,mask,falls;\nvec3 landColor(){return vec3(.12,.17,.06);}\n'+(layer==='terrain'?mountainMaterial+islandMagicFieldShader+(atlantis?atlantisCityGround:''):layer==='solid'?'uniform sampler2D terrainNoise,terrainSlopes;\n'+sourceMaterials(family):'')+'\n'+shader.fragmentShader;
+   if(layer==='plant')shader.fragmentShader=leafUniforms+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`float id=floor(siteMat.x*255.+.5);vec3 wp=cqPosition+${center};
      vec2 lp=mat2(${Math.cos(map.yaw).toFixed(8)},${Math.sin(map.yaw).toFixed(8)},${(-Math.sin(map.yaw)).toFixed(8)},${Math.cos(map.yaw).toFixed(8)})*cqPosition.xz;
      float rock=texture2D(grain,lp*.085+cqPosition.yy*.061).r;
@@ -55,22 +80,37 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
      #ifdef SITE_PLANT
      if(id>=32.&&id<64.){
        ${card}
-       diffuseColor.rgb=siteTint.rgb*(.56+.78*card.r);
+       float grain=vine?card.b:siteMat.w;
+       diffuseColor.rgb=siteTint.rgb*(.55+.75*card.r)*mix(vec3(1.12,1.03,.85),vec3(.85,.97,1.02),grain);
+       rough=vine?.42:.50;
+       if(vine) {
+         vec3 n=inverseTransformDirection(normalize(vNormal),viewMatrix);
+         macroN=normalize(n+.23*(sin(grain*25.)*vec3(1.,0.,0.)+cos(grain*25.)*vec3(0.,0.,1.)));
+       }
        if(card.g>.5){const vec3 blossoms[8]=vec3[8](vec3(.52,.08,.24),vec3(.80,.36,.50),vec3(.42,.30,.66),vec3(.26,.32,.66),vec3(.70,.68,.62),vec3(.60,.12,.34),vec3(.52,.40,.72),vec3(.84,.50,.58));vec3 petal=blossoms[int(clamp(siteTint.a,0.,7.))];
-         diffuseColor.rgb=petal*(.6+.55*card.r)*clamp(dot(siteTint.rgb,vec3(1.8)),0.,1.);}
+         diffuseColor.rgb=petal*(.75+.6*card.r)*(.84+.3*grain)*clamp(dot(siteTint.rgb,vec3(3.)),0.,1.);}
      }else if(id==7.)diffuseColor.rgb=vec3(.17,.12,.08);
      #elif defined(SITE_TERRAIN)
      {
        vec4 m=texture2D(mask,(lp+1024.)/2048.);if(any(greaterThan(abs(lp),vec2(1024.))))m=vec4(0.);
-       float turf=(1.-max(m.r,m.g))*(1.-m.b)*smoothstep(.6,2.4,cqPosition.y);
-       vec4 grainA=texture2D(terrainNoise,lp*.45),grainB=texture2D(terrainNoise,lp*2.7);
-       vec3 lawn=mix(vec3(.07,.115,.035),vec3(.15,.18,.06),smoothstep(.3,.7,texture2D(terrainNoise,lp*.06).r+(grainA.g-.3)*.4))*(.7+.6*grainB.a)*(.85+.3*grainA.a);
-       vec3 soil=mix(vec3(.69,.66,.58)*(.85+.3*grainA.r),lawn,turf);
-       soil=mix(soil,mix(vec3(.16,.095,.04),vec3(.23,.32,.074),m.a),m.b);
-       vec3 n=abs(normalize(cross(dFdx(cqPosition),dFdy(cqPosition))));
-       float cliff=smoothstep(.35,.82,1.-n.y)*smoothstep(16.,80.,cqPosition.y);
-       diffuseColor.rgb=mix(soil,vec3(.43,.43,.38)*(.69+.36*rock+.1*sin(cqPosition.y*.25+rock*3.)),cliff);
-       if(id==10.&&cqPosition.y>22.){float h;vec3 nw=inverseTransformDirection(normalize(vNormal),viewMatrix);diffuseColor.rgb=mountain(vec3(lp.x,cqPosition.y,lp.y),nw,h,rough,macroN);}
+       #ifdef SITE_ATLANTIS
+       if(id==13.){
+         float beds=m.a*(1.-smoothstep(419.,420.,length(lp)));
+         atlantisGround(vec3(lp.x,cqPosition.y,lp.y),vec4(m.r,beds,m.g,0.),diffuseColor.rgb,rough,metal,bump);
+       }
+       else
+       #endif
+       {
+         float turf=(1.-max(m.r,m.g))*(1.-m.b)*smoothstep(.6,2.4,cqPosition.y);
+         vec4 grainA=texture2D(terrainNoise,lp*.45),grainB=texture2D(terrainNoise,lp*2.7);
+         vec3 lawn=mix(vec3(.07,.115,.035),vec3(.15,.18,.06),smoothstep(.3,.7,texture2D(terrainNoise,lp*.06).r+(grainA.g-.3)*.4))*(.7+.6*grainB.a)*(.85+.3*grainA.a);
+         vec3 soil=mix(vec3(.69,.66,.58)*(.85+.3*grainA.r),lawn,turf);
+         soil=mix(soil,mix(vec3(.16,.095,.04),vec3(.23,.32,.074),m.a),m.b);
+         vec3 n=abs(normalize(cross(dFdx(cqPosition),dFdy(cqPosition))));
+         float cliff=smoothstep(.35,.82,1.-n.y)*smoothstep(16.,80.,cqPosition.y);
+         diffuseColor.rgb=mix(soil,vec3(.43,.43,.38)*(.69+.36*rock+.1*sin(cqPosition.y*.25+rock*3.)),cliff);
+         if(id==10.&&cqPosition.y>22.){float h;vec3 nw=inverseTransformDirection(normalize(vNormal),viewMatrix);diffuseColor.rgb=mountain(vec3(lp.x,cqPosition.y,lp.y),nw,h,rough,macroN);}
+       }
        vec4 field=magicField(wp.xz);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.036,.021,.012),field.r);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.53,.72,.81),field.g*.8);
      }
      #else
@@ -101,6 +141,15 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
      #endif
      reflectedLight.indirectDiffuse*=visibility;reflectedLight.indirectSpecular*=mix(.34,1.,visibility);`);
    patchIslandShadows(shader,shadows,true);
+   if(layer==='plant')shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+     if(id>=32.&&id<64.&&sitePlantQuality>=.45){
+       vec3 viewSun=normalize(mat3(viewMatrix)*siteSun);
+       float through=pow(max(0.,dot(normalize(vViewPosition),-viewSun)),3.);
+       float rim=.35+.65*max(0.,dot(-geometryNormal,viewSun));
+       float lit=.25+.75*mix(1.,cqFarShadow(cqPosition,vec3(0.,1.,0.)),cqShadowsReady);
+       outgoingLight+=diffuseColor.rgb*vec3(1.1,1.02,.69)*through*rim*siteDaylight*lit*.70;
+     }
+     #include <opaque_fragment>`);
  };
  return main;
  }
@@ -108,9 +157,9 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
  const main=[...Array.from({length:7},(_,family)=>surfaceMaterial('solid',family)),land];
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
  depth.onBeforeCompile=shader=>{
-   shader.uniforms.atlas=uniforms.atlas;
+   Object.assign(shader.uniforms,{atlas:uniforms.atlas,sitePlantQuality:uniforms.sitePlantQuality,siteLeafPixels:uniforms.siteLeafPixels});
    shader.vertexShader='attribute vec4 sourceMat; varying vec4 siteMat;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsiteMat=sourceMat;');
-   shader.fragmentShader='varying vec4 siteMat; uniform sampler2D atlas;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nfloat id=floor(siteMat.x*255.+.5);if(id>=32.&&id<64.){'+card+'}');
+   shader.fragmentShader=leafUniforms+'varying vec4 siteMat; uniform sampler2D atlas;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nfloat id=floor(siteMat.x*255.+.5);if(id>=32.&&id<64.){'+card+'}');
  };
  const crystal=new T.MeshPhysicalMaterial({fog:false,color:0xfbf6e7,transmission:.94,ior:1.52,thickness:6.2,dispersion:.22,roughness:.065,envMapIntensity:1.45});
  crystal.onBeforeCompile=sh=>{
@@ -181,6 +230,13 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
      }`);
    mat.needsUpdate=true;
  }
- return {main,land,plant,depth,crystal,petal,glass,cascade,tintRingWater,dispose(){courtAO?.dispose();for(const m of [...main,plant,depth,crystal,petal,glass,cascade,leaf,stone,mask,terrainNoise,terrainSlopes,dry])m.dispose();for(const b of [canopy,grain,noise,slopes])b.close();}};
+ function finishCanal(mat:T.ShaderMaterial){
+  mat.defines.SOURCE_ISLAND_CANAL=1;
+  Object.assign(mat.uniforms,shadows.uniforms,{uCanalCenter:{value:new T.Vector3(map.center[0],SEA_LEVEL,map.center[1])},tCanalNoise:uniforms.terrainNoise,uCanalQuality:uniforms.sitePlantQuality});
+  mat.fragmentShader='#include <packing>\n#define SITE_COMPACT_SHADOW\n'+islandShadowShader+
+   '\nuniform vec3 uCanalCenter;uniform sampler2D tCanalNoise;uniform float uCanalQuality;\n'+mat.fragmentShader;
+  mat.needsUpdate=true;
+ }
+ return {main,land,plant,depth,crystal,petal,glass,cascade,tintRingWater,finishCanal,canalWaves,setQuality,dispose(){courtAO?.dispose();highLeaf?.image.close();highLeaf?.dispose();for(const m of [...main,plant,depth,crystal,petal,glass,cascade,leaf,stone,mask,terrainNoise,terrainSlopes,dry,canalWaves])m.dispose();for(const b of [canopy,grain,noise,slopes,waves])b.close();}};
 }
 

@@ -1,0 +1,50 @@
+{
+  "id": "tan-sitong",
+  "order": 243,
+  "name": "谭嗣同",
+  "island": "cangque",
+  "era": "清",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "束发无冠",
+    "玄青深衣与卷轴"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.96,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#1c2430",
+    "trim": "#d7c27a",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#d7a888"
+  },
+  "story": {
+    "intro": "维基文库《谭嗣同集》的作者署谭嗣同。",
+    "topics": [
+      {
+        "title": "作者谭嗣同",
+        "text": "这一集的作者署谭嗣同，并标明清朝。",
+        "source": "https://zh.wikisource.org/wiki/%E8%AD%9A%E5%97%A3%E5%90%8C%E9%9B%86"
+      },
+      {
+        "title": "寥天一阁文",
+        "text": "开卷题作寥天一阁文。",
+        "source": "https://zh.wikisource.org/wiki/%E8%AD%9A%E5%97%A3%E5%90%8C%E9%9B%86"
+      }
+    ]
+  }
+}

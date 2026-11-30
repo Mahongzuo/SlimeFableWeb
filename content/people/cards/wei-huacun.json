@@ -1,0 +1,43 @@
+{
+  "id": "wei-huacun",
+  "order": 575,
+  "name": "魏华存",
+  "island": "four-harbors",
+  "era": "晋",
+  "field": "道教",
+  "aliases": [
+    "魏夫人"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "发髻发簪",
+    "交领道袍"
+  ],
+  "look": {
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "cross-robe",
+    "cloth": "#6a3a58",
+    "age": "mature",
+    "height": 1.6,
+    "build": 0.8
+  },
+  "story": {
+    "intro": "魏华存，252年生，334年去世。上清派尊她为魏夫人。",
+    "topics": [
+      {
+        "title": "魏夫人",
+        "text": "上清派称她魏夫人。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%AD%8F%E5%8D%8E%E5%AD%98"
+      },
+      {
+        "title": "上清",
+        "text": "上清一派把她放在传承的前面。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%AD%8F%E5%8D%8E%E5%AD%98"
+      }
+    ]
+  }
+}

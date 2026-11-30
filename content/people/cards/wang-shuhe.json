@@ -1,0 +1,50 @@
+{
+  "id": "wang-shuhe",
+  "order": 307,
+  "name": "王叔和",
+  "island": "cangque",
+  "era": "魏晋",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "灰蓝短衣与卷轴"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.96,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "jacket",
+    "cloth": "#5d6a72",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《脉经》的作者署王叔和。",
+    "topics": [
+      {
+        "title": "作者王叔和",
+        "text": "这一页的作者署王叔和。",
+        "source": "https://zh.wikisource.org/wiki/%E8%84%88%E7%B6%93"
+      },
+      {
+        "title": "序的起句",
+        "text": "序的起句写着脉理精微。",
+        "source": "https://zh.wikisource.org/wiki/%E8%84%88%E7%B6%93"
+      }
+    ]
+  }
+}

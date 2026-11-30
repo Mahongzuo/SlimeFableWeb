@@ -1,0 +1,50 @@
+{
+  "id": "therese-lisieux",
+  "order": 72,
+  "name": "利雪的德兰",
+  "island": "four-harbors",
+  "era": "十九世纪",
+  "field": "基督教",
+  "aliases": [
+    "小德兰",
+    "Thérèse of Lisieux"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "年轻的头纱",
+    "白边黑袍与珠串"
+  ],
+  "look": {
+    "height": 1.56,
+    "build": 0.74,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "young",
+    "hair": "bun",
+    "hairColor": "#3a2a1e",
+    "cap": "veil",
+    "dress": "habit",
+    "cloth": "#f7f4ee",
+    "trim": "#1c1c1c",
+    "accent": "#f3e4ec",
+    "accessory": "beads",
+    "tool": "none",
+    "brows": "arched",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "基督教经典文库刊有利雪的德兰的《一个灵魂的故事》，并分出续页。",
+    "topics": [
+      {
+        "title": "灵魂的故事",
+        "text": "文库把这本书题为 Story of a Soul。",
+        "source": "https://www.ccel.org/ccel/therese/autobio.html"
+      },
+      {
+        "title": "故事的续页",
+        "text": "同一自传在文库中有单独的续页。",
+        "source": "https://www.ccel.org/ccel/therese/autobio.ii.html"
+      }
+    ]
+  }
+}

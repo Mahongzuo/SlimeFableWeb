@@ -1,0 +1,39 @@
+{
+  "id": "fu-baoshi",
+  "order": 444,
+  "name": "傅抱石",
+  "island": "cangque",
+  "era": "当代",
+  "field": "书画",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "偏分微须",
+    "深蓝长衫持笔"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "hair": "parted",
+    "dress": "scholar",
+    "cloth": "#243652",
+    "tool": "brush",
+    "beard": "short",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "傅抱石，1904年生于南昌，1965年去世。他到日本学过美术。1959年，他和关山月合作大幅国画《江山如此多娇》。",
+    "topics": [
+      {
+        "title": "留学",
+        "text": "二十世纪三十年代，他在日本学美术。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%82%85%E6%8A%B1%E7%9F%B3"
+      },
+      {
+        "title": "合作画",
+        "text": "1959年，他与关山月合作《江山如此多娇》。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%82%85%E6%8A%B1%E7%9F%B3"
+      }
+    ]
+  }
+}

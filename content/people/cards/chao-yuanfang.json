@@ -1,0 +1,50 @@
+{
+  "id": "chao-yuanfang",
+  "order": 310,
+  "name": "巢元方",
+  "island": "cangque",
+  "era": "隋",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "深茶袍与书册"
+  ],
+  "look": {
+    "height": 1.75,
+    "build": 1.06,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#4a3428",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《诸病源候论》的作者署巢元方，并写着公元614年。",
+    "topics": [
+      {
+        "title": "作者巢元方",
+        "text": "这一页的作者署巢元方，并标明隋。",
+        "source": "https://zh.wikisource.org/wiki/%E8%AB%B8%E7%97%85%E6%BA%90%E5%80%99%E8%AB%96"
+      },
+      {
+        "title": "公元614年",
+        "text": "同页写着公元614年。",
+        "source": "https://zh.wikisource.org/wiki/%E8%AB%B8%E7%97%85%E6%BA%90%E5%80%99%E8%AB%96"
+      }
+    ]
+  }
+}

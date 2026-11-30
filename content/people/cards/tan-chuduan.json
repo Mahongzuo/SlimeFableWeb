@@ -1,0 +1,49 @@
+{
+  "id": "tan-chuduan",
+  "order": 364,
+  "name": "谭处端",
+  "island": "four-harbors",
+  "era": "金",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "道髻短须",
+    "灰绿袍挂珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.9,
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#3a4038",
+    "trim": "#d8c8a4",
+    "accent": "#f4efe4",
+    "accessory": "beads",
+    "tool": "staff",
+    "beard": "short",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《元史》卷二百二把他和马钰、刘处玄等人列在一起。",
+    "topics": [
+      {
+        "title": "同门",
+        "text": "丘处机与马钰、谭处端、刘处玄、王处一、郝大通、孙不二同师。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7202"
+      },
+      {
+        "title": "老师",
+        "text": "同页写他们同师重阳王真人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7202"
+      }
+    ]
+  }
+}

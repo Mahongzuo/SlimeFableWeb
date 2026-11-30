@@ -1,10 +1,10 @@
-import {changeShells} from '../life/shell-wallet';
+import {changeShells,initializeWallet} from '../life/shell-wallet';
 import {ensureHome, type LifeData} from '../life/state';
 
-/** Only state owned by a build transaction is journalled. Crop clocks outside a removed bed keep running. */
+/** Only state owned by a build transaction is journalled. Crop clocks and daily quest completions stay intact. */
 function capture(life: LifeData) {
-  const {placed,paving,expansions,xp,level,unlocks,daily,souvenirSlots,voxels,machines}=ensureHome(life);
-  return structuredClone({placed,paving,expansions,xp,level,unlocks,daily,souvenirSlots,voxels,machines,coins:life.coins,plots:life.plots});
+  const {placed,paving,strokes,expansions,xp,level,unlocks,souvenirSlots,voxels,machines,fishing}=ensureHome(life);
+  return structuredClone({placed,paving,strokes,expansions,xp,level,unlocks,souvenirSlots,voxels,machines,ponds:fishing?.ponds??{},coins:life.coins,earned:initializeWallet(life),plots:life.plots});
 }
 type Snapshot=ReturnType<typeof capture>;
 type Change={before:Snapshot;after:Snapshot};
@@ -23,9 +23,15 @@ export class BuildHistory {
     const change=(redo?this.forward:this.back).pop();
     if(!change)return false;
     const target=redo?change.after:change.before,other=redo?change.before:change.after;
-    const {plots,coins,...home}=structuredClone(target);
+    const {plots,ponds,coins,earned,...home}=structuredClone(target);
     if (!changeShells(life, coins-other.coins, 'refund')) { (redo?this.forward:this.back).push(change); return false; }
+    life.earnedShells=Math.max(0,(life.earnedShells??0)+earned-other.earned);
     Object.assign(ensureHome(life),home);
+    const livePonds=life.home?.fishing?.ponds;
+    if(livePonds)for(const id of new Set([...Object.keys(ponds),...Object.keys(other.ponds)])){
+      if(JSON.stringify(ponds[id])===JSON.stringify(other.ponds[id]))continue;
+      if(id in ponds)livePonds[id]=ponds[id];else delete livePonds[id];
+    }
     for(const id of new Set([...Object.keys(plots),...Object.keys(other.plots)])){
       if(JSON.stringify(plots[id])===JSON.stringify(other.plots[id]))continue;
       if(id in plots)life.plots[id]=plots[id];else delete life.plots[id];

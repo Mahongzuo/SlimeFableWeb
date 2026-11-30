@@ -1,0 +1,49 @@
+{
+  "id": "minamoto-yoritomo",
+  "order": 373,
+  "name": "源赖朝",
+  "island": "atlantis",
+  "era": "镰仓",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "冠冕短须",
+    "近黑袍执扇"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.06,
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#1c2830",
+    "trim": "#c6a56a",
+    "accent": "#f3ead8",
+    "accessory": "sash",
+    "tool": "fan",
+    "beard": "short",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《吾妻镜》从镰仓幕府初代将军源赖朝记起。",
+    "topics": [
+      {
+        "title": "记到第几代",
+        "text": "同页写到第六代将军宗尊亲王，共六代。",
+        "source": "https://zh.wikisource.org/wiki/%E5%90%BE%E5%A6%BB%E9%8F%A1"
+      },
+      {
+        "title": "起讫年份",
+        "text": "编年从治承四年（1180年）记到文永三年（1266年）。",
+        "source": "https://zh.wikisource.org/wiki/%E5%90%BE%E5%A6%BB%E9%8F%A1"
+      }
+    ]
+  }
+}

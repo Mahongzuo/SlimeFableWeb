@@ -1,0 +1,42 @@
+{
+  "id": "kronstadt",
+  "order": 642,
+  "name": "克朗施塔得",
+  "island": "four-harbors",
+  "era": "俄罗斯",
+  "field": "基督教",
+  "aliases": [
+    "约翰·克朗施塔得"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "克朗施塔得的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#3d3428",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "约翰·克朗施塔得，1829年生，1908年去世。他在喀琅施塔得做堂区神父。",
+    "topics": [
+      {
+        "title": "堂区",
+        "text": "他的堂区在喀琅施塔得。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E9%BE%99%E6%96%BD%E5%A1%94%E7%89%B9%E7%9A%84%E7%BA%A6%E7%BF%B0"
+      },
+      {
+        "title": "年代",
+        "text": "他生活到二十世纪初。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E9%BE%99%E6%96%BD%E5%A1%94%E7%89%B9%E7%9A%84%E7%BA%A6%E7%BF%B0"
+      }
+    ]
+  }
+}

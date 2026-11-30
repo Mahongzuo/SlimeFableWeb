@@ -1,0 +1,50 @@
+{
+  "id": "pingyang-princess",
+  "order": 223,
+  "name": "平阳公主",
+  "island": "cangque",
+  "era": "唐",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "双髻簪花",
+    "茜红外衣与折扇"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.9,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "young",
+    "hair": "twin-bun",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#a84848",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "hairpin",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e8c0a8"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》写柴绍所娶，即平阳公主。",
+    "topics": [
+      {
+        "title": "即平阳公主",
+        "text": "本页写妻之以女，即平阳公主。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B758"
+      },
+      {
+        "title": "柴绍之妻",
+        "text": "这一句写在柴绍的传里。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B758"
+      }
+    ]
+  }
+}

@@ -350,7 +350,7 @@ export function upgradeFishingRod(life: LifeData): {ok: boolean; tier: number; r
   const next = ROD_TIERS.find(r => r.tier === f.rodTier + 1);
   if (!next) return {ok: false, tier: f.rodTier, reason: '已拥有最高级钓竿'};
   if (life.coins < next.price) return {ok: false, tier: f.rodTier, reason: `贝壳不足（升级「${next.name}」需要 ${next.price} 🐚）`};
-  changeShells(life, -(next.price), 'spend');
+  changeShells(life, -(next.price), 'spend', 'shop');
   f.rodTier = next.tier;
   return {ok: true, tier: f.rodTier};
 }

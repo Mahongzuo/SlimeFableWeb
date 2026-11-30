@@ -4,8 +4,38 @@ import {freshLife} from '../src/life/state';
 import {bindSportSite,sportLand,computeDynamicFrontier} from '../src/world/expansion';
 import {disciplines,entrants,settleSport,sportsLog,reward,trainingFactors,type Sport} from '../src/life/sports';
 import {SportsMatch} from '../src/home/sports-match';
+import {poolFittingBoxes} from '../src/home/sports-park';
+import {createWorld} from '../src/slime/world';
 import {buildOceanFluidVolumes,collectTerritoryRects} from '../src/world/island-coast';
 const rest={dx:0,dz:0,held:false};
+test('floating lane lines block lateral swimming without acting as a floor',()=>{
+  const pool={x:51,y:.79,z:128},level=pool.y-.152,foot=level-.16;
+  const boxes=poolFittingBoxes(pool);
+  const world=createWorld({boxes,indexBoxes:true,
+    surfaces:[{min:[pool.x-13,pool.z-8],max:[pool.x+13,pool.z+8],height:pool.y-1.6}],
+    fluids:[{min:[pool.x-12.5,pool.z-7.5],max:[pool.x+12.5,pool.z+7.5],level,sink:.16}],
+  });
+  const ropes=boxes.filter(b=>b.name.endsWith('LaneRope'));
+  assert.equal(ropes.length,5);
+  for(const rope of ropes){
+    const z=(rope.min[2]+rope.max[2])/2;
+    for(const side of [-1,1]){
+      const hit=world.moveCapsule([pool.x,foot,z+.85*side],[0,0,-1.7*side],.22,.52);
+      assert.ok(hit.squeezed&&side*(hit.position[2]-z)>.30);
+      const along=world.moveCapsule(hit.position,[2,0,0],.22,.52);
+      assert.ok(along.position[0]>pool.x+1.98&&Math.abs(along.position[2]-hit.position[2])<.001);
+    }
+    assert.equal(world.support(pool.x,z,foot),foot);
+    assert.equal(world.support(pool.x,z,Infinity,true),pool.y-1.6);
+    const under=world.moveCapsule([pool.x,foot-.72,z+.85],[0,0,-1.7],.22,.50);
+    assert.ok(!under.squeezed&&under.position[2]<z-.8);
+  }
+  for(const rail of boxes.filter(b=>!b.name.endsWith('LaneRope'))){
+    const x=(rail.min[0]+rail.max[0])/2,z=(rail.min[2]+rail.max[2])/2;
+    const hit=world.moveCapsule([x-.40,(rail.min[1]+rail.max[1])/2,z],[.8,0,0],.22,.52);
+    assert.ok(hit.squeezed&&hit.position[0]<x-.24);
+  }
+});
 test('both narrow tidal inlets beside a relocated sports causeway retain water up to every land edge',()=>{
   const tiles=freshLife().home!.expansions;
   tiles.push({id:'exp-e-n',gx:1,gz:1,theme:'meadow',unlockedAt:1});

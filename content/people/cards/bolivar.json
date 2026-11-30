@@ -1,0 +1,47 @@
+{
+  "id": "bolivar",
+  "order": 800,
+  "name": "玻利瓦尔",
+  "island": "atlantis",
+  "era": "南美",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "玻利瓦尔的短外套",
+    "玻利瓦尔的腰间的带子"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 1.0,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "玻利瓦尔参与南美数国脱离西班牙的独立，1830年去世。人们称他解放者。",
+    "topics": [
+      {
+        "title": "称呼",
+        "text": "解放者是人们给他的称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E8%92%99%C2%B7%E7%8E%BB%E5%88%A9%E7%93%A6%E5%B0%94"
+      },
+      {
+        "title": "年份",
+        "text": "1830年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E8%92%99%C2%B7%E7%8E%BB%E5%88%A9%E7%93%A6%E5%B0%94"
+      }
+    ]
+  }
+}

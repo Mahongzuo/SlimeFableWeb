@@ -1,4 +1,6 @@
 import './ui.css';
+import './watercolor-theme.css';
+import {initWatercolorTheme} from './watercolor-assets';
 import type {SlimeCharacter} from '../slime/character';
 import {mountSlimeHud} from './slime-hud';
 import type {QuestView} from '../game/quest';
@@ -8,6 +10,7 @@ export interface LevelHandlers {start(): void; resume(): void; restart(): void; 
 export class LevelUI {
   readonly root: HTMLElement; private toastTimer = 0; private speechTimer = 0; private h: LevelHandlers;
   constructor(h: LevelHandlers, private kicker: string) {
+    initWatercolorTheme();
     this.h = h; const root = this.root = document.createElement('div'); root.id = 'game-ui';
     root.innerHTML = `<div class="hud hidden"><div class="quest card grain"></div>
       <div class="hud-buttons"><button class="icon-btn" data-act="pause"><span class="key">Esc</span>暂停</button></div>

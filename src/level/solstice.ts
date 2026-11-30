@@ -170,14 +170,14 @@ function start() {
   setTimeout(() => ui.banner(`${dayLabel(day)} · ${year}`, spec.title), 320);
 }
 
-function resume() {
+function resume(lockPointer = true) {
   if (phase === 'done') {
     location.reload();
     return;
   }
   phase = 'play';
   ui.panel(null);
-  slime.play();
+  slime.play(lockPointer);
   ui.showHud(true);
 }
 
@@ -273,6 +273,7 @@ function handleContextAction() {
 
 addEventListener('keydown', e => {
   if (e.code === 'Enter' && phase === 'intro') start();
+  if (e.code === 'Escape' && !e.repeat && phase === 'pause') { e.preventDefault(); resume(false); return; }
   if (e.code === 'KeyF' && !e.repeat && phase === 'play') handleContextAction();
 });
 

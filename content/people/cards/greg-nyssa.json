@@ -1,0 +1,42 @@
+{
+  "id": "greg-nyssa",
+  "order": 622,
+  "name": "额我略·尼撒",
+  "island": "four-harbors",
+  "era": "卡帕多西亚",
+  "field": "基督教",
+  "aliases": [
+    "尼撒的额我略"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "额我略·尼撒的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#5a4034",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "尼撒的额我略大约335年生，395年去世。他是该撒利亚的巴西流的弟弟，做过尼撒的主教。",
+    "topics": [
+      {
+        "title": "兄弟",
+        "text": "巴西流是他的哥哥。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E6%92%92%E7%9A%84%E9%A2%9D%E6%88%91%E7%95%A5"
+      },
+      {
+        "title": "教区",
+        "text": "他的教区是尼撒。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E6%92%92%E7%9A%84%E9%A2%9D%E6%88%91%E7%95%A5"
+      }
+    ]
+  }
+}

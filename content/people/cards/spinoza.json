@@ -1,0 +1,47 @@
+{
+  "id": "spinoza",
+  "order": 996,
+  "name": "巴鲁赫·斯宾诺莎",
+  "island": "atlantis",
+  "era": "阿姆斯特丹",
+  "field": "哲学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "巴鲁赫·斯宾诺莎的学者帽",
+    "巴鲁赫·斯宾诺莎的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#4a3d5c",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "巴鲁赫·斯宾诺莎，1632年生于阿姆斯特丹，1677年去世。他写《伦理学》，以磨镜片为生，并被犹太社团开除。",
+    "topics": [
+      {
+        "title": "伦理学",
+        "text": "《伦理学》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B7%B4%E9%B2%81%E8%B5%AB%C2%B7%E6%96%AF%E5%AE%BE%E8%AF%BA%E8%8E%8E"
+      },
+      {
+        "title": "阿姆斯特丹",
+        "text": "他生于阿姆斯特丹。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B7%B4%E9%B2%81%E8%B5%AB%C2%B7%E6%96%AF%E5%AE%BE%E8%AF%BA%E8%8E%8E"
+      }
+    ]
+  }
+}

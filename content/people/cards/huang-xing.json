@@ -1,0 +1,50 @@
+{
+  "id": "huang-xing",
+  "order": 240,
+  "name": "黄兴",
+  "island": "cangque",
+  "era": "近代",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽短须",
+    "暗赤短褐与手杖"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.08,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#6e2e32",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库收有一篇电文，作者署黄兴，日期是1916年5月9日。",
+    "topics": [
+      {
+        "title": "作者黄兴",
+        "text": "这一页的作者署黄兴。",
+        "source": "https://zh.wikisource.org/wiki/%E9%BB%83%E8%88%88%E4%BF%83%E8%A2%81%E4%B8%96%E5%87%B1%E9%80%80%E4%BD%8D%E8%81%B2%E6%98%8E%E9%9B%BB"
+      },
+      {
+        "title": "电文日期",
+        "text": "页上的日期是1916年5月9日。",
+        "source": "https://zh.wikisource.org/wiki/%E9%BB%83%E8%88%88%E4%BF%83%E8%A2%81%E4%B8%96%E5%87%B1%E9%80%80%E4%BD%8D%E8%81%B2%E6%98%8E%E9%9B%BB"
+      }
+    ]
+  }
+}

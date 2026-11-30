@@ -1,5 +1,6 @@
 import type {SpawnedPackModel} from './model-pack';
 import {climateMaterial} from './climate-material';
+import {homeSurfaceMaterial} from './architecture-surfaces';
 
 /**
  * Clean, zero-Z-fighting procedural 3D models for all interactive Home POIs & farm beds.
@@ -13,13 +14,13 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
     if (climate && !extra.transparent && !extra.emissive) climateMaterial(m, 'structure');
     return m;
   };
-  const stone = mat(0xcfc8b8, 0.88);
-  const darkStone = mat(0x7e8782, 0.88);
-  const wood = mat(0x966b44, 0.82);
-  const darkWood = mat(0x6b4a2e, 0.85);
-  const tile = mat(0x4f665f, 0.78);
-  const red = mat(0xa63f32, 0.72);
-  const cream = mat(0xf0e9d9, 0.86);
+  const stone = homeSurfaceMaterial('stone', 0xcfc8b8);
+  const darkStone = homeSurfaceMaterial('stone', 0x7e8782);
+  const wood = homeSurfaceMaterial('timber', 0xa67b53);
+  const darkWood = homeSurfaceMaterial('timber', 0x775337);
+  const tile = homeSurfaceMaterial('clay', 0x4f665f);
+  const red = homeSurfaceMaterial('paint', 0xa63f32);
+  const cream = homeSurfaceMaterial('plaster', 0xf0e9d9, {mapping: 'face'});
   const waterMat = mat(0x52c7e8, 0.22, {metalness: 0.1, emissive: 0x164a63, emissiveIntensity: 0.35}, false);
   const gold = mat(0xe6b85c, 0.35, {metalness: 0.35, emissive: 0x5a3e0d, emissiveIntensity: 0.25}, false);
 
@@ -40,8 +41,9 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
     const d = isLarge ? 2.9 : isStone ? 2.3 : 1.9;
     const h = isStone ? 0.36 : 0.32;
     const t = isStone ? 0.16 : 0.12;
-    const rimMat = isStone ? mat(0xb8b2a6, 0.88) : mat(isLarge ? 0x7d5836 : 0x996d46, 0.82);
-    const postMat = isStone ? mat(0x969084, 0.86) : darkWood;
+    const rimMat = isStone ? homeSurfaceMaterial('brick', 0xb8b2a6, {mapping: 'face'})
+      : homeSurfaceMaterial('timber', isLarge ? 0x8d6947 : 0xa77c50, {mapping: 'box'});
+    const postMat = isStone ? homeSurfaceMaterial('stone', 0x969084) : darkWood;
     const wallH = h + 0.06, wallY = wallH * 0.5 - 0.06, innerD = d - t * 2;
     add(new T.BoxGeometry(w, wallH, t), rimMat, 0, wallY, d * 0.5 - t * 0.5);
     add(new T.BoxGeometry(w, wallH, t), rimMat, 0, wallY, -d * 0.5 + t * 0.5);
@@ -77,7 +79,7 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
   } else if (kind === 'procedural-kiln') {
     // Storybook Brick Baking Kiln & Smoker
     add(new T.BoxGeometry(2.1, 0.72, 1.65), stone, 0, 0.36, 0);
-    add(new T.SphereGeometry(0.82, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xb85d40, 0.85), -0.18, 0.72, 0);
+    add(new T.SphereGeometry(0.82, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), homeSurfaceMaterial('brick', 0xb85d40), -0.18, 0.72, 0);
     add(new T.BoxGeometry(0.48, 0.44, 0.12), mat(0xff8c3a, 0.3, {emissive: 0xff6b22, emissiveIntensity: 0.95}, false), -0.18, 0.95, 0.78);
     add(new T.CylinderGeometry(0.20, 0.24, 1.1, 10), darkStone, 0.68, 1.27, -0.35);
     add(new T.CylinderGeometry(0.28, 0.24, 0.12, 10), tile, 0.68, 1.88, -0.35);
@@ -86,14 +88,14 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
     for (const sx of [-0.36, 0.36]) for (const sz of [-0.36, 0.36]) {
       add(new T.BoxGeometry(0.10, 0.34, 0.10), darkWood, sx, 0.17, sz);
     }
-    add(new T.BoxGeometry(0.92, 0.52, 0.92), mat(0xd8a852, 0.82), 0, 0.60, 0);
+    add(new T.BoxGeometry(0.92, 0.52, 0.92), homeSurfaceMaterial('paint', 0xd8a852), 0, 0.60, 0);
     add(new T.BoxGeometry(0.98, 0.08, 0.98), darkWood, 0, 0.90, 0);
     add(new T.ConeGeometry(0.76, 0.38, 4).rotateY(Math.PI / 4), tile, 0, 1.13, 0);
     add(new T.OctahedronGeometry(0.12, 0), gold, 0, 1.46, 0, 'spin-crystal');
   } else if (kind === 'procedural-preserver') {
     // Glazed Celadon Aging Jar on stone stand
     add(new T.CylinderGeometry(0.62, 0.68, 0.20, 14), stone, 0, 0.10, 0);
-    add(new T.CylinderGeometry(0.44, 0.50, 0.76, 14), mat(0x74a395, 0.35, {metalness: 0.12}), 0, 0.58, 0);
+    add(new T.CylinderGeometry(0.44, 0.50, 0.76, 14), homeSurfaceMaterial('glaze', 0x74a395), 0, 0.58, 0);
     add(new T.CylinderGeometry(0.48, 0.48, 0.10, 14), darkWood, 0, 1.01, 0);
     add(new T.SphereGeometry(0.11, 8, 8), gold, 0, 1.14, 0, 'spin-crystal');
   } else if (kind === 'procedural-loom') {
@@ -127,7 +129,7 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
     for (const ang of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
       add(new T.CylinderGeometry(0.04, 0.04, 1.5, 6), darkWood, Math.cos(ang) * 0.62, 1.03, Math.sin(ang) * 0.62);
     }
-    add(new T.SphereGeometry(1.02, 16, 12), red, 0, 2.72, 0);
+    add(new T.SphereGeometry(1.02, 16, 12), mat(0xa63f32, .88), 0, 2.72, 0);
     add(new T.TorusGeometry(0.95, 0.07, 6, 16).rotateX(Math.PI / 2), gold, 0, 2.72, 0);
     add(new T.SphereGeometry(0.24, 10, 8), mat(0xffa43b, 0.3, {emissive: 0xff7b22, emissiveIntensity: 1.0}, false), 0, 1.52, 0, 'spin-crystal');
   } else if (kind === 'procedural-waystone') {
@@ -159,7 +161,7 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
     }
     add(new T.BoxGeometry(3.5, 1.65, 0.20), wood, 0, 1.04, -1.35);
     add(new T.BoxGeometry(4.35, 0.16, 3.35), darkWood, 0, 2.22, 0);
-    add(new T.ConeGeometry(2.95, 0.95, 4).rotateY(Math.PI / 4), red, 0, 2.78, 0);
+    add(new T.ConeGeometry(2.95, 0.95, 4).rotateY(Math.PI / 4), homeSurfaceMaterial('clay', 0xa63f32), 0, 2.78, 0);
   } else if (kind === 'procedural-fishpond') {
     // Ecological Fish Pond (separated stone embankment + depressed water plane)
     const w = 3.6, d = 3.0, t = 0.34, h = 0.46;

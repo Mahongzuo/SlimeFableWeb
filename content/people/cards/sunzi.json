@@ -1,0 +1,52 @@
+{
+  "id": "sunzi",
+  "order": 250,
+  "name": "孙子",
+  "island": "cangque",
+  "era": "春秋",
+  "field": "思想",
+  "aliases": [
+    "孙武"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽短须",
+    "旧褐短衣与手杖"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.04,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "tunic",
+    "cloth": "#6b5344",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《史记》写孙子武，齐人。",
+    "topics": [
+      {
+        "title": "齐人",
+        "text": "本传写孙子武者，齐人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7065"
+      },
+      {
+        "title": "吴起同卷",
+        "text": "这一卷题作孙子吴起列传。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7065"
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import {islandLookAt} from '../islands/outer/maps';
+import {islandDayGrade,islandLookAt} from '../islands/outer/maps';
 import {marineHorizon} from './marine-horizon';
 import {OCEAN_CAUSTICS_GLSL} from './ocean-light';
 import * as THREE from 'three';
@@ -47,6 +47,7 @@ uniform float uOvercast;
 uniform vec3 uWaveNormal;
 uniform float uCamDepth;
 uniform float uOuterAir;
+uniform float uIslandDayGrade;
 
 const float PI = 3.14159265359;
 
@@ -161,7 +162,24 @@ void main() {
     vec3 blueSky=texture2D(tSkyView,dirToSkyUV(normalize(vec3(-sunDir.z,.1,sunDir.x)))).rgb*vec3(1.07,1.,.93);
     vec3 inscatter=mix(clearSky,blueSky,.39*exp(-od*.00015));
     inscatter*=mix(vec3(1.),vec3(1.10,.98,.78),uDaylight*(1.-smoothstep(.10,.55,sunDir.y)));
-    col=mix(homeAir,col*trans+inscatter*(1.-exp(-od*.00033)),islandAir);
+    vec3 atmospheric=mix(homeAir,col*trans+inscatter*(1.-exp(-od*.00033)),islandAir);
+    // In clear weather the horizon LUT describes the bright sky behind an island.
+    // Retain the illuminated surface colour where that sky would swamp distant land.
+    float outerLand=smoothstep(320.,750.,length(worldPos.xz))*smoothstep(300.,1000.,dist)*(1.-seaGrade);
+    float mist=max(smoothstep(.00008,.00029,uFogDensity),smoothstep(.55,.95,uOvercast));
+    float airy=1.-exp(-max(0.,dist-250.)*.000085);
+    vec3 luma=vec3(.2126,.7152,.0722);
+    vec3 air=mix(fogCol,inscatter,islandAir);
+    float limit=dot(col,luma)*1.65+mix(.008,.10,uDaylight);
+    air*=min(1.,limit/max(.001,dot(air,luma)));
+    col=mix(atmospheric,mix(col,air,.36*airy),outerLand*(1.-mist));
+  }
+  // Forward-scattered light over the old cities' canals and tree lines.
+  if(uIslandDayGrade>.001&&uUnderwater<.01){
+    float againstSun=pow(max(0.,dot(rd,sunDir)),13.);
+    float belowSun=exp(-3.6*abs(rd.y-max(0.,sunDir.y)*.45));
+    float haze=isSky?.22:smoothstep(30.,270.,dist)*.38;
+    col+=vec3(1.0,.81,.50)*haze*againstSun*belowSun*uIslandDayGrade*uDaylight*(1.-.72*uOvercast);
   }
 
   // 4. Underwater HDR Post-Processing: spectral absorption, animated seabed caustics, volumetric sun shafts & plankton bokeh!
@@ -334,6 +352,7 @@ uniform float uTargetKey;
 uniform float uBias;
 uniform float uShadowBoost;
 uniform float uSourceIsland;
+uniform float uIslandDayGrade;
 uniform float uHighlightCompress;
 uniform float uSaturation;
 uniform float uFade;
@@ -418,7 +437,10 @@ void main() {
   // Local exposure has a limited influence on the film response, especially in deep shade.
   vec3 film=islandFilmic(filmInput*mix(1.,localGain,.22)*1.55);
   col=mix(col,film,mix(.94,.45,night));
-  vec3 sourceFilm=islandFilmic((hdr.rgb+localSample.rgb*.04)*.8*mix(vec3(1.13,1.012,.86),vec3(1.06,1.,.94),night));
+  float sourceLuma=dot(hdr.rgb,vec3(.2126,.7152,.0722));
+  vec3 cityBalance=mix(vec3(.85,.94,1.12),vec3(1.11,1.025,.84),smoothstep(.19,1.05,sourceLuma));
+  vec3 sourceWhite=mix(vec3(1.13,1.012,.86),cityBalance,uIslandDayGrade);
+  vec3 sourceFilm=islandFilmic((hdr.rgb+localSample.rgb*mix(.04,.20,uIslandDayGrade))*.8*sourceWhite);
   col=mix(col,sourceFilm,uSourceIsland*(1.-night));
   // Lift the moonlit toe smoothly while emissive signs keep their daytime white point.
   float moonLuma=dot(col,vec3(.2126,.7152,.0722));
@@ -505,7 +527,7 @@ export class HomePostProcess implements PostProcessHook {
         uSeaLevel: {value: -0.38},
         uTime: {value: 0},
         uOcean: {value: 0}, uOvercast: {value: 0}, uWaveNormal: {value: new THREE.Vector3(0,1,0)},
-        uCamDepth: {value: 0}, uOuterAir:{value:0},
+        uCamDepth: {value: 0}, uOuterAir:{value:0},uIslandDayGrade:{value:0},
       },
     });
 
@@ -557,6 +579,7 @@ export class HomePostProcess implements PostProcessHook {
         uBias: {value: 0},
         uShadowBoost: {value: 0.28},
         uSourceIsland:{value:0},
+        uIslandDayGrade:{value:0},
         uHighlightCompress: {value: 0.34},
         uSaturation: {value: 1.06},
         uFade: {value: 1},
@@ -602,6 +625,7 @@ export class HomePostProcess implements PostProcessHook {
     cu.uCamWorld.value.copy(camera.matrixWorld);
     cu.uCamPos.value.copy(camera.position);
     cu.uOuterAir.value=islandLookAt(camera.position.x,camera.position.z);
+    cu.uIslandDayGrade.value=islandDayGrade(camera.position.x,camera.position.z);
     cu.uSunDir.value.copy(sunDir);
     cu.uNear.value = camera.near;
     cu.uFar.value = camera.far;
@@ -681,6 +705,7 @@ export class HomePostProcess implements PostProcessHook {
     // 5. Final Local Exposure + AgX Filmic -> linear display-referred resolvedTarget
     const fu = this.finalMat.uniforms;
     fu.uSourceIsland.value=cu.uOuterAir.value;
+    fu.uIslandDayGrade.value=cu.uIslandDayGrade.value;
     fu.tHdr.value = this.litHdrRT.texture;
     fu.tExposure.value = nextAdapt.texture;
     fu.tLocalLuma.value = this.localRT.texture;

@@ -1,0 +1,47 @@
+{
+  "id": "uchimura",
+  "order": 753,
+  "name": "内村鉴三",
+  "island": "four-harbors",
+  "era": "东京",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "内村鉴三的学者帽",
+    "内村鉴三的手中的书"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.84,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#6b3d3d",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "内村鉴三，1861年生，1930年去世。1891年他在学校典礼上拒绝向教育敕语鞠躬，后来提倡无教会。",
+    "topics": [
+      {
+        "title": "1891年",
+        "text": "不鞠躬的事发生在第一高等中学的典礼上。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%86%85%E6%9D%91%E9%89%B4%E4%B8%89"
+      },
+      {
+        "title": "无教会",
+        "text": "无教会是他后来提倡的聚会方式。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%86%85%E6%9D%91%E9%89%B4%E4%B8%89"
+      }
+    ]
+  }
+}

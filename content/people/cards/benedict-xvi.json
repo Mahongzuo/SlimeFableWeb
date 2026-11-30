@@ -1,0 +1,47 @@
+{
+  "id": "benedict-xvi",
+  "order": 744,
+  "name": "本笃十六世",
+  "island": "four-harbors",
+  "era": "罗马",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "本笃十六世的剃发会衣",
+    "本笃十六世的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.92,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#3d4c6b",
+    "accessory": "none",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "本笃十六世，1927年生，2022年去世。他于2005年就职，2013年辞去教皇职位。",
+    "topics": [
+      {
+        "title": "辞职",
+        "text": "2013年他放弃职位。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9C%AC%E7%AC%83%E5%8D%81%E5%85%AD%E4%B8%96"
+      },
+      {
+        "title": "年份",
+        "text": "2022年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9C%AC%E7%AC%83%E5%8D%81%E5%85%AD%E4%B8%96"
+      }
+    ]
+  }
+}

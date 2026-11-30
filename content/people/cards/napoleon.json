@@ -1,0 +1,47 @@
+{
+  "id": "napoleon",
+  "order": 780,
+  "name": "拿破仑",
+  "island": "atlantis",
+  "era": "圣赫勒拿",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "拿破仑的冠冕",
+    "拿破仑的袍服"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.0,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#4a3d5c",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "拿破仑颁布《拿破仑法典》，1804年称帝，1821年在圣赫勒拿岛去世。",
+    "topics": [
+      {
+        "title": "法典",
+        "text": "《拿破仑法典》以他的名字流传。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%BF%E7%A0%B4%E4%BB%91%E4%B8%80%E4%B8%96"
+      },
+      {
+        "title": "岛上",
+        "text": "1821年他在圣赫勒拿岛去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%BF%E7%A0%B4%E4%BB%91%E4%B8%80%E4%B8%96"
+      }
+    ]
+  }
+}

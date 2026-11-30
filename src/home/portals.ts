@@ -1,7 +1,8 @@
-import {climateMaterial} from './climate-material';
+import {buildTimePortalFrame, landmarkBronze} from './plaza-art';
+import type {MeshStandardMaterial} from 'three';
 import {gatePalette, type Gate} from '../game/mode-gates';
 import {Vec} from '../slime/types';
-import {PortalSlot, pillarOffset} from './layout';
+import {PortalSlot} from './layout';
 import {
   calibratePortalColors,
   createPortalArchRibbons,
@@ -24,8 +25,7 @@ export class TimePortal {
   private ribbon: any;
   private floorAura: any;
   private uniforms: PortalVfxUniforms;
-  private keystone: any;
-  private keystoneGems: any[] = [];
+  private inlay: MeshStandardMaterial;
   private lamps: any[] = [];
   private emblemGroup: any = null;
   private emblemHalo: any = null;
@@ -36,121 +36,44 @@ export class TimePortal {
   get openLevel() { return this.open; }
   get rimColor() { return this.uniforms.uRim.value; }
 
-  constructor(private ctx: any, readonly slot: PortalSlot) {
-    const T = this.T = ctx.THREE, toon = ctx.mats.toon;
+  constructor(ctx: any, readonly slot: PortalSlot) {
+    const T = this.T = ctx.THREE;
     const g = this.group = new T.Group();
     g.name = `time-portal-${slot.slot}`;
     g.userData.skipHeightBake = true;
     g.position.fromArray(slot.position);
     g.rotation.y = slot.yaw;
 
-    const stone = toon(0xc2cac1, {roughness: 0.78});
-    const dark = toon(0x6d7f7b, {roughness: 0.82});
-    const timber = toon(0x6a4b38, {roughness: 0.76});
-    const bronze = new T.MeshStandardMaterial({color: 0xc9a362, roughness: 0.34, metalness: 0.58});
-
-    // Non-overlapping stacked geometry so zero faces are coplanar (prevents Z-fighting flicker).
-    const plinth = new T.Mesh(new T.CylinderGeometry(1.5, 1.62, PORTAL_BASE, 32), dark);
-    plinth.position.y = PORTAL_BASE / 2;
-    g.add(plinth);
-    const top = new T.Mesh(new T.CylinderGeometry(1.32, 1.38, .06, 32), stone);
-    top.position.y = PORTAL_BASE + .03;
-    g.add(top);
-
-    const stepTop = PORTAL_STEP_TOP;
-    const footH = .16, capH = .14, capCenterY = PORTAL_BASE + PORTAL_ARCH_H;
-    const pillarBottom = stepTop + footH;
-    const pillarTop = capCenterY - capH / 2;
-    const pillarH = pillarTop - pillarBottom;
-    for (const side of [-1, 1]) {
-      const px = side * pillarOffset;
-      const foot = new T.Mesh(new T.BoxGeometry(.54, footH, .54), dark);
-      foot.position.set(px, stepTop + footH / 2, 0);
-      g.add(foot);
-      // Bronze collar seated cleanly above foot & below cap (zero coplanar overlap)
-      const baseCollar = new T.Mesh(new T.BoxGeometry(.44, .05, .44), bronze);
-      baseCollar.position.set(px, pillarBottom + .025, 0);
-      g.add(baseCollar);
-      const p = new T.Mesh(new T.BoxGeometry(.36, pillarH - .10, .36), timber);
-      p.position.set(px, pillarBottom + .05 + (pillarH - .10) / 2, 0);
-      g.add(p);
-      const topCollar = new T.Mesh(new T.BoxGeometry(.44, .05, .44), bronze);
-      topCollar.position.set(px, pillarTop - .025, 0);
-      g.add(topCollar);
-      const cap = new T.Mesh(new T.BoxGeometry(.54, capH, .54), dark);
-      cap.position.set(px, capCenterY, 0);
-      g.add(cap);
-    }
-
-    const arch = new T.Mesh(new T.TorusGeometry(pillarOffset, .2, 12, 36, Math.PI), stone);
-    arch.position.y = PORTAL_BASE + PORTAL_ARCH_H;
-    g.add(arch);
-
-    // Keystone depth (0.58) clears beam depth (0.44) front & back so no coplanar faces flicker.
-    this.keystone = new T.Mesh(new T.BoxGeometry(.46, .5, .58), toon(0xd4c7ab));
-    this.keystone.position.y = PORTAL_BASE + PORTAL_ARCH_H + pillarOffset;
-    g.add(this.keystone);
-    // Inset luminous crystal rune gems on front & back of keystone (strictly clear of z = ±0.29)
-    const gemGeo = new T.OctahedronGeometry(.11, 0);
-    for (const zs of [-1, 1]) {
-      const gemMat = new T.MeshStandardMaterial({
-        color: 0xffffff, emissive: 0x7ff2e2, emissiveIntensity: 2.2, roughness: 0.15, metalness: 0.25,
-      });
-      const gem = new T.Mesh(gemGeo, gemMat);
-      gem.scale.set(0.85, 1.35, 0.35);
-      gem.position.set(0, PORTAL_BASE + PORTAL_ARCH_H + pillarOffset, zs * 0.335);
-      gem.layers.set(1);
-      g.add(gem);
-      this.keystoneGems.push(gem);
-    }
-
-    // One solid curved roof with a continuous ridge and lifted eaves.
-    const profile = new T.Shape();
-    profile.moveTo(-1.70, .04); profile.quadraticCurveTo(-1.15, -.17, 0, .24);
-    profile.quadraticCurveTo(1.15, -.17, 1.70, .04); profile.lineTo(1.70, .16);
-    profile.quadraticCurveTo(1.12, .03, 0, .43); profile.quadraticCurveTo(-1.12, .03, -1.70, .16); profile.closePath();
-    const roof = new T.Mesh(new T.ExtrudeGeometry(profile, {depth: .96, bevelEnabled: false}), toon(0x4a6660));
-    climateMaterial(roof.material, 'structure');
-    roof.position.set(0, 4.11, -.48);
-    g.add(roof);
-    const beam = new T.Mesh(new T.BoxGeometry(2.68, .20, .44), timber);
-    beam.position.set(0, 4.00, 0);
-    g.add(beam);
-
-    // Warm HDR glowing eaves lanterns with bronze caps & gentle wind sway
-    for (const side of [-1, 1]) {
-      const piv = new T.Group();
-      piv.position.set(side * 1.39, 4.02, .09);
-      const cord = new T.Mesh(new T.CylinderGeometry(.014, .014, .12, 6), bronze);
-      cord.position.y = -.06;
-      const capTop = new T.Mesh(new T.CylinderGeometry(.08, .10, .04, 10), bronze);
-      capTop.position.y = -.13;
-      const lamp = new T.Mesh(
-        new T.SphereGeometry(.14, 12, 8),
-        new T.MeshStandardMaterial({
-          color: 0xffd79a, emissive: 0xff9a3c, emissiveIntensity: 1.55, roughness: 0.42,
-        }),
-      );
-      lamp.scale.y = 1.24;
-      lamp.position.y = -.28;
-      const capBot = new T.Mesh(new T.CylinderGeometry(.07, .05, .04, 10), bronze);
-      capBot.position.y = -.44;
-      piv.add(cord, capTop, lamp, capBot);
-      g.add(piv);
-      this.lamps.push(piv);
-    }
-
-    g.traverse((m: any) => {
-      if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; }
+    const frame = buildTimePortalFrame(slot.slot);
+    this.inlay = frame.inlay;
+    g.add(frame.root);
+    const lampGlass = new T.MeshStandardMaterial({
+      color: 0xffd596, emissive: 0xffab54, emissiveIntensity: 1.1, roughness: .45,
     });
+    const lantern = new T.CylinderGeometry(.092, .109, .245, 6);
+    for (const side of [-1, 1]) {
+      const pivot = new T.Group();
+      pivot.position.set(side * 1.44, 4.186, .265);
+      const cord = new T.Mesh(new T.CylinderGeometry(.012,.012,.148,6), landmarkBronze);
+      cord.position.y = -.071;
+      const cap = new T.Mesh(new T.CylinderGeometry(.071,.136,.067,6), landmarkBronze);
+      cap.position.y = -.177;
+      const paper = new T.Mesh(lantern, lampGlass);
+      paper.position.y = -.324;
+      const base = new T.Mesh(new T.CylinderGeometry(.119,.060,.055,6), landmarkBronze);
+      base.position.y = -.474;
+      pivot.add(cord, cap, paper, base);
+      g.add(pivot);
+      this.lamps.push(pivot);
+    }
 
     // ---- UE-Style Multi-Layer HDR Portal VFX ----
     const shape = new T.Shape();
-    shape.moveTo(-PORTAL_ARCH_W, stepTop);
-    shape.lineTo(PORTAL_ARCH_W, stepTop);
+    shape.moveTo(-PORTAL_ARCH_W, PORTAL_STEP_TOP);
+    shape.lineTo(PORTAL_ARCH_W, PORTAL_STEP_TOP);
     shape.lineTo(PORTAL_ARCH_W, PORTAL_BASE + PORTAL_ARCH_H);
     shape.absarc(0, PORTAL_BASE + PORTAL_ARCH_H, PORTAL_ARCH_W, 0, Math.PI, false);
-    shape.lineTo(-PORTAL_ARCH_W, stepTop);
+    shape.lineTo(-PORTAL_ARCH_W, PORTAL_STEP_TOP);
 
     const {material: discMat, uniforms} = createPortalMembraneMaterial();
     this.uniforms = uniforms;
@@ -247,11 +170,10 @@ export class TimePortal {
 
   setGate(gate: Gate | null, _complete: boolean) {
     this.gate = gate;
-    const T = this.T;
     if (!gate) {
-      this.keystone.material = this.ctx.mats.toon(0xb9ad97);
+      this.inlay.color.setHex(0x537170);
+      this.inlay.emissiveIntensity = 0;
       this.glow.material.opacity = 0;
-      for (const gem of this.keystoneGems) gem.visible = false;
       return;
     }
     const palette = gatePalette(gate);
@@ -259,12 +181,8 @@ export class TimePortal {
     this.uniforms.uCore.value.copy(core);
     this.uniforms.uMid.value.copy(mid);
     this.uniforms.uRim.value.copy(rim);
-    this.keystone.material = this.ctx.mats.toon(new T.Color(palette[0]).getHex());
-    for (const gem of this.keystoneGems) {
-      gem.visible = true;
-      gem.material.color.copy(rim);
-      gem.material.emissive.copy(mid);
-    }
+    this.inlay.color.copy(rim);
+    this.inlay.emissive.copy(mid);
     if (this.emblemHalo) {
       this.emblemHalo.material.emissive.copy(rim);
     }
@@ -318,9 +236,7 @@ export class TimePortal {
     this.disc.visible = vis;
     this.ribbon.visible = vis;
     this.floorAura.visible = vis;
-    for (const gem of this.keystoneGems) {
-      if (gem.visible) gem.material.emissiveIntensity = (1.8 + 1.4 * this.hover) * this.open;
-    }
+    this.inlay.emissiveIntensity = this.open * (.57 + .72 * this.hover + .10 * Math.sin(t * 1.8 + phaseOff));
     this.glow.material.opacity = this.open * (.26 + .22 * this.hover);
   }
 }

@@ -1,0 +1,49 @@
+{
+  "id": "zou-taofen",
+  "order": 326,
+  "name": "邹韬奋",
+  "island": "cangque",
+  "era": "民国",
+  "field": "新闻",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆眼镜与偏分",
+    "暗褐西装夹着石板"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.86,
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a3438",
+    "trim": "#d8d0c4",
+    "accent": "#9aa4ae",
+    "accessory": "glasses",
+    "tool": "slate",
+    "beard": "none",
+    "skin": "#d0aa8c",
+    "hairColor": "#241c16",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写邹韬奋，1895年至1944年。",
+    "topics": [
+      {
+        "title": "页首年份",
+        "text": "页首写1895年—1944年。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E9%84%92%E9%9F%9C%E5%A5%AE"
+      },
+      {
+        "title": "页上的称呼",
+        "text": "同页称他为中国记者、出版家。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E9%84%92%E9%9F%9C%E5%A5%AE"
+      }
+    ]
+  }
+}

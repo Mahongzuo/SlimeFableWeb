@@ -1,0 +1,47 @@
+{
+  "id": "sibelius",
+  "order": 961,
+  "name": "让·西贝柳斯",
+  "island": "atlantis",
+  "era": "芬兰",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "让·西贝柳斯的围巾",
+    "让·西贝柳斯的外套"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.88,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b3d3d",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "让·西贝柳斯，1865年生，1957年去世。他写《芬兰颂》。",
+    "topics": [
+      {
+        "title": "芬兰颂",
+        "text": "《芬兰颂》是他的管弦乐。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%AE%A9%C2%B7%E8%A5%BF%E8%B4%9D%E6%9F%B3%E6%96%AF"
+      },
+      {
+        "title": "年份",
+        "text": "1957年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%AE%A9%C2%B7%E8%A5%BF%E8%B4%9D%E6%9F%B3%E6%96%AF"
+      }
+    ]
+  }
+}

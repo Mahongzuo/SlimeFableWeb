@@ -1,0 +1,47 @@
+{
+  "id": "toussaint",
+  "order": 799,
+  "name": "图桑·卢维杜尔",
+  "island": "atlantis",
+  "era": "海地",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "图桑·卢维杜尔的短外套",
+    "图桑·卢维杜尔的腰间的带子"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.92,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "图桑·卢维杜尔领导海地的独立运动，1803年在法国的监禁中去世。",
+    "topics": [
+      {
+        "title": "海地",
+        "text": "他领导的是海地的独立运动。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%9C%E6%A1%91%C2%B7%E5%8D%A2%E7%BB%B4%E6%9D%9C%E5%B0%94"
+      },
+      {
+        "title": "年份",
+        "text": "1803年在监禁中去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%9C%E6%A1%91%C2%B7%E5%8D%A2%E7%BB%B4%E6%9D%9C%E5%B0%94"
+      }
+    ]
+  }
+}

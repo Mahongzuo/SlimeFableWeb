@@ -1,5 +1,8 @@
 import * as T from 'three';
+import {handIcon} from './hand-icons';
 import {type LifeData,ensureHome} from '../life/state';
+import {beijingDay} from '../life/clock';
+import {recordRoutineAction} from '../life/daily-routine';
 import {claimStarter,mealState,buyRation,RESCUE_MS,growth,settleMeals} from '../life/companion-care';
 import {starterIds} from '../life/companion-catalog';
 import {capacityProgress} from '../life/shell-wallet';
@@ -17,6 +20,27 @@ type Page='starter'|'pets'|'room'|'plot'|'rescue';
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 type Host={life:LifeData;biomes:BiomePreserves;ranch:RanchRuntime;near:()=>boolean;position:()=>readonly number[];change:()=>void;furniture:()=>void;toast:(s:string)=>void;help:()=>void;lock:(on:boolean)=>void};
 const button=(action:string,label:string,value='',disabled=false)=>`<button type="button" data-action="${action}" value="${esc(value)}" ${disabled?'disabled':''}>${label}</button>`;
+
+function framePet(camera:T.PerspectiveCamera,bounds:T.Box3) {
+  const target=bounds.getCenter(new T.Vector3());
+  const extent=bounds.getSize(new T.Vector3()).multiplyScalar(.5);
+  const towardsCamera=new T.Vector3(.64,.23,1).normalize();
+  const right=new T.Vector3().crossVectors(camera.up,towardsCamera).normalize();
+  const up=new T.Vector3().crossVectors(towardsCamera,right);
+  const corner=new T.Vector3();
+  const tanY=Math.tan(T.MathUtils.degToRad(camera.fov)*.5);
+  const tanX=tanY*camera.aspect;
+  let distance=.1;
+  for(const x of [-extent.x,extent.x])for(const y of [-extent.y,extent.y])for(const z of [-extent.z,extent.z]){
+    corner.set(x,y,z);
+    const projection=Math.max(Math.abs(corner.dot(right))/tanX,Math.abs(corner.dot(up))/tanY);
+    distance=Math.max(distance,corner.dot(towardsCamera)+projection*1.18+.035);
+  }
+  camera.position.copy(target).addScaledVector(towardsCamera,distance);
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+}
+
 export class CompanionPanel {
  readonly root=document.createElement('dialog');
  private page:Page='pets';private selected=starterIds[0];private renderer?:T.WebGLRenderer;private model?:SpawnedPackModel;
@@ -55,13 +79,40 @@ export class CompanionPanel {
  }
  private preview(){
    const canvas=this.root.querySelector<HTMLCanvasElement>('.pet-preview');if(!canvas)return;
-   const renderer=this.renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
-   const scene=new T.Scene(),cam=new T.PerspectiveCamera(33,canvas.clientWidth/canvas.clientHeight,.03,15);
-   cam.layers.enable(1);cam.position.set(1.4,.93,1.76);cam.lookAt(0,.38,0);scene.add(new T.HemisphereLight(0xfff1da,0xb9b3a3,2.3));
-   const key=new T.DirectionalLight(0xffe3b9,2.2);key.position.set(-3,4,3);scene.add(key);
-   this.model=spawnPackModel(T,this.selected,1.22,{outline:false});scene.add(this.model.group);
-   const model=this.model;model.setPose?.('notice');
-   renderer.setAnimationLoop(t=>{model.setPose?.(t%9000<4200?(this.selected==='ranch-golden-retriever'?'sit':'notice'):t%9000<7200?'walk':'idle');renderer.render(scene,cam);});
+   const renderer=this.renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+   renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));
+   const scene=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.02,24);
+   const bounds=new T.Box3(),sample=new T.Box3();
+   let width=0,height=0,ready=false,nextSample=0;
+   cam.layers.enable(1);
+   scene.add(new T.HemisphereLight(0xfff4e7,0xb9b3a3,2.3));
+   const key=new T.DirectionalLight(0xffedd5,1.8);key.position.set(-3,4,3);scene.add(key);
+   const selected=this.selected;
+   const model=this.model=spawnPackModel(T,selected,1.22,{
+     outline:false,placeholder:false,phaseOffset:0,onLoaded:()=>{ready=true;},
+   });
+   scene.add(model.group);
+   model.setPose?.(selected==='ranch-golden-retriever'?'sit':'idle');
+   let start:number|undefined;
+   renderer.setAnimationLoop((t:number)=>{
+     const w=canvas.clientWidth,h=canvas.clientHeight;
+     if(!w||!h)return;
+     const resized=w!==width||h!==height;
+     if(resized){width=w;height=h;renderer.setSize(w,h,false);cam.aspect=w/h;}
+     if(!ready)return;
+     start??=t;
+     const phase=(t-start)%9000;
+     model.setPose?.(phase<4200?(selected==='ranch-golden-retriever'?'sit':'idle'):phase<7200?'walk':'notice');
+     let fit=resized;
+     if(t>=nextSample){
+       // Sample posed meshes, including the heads and feet of the tall juvenile birds.
+       sample.setFromObject(model.group,true);
+       if(!sample.isEmpty()&&!bounds.containsBox(sample)){bounds.union(sample);fit=true;}
+       nextSample=t+280;
+     }
+     if(fit&&!bounds.isEmpty())framePet(cam,bounds);
+     renderer.render(scene,cam);
+   });
  }
  private draw(){
    this.previewOff();
@@ -76,7 +127,7 @@ export class CompanionPanel {
      body=`<div class="pet-summary">已养 ${ranch.animals.length}/${cap.total} 只 · ${cap.hint}</div>`+
        (this.page==='rescue'?'<p>下面标为濒危的伙伴已经连续缺粮。现在可以补喂，返回游戏后开始计算 30 分钟救助时间。</p>':'')+
        ranch.animals.map(a=>{const sp=RANCH_SPECIES_MAP[a.speciesId],c=a.care!,state=mealState(a);
-         return `<article><img src="${packThumbUrl(a.speciesId)}" alt=""><div><h3>${esc(a.name)}</h3><small>${state} · 备粮 ${c.reserve}/3 · 体型 ${Math.round(growth(a)*100)}% · ♥ ${a.affection} ${state==='濒危'?'· 救助剩余 '+Math.ceil((RESCUE_MS-c.rescueMs)/60000)+' 分钟':''}</small><div class="actions">${button('ration',state==='饱足'?'备粮 · 3 贝壳':'补喂 · 3 贝壳',a.id,life.coins<3 || state==='饱足'&&c.reserve>=3)}${button('favorite','喂'+(ITEMS[sp.favoriteItem]?.name??''),a.id,!life.bag[sp.favoriteItem])}${button('follow',a.following?'送回安置点':'召来',a.id)}${button('home','留在小院',a.id)}${button('station','安置到生态区',a.id)}${near?button('seek','陪它寻物',a.id):''}</div></div></article>`;}).join('')+
+         return `<article><img src="${packThumbUrl(a.speciesId)}" alt=""><div><h3>${esc(a.name)}</h3><small>${state} · 备粮 ${c.reserve}/3 · 体型 ${Math.round(growth(a)*100)}% · ${handIcon('heart', {size: 13})} ${a.affection} ${state==='濒危'?'· 救助剩余 '+Math.ceil((RESCUE_MS-c.rescueMs)/60000)+' 分钟':''}</small><div class="actions">${button('ration',state==='饱足'?'备粮 · 3 贝壳':'补喂 · 3 贝壳',a.id,life.coins<3 || state==='饱足'&&c.reserve>=3)}${button('favorite','喂'+(ITEMS[sp.favoriteItem]?.name??''),a.id,!life.bag[sp.favoriteItem])}${button('follow',a.following?'送回安置点':'召来',a.id)}${button('home','留在小院',a.id)}${button('station','安置到生态区',a.id)}${near?button('seek','陪它寻物',a.id):''}</div></div></article>`;}).join('')+
        (near&&ranch.starter!=='claimed'?button('starter','领取首只幼宠'):'')+
        (ranch.memorials?.length?`<p>纪念册 · ${ranch.memorials.map(m=>esc(m.name)).join('、')}</p>`:'')+
        (this.host.ranch.seek?button('stop','结束寻物'):'')+
@@ -87,9 +138,9 @@ export class CompanionPanel {
    }else{
      title=this.chosenPet?'为伙伴选安置点':'在空地种植';
      const plots=this.host.biomes.plots();body=`<select name="plot" aria-label="选择空地">${plots.map((p,i)=>`<option value="${i}" ${i===this.plot?'selected':''}>${p.name}</option>`).join('')}</select>`+
-       (this.chosenPet?button('settle','安置在这块空地'): `<select name="plant" aria-label="植物">${plantChoices.map(([id,name])=>`<option value="${id}" ${this.plantKind===id?'selected':''} ${isBuildItemUnlocked(life,id)?'':'disabled'}>${name} · 5 贝壳</option>`).join('')}</select><p>点按空地选择种植位置</p><div class="plant-plan" data-plan>🌿</div>`)+close;
+       (this.chosenPet?button('settle','安置在这块空地'): `<select name="plant" aria-label="植物">${plantChoices.map(([id,name])=>`<option value="${id}" ${this.plantKind===id?'selected':''} ${isBuildItemUnlocked(life,id)?'':'disabled'}>${name} · 5 贝壳</option>`).join('')}</select><p>点按空地选择种植位置</p><div class="plant-plan" data-plan>${handIcon('ecology', {size: 28})}</div>`)+close;
    }
-   this.root.innerHTML=`<main><header><h2>${title}</h2><span>${life.coins} 贝壳 ${button('help','F1 帮助')}</span></header>${body}<output aria-live="polite">${esc(this.message)}</output></main>`;
+   this.root.innerHTML=`<main><header><h2>${title}</h2><span>${life.coins} 贝壳 ${button('help','F1 帮助')} ${button('close','✕')}</span></header>${body}<output aria-live="polite">${esc(this.message)}</output></main>`;
    if(this.page==='starter')this.preview();
  }
  private at(u:number,v:number){
@@ -106,8 +157,8 @@ export class CompanionPanel {
    if(action==='select'){this.selected=value;this.draw();return;}
    if(action==='claim'&&claimStarter(life,value)){this.host.toast('领养成功，伙伴正在跟随你。');this.close();return;}
    if(action==='starter'){this.open('starter');return;}
-   if(action==='ration')this.message=buyRation(life,value)?'食槽已更新。':'无法添粮。';
-   if(action==='favorite')this.message=careForAnimal(life,value,new Date().toLocaleDateString('sv-SE'),true).message;
+   if(action==='ration'){const ok=buyRation(life,value);if(ok)recordRoutineAction(life,'pet_care');this.message=ok?'食槽已更新。':'无法添粮。';}
+   if(action==='favorite'){const res=careForAnimal(life,value,beijingDay(),true);if(res.fed||res.petted)recordRoutineAction(life,'pet_care');this.message=res.message;}
    if(action==='follow'){toggleAnimalFollow(life,value);this.host.ranch.seek=null;}
    if(action==='home'&&a){a.following=false;a.station=undefined;this.host.ranch.seek=null;}
    if(action==='station'){this.chosenPet=value;this.open('plot');return;}
@@ -116,7 +167,7 @@ export class CompanionPanel {
    if(action==='pick'){const f=cottageData(life).furniture.find(f=>f.id===value)!;this.furnitureId=f.id;this.kind=f.kind;this.turn=f.turn;}
    if(action==='rotate')this.turn=(this.turn+1)%4;
    if(action==='store'){const f=cottageData(life).furniture.find(f=>f.id===this.furnitureId);if(f){f.stored=true;this.host.furniture();}}
-   if(action==='seek'&&a){this.chosenPet=value;this.root.innerHTML='<main><h2>把铃铛藏在哪里？</h2>'+button('hide','窗边茶桌','tea')+button('hide','小院廊下','yard')+button('close','返回游戏')+'</main>';return;}
+   if(action==='seek'&&a){this.chosenPet=value;this.root.innerHTML='<main><header><h2>把铃铛藏在哪里？</h2><span>'+life.coins+' 贝壳 '+button('help','F1 帮助')+' '+button('close','✕')+'</span></header>'+button('hide','窗边茶桌','tea')+button('hide','小院廊下','yard')+button('close','返回游戏')+'</main>';return;}
    if(action==='hide'){
      const pet=ranch.animals.find(a=>a.id===this.chosenPet);if(!pet)return;
      if(!pet.following)toggleAnimalFollow(life,pet.id);

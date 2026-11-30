@@ -1,0 +1,42 @@
+{
+  "id": "ai-qing",
+  "order": 432,
+  "name": "艾青",
+  "island": "cangque",
+  "era": "当代",
+  "field": "文学",
+  "aliases": [
+    "蒋海澄"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "蓬发无须",
+    "深色短外套与围巾"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.92,
+    "hair": "flyaway",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2c2e33",
+    "accessory": "scarf",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "艾青，1910年生于浙江金华，1996年去世。原名蒋海澄。他写诗，年轻时到法国学过绘画。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "他原名蒋海澄。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%89%BE%E9%9D%92"
+      },
+      {
+        "title": "学画",
+        "text": "他到法国学过绘画，后来以写诗知名。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%89%BE%E9%9D%92"
+      }
+    ]
+  }
+}

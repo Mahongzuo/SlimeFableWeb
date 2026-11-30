@@ -11,11 +11,23 @@ export type MapRegion=OuterId|'home'|'sea';
 export type MarkerKind='unknown'|'known'|'companion'|'animal'|'activity'|'travel'|'landmark';
 export interface MapMarker {id:string;label:string;position:Vec;kind:MarkerKind;island?:MapRegion;detail?:string;radius?:number}
 export const islandSlots=bakedSlots as Record<OuterId,Vec[]>;
-export const islandSlotNames:Record<OuterId,string[]>={
+const districtNames:Record<OuterId,string[]>={
   cangque:['南港候船台','照潮门','海门石道','南城大街','护城河南岸','南门内街','殿前西庭','殿前东庭'],
   atlantis:['南港上层广场','港湾花地','外环堤岸','花园外街','花园内街','市民环道','莲座南桥','水晶莲台'],
   'four-harbors':['东钟港','钟港上阶','港边草地','钟港大道','市集主街','东桥外街','朝圣桥','中央圣庭'],
 };
+export const islandSlotNames:Record<OuterId,string[]>=Object.fromEntries((Object.keys(districtNames) as OuterId[]).map(island=>{
+  const base=districtNames[island],points=islandSlots[island];
+  return [island,points.map((at,index)=>{
+    if(index<base.length)return base[index];
+    let nearest=0,best=Infinity;
+    for(let i=0;i<base.length;i++){
+      const p=points[i],d=(p[0]-at[0])**2+(p[2]-at[2])**2;
+      if(d<best){best=d;nearest=i;}
+    }
+    return base[nearest]+'旁';
+  })];
+})) as Record<OuterId,string[]>;
 export const regionNames:Record<MapRegion,string>={home:'凝露港',cangque:'沧阙岛',atlantis:'亚特兰蒂斯','four-harbors':'四津岛',sea:'外海'};
 export const regions=Object.keys(regionNames) as MapRegion[];
 export const centres:Record<MapRegion,[number,number]>={home:[20,82],cangque:[0,cq.z],atlantis:[maps[0].center[0],maps[0].center[1]],'four-harbors':[maps[1].center[0],maps[1].center[1]],sea:[-650,-430]};

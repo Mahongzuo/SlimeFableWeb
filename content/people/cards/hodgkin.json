@@ -1,0 +1,47 @@
+{
+  "id": "hodgkin",
+  "order": 896,
+  "name": "多萝西·霍奇金",
+  "island": "atlantis",
+  "era": "牛津",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "多萝西·霍奇金的眼镜",
+    "多萝西·霍奇金的发髻"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.88,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "多萝西·霍奇金，1910年生，1994年去世。她用晶体学测定青霉素和维生素B12的结构，1964年获诺贝尔化学奖。",
+    "topics": [
+      {
+        "title": "结构",
+        "text": "青霉素和维生素B12的结构由她测定。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%9A%E8%90%9D%E8%A5%BF%C2%B7%E9%9C%8D%E5%A5%87%E9%87%91"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1964年她获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%9A%E8%90%9D%E8%A5%BF%C2%B7%E9%9C%8D%E5%A5%87%E9%87%91"
+      }
+    ]
+  }
+}

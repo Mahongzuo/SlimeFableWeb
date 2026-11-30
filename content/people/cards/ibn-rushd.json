@@ -1,0 +1,49 @@
+{
+  "id": "ibn-rushd",
+  "order": 698,
+  "name": "伊本·鲁世德",
+  "island": "four-harbors",
+  "era": "科尔多瓦",
+  "field": "伊斯兰教",
+  "aliases": [
+    "阿威罗伊"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "伊本·鲁世德的学者帽",
+    "伊本·鲁世德的手中的书"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.84,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#3d5c4a",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "伊本·鲁世德，1126年生于科尔多瓦，1198年去世。他注释亚里士多德，也写医学书。欧洲后来称他阿威罗伊。",
+    "topics": [
+      {
+        "title": "注释",
+        "text": "他以注释亚里士多德著称。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E6%9C%AC%C2%B7%E9%B2%81%E4%B8%96%E5%BE%B7"
+      },
+      {
+        "title": "城市",
+        "text": "他出身科尔多瓦。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E6%9C%AC%C2%B7%E9%B2%81%E4%B8%96%E5%BE%B7"
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "jiumo-luoshi",
+  "order": 330,
+  "name": "鸠摩罗什",
+  "island": "four-harbors",
+  "era": "东晋",
+  "field": "佛教",
+  "aliases": [
+    "童寿"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "光头与念珠",
+    "杏黄袈裟持卷"
+  ],
+  "look": {
+    "height": 1.84,
+    "build": 0.96,
+    "face": "long",
+    "age": "mature",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#c4783a",
+    "trim": "#6a3018",
+    "accent": "#f0d7a0",
+    "accessory": "beads",
+    "tool": "scroll",
+    "beard": "none",
+    "skin": "#c4845c",
+    "hairColor": "#1a120e",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《梁高僧传》卷二写鸠摩罗什，此云童寿，天竺人。",
+    "topics": [
+      {
+        "title": "译名",
+        "text": "页上写：此云童寿。",
+        "source": "https://zh.wikisource.org/wiki/%E6%A2%81%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B7%E4%BA%8C"
+      },
+      {
+        "title": "家世一句",
+        "text": "同页写他家世国相。",
+        "source": "https://zh.wikisource.org/wiki/%E6%A2%81%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B7%E4%BA%8C"
+      }
+    ]
+  }
+}

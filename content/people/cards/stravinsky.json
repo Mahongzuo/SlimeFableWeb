@@ -1,0 +1,47 @@
+{
+  "id": "stravinsky",
+  "order": 962,
+  "name": "伊戈尔·斯特拉文斯基",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "伊戈尔·斯特拉文斯基的围巾",
+    "伊戈尔·斯特拉文斯基的外套"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d5c4a",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "伊戈尔·斯特拉文斯基，1882年生，1971年去世。他写芭蕾音乐《春之祭》。",
+    "topics": [
+      {
+        "title": "春之祭",
+        "text": "《春之祭》是他的芭蕾音乐。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E6%88%88%E5%B0%94%C2%B7%E6%96%AF%E7%89%B9%E6%8B%89%E6%96%87%E6%96%AF%E5%9F%BA"
+      },
+      {
+        "title": "年份",
+        "text": "1971年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E6%88%88%E5%B0%94%C2%B7%E6%96%AF%E7%89%B9%E6%8B%89%E6%96%87%E6%96%AF%E5%9F%BA"
+      }
+    ]
+  }
+}

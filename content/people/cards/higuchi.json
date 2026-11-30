@@ -1,0 +1,47 @@
+{
+  "id": "higuchi",
+  "order": 901,
+  "name": "樋口一叶",
+  "island": "atlantis",
+  "era": "东京",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "樋口一叶的发簪",
+    "樋口一叶的手中的书"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.88,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#2f4f5c",
+    "accessory": "hairpin",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "樋口一叶，1872年生，1896年在东京去世。她写《青梅竹马》。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《青梅竹马》是她的小说。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A8%8B%E5%8F%A3%E4%B8%80%E5%8F%B6"
+      },
+      {
+        "title": "年份",
+        "text": "1896年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A8%8B%E5%8F%A3%E4%B8%80%E5%8F%B6"
+      }
+    ]
+  }
+}

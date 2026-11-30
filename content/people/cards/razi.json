@@ -1,0 +1,47 @@
+{
+  "id": "razi",
+  "order": 853,
+  "name": "拉齐",
+  "island": "atlantis",
+  "era": "巴格达",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "拉齐的眼镜",
+    "拉齐的深色西装"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.84,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "拉齐，约865年生，925年去世。他在巴格达行医，医学汇编写成《医学集成》。",
+    "topics": [
+      {
+        "title": "巴格达",
+        "text": "他在巴格达行医。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E9%BD%90"
+      },
+      {
+        "title": "书名",
+        "text": "《医学集成》是他的汇编。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E9%BD%90"
+      }
+    ]
+  }
+}

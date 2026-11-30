@@ -1,0 +1,47 @@
+{
+  "id": "twain",
+  "order": 912,
+  "name": "马克·吐温",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "马克·吐温的手中的书",
+    "马克·吐温的外套"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.76,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d4c6b",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "马克·吐温，1835年生，1910年去世。他写《哈克贝利·费恩历险记》。本名塞缪尔·克莱门斯。",
+    "topics": [
+      {
+        "title": "本名",
+        "text": "塞缪尔·克莱门斯是他的本名。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%85%8B%C2%B7%E5%90%90%E6%B8%A9"
+      },
+      {
+        "title": "小说",
+        "text": "《哈克贝利·费恩历险记》是他的小说。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%85%8B%C2%B7%E5%90%90%E6%B8%A9"
+      }
+    ]
+  }
+}

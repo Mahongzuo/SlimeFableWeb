@@ -1,0 +1,49 @@
+{
+  "id": "catherine-genoa",
+  "order": 672,
+  "name": "热那亚的凯瑟琳",
+  "island": "four-harbors",
+  "era": "热那亚",
+  "field": "基督教",
+  "aliases": [
+    "热那亚的加大肋纳"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "热那亚的凯瑟琳的面纱或兜帽",
+    "热那亚的凯瑟琳的深色会衣"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.76,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "elder",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#2c3340",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "热那亚的凯瑟琳，1447年生，1510年去世。她在热那亚照料病人，谈话后来编成《论炼狱》。",
+    "topics": [
+      {
+        "title": "医院",
+        "text": "她在热那亚的医院里照料病人。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%83%AD%E9%82%A3%E4%BA%9A%E7%9A%84%E5%87%AF%E7%91%9F%E7%90%B3"
+      },
+      {
+        "title": "著作",
+        "text": "《论炼狱》记下她讲过的话。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%83%AD%E9%82%A3%E4%BA%9A%E7%9A%84%E5%87%AF%E7%91%9F%E7%90%B3"
+      }
+    ]
+  }
+}

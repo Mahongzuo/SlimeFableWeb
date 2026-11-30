@@ -1,0 +1,49 @@
+{
+  "id": "oda-nobunaga",
+  "order": 374,
+  "name": "织田信长",
+  "island": "atlantis",
+  "era": "战国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "瘦长道髻",
+    "近黑袍执扇"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 0.92,
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#2a2428",
+    "trim": "#b08968",
+    "accent": "#efe4d0",
+    "accessory": "none",
+    "tool": "fan",
+    "beard": "none",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《日本国志》卷二写织田信长位右大臣，代将军出令。",
+    "topics": [
+      {
+        "title": "官位",
+        "text": "页上写位右大臣，代将军出令。",
+        "source": "https://zh.wikisource.org/wiki/%E6%97%A5%E6%9C%AC%E5%9C%8B%E5%BF%97/%E5%8D%B7%E4%BA%8C"
+      },
+      {
+        "title": "十五条",
+        "text": "同页写他定关东法制十五条。",
+        "source": "https://zh.wikisource.org/wiki/%E6%97%A5%E6%9C%AC%E5%9C%8B%E5%BF%97/%E5%8D%B7%E4%BA%8C"
+      }
+    ]
+  }
+}

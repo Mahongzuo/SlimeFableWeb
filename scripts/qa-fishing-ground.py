@@ -264,6 +264,8 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,dir
         page.evaluate("s.teleport(spot('fish-harbor-pier').position);tick()")
         page.locator('[data-voyage=launch]').click()
         page.evaluate('tick(3)')
+        check("o.mode==='boat'")
+        page.keyboard.press('f')
         check("o.mode==='deck'")
         page.set_viewport_size({'width':390,'height':844})
         page.keyboard.press('r')

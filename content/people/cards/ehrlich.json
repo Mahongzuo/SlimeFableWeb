@@ -1,0 +1,47 @@
+{
+  "id": "ehrlich",
+  "order": 860,
+  "name": "保罗·埃尔利希",
+  "island": "atlantis",
+  "era": "柏林",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "保罗·埃尔利希的眼镜",
+    "保罗·埃尔利希的深色西装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.0,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "保罗·埃尔利希，1854年生，1915年去世。他研究治疗梅毒的药物，1908年获诺贝尔奖。",
+    "topics": [
+      {
+        "title": "药物",
+        "text": "他研究的药物用于治疗梅毒。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BF%9D%E7%BD%97%C2%B7%E5%9F%83%E5%B0%94%E5%88%A9%E5%B8%8C"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1908年他获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BF%9D%E7%BD%97%C2%B7%E5%9F%83%E5%B0%94%E5%88%A9%E5%B8%8C"
+      }
+    ]
+  }
+}

@@ -1,24 +1,19 @@
 import type {DailySpot} from '../game/home-rewards';
 import {Vec, distance} from '../slime/types';
 import {plazaCenter, ShardSpot} from './layout';
-/** The lectern holding the history book, plus the stone ring that ties the six doors together. */
-export class Lectern {
-  readonly position: Vec = [...plazaCenter]; private glyph: any; private book: any;
-  constructor(ctx: any) {
-    const T = ctx.THREE, toon = ctx.mats.toon, g = new T.Group(); g.name = 'history-lectern'; g.userData.skipHeightBake = true;
-    g.position.fromArray(plazaCenter); g.rotation.y = -Math.PI / 2; // book faces west, towards arrivals
-    const stone = toon(0xe9e0cc), dark = toon(0xb9ad97);
-    const base = new T.Mesh(new T.CylinderGeometry(.42, .55, .16, 24), dark); base.position.y = .08; g.add(base);
-    const stem = new T.Mesh(new T.CylinderGeometry(.2, .28, .78, 16), stone); stem.position.y = .55; g.add(stem);
-    const desk = new T.Mesh(new T.BoxGeometry(1.08, .08, .78), dark); desk.position.y = 1.0; desk.rotation.x = .32; g.add(desk);
-    this.book = new T.Group(); this.book.position.set(0, 1.07, .02); this.book.rotation.x = .32; g.add(this.book);
-    const cover = new T.Mesh(new T.BoxGeometry(.96, .03, .66), toon(0x8f3b2e)); this.book.add(cover);
-    for (const side of [-1, 1]) { const page = new T.Mesh(new T.BoxGeometry(.44, .035, .6), toon(0xf7f1e3)); page.position.set(side * .235, .03, 0); page.rotation.z = side * -.07; this.book.add(page); }
-    this.glyph = ctx.mats.glowSprite(0xf2c14e, 1.1, .55); this.glyph.position.y = 1.65; g.add(this.glyph);
-    ctx.scene.add(g);
+import {buildHistoryLectern} from './history-book-art';
 
+/** The history book at the centre of the six doors. */
+export class Lectern {
+  readonly position: Vec = [...plazaCenter];
+  private readonly art=buildHistoryLectern();
+  constructor(ctx: any) {
+    const g=this.art.group;
+    g.name='history-lectern';g.userData.skipHeightBake=true;
+    g.position.fromArray(plazaCenter);g.rotation.y=-Math.PI/2;
+    ctx.scene.add(g);
   }
-  update(t: number) { this.glyph.position.y = 1.65 + Math.sin(t * 2) * .05; this.glyph.material.opacity = .45 + Math.sin(t * 3) * .1; }
+  update(t:number){this.art.update(t);}
 }
 interface Shard {spot: ShardSpot; group: any; base: number; taken: boolean; fade: number}
 /** Twelve collectible time shards hidden around the harbour; ids persist in the save. */

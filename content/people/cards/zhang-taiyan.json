@@ -1,0 +1,50 @@
+{
+  "id": "zhang-taiyan",
+  "order": 261,
+  "name": "章太炎",
+  "island": "cangque",
+  "era": "近代",
+  "field": "思想",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发长须",
+    "暗赭短褐与书册"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.9,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "flyaway",
+    "hairColor": "#4a4642",
+    "beard": "long",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6a4030",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库所收马叙伦的文章写章太炎是余杭人。",
+    "topics": [
+      {
+        "title": "余杭人",
+        "text": "马叙伦写章太炎先生是余杭人。",
+        "source": "https://zh.wikisource.org/wiki/%E7%AB%A0%E5%A4%AA%E7%82%8E"
+      },
+      {
+        "title": "幼居杭州",
+        "text": "同页写他幼居杭州。",
+        "source": "https://zh.wikisource.org/wiki/%E7%AB%A0%E5%A4%AA%E7%82%8E"
+      }
+    ]
+  }
+}

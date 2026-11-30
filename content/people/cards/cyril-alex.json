@@ -1,0 +1,42 @@
+{
+  "id": "cyril-alex",
+  "order": 624,
+  "name": "区利罗",
+  "island": "four-harbors",
+  "era": "亚历山大",
+  "field": "基督教",
+  "aliases": [
+    "亚历山大的区利罗"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "区利罗的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#3d3428",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "亚历山大的区利罗大约376年生，444年去世。他是亚历山大的宗主教。431年的以弗所公会议和他有关。",
+    "topics": [
+      {
+        "title": "职位",
+        "text": "他是亚历山大的宗主教。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%E7%9A%84%E5%8C%BA%E5%88%A9%E7%BD%97"
+      },
+      {
+        "title": "以弗所",
+        "text": "431年的公会议在以弗所举行。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%E7%9A%84%E5%8C%BA%E5%88%A9%E7%BD%97"
+      }
+    ]
+  }
+}

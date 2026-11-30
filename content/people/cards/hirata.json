@@ -1,0 +1,47 @@
+{
+  "id": "hirata",
+  "order": 728,
+  "name": "平田笃胤",
+  "island": "four-harbors",
+  "era": "江户",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "平田笃胤的发髻",
+    "平田笃胤的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.84,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#3d4c6b",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "平田笃胤，1776年生，1843年去世。他讲复古神道，著作很多。",
+    "topics": [
+      {
+        "title": "复古",
+        "text": "复古神道与他的名字连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B9%B3%E7%94%B0%E7%AC%83%E8%83%A4"
+      },
+      {
+        "title": "年份",
+        "text": "1843年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B9%B3%E7%94%B0%E7%AC%83%E8%83%A4"
+      }
+    ]
+  }
+}

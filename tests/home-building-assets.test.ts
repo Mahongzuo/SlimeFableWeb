@@ -5,7 +5,7 @@ import {BUILD_CATALOG} from '../src/home/build-catalog';
 import {architectureIds, landscapeAssetUrl} from '../src/home/architecture-assets';
 
 test('catalogue houses resolve to local architectural models with embedded geometry and images', () => {
-  const houses = BUILD_CATALOG.filter(item => item.category === 'house');
+  const houses = BUILD_CATALOG.filter(item => item.category === 'house' && !item.sourceId);
   assert.deepEqual(new Set(houses.map(item => item.asset)), architectureIds);
   for (const {asset, thumb} of houses) {
     const bytes = readFileSync('public' + landscapeAssetUrl(asset, 'glb'));

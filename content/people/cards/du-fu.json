@@ -1,0 +1,46 @@
+{
+  "id": "du-fu",
+  "order": 31,
+  "name": "杜甫",
+  "island": "cangque",
+  "era": "唐",
+  "field": "诗歌",
+  "aliases": [
+    "杜子美"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "清瘦的灰髯",
+    "褐袍方巾与书册"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.86,
+    "face": "long",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#8a8178",
+    "beard": "pointed",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#6b5344",
+    "trim": "#c4b49a",
+    "accent": "#3d4c3a",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "杜甫的《春望》收在《唐诗三百首》。四联从春城写到一封迟迟不到的家书，再写到自己的白发。",
+    "topics": [
+      {
+        "title": "一封抵万金的信",
+        "text": "诗里说烽火接连数月，家书因此贵重。结尾写白发越搔越短，几乎插不住簪子。",
+        "source": "https://zh.wikisource.org/wiki/春望"
+      },
+      {
+        "title": "城春，还是城荒",
+        "text": "同一页记下第二句的异文：「城春草木深」有的本子作「城荒」。换一个字，春城里的草木就从繁茂变成荒芜。",
+        "source": "https://zh.wikisource.org/wiki/春望"
+      }
+    ]
+  }
+}

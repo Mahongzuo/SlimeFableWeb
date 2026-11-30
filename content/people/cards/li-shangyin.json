@@ -1,0 +1,49 @@
+{
+  "id": "li-shangyin",
+  "order": 54,
+  "name": "李商隐",
+  "island": "cangque",
+  "era": "唐",
+  "field": "诗歌",
+  "aliases": [
+    "李义山",
+    "Li Shangyin"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "青年束发",
+    "紫袍与卷轴"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 0.84,
+    "face": "angular",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1c140f",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#4a2c55",
+    "trim": "#d7c4a2",
+    "accent": "#f6f1e6",
+    "accessory": "pendant",
+    "tool": "scroll",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "李商隐有一首题为《锦瑟》的诗，另一首题为《夜雨寄北》。",
+    "topics": [
+      {
+        "title": "锦瑟",
+        "text": "维基文库这篇诗的题目就是锦瑟。",
+        "source": "https://zh.wikisource.org/wiki/%E9%8C%A6%E7%91%9F"
+      },
+      {
+        "title": "夜雨寄北",
+        "text": "《夜雨寄北》写的是寄往北方的夜雨。",
+        "source": "https://zh.wikisource.org/wiki/%E5%A4%9C%E9%9B%A8%E5%AF%84%E5%8C%97"
+      }
+    ]
+  }
+}

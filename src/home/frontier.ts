@@ -1,3 +1,5 @@
+import {bindStudioTerrain,studioTile,type StudioStroke} from './studio/terrain';
+import {renderStudioDetails} from './studio/terrain-render';
 import {BUILD_ITEMS,propCollisionParts} from './build-catalog';
 import type {Box} from '../slime/types';
 import {lotusPond} from './water-fish';
@@ -13,12 +15,14 @@ import {
   type ExpansionSlot,
 } from '../world/expansion';
 import {spawnPackModel, type SpawnedPackModel} from './model-pack';
+import {homeSurfaceMaterial} from './architecture-surfaces';
 
 interface RenderedTile {
   id: string;
   group: any;
   models: SpawnedPackModel[];
   boxes:Box[];
+  key:string;
 }
 
 interface PreviewEntry {
@@ -47,6 +51,8 @@ export class FrontierRenderer {
   private hoveredId: string | null = null;
   private selectedId: string | null = null;
   private skirtGroup: any;
+  private landKey = "";
+  private previewRequest?:[ExpandedTile[],ExpansionThemeId,[number,number]];
 
   constructor(private ctx: any) {
     this.T = ctx.THREE;
@@ -64,13 +70,13 @@ export class FrontierRenderer {
   }
 
   /** Synchronize rendered terrain meshes and focal frontier preview tiles with saved expansions. */
-  sync(expansions: ExpandedTile[], previewTheme: ExpansionThemeId = 'farmland', focusXZ: [number, number] = [-30, 142]) {
-    const ownedIds = new Set(expansions.map(e => e.id));
+  sync(expansions: ExpandedTile[], previewTheme: ExpansionThemeId = 'farmland', focusXZ: [number, number] = [-30, 142], strokes?:StudioStroke[]) {
+    if(strokes)bindStudioTerrain(expansions,strokes);
+    const ownedKeys=new Map(expansions.map(tile=>[tile.id,this.tileKey(tile)]));
     // Remove tiles no longer present (e.g. save reset)
     for (const [id, rt] of this.rendered) {
-      if (!ownedIds.has(id)) {
-        for (const m of rt.models) m.dispose();
-        rt.group.traverse((node:any)=>{node.userData.releaseFence?.();if(node.userData.releaseWater){node.userData.releaseWater();node.geometry.dispose();}});
+      if (ownedKeys.get(id)!==rt.key) {
+        this.releaseTile(rt);
         rt.group.removeFromParent();
         this.rendered.delete(id);
       }
@@ -82,17 +88,21 @@ export class FrontierRenderer {
       }
     }
     this.rebuildOuterSkirts(expansions);
-    this.rebuildFrontierPreviews(expansions, previewTheme, focusXZ);
-    this.ctx.islandCoast?.syncExpansions(expansions);
+    this.previewRequest=[expansions,previewTheme,focusXZ];
+    if(this.previewVisible)this.rebuildFrontierPreviews(...this.previewRequest);
+    const landKey=expansions.map(t=>t.id+':'+t.theme+':'+!!t.blank).join('|');
+    if(landKey!==this.landKey){this.ctx.islandCoast?.syncExpansions(expansions);this.landKey=landKey;}
     this.ctx.grassField?.syncExpansions(expansions);
   }
 
   /** Lightweight refresh of ONLY the focal 8 frontier preview tiles as the user pans around an infinite map. */
   refreshFrontierAround(expansions: ExpandedTile[], previewTheme: ExpansionThemeId, focusXZ: [number, number]) {
-    this.rebuildFrontierPreviews(expansions, previewTheme, focusXZ);
+    this.previewRequest=[expansions,previewTheme,focusXZ];
+    if(this.previewVisible)this.rebuildFrontierPreviews(...this.previewRequest);
   }
 
   setPreviewVisible(on: boolean) {
+    if(on && !this.previewVisible && this.previewRequest)this.rebuildFrontierPreviews(...this.previewRequest);
     this.previewVisible = on;
     this.previewRoot.visible = on;
     if (!on) {
@@ -121,6 +131,16 @@ export class FrontierRenderer {
     return (hits[0].object.userData.slotId as string) ?? null;
   }
 
+  private tileKey(tile:ExpandedTile){return tile.theme+':'+!!tile.blank+':'+(studioTile(tile)?.key??'');}
+  private releaseTile(rt:RenderedTile){
+    for(const model of rt.models)model.dispose();
+    rt.group.traverse((node:any)=>{
+      node.userData.releaseFence?.();
+      if(node.userData.releaseWater){node.userData.releaseWater();node.geometry.dispose();}
+      if(node.name.startsWith('ground-exp-'))node.geometry?.dispose();
+    });
+  }
+
   structuralBoxes(){return Array.from(this.rendered.values()).flatMap(tile=>tile.boxes);}
 
   private addFence(tile:ExpandedTile,slot:ExpansionSlot,parent:any,boxes:Box[]) {
@@ -130,7 +150,9 @@ export class FrontierRenderer {
     const runs=expansionFenceRuns(slot,theme);
     const postHeight=theme==='jiangnan'?.82:theme==='meadow'?.95:.76;
     const color=theme==='jiangnan'?0x9b9f91:theme==='coast'?0x88735b:theme==='meadow'?0x85684a:0xb08755;
-    const wood=this.ctx.mats.toon(color),trim=this.ctx.mats.toon(theme==='coast'?0xc8a46e:theme==='jiangnan'?0xd4cbb8:0xa88659);
+    const wood=homeSurfaceMaterial(theme==='jiangnan'?'paint':'timber',color);
+    const trim=theme==='coast'?this.ctx.mats.toon(0xc8a46e)
+      :homeSurfaceMaterial(theme==='jiangnan'?'paint':'timber',theme==='jiangnan'?0xd4cbb8:0xa88659);
     const postGeo=theme==='farmland'?new T.BoxGeometry(.18,postHeight,.18):new T.CylinderGeometry(.105,.135,postHeight,theme==='jiangnan'?8:6);
     const railGeo=theme==='coast'?new T.CylinderGeometry(.042,.042,1,5):new T.BoxGeometry(theme==='jiangnan'?.16:.085,1,theme==='jiangnan'?.13:.10);
     const nodes=runs.reduce((n,r)=>n+r.length,0), spans=nodes-runs.length;
@@ -180,7 +202,9 @@ export class FrontierRenderer {
 
     const w = Math.round(slot.max[0] - slot.min[0]);
     const h = Math.round(slot.max[1] - slot.min[1]);
-    const segW=expansionSegments(slot.min[0],slot.max[0],0),segH=expansionSegments(slot.min[1],slot.max[1],1);
+    const studio=slot.studio;
+    const baseSlot=studio?{...slot,studio:undefined}:slot;
+    const segW=studio?.nx??expansionSegments(slot.min[0],slot.max[0],0),segH=studio?.nz??expansionSegments(slot.min[1],slot.max[1],1);
     const geo = new T.PlaneGeometry(w, h, segW, segH);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
@@ -193,7 +217,7 @@ export class FrontierRenderer {
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i) + cx;
       const z = pos.getZ(i) + cz;
-      const y = expansionHeight(x, z, slot, tile.theme);
+      const y = studio?.grid[i] ?? expansionHeight(x, z, slot, tile.theme);
       pos.setXYZ(i, x, y, z);
 
       c.setHex(theme.grassHex).lerp(tint.setHex(0xa4ad89), .42);
@@ -207,9 +231,12 @@ export class FrontierRenderer {
         c.lerp(seamTint,ef*ef);
       }
 
-      const cover=expansionSurfaceWeights(x,z,slot,tile.theme);
-      splats.set([cover.road*(tile.theme==='farmland'?.49:1),cover.sand],i*2);
-      c.lerp(tint.setHex(0x6b7c65),cover.pond);
+      const cover=expansionSurfaceWeights(x,z,baseSlot,tile.theme);
+      const paint=studio?.vertexPaint[i];
+      const road=paint?.water!=null?0:paint?.road || cover.road*(tile.theme==='farmland'?.49:1);
+      splats.set([road,cover.sand],i*2);
+      if(paint?.tint)c.lerp(tint.set(paint.tint),paint.weight);
+      c.lerp(tint.setHex(0x6b7c65),paint?.water!=null?.45:studio?0:cover.pond);
       colors.set([c.r, c.g, c.b], i * 3);
     }
     geo.setAttribute('color', new T.BufferAttribute(colors, 3));
@@ -224,14 +251,14 @@ export class FrontierRenderer {
 
     // Decorative shallow lotus pond plane for jiangnan theme (recessed cleanly inside basin, no Z-fighting)
     const basin=lotusPond(tile);
-    if(basin){
+    if(basin&&!studio){
       const pond=valleyWater(this.ctx,new T.CircleGeometry(basin.radius,64),basin.x,basin.level,basin.z);
       pond.name=`pond-exp-${tile.id}`;group.add(pond);
     }
 
     // Spawn natural theme props (trees, lilies, reeds, tidal rocks)
     const models: SpawnedPackModel[] = [],boxes:Box[]=[];
-    for (const np of theme.naturalProps) {
+    for (const np of tile.blank?[]:theme.naturalProps) {
       const px = slot.min[0] + w * np.u;
       const pz = slot.min[1] + h * np.v;
       const py = expansionGroundAt(px, pz, slot, tile.theme);
@@ -245,9 +272,10 @@ export class FrontierRenderer {
       models.push(spawned);
     }
 
-    this.addFence(tile,slot,group,boxes);
+    if(studio)renderStudioDetails(this.ctx,slot,studio,group,boxes);
+    if(!tile.blank)this.addFence(tile,slot,group,boxes);
     this.tilesRoot.add(group);
-    this.rendered.set(tile.id, {id: tile.id, group, models,boxes});
+    this.rendered.set(tile.id, {id: tile.id, group, models,boxes,key:this.tileKey(tile)});
   }
 
   /** Coastline cliffs and seabed are dynamically sculpted around all owned tiles by IslandCoastSystem. */
@@ -373,8 +401,7 @@ export class FrontierRenderer {
 
   dispose() {
     for (const rt of this.rendered.values()) {
-      rt.group.traverse((node:any)=>node.userData.releaseFence?.());
-      for (const m of rt.models) m.dispose();
+      this.releaseTile(rt);
     }
     this.rendered.clear();
     this.root.removeFromParent();

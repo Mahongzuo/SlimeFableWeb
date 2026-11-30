@@ -1,0 +1,41 @@
+{
+  "id": "yu-zhenfei",
+  "order": 450,
+  "name": "俞振飞",
+  "island": "cangque",
+  "era": "当代",
+  "field": "戏曲",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "清瘦眼镜",
+    "青衫持扇"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.76,
+    "hair": "parted",
+    "face": "long",
+    "dress": "scholar",
+    "cloth": "#2c4a55",
+    "accessory": "glasses",
+    "tool": "fan",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "俞振飞，1902年生于苏州，1993年去世。他唱昆曲和小生，父亲是昆曲名家俞粟庐。",
+    "topics": [
+      {
+        "title": "家学",
+        "text": "他的父亲是俞粟庐。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BF%9E%E6%8C%AF%E9%A3%9E"
+      },
+      {
+        "title": "昆曲小生",
+        "text": "他以昆曲小生知名，后长期在上海。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BF%9E%E6%8C%AF%E9%A3%9E"
+      }
+    ]
+  }
+}

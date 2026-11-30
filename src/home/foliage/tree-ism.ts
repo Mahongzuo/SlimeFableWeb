@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {homeSurfaceMaterial} from '../architecture-surfaces';
 import type {ZoneContext} from '../../zones/types';
 import {climateMaterial} from '../climate-material';
 import {getFoliageAtlas} from './foliage-atlas';
@@ -231,11 +232,12 @@ export function createLeafCardMaterial(z: ZoneContext, swayAmount = 0.06, evergr
     shader.uniforms.uSunDir = U.uSunDir ?? {value: new THREE.Vector3(0.4, 0.7, 0.5)};
     shader.uniforms.uSunColor = U.uSunColor ?? {value: new THREE.Color(0xfff1d5)};
     shader.uniforms.uGrassSssStrength = U.uGrassSssStrength ?? {value: 0.82};
+    shader.uniforms.uFoliageQuality = U.uGrassDensity ?? {value: 1};
 
     shader.vertexShader =
       `uniform float uTime, uWind;
        varying vec3 vLeafWorld;
-       varying float vLeafHeight;\n` +
+       varying float vLeafHeight,vLeafDistance;\n` +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
@@ -256,15 +258,26 @@ export function createLeafCardMaterial(z: ZoneContext, swayAmount = 0.06, evergr
           vLeafWorld = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
         #else
           vLeafWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        #endif`,
+        #endif
+        vLeafDistance=length(cameraPosition-vLeafWorld);`,
       );
 
     shader.fragmentShader =
       `uniform vec3 uSunDir, uSunColor;
-       uniform float uGrassSssStrength;
+       uniform float uGrassSssStrength,uFoliageQuality;
        varying vec3 vLeafWorld;
-       varying float vLeafHeight;\n` +
+       varying float vLeafHeight,vLeafDistance;\n` +
       shader.fragmentShader
+        .replace('#include <alphatest_fragment>', `
+          #ifdef USE_ALPHATEST
+            float coverage=alphaTest-.075*step(.45,uFoliageQuality)*smoothstep(32.,118.,vLeafDistance);
+            #ifdef ALPHA_TO_COVERAGE
+              diffuseColor.a=smoothstep(coverage,coverage+fwidth(diffuseColor.a)+.0001,diffuseColor.a);
+              if(diffuseColor.a==0.)discard;
+            #else
+              if(diffuseColor.a<coverage)discard;
+            #endif
+          #endif`)
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
@@ -283,7 +296,7 @@ export function createLeafCardMaterial(z: ZoneContext, swayAmount = 0.06, evergr
           float back = pow(max(dot(lV, -lL), 0.0), 2.8);
           float rim = pow(1.0 - max(dot(normalize(normal), normalize(vViewPosition)), 0.0), 2.2) * vLeafHeight;
           float trans = back * 0.78 + 0.15 * max(lL.y, 0.0) + rim * 0.32;
-          reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.18, 1.24, 0.62) * uSunColor * trans * 0.52 * uGrassSssStrength * sunVis;`,
+          reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.18, 1.24, 0.62) * uSunColor * trans * mix(.52,.67,step(.45,uFoliageQuality)) * uGrassSssStrength * sunVis;`,
         );
   };
   mat.customProgramCacheKey = () => `meadow-vol-leaf-v2-${swayAmount}-${evergreen ? 'ev' : 'dec'}`;
@@ -313,7 +326,7 @@ export function createBroadleafTreesISM(
   sharedTrunkGeo ??= buildGnarledTrunkGeometry();
   sharedCanopyGeo ??= buildBroadleafCanopyGeometry();
 
-  const trunkMat = z.toon(0x6d523a);
+  const trunkMat = homeSurfaceMaterial('bark', 0x83674e, {side: THREE.DoubleSide});
   const leafMat = createLeafCardMaterial(z, 0.055);
 
   const trunk = new T.InstancedMesh(sharedTrunkGeo, trunkMat, n);

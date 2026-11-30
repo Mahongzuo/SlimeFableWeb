@@ -1,9 +1,12 @@
-"""Import the player's GLBs and conservative world-up collision bounds from Godot."""
+"""Bake the five GLBs' painted floors and import their Godot collision bounds.
+
+The offline floor bake uses NumPy, Pillow and Shapely 2.1+ with GEOS 3.10+.
+"""
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
+from sports_floor import bake_sports_floor
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path(sys.argv[1])
@@ -16,7 +19,7 @@ def numbers(s):
 
 for key, name in names.items():
     folder = SOURCE / name / "游戏资产"
-    shutil.copyfile(folder / (name+".glb"), OUT / (key+".glb"))
+    bake_sports_floor(folder / (name+".glb"), OUT / (key+".glb"))
     raw = (folder / (name+".tscn")).read_text("utf-8")
     shapes = {}
     for kind, ident, body in re.findall(r'\[sub_resource type="(\w+)" id="([^"]+)"\]([^\[]+)', raw):

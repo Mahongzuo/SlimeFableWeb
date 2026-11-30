@@ -1,0 +1,47 @@
+{
+  "id": "de-gaulle",
+  "order": 811,
+  "name": "戴高乐",
+  "island": "atlantis",
+  "era": "法国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "戴高乐的西装",
+    "戴高乐的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "夏尔·戴高乐领导自由法国，1958年后任第五共和国总统，1970年去世。",
+    "topics": [
+      {
+        "title": "自由法国",
+        "text": "自由法国是他在战时使用的名称。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%8F%E5%B0%94%C2%B7%E6%88%B4%E9%AB%98%E4%B9%90"
+      },
+      {
+        "title": "总统",
+        "text": "他后来任第五共和国总统。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%8F%E5%B0%94%C2%B7%E6%88%B4%E9%AB%98%E4%B9%90"
+      }
+    ]
+  }
+}

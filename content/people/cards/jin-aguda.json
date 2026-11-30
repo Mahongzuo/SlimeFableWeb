@@ -1,0 +1,48 @@
+{
+  "id": "jin-aguda",
+  "order": 170,
+  "name": "金太祖",
+  "island": "cangque",
+  "era": "金",
+  "field": "帝王",
+  "aliases": [
+    "完颜阿骨打"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发尖须",
+    "深色短衣"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.02,
+    "face": "angular",
+    "age": "mature",
+    "hair": "long",
+    "hairColor": "#24160f",
+    "beard": "pointed",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#2a2a2a",
+    "trim": "#a86840",
+    "accent": "#e6dcc8",
+    "accessory": "none",
+    "tool": "scroll",
+    "brows": "bushy"
+  },
+  "story": {
+    "intro": "维基文库《金史》卷二是太祖本纪，页上写到阿骨打。",
+    "topics": [
+      {
+        "title": "太祖本纪",
+        "text": "这一卷题为本纪第二，太祖。",
+        "source": "https://zh.wikisource.org/wiki/%E9%87%91%E5%8F%B2/%E5%8D%B72"
+      },
+      {
+        "title": "阿骨打",
+        "text": "同一页写到阿骨打。",
+        "source": "https://zh.wikisource.org/wiki/%E9%87%91%E5%8F%B2/%E5%8D%B72"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "zhuge-liang",
+  "order": 229,
+  "name": "诸葛亮",
+  "island": "cangque",
+  "era": "三国",
+  "field": "政治",
+  "aliases": [
+    "孔明"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "素袍与折扇"
+  ],
+  "look": {
+    "height": 1.84,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#f3f0e8",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《三国志》写诸葛亮字孔明，琅邪阳都人。",
+    "topics": [
+      {
+        "title": "字孔明",
+        "text": "本传写诸葛亮字孔明，琅邪阳都人。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B735"
+      },
+      {
+        "title": "父圭",
+        "text": "同页写其父圭，字君贡。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B735"
+      }
+    ]
+  }
+}

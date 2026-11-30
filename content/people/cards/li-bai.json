@@ -1,0 +1,46 @@
+{
+  "id": "li-bai",
+  "order": 30,
+  "name": "李白",
+  "island": "cangque",
+  "era": "唐",
+  "field": "诗歌",
+  "aliases": [
+    "李太白"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披肩散发",
+    "白袍青缘与折扇"
+  ],
+  "look": {
+    "height": 1.84,
+    "build": 0.96,
+    "face": "oval",
+    "hair": "waves",
+    "hairColor": "#241810",
+    "cap": "none",
+    "beard": "none",
+    "dress": "cross-robe",
+    "cloth": "#f4f1e8",
+    "trim": "#6aa8c8",
+    "accent": "#8c3a4a",
+    "accessory": "scarf",
+    "tool": "fan"
+  },
+  "story": {
+    "intro": "李白的《静夜思》只有四句。他先把月光看成地上的霜，再抬头看月，低下头想起故乡。",
+    "topics": [
+      {
+        "title": "月光有两种写法",
+        "text": "维基文库对照了多种旧本。《全唐诗》卷165作「床前看月光」「举头望山月」。《唐诗三百首》一系则作「明月光」「望明月」。",
+        "source": "https://zh.wikisource.org/wiki/靜夜思"
+      },
+      {
+        "title": "把月亮请过来",
+        "text": "《月下独酌》收在《全唐诗》卷182。第一首从花间的一壶酒写起：举杯邀请明月，连自己的影子算成三个人。",
+        "source": "https://zh.wikisource.org/wiki/月下獨酌"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "song-qingling",
+  "order": 247,
+  "name": "宋庆龄",
+  "island": "cangque",
+  "era": "近代",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "齐耳短发",
+    "浅青衣与胸针"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.92,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "bob",
+    "hairColor": "#2a1818",
+    "beard": "none",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#8aa0b4",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "brooch",
+    "tool": "none",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e8c0a8"
+  },
+  "story": {
+    "intro": "维基文库收有1981年5月29日的宋庆龄同志治丧委员会公告。",
+    "topics": [
+      {
+        "title": "公告的日期",
+        "text": "这一页写着1981年5月29日。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%BA%86%E9%BE%84%E5%90%8C%E5%BF%97%E6%B2%BB%E4%B8%A7%E5%A7%94%E5%91%98%E4%BC%9A%E5%85%AC%E5%91%8A"
+      },
+      {
+        "title": "收在公报",
+        "text": "同页写它收于国务院公报，并写于北京市。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%BA%86%E9%BE%84%E5%90%8C%E5%BF%97%E6%B2%BB%E4%B8%A7%E5%A7%94%E5%91%98%E4%BC%9A%E5%85%AC%E5%91%8A"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "hippocrates",
+  "order": 851,
+  "name": "希波克拉底",
+  "island": "atlantis",
+  "era": "科斯",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "希波克拉底的眼镜",
+    "希波克拉底的深色西装"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "希波克拉底大约生活在公元前五到四世纪，与科斯岛的医学传统连在一起。《希波克拉底誓言》用他的名字。",
+    "topics": [
+      {
+        "title": "科斯",
+        "text": "传统把他和科斯岛连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%8C%E6%B3%A2%E5%85%8B%E6%8B%89%E5%BA%95"
+      },
+      {
+        "title": "誓言",
+        "text": "誓言以他的名字称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%8C%E6%B3%A2%E5%85%8B%E6%8B%89%E5%BA%95"
+      }
+    ]
+  }
+}

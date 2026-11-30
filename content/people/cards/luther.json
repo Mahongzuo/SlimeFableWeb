@@ -1,0 +1,47 @@
+{
+  "id": "luther",
+  "order": 38,
+  "name": "马丁·路德",
+  "island": "four-harbors",
+  "era": "宗教改革",
+  "field": "神学论辩",
+  "aliases": [
+    "Martin Luther"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "方巾与短须",
+    "黑袍和白皮领"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.2,
+    "face": "round",
+    "hair": "parted",
+    "hairColor": "#5c4030",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "jacket",
+    "cloth": "#1c1c1c",
+    "trim": "#f4f1ea",
+    "accent": "#8b1e1e",
+    "accessory": "none",
+    "tool": "book",
+    "skin": "#e2b898"
+  },
+  "story": {
+    "intro": "路德写了九十五条陈述，准备在维滕贝格公开辩论。页首说，不能到场的人可以用书信参加。",
+    "topics": [
+      {
+        "title": "第一条在说什么",
+        "text": "第一条从「悔改」这个词写起。路德认为，基督要信徒的整个生命都成为悔改，而不是只理解成神职人员主持的告解仪式。",
+        "source": "https://www.luther.de/en/95thesen.html"
+      },
+      {
+        "title": "施舍和赎罪券",
+        "text": "第四十三条说，应当教导基督徒：周济穷人或借给有需要的人，比购买赎罪券更好。第四十五条接着说，看见匮乏的人却走开、只把钱交给赎罪券，并不是在买赦免。",
+        "source": "https://www.luther.de/en/95thesen.html"
+      }
+    ]
+  }
+}

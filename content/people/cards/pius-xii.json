@@ -1,0 +1,47 @@
+{
+  "id": "pius-xii",
+  "order": 740,
+  "name": "庇护十二世",
+  "island": "four-harbors",
+  "era": "罗马",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "庇护十二世的剃发会衣",
+    "庇护十二世的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.0,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#4a3d5c",
+    "accessory": "none",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "庇护十二世，1876年生，1958年去世。他于1939年至1958年任教皇，任期正值第二次世界大战。",
+    "topics": [
+      {
+        "title": "任期",
+        "text": "1939年就职，1958年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BA%87%E6%8A%A4%E5%8D%81%E4%BA%8C%E4%B8%96"
+      },
+      {
+        "title": "年代",
+        "text": "他的在位覆盖第二次世界大战。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BA%87%E6%8A%A4%E5%8D%81%E4%BA%8C%E4%B8%96"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "hua-shou",
+  "order": 314,
+  "name": "滑寿",
+  "island": "cangque",
+  "era": "元",
+  "field": "医学",
+  "aliases": [
+    "伯仁"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "风帽短须",
+    "灰褐袍与书册"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.94,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#6a6460",
+    "beard": "short",
+    "cap": "hood",
+    "dress": "cross-robe",
+    "cloth": "#6b5a48",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《难经本义》写滑寿字伯仁。",
+    "topics": [
+      {
+        "title": "字伯仁",
+        "text": "这一页写寿字伯仁。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9B%A3%E7%B6%93%E6%9C%AC%E7%BE%A9"
+      },
+      {
+        "title": "称为许州人",
+        "text": "同页写《明史》方技传称他为许州人。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9B%A3%E7%B6%93%E6%9C%AC%E7%BE%A9"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "cixi",
+  "order": 177,
+  "name": "慈禧太后",
+  "island": "cangque",
+  "era": "清",
+  "field": "后妃与女主",
+  "aliases": [
+    "孝钦显皇后"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "蓝袍金缘",
+    "高髻与折扇"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 1.02,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "elder",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "cap": "flowers",
+    "dress": "ruqun",
+    "cloth": "#1a2744",
+    "trim": "#d4b15a",
+    "accent": "#f7f4ee",
+    "accessory": "brooch",
+    "tool": "fan",
+    "brows": "arched"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》后妃传这一页写有孝钦显皇后，也写到慈禧。",
+    "topics": [
+      {
+        "title": "孝钦显皇后",
+        "text": "这一页列着孝钦显皇后。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7214"
+      },
+      {
+        "title": "慈禧",
+        "text": "同一页写到慈禧。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7214"
+      }
+    ]
+  }
+}

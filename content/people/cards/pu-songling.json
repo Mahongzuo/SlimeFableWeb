@@ -1,0 +1,49 @@
+{
+  "id": "pu-songling",
+  "order": 58,
+  "name": "蒲松龄",
+  "island": "cangque",
+  "era": "清",
+  "field": "小说",
+  "aliases": [
+    "蒲留仙",
+    "Pu Songling"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "蓬发与眼镜",
+    "暗色短外套与书"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.82,
+    "face": "angular",
+    "age": "elder",
+    "hair": "flyaway",
+    "hairColor": "#8a8174",
+    "beard": "moustache",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a3532",
+    "trim": "#d9d3c6",
+    "accent": "#6e2e2e",
+    "accessory": "glasses",
+    "tool": "book",
+    "brows": "bushy"
+  },
+  "story": {
+    "intro": "维基文库的《聊斋志异》页面写到松龄。",
+    "topics": [
+      {
+        "title": "书名叫聊斋",
+        "text": "文库用《聊斋志异》作为这部小说集的页名。",
+        "source": "https://zh.wikisource.org/wiki/%E8%81%8A%E9%BD%8B%E5%BF%97%E7%95%B0"
+      },
+      {
+        "title": "松龄这个名字",
+        "text": "同一目录页的文字里有「松龄」。",
+        "source": "https://zh.wikisource.org/wiki/%E8%81%8A%E9%BD%8B%E5%BF%97%E7%95%B0"
+      }
+    ]
+  }
+}

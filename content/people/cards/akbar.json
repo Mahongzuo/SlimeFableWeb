@@ -1,0 +1,47 @@
+{
+  "id": "akbar",
+  "order": 777,
+  "name": "阿克巴",
+  "island": "atlantis",
+  "era": "法特普尔西克里",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阿克巴的冠冕",
+    "阿克巴的袍服"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.76,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "elder",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#6b3d3d",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "阿克巴是莫卧儿皇帝，建了法特普尔西克里，1605年去世。",
+    "topics": [
+      {
+        "title": "都城",
+        "text": "法特普尔西克里是他建的城。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%85%8B%E5%B7%B4"
+      },
+      {
+        "title": "年份",
+        "text": "1605年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%85%8B%E5%B7%B4"
+      }
+    ]
+  }
+}

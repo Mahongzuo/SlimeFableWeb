@@ -2,6 +2,8 @@
 
 下列动物、成年鸡鸭、红杉及湿地植物由 **vinish.dev** 制作，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本地模型经过网格焊接、网格简化与冗余数据清理，动物保留作者动作，远景使用第二档简化；缩略图来自作者模型目录。原始英文名及署名亦保存在 GLB 的 asset.copyright 中。
 
+橘猫和垂耳兔的近远景 GLB 另调整了眼球尺寸、眼部嵌入深度和反光材质。调整脚本为 `scripts/fix-companion-eyes.py`。
+
 - [cats](https://vinish.dev/free-3d-models/cats)　orange-tabby
 - [dogs](https://vinish.dev/free-3d-models/dogs)　golden-retriever
 - [chickens-ducks-and-geese](https://vinish.dev/free-3d-models/chickens-ducks-and-geese)　chick, duckling, hen, pekin-duck

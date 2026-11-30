@@ -1,0 +1,43 @@
+{
+  "id": "miaozong",
+  "order": 568,
+  "name": "妙总",
+  "island": "four-harbors",
+  "era": "宋",
+  "field": "佛教",
+  "aliases": [
+    "无著"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发袈裟",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.8,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "accessory": "none",
+    "dress": "kasaya",
+    "cloth": "#2c3a32",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "妙总是宋代尼师，号无著。她参过大慧宗杲。",
+    "topics": [
+      {
+        "title": "号无著",
+        "text": "她号无著。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A6%99%E6%80%BB"
+      },
+      {
+        "title": "大慧",
+        "text": "她向大慧宗杲问过法。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A6%99%E6%80%BB"
+      }
+    ]
+  }
+}

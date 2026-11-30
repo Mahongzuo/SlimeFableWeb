@@ -1,0 +1,40 @@
+{
+  "id": "ajahn-chah",
+  "order": 557,
+  "name": "阿姜查",
+  "island": "four-harbors",
+  "era": "当代",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#6b2a22",
+    "accessory": "none",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "阿姜查，1918年生，1992年去世。他在巴蓬寺收弟子，其中有不少西方人。",
+    "topics": [
+      {
+        "title": "巴蓬寺",
+        "text": "巴蓬寺是他的寺院。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%A7%9C%E6%9F%A5"
+      },
+      {
+        "title": "弟子",
+        "text": "西方弟子从这里把这一支带到国外。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%A7%9C%E6%9F%A5"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "chaplin",
+  "order": 981,
+  "name": "查理·卓别林",
+  "island": "atlantis",
+  "era": "伦敦",
+  "field": "表演",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "查理·卓别林的围巾",
+    "查理·卓别林的深色西装"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.88,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c2830",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "查理·卓别林，1889年生，1977年去世。他演流浪汉，拍《城市之光》和《摩登时代》。",
+    "topics": [
+      {
+        "title": "城市之光",
+        "text": "《城市之光》是他的电影。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9F%A5%E7%90%86%C2%B7%E5%8D%93%E5%88%AB%E6%9E%97"
+      },
+      {
+        "title": "摩登时代",
+        "text": "《摩登时代》是另一部。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9F%A5%E7%90%86%C2%B7%E5%8D%93%E5%88%AB%E6%9E%97"
+      }
+    ]
+  }
+}

@@ -1,0 +1,237 @@
+# kind zone source
+# model | Chinese name | movement | length in metres | stable ID (optional) | old journal IDs
+@land harbor local
+companions/orange-tabby|家猫|land|0.65|cat|ranch-orange-tabby
+companions/golden-retriever|家犬|land|1.15|dog|ranch-golden-retriever
+companions/hen|家鸡|land|0.53|chicken|ranch-chick,ranch-hen
+companions/pekin-duck|家鸭|land|0.59|domestic-duck|ranch-duckling,ranch-pekin-duck
+companions/lop-eared-rabbit|家兔|hop|0.55|rabbit|ranch-lop-eared-rabbit
+companions/hamster|仓鼠|land|0.29|hamster|ranch-hamster
+companions/guinea-pig|豚鼠|land|0.37|guinea-pig|ranch-guinea-pig
+companions/hedgehog|刺猬|land|0.35|hedgehog|ranch-hedgehog,critter-hedgehog
+companions/budgerigar|虎皮鹦鹉|fly|0.31|budgerigar|ranch-budgerigar
+companions/house-sparrow|家麻雀|fly|0.22|house-sparrow|ranch-house-sparrow
+companions/goat|山羊|land|1.08|goat|ranch-goat
+ranch/hare|草甸野兔|hop|0.62|hare|ranch-hare,visitor-hare,critter-rabbit
+ranch/pheasant|红腹锦鸡|land|0.95|golden-pheasant|ranch-pheasant,critter-golden-pheasant
+@land cangque local
+companions/bear|棕熊|land|2.1|brown-bear|ranch-bear
+companions/bull-moose|驼鹿|land|2.1|moose|ranch-bull-moose
+companions/great-horned-owl|大角鸮|fly|0.93|great-horned-owl|ranch-great-horned-owl,critter-owl
+companions/chipmunk|花栗鼠|land|0.35|chipmunk|ranch-chipmunk
+companions/golden-eagle|金雕|fly|2.05|golden-eagle|ranch-golden-eagle
+ranch/deer|梅花鹿|land|1.5|sika-deer|ranch-deer,visitor-deer
+ranch/fox|赤狐|land|0.96|red-fox|ranch-fox,visitor-fox
+ranch/snow-fox|北极狐|land|0.85|arctic-fox|ranch-snow-fox,critter-snow-fox
+ranch/red-panda|小熊猫|land|0.88|red-panda|ranch-red-panda,visitor-red-panda,critter-spirit-panda
+@land four local
+companions/zebra|斑马|land|1.9|zebra|ranch-zebra
+companions/thomsons-gazelle|汤氏瞪羚|land|1.22|gazelle|ranch-thomsons-gazelle
+companions/warthog|疣猪|land|1.34|warthog|ranch-warthog
+@land four gob
+Rhino|犀牛|land|2.7
+Elephant|非洲象|land|4.2
+Lion|狮子|land|2.4
+Eland|大羚羊|land|1.8
+Ostrich|鸵鸟|land|1.9
+Poitoudonkey|驴|land|1.4
+HighlandCow|家牛|land|1.9
+Sheep|绵羊|land|1.0
+Pigeon|原鸽|fly|0.42
+@land cangque gob
+Koala|树袋熊|land|0.74
+Mole|鼹鼠|land|0.31
+Quail|鹌鹑|land|0.34
+TasmanianDevil|袋獾|land|0.73
+Aye-aye|指猴|land|0.61
+Chinchilla|长尾毛丝鼠|land|0.44
+Hoopoe|戴胜|fly|0.45
+Proboscismonkey|长鼻猴|land|0.9
+Tiger|虎|land|2.4
+Tarsier|眼镜猴|hop|0.39
+WildBoar|野猪|land|1.4
+BarnOwl|仓鸮|fly|0.85
+Greathornbill|双角犀鸟|fly|1.25
+Turaco|蕉鹃|fly|0.68
+Marmot|旱獭|land|0.61
+Bat|蝙蝠|fly|0.59
+Squirrel|松鼠|land|0.45|squirrel|critter-squirrel
+PalominoHorse|马|land|1.85|horse
+BabyGorilla|大猩猩|land|1.24|gorilla
+@land atlantis gob
+Bird-of-paradise|极乐鸟|fly|0.48
+Capegroundsquirrel|南非地松鼠|land|0.46
+Mouflon|欧洲盘羊|land|1.12
+Rat|褐家鼠|land|0.31
+@land harbor insects
+ladybug|瓢虫|fly|0.17|ladybug|critter-ladybug
+honey-bee|蜜蜂|fly|0.18
+dragonfly|蜻蜓|fly|0.26|dragonfly|critter-dragonfly
+wasp|胡蜂|fly|0.17
+house-fly|家蝇|fly|0.14
+grasshopper|蝗虫|hop|0.19
+praying-mantis|螳螂|land|0.24
+ant|蚂蚁|land|0.09
+firefly|萤火虫|fly|0.16|firefly|critter-firefly
+cicada|蝉|fly|0.24
+stag-beetle|锹甲|land|0.22
+rhinoceros-beetle|独角仙|land|0.24
+@land atlantis reptiles
+komodo dragon|科莫多巨蜥|land|1.8
+bearded dragon|鬃狮蜥|land|0.54
+leopard gecko|豹纹守宫|land|0.35
+gila monster|吉拉毒蜥|land|0.52
+tokay gecko|大壁虎|land|0.44
+galapagos giant tortoise|加拉帕戈斯象龟|land|1.14
+king cobra hooded|眼镜王蛇|snake|1.75|king-cobra
+rattlesnake coiled rattling|响尾蛇|snake|0.82|rattlesnake
+corn snake|玉米锦蛇|snake|0.79
+emperor scorpion|帝王蝎|land|0.28
+mexican red knee tarantula|墨西哥红膝捕鸟蛛|land|0.24
+giant centipede|巨人蜈蚣|snake|0.36
+reticulated python resting|网纹蟒|snake|1.16|reticulated-python
+@land cangque wildlife
+giraffe|长颈鹿|land|2.9
+camel|单峰驼|land|2.55
+@land cangque animals
+wolf|灰狼|land|1.28
+@fresh lake freshfish
+rainbow-trout|虹鳟|swim|0.62|rainbow-trout|fish-rainbow-trout
+common-carp|鲤鱼（含锦鲤）|swim|0.70|carp|fish-carp,fish-koi,fish-jade-carp,fish-spring-koi
+northern-pike|北方狗鱼|swim|0.82|northern-pike|fish-northern-pike
+channel-catfish|斑点叉尾鮰|swim|0.68
+european-perch|河鲈|swim|0.46
+largemouth-bass|大口黑鲈|swim|0.53
+atlantic-salmon|大西洋鲑|swim|0.74
+goldfish|金鱼|swim|0.35
+sturgeon|鲟鱼|swim|0.86
+bluegill|蓝鳃太阳鱼|swim|0.38
+@fresh lake local
+companions/grey-heron|苍鹭|fly|1.3|grey-heron|ranch-grey-heron
+companions/great-crested-grebe|凤头䴙䴘|float|0.62|great-crested-grebe|ranch-great-crested-grebe
+companions/mute-swan|疣鼻天鹅|float|1.15|mute-swan|ranch-mute-swan
+ranch/crane|丹顶鹤|fly|1.45|red-crowned-crane|ranch-crane,critter-crane
+ranch/capybara|水豚|land|1.06|capybara|ranch-capybara,visitor-capybara
+ranch/otter|欧亚水獭|land|0.98|eurasian-otter|ranch-otter,critter-otter
+@fresh river gob
+Platypus|鸭嘴兽|swim|0.58
+ElephantnoseFish|象鼻鱼|swim|0.33
+@fresh lake reptiles
+american bullfrog|美国牛蛙|hop|0.32
+axolotl|墨西哥钝口螈|swim|0.37
+@sea lane sealife
+whale|座头鲸|whale|11|humpback-whale
+dolphin|宽吻海豚|whale|2.9|bottlenose-dolphin
+@sea lane deep
+sperm whale|抹香鲸|whale|12
+blue whale|蓝鲸|whale|19
+orca|虎鲸|whale|6
+pilot whale|领航鲸|whale|4.1
+whale shark|鲸鲨|swim|8.7
+basking shark|姥鲨|swim|7.1
+ocean sunfish|翻车鱼|swim|2.6
+great white shark|大白鲨|swim|4.5
+scalloped hammerhead|路氏双髻鲨|swim|3.2
+tiger shark|鼬鲨|swim|3.8
+mako shark|灰鲭鲨|swim|2.7
+bluefin tuna|蓝鳍金枪鱼|school|1.4
+blue marlin|蓝枪鱼|swim|2.6|blue-marlin|fish-summer-marlin
+swordfish|剑鱼|swim|2.7|swordfish|fish-swordfish
+mahi mahi|鬼头刀|school|0.95|mahi-mahi|fish-dorado
+barracuda|梭鱼|school|1.1
+flying fish|飞鱼|school|0.56|flying-fish|fish-flying-fish
+harbour porpoise|港湾鼠海豚|whale|1.75
+@sea reef deep
+manta ray|蝠鲼|flipper|4.4|manta-ray
+southern stingray|南方魟|flipper|1.1
+eagle ray|鹰鳐|flipper|2.1
+green sea turtle|绿海龟|flipper|1.15|green-sea-turtle
+leatherback turtle|棱皮龟|flipper|1.48
+dugong|儒艮|whale|2.7
+@sea deep deep
+giant squid|大王乌贼|jelly|3.5
+vampire squid|幽灵蛸|jelly|0.63
+anglerfish|深海鮟鱇|swim|0.81
+viperfish|蝰鱼|swim|0.7
+gulper eel|宽咽鱼|snake|1.2
+giant isopod|大王具足虫|bottom|0.64
+@sea reef sealife
+reef-fish|小丑鱼|school|0.37|clownfish
+octopus|普通章鱼|bottom|1.1|common-octopus
+jellyfish|海月水母|jelly|0.53|moon-jellyfish|fish-moon-jelly
+seahorse|海马|hover|0.37|seahorse
+@sea tide sealife
+crab|滨海蟹|bottom|0.58|shore-crab|visitor-crab
+@sea tide deep
+california sea lion|加州海狮|whale|2.25
+sea otter floating|海獭|float|1.13|sea-otter
+portuguese man o war|僧帽水母|float|0.67
+@sea reef gob
+BlueTang|蓝倒吊|school|0.52|blue-tang
+Sawfish|锯鳐|flipper|2.65
+Moorishidol|镰鱼|school|0.48
+Parrotfish|鹦嘴鱼|school|0.62
+Sweetlips|胡椒鲷|school|0.56
+@sea deep gob
+Chimaera|银鲛|swim|0.86
+GruntSculpin|短棘虎鱼|bottom|0.39
+@sea lane giants
+fin whale|长须鲸|whale|15
+grey whale|灰鲸|whale|11
+beluga whale|白鲸|whale|4
+narwhal|独角鲸|whale|4.5
+spinner dolphin|长吻飞旋海豚|whale|2.0
+risso dolphin|灰海豚|whale|2.8
+@sea reef giants
+blacktip reef shark|黑鳍礁鲨|swim|1.7
+whitetip reef shark|白鳍礁鲨|swim|1.55
+nurse shark|护士鲨|swim|2.15
+cownose ray|牛鼻鲼|flipper|1.3
+bluespotted stingray|蓝点魟|flipper|0.86
+loggerhead turtle|蠵龟|flipper|1.1
+hawksbill turtle|玳瑁|flipper|1.0
+leafy seadragon|叶海龙|hover|0.5
+@sea tide giants
+harbour seal|港海豹|whale|1.72
+grey seal|灰海豹|whale|2.05
+@sea deep giants
+lions mane jellyfish|狮鬃水母|jelly|1.3
+@sea tide reef
+Five-arm starfish|五臂海星|bottom|0.48|five-arm-starfish
+Long-spined urchin|长棘海胆|bottom|0.42|long-spined-urchin
+Brittle star|蛇尾|bottom|0.42|brittle-star
+Sea cucumber|海参|bottom|0.51|sea-cucumber
+Nudibranch study|裸鳃海蛞蝓|bottom|0.31|nudibranch
+@sea tide tackle
+Lobster|龙虾|bottom|0.73|lobster
+@prehistoric cangque gob
+Triceratops|三角龙|land|5.3
+Stegosaurus|剑龙|land|5.7
+Ankylosaurus|甲龙|land|4.1
+Carnotaurus|食肉牛龙|land|4.7
+Oviraptor|窃蛋龙|land|1.75
+Pachycephalosaurus|厚头龙|land|2.7
+Trex|霸王龙|land|6.8|tyrannosaurus
+Pterodactylus|翼手龙|fly|1.45
+@prehistoric four fossil
+woolly mammoth|猛犸象|land|4.8
+smilodon|剑齿虎|land|2.05
+woolly rhinoceros|披毛犀|land|2.95
+giant ground sloth|大地懒|land|3.2
+megaloceros|大角鹿|land|2.85
+@prehistoric cangque fossil
+brachiosaurus|腕龙|land|8.5
+parasaurolophus|副栉龙|land|4.5
+velociraptor feathered|伶盗龙|land|1.95|velociraptor
+allosaurus|异特龙|land|5.8
+pteranodon soaring|无齿翼龙|fly|4.2|pteranodon
+@prehistoric reef gob
+Plesiosaurus|蛇颈龙|flipper|4.4
+@prehistoric reef fossil
+ichthyosaurus|鱼龙|whale|3.3
+mosasaurus|沧龙|swim|6.8
+@prehistoric reef original
+ammonite|菊石|hover|0.56
+trilobite|三叶虫|bottom|0.56
+anomalocaris|奇虾|flipper|1.04
+eurypterid|板足鲎|bottom|1.12

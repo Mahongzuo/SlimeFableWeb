@@ -1,0 +1,42 @@
+{
+  "id": "saadia",
+  "order": 607,
+  "name": "萨阿迪亚",
+  "island": "four-harbors",
+  "era": "巴比伦",
+  "field": "犹太教",
+  "aliases": [
+    "萨阿迪亚·加昂"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "萨阿迪亚的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#2c3a32",
+    "beard": "long",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "萨阿迪亚·加昂，882年生，942年去世。他做过苏拉学院的加昂。著作题为《信仰与意见之书》。",
+    "topics": [
+      {
+        "title": "苏拉",
+        "text": "苏拉学院的加昂是他的职位。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E9%98%BF%E8%BF%AA%E4%BA%9A%C2%B7%E5%8A%A0%E6%98%82"
+      },
+      {
+        "title": "书名",
+        "text": "《信仰与意见之书》题在他的名下。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E9%98%BF%E8%BF%AA%E4%BA%9A%C2%B7%E5%8A%A0%E6%98%82"
+      }
+    ]
+  }
+}

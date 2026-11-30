@@ -1,0 +1,47 @@
+{
+  "id": "bukhari",
+  "order": 694,
+  "name": "布哈里",
+  "island": "four-harbors",
+  "era": "布哈拉",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "布哈里的学者帽",
+    "布哈里的手中的书"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.92,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#6b5344",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "布哈里，810年生，870年去世。他编成《布哈里圣训实录》。",
+    "topics": [
+      {
+        "title": "实录",
+        "text": "这部书通称《布哈里圣训实录》。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%83%E5%93%88%E9%87%8C"
+      },
+      {
+        "title": "年份",
+        "text": "他于870年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%83%E5%93%88%E9%87%8C"
+      }
+    ]
+  }
+}

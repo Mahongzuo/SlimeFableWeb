@@ -1,0 +1,39 @@
+{
+  "id": "liang-sicheng",
+  "order": 494,
+  "name": "梁思成",
+  "island": "cangque",
+  "era": "当代",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "眼镜长衫",
+    "手持图板"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.86,
+    "hair": "parted",
+    "dress": "scholar",
+    "cloth": "#3d4a58",
+    "accessory": "glasses",
+    "tool": "slate",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "梁思成，1901年生，1972年去世。他是梁启超的儿子，和林徽因一起调查古建筑，后来参与人民英雄纪念碑的设计。",
+    "topics": [
+      {
+        "title": "营造学社",
+        "text": "他参加中国营造学社，做古建筑调查。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%81%E6%80%9D%E6%88%90"
+      },
+      {
+        "title": "纪念碑",
+        "text": "人民英雄纪念碑的设计有他参加。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%81%E6%80%9D%E6%88%90"
+      }
+    ]
+  }
+}

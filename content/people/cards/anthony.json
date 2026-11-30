@@ -1,0 +1,40 @@
+{
+  "id": "anthony",
+  "order": 628,
+  "name": "圣安东尼",
+  "island": "four-harbors",
+  "era": "埃及",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圣安东尼的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#5a4034",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "圣安东尼大约251年生，356年去世。他在埃及旷野独居，后来被当作隐修的榜样。",
+    "topics": [
+      {
+        "title": "旷野",
+        "text": "他隐居在埃及旷野。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E5%AE%89%E4%B8%9C%E5%B0%BC"
+      },
+      {
+        "title": "隐修",
+        "text": "后世把隐修的榜样追溯到他。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E5%AE%89%E4%B8%9C%E5%B0%BC"
+      }
+    ]
+  }
+}

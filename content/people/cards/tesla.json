@@ -1,0 +1,47 @@
+{
+  "id": "tesla",
+  "order": 879,
+  "name": "尼古拉·特斯拉",
+  "island": "atlantis",
+  "era": "纽约",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "尼古拉·特斯拉的眼镜",
+    "尼古拉·特斯拉的西装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.92,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "尼古拉·特斯拉，1856年生，1943年在纽约去世。他推动交流电的使用。",
+    "topics": [
+      {
+        "title": "交流电",
+        "text": "交流电是他推动的供电方式。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E7%A7%91%E6%8B%89%C2%B7%E7%89%B9%E6%96%AF%E6%8B%89"
+      },
+      {
+        "title": "纽约",
+        "text": "1943年他在纽约去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E7%A7%91%E6%8B%89%C2%B7%E7%89%B9%E6%96%AF%E6%8B%89"
+      }
+    ]
+  }
+}

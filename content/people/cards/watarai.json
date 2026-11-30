@@ -1,0 +1,47 @@
+{
+  "id": "watarai",
+  "order": 721,
+  "name": "度会家行",
+  "island": "four-harbors",
+  "era": "伊势",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "度会家行的发髻",
+    "度会家行的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.88,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#6b3d3d",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "度会家行，1256年生，约1351年去世。他是伊势外宫的祠官，著《类聚神祇本源》。",
+    "topics": [
+      {
+        "title": "伊势",
+        "text": "他服务于伊势外宫。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BA%A6%E4%BC%9A%E5%AE%B6%E8%A1%8C"
+      },
+      {
+        "title": "书名",
+        "text": "《类聚神祇本源》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BA%A6%E4%BC%9A%E5%AE%B6%E8%A1%8C"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "jung",
+  "order": 864,
+  "name": "卡尔·荣格",
+  "island": "atlantis",
+  "era": "苏黎世",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "卡尔·荣格的眼镜",
+    "卡尔·荣格的深色西装"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.92,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "卡尔·荣格，1875年生，1961年去世。他提出分析心理学，后来和弗洛伊德分手。",
+    "topics": [
+      {
+        "title": "分析心理学",
+        "text": "分析心理学是他使用的名称。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A1%E5%B0%94%C2%B7%E8%8D%A3%E6%A0%BC"
+      },
+      {
+        "title": "苏黎世",
+        "text": "他长期在苏黎世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A1%E5%B0%94%C2%B7%E8%8D%A3%E6%A0%BC"
+      }
+    ]
+  }
+}

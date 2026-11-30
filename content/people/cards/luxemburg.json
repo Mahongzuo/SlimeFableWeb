@@ -1,0 +1,47 @@
+{
+  "id": "luxemburg",
+  "order": 827,
+  "name": "罗莎·卢森堡",
+  "island": "atlantis",
+  "era": "柏林",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "罗莎·卢森堡的发髻或长发",
+    "罗莎·卢森堡的裙装"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.76,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#5c4a32",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "罗莎·卢森堡，1871年生，1919年在柏林去世。她是德国社会民主党里的左派。",
+    "topics": [
+      {
+        "title": "党派",
+        "text": "她属于德国社会民主党里的左派。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E8%8E%8E%C2%B7%E5%8D%A2%E6%A3%AE%E5%A0%A1"
+      },
+      {
+        "title": "柏林",
+        "text": "1919年她在柏林去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E8%8E%8E%C2%B7%E5%8D%A2%E6%A3%AE%E5%A0%A1"
+      }
+    ]
+  }
+}

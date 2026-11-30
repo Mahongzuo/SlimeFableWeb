@@ -1,0 +1,47 @@
+{
+  "id": "nawawi",
+  "order": 696,
+  "name": "纳瓦维",
+  "island": "four-harbors",
+  "era": "大马士革",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "纳瓦维的学者帽",
+    "纳瓦维的手中的书"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#3d4c6b",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "纳瓦维，1233年生，1277年去世。他写《四十段圣训》和《清廉者的园地》。",
+    "topics": [
+      {
+        "title": "四十段",
+        "text": "《四十段圣训》是他编的小书。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E7%8E%9B%E7%9B%AE%E7%BA%B3%E7%93%A6%E7%BB%B4"
+      },
+      {
+        "title": "园地",
+        "text": "另一部书题为《清廉者的园地》。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E7%8E%9B%E7%9B%AE%E7%BA%B3%E7%93%A6%E7%BB%B4"
+      }
+    ]
+  }
+}

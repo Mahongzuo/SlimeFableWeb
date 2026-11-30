@@ -64,7 +64,7 @@ export function valleyWater(ctx:any,geometry:any,x:number,y:number,z:number,flow
   return water;
 }
 export function lakeWater(ctx:any){
-  const mesh=valleyWater(ctx,new ctx.THREE.CircleGeometry(1,96),LAKE.center[0],LAKE.level,LAKE.center[1],.28,.16,{calm:.75});
+  const mesh=valleyWater(ctx,new ctx.THREE.CircleGeometry(1,96),LAKE.center[0],LAKE.level,LAKE.center[1],.28,.16,{calm:.59});
   mesh.scale.set(LAKE.rx*1.04,LAKE.rz*1.04,1);
   return {mesh,update(){mesh.visible=ctx.camera.position.distanceTo(mesh.position)<125;}};
 }

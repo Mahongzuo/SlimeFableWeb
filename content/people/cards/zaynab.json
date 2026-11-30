@@ -1,0 +1,49 @@
+{
+  "id": "zaynab",
+  "order": 718,
+  "name": "宰奈卜",
+  "island": "four-harbors",
+  "era": "大马士革",
+  "field": "伊斯兰教",
+  "aliases": [
+    "宰奈卜·宾特·阿里"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "宰奈卜的发髻或长发",
+    "宰奈卜的裙装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#6b5344",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "宰奈卜是阿里和法蒂玛的女儿。680年卡尔巴拉之后，她被带到大马士革。约682年去世。",
+    "topics": [
+      {
+        "title": "亲属",
+        "text": "她是阿里和法蒂玛的女儿。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%B0%E7%BA%B3%E5%8D%9C%C2%B7%E5%AE%BE%E7%89%B9%C2%B7%E9%98%BF%E9%87%8C"
+      },
+      {
+        "title": "大马士革",
+        "text": "卡尔巴拉之后她到过大马士革。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%B0%E7%BA%B3%E5%8D%9C%C2%B7%E5%AE%BE%E7%89%B9%C2%B7%E9%98%BF%E9%87%8C"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "zhang-zizhong",
+  "order": 415,
+  "name": "张自忠",
+  "island": "cangque",
+  "era": "民国",
+  "field": "军事",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "寸发浓眉",
+    "土黄军装外套"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.12,
+    "hair": "parted",
+    "face": "angular",
+    "dress": "jacket",
+    "cloth": "#8a7a52",
+    "beard": "none",
+    "age": "mature",
+    "brows": "bushy"
+  },
+  "story": {
+    "intro": "张自忠，1891年生于山东临清，1940年5月在湖北去世。他是国民革命军将领，死后被追授陆军上将。",
+    "topics": [
+      {
+        "title": "临清人",
+        "text": "他是山东临清人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%A0%E8%87%AA%E5%BF%A0"
+      },
+      {
+        "title": "追授上将",
+        "text": "1940年去世后，他被追授陆军上将。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%A0%E8%87%AA%E5%BF%A0"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "qu-yuan",
+  "order": 25,
+  "name": "屈原",
+  "island": "cangque",
+  "era": "战国",
+  "field": "辞赋",
+  "aliases": [
+    "屈平"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披散的长发与深青交领",
+    "朱红缘饰和香草色点缀"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 0.88,
+    "face": "angular",
+    "presentation": "masculine",
+    "hair": "long",
+    "hairColor": "#1c1410",
+    "cap": "none",
+    "beard": "none",
+    "dress": "cross-robe",
+    "cloth": "#1e3a5f",
+    "trim": "#c23b3b",
+    "accent": "#f2e6c9",
+    "accessory": "necklace",
+    "tool": "scroll",
+    "skin": "#c48a62"
+  },
+  "story": {
+    "intro": "屈原写下《离骚》。诗一开篇就自报家世，并给自己两个名字。",
+    "topics": [
+      {
+        "title": "两个名字",
+        "text": "《离骚》开头说，父亲在衡量初度之后为他取名。名是正则，字是灵均。",
+        "source": "https://ctext.org/chu-ci/li-sao-jing"
+      },
+      {
+        "title": "身上的香草",
+        "text": "同一段写他披上江离和辟芷，把秋兰结成佩饰。王逸的序则说，这篇《离骚》是屈原所作，他曾任三闾大夫。",
+        "source": "https://ctext.org/wiki.pl?chapter=159232&if=gb&remap=gb"
+      }
+    ]
+  }
+}

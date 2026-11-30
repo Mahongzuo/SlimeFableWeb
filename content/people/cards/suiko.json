@@ -1,0 +1,52 @@
+{
+  "id": "suiko",
+  "order": 377,
+  "name": "推古天皇",
+  "island": "atlantis",
+  "era": "飞鸟",
+  "field": "政治",
+  "aliases": [
+    "丰御食炊屋姬"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "冠冕圆髻",
+    "绛色襦裙执扇"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.84,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "elder",
+    "hair": "bun",
+    "cap": "court",
+    "dress": "ruqun",
+    "cloth": "#8e3d48",
+    "trim": "#e6d2a4",
+    "accent": "#f7f0e2",
+    "accessory": "necklace",
+    "tool": "fan",
+    "beard": "none",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《日本书纪》卷二十二列推古天皇。",
+    "topics": [
+      {
+        "title": "卷次",
+        "text": "目录写卷第二十二是推古天皇。",
+        "source": "https://zh.wikisource.org/wiki/%E6%97%A5%E6%9C%AC%E6%9B%B8%E7%B4%80"
+      },
+      {
+        "title": "另一个名字",
+        "text": "同页写丰御食炊屋姬天皇。",
+        "source": "https://zh.wikisource.org/wiki/%E6%97%A5%E6%9C%AC%E6%9B%B8%E7%B4%80"
+      }
+    ]
+  }
+}

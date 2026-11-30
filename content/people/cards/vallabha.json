@@ -1,0 +1,40 @@
+{
+  "id": "vallabha",
+  "order": 582,
+  "name": "伐尔罗婆",
+  "island": "four-harbors",
+  "era": "中古印度",
+  "field": "印度教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "伐尔罗婆的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.6400000000000001,
+    "build": 0.9,
+    "skin": "#8d5a3c",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#c4782a",
+    "accessory": "beads",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "伐尔罗婆，约1479年生，1531年去世。他在印度北方讲毗湿奴派，这一路称为富足道。",
+    "topics": [
+      {
+        "title": "年代",
+        "text": "他生活在十五、十六世纪之交。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%90%E5%B0%94%E7%BD%97%E5%A9%86"
+      },
+      {
+        "title": "富足道",
+        "text": "富足道是后人对他这一派的称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%90%E5%B0%94%E7%BD%97%E5%A9%86"
+      }
+    ]
+  }
+}

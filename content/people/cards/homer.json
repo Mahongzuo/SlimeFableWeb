@@ -1,0 +1,48 @@
+{
+  "id": "homer",
+  "order": 134,
+  "name": "荷马",
+  "island": "atlantis",
+  "era": "古希腊",
+  "field": "史诗",
+  "aliases": [
+    "Homer"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "盲杖与白须",
+    "褐短衣与卷轴"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#f0ece4",
+    "beard": "long",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#8a6238",
+    "trim": "#efe6d4",
+    "accent": "#f6f1e4",
+    "accessory": "none",
+    "tool": "staff",
+    "brows": "bushy"
+  },
+  "story": {
+    "intro": "英文维基文库收有《奥德赛》和《伊利亚特》。",
+    "topics": [
+      {
+        "title": "奥德赛",
+        "text": "文库有一页题为 The Odyssey。",
+        "source": "https://en.wikisource.org/wiki/The_Odyssey"
+      },
+      {
+        "title": "伊利亚特",
+        "text": "《伊利亚特》在文库中题为 The Iliad。",
+        "source": "https://en.wikisource.org/wiki/The_Iliad"
+      }
+    ]
+  }
+}

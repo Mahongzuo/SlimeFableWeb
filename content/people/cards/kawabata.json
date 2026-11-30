@@ -1,0 +1,47 @@
+{
+  "id": "kawabata",
+  "order": 903,
+  "name": "川端康成",
+  "island": "atlantis",
+  "era": "日本",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "川端康成的手中的书",
+    "川端康成的外套"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.84,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3e4a3a",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "川端康成，1899年生，1972年去世。他写《雪国》，1968年获诺贝尔文学奖。",
+    "topics": [
+      {
+        "title": "雪国",
+        "text": "《雪国》是他的小说。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B7%9D%E7%AB%AF%E5%BA%B7%E6%88%90"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1968年他获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B7%9D%E7%AB%AF%E5%BA%B7%E6%88%90"
+      }
+    ]
+  }
+}

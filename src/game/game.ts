@@ -1,3 +1,9 @@
+import {ExplorationAudio} from '../audio/exploration';
+import {playCombatCue,playCue} from '../audio/effects';
+import type {Island} from '../audio/score';
+import {coastMargin,maps} from '../home/islands/outer/maps';
+import {islandMargin} from '../home/islands/cangque/island';
+import {collectTerritoryRects,territoryBoxSDF,coastExtensionAt} from '../world/island-coast';
 import {MagicRuntime} from '../magic/runtime';
 import {MagicEnvironment} from '../magic/environment';
 import {dailyLocations,SHARD_SHELLS,SHARD_COUNT,GATE_SHELLS} from './home-rewards';
@@ -36,26 +42,29 @@ import {homeSpawn, plazaCenter, portalSlots, spawnYaw,SEA_LEVEL} from '../home/l
 import {TimePortal} from '../home/portals';
 import {PortalParticleField} from '../home/portal-vfx';
 import {Lectern, Shards} from '../home/props';
+import {bindStudioTerrain,studioTile} from '../home/studio/terrain';
 import {WaterFish,lotusPond} from '../home/water-fish';
 import {SimPondEcosystem} from '../home/simpond-ai';
 import {ITEMS} from '../life/catalog';
 import {observeFish} from '../life/state';
 import {SeaFX} from '../home/sea-fx';
-import {GameUI} from '../ui/game-ui';
+import {GameUI, type SaveManagerSummary} from '../ui/game-ui';
 import {progressId} from '../../content/daily-modes';
 import {gatesFor, gateContains, defaultEntry, gateTitle, gateSummary, journeyFor} from './mode-gates';
-import {Save} from './save';
+import {Save, SAVE_KEY} from './save';
+import {beijingDay} from '../life/clock';
+import {ensureCheckIn, recordRoutineAction} from '../life/daily-routine';
+import {codexOverview} from '../life/codex';
+import {buildAssetSummary} from '../life/home-snapshots';
+import {initializeWallet} from '../life/shell-wallet';
 import {Showing, resolveShowing} from './schedule';
 import {DayId, dayLabel, realToday} from './calendar';
 import {days} from '../../content/registry';
 
-type State = 'loading' | 'title' | 'play' | 'pause' | 'book' | 'guide' | 'door' | 'build' | 'shop' | 'sky';
+type State = 'loading' | 'title' | 'play' | 'pause' | 'book' | 'guide' | 'door' | 'build' | 'shop' | 'sky' | 'save';
 const TITLE_CAM = {pos: [-12, 10, 33] as Vec, target: [8, 1.25, 15] as Vec};
 
-function localDayKey(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+const localDayKey = () => beijingDay();
 
 /** Home = 凝露港. Owns the state machine; the slime, harbour, home builder and UI only talk through here. */
 export class Game {
@@ -84,6 +93,12 @@ export class Game {
   private fish:WaterFish;
   private pondLife:SimPondEcosystem;
   private waterImpact=0;
+  private sound=new ExplorationAudio();
+  private soundRects=collectTerritoryRects();
+  private soundElapsed=0;
+  private stepDistance=0;
+  private audioIsland:Island|null='home';
+  private bridgeDecks:Box[]=[];
   private shardLayoutDirty=false;
   readonly orchard: HomeOrchard;
   private builderBoxes: Box[] = [];
@@ -100,7 +115,11 @@ export class Game {
       setTime:minute=>{climate.setTime(minute);this.save.data.homeClockMinute=climate.minute;this.save.write();},
       weather: mode => {climate.mode=mode; this.save.data.homeWeather=mode;this.save.write();},
       getWeather: () => climate.mode,
-      start: () => this.start(), resume: () => this.resume(), pause: () => this.pauseGame(), openBook: () => this.openBook(), openGuide: () => this.openGuide(), openDex: () => this.toggleDex(), closePanel: () => this.closePanel(true),
+      start: () => this.start(), resume: () => this.resume(true), pause: () => this.pauseGame(), openBook: () => this.openBook(), openGuide: () => this.openGuide(), openDex: () => this.toggleDex(true), openSave: () => this.openSaveManager(), closePanel: () => this.closePanel(true),
+      exportSave: () => this.exportSaveFile(),
+      importSave: text => this.importSaveFile(text),
+      restoreBackup: () => this.restoreSaveBackup(),
+      resetSave: () => this.resetAllSave(),
       showDay: id => this.showDay(id), showToday: () => this.showDay(null), respawn: () => this.respawn(), quality: q => { this.graphics.set(q); this.save.data.quality = q; this.save.write(); },
       toTitle: () => this.toTitle(), go: id => this.go(id),
       toggleBuild: () => this.toggleBuildMode(),
@@ -111,7 +130,7 @@ export class Game {
         }
       },
       interact: () => this.useFocusedSpot(),
-      onQuickMenuChange: open => this.slime.setMenuPointer('quickMenu', open),
+      onQuickMenuChange: (open, restore = true) => this.slime.setMenuPointer('quickMenu', open, restore),
     });
     ctx.camera.position.fromArray(TITLE_CAM.pos); ctx.controls.target.fromArray(TITLE_CAM.target); ctx.controls.update();
     // plaza pieces exist before the bake so their meshes become part of the height field
@@ -165,13 +184,20 @@ export class Game {
     ];
     this.slime = new SlimeCharacter(ctx, {
       world, spawn: homeSpawn, ui: false, trainingTargets, showCollisionBoxes: false, title: '凝露港', homeDash: true,
+      elementCombat:true,onCombatCue:playCombatCue,
       createMagic: actor => new MagicRuntime(actor, owner => new MagicEnvironment(owner)),
       rescueGroundAt:(x,z)=>this.oceanAdventure?.islands.siteAt(x,z)?.cityFloor(x,z),
       onToast: text => this.ui.toast(text, 2200),
       onReady: () => this.ready(),
-      onLand: (speed, swimming) => { if (swimming && speed > 1.2) this.waterImpact=speed; },
+      onLand: (speed, swimming) => {
+        if(swimming && speed>1.2)this.waterImpact=speed;
+        if(this.state==='play' && speed>1.2 && !this.sports?.active && !this.duel?.active)
+          playCue(swimming?'splash':'land',Math.min(1.2,speed/7));
+      },
       onElementAttack: ev => this.handleElementAttack(ev),
+      primarySceneryContact:(from,to,radius,limit)=>this.farmRegistry.primaryContact(from,to,radius,limit),
     }).attach();
+    this.bridgeDecks=world.boxes.filter(b=>/bridge.*deck/i.test(b.name));
     ctx.pipeline.waterBed=(x:number,z:number)=>this.slime.world.terrain(x,z)??inland(x,z);
     this.slime.arm=4.8;
     this.sports=new SportsSession({ctx,slime:this.slime,life:this.save.data.life,day:localDayKey,
@@ -202,6 +228,10 @@ export class Game {
     };
 
     this.buildUI = new BuildUI({
+      studio: (action, value) => {
+        if (action === 'help') this.openGuide('building');
+        else this.builder.studioAction(action, value);
+      },
       openOrchardHelp: () => this.openGuide('orchard'),
       setTool: tool => this.builder.setTool(tool),
       restore: redo => this.builder.restore(redo),
@@ -219,6 +249,9 @@ export class Game {
       setVoxelTint: hex => this.builder.setVoxelTint(hex),
       selectVoxelBlueprint: id => this.builder.selectVoxelBlueprint(id),
       saveVoxelBlueprint: () => this.builder.saveCurrentVoxelBlueprint(),
+      saveSnapshot: name => this.builder.saveSnapshot(name),
+      restoreSnapshot: id => this.builder.restoreSnapshot(id),
+      deleteSnapshot: id => this.builder.deleteSnapshot(id),
       exit: () => this.toggleBuildMode(false),
     });
 
@@ -237,10 +270,15 @@ export class Game {
       }),
       ground: (x, z) => this.slime.world.terrain(x, z),
       fluid: (x, z) => this.slime.world.fluid(x, z),
+      animalObstacles: (x,z) => this.oceanAdventure?.animalObstacles(x,z) ?? this.slime.world.boxes,
+      animalGround: (x,z) => {
+        const world=this.slime.world,terrain=world.terrain(x,z);
+        return terrain===null?null:world.support(x,z,terrain-.10,true);
+      },
       syncCollision: boxes => {this.builderBoxes = boxes; this.syncHomeBoxes();},
       syncExpansions: exps => this.syncExpansions(exps),
       farmRegistry: this.farmRegistry,
-      openMuseum: () => this.life.openTab('museum', this.save.data.life, localDayKey(), this.lifeUIContext()),
+      openMuseum: () => this.openDexTab('museum'),
       teleport: pos => this.slime.teleport(pos),
       onFloatText: (pos, text, color) => this.slime.spawnFloatingText(pos, text, color, 1.1),
       save: () => this.save.write(),
@@ -280,14 +318,20 @@ export class Game {
         this.oceanBuoyancy = enabled;
         this.applyDynamicWorld();
       },
+      openMap: () => this.historyMap?.show(),
+      trackDock: () => {
+        this.historyMap?.track('harbor-dock');
+        this.ui.toast('已标出柳岸码头路线 · 跟随地面光点前往乘船', 3200);
+      },
+      getTrackedIsland: () => this.historyMap?.trackedRegion ?? null,
     });
     ctx.magicIsland=this.oceanAdventure.islands.magicSite;
     const near=()=>Math.hypot(this.slime.position[0]-HOUSE.x,this.slime.position[2]-HOUSE.z)<9;
     this.companions=new CompanionPanel({life:this.save.data.life,biomes:this.preserves,ranch:this.builder.ranch,near,
       help:()=>{this.guideFromCompanions=true;this.openGuide('companions');},
       position:()=>this.slime.position,change:()=>{this.save.write();this.builder.ranch.sync();this.life.refresh(this.save.data.life);},
-      furniture:()=>{this.cottage.sync();this.syncHomeBoxes();},toast:s=>this.ui.toast(s,3500),lock:on=>{this.slime.setMenuPointer('quickMenu',on);this.slime.inputLock=on||!!this.oceanAdventure.companionDeck;if(on)this.slime.keys.clear();}});
-    window.addEventListener('home-companions',()=>{this.life.dex(null);this.companions.open();});
+      furniture:()=>{this.cottage.sync();this.syncHomeBoxes();},toast:s=>this.ui.toast(s,3500),lock:on=>{this.slime.setMenuPointer('companions',on);this.slime.inputLock=on||!!this.oceanAdventure.companionDeck;if(on)this.slime.keys.clear();}});
+    window.addEventListener('home-companions',()=>{this.closeDex(false);this.companions.open();});
     document.addEventListener('visibilitychange',()=>{this.lastPlayable=false;if(document.hidden)this.flushPetTime();});
     window.addEventListener('pagehide',()=>this.flushPetTime());
     window.addEventListener('pagehide', () => this.slime.magic?.endExploration());
@@ -295,33 +339,36 @@ export class Game {
     this.graphics = new Graphics(ctx, this.slime, this.zones.roots); this.graphics.set(this.save.data.quality);
     const life=this.save.data.life;
     const changed=()=>{this.save.write();this.life.refresh(life);};
-    let beforeHistoryLock=false,historyLocked=false;
-    const historyLock=(open:boolean)=>{
-      if(historyLocked===open)return;
-      if(open)beforeHistoryLock=this.slime.inputLock;
-      historyLocked=open;
-      this.slime.inputLock=open||beforeHistoryLock;
-      this.slime.setMenuPointer('quickMenu',open);this.slime.keys.clear();
+    const makeLock=(menu:'people'|'map')=>{
+      let beforeLock=false,locked=false;
+      return (open:boolean)=>{
+        if(locked===open)return;
+        if(open)beforeLock=this.slime.inputLock;
+        locked=open;
+        this.slime.inputLock=open||beforeLock;
+        this.slime.setMenuPointer(menu,open);this.slime.keys.clear();
+      };
     };
     this.duel=new HistoryDuel({slime:this.slime,
       beginMatch:id=>{const seq=beginPractice(life,id);changed();return seq;},
-      finishMatch:(id,seq,won)=>{const amount=finishPractice(life,id,seq,won);changed();return amount;}});
+      finishMatch:(id,seq,won)=>{const amount=finishPractice(life,id,seq,won);recordRoutineAction(life,'people_duel');changed();return amount;}});
     ctx.historyDuelActive=()=>this.duel.active;
     this.people=new HistoryVisitors({scene:ctx.scene,slime:this.slime,life,ocean:this.oceanAdventure,swing:ctx.companionSwing,
-      low:()=>this.graphics.preset==='low',save:changed,toast:text=>this.ui.toast(text,2600),lock:historyLock,duel:(p,el)=>this.duel.open(p.id,el)});
+      low:()=>this.graphics.preset==='low',save:changed,toast:text=>this.ui.toast(text,2600),lock:makeLock('people'),duel:(p,el)=>this.duel.open(p.id,el)});
     this.historyMap=new HistoryMap({scene:ctx.scene,world:this.slime.world,player:()=>this.slime.position,
       heading:()=>this.oceanAdventure.companionDeck?this.oceanAdventure.shipHeading+Math.PI:Math.atan2(-this.slime.forward[0],-this.slime.forward[2]),
       homeBerth:()=>{const {x,z}=this.oceanAdventure.berth();return [x,SEA_LEVEL,z];},
       canSail:(x,z)=>this.oceanAdventure.hullClear(x,z),
       sailing:()=>!!this.oceanAdventure.companionDeck,available:()=>this.canViewMap(),
-      menu:historyLock,markers:()=>this.mapMarkers(),notify:text=>this.ui.toast(text,2400)});
-    window.addEventListener('history-journal',()=>{if(this.state==='play'&&!this.duel.active&&!this.sports.active){this.life.dex(null);this.people.panel.list();}});
+      menu:makeLock('map'),markers:()=>this.mapMarkers(),notify:text=>this.ui.toast(text,2400)});
+    window.addEventListener('history-journal',()=>{if(this.state==='play'&&!this.duel.active&&!this.sports.active){this.closeDex(false);this.people.panel.list();}});
     this.graphics.onAutoChange = p => this.ui.toast(`画面有点吃力，已自动调到「${PRESET_NAMES[p]}」画质 · 暂停菜单里可以改`, 3600);
     (window as any).__graphics = this.graphics;
     window.__slime = this.slime; (window as any).__game = this;
     this.shards=new Shards(ctx);this.refreshShards();
     this.shards.onCollect=(spot,n)=>{
       if(!this.save.collectShard(spot.id))return;
+      playCue('shell');
       this.slime.setMood('Happy',1,70);this.life.refresh(this.save.data.life);
       this.ui.toast(`✦ 今日碎片 ${n}/${SHARD_COUNT} · ${spot.hint} · 贝壳 +${SHARD_SHELLS}`);
     };
@@ -329,6 +376,17 @@ export class Game {
     const linkedDay = query.get('date') ?? query.get('from')?.split('-')[0];
     this.applyShowing(linkedDay && days[linkedDay] ? linkedDay : this.save.data.selectedDay);
     ctx.onUpdate((t: number, dt: number) => this.update(t, dt)); ctx.renderSlime = (pass: any) => this.slime.render(pass);
+    ctx.renderCombat=(draw:()=>void)=>this.slime.renderCombat(draw);
+    this.save.onQuotaWarn = bytes => this.ui.toast(`⚠️ 存档已占用 ${(bytes / 1024).toFixed(0)} KB，建议在暂停菜单导出备份`, 4800);
+    this.save.onWriteError = err => this.ui.toast(`❌ ${err}`, 4800);
+    window.addEventListener('storage', e => {
+      if (e.key !== SAVE_KEY) return;
+      if (this.save.syncFromStorage()) {
+        this.life.refresh(this.save.data.life);
+        this.applyShowing();
+        this.refreshHud();
+      }
+    });
     window.addEventListener('keydown', e => this.key(e));
   }
 
@@ -347,17 +405,43 @@ export class Game {
     this.ui.stampDay(String(Number(this.showing.today.slice(2))));
   }
 
+  private dexLocked = false;
+  private dexBeforeLock = false;
+  private setDexLock(open: boolean, restore = true) {
+    if (this.dexLocked === open) return;
+    if (open) this.dexBeforeLock = this.slime.inputLock;
+    this.dexLocked = open;
+    this.slime.inputLock = open || this.dexBeforeLock || !!this.oceanAdventure?.companionDeck;
+    this.slime.setMenuPointer('dex', open, restore);
+    this.slime.keys.clear();
+  }
+  private canToggleWorldOverlay() {
+    return !this.duel?.active && !this.sports?.active && !this.oceanAdventure?.angling.active &&
+      !this.oceanAdventure?.flight.motion && !this.people?.panel.open && !this.historyMap?.open &&
+      !this.companions?.visible && !this.app.ctx.companionSwing?.rider;
+  }
   private openSky(){
-    this.ui.setQuickMenu(false);
-    if(this.state==='sky'){this.resume();return;}
-    if(this.state!=='play')return;
-    this.life.dex(null);
+    this.ui.setQuickMenu(false, false);
+    if(this.state==='sky'){this.resume(true);return;}
+    if(this.state!=='play' || !this.canToggleWorldOverlay())return;
+    this.closeDex(false);
     this.state='sky';this.slime.pause();this.ui.skyPanel();
   }
-  private toggleDex() {
+  private openDexTab(tab?: 'home' | 'museum' | 'ranch' | 'artisan' | 'dex' | 'fish') {
+    if (this.state !== 'play' || !this.canToggleWorldOverlay()) return;
+    this.ui.setQuickMenu(false, false);
+    this.setDexLock(true);
+    if (tab) this.life.openTab(tab, this.save.data.life, localDayKey(), this.lifeUIContext());
+    else this.life.dex(this.save.data.life, localDayKey(), this.lifeUIContext());
+  }
+  private closeDex(restore = true) {
+    if (this.life.dexOpen) this.life.dex(null);
+    this.setDexLock(false, restore);
+  }
+  private toggleDex(restore = true) {
     if (this.state !== 'play') return;
-    this.ui.setQuickMenu(false);
-    this.life.dex(this.life.dexOpen ? null : this.save.data.life, localDayKey(), this.lifeUIContext());
+    if (this.life.dexOpen) this.closeDex(restore);
+    else this.openDexTab();
   }
   private refreshShards(){
     const daily=this.save.daily();
@@ -367,6 +451,7 @@ export class Game {
 
   private builderUIState() {
     return {
+      studio: this.builder.studioState,
       selectedId: this.builder.selectedItemId,
       tool: this.builder.tool, presetId: this.builder.presetId,
       canUndo: this.builder.history.canUndo, canRedo: this.builder.history.canRedo,
@@ -385,6 +470,7 @@ export class Game {
 
   private lifeUIContext() {
     return {
+      saveData: this.save.data,
       souvenirCount: this.save.data.souvenirs.length,
       mmdd: this.showing?.shown?.day ?? realToday().id,
       voxelPens: this.builder.voxels.fencedPastures,
@@ -394,19 +480,30 @@ export class Game {
         this.life.refresh(this.save.data.life);
       },
       toast: (msg: string, ms?: number) => this.ui.toast(msg, ms),
+      onRequestClose: () => this.closeDex(true),
     };
   }
 
   private islandBoxes:Box[]|undefined;
+  private coastalReefBoxes:Box[]|undefined;
+  private seabedReefBoxes:Box[]|undefined;
   private sampleOceanWave(x:number,z:number,time?:number){
     const ocean=this.app.ctx.ocean;
+    if(this.sportsPark.fluids.some(f=>x>=f.min[0]&&x<=f.max[0]&&z>=f.min[1]&&z<=f.max[1]))return null;
     if(this.oceanAdventure?.islands.siteAt(x,z)?.inlandLevel(x,z)!==undefined)return null;
     return ocean?.isOceanAt?.(x,z)?ocean.sampleWave(x,z,time):null;
   }
-  private syncHomeBoxes() {
+  private syncHomeBoxes(layoutChanged=true) {
     this.islandBoxes=this.oceanAdventure?.islands.boxes;
-    this.slime.setDynamicBoxes([...this.builderBoxes, ...this.orchardBoxes,...this.cottage.furnitureBoxes,...this.preserves.boxes,...(this.islandBoxes??[])]);
-    this.shardLayoutDirty = true;
+    this.coastalReefBoxes=this.app.ctx.islandCoast?.reefBoxes;
+    this.seabedReefBoxes=this.oceanAdventure?.reefBoxes;
+    this.slime.setDynamicBoxes([...this.builderBoxes,...this.orchardBoxes,...this.cottage.furnitureBoxes,...this.preserves.boxes,
+      ...(this.islandBoxes??[]),...(this.coastalReefBoxes??[]),...(this.seabedReefBoxes??[])]);
+    if(layoutChanged)this.shardLayoutDirty=true;
+  }
+  private syncStreamedBoxes() {
+    if(this.preserves&&(this.islandBoxes!==this.oceanAdventure?.islands.boxes||
+      this.coastalReefBoxes!==this.app.ctx.islandCoast?.reefBoxes||this.seabedReefBoxes!==this.oceanAdventure?.reefBoxes))this.syncHomeBoxes(false);
   }
 
   private orchardPlaying() {
@@ -421,30 +518,39 @@ export class Game {
     else this.openDoor(this.focus.portal);
   }
 
+  private lastTerritoryShape: string | undefined;
   private syncExpansions(expansions: ExpandedTile[]) {
+    bindStudioTerrain(expansions,ensureHome(this.save.data.life).strokes??[]);
     bindSportSite(expansions,this.save.data.life.sports?.site);
     // Build undo restores a cloned tile array, so rebind before baking its coast and previews.
     if(this.builder && expansions!==this.currentExpansions)
       this.builder.frontier.sync(expansions,this.builder.selectedTheme);
     this.currentExpansions = expansions;
-    this.preserves?.sync();
-    if(this.preserves)this.syncHomeBoxes();
-    this.coastalSurfaces = buildCoastalCollisionSurfaces(expansions, 96);
+    const shape=JSON.stringify([this.save.data.life.sports?.site,expansions.map(t=>[t.id,t.gx,t.gz,t.theme,!!t.blank])]);
+    if(shape!==this.lastTerritoryShape){
+      this.lastTerritoryShape=shape;
+      this.soundRects=collectTerritoryRects(expansions);
+      this.preserves?.sync();
+      if(this.preserves)this.syncHomeBoxes();
+      this.coastalSurfaces = buildCoastalCollisionSurfaces(expansions, 96);
+      this.oceanAdventure?.syncExpansions(expansions);
+    }
     this.fish.sync(expansions);
-    this.oceanAdventure?.syncExpansions(expansions);
     this.applyDynamicWorld();
     this.shardLayoutDirty=true;
   }
 
   private applyDynamicWorld() {
-    if(this.preserves && this.islandBoxes!==this.oceanAdventure?.islands.boxes)this.syncHomeBoxes();
+    this.syncStreamedBoxes();
     const expansions = this.currentExpansions;
     if(!this.coastalSurfaces.length)this.coastalSurfaces=buildCoastalCollisionSurfaces(expansions,96);
     const surfaces = [...this.coastalSurfaces];
     const fluids: FluidVolume[] = [...this.nativeFluids];
     for (const tile of expansions) {
       const pond=lotusPond(tile);
-      if(pond)fluids.push({min:[pond.x-pond.radius,pond.z-pond.radius],max:[pond.x+pond.radius,pond.z+pond.radius],level:pond.level,circle:true,sink:.12});
+      const edited=studioTile(tile);
+      if(edited)fluids.push(...edited.fluids);
+      else if(pond)fluids.push({min:[pond.x-pond.radius,pond.z-pond.radius],max:[pond.x+pond.radius,pond.z+pond.radius],level:pond.level,circle:true,sink:.12});
       const s = buildExpansionSurface(tile);
       if (s) surfaces.push(s);
     }
@@ -464,7 +570,8 @@ export class Game {
   }
 
   private handleElementAttack(ev: SwingAreaEvent) {
-    this.farmRegistry.hitArea(ev, Date.now(), (pos, outcome) => {
+    const blocked=ev.contact?this.slime.combat.blocked:undefined;
+    const plots=this.farmRegistry.hitArea(ev, Date.now(), (pos, outcome) => {
       this.slime.slashVfx.spawnBurst(pos, ev.element, outcome.destroyed ? 24 : 14, outcome.destroyed ? 3.2 : 2.2);
       this.slime.spawnFloatingText(pos, outcome.label, outcome.color, 1.15);
       if (outcome.destroyed) {
@@ -472,18 +579,19 @@ export class Game {
       } else if (outcome.rare) {
         this.slime.setMood('Happy', 0.9, 60);
       }
-    });
-    this.builder.handleElementAttack(ev);
+    },blocked);
+    const prop=this.builder.handleElementAttack(ev,blocked);
+    if(ev.contact&&(plots||prop))this.slime.combatImpact?.hit(ev.isFinisher?'heavy':'contact',ev.element,ev.origin);
   }
 
   private toggleBuildMode(force?: boolean) {
     const want = force ?? (this.state !== 'build');
     if (want) {
-      if (this.state !== 'play' && this.state !== 'pause') return;
+      if ((this.state !== 'play' && this.state !== 'pause') || !this.canToggleWorldOverlay() || this.oceanAdventure?.mode !== 'idle' || this.oceanAdventure?.companionDeck || this.orchard?.state.mode !== 'idle') return;
       this.state = 'build';
       this.ui.panel(null);
       this.ui.prompt(null);
-      this.life.dex(null);
+      this.closeDex(false);
       this.slime.pause();
       this.ui.showHud(false);
       this.builder.enter(this.slime.position);
@@ -491,13 +599,14 @@ export class Game {
     } else if (this.state === 'build') {
       this.builder.exit();
       this.buildUI.show(false);
-      this.resume();
+      this.resume(true);
     }
   }
 
   private openSeedShop() {
     if (this.state !== 'play') return;
-    this.ui.setQuickMenu(false);
+    this.ui.setQuickMenu(false, false);
+    this.closeDex(false);
     this.state = 'shop';
     this.slime.pause();
     this.ui.prompt(null);
@@ -505,20 +614,21 @@ export class Game {
       this.save.data.life,
       localDayKey(),
       msg => { this.save.write(); this.life.refresh(this.save.data.life); this.ui.toast(msg, 2200); },
-      () => { if (this.state === 'shop') this.resume(); },
+      () => { if (this.state === 'shop') this.resume(true); },
     );
   }
 
   private openSeedPicker(onPick: (seedId: string) => void) {
     if (this.state !== 'play') return;
-    this.ui.setQuickMenu(false);
+    this.ui.setQuickMenu(false, false);
+    this.closeDex(false);
     this.state = 'shop';
     this.slime.pause();
     this.ui.prompt(null);
     this.buildUI.openSeedPicker(
       this.save.data.life,
       seedId => onPick(seedId),
-      () => { if (this.state === 'shop') this.resume(); },
+      () => { if (this.state === 'shop') this.resume(true); },
     );
   }
 
@@ -538,8 +648,11 @@ export class Game {
       this.returnFrom = null; history.replaceState(null, '', location.pathname);
       this.applyShowing(returnDay);
     } else if(this.save.data.life.sailing?.run){this.oceanAdventure.restoreVoyage();}
+    if (this.save.recoveredFromBackup) {
+      setTimeout(() => this.ui.toast('⚠️ 检测到主存档曾异常中断，已自动从上次备份恢复进度', 5200), 900);
+    }
     if(!this.save.data.life.home?.ranch?.starter && !this.save.data.life.sailing?.run)this.companions.open('starter');
-    else if (this.save.add('seenHints', 'start')) setTimeout(() => this.ui.toast('临水书埠 · 西南柳岸钓台可乘史莱姆号出海，按 V 建造家园。', 4500), 600);
+    else if (this.save.add('seenHints', 'start')) setTimeout(() => this.ui.toast('临水书埠 · 西南柳岸钓台可乘史莱姆号出海，一号门旁「外海航图」可直达外岛或驾驶潮燕号。', 5200), 600);
   }
   private flushPetTime(){
     if(this.carePlayed>0)advanceRescue(this.save.data.life,Date.now(),this.carePlayed);
@@ -559,13 +672,15 @@ export class Game {
     if(ids.length&&playable)this.companions.open('rescue');
     this.builder.ranch.sync();
   }
-  private resume() { if (this.state === 'door') this.stepOutOfDoor(); if (this.state === 'shop') this.buildUI.closeSeedShop(); if (this.state === 'title' || this.state === 'loading') { this.ui.panel(null); this.state = 'title'; return; } this.ui.panel(null); this.slime.play(); this.state = 'play'; this.ui.showHud(true); this.refreshHud(); }
-  private pauseGame() { if (this.state !== 'play') return; this.state = 'pause'; this.slime.pause(); this.ui.pause(this.save.data.quality, PRESET_NAMES[this.graphics.preset]); }
+  private resume(lockPointer = true) { if (this.state === 'door') this.stepOutOfDoor(); if (this.state === 'shop') this.buildUI.closeSeedShop(); if (this.state === 'title' || this.state === 'loading') { this.ui.panel(null); this.state = 'title'; return; } this.ui.panel(null); this.slime.play(lockPointer); this.state = 'play'; this.ui.showHud(true); this.refreshHud(); }
+  private pauseGame() { if (this.state !== 'play') return; this.closeDex(false); this.state = 'pause'; this.slime.pause(); this.ui.pause(this.save.data.quality, PRESET_NAMES[this.graphics.preset]); }
   private openBook() {
     if (this.state === 'book') { this.closePanel(true); return; }
+    this.closeDex(false);
+    this.ui.setQuickMenu(false, false);
     if (this.state === 'door') this.stepOutOfDoor();
     if (this.state === 'build') { this.builder.exit(); this.buildUI.show(false); }
-    this.panelFrom = this.state === 'title' || this.state === 'loading' ? 'title' : 'play';
+    this.panelFrom = this.state === 'title' || this.state === 'loading' ? 'title' : this.state === 'pause' ? 'pause' : 'play';
     this.state = 'book'; if (this.slime.mode === 'play') this.slime.pause();
     this.ui.book({todayId: this.showing.today, shownId: this.showing.shown.day, souvenirs: this.save.data.souvenirs, visited: this.save.data.visited, completed: this.save.data.completed, imprintOrder: this.save.data.life.records['0101-trial-daily-imprint']});
   }
@@ -574,36 +689,108 @@ export class Game {
     if(this.people?.panel.open){this.people.panel.toggleHelp();return;}
     if(this.app.ctx.companionSwing?.rider){this.people.toggleSwingHelp();return;}
     if(this.sports?.active){this.sports.toggleHelp();return;}
-    this.ui.setQuickMenu(false);
+    this.ui.setQuickMenu(false, false);
     if (this.state === 'guide') { this.closePanel(true); return; }
     if (this.state === 'door') this.stepOutOfDoor();
-    if (this.state === 'build') { this.builder.exit(); this.buildUI.show(false); }
-    this.life.dex(null);
+    if (this.state === 'build') { this.builder.suspendInput(true); this.buildUI.root.hidden = true; }
+    this.closeDex(false);
     this.ui.dismissKeysHint();
-    this.panelFrom = this.state === 'title' || this.state === 'loading' ? 'title' : this.state === 'pause' ? 'pause' : this.state === 'shop' ? 'shop' : 'play';
+    this.panelFrom = this.state === 'title' || this.state === 'loading' ? 'title' : this.state === 'pause' ? 'pause' : this.state === 'shop' ? 'shop' : this.state === 'build' ? 'build' : 'play';
     if (this.panelFrom === 'shop') this.buildUI.setShopHelpOpen(true);
     this.state = 'guide';
     if (this.slime.mode === 'play') this.slime.pause();
     this.ui.guide(section ?? (this.orchard?.state.mode !== 'idle' || this.panelFrom === 'shop' ? 'orchard' : undefined));
   }
-  /** byGesture: a click or key that may re-acquire pointer lock; Escape cannot, so it lands on the pause card instead. */
+  private saveSummary(): SaveManagerSummary {
+    const st = this.save.stats();
+    const life = this.save.data.life;
+    const home = ensureHome(life);
+    const ov = codexOverview(this.save.data);
+    const assets = buildAssetSummary(life);
+    return {
+      ...st,
+      coins: life.coins,
+      earnedShells: initializeWallet(life),
+      homeLevel: home.level,
+      completedCount: this.save.data.completed.length,
+      codexFound: ov.totalFound,
+      codexTotal: ov.totalItems,
+      placedCount: assets.placedCount,
+      voxelCount: assets.voxelCount,
+      expansionCount: assets.expansionCount,
+      checkInDays: ensureCheckIn(life).totalDays,
+    };
+  }
+  private openSaveManager() {
+    this.ui.setQuickMenu(false, false);
+    if (this.state === 'save') { this.closePanel(true); return; }
+    if (!['title', 'play', 'pause'].includes(this.state)) return;
+    if (this.state === 'play' && !this.canToggleWorldOverlay()) return;
+    this.closeDex(false);
+    this.panelFrom = this.state === 'title' ? 'title' : this.state === 'pause' ? 'pause' : 'play';
+    this.state = 'save';
+    if (this.slime.mode === 'play') this.slime.pause();
+    this.ui.savePanel(this.saveSummary());
+  }
+  private exportSaveFile() {
+    const env = this.save.exportEnvelope();
+    const blob = new Blob([JSON.stringify(env, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `slimefable-save-${beijingDay()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.ui.toast('已导出存档备份文件 (.json)', 2600);
+  }
+  private importSaveFile(jsonText: string) {
+    const res = this.save.importEnvelope(jsonText);
+    if (!res.ok) return res;
+    this.ui.toast('存档导入成功，正在重新载入家园…', 2000);
+    setTimeout(() => location.reload(), 450);
+    return res;
+  }
+  private restoreSaveBackup() {
+    const res = this.save.restoreBackup();
+    if (!res.ok) return res;
+    this.ui.toast('已回滚至上次自动备份，正在重新载入…', 2000);
+    setTimeout(() => location.reload(), 450);
+    return res;
+  }
+  private resetAllSave() {
+    this.save.reset();
+    this.ui.toast('已清空当前存档（旧档已留在自动备份），正在重新载入…', 2000);
+    setTimeout(() => location.reload(), 450);
+  }
+  /** byGesture: clicks or non-Esc keys may re-acquire pointer lock; Escape leaves cursor unlocked until next canvas click. */
   private closePanel(byGesture: boolean) {
-    if (this.state !== 'book' && this.state !== 'guide' && this.state !== 'door' && this.state !== 'pause') return;
+    if (this.state === 'pause' || this.state === 'sky' || this.state === 'shop') {
+      this.resume(byGesture);
+      return;
+    }
+    if (this.state !== 'book' && this.state !== 'guide' && this.state !== 'door' && this.state !== 'save') return;
     if (this.state === 'door') this.stepOutOfDoor();
-    if (this.panelFrom === 'title' && (this.state === 'book' || this.state === 'guide')) { this.state = 'title'; this.ui.panel(null); this.titleScreen(); return; }
+    if (this.panelFrom === 'title' && (this.state === 'book' || this.state === 'guide' || this.state === 'save')) { this.state = 'title'; this.ui.panel(null); this.titleScreen(); return; }
     if (this.state === 'guide') {
-      if(this.guideFromCompanions){this.guideFromCompanions=false;this.resume();this.companions.resumeHelp();return;}
+      if (this.panelFrom === 'build') {
+        this.state = 'build'; this.ui.panel(null); this.buildUI.root.hidden = false;
+        this.builder.suspendInput(false); return;
+      }
+      if(this.guideFromCompanions){this.guideFromCompanions=false;this.companions.resumeHelp();this.resume(false);return;}
       if (this.panelFrom === 'shop') {
         this.state = 'shop'; this.ui.panel(null); this.buildUI.setShopHelpOpen(false); return;
       }
       if (this.panelFrom === 'pause') { this.state = 'pause'; this.ui.pause(this.save.data.quality, PRESET_NAMES[this.graphics.preset]); return; }
-      this.resume();
+      this.resume(byGesture);
       return;
     }
-    if (byGesture) this.resume(); else { this.state = 'pause'; this.ui.pause(this.save.data.quality, PRESET_NAMES[this.graphics.preset]); }
+    if (this.panelFrom === 'pause') { this.state = 'pause'; this.ui.pause(this.save.data.quality, PRESET_NAMES[this.graphics.preset]); return; }
+    this.resume(byGesture);
   }
-  private respawn() { this.slime.reset(); this.slime.yaw = spawnYaw; this.resume(); }
-  private toTitle() { this.slime.magic?.endExploration(); this.orchard.cancel(); if (this.state === 'build') { this.builder.exit(); this.buildUI.show(false); } this.ui.setQuickMenu(false); this.ui.setImmersive(false, false); this.ui.resetKeysHint(); this.state = 'title'; this.ui.panel(null); this.ui.showHud(false); this.life.show(false); this.slime.observe(); this.app.ctx.camera.position.fromArray(TITLE_CAM.pos); this.app.ctx.controls.target.fromArray(TITLE_CAM.target); this.app.ctx.controls.update(); this.titleScreen(); }
+  private respawn() { this.slime.reset(); this.slime.yaw = spawnYaw; this.resume(true); }
+  private toTitle() { this.oceanAdventure?.flight.stop(); this.slime.magic?.endExploration(); this.orchard.cancel(); this.closeDex(false); if (this.state === 'build') { this.builder.exit(); this.buildUI.show(false); } this.ui.setQuickMenu(false, false); this.ui.setImmersive(false, false); this.ui.resetKeysHint(); this.state = 'title'; this.ui.panel(null); this.ui.showHud(false); this.life.show(false); this.slime.observe(); this.app.ctx.camera.position.fromArray(TITLE_CAM.pos); this.app.ctx.controls.target.fromArray(TITLE_CAM.target); this.app.ctx.controls.update(); this.titleScreen(); }
   private showDay(id: DayId | null) {
     const today = realToday().id;
     this.save.data.selectedDay = id && id !== today && days[id] ? id : null; this.save.write(); this.applyShowing();
@@ -621,6 +808,7 @@ export class Game {
           : gate.type === 'mode' && gate.challenge && !gate.additional?.length
             ? gate.challenge.id
             : null;
+    playCue('portal');
     if (directId) {
       this.ui.prompt(null);
       this.go(directId);
@@ -651,10 +839,11 @@ export class Game {
     this.doorLatch.add(p.slot.slot);
   }
   private key(e: KeyboardEvent) {
+    if(e.target instanceof HTMLElement && e.target.closest('.audio-settings') && e.code!=='Escape')return;
     if(this.duel?.active||this.historyMap?.open)return;
     if(this.people?.panel.open){
       if(e.code==='F1'){e.preventDefault();if(!e.repeat)this.people.panel.toggleHelp();}
-      if(e.code==='KeyB'&&!(e.target instanceof HTMLInputElement))this.people.panel.close();
+      if(e.code==='KeyB'&&!(e.target instanceof HTMLElement && e.target.closest('input,textarea,select')))this.people.panel.close();
       return;
     }
     if(this.app.ctx.companionSwing?.rider){
@@ -662,45 +851,65 @@ export class Game {
       if(e.code==='Escape')this.people.stopSwing();
       return;
     }
-    if(this.state==='sky' && e.target instanceof HTMLSelectElement && e.code!=='Escape')return;
     if(this.companions.visible){if(e.code==='F1'&&!e.repeat){e.preventDefault();this.companions.showHelp();}return;}
     if (e.code === 'F1' || e.key === 'F1') {
       e.preventDefault();
-      if (!e.repeat && ['play', 'pause', 'title', 'guide', 'shop'].includes(this.state)) this.openGuide();
+      if (!e.repeat && ['play', 'pause', 'title', 'guide', 'shop', 'build'].includes(this.state)) this.openGuide(this.state === 'build' ? 'building' : undefined);
       return;
+    }
+    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable="true"]')) {
+      if (e.code === 'Escape' && !e.repeat) {
+        if (this.life.dexOpen) { e.preventDefault(); this.closeDex(false); }
+        else if (this.state === 'sky' || this.state === 'shop' || this.state === 'pause') { e.preventDefault(); this.resume(false); }
+        else if (this.state === 'build') { e.preventDefault(); this.toggleBuildMode(false); }
+        else if (this.state === 'save') { e.preventDefault(); this.closePanel(false); }
+      }
+      return;
+    }
+    if (e.code === 'Escape' && !e.repeat) {
+      if (this.ui.quickMenuOpen) { e.preventDefault(); this.ui.setQuickMenu(false, false); return; }
+      if (this.life.dexOpen) { e.preventDefault(); this.closeDex(false); return; }
+      if (this.state === 'pause' || this.state === 'sky' || this.state === 'shop') { e.preventDefault(); this.resume(false); return; }
+      if (this.state === 'build') { e.preventDefault(); this.toggleBuildMode(false); return; }
+      if (this.state === 'book' || this.state === 'guide' || this.state === 'door' || this.state === 'save') { e.preventDefault(); this.closePanel(false); return; }
     }
     if (e.code === 'F2' || e.key === 'F2') {
       e.preventDefault();
-      if (!e.repeat && this.state === 'play') {
-        if (this.life.dexOpen) this.life.dex(null);
+      if (!e.repeat && this.state === 'play' && this.canToggleWorldOverlay()) {
+        this.closeDex(false);
         this.ui.toggleQuickMenu();
       }
       return;
     }
     if (e.code === 'F3' || e.key === 'F3') {
       e.preventDefault();
-      if (!e.repeat && this.state === 'play') {
-        if (this.life.dexOpen) this.life.dex(null);
+      if (!e.repeat && this.state === 'play' && this.canToggleWorldOverlay()) {
+        this.closeDex(false);
         this.ui.toggleImmersive();
       }
       return;
     }
-    if (e.code === 'KeyV' && !e.repeat && (this.state === 'play' || this.state === 'build' || this.state === 'pause')) {
+    const orchardBusy = this.orchard?.state.mode === 'choose' || this.orchard?.state.mode === 'preview';
+    if (e.code === 'KeyV' && !e.repeat && (this.state === 'build' || ((this.state === 'play' || this.state === 'pause') && this.canToggleWorldOverlay() && this.oceanAdventure?.mode === 'idle' && !this.oceanAdventure?.companionDeck && this.orchard?.state.mode === 'idle'))) {
       e.preventDefault();
-      this.ui.setQuickMenu(false);
+      this.ui.setQuickMenu(false, false);
       this.toggleBuildMode();
       return;
     }
-    if((e.code==='Digit8'||e.code==='Numpad8')&&!e.repeat && !(e.target instanceof HTMLInputElement)){
-      if(this.state==='play'||this.state==='sky'){e.preventDefault();this.openSky();return;}
+    if((e.code==='Digit8'||e.code==='Numpad8')&&!e.repeat){
+      if((this.state==='play'&&this.canToggleWorldOverlay()&&!orchardBusy)||this.state==='sky'){e.preventDefault();this.openSky();return;}
     }
-    if(e.code==='Escape' && this.state==='sky'){this.state='pause';this.ui.pause(this.save.data.quality,PRESET_NAMES[this.graphics.preset]);return;}
-    if (e.code === 'KeyB' && !e.repeat && this.state === 'play') { this.toggleDex(); return; }
-    if (e.code === 'Escape' && this.life.dexOpen) { this.life.dex(null); return; }
-    if (e.code === 'Escape' && this.state === 'build') { this.toggleBuildMode(false); return; }
-    if (e.code === 'Escape' && this.state === 'shop') { this.buildUI.closeSeedShop(); this.state = 'pause'; this.ui.pause(this.save.data.quality, PRESET_NAMES[this.graphics.preset]); return; }
+    if (e.code === 'KeyB' && !e.repeat && this.state === 'play' && (this.life.dexOpen || (this.canToggleWorldOverlay() && !orchardBusy))) {
+      e.preventDefault();
+      this.toggleDex(true);
+      return;
+    }
     if (e.code === 'Enter' && this.state === 'title') { this.start(); return; }
-    if (e.code === 'KeyJ' && !e.repeat && ['play', 'book', 'title', 'pause'].includes(this.state)) { e.preventDefault(); if (this.state === 'pause') { this.state = 'play'; } this.openBook(); return; }
+    if (e.code === 'KeyJ' && !e.repeat && ['play', 'book', 'title', 'pause'].includes(this.state) && (this.state !== 'play' || (this.canToggleWorldOverlay() && !orchardBusy))) {
+      e.preventDefault();
+      this.openBook();
+      return;
+    }
     if (this.state === 'door' && (e.code === 'Enter' || e.code === 'KeyF') && !e.repeat) {
       // A focused secondary action or one row in a choice list keeps native Enter activation.
       if (e.code === 'Enter' && (e.target as HTMLElement | null)?.closest?.('button, summary, a')) return;
@@ -712,10 +921,54 @@ export class Game {
       this.useFocusedSpot();
       return;
     }
-    if (e.code === 'Escape' && (this.state === 'book' || this.state === 'guide' || this.state === 'door')) { this.closePanel(false); }
+  }
+  private updateSound(dt:number){
+    this.soundElapsed+=dt;
+    if(this.soundElapsed<.16)return;
+    const elapsed=this.soundElapsed;this.soundElapsed=0;
+    const s=this.slime,[x,y,z]=s.position,deck=this.oceanAdventure.companionDeck;
+    const home=territoryBoxSDF(x,z,this.soundRects)-coastExtensionAt(x,z);
+    let margin=home,nearest:Island='home';
+    const north=islandMargin(x,z);
+    if(north<margin){margin=north;nearest='cangque';}
+    for(const map of maps){
+      const d=coastMargin(map,x,z);
+      if(d<margin){margin=d;nearest=map.id==='atlantis'?'atlantis':'four-harbors';}
+    }
+    // A hysteresis band keeps a turning boat from restarting songs at the harbour mouth.
+    this.audioIsland=margin<(nearest===this.audioIsland?46:24)?nearest:null;
+    const camera=this.app.ctx.camera.position,fluid=s.world.fluid(camera.x,camera.z);
+    const weather=this.app.director.weather;
+    const sheltered=this.cottage.inside||(weather.rain>.01 && (s.world.support(x,z,Infinity,true)??y)>y+1.3);
+    this.sound.update({island:this.duel.active?null:this.audioIsland,shore:Math.min(1,Math.max(0,1+margin/32)),
+      rain:weather.rain,wind:weather.wind,submerged:camera.y<(fluid??(margin>0?SEA_LEVEL:-Infinity)),
+      sheltered,reading:this.state!=='play'||this.people.panel.open||this.life.dexOpen||this.sports.active});
+    if(this.state!=='play'||this.sports.active||this.duel.active||this.oceanAdventure.angling.active)return;
+    if(deck){playCue('hull',.65);return;}
+    const speed=Math.hypot(s.velocity[0],s.velocity[2]);
+    if(speed<.6||(!s.grounded&&!s.swimming)){this.stepDistance=0;return;}
+    this.stepDistance+=Math.min(speed,7)*elapsed;
+    if(this.stepDistance<1.65)return;
+    this.stepDistance=0;
+    const wooden=this.bridgeDecks.some(b=>{
+      const cx=(b.min[0]+b.max[0])/2,cz=(b.min[2]+b.max[2])/2,dx=x-cx,dz=z-cz;
+      const c=Math.cos(b.yaw??0),sn=Math.sin(b.yaw??0);
+      return Math.abs(y-b.max[1])<.65 && Math.abs(dx*c-dz*sn)<(b.max[0]-b.min[0])/2
+        && Math.abs(dx*sn+dz*c)<(b.max[2]-b.min[2])/2;
+    });
+    playCue(s.swimming?'paddle':wooden?'wood':'grass',Math.min(.9,speed/5));
   }
   private update(t: number, dt: number) {
+    this.updateSound(dt);
     const s = this.slime;
+    const flight=this.oceanAdventure?.flight;
+    if(flight?.motion && this.state==='play'){
+      this.focus=null;this.ui.prompt(null);this.historyMap.update(dt);
+      this.orchard.update(dt,false);
+      this.oceanAdventure.prepareFlight(t,dt);s.update(t,dt);flight.camera(dt);
+      this.oceanAdventure.islands.update(t,this.app.ctx.U?.uGrassDensity?.value??1);
+      this.followSun();return;
+    }
     if(this.duel.active){this.historyMap.update(dt);this.people.update(t,dt,false);this.duel.update(dt);this.ui.prompt(null);return;}
     if(this.sports.active && this.state==='play'){
       this.historyMap.update(dt);this.people.update(t,dt,false);
@@ -734,6 +987,7 @@ export class Game {
     this.fish.update(t,this.state==='play'?s.position:null);
     this.pondLife.update(dt, this.state==='play'?s.position:null, this.state==='play'?s.velocity:null, s.spread);
     this.oceanAdventure?.update(t, dt);
+    this.syncStreamedBoxes();
     this.cottage.update(s.position,dt);
     this.builder.ranch.deck=this.oceanAdventure.companionDeck;
     this.builder.ranch.interior=this.cottage.inside?this.cottage.interior:null;
@@ -744,7 +998,7 @@ export class Game {
     if(this.builder.active)this.buildUI.setStatus(this.builder.currentGhostStatus.reason);
     for (const p of this.portals) { p.hover += ((this.focus?.kind === 'portal' && this.focus.portal === p ? 1 : 0) - p.hover) * (1 - Math.exp(-dt * 8)); p.update(t, dt); }
     this.portalParticles.sync(t, this.portals);
-    if (this.state === 'play' && s.mode !== 'play') { this.state = 'pause'; this.ui.pause(this.save.data.quality, PRESET_NAMES[this.graphics.preset]); }
+    if (this.state === 'play' && s.mode !== 'play') { this.closeDex(false); this.state = 'pause'; this.ui.pause(this.save.data.quality, PRESET_NAMES[this.graphics.preset]); }
     if(this.shardLayoutDirty || this.app.director.sky.date!==this.save.data.homeDaily?.date)this.refreshShards();
     this.shards.update(t, dt, this.state === 'play' ? s.position : [0, -99, 0]);
     for (const u of this.zones.updates) u(t, dt, this.player);
@@ -785,6 +1039,8 @@ export class Game {
     if (!best) {
       const allSpots = [
         ...this.oceanAdventure.gates.spots,
+        ...this.oceanAdventure.dockSpots,
+        ...this.oceanAdventure.flight.spots,
         ...this.people.spots(),
         ...this.sportsPark.spots,
         ...this.preserves.spots(),
@@ -836,7 +1092,9 @@ export class Game {
   }
   private mapMarkers():MapMarker[]{
     const activity=(s:Interactable,kind:MapMarker['kind'],label?:string):MapMarker=>({id:s.id,kind,label:label??s.prompt()?.title??s.id,position:s.position,island:'home',radius:s.radius});
-    return [...this.people.markers(),...this.sportsPark.spots.map(s=>activity(s,'activity',s.prompt()?.title.split(' · ')[0])),
+    const boatPos=this.oceanAdventure?.activeRunPosition;
+    const boatMarker:MapMarker[]=boatPos?[{id:'active-slime-boat',label:'史莱姆号（停泊点）',position:boatPos,kind:'travel',detail:'你的海舟停泊在此处水面，靠近舷侧绳梯即可登船。'}]:[];
+    return [...boatMarker,...this.people.markers(),...this.sportsPark.spots.map(s=>activity(s,'activity',s.prompt()?.title.split(' · ')[0])),
       ...this.zones.interactables.filter(s=>/fish|angl|park-rings|cook-stove|request-board|forest-treehouse/i.test(s.id)).map(s=>{
         const marker=activity(s,'activity');
         if(s.id==='forest-treehouse'){

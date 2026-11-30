@@ -1,17 +1,30 @@
 import * as T from 'three';
 import type {Interactable} from '../../../zones/types';
 import type {Vec} from '../../../slime/types';
-import {SEA_LEVEL} from '../../layout';
+import {SEA_LEVEL,homeGate,outerChartYaw} from '../../layout';
+import {buildOuterChart} from '../../outer-chart-art';
 import {maps,toWorld,type SiteMap} from '../outer/maps';
 import placement from './placement.json';
 
-export const homeGate:Vec=[5.7,0,9.5];
+export {homeGate} from '../../layout';
 const quay=SEA_LEVEL+10.12;
 const islandGate:Vec=[-5,quay,placement.z+477];
 export const gateArrivals={home:[6.7,0,12.4] as Vec,island:[-1,quay,placement.z+476] as Vec};
 
-// Both portals share their frame and ripple geometry. The inscription stays readable from either bank.
-export function islandGates(scene:T.Scene,go:(toIsland:boolean,map?:SiteMap)=>void,available:()=>boolean,menu:(active:boolean)=>void=()=>{}){
+// The island return portals share their frame and ripple geometry.
+export interface IslandGateHooks {
+  trackDock?: () => void;
+  hasBoatOut?: () => boolean;
+}
+
+export function islandGates(
+  scene:T.Scene,
+  go:(toIsland:boolean,map?:SiteMap)=>void,
+  available:()=>boolean,
+  menu:(active:boolean)=>void=()=>{},
+  fly?:()=>void,
+  hooks?:IslandGateHooks,
+){
   const frame=new T.BoxGeometry(1,1,1),ring=new T.TorusGeometry(1,.095,8,40);
   const stone=new T.MeshStandardMaterial({color:0x544a43,roughness:.83});
   const bronze=new T.MeshStandardMaterial({color:0xc09757,metalness:.56,roughness:.39});
@@ -34,29 +47,78 @@ export function islandGates(scene:T.Scene,go:(toIsland:boolean,map?:SiteMap)=>vo
     const sign=new T.Sprite(mat);sign.position.y=2.61;sign.scale.set(1.87,.43,1);group.add(sign);
     group.traverse(o=>o.layers.set(1));scene.add(group);return group;
   }
-  const chartModel=make(homeGate,'外海航图',.35);
+  const chart=buildOuterChart();
+  chart.group.name='外海航图·海路传送门';
+  chart.group.position.fromArray(homeGate);
+  chart.group.rotation.y=outerChartYaw;
+  chart.group.traverse(o=>o.layers.set(1));
+  scene.add(chart.group);
   const island=make(islandGate,'凝露港',Math.PI/2);
+  const homewardPrompt=()=>available()?{
+    title:'返回凝露港',
+    sub:hooks?.hasBoatOut?.()?'按 F 或点按 · 回家并收回海舟结算':'按 F 或点按 · 返回家园广场',
+  }:null;
   const spots:Interactable[]=[{
     id:'cangque-homeward',position:islandGate,radius:2.45,
-    prompt:()=>available()?{title:'返回凝露港',sub:'按 F 或点按 · 返回家园广场'}:null,
+    prompt:homewardPrompt,
     act:()=>{if(available())go(false);},
   }];
-  const panel=document.createElement('dialog');panel.setAttribute('aria-label','外海航图');
-  panel.style.cssText='color:#f0ead2;background:#213b3a;border:2px solid #c6a971;border-radius:10px;padding:1.25rem;max-width:90vw';
-  const title=document.createElement('h2');title.textContent='外海航图';panel.append(title);
-  function button(label:string,act:()=>void){
-   const b=document.createElement('button');b.textContent=label;b.style.cssText='display:block;width:100%;margin:.6rem 0;padding:.65rem 1rem;font:inherit;cursor:pointer';
-   b.onclick=act;panel.append(b);
+  const panel=document.createElement('dialog');
+  panel.className='outer-chart-dialog';
+  panel.setAttribute('aria-label','外海航图');
+  const head=document.createElement('header');
+  const title=document.createElement('h2');title.textContent='外海航图 · 出行选择';
+  const subtitle=document.createElement('p');subtitle.textContent='可经航门直达三座外岛，或驾驶飞机、乘海舟自行探索群岛。';
+  head.append(title,subtitle);panel.append(head);
+
+  function section(heading:string){
+    const box=document.createElement('section');box.className='oc-group';
+    const h=document.createElement('h3');h.textContent=heading;box.append(h);panel.append(box);
+    return box;
   }
-  button('沧阙岛 · 南港',()=>{panel.close();go(true);});
-  for(const m of maps)button(m.name+' · '+m.port,()=>{panel.close();go(true,m);});
-  button('收起航图',()=>panel.close());panel.onclose=()=>menu(false);document.body.append(panel);
-  spots.push({id:'outer-chart',position:homeGate,radius:2.45,prompt:()=>available()?{title:'查看外海航图',sub:'按 F 或点按 · 选择目的港'}:null,
+  function button(parent:HTMLElement,label:string,hint:string,act:()=>void,primary=false){
+    const b=document.createElement('button');b.type='button';
+    b.setAttribute('aria-label',label);
+    if(primary)b.className='oc-primary';
+    const titleSpan=document.createElement('span');titleSpan.textContent=label;b.append(titleSpan);
+    if(hint){
+      const small=document.createElement('small');small.textContent=hint;b.append(small);
+    }
+    b.onclick=act;parent.append(b);
+    return b;
+  }
+
+  const portalGroup=section('✨ 航门直达（立即抵达码头）');
+  button(portalGroup,'沧阙岛 · 南港','古建山城 · 照潮门与潮仪台',()=>{panel.close();go(true);},true);
+  const portHints:Record<string,string>={
+    atlantis:'海上花城 · 水晶莲座与环池',
+    'four-harbors':'四水拱桥 · 穹厅观景廊',
+  };
+  for(const m of maps)button(portalGroup,m.name+' · '+m.port,portHints[m.id]??'自由步行探索与施法',()=>{panel.close();go(true,m);});
+
+  if(fly){
+    const flyGroup=section('✈️ 潮燕号水上飞机（自由飞览四岛）');
+    button(flyGroup,'驾驶潮燕号 · 水上飞机','空格起飞 · 选目的港按 L 自动降落 · F/Enter 上岸',()=>{panel.close();fly();});
+  }
+
+  const boatGroup=section('⛵ 史莱姆号海舟（柳岸钓台出海）');
+  button(
+    boatGroup,
+    '指引前往柳岸码头（史莱姆号）',
+    '在码头按 F 登船启航 · 支持海战夺宝、船钓与深潜',
+    ()=>{panel.close();hooks?.trackDock?.();},
+  );
+
+  const foot=document.createElement('footer');
+  button(foot,'收起航图','',()=>panel.close());
+  panel.append(foot);
+  panel.onclose=()=>menu(false);document.body.append(panel);
+  spots.push({id:'outer-chart',position:homeGate,radius:2.45,prompt:()=>available()?{title:'查看外海航图',sub:'按 F 或点按 · 传往三岛 / 飞潮燕号 / 导引码头'}:null,
     act:()=>{if(!available()||panel.open)return;menu(true);panel.showModal();}});
   const returns=maps.map(m=>{
     const [x,y,z]=m.arrival,position=toWorld(m,x+(m.id==='atlantis'?3:0),y,z+(m.id==='atlantis'?0:3));
-    spots.push({id:m.id+'-homeward',position,radius:2.8,prompt:()=>available()?{title:'返回凝露港',sub:'按 F 或点按 · 返回家园广场'}:null,act:()=>{if(available())go(false);}});
+    spots.push({id:m.id+'-homeward',position,radius:2.8,prompt:homewardPrompt,act:()=>{if(available())go(false);}});
     return make(position,'凝露港',m.yaw);
   });
-  return {spots,dispose(){if(panel.open)panel.close();panel.remove();chartModel.removeFromParent();returns.forEach(m=>m.removeFromParent());island.removeFromParent();for(const r of [frame,ring,disc,stone,bronze,veil,...owned])r.dispose();}};
+  return {spots,dispose(){if(panel.open)panel.close();panel.remove();chart.dispose();returns.forEach(m=>m.removeFromParent());island.removeFromParent();for(const r of [frame,ring,disc,stone,bronze,veil,...owned])r.dispose();}};
 }

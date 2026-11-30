@@ -1,0 +1,47 @@
+{
+  "id": "sojourner",
+  "order": 825,
+  "name": "索茹内尔·特鲁思",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "索茹内尔·特鲁思的发髻或长发",
+    "索茹内尔·特鲁思的裙装"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 1.0,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#6b3d3d",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "索茹内尔·特鲁思约1797年生，1883年去世。她原名伊莎贝拉·鲍姆弗里，公开讲废奴和妇女权利。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "伊莎贝拉·鲍姆弗里是她早先的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%B4%A2%E6%9D%B0%E7%BA%B3%C2%B7%E7%89%B9%E9%B2%81%E6%80%9D"
+      },
+      {
+        "title": "讲题",
+        "text": "她讲废奴，也讲妇女权利。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%B4%A2%E6%9D%B0%E7%BA%B3%C2%B7%E7%89%B9%E9%B2%81%E6%80%9D"
+      }
+    ]
+  }
+}

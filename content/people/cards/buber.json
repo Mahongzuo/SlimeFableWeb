@@ -1,0 +1,40 @@
+{
+  "id": "buber",
+  "order": 616,
+  "name": "马丁·布伯",
+  "island": "four-harbors",
+  "era": "耶路撒冷",
+  "field": "犹太教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "马丁·布伯的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3140",
+    "accessory": "glasses",
+    "beard": "short",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "马丁·布伯，1878年生，1965年去世。他写《我与你》，后来住在耶路撒冷。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《我与你》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E4%B8%81%C2%B7%E5%B8%83%E4%BC%AF"
+      },
+      {
+        "title": "耶路撒冷",
+        "text": "后半生他在耶路撒冷。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E4%B8%81%C2%B7%E5%B8%83%E4%BC%AF"
+      }
+    ]
+  }
+}

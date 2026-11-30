@@ -1,0 +1,42 @@
+{
+  "id": "zhiyi",
+  "order": 512,
+  "name": "智顗",
+  "island": "four-harbors",
+  "era": "陈隋",
+  "field": "佛教",
+  "aliases": [
+    "智者大师"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#3d3428",
+    "accessory": "none",
+    "tool": "book",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "智顗，538年生，597年去世。他在天台山传教，后人称智者大师。",
+    "topics": [
+      {
+        "title": "天台山",
+        "text": "他晚年住在天台山。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%99%BA%E9%A1%97"
+      },
+      {
+        "title": "两部书",
+        "text": "《摩诃止观》和《法华文句》题在他的名下。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%99%BA%E9%A1%97"
+      }
+    ]
+  }
+}

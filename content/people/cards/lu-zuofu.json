@@ -1,0 +1,37 @@
+{
+  "id": "lu-zuofu",
+  "order": 492,
+  "name": "卢作孚",
+  "island": "cangque",
+  "era": "民国",
+  "field": "实业",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "短发",
+    "深色中山装"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.9,
+    "hair": "parted",
+    "dress": "jacket",
+    "cloth": "#2c3444",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "卢作孚，1893年生于四川合川，1952年去世。他在重庆创办民生实业公司，经营长江轮船。",
+    "topics": [
+      {
+        "title": "合川人",
+        "text": "他是四川合川人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A2%E4%BD%9C%E5%AD%9A"
+      },
+      {
+        "title": "民生公司",
+        "text": "民生实业公司是他办的轮船公司。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A2%E4%BD%9C%E5%AD%9A"
+      }
+    ]
+  }
+}

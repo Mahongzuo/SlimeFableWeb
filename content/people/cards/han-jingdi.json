@@ -1,0 +1,48 @@
+{
+  "id": "han-jingdi",
+  "order": 142,
+  "name": "汉景帝",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "帝王",
+  "aliases": [
+    "刘启",
+    "孝景"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "短髭与窄袍",
+    "茶色朝服"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#24180f",
+    "beard": "moustache",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#a86840",
+    "trim": "#f4efe4",
+    "accent": "#2a2420",
+    "accessory": "sash",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "维基文库《史记》卷十一是孝景本纪，《汉书》卷五是景帝纪。",
+    "topics": [
+      {
+        "title": "孝景本纪",
+        "text": "《史记》这一卷题为孝景本纪。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7011"
+      },
+      {
+        "title": "景帝纪",
+        "text": "《汉书》另有一卷题为景帝纪。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7005"
+      }
+    ]
+  }
+}

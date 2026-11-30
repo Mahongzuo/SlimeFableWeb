@@ -1,0 +1,49 @@
+{
+  "id": "dante",
+  "order": 91,
+  "name": "但丁",
+  "island": "atlantis",
+  "era": "中世纪",
+  "field": "诗歌",
+  "aliases": [
+    "但丁·阿利吉耶里",
+    "Dante Alighieri"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "红帽与长袍",
+    "手中书册"
+  ],
+  "look": {
+    "height": 1.76,
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#3a2418",
+    "beard": "none",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#7a1f2b",
+    "trim": "#f0e2c8",
+    "accent": "#f7f3ea",
+    "accessory": "none",
+    "tool": "book",
+    "nose": "strong",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "英文维基文库收有但丁的《神曲》，并另有《地狱篇》的页面。",
+    "topics": [
+      {
+        "title": "神曲",
+        "text": "《神曲》的文库页写到 Dante。",
+        "source": "https://en.wikisource.org/wiki/Divine_Comedy"
+      },
+      {
+        "title": "地狱篇",
+        "text": "《地狱篇》在文库中另有一页。",
+        "source": "https://en.wikisource.org/wiki/Inferno_(Dante)"
+      }
+    ]
+  }
+}

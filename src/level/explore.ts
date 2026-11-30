@@ -66,7 +66,7 @@ quest.onChange = (v, e) => {
   if (e === 'complete') { save.add('completed', spec.id); ui.banner('章节完成', spec.quest.main.title); setTimeout(() => finish(), 1600); }
 };
 function start() { if (!slime.ready || state !== 'intro') return; ui.panel(null); slime.play(); slime.yaw = layout.spawnYaw; state = 'play'; ui.showHud(true); setTimeout(() => ui.banner(`${dayLabel(day)} · ${year}`, spec.quest.main.title), 400); }
-function resume() { ui.panel(null); slime.play(); state = 'play'; ui.showHud(true); }
+function resume(lockPointer = true) { ui.panel(null); slime.play(lockPointer); state = 'play'; ui.showHud(true); }
 function finish() { state = 'done'; slime.pause(); ui.showHud(false); ui.complete(spec.title, spec.outro, spec.quest.side?.souvenir ?? null, quest.sideComplete); }
 function goHome() { location.href = './?from=' + encodeURIComponent(spec.id); }
 // ---- interaction
@@ -85,6 +85,7 @@ function talk(a: Actor) {
 }
 addEventListener('keydown', e => {
   if (e.code === 'Enter' && state === 'intro') start();
+  if (e.code === 'Escape' && !e.repeat && state === 'pause') { e.preventDefault(); resume(false); return; }
   if (e.code === 'KeyF' && !e.repeat && state === 'play' && focus) talk(focus);
 });
 const clock = new THREE.Clock(); let t = 0, hudTimer = 0;

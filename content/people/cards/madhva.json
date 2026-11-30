@@ -1,0 +1,40 @@
+{
+  "id": "madhva",
+  "order": 581,
+  "name": "摩陀婆",
+  "island": "four-harbors",
+  "era": "中古印度",
+  "field": "印度教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "黄巾",
+    "深赭袍"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.94,
+    "skin": "#7a4a30",
+    "hair": "topknot",
+    "cap": "turban",
+    "dress": "kasaya",
+    "cloth": "#6a3a20",
+    "accessory": "beads",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "摩陀婆，约1238年生，1317年去世。他在乌杜皮讲二元论，用来回应商羯罗的不二论。",
+    "topics": [
+      {
+        "title": "乌杜皮",
+        "text": "乌杜皮是他的活动中心。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%91%A9%E9%99%80%E5%A9%86"
+      },
+      {
+        "title": "二元论",
+        "text": "他的学说被称为二元论。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%91%A9%E9%99%80%E5%A9%86"
+      }
+    ]
+  }
+}

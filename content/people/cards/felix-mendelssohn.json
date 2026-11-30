@@ -1,0 +1,47 @@
+{
+  "id": "felix-mendelssohn",
+  "order": 950,
+  "name": "费利克斯·门德尔松",
+  "island": "atlantis",
+  "era": "莱比锡",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "费利克斯·门德尔松的围巾",
+    "费利克斯·门德尔松的外套"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.0,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b5344",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "费利克斯·门德尔松，1809年生，1847年去世。他写《仲夏夜之梦》的配乐，也主持莱比锡的音乐生活。",
+    "topics": [
+      {
+        "title": "配乐",
+        "text": "《仲夏夜之梦》的配乐是他的作品。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%B9%E5%88%A9%E5%85%8B%E6%96%AF%C2%B7%E9%97%A8%E5%BE%B7%E5%B0%94%E6%9D%BE"
+      },
+      {
+        "title": "莱比锡",
+        "text": "他后来在莱比锡任职。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%B9%E5%88%A9%E5%85%8B%E6%96%AF%C2%B7%E9%97%A8%E5%BE%B7%E5%B0%94%E6%9D%BE"
+      }
+    ]
+  }
+}

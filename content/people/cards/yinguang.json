@@ -1,0 +1,40 @@
+{
+  "id": "yinguang",
+  "order": 554,
+  "name": "印光",
+  "island": "four-harbors",
+  "era": "民国",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.82,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#4a3b2a",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "印光，1862年生，1940年在苏州去世。他以净土宗闻名，文钞后来印成书。",
+    "topics": [
+      {
+        "title": "净土",
+        "text": "人们把他归在净土宗。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%B0%E5%85%89"
+      },
+      {
+        "title": "文钞",
+        "text": "他的信件和文章编成《印光法师文钞》。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%B0%E5%85%89"
+      }
+    ]
+  }
+}

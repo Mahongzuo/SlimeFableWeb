@@ -1,0 +1,46 @@
+{
+  "id": "aquinas",
+  "order": 37,
+  "name": "托马斯·阿奎那",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "神学",
+  "aliases": [
+    "Thomas Aquinas"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "壮硕的削顶",
+    "白袍黑披与厚书"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.42,
+    "face": "round",
+    "hair": "tonsure",
+    "beard": "none",
+    "cap": "mantle",
+    "dress": "habit",
+    "cloth": "#f7f4ee",
+    "trim": "#1a1a1a",
+    "accent": "#c6a15b",
+    "accessory": "none",
+    "tool": "book",
+    "skin": "#e4c2a2"
+  },
+  "story": {
+    "intro": "阿奎那在《神学大全》第一集第二题里问：人能不能论证上帝存在。",
+    "topics": [
+      {
+        "title": "这句需要证明吗",
+        "text": "他区分两种「自明」。对上帝自身而言「上帝存在」是自明的，对我们则不是，因为我们并不认识上帝的本质，所以要从更能看见的结果往回推。",
+        "source": "https://www.newadvent.org/summa/1002.htm"
+      },
+      {
+        "title": "五条路的第一条",
+        "text": "第三款列出五条论证。第一条从运动说起：凡是在动的，都由另一个推动，不能无限后退，因此要有一个不再被推动的第一推动者。",
+        "source": "https://www.newadvent.org/summa/1002.htm"
+      }
+    ]
+  }
+}

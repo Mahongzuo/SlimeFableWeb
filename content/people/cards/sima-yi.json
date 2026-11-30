@@ -1,0 +1,50 @@
+{
+  "id": "sima-yi",
+  "order": 206,
+  "name": "司马懿",
+  "island": "cangque",
+  "era": "三国",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "灰紫深衣与折扇"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.98,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#6a6460",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#5c5870",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《晋书》卷一写到宣帝，页上标出司马懿。",
+    "topics": [
+      {
+        "title": "宣帝",
+        "text": "这一卷写到宣帝。",
+        "source": "https://zh.wikisource.org/wiki/%E6%99%89%E6%9B%B8/%E5%8D%B7001"
+      },
+      {
+        "title": "页上的司马懿",
+        "text": "本页标出司马懿。",
+        "source": "https://zh.wikisource.org/wiki/%E6%99%89%E6%9B%B8/%E5%8D%B7001"
+      }
+    ]
+  }
+}

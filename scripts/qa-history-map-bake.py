@@ -200,6 +200,11 @@ def overview(name):
 
 if __name__=='__main__':
     result={key:build(key) for key in STATIONS}
+    previous=json.loads((OUTPUT/'map-slots.json').read_text()) if (OUTPUT/'map-slots.json').exists() else {}
+    for key,slots in result.items():
+        for extra in previous.get(key,[])[len(STATIONS[key]):]:
+            if not any(abs(extra[0]-p[0])<1 and abs(extra[2]-p[2])<1 for p in slots):
+                slots.append(extra)
     bounds={key:overview(key) for key in STATIONS}
     (OUTPUT/'map-bounds.json').write_text(json.dumps(bounds)+'\n')
     (OUTPUT/'map-slots.json').write_text(json.dumps(result,indent=2,default=float)+'\n')

@@ -1,0 +1,39 @@
+{
+  "id": "fan-xudong",
+  "order": 493,
+  "name": "范旭东",
+  "island": "cangque",
+  "era": "民国",
+  "field": "实业",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "圆眼镜",
+    "灰西装持板"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.92,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#6a7078",
+    "accessory": "glasses",
+    "tool": "slate",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "范旭东，1883年生于湖南湘阴，1945年在重庆去世。他创办久大精盐公司和永利制碱公司。",
+    "topics": [
+      {
+        "title": "湘阴人",
+        "text": "他是湖南湘阴人。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8C%83%E6%97%AD%E4%B8%9C"
+      },
+      {
+        "title": "两家厂",
+        "text": "久大精盐和永利制碱都是他办的。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8C%83%E6%97%AD%E4%B8%9C"
+      }
+    ]
+  }
+}

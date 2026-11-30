@@ -1,0 +1,50 @@
+{
+  "id": "chen-shigong",
+  "order": 313,
+  "name": "陈实功",
+  "island": "cangque",
+  "era": "明",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "绛色短衣与书册"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.08,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "jacket",
+    "cloth": "#7a3038",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《外科正宗》的作者署陈实功，页上写着1617年。",
+    "topics": [
+      {
+        "title": "作者陈实功",
+        "text": "这一页的作者署陈实功，并标明明。",
+        "source": "https://zh.wikisource.org/wiki/%E5%A4%96%E7%A7%91%E6%AD%A3%E5%AE%97"
+      },
+      {
+        "title": "1617年",
+        "text": "同页写着1617年。",
+        "source": "https://zh.wikisource.org/wiki/%E5%A4%96%E7%A7%91%E6%AD%A3%E5%AE%97"
+      }
+    ]
+  }
+}

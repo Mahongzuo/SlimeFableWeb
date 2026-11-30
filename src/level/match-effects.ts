@@ -1,3 +1,4 @@
+import {output} from '../audio/mix';
 import {specialKind,type Cascade} from '../templates/mode-match';
 
 export const powers={
@@ -20,6 +21,7 @@ export class MatchSound{
  muted=false;
  private audio?:AudioContext;
  private volume?:GainNode;
+ private humVolume?:GainNode;
  private hum?:OscillatorNode;
  constructor(){
    try{this.muted=localStorage.getItem(muteKey)==='1';}catch{}
@@ -33,10 +35,10 @@ export class MatchSound{
    if(!this.audio&&typeof AudioContext!=='undefined'){
      try{
        const audio=this.audio=new AudioContext(),master=this.volume=audio.createGain();
-       master.gain.value=this.muted?0:.72;master.connect(audio.destination);
+       master.gain.value=this.muted?0:.72;master.connect(output(audio,'effects'));
        if(studio){
-         this.hum=audio.createOscillator();const quiet=audio.createGain();quiet.gain.value=.014;
-         this.hum.type='triangle';this.hum.frequency.value=96;this.hum.connect(quiet).connect(master);this.hum.start();
+         this.hum=audio.createOscillator();const quiet=this.humVolume=audio.createGain();quiet.gain.value=this.muted?0:.01;
+         this.hum.type='triangle';this.hum.frequency.value=96;this.hum.connect(quiet).connect(output(audio,'ambient'));this.hum.start();
        }
      }catch{return;}
    }
@@ -45,11 +47,12 @@ export class MatchSound{
  toggle(){
    this.muted=!this.muted;
    try{localStorage.setItem(muteKey,this.muted?'1':'0');}catch{}
+   if(this.audio&&this.humVolume)this.humVolume.gain.setTargetAtTime(this.muted?0:.01,this.audio.currentTime,.025);
    if(this.audio&&this.volume)this.volume.gain.setTargetAtTime(this.muted?0:.72,this.audio.currentTime,.008);
  }
  play(cue:Cue,chain=0){
    const audio=this.audio;if(!audio||!this.volume||this.muted)return;
-   const pitch=2**(Math.min(chain,5)*2/12),tones=notes[cue],time=audio.currentTime;
+   const pitch=2**(Math.min(chain,5)*1.35/12),tones=notes[cue],time=audio.currentTime;
    tones.forEach((hz,i)=>{
      const osc=audio.createOscillator(),amp=audio.createGain();
      const t=time+i*(cue==='finish'?.092:cue==='sweep'?.045:.031);

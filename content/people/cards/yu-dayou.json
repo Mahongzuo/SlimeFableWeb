@@ -1,0 +1,50 @@
+{
+  "id": "yu-dayou",
+  "order": 216,
+  "name": "俞大猷",
+  "island": "cangque",
+  "era": "明",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "斗笠短须",
+    "深茶短衣与手杖"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 1.1,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#5a534c",
+    "beard": "short",
+    "cap": "straw",
+    "dress": "tunic",
+    "cloth": "#5c4634",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "broad",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《明史》卷二百十二列着俞大猷。",
+    "topics": [
+      {
+        "title": "卷中的俞大猷",
+        "text": "这一卷列着俞大猷。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7212"
+      },
+      {
+        "title": "同卷的戚继光",
+        "text": "同一卷也列着戚继光。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7212"
+      }
+    ]
+  }
+}

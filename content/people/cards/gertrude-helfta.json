@@ -1,0 +1,49 @@
+{
+  "id": "gertrude-helfta",
+  "order": 681,
+  "name": "赫尔夫塔的格特鲁德",
+  "island": "four-harbors",
+  "era": "赫尔夫塔",
+  "field": "基督教",
+  "aliases": [
+    "大格特鲁德"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "赫尔夫塔的格特鲁德的面纱或兜帽",
+    "赫尔夫塔的格特鲁德的深色会衣"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.88,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "veil",
+    "dress": "habit",
+    "cloth": "#2c3340",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "赫尔夫塔的格特鲁德，1256年生，约1302年去世。她从小在赫尔夫塔，写《神圣之爱的使者》。",
+    "topics": [
+      {
+        "title": "修院",
+        "text": "她在赫尔夫塔度过一生。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B5%AB%E5%B0%94%E5%A4%AB%E5%A1%94%E7%9A%84%E6%A0%BC%E7%89%B9%E9%B2%81%E5%BE%B7"
+      },
+      {
+        "title": "书名",
+        "text": "著作题为《神圣之爱的使者》。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B5%AB%E5%B0%94%E5%A4%AB%E5%A1%94%E7%9A%84%E6%A0%BC%E7%89%B9%E9%B2%81%E5%BE%B7"
+      }
+    ]
+  }
+}

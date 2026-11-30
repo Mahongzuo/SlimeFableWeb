@@ -1,0 +1,50 @@
+{
+  "id": "wei-qing",
+  "order": 198,
+  "name": "卫青",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽无须",
+    "灰蓝短褐与书册"
+  ],
+  "look": {
+    "height": 1.86,
+    "build": 1.1,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "young",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#8aa0ae",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#d7a888"
+  },
+  "story": {
+    "intro": "维基文库《史记》写大将军卫青，平阳人。",
+    "topics": [
+      {
+        "title": "平阳人",
+        "text": "本页写大将军卫青者，平阳人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7111"
+      },
+      {
+        "title": "同卷的名字",
+        "text": "同一卷也写到霍去病。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7111"
+      }
+    ]
+  }
+}

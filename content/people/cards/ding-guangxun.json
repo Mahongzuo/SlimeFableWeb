@@ -1,0 +1,47 @@
+{
+  "id": "ding-guangxun",
+  "order": 752,
+  "name": "丁光训",
+  "island": "four-harbors",
+  "era": "南京",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "丁光训的西装",
+    "丁光训的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "丁光训，1915年生，2012年去世。他长期主持金陵协和神学院，也在中国基督教协会任职。",
+    "topics": [
+      {
+        "title": "金陵",
+        "text": "神学院在南京。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%81%E5%85%89%E8%AE%AD"
+      },
+      {
+        "title": "年份",
+        "text": "2012年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%81%E5%85%89%E8%AE%AD"
+      }
+    ]
+  }
+}

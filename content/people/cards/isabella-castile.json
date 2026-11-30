@@ -1,0 +1,47 @@
+{
+  "id": "isabella-castile",
+  "order": 769,
+  "name": "伊莎贝拉一世",
+  "island": "atlantis",
+  "era": "卡斯蒂利亚",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "伊莎贝拉一世的披风",
+    "伊莎贝拉一世的裙装"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.92,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "mantle",
+    "dress": "dress",
+    "cloth": "#6b3d4a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "伊莎贝拉一世是卡斯蒂利亚女王，和斐迪南共同统治。她资助哥伦布出航。1492年，格拉纳达纳入她的统治，他们也签署了驱逐犹太人的法令。1504年去世。",
+    "topics": [
+      {
+        "title": "出航",
+        "text": "哥伦布的航行得到她的资助。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E8%8E%8E%E8%B4%9D%E6%8B%89%E4%B8%80%E4%B8%96"
+      },
+      {
+        "title": "法令",
+        "text": "1492年的法令把犹太人逐出他们的领地。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E8%8E%8E%E8%B4%9D%E6%8B%89%E4%B8%80%E4%B8%96"
+      }
+    ]
+  }
+}

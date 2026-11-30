@@ -1,0 +1,52 @@
+{
+  "id": "guo-shoujing",
+  "order": 296,
+  "name": "郭守敬",
+  "island": "cangque",
+  "era": "元",
+  "field": "科学",
+  "aliases": [
+    "若思"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "深蓝袍与卷轴"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.94,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#5c574e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#24344a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《元史》写郭守敬字若思，顺德邢台人。",
+    "topics": [
+      {
+        "title": "字若思",
+        "text": "本传写郭守敬字若思，顺德邢台人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7164"
+      },
+      {
+        "title": "祖父通算数",
+        "text": "同页写其祖父荣精于算数、水利。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7164"
+      }
+    ]
+  }
+}

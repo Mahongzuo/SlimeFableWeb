@@ -1,0 +1,48 @@
+{
+  "id": "zhuangzi",
+  "order": 65,
+  "name": "庄子",
+  "island": "four-harbors",
+  "era": "战国",
+  "field": "道家",
+  "aliases": [
+    "庄周",
+    "Zhuangzi"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "蓬发无冠",
+    "草色短褐与扇"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.92,
+    "face": "round",
+    "age": "mature",
+    "hair": "flyaway",
+    "hairColor": "#2a2118",
+    "beard": "short",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#6f8f62",
+    "trim": "#efe4c8",
+    "accent": "#f6f3ea",
+    "accessory": "scarf",
+    "tool": "fan"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科有庄子条目。电子化计划收有《庄子》的《逍遥游》。",
+    "topics": [
+      {
+        "title": "逍遥游一章",
+        "text": "电子化计划把这一章题为无忧的自在。",
+        "source": "https://ctext.org/zhuangzi/enjoyment-in-untroubled-ease"
+      },
+      {
+        "title": "百科中的庄子",
+        "text": "斯坦福哲学百科为庄子单列条目。",
+        "source": "https://plato.stanford.edu/entries/zhuangzi/"
+      }
+    ]
+  }
+}

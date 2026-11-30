@@ -201,7 +201,7 @@ export const VOXEL_DYES: {name: string; hex: number | null; css: string}[] = [
 export function isVoxelUnlocked(life: LifeData, blockId: string, souvenirCount = 0): boolean {
   const def = VOXEL_ITEMS[blockId];
   if (!def) return false;
-  if (!def.requiresMuseumHall) return true;
+  if (life.home?.creative || !def.requiresMuseumHall) return true;
   if (isMuseumHallRestored(life, def.requiresMuseumHall)) return true;
   if (def.requiresMuseumHall === 'history' && souvenirCount >= 5) return true;
   return false;
@@ -210,6 +210,7 @@ export function isVoxelUnlocked(life: LifeData, blockId: string, souvenirCount =
 export function voxelUnitPrice(life: LifeData, blockId: string): number {
   const def = VOXEL_ITEMS[blockId];
   if (!def) return 1;
+  if (life.home?.creative) return 0;
   // Restoring Lu Ban Craft Hall makes basic 1-shell wood/stone/earth blocks FREE!
   if (def.price <= 1 && isMuseumHallRestored(life, 'craft')) return 0;
   return def.price;

@@ -1,0 +1,49 @@
+{
+  "id": "columbanus",
+  "order": 676,
+  "name": "科伦巴",
+  "island": "four-harbors",
+  "era": "博比奥",
+  "field": "基督教",
+  "aliases": [
+    "科伦巴努"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "科伦巴的剃发会衣",
+    "科伦巴的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.88,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#4a3d5c",
+    "accessory": "none",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "这位是科伦巴努，约543年生于爱尔兰，615年在意大利博比奥去世。他在高卢建立吕克瑟伊修道院，后来到博比奥。",
+    "topics": [
+      {
+        "title": "吕克瑟伊",
+        "text": "修道院建在高卢的吕克瑟伊。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E9%AB%98%E9%9A%86%E7%8F%AD"
+      },
+      {
+        "title": "博比奥",
+        "text": "615年他在博比奥去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E9%AB%98%E9%9A%86%E7%8F%AD"
+      }
+    ]
+  }
+}

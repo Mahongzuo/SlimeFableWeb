@@ -1,0 +1,52 @@
+{
+  "id": "hua-tuo",
+  "order": 305,
+  "name": "华佗",
+  "island": "cangque",
+  "era": "东汉",
+  "field": "医学",
+  "aliases": [
+    "元化"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽短须",
+    "褐绿短衣与书册"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.02,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#5a6a48",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《三国志》写华佗字元化，沛国谯人，一名旉。",
+    "topics": [
+      {
+        "title": "字元化",
+        "text": "本传写华佗字元化，沛国谯人。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B729"
+      },
+      {
+        "title": "一名旉",
+        "text": "同页写他一名旉。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B729"
+      }
+    ]
+  }
+}

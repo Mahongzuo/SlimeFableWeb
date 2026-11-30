@@ -1,0 +1,47 @@
+{
+  "id": "mcclintock",
+  "order": 891,
+  "name": "芭芭拉·麦克林托克",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "芭芭拉·麦克林托克的眼镜",
+    "芭芭拉·麦克林托克的发髻"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "芭芭拉·麦克林托克，1902年生，1992年去世。她发现基因可以在染色体上转移，1983年获诺贝尔奖。",
+    "topics": [
+      {
+        "title": "基因",
+        "text": "她发现基因可以转移位置。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8A%AD%E8%8A%AD%E6%8B%89%C2%B7%E9%BA%A6%E5%85%8B%E6%9E%97%E6%89%98%E5%85%8B"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1983年她获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8A%AD%E8%8A%AD%E6%8B%89%C2%B7%E9%BA%A6%E5%85%8B%E6%9E%97%E6%89%98%E5%85%8B"
+      }
+    ]
+  }
+}

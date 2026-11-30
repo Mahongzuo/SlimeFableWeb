@@ -1,0 +1,47 @@
+{
+  "id": "thatcher",
+  "order": 808,
+  "name": "玛格丽特·撒切尔",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "玛格丽特·撒切尔的发簪",
+    "玛格丽特·撒切尔的西装"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.84,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "玛格丽特·撒切尔，1925年生，2013年去世。她于1979年至1990年任英国首相。",
+    "topics": [
+      {
+        "title": "任期",
+        "text": "首相任期从1979年到1990年。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E6%A0%BC%E4%B8%BD%E7%89%B9%C2%B7%E6%92%92%E5%88%87%E5%B0%94"
+      },
+      {
+        "title": "年份",
+        "text": "2013年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E6%A0%BC%E4%B8%BD%E7%89%B9%C2%B7%E6%92%92%E5%88%87%E5%B0%94"
+      }
+    ]
+  }
+}

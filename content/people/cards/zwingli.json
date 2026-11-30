@@ -1,0 +1,42 @@
+{
+  "id": "zwingli",
+  "order": 634,
+  "name": "茨温利",
+  "island": "four-harbors",
+  "era": "苏黎世",
+  "field": "基督教",
+  "aliases": [
+    "乌利希·茨温利"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "茨温利的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#1e3050",
+    "accessory": "none",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "乌利希·茨温利，1484年生，1531年去世。他在苏黎世推动宗教改革。",
+    "topics": [
+      {
+        "title": "苏黎世",
+        "text": "他的改革从苏黎世开始。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8C%A8%E6%B8%A9%E5%88%A9"
+      },
+      {
+        "title": "年代",
+        "text": "他生活在十六世纪。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8C%A8%E6%B8%A9%E5%88%A9"
+      }
+    ]
+  }
+}

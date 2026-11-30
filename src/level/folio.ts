@@ -40,7 +40,7 @@ function refresh() {
   rite.textContent = view.ready ? '' : RITE_HINT[spec.rite]; rite.hidden = view.ready || phase !== 'play';
 }
 function start() { if (!slime.ready || phase !== 'intro') return; ui.panel(null); slime.play(); slime.yaw = 0; phase = 'play'; ui.showHud(true); refresh(); setTimeout(() => ui.banner(`${dayLabel(day)} · ${year}`, spec.title), 300); }
-function resume() { if (phase === 'done') { location.reload(); return; } ui.panel(null); slime.play(); phase = 'play'; ui.showHud(true); refresh(); }
+function resume(lockPointer = true) { if (phase === 'done') { location.reload(); return; } ui.panel(null); slime.play(lockPointer); phase = 'play'; ui.showHud(true); refresh(); }
 function goHome() { location.href = './?from=' + encodeURIComponent(id); }
 function perform() {
   if (phase !== 'play') return;
@@ -76,6 +76,7 @@ function finish() {
 }
 addEventListener('keydown', e => {
   if (e.code === 'Enter' && phase === 'intro') start();
+  if (e.code === 'Escape' && !e.repeat && phase === 'pause') { e.preventDefault(); resume(false); return; }
   if (e.code === 'KeyF' && !e.repeat) perform();
 });
 const project = (x: number, y: number, z: number) => { const v = new T.Vector3(x, y, z).project(stage.camera); return v.z > 1 ? null : {x: (v.x * .5 + .5) * innerWidth, y: (-v.y * .5 + .5) * innerHeight}; };

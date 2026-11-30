@@ -1,0 +1,39 @@
+{
+  "id": "fei-mu",
+  "order": 502,
+  "name": "费穆",
+  "island": "cangque",
+  "era": "民国",
+  "field": "电影",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "清瘦眼镜",
+    "灰西装"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.8,
+    "hair": "parted",
+    "face": "long",
+    "dress": "suit",
+    "cloth": "#8a8e94",
+    "accessory": "glasses",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "费穆，1906年生于上海，1951年在香港去世。他导演《小城之春》。",
+    "topics": [
+      {
+        "title": "导演",
+        "text": "他站在摄影机后面，不常自己出演。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%B9%E7%A9%86"
+      },
+      {
+        "title": "小城之春",
+        "text": "《小城之春》于1948年完成。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%B9%E7%A9%86"
+      }
+    ]
+  }
+}

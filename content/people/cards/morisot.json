@@ -1,0 +1,47 @@
+{
+  "id": "morisot",
+  "order": 941,
+  "name": "贝尔特·莫里索",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "贝尔特·莫里索的调色板",
+    "贝尔特·莫里索的长发"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#2f4f5c",
+    "accessory": "necklace",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "贝尔特·莫里索，1841年生，1895年去世。她是印象派画家。",
+    "topics": [
+      {
+        "title": "印象派",
+        "text": "她参加印象派的展览。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E5%B0%94%E7%89%B9%C2%B7%E8%8E%AB%E9%87%8C%E7%B4%A2"
+      },
+      {
+        "title": "年份",
+        "text": "1895年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E5%B0%94%E7%89%B9%C2%B7%E8%8E%AB%E9%87%8C%E7%B4%A2"
+      }
+    ]
+  }
+}

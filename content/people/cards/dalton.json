@@ -1,0 +1,47 @@
+{
+  "id": "dalton",
+  "order": 874,
+  "name": "约翰·道尔顿",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "约翰·道尔顿的眼镜",
+    "约翰·道尔顿的西装"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.92,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "约翰·道尔顿，1766年生，1844年去世。他提出原子论，用来整理化学里的定量关系。",
+    "topics": [
+      {
+        "title": "原子论",
+        "text": "原子论是他提出的说法。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E9%81%93%E5%B0%94%E9%A1%BF"
+      },
+      {
+        "title": "年份",
+        "text": "1844年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E9%81%93%E5%B0%94%E9%A1%BF"
+      }
+    ]
+  }
+}

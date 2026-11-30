@@ -1,0 +1,50 @@
+{
+  "id": "dong-zhongshu",
+  "order": 251,
+  "name": "董仲舒",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "思想",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠长须",
+    "深红袍与书册"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.08,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#6a6460",
+    "beard": "long",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#7a3038",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "broad",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《汉书》写董仲舒，广川人。",
+    "topics": [
+      {
+        "title": "广川人",
+        "text": "本传写董仲舒，广川人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7056"
+      },
+      {
+        "title": "治春秋",
+        "text": "同页写他少治《春秋》，孝景时为博士。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7056"
+      }
+    ]
+  }
+}

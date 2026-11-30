@@ -1,0 +1,49 @@
+{
+  "id": "aidan",
+  "order": 679,
+  "name": "艾丹",
+  "island": "four-harbors",
+  "era": "林迪斯法恩",
+  "field": "基督教",
+  "aliases": [
+    "林迪斯法恩的艾丹"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "艾丹的剃发会衣",
+    "艾丹的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.92,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#3e4a3a",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "艾丹由艾奥纳派到诺森布里亚，在林迪斯法恩建修道院，约651年去世。",
+    "topics": [
+      {
+        "title": "修道院",
+        "text": "修道院在林迪斯法恩。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9E%97%E8%BF%AA%E6%96%AF%E6%B3%95%E6%81%A9%E7%9A%84%E8%89%BE%E4%B8%B9"
+      },
+      {
+        "title": "来处",
+        "text": "他从艾奥纳来。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9E%97%E8%BF%AA%E6%96%AF%E6%B3%95%E6%81%A9%E7%9A%84%E8%89%BE%E4%B8%B9"
+      }
+    ]
+  }
+}

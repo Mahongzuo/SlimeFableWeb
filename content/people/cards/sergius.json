@@ -1,0 +1,42 @@
+{
+  "id": "sergius",
+  "order": 640,
+  "name": "拉多涅日",
+  "island": "four-harbors",
+  "era": "莫斯科",
+  "field": "基督教",
+  "aliases": [
+    "谢尔盖·拉多涅日"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "拉多涅日的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#5a4034",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "谢尔盖·拉多涅日，1314年生，1392年去世。他在莫斯科附近建立圣三一修道院。",
+    "topics": [
+      {
+        "title": "修道院",
+        "text": "圣三一修道院是他建立的。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E5%A4%9A%E6%B6%85%E6%97%A5%E7%9A%84%E8%B0%A2%E5%B0%94%E7%9B%96"
+      },
+      {
+        "title": "年代",
+        "text": "他生活在十四世纪。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E5%A4%9A%E6%B6%85%E6%97%A5%E7%9A%84%E8%B0%A2%E5%B0%94%E7%9B%96"
+      }
+    ]
+  }
+}

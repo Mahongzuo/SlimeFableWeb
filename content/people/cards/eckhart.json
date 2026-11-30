@@ -1,0 +1,48 @@
+{
+  "id": "eckhart",
+  "order": 119,
+  "name": "艾克哈特",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "基督教",
+  "aliases": [
+    "Meister Eckhart"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白袍黑缘",
+    "削发与书"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.9,
+    "face": "long",
+    "age": "elder",
+    "hair": "tonsure",
+    "hairColor": "#e4e0d8",
+    "beard": "none",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#f7f5f0",
+    "trim": "#1a1a1a",
+    "accent": "#d8c7a4",
+    "accessory": "none",
+    "tool": "book",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "基督教经典文库刊有艾克哈特的讲道，并分出续页。",
+    "topics": [
+      {
+        "title": "讲道集",
+        "text": "文库有他的讲道页。",
+        "source": "https://www.ccel.org/ccel/eckhart/sermons.html"
+      },
+      {
+        "title": "讲道续页",
+        "text": "同一组讲道在文库中有单独的续页。",
+        "source": "https://www.ccel.org/ccel/eckhart/sermons.ii.html"
+      }
+    ]
+  }
+}

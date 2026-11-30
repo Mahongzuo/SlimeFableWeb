@@ -1,0 +1,41 @@
+{
+  "id": "macrina",
+  "order": 647,
+  "name": "马克里娜",
+  "island": "four-harbors",
+  "era": "本都",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "马克里娜的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.59,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "accessory": "none",
+    "dress": "habit",
+    "cloth": "#1c2830",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "马克里娜大约330年生，379年去世。她是巴西流和尼撒的额我略的姐姐，在本都办过隐修团体。",
+    "topics": [
+      {
+        "title": "姐姐",
+        "text": "尼撒的额我略是她的弟弟。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%8F%E7%8E%9B%E5%85%8B%E5%88%A9%E7%BA%B3"
+      },
+      {
+        "title": "本都",
+        "text": "她的隐修团体在本都。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%8F%E7%8E%9B%E5%85%8B%E5%88%A9%E7%BA%B3"
+      }
+    ]
+  }
+}

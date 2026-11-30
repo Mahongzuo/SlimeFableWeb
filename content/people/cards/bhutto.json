@@ -1,0 +1,47 @@
+{
+  "id": "bhutto",
+  "order": 831,
+  "name": "贝娜齐尔·布托",
+  "island": "atlantis",
+  "era": "巴基斯坦",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "贝娜齐尔·布托的发簪",
+    "贝娜齐尔·布托的西装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.88,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "贝娜齐尔·布托，1953年生，2007年去世。她两度任巴基斯坦总理。",
+    "topics": [
+      {
+        "title": "总理",
+        "text": "她两度担任巴基斯坦总理。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E5%A8%9C%E9%BD%90%E5%B0%94%C2%B7%E5%B8%83%E6%89%98"
+      },
+      {
+        "title": "年份",
+        "text": "2007年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E5%A8%9C%E9%BD%90%E5%B0%94%C2%B7%E5%B8%83%E6%89%98"
+      }
+    ]
+  }
+}

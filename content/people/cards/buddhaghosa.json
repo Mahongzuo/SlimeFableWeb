@@ -1,0 +1,40 @@
+{
+  "id": "buddhaghosa",
+  "order": 524,
+  "name": "觉音",
+  "island": "four-harbors",
+  "era": "古印度",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.9,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#4a3b2a",
+    "accessory": "none",
+    "tool": "book",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "觉音大约五世纪在斯里兰卡大寺注释经典。著作题为《清净道论》。",
+    "topics": [
+      {
+        "title": "大寺",
+        "text": "他在斯里兰卡的大寺工作。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A7%89%E9%9F%B3"
+      },
+      {
+        "title": "清净道论",
+        "text": "《清净道论》题在他的名下。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A7%89%E9%9F%B3"
+      }
+    ]
+  }
+}

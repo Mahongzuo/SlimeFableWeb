@@ -1,0 +1,47 @@
+{
+  "id": "koch",
+  "order": 859,
+  "name": "罗伯特·科赫",
+  "island": "atlantis",
+  "era": "柏林",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "罗伯特·科赫的眼镜",
+    "罗伯特·科赫的深色西装"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.92,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "罗伯特·科赫，1843年生，1910年去世。他确认结核杆菌和霍乱弧菌，1905年获诺贝尔奖。",
+    "topics": [
+      {
+        "title": "细菌",
+        "text": "结核杆菌和霍乱弧菌由他确认。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E4%BC%AF%E7%89%B9%C2%B7%E7%A7%91%E8%B5%AB"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1905年他获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E4%BC%AF%E7%89%B9%C2%B7%E7%A7%91%E8%B5%AB"
+      }
+    ]
+  }
+}

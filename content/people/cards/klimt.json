@@ -1,0 +1,47 @@
+{
+  "id": "klimt",
+  "order": 933,
+  "name": "古斯塔夫·克里姆特",
+  "island": "atlantis",
+  "era": "维也纳",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "古斯塔夫·克里姆特的调色板",
+    "古斯塔夫·克里姆特的围巾"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.84,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2f4f5c",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "古斯塔夫·克里姆特，1862年生，1918年去世。他画《吻》。",
+    "topics": [
+      {
+        "title": "吻",
+        "text": "《吻》是他的画。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%A4%E6%96%AF%E5%A1%94%E5%A4%AB%C2%B7%E5%85%8B%E9%87%8C%E5%A7%86%E7%89%B9"
+      },
+      {
+        "title": "维也纳",
+        "text": "他在维也纳工作。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%A4%E6%96%AF%E5%A1%94%E5%A4%AB%C2%B7%E5%85%8B%E9%87%8C%E5%A7%86%E7%89%B9"
+      }
+    ]
+  }
+}

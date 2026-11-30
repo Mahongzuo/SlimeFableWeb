@@ -1,0 +1,41 @@
+{
+  "id": "hou-debang",
+  "order": 469,
+  "name": "侯德榜",
+  "island": "cangque",
+  "era": "当代",
+  "field": "工程",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "长脸眼镜",
+    "褐西装持板"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "face": "long",
+    "dress": "suit",
+    "cloth": "#6b5344",
+    "accessory": "glasses",
+    "tool": "slate",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "侯德榜，1890年生于福建，1974年去世。他研究制碱，提出的方法称为侯氏碱法。",
+    "topics": [
+      {
+        "title": "福建人",
+        "text": "他是福建人。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BE%AF%E5%BE%B7%E6%A6%9C"
+      },
+      {
+        "title": "侯氏碱法",
+        "text": "他提出的制碱流程，被称为侯氏碱法。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BE%AF%E5%BE%B7%E6%A6%9C"
+      }
+    ]
+  }
+}

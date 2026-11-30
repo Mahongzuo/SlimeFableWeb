@@ -1,0 +1,49 @@
+{
+  "id": "ada-lovelace",
+  "order": 46,
+  "name": "阿达·洛夫莱斯",
+  "island": "atlantis",
+  "era": "近现代",
+  "field": "数学",
+  "aliases": [
+    "Ada Lovelace",
+    "奥古斯塔·阿达·拜伦"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "卷曲的侧发",
+    "深蓝礼服与胸针"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.94,
+    "face": "oval",
+    "age": "young",
+    "presentation": "feminine",
+    "hair": "curls",
+    "hairColor": "#6b3e2e",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#1f4d6e",
+    "trim": "#f3efe4",
+    "accent": "#c45c6a",
+    "accessory": "brooch",
+    "tool": "scroll",
+    "skin": "#f0c7aa"
+  },
+  "story": {
+    "intro": "1843年，阿达·洛夫莱斯发表了梅纳布雷亚论述分析机的文章译文，并加上她自己的长注。",
+    "topics": [
+      {
+        "title": "注解里的步骤",
+        "text": "计算机历史博物馆写道，这些注解包含一段逐步运算的公开描述。馆方也说明，传记作者仍在讨论她和巴贝奇各自贡献了多少，独创性并没有定论。",
+        "source": "https://www.computerhistory.org/babbage/adalovelace/"
+      },
+      {
+        "title": "织花和音乐",
+        "text": "同一页引用她1843年的话：分析机编织代数的图案，就像雅卡尔织机编织花和叶子。她还推测，这台机器或许能按规则处理数字以外的东西，甚至写出结构复杂的音乐。",
+        "source": "https://www.computerhistory.org/babbage/adalovelace/"
+      }
+    ]
+  }
+}

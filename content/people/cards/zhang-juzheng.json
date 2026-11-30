@@ -1,0 +1,52 @@
+{
+  "id": "zhang-juzheng",
+  "order": 233,
+  "name": "张居正",
+  "island": "cangque",
+  "era": "明",
+  "field": "政治",
+  "aliases": [
+    "叔大"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "绛色深衣与卷轴"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.04,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#6e2430",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "joined",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《明史》写张居正，字叔大，江陵人。",
+    "topics": [
+      {
+        "title": "字叔大",
+        "text": "本传写张居正，字叔大，江陵人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7213"
+      },
+      {
+        "title": "十五为诸生",
+        "text": "同页写他十五为诸生。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7213"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "palladio",
+  "order": 971,
+  "name": "安德烈亚·帕拉第奥",
+  "island": "atlantis",
+  "era": "维琴察",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "安德烈亚·帕拉第奥的图板",
+    "安德烈亚·帕拉第奥的西装"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a4450",
+    "accessory": "none",
+    "tool": "slate"
+  },
+  "story": {
+    "intro": "安德烈亚·帕拉第奥，1508年生，1580年去世。他在维琴察一带设计别墅，写《建筑四书》。",
+    "topics": [
+      {
+        "title": "别墅",
+        "text": "别墅多在维琴察一带。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E5%BE%B7%E7%83%88%E4%BA%9A%C2%B7%E5%B8%95%E6%8B%89%E7%AC%AC%E5%A5%A5"
+      },
+      {
+        "title": "四书",
+        "text": "《建筑四书》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E5%BE%B7%E7%83%88%E4%BA%9A%C2%B7%E5%B8%95%E6%8B%89%E7%AC%AC%E5%A5%A5"
+      }
+    ]
+  }
+}

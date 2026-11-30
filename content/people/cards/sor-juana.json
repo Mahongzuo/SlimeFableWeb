@@ -1,0 +1,43 @@
+{
+  "id": "sor-juana",
+  "order": 658,
+  "name": "胡安娜",
+  "island": "four-harbors",
+  "era": "墨西哥城",
+  "field": "基督教",
+  "aliases": [
+    "胡安娜·伊内斯"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "胡安娜的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "veil",
+    "accessory": "none",
+    "dress": "habit",
+    "cloth": "#5a4034",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "胡安娜·伊内斯，1648年生，1695年去世。她在墨西哥城的修道院里写诗和文章。",
+    "topics": [
+      {
+        "title": "墨西哥城",
+        "text": "她的修道院在墨西哥城。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E5%AE%89%E5%A8%9C%C2%B7%E4%BC%8A%E5%86%85%E6%96%AF%C2%B7%E5%BE%B7%C2%B7%E6%8B%89%C2%B7%E5%85%8B%E9%B2%81%E6%96%AF"
+      },
+      {
+        "title": "写作",
+        "text": "她留下诗和论文，不单是修女。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E5%AE%89%E5%A8%9C%C2%B7%E4%BC%8A%E5%86%85%E6%96%AF%C2%B7%E5%BE%B7%C2%B7%E6%8B%89%C2%B7%E5%85%8B%E9%B2%81%E6%96%AF"
+      }
+    ]
+  }
+}

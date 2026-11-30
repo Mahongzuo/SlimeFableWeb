@@ -1,0 +1,52 @@
+{
+  "id": "qian-daxin",
+  "order": 274,
+  "name": "钱大昕",
+  "island": "cangque",
+  "era": "清",
+  "field": "史学",
+  "aliases": [
+    "晓征"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "青灰袍与书册"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#6a6460",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#3e4a55",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》写钱大昕，字晓征，嘉定人。",
+    "topics": [
+      {
+        "title": "字晓征",
+        "text": "本传写钱大昕，字晓征，嘉定人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7481"
+      },
+      {
+        "title": "乾隆进士",
+        "text": "同页写他是乾隆十九年进士。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7481"
+      }
+    ]
+  }
+}

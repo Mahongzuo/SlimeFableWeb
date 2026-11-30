@@ -1,0 +1,42 @@
+{
+  "id": "heschel",
+  "order": 617,
+  "name": "赫舍尔",
+  "island": "four-harbors",
+  "era": "美国",
+  "field": "犹太教",
+  "aliases": [
+    "亚伯拉罕·赫舍尔"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "赫舍尔的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3140",
+    "accessory": "glasses",
+    "beard": "short",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "亚伯拉罕·赫舍尔，1907年生于华沙，1972年在美国去世。他在美国教书，1965年参加过塞尔玛的游行。",
+    "topics": [
+      {
+        "title": "华沙",
+        "text": "他生于华沙。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E4%BC%AF%E6%8B%89%E7%BD%95%C2%B7%E7%BA%A6%E4%B9%A6%E4%BA%9A%C2%B7%E8%B5%AB%E8%88%8D%E5%B0%94"
+      },
+      {
+        "title": "塞尔玛",
+        "text": "1965年，他参加塞尔玛的民权游行。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E4%BC%AF%E6%8B%89%E7%BD%95%C2%B7%E7%BA%A6%E4%B9%A6%E4%BA%9A%C2%B7%E8%B5%AB%E8%88%8D%E5%B0%94"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "tchaikovsky",
+  "order": 957,
+  "name": "彼得·伊里奇·柴可夫斯基",
+  "island": "atlantis",
+  "era": "圣彼得堡",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "彼得·伊里奇·柴可夫斯基的围巾",
+    "彼得·伊里奇·柴可夫斯基的外套"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.76,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2f4f5c",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "彼得·伊里奇·柴可夫斯基，1840年生，1893年在圣彼得堡去世。他写《天鹅湖》和《胡桃夹子》。",
+    "topics": [
+      {
+        "title": "天鹅湖",
+        "text": "《天鹅湖》是他的芭蕾音乐。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BD%BC%E5%BE%97%C2%B7%E4%BC%8A%E9%87%8C%E5%A5%87%C2%B7%E6%9F%B4%E5%8F%AF%E5%A4%AB%E6%96%AF%E5%9F%BA"
+      },
+      {
+        "title": "胡桃夹子",
+        "text": "《胡桃夹子》是另一部。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BD%BC%E5%BE%97%C2%B7%E4%BC%8A%E9%87%8C%E5%A5%87%C2%B7%E6%9F%B4%E5%8F%AF%E5%A4%AB%E6%96%AF%E5%9F%BA"
+      }
+    ]
+  }
+}

@@ -8,8 +8,8 @@ import {SEA_LEVEL} from '../../layout.ts';
 
 const dir=fileURLToPath(new URL('.',import.meta.url));
 const out=path.join(dir,'../../../../public/ocean/cangque');
-mkdirSync(out,{recursive:true});
-writeFileSync(path.join(out,'LICENSE'),readFileSync(path.join(dir,'LICENSE')));
+const crownsOnly=process.argv.includes('--crown-high-only');
+if(!crownsOnly){mkdirSync(out,{recursive:true});writeFileSync(path.join(out,'LICENSE'),readFileSync(path.join(dir,'LICENSE')));}
 const files='math materials layout court-map meshes plants clearance architecture housing tide-terrace south-harbor palace city walker ferry world'.split(' ');
 const code=files.map(n=>readFileSync(path.join(dir,'source',n+'.js'),'utf8')).join('\n');
 const signs=JSON.parse(readFileSync(path.join(dir,'source/signs.json'),'utf8'));
@@ -26,6 +26,18 @@ const save=(name,bytes)=>{
   regions.get(region).push([name,gz]);
 };
 const json=(name,data)=>save(name,Buffer.from(JSON.stringify(data)));
+const packed=(view)=>Buffer.from(view.buffer,view.byteOffset,view.byteLength);
+const crowns=new Set();
+const instanceTypes=new Uint32Array(world.inst);
+for(let i=0;i<world.avatarStart;i++){
+  const t=instanceTypes[i*12+9],type=world.types[t];
+  if(type.kind!==1||type.lods.length<=2||crowns.has(t))continue;
+  const crown=world.meshes[type.lods[0]];
+  if(!crown.ib.length)continue;
+  save('crown-high'+t,Buffer.concat([packed(new Uint32Array([crown.nv,crown.ib.length])),Buffer.from(crown.vb),packed(Uint32Array.from(crown.ib))]));
+  crowns.add(t);
+}
+if(crownsOnly)process.exit(0);
 // Project the authored waterfall paths into the same map as the mountain colour and normals.
 // The far and near terrain then shade their own visible surface without a separate ribbon.
 const fallsSize=2048,falls=Buffer.alloc(fallsSize**2),metres=6144/fallsSize;
@@ -45,7 +57,6 @@ const tile=(x,z)=>{
   if(!tiles.has(key))tiles.set(key,{batches:{},boxes:[]});
   return tiles.get(key);
 };
-const packed=(view)=>Buffer.from(view.buffer,view.byteOffset,view.byteLength);
 for(let i=0;i<world.avatarStart;i++){
   const off=i*12,t=u[off+9],type=world.types[t],mesh=world.meshes[type.lods[type.kind===1?Math.min(2,type.lods.length-1):0]];
   const [x,y,z,scale,qx,qy,qz,qw]=f.subarray(off,off+8);

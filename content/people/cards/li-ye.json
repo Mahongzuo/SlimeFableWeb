@@ -1,0 +1,52 @@
+{
+  "id": "li-ye",
+  "order": 278,
+  "name": "李冶",
+  "island": "cangque",
+  "era": "唐",
+  "field": "文学",
+  "aliases": [
+    "季兰"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "风帽双辫",
+    "茶白短衣与书册"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.84,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "young",
+    "hair": "braids",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "hood",
+    "dress": "tunic",
+    "cloth": "#d9d0c4",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《全唐诗》写李冶，字季兰，吴兴人。",
+    "topics": [
+      {
+        "title": "字季兰",
+        "text": "本卷写李冶，字季兰，是女冠，吴兴人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%A8%E5%94%90%E8%A9%A9/%E5%8D%B7805"
+      },
+      {
+        "title": "存诗十六首",
+        "text": "同页写她存诗十六首。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%A8%E5%94%90%E8%A9%A9/%E5%8D%B7805"
+      }
+    ]
+  }
+}

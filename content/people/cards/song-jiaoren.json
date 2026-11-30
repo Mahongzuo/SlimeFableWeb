@@ -1,0 +1,41 @@
+{
+  "id": "song-jiaoren",
+  "order": 417,
+  "name": "宋教仁",
+  "island": "cangque",
+  "era": "清末民初",
+  "field": "政治",
+  "aliases": [
+    "钝初"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "分头圆眼镜",
+    "浅灰西装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.9,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#d5d0c6",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "young"
+  },
+  "story": {
+    "intro": "宋教仁，1882年生于湖南桃源，1913年3月在上海去世。他是同盟会成员，后来主持国民党，推动国会选举。",
+    "topics": [
+      {
+        "title": "桃源人",
+        "text": "他是湖南桃源人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%8B%E6%95%99%E4%BB%81"
+      },
+      {
+        "title": "1913年",
+        "text": "1913年3月，他在上海遇刺后去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%8B%E6%95%99%E4%BB%81"
+      }
+    ]
+  }
+}

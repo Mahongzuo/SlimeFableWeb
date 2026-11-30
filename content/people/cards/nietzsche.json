@@ -1,0 +1,51 @@
+{
+  "id": "nietzsche",
+  "order": 398,
+  "name": "尼采",
+  "island": "atlantis",
+  "era": "德国",
+  "field": "思想",
+  "aliases": [
+    "尼佉"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "蓬发短髭",
+    "近黑外套抱书"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.76,
+    "face": "long",
+    "age": "mature",
+    "hair": "flyaway",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#1c1e22",
+    "trim": "#c4b49a",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "beard": "moustache",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "鲁迅《文化偏至论》称他德人尼佉。",
+    "topics": [
+      {
+        "title": "页上的称呼",
+        "text": "页上写德人尼佉。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%87%E5%8C%96%E5%81%8F%E8%87%B3%E8%AB%96"
+      },
+      {
+        "title": "点到的书名",
+        "text": "同页点到察罗图斯德罗这个名字。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%87%E5%8C%96%E5%81%8F%E8%87%B3%E8%AB%96"
+      }
+    ]
+  }
+}

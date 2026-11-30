@@ -1,0 +1,47 @@
+{
+  "id": "linnaeus",
+  "order": 876,
+  "name": "卡尔·林奈",
+  "island": "atlantis",
+  "era": "乌普萨拉",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "卡尔·林奈的眼镜",
+    "卡尔·林奈的西装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "卡尔·林奈，1707年生，1778年去世。他用双名来称呼生物，写《自然系统》。",
+    "topics": [
+      {
+        "title": "双名",
+        "text": "双名法用两个词称呼一种生物。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A1%E5%B0%94%C2%B7%E6%9E%97%E5%A5%88"
+      },
+      {
+        "title": "书名",
+        "text": "《自然系统》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A1%E5%B0%94%C2%B7%E6%9E%97%E5%A5%88"
+      }
+    ]
+  }
+}

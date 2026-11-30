@@ -1,0 +1,47 @@
+{
+  "id": "wagner",
+  "order": 953,
+  "name": "理查德·瓦格纳",
+  "island": "atlantis",
+  "era": "拜罗伊特",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "理查德·瓦格纳的围巾",
+    "理查德·瓦格纳的外套"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b3d3d",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "理查德·瓦格纳，1813年生，1883年去世。他写《尼伯龙根的指环》，拜罗伊特有为他的歌剧建的剧院。",
+    "topics": [
+      {
+        "title": "指环",
+        "text": "《尼伯龙根的指环》是他的连篇歌剧。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%90%86%E6%9F%A5%E5%BE%B7%C2%B7%E7%93%A6%E6%A0%BC%E7%BA%B3"
+      },
+      {
+        "title": "拜罗伊特",
+        "text": "剧院在拜罗伊特。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%90%86%E6%9F%A5%E5%BE%B7%C2%B7%E7%93%A6%E6%A0%BC%E7%BA%B3"
+      }
+    ]
+  }
+}

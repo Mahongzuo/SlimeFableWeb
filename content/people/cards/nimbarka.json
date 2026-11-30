@@ -1,0 +1,40 @@
+{
+  "id": "nimbarka",
+  "order": 583,
+  "name": "尼姆巴尔加",
+  "island": "four-harbors",
+  "era": "中古印度",
+  "field": "印度教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "尼姆巴尔加的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.6700000000000002,
+    "build": 0.9,
+    "skin": "#8d5a3c",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#a85a18",
+    "accessory": "beads",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "尼姆巴尔加在印度讲二元不二论，崇拜拉达与黑天。他的年代有不同说法，多放在中世纪。",
+    "topics": [
+      {
+        "title": "学说",
+        "text": "他的学说称为二元不二论。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E5%A7%86%E5%B7%B4%E5%B0%94%E5%8A%A0"
+      },
+      {
+        "title": "崇拜",
+        "text": "这一派同时敬拉达和黑天。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E5%A7%86%E5%B7%B4%E5%B0%94%E5%8A%A0"
+      }
+    ]
+  }
+}

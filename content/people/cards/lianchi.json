@@ -1,0 +1,51 @@
+{
+  "id": "lianchi",
+  "order": 350,
+  "name": "莲池祩宏",
+  "island": "four-harbors",
+  "era": "明",
+  "field": "佛教",
+  "aliases": [
+    "莲池"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "浅色僧袍",
+    "念珠与一册书"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.88,
+    "face": "oval",
+    "age": "elder",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#d8d0c4",
+    "trim": "#6a5340",
+    "accent": "#f7f1e6",
+    "accessory": "beads",
+    "tool": "book",
+    "beard": "none",
+    "skin": "#d2b098",
+    "hairColor": "#3a342c",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写莲池祩宏，1535年至1615年。《竹窗随笔》的作者也署莲池。",
+    "topics": [
+      {
+        "title": "作者页上的年份",
+        "text": "作者页写1535年—1615年，并写到明代杭州。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E8%93%AE%E6%B1%A0"
+      },
+      {
+        "title": "竹窗两笔",
+        "text": "《竹窗随笔》署作者莲池，页上还列着《竹窗二笔》。",
+        "source": "https://zh.wikisource.org/wiki/%E7%AB%B9%E7%AA%97%E9%9A%A8%E7%AD%86"
+      }
+    ]
+  }
+}

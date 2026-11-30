@@ -1,0 +1,40 @@
+{
+  "id": "vasubandhu",
+  "order": 521,
+  "name": "世亲",
+  "island": "four-harbors",
+  "era": "古印度",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#5c3a28",
+    "accessory": "none",
+    "tool": "book",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "世亲大约生活在四五世纪。他是无著的弟弟，写有《阿毗达磨俱舍论》。",
+    "topics": [
+      {
+        "title": "兄弟",
+        "text": "无著是他的哥哥。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%96%E4%BA%B2"
+      },
+      {
+        "title": "俱舍论",
+        "text": "《俱舍论》是他的著作。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%96%E4%BA%B2"
+      }
+    ]
+  }
+}

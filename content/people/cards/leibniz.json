@@ -1,0 +1,47 @@
+{
+  "id": "leibniz",
+  "order": 132,
+  "name": "莱布尼茨",
+  "island": "atlantis",
+  "era": "十七至十八世纪",
+  "field": "哲学",
+  "aliases": [
+    "Gottfried Wilhelm Leibniz"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "长卷发",
+    "褐金外套与卷轴"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.92,
+    "face": "oval",
+    "age": "mature",
+    "hair": "curls",
+    "hairColor": "#6a5840",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6a4a28",
+    "trim": "#f0e2c0",
+    "accent": "#f7f3ea",
+    "accessory": "scarf",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "数学史档案写莱布尼茨生于 1646 年、卒于 1716 年。斯坦福哲学百科另有他的专条。",
+    "topics": [
+      {
+        "title": "传记上的年份",
+        "text": "数学史档案的标题写着 1646 到 1716。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Leibniz/"
+      },
+      {
+        "title": "哲学百科",
+        "text": "斯坦福哲学百科有一条题为 Gottfried Wilhelm Leibniz。",
+        "source": "https://plato.stanford.edu/entries/leibniz/"
+      }
+    ]
+  }
+}

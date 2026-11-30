@@ -1,0 +1,47 @@
+{
+  "id": "junayd",
+  "order": 700,
+  "name": "朱奈德",
+  "island": "four-harbors",
+  "era": "巴格达",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朱奈德的念珠",
+    "朱奈德的长袍"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.0,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#4a4034",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "朱奈德在巴格达讲苏非之道，约910年去世。后人称他这一路为清醒派。",
+    "topics": [
+      {
+        "title": "巴格达",
+        "text": "他在巴格达讲学。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9C%B1%E5%A5%88%E5%BE%B7"
+      },
+      {
+        "title": "称呼",
+        "text": "清醒派是后人对这一路的称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9C%B1%E5%A5%88%E5%BE%B7"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "aryadeva",
+  "order": 523,
+  "name": "提婆",
+  "island": "four-harbors",
+  "era": "古印度",
+  "field": "佛教",
+  "aliases": [
+    "圣天"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.84,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#2c3a32",
+    "accessory": "none",
+    "tool": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "提婆，也称圣天。他是龙树的弟子，属于中观一系。",
+    "topics": [
+      {
+        "title": "别名",
+        "text": "他又被称为圣天。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8F%90%E5%A9%86"
+      },
+      {
+        "title": "师承",
+        "text": "传统说他师从龙树。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8F%90%E5%A9%86"
+      }
+    ]
+  }
+}

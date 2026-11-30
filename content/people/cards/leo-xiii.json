@@ -1,0 +1,47 @@
+{
+  "id": "leo-xiii",
+  "order": 739,
+  "name": "良十三世",
+  "island": "four-harbors",
+  "era": "罗马",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "良十三世的剃发会衣",
+    "良十三世的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.92,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#5c4a32",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "良十三世，1810年生，1903年去世。他于1878年至1903年任教皇，1891年发出通谕《新事》。",
+    "topics": [
+      {
+        "title": "任期",
+        "text": "教皇任期从1878年到1903年。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%89%AF%E5%8D%81%E4%B8%89%E4%B8%96"
+      },
+      {
+        "title": "通谕",
+        "text": "《新事》发布于1891年。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%89%AF%E5%8D%81%E4%B8%89%E4%B8%96"
+      }
+    ]
+  }
+}

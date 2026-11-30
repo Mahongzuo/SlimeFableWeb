@@ -1,0 +1,43 @@
+{
+  "id": "bridget",
+  "order": 671,
+  "name": "布里吉特",
+  "island": "four-harbors",
+  "era": "瓦德斯坦纳",
+  "field": "基督教",
+  "aliases": [
+    "瑞典的布里吉特"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "布里吉特的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.59,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "accessory": "none",
+    "dress": "habit",
+    "cloth": "#1c2830",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "瑞典的布里吉特，1303年生，1373年去世。她创立至圣救主会，修道院在瓦德斯坦纳。",
+    "topics": [
+      {
+        "title": "修会",
+        "text": "至圣救主会是她创立的。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%91%9E%E5%85%B8%E7%9A%84%E5%9C%A3%E6%AF%95%E5%93%B2"
+      },
+      {
+        "title": "瓦德斯坦纳",
+        "text": "修道院的地点在瓦德斯坦纳。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%91%9E%E5%85%B8%E7%9A%84%E5%9C%A3%E6%AF%95%E5%93%B2"
+      }
+    ]
+  }
+}

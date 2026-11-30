@@ -1,0 +1,49 @@
+{
+  "id": "bunyan",
+  "order": 118,
+  "name": "班扬",
+  "island": "four-harbors",
+  "era": "十七世纪",
+  "field": "基督教",
+  "aliases": [
+    "约翰·班扬",
+    "John Bunyan"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "旅巾与短外套",
+    "手杖与书"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 1.05,
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#3a2a1c",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#3a3f46",
+    "trim": "#f2efe8",
+    "accent": "#8d3a32",
+    "accessory": "none",
+    "tool": "staff",
+    "brows": "bushy"
+  },
+  "story": {
+    "intro": "维基文库和基督教经典文库都收有班扬的《天路历程》。",
+    "topics": [
+      {
+        "title": "文库里的天路历程",
+        "text": "英文维基文库有一页题为 The Pilgrim's Progress。",
+        "source": "https://en.wikisource.org/wiki/The_Pilgrim%27s_Progress"
+      },
+      {
+        "title": "经典文库的同一书",
+        "text": "基督教经典文库也把这本书题为班扬的天路历程。",
+        "source": "https://www.ccel.org/ccel/bunyan/pilgrim.html"
+      }
+    ]
+  }
+}

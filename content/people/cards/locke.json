@@ -1,0 +1,51 @@
+{
+  "id": "locke",
+  "order": 395,
+  "name": "洛克",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "思想",
+  "aliases": [
+    "约翰·洛克"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "长须偏分",
+    "深青儒袍持卷"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.94,
+    "face": "oval",
+    "age": "elder",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "scholar",
+    "cloth": "#243044",
+    "trim": "#cbb892",
+    "accent": "#efe6d4",
+    "accessory": "none",
+    "tool": "scroll",
+    "beard": "long",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《政府论》署约翰·洛克，1689年。",
+    "topics": [
+      {
+        "title": "作者与年份",
+        "text": "页上写作者约翰·洛克，1689年。",
+        "source": "https://zh.wikisource.org/wiki/%E6%94%BF%E5%BA%9C%E8%AB%96"
+      },
+      {
+        "title": "书名的英文",
+        "text": "同页写着英语书名 Two Treatises of Government。",
+        "source": "https://zh.wikisource.org/wiki/%E6%94%BF%E5%BA%9C%E8%AB%96"
+      }
+    ]
+  }
+}

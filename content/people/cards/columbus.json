@@ -1,0 +1,47 @@
+{
+  "id": "columbus",
+  "order": 835,
+  "name": "哥伦布",
+  "island": "atlantis",
+  "era": "加勒比",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "哥伦布的旅途帽",
+    "哥伦布的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.0,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "哥伦布，1451年生，1506年去世。1492年他到达加勒比海的岛屿。",
+    "topics": [
+      {
+        "title": "1492年",
+        "text": "这一年他的船队到达加勒比。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E9%87%8C%E6%96%AF%E6%89%98%E5%BC%97%C2%B7%E5%93%A5%E4%BC%A6%E5%B8%83"
+      },
+      {
+        "title": "年份",
+        "text": "1506年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E9%87%8C%E6%96%AF%E6%89%98%E5%BC%97%C2%B7%E5%93%A5%E4%BC%A6%E5%B8%83"
+      }
+    ]
+  }
+}

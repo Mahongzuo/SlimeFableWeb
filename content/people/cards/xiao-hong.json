@@ -1,0 +1,50 @@
+{
+  "id": "xiao-hong",
+  "order": 282,
+  "name": "萧红",
+  "island": "cangque",
+  "era": "近代",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "齐耳短发",
+    "深灰外衣与书册"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.86,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "young",
+    "hair": "bob",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#4a4e55",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "scarf",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#e8c0a8"
+  },
+  "story": {
+    "intro": "维基文库《呼兰河传》的作者署萧红，写于1940年。",
+    "topics": [
+      {
+        "title": "作者萧红",
+        "text": "这一页的作者署萧红。",
+        "source": "https://zh.wikisource.org/wiki/%E5%91%BC%E8%98%AD%E6%B2%B3%E5%82%B3"
+      },
+      {
+        "title": "1940年",
+        "text": "同页写着1940年。",
+        "source": "https://zh.wikisource.org/wiki/%E5%91%BC%E8%98%AD%E6%B2%B3%E5%82%B3"
+      }
+    ]
+  }
+}

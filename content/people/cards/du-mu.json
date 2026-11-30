@@ -1,0 +1,48 @@
+{
+  "id": "du-mu",
+  "order": 98,
+  "name": "杜牧",
+  "island": "cangque",
+  "era": "唐",
+  "field": "诗歌",
+  "aliases": [
+    "杜牧之",
+    "Du Mu"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "年轻的束发",
+    "杏黄袍与扇"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.9,
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#24180f",
+    "beard": "none",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#d08a3a",
+    "trim": "#2a3a28",
+    "accent": "#f7f1e4",
+    "accessory": "scarf",
+    "tool": "fan"
+  },
+  "story": {
+    "intro": "维基文库的《泊秦淮》作者栏是杜牧，《清明》也有一页标在杜牧名下。",
+    "topics": [
+      {
+        "title": "泊秦淮",
+        "text": "这一页作者栏写着杜牧。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B3%8A%E7%A7%A6%E6%B7%AE"
+      },
+      {
+        "title": "清明",
+        "text": "文库把一页《清明》标在杜牧名下。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E6%98%8E_(%E6%9D%9C%E7%89%A7)"
+      }
+    ]
+  }
+}

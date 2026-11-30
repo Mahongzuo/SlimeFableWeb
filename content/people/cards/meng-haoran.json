@@ -1,0 +1,48 @@
+{
+  "id": "meng-haoran",
+  "order": 103,
+  "name": "孟浩然",
+  "island": "cangque",
+  "era": "唐",
+  "field": "诗歌",
+  "aliases": [
+    "孟浩然",
+    "Meng Haoran"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "斗笠与短褐",
+    "杖与麻色衣"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 1.02,
+    "face": "round",
+    "age": "mature",
+    "hair": "waves",
+    "hairColor": "#3a2a1c",
+    "beard": "short",
+    "cap": "straw",
+    "dress": "tunic",
+    "cloth": "#c2b48a",
+    "trim": "#5a6a48",
+    "accent": "#f3ead6",
+    "accessory": "sash",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "维基文库把一页《春晓》标在孟浩然名下。",
+    "topics": [
+      {
+        "title": "春晓",
+        "text": "这一页作者栏写着孟浩然。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%A5%E6%9B%89_(%E5%AD%9F%E6%B5%A9%E7%84%B6)"
+      },
+      {
+        "title": "单独成页",
+        "text": "这首诗在文库里自己占一页，不和同题的别家混在一起。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%A5%E6%9B%89_(%E5%AD%9F%E6%B5%A9%E7%84%B6)"
+      }
+    ]
+  }
+}

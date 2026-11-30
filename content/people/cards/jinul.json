@@ -1,0 +1,40 @@
+{
+  "id": "jinul",
+  "order": 547,
+  "name": "知讷",
+  "island": "four-harbors",
+  "era": "高丽",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#3e2a24",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "知讷，1158年生，1210年去世。他在松广寺传禅，曹溪宗把他当作中兴的人。",
+    "topics": [
+      {
+        "title": "松广寺",
+        "text": "松广寺是他的道场。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%9F%A5%E8%AE%B7"
+      },
+      {
+        "title": "曹溪",
+        "text": "曹溪宗纪念他的中兴。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%9F%A5%E8%AE%B7"
+      }
+    ]
+  }
+}

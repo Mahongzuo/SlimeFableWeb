@@ -1,0 +1,48 @@
+{
+  "id": "maxwell",
+  "order": 129,
+  "name": "麦克斯韦",
+  "island": "atlantis",
+  "era": "十九世纪",
+  "field": "物理",
+  "aliases": [
+    "James Clerk Maxwell"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "浓须与深色套装",
+    "手中书册"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.95,
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#2a2118",
+    "beard": "long",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "trim": "#f2efe8",
+    "accent": "#8d3a32",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "bushy"
+  },
+  "story": {
+    "intro": "数学史档案的传记题名写麦克斯韦生于 1831 年、卒于 1879 年，并另有生卒海报。",
+    "topics": [
+      {
+        "title": "传记上的年份",
+        "text": "传记页标题写着 1831 到 1879。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Maxwell/"
+      },
+      {
+        "title": "生卒海报",
+        "text": "同一档案有他的生卒海报。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Maxwell/poster/lived/"
+      }
+    ]
+  }
+}

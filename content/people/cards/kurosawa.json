@@ -1,0 +1,47 @@
+{
+  "id": "kurosawa",
+  "order": 987,
+  "name": "黑泽明",
+  "island": "atlantis",
+  "era": "日本",
+  "field": "表演",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "黑泽明的围巾",
+    "黑泽明的深色西装"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.76,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c2830",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "黑泽明，1910年生，1998年去世。他导演《罗生门》和《七武士》。",
+    "topics": [
+      {
+        "title": "罗生门",
+        "text": "《罗生门》是他的电影。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%BB%91%E6%B3%BD%E6%98%8E"
+      },
+      {
+        "title": "七武士",
+        "text": "《七武士》是另一部。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%BB%91%E6%B3%BD%E6%98%8E"
+      }
+    ]
+  }
+}

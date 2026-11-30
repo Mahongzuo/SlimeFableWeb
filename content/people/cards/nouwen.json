@@ -1,0 +1,47 @@
+{
+  "id": "nouwen",
+  "order": 737,
+  "name": "卢云",
+  "island": "four-harbors",
+  "era": "多伦多",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "卢云的剃发会衣",
+    "卢云的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.76,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#6b3d3d",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "卢云，1932年生，1996年去世。他是荷兰神父，后来住进加拿大黎明之家，和智障者一起生活。",
+    "topics": [
+      {
+        "title": "黎明之家",
+        "text": "那是加拿大多伦多附近的团体。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A2%E4%BA%91"
+      },
+      {
+        "title": "年份",
+        "text": "1996年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A2%E4%BA%91"
+      }
+    ]
+  }
+}

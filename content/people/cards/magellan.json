@@ -1,0 +1,47 @@
+{
+  "id": "magellan",
+  "order": 837,
+  "name": "麦哲伦",
+  "island": "atlantis",
+  "era": "菲律宾",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "麦哲伦的旅途帽",
+    "麦哲伦的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.76,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "麦哲伦约1480年生，1521年在菲律宾去世。他率领的船队后来回到西班牙，完成环球航行。",
+    "topics": [
+      {
+        "title": "菲律宾",
+        "text": "1521年他在菲律宾去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%96%90%E8%BF%AA%E5%8D%97%C2%B7%E9%BA%A6%E5%93%B2%E4%BC%A6"
+      },
+      {
+        "title": "船队",
+        "text": "船队在他去世后回到西班牙。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%96%90%E8%BF%AA%E5%8D%97%C2%B7%E9%BA%A6%E5%93%B2%E4%BC%A6"
+      }
+    ]
+  }
+}

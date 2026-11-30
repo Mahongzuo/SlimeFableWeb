@@ -1,0 +1,40 @@
+{
+  "id": "rashi",
+  "order": 608,
+  "name": "拉希",
+  "island": "four-harbors",
+  "era": "法国",
+  "field": "犹太教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "拉希的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#4a3b2a",
+    "beard": "short",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "拉希，1040年生于特鲁瓦，1105年去世。他写了希伯来圣经和塔木德的评注。",
+    "topics": [
+      {
+        "title": "特鲁瓦",
+        "text": "他生活在法国特鲁瓦。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E5%B8%8C"
+      },
+      {
+        "title": "评注",
+        "text": "圣经和塔木德的评注都署他的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E5%B8%8C"
+      }
+    ]
+  }
+}

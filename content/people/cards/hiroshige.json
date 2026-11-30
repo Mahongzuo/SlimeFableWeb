@@ -1,0 +1,47 @@
+{
+  "id": "hiroshige",
+  "order": 939,
+  "name": "歌川广重",
+  "island": "atlantis",
+  "era": "江户",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "歌川广重的调色板",
+    "歌川广重的围巾"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.92,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#5c4a32",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "歌川广重，1797年生，1858年去世。他画《东海道五十三次》。",
+    "topics": [
+      {
+        "title": "东海道",
+        "text": "《东海道五十三次》是他的套色木版画。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AD%8C%E5%B7%9D%E5%B9%BF%E9%87%8D"
+      },
+      {
+        "title": "年份",
+        "text": "1858年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AD%8C%E5%B7%9D%E5%B9%BF%E9%87%8D"
+      }
+    ]
+  }
+}

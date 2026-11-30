@@ -1,0 +1,47 @@
+{
+  "id": "shankara",
+  "order": 112,
+  "name": "商羯罗",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "印度思想",
+  "aliases": [
+    "Śaṅkara"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高髻无冠",
+    "赭黄短衣与杖"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.8,
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#d08a2a",
+    "trim": "#f7f1e0",
+    "accent": "#6a3018",
+    "accessory": "beads",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科有一篇题为商羯罗的专条。",
+    "topics": [
+      {
+        "title": "百科专条",
+        "text": "斯坦福哲学百科的条目题为 Śaṅkara。",
+        "source": "https://plato.stanford.edu/entries/shankara/"
+      },
+      {
+        "title": "单独成条",
+        "text": "商羯罗在这套百科里自己占一条。",
+        "source": "https://plato.stanford.edu/entries/shankara/"
+      }
+    ]
+  }
+}

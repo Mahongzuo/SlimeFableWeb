@@ -1,0 +1,49 @@
+{
+  "id": "sengcan",
+  "order": 337,
+  "name": "僧璨",
+  "island": "four-harbors",
+  "era": "隋",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "瘦削兜帽",
+    "褪色袈裟挂珠"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.78,
+    "face": "long",
+    "age": "elder",
+    "hair": "tonsure",
+    "cap": "hood",
+    "dress": "kasaya",
+    "cloth": "#4a4038",
+    "trim": "#c4b49a",
+    "accent": "#f3eadc",
+    "accessory": "beads",
+    "tool": "none",
+    "beard": "none",
+    "skin": "#c8a488",
+    "hairColor": "#3a342c",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《传灯录》卷三列第三十祖僧璨大师。",
+    "topics": [
+      {
+        "title": "祖位",
+        "text": "这一卷把他列为第三十祖僧璨大师。",
+        "source": "https://zh.wikisource.org/wiki/%E5%82%B3%E7%87%88%E9%8C%84/03"
+      },
+      {
+        "title": "下一位祖师",
+        "text": "同页接着写第三十一祖道信大师。",
+        "source": "https://zh.wikisource.org/wiki/%E5%82%B3%E7%87%88%E9%8C%84/03"
+      }
+    ]
+  }
+}

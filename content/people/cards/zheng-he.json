@@ -1,0 +1,46 @@
+{
+  "id": "zheng-he",
+  "order": 28,
+  "name": "郑和",
+  "island": "cangque",
+  "era": "明",
+  "field": "航海",
+  "aliases": [
+    "马和"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "无须的宽肩官袍",
+    "绛红袍金缘与手卷"
+  ],
+  "look": {
+    "height": 1.86,
+    "build": 1.28,
+    "face": "long",
+    "hair": "parted",
+    "beard": "none",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#7a1f2b",
+    "trim": "#e6c56a",
+    "accent": "#1d3557",
+    "accessory": "pendant",
+    "tool": "scroll",
+    "skin": "#c9956e"
+  },
+  "story": {
+    "intro": "郑和是云南的穆斯林，入宫后成为太监，奉永乐皇帝之命率领船队远航。",
+    "topics": [
+      {
+        "title": "七次出航的范围",
+        "text": "剑桥大学的一场讲座整理了中外记载：七次主要航行分别在1405至1407、1407至1409、1409至1411、1413至1415、1417至1419、1421至1422和1431至1433年，船队到达过霍尔木兹、阿拉伯半岛和东非。他的父亲和祖父曾去麦加。",
+        "source": "https://www.jesus.cam.ac.uk/articles/what-we-know-and-what-we-dont-know-about-zheng-hes-voyages"
+      },
+      {
+        "title": "一张能卷起来的海图",
+        "text": "联合国教科文组织介绍过存世的郑和航海图。它原本是一条可以卷起的长图，画出从南京到霍尔木兹和东非港口的航路，并按罗盘方位写下走法。后来被分成多页，收进1628年的《武备志》。",
+        "source": "https://unesdoc.unesco.org/ark:/48223/pf0000088508"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "faraday",
+  "order": 87,
+  "name": "法拉第",
+  "island": "atlantis",
+  "era": "十九世纪",
+  "field": "物理",
+  "aliases": [
+    "Michael Faraday"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "侧分发与络腮短须",
+    "深色套装"
+  ],
+  "look": {
+    "height": 1.73,
+    "face": "round",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#3a3028",
+    "beard": "short",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3038",
+    "trim": "#f2efe8",
+    "accent": "#d8c7a2",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "科学史研究所和圣安德鲁斯数学史档案都为迈克尔·法拉第写了传记。",
+    "topics": [
+      {
+        "title": "科学史研究所",
+        "text": "科学史研究所的传记页以迈克尔·法拉第为题。",
+        "source": "https://www.sciencehistory.org/education/scientific-biographies/michael-faraday/"
+      },
+      {
+        "title": "数学史档案",
+        "text": "数学史档案也有法拉第的传记页。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Faraday/"
+      }
+    ]
+  }
+}

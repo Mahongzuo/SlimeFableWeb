@@ -1,0 +1,50 @@
+{
+  "id": "zhao-yun",
+  "order": 205,
+  "name": "赵云",
+  "island": "cangque",
+  "era": "三国",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "束发皮帽",
+    "白袍与佩剑"
+  ],
+  "look": {
+    "height": 1.84,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "traveller",
+    "dress": "tunic",
+    "cloth": "#f4f1ea",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "sheathed-sword",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《三国志》卷三十六标着赵云。",
+    "topics": [
+      {
+        "title": "页上的赵云",
+        "text": "这一页写着赵云。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B736"
+      },
+      {
+        "title": "同卷的关羽",
+        "text": "同卷写关羽字云长，河东解人。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B736"
+      }
+    ]
+  }
+}

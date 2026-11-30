@@ -1,0 +1,52 @@
+{
+  "id": "kang-youwei",
+  "order": 241,
+  "name": "康有为",
+  "island": "cangque",
+  "era": "清",
+  "field": "政治",
+  "aliases": [
+    "广厦"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "月白深衣与折扇"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 1.02,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#d9d3c6",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》写康有为，字广厦，号更生，广东南海人。",
+    "topics": [
+      {
+        "title": "字广厦",
+        "text": "本传写康有为，字广厦，号更生，原名祖诒，广东南海人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7473"
+      },
+      {
+        "title": "光绪进士",
+        "text": "同页写他是光绪二十一年进士。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7473"
+      }
+    ]
+  }
+}

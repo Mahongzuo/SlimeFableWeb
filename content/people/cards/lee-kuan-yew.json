@@ -1,0 +1,47 @@
+{
+  "id": "lee-kuan-yew",
+  "order": 816,
+  "name": "李光耀",
+  "island": "atlantis",
+  "era": "新加坡",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "李光耀的西装",
+    "李光耀的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "李光耀，1923年生，2015年去世。他长期任新加坡总理。",
+    "topics": [
+      {
+        "title": "总理",
+        "text": "他的职务是新加坡总理。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%8E%E5%85%89%E8%80%80"
+      },
+      {
+        "title": "年份",
+        "text": "2015年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%8E%E5%85%89%E8%80%80"
+      }
+    ]
+  }
+}

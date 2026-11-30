@@ -1,0 +1,42 @@
+{
+  "id": "sun-lutang",
+  "order": 510,
+  "name": "孙禄堂",
+  "island": "cangque",
+  "era": "民国",
+  "field": "武艺",
+  "aliases": [
+    "孙福全"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "短髯眼镜",
+    "抱书"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.9,
+    "hair": "parted",
+    "dress": "scholar",
+    "cloth": "#3d3428",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "short",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "孙禄堂，名福全，1860年生，1933年去世。他写《形意拳学》和《太极拳学》，孙氏一脉从他传下。",
+    "topics": [
+      {
+        "title": "名福全",
+        "text": "他名福全，字禄堂。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AD%99%E7%A6%84%E5%A0%82"
+      },
+      {
+        "title": "两部书",
+        "text": "《形意拳学》和《太极拳学》都署他的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AD%99%E7%A6%84%E5%A0%82"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "bede",
+  "order": 626,
+  "name": "比德",
+  "island": "four-harbors",
+  "era": "诺森布里亚",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "比德的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#4a3b2a",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "比德，673年生，735年去世。他在贾罗的修道院写《英吉利教会史》。",
+    "topics": [
+      {
+        "title": "贾罗",
+        "text": "他的修道院在贾罗。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AF%94%E5%BE%B7"
+      },
+      {
+        "title": "教会史",
+        "text": "《英吉利教会史》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AF%94%E5%BE%B7"
+      }
+    ]
+  }
+}

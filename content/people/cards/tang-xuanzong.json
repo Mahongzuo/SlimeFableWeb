@@ -1,0 +1,48 @@
+{
+  "id": "tang-xuanzong",
+  "order": 149,
+  "name": "唐玄宗",
+  "island": "cangque",
+  "era": "唐",
+  "field": "帝王",
+  "aliases": [
+    "李隆基"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸金缘袍",
+    "短髭与折扇"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.2,
+    "face": "round",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#3a2a1c",
+    "beard": "moustache",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#d8c07a",
+    "trim": "#6a3030",
+    "accent": "#f7f4ee",
+    "accessory": "necklace",
+    "tool": "fan",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》卷八是玄宗本纪上。",
+    "topics": [
+      {
+        "title": "玄宗上",
+        "text": "这一卷题为本纪玄宗上。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B78"
+      },
+      {
+        "title": "本纪第八",
+        "text": "页上标着本纪第八。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B78"
+      }
+    ]
+  }
+}

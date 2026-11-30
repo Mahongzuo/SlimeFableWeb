@@ -1,0 +1,47 @@
+{
+  "id": "kutuzov",
+  "order": 797,
+  "name": "库图佐夫",
+  "island": "atlantis",
+  "era": "俄国",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "库图佐夫的短外套",
+    "库图佐夫的腰间的带子"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.76,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "库图佐夫是俄国元帅，1813年去世。",
+    "topics": [
+      {
+        "title": "军衔",
+        "text": "他的军衔是元帅。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%B1%B3%E5%93%88%E4%BC%8A%E5%B0%94%C2%B7%E5%BA%93%E5%9B%BE%E4%BD%90%E5%A4%AB"
+      },
+      {
+        "title": "年份",
+        "text": "1813年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%B1%B3%E5%93%88%E4%BC%8A%E5%B0%94%C2%B7%E5%BA%93%E5%9B%BE%E4%BD%90%E5%A4%AB"
+      }
+    ]
+  }
+}

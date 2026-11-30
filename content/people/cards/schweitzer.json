@@ -1,0 +1,49 @@
+{
+  "id": "schweitzer",
+  "order": 734,
+  "name": "史怀哲",
+  "island": "four-harbors",
+  "era": "兰巴雷内",
+  "field": "宗教与社会",
+  "aliases": [
+    "阿尔贝特·施韦泽"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "史怀哲的眼镜",
+    "史怀哲的深色西装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.92,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "阿尔贝特·施韦泽，1875年生，1965年去世。他在加蓬兰巴雷内办医院，1952年获诺贝尔和平奖。",
+    "topics": [
+      {
+        "title": "医院",
+        "text": "医院在加蓬的兰巴雷内。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%B0%94%E8%B4%9D%E7%89%B9%C2%B7%E6%96%BD%E9%9F%A6%E6%B3%BD"
+      },
+      {
+        "title": "和平奖",
+        "text": "1952年他获诺贝尔和平奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%B0%94%E8%B4%9D%E7%89%B9%C2%B7%E6%96%BD%E9%9F%A6%E6%B3%BD"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "xun-huisheng",
+  "order": 448,
+  "name": "荀慧生",
+  "island": "cangque",
+  "era": "民国",
+  "field": "戏曲",
+  "aliases": [
+    "白牡丹"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "圆脸持扇",
+    "浅紫长衫"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "hair": "waves",
+    "face": "round",
+    "dress": "cross-robe",
+    "cloth": "#c9b4d4",
+    "tool": "fan",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "荀慧生，1900年生于河北东光，1968年在北京去世。艺名白牡丹。他是京剧四大名旦之一，荀派的《红娘》最常被提起。",
+    "topics": [
+      {
+        "title": "艺名",
+        "text": "他早年艺名白牡丹。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8D%80%E6%85%A7%E7%94%9F"
+      },
+      {
+        "title": "红娘",
+        "text": "《红娘》是荀派常演的剧目。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8D%80%E6%85%A7%E7%94%9F"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "hannibal",
+  "order": 784,
+  "name": "汉尼拔",
+  "island": "atlantis",
+  "era": "迦太基",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "汉尼拔的短外套",
+    "汉尼拔的腰间的带子"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.92,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "汉尼拔是迦太基的统帅，后来离开祖国，约公元前183年在比提尼亚去世。",
+    "topics": [
+      {
+        "title": "迦太基",
+        "text": "他是迦太基的统帅。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B1%89%E5%B0%BC%E6%8B%94"
+      },
+      {
+        "title": "流亡",
+        "text": "他后来流亡，死在比提尼亚。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B1%89%E5%B0%BC%E6%8B%94"
+      }
+    ]
+  }
+}

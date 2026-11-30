@@ -1,0 +1,46 @@
+{
+  "id": "nagarjuna",
+  "order": 111,
+  "name": "龙树",
+  "island": "four-harbors",
+  "era": "古代",
+  "field": "佛教",
+  "aliases": [
+    "Nāgārjuna"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发与绛红袈裟",
+    "手中经卷"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.88,
+    "face": "long",
+    "age": "mature",
+    "hair": "shaved",
+    "beard": "none",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#7a2430",
+    "trim": "#e6c878",
+    "accent": "#f6f1e4",
+    "accessory": "beads",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科有一篇题为龙树的专条。",
+    "topics": [
+      {
+        "title": "百科专条",
+        "text": "斯坦福哲学百科的条目题为 Nāgārjuna。",
+        "source": "https://plato.stanford.edu/entries/nagarjuna/"
+      },
+      {
+        "title": "单独成条",
+        "text": "龙树在这套百科里自己占一条，不并进别的菩萨传。",
+        "source": "https://plato.stanford.edu/entries/nagarjuna/"
+      }
+    ]
+  }
+}

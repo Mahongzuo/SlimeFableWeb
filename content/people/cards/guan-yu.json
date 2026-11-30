@@ -1,0 +1,52 @@
+{
+  "id": "guan-yu",
+  "order": 203,
+  "name": "关羽",
+  "island": "cangque",
+  "era": "三国",
+  "field": "将领",
+  "aliases": [
+    "云长"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "长须无冠",
+    "绿袍与佩剑"
+  ],
+  "look": {
+    "height": 1.92,
+    "build": 1.14,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "long",
+    "hairColor": "#1a120e",
+    "beard": "long",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#1f6b45",
+    "trim": "#d7c27a",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "sheathed-sword",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#c47a62"
+  },
+  "story": {
+    "intro": "维基文库《三国志》写关羽字云长，河东解人。",
+    "topics": [
+      {
+        "title": "字云长",
+        "text": "本传写关羽字云长，本字长生，河东解人。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B736"
+      },
+      {
+        "title": "同卷两人",
+        "text": "同一卷也标着张飞和赵云。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B736"
+      }
+    ]
+  }
+}

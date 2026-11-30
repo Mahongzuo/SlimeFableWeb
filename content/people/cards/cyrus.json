@@ -1,0 +1,47 @@
+{
+  "id": "cyrus",
+  "order": 760,
+  "name": "居鲁士大帝",
+  "island": "atlantis",
+  "era": "波斯",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "居鲁士大帝的冠冕",
+    "居鲁士大帝的袍服"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 1.0,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#3d4c6b",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "居鲁士是波斯的国王，约公元前530年去世。后人用居鲁士圆柱记他的政令。",
+    "topics": [
+      {
+        "title": "圆柱",
+        "text": "居鲁士圆柱记着以他的名义发布的文字。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B1%85%E9%B2%81%E5%A3%AB%E4%BA%8C%E4%B8%96"
+      },
+      {
+        "title": "年份",
+        "text": "约公元前530年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B1%85%E9%B2%81%E5%A3%AB%E4%BA%8C%E4%B8%96"
+      }
+    ]
+  }
+}

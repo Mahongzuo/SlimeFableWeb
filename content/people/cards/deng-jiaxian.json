@@ -1,0 +1,39 @@
+{
+  "id": "deng-jiaxian",
+  "order": 467,
+  "name": "邓稼先",
+  "island": "cangque",
+  "era": "当代",
+  "field": "科学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "短发眼镜",
+    "灰绿短外套"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "hair": "parted",
+    "dress": "jacket",
+    "cloth": "#5e6b62",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "邓稼先，1924年生于安徽怀宁，1986年在北京去世。他在美国取得博士学位后回国，在核武器研究机构负责理论工作。",
+    "topics": [
+      {
+        "title": "怀宁人",
+        "text": "他是安徽怀宁人。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%82%93%E7%A8%BC%E5%85%88"
+      },
+      {
+        "title": "理论工作",
+        "text": "他在核武器研究机构里负责理论部分。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%82%93%E7%A8%BC%E5%85%88"
+      }
+    ]
+  }
+}

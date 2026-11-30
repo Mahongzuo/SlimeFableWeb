@@ -1,0 +1,47 @@
+{
+  "id": "gandhi",
+  "order": 812,
+  "name": "甘地",
+  "island": "atlantis",
+  "era": "德里",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "甘地的西装",
+    "甘地的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "甘地，1869年生，1948年在德里去世。他以非暴力争取印度独立。1930年有食盐进军。",
+    "topics": [
+      {
+        "title": "非暴力",
+        "text": "非暴力是他公开使用的主张。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E9%9B%84%E7%94%98%E5%9C%B0"
+      },
+      {
+        "title": "食盐进军",
+        "text": "食盐进军发生在1930年。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E9%9B%84%E7%94%98%E5%9C%B0"
+      }
+    ]
+  }
+}

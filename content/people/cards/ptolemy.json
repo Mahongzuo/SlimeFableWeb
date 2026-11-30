@@ -1,0 +1,47 @@
+{
+  "id": "ptolemy",
+  "order": 870,
+  "name": "托勒密",
+  "island": "atlantis",
+  "era": "亚历山大",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "托勒密的眼镜",
+    "托勒密的西装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.0,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "托勒密大约生活在公元二世纪的亚历山大。他写《天文学大成》，提出以地球为中心的体系。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《天文学大成》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E5%8A%B3%E7%8B%84%E4%B9%8C%E6%96%AF%C2%B7%E6%89%98%E5%8B%92%E5%AF%86"
+      },
+      {
+        "title": "城市",
+        "text": "他在亚历山大写作。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E5%8A%B3%E7%8B%84%E4%B9%8C%E6%96%AF%C2%B7%E6%89%98%E5%8B%92%E5%AF%86"
+      }
+    ]
+  }
+}

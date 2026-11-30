@@ -1,0 +1,47 @@
+{
+  "id": "john-paul-ii",
+  "order": 743,
+  "name": "若望·保禄二世",
+  "island": "four-harbors",
+  "era": "罗马",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "若望·保禄二世的剃发会衣",
+    "若望·保禄二世的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#3e4a3a",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "若望·保禄二世，1920年生于波兰，2005年去世。他于1978年就职，是四百多年来第一位非意大利裔教皇。",
+    "topics": [
+      {
+        "title": "波兰",
+        "text": "他就任前是克拉科夫的主教。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%A5%E6%9C%9B%E4%BF%9D%E7%A6%84%E4%BA%8C%E4%B8%96"
+      },
+      {
+        "title": "任期",
+        "text": "任期从1978年到2005年。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%A5%E6%9C%9B%E4%BF%9D%E7%A6%84%E4%BA%8C%E4%B8%96"
+      }
+    ]
+  }
+}

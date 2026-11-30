@@ -1,0 +1,47 @@
+{
+  "id": "boudica",
+  "order": 789,
+  "name": "布狄卡",
+  "island": "atlantis",
+  "era": "不列颠",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "布狄卡的披风",
+    "布狄卡的裙装"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.92,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "mantle",
+    "dress": "dress",
+    "cloth": "#6b3d4a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "布狄卡是不列颠伊切尼人的女王，约公元60年起兵，同年前后去世。",
+    "topics": [
+      {
+        "title": "部族",
+        "text": "她是伊切尼人的女王。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%83%E7%8B%84%E5%8D%A1"
+      },
+      {
+        "title": "年份",
+        "text": "事情发生在公元60年前后。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%83%E7%8B%84%E5%8D%A1"
+      }
+    ]
+  }
+}

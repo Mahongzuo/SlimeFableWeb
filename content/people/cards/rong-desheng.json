@@ -1,0 +1,41 @@
+{
+  "id": "rong-desheng",
+  "order": 491,
+  "name": "荣德生",
+  "island": "cangque",
+  "era": "当代",
+  "field": "实业",
+  "aliases": [
+    "宗铨"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "圆脸",
+    "浅褐对襟罩衫"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.08,
+    "hair": "parted",
+    "face": "round",
+    "dress": "jacket",
+    "cloth": "#c4b49a",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "荣德生，1875年生于无锡，1952年在无锡去世。名宗铨。他是荣宗敬的弟弟，一起经营面粉和棉纺，后来留在无锡。",
+    "topics": [
+      {
+        "title": "兄弟",
+        "text": "他是荣宗敬的弟弟。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8D%A3%E5%BE%B7%E7%94%9F"
+      },
+      {
+        "title": "留在无锡",
+        "text": "1952年，他在无锡去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8D%A3%E5%BE%B7%E7%94%9F"
+      }
+    ]
+  }
+}

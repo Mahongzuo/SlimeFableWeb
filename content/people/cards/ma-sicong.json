@@ -1,0 +1,39 @@
+{
+  "id": "ma-sicong",
+  "order": 459,
+  "name": "马思聪",
+  "island": "cangque",
+  "era": "当代",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "背头",
+    "咖啡西装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#6a4634",
+    "beard": "none",
+    "age": "mature",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "马思聪，1912年生于广东海丰，1987年在费城去世。他拉小提琴，到法国学过琴，后来担任中央音乐学院院长。小提琴曲有《思乡曲》。",
+    "topics": [
+      {
+        "title": "院长",
+        "text": "他担任过中央音乐学院院长。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E6%80%9D%E8%81%AA"
+      },
+      {
+        "title": "思乡曲",
+        "text": "《思乡曲》是他的小提琴曲。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E6%80%9D%E8%81%AA"
+      }
+    ]
+  }
+}

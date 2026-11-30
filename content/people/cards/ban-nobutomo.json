@@ -1,0 +1,47 @@
+{
+  "id": "ban-nobutomo",
+  "order": 729,
+  "name": "伴信友",
+  "island": "four-harbors",
+  "era": "江户",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "伴信友的发髻",
+    "伴信友的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.92,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#6b3d3d",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "伴信友，1773年生，1846年去世。他考证日本古典。",
+    "topics": [
+      {
+        "title": "考证",
+        "text": "他以考证古典知名。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%B4%E4%BF%A1%E5%8F%8B"
+      },
+      {
+        "title": "年份",
+        "text": "1846年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%B4%E4%BF%A1%E5%8F%8B"
+      }
+    ]
+  }
+}

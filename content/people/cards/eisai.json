@@ -1,0 +1,40 @@
+{
+  "id": "eisai",
+  "order": 539,
+  "name": "荣西",
+  "island": "four-harbors",
+  "era": "镰仓",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.92,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#3e2a24",
+    "accessory": "none",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "荣西，1141年生，1215年去世。他从宋朝带回临济宗，也把茶的做法介绍到日本。",
+    "topics": [
+      {
+        "title": "临济",
+        "text": "日本临济宗的传入和他有关。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8D%A3%E8%A5%BF"
+      },
+      {
+        "title": "茶",
+        "text": "他把茶从宋朝带到日本。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8D%A3%E8%A5%BF"
+      }
+    ]
+  }
+}

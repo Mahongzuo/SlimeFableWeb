@@ -9,7 +9,7 @@ import {mountainMaterial} from './mountain-material';
 import {patchIslandShadows,type IslandShadows} from './shadows';
 
 /** Shared source colours and PBR materials lit by the current game sun. */
-export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,daylight:{value:number},ctx:object,shadows:IslandShadows){
+export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,daylight:{value:number},ctx:{U:{uSunDir:{value:T.Vector3}}},shadows:IslandShadows){
   const owned:T.Texture[]=[];
   const url=(file:string)=>new URL('ocean/cangque/'+file,document.baseURI);
   async function fetchAsset(file:string){
@@ -34,7 +34,24 @@ export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,dayli
   waves.wrapS=waves.wrapT=grain.wrapS=grain.wrapT=T.RepeatWrapping;canopy.anisotropy=4;
   for(const t of [terrainNoise,terrainSlopes]){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;}
   const uniforms={terrainNoise:{value:terrainNoise},terrainSlopes:{value:terrainSlopes},canopy:{value:canopy},grain:{value:grain},highlands:{value:highlands},relief:{value:relief},courtMask:{value:mask},
-    turfMap:{value:getTerrainSplatTextures()?.turfAlbedo},stoneGrain:{value:stoneGrain()},falls:{value:falls},daylight};
+    turfMap:{value:getTerrainSplatTextures()?.turfAlbedo},stoneGrain:{value:stoneGrain()},falls:{value:falls},daylight,
+    crownQuality:{value:0},crownPixels:{value:256},crownSun:ctx.U.uSunDir};
+  let highCanopy:T.Texture|undefined,requestedHigh=false;
+  function setQuality(quality:number){
+    uniforms.crownQuality.value=quality;
+    uniforms.canopy.value=quality>=.65&&highCanopy?highCanopy:canopy;
+    uniforms.crownPixels.value=uniforms.canopy.value===canopy?256:512;
+    if(quality<.65||requestedHigh)return;
+    requestedHigh=true;
+    texture('canopy-high.webp').then(t=>{highCanopy=t;t.anisotropy=4;setQuality(uniforms.crownQuality.value);})
+      .catch(e=>{if(!signal.aborted)console.warn('沧阙岛精细叶片图集',e);});
+  }
+  const crownUniforms='uniform float crownQuality,crownPixels;uniform vec3 crownSun;\n';
+  const crownCutout=`
+    bool vine=tile==6.||tile>=8.;
+    float footprint=vine?min(length(dFdx(q)),length(dFdy(q))):max(length(dFdx(q)),length(dFdy(q)));
+    float cutoff=crownQuality<.45?.33:.45-.045*clamp(log2(max(1.,footprint*crownPixels)),0.,4.);
+    float rim=1.-smoothstep(vine?.95:.72,1.,max(edge.x,edge.y));`;
   function surface(horizon:boolean){
     const mat=new T.MeshStandardMaterial({fog:false,vertexColors:!horizon,side:horizon?T.FrontSide:T.DoubleSide,roughness:.8,envMapIntensity:.55});
     mat.customProgramCacheKey=()=>horizon?'cangque-mountain':'cangque-surface';
@@ -61,7 +78,7 @@ export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,dayli
         vec3 landColor(){vec2 uv=(cqPosition.xz+vec2(3072.,4224.))/6144.;
           vec3 c=texture2D(highlands,uv).rgb;return c*c;}
         ${mountainMaterial}
-        ${horizon?'':`uniform sampler2D canopy,courtMask,turfMap;
+        ${horizon?'':`${crownUniforms}uniform sampler2D canopy,courtMask,turfMap;
         varying vec4 cqMat;varying float flower;varying vec2 plantMagic;
         vec3 paneInterior(vec2 uv,vec3 view,vec3 planeNormal,vec3 p,float seed,bool door){
           vec3 across=normalize(cross(vec3(0.,1.,0.),planeNormal)+vec3(.00001,0.,0.));
@@ -94,10 +111,12 @@ export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,dayli
         if(id>=32.){
           float tile=id-32.;vec2 uv=(vec2(mod(tile,4.),floor(tile/4.))+materialUV*.98+.01)/vec2(4.,3.);
           vec4 card=texture2D(canopy,uv);
-          vec2 edge=abs(materialUV-.5)*2.;
-          float rim=1.-smoothstep(tile==6.||tile>=8.?.95:.72,1.,max(edge.x,edge.y));
-          if(card.a*rim<.33+plantMagic.x*.34)discard;
-          diffuseColor.rgb*= (.65+.80*card.r)*mix(vec3(1.12,1.03,.85),vec3(.85,.97,1.02),cqMat.w);
+          vec2 q=materialUV,edge=abs(q-.5)*2.;
+          ${crownCutout}
+          if(card.a*rim<cutoff+plantMagic.x*.34)discard;
+          float leafGrain=vine?card.b:cqMat.w;
+          diffuseColor.rgb*= (.65+.80*card.r)*mix(vec3(1.12,1.03,.85),vec3(.85,.97,1.02),leafGrain);
+          finishRough=vine?.44:.53;
           if(card.g>.5){
             const vec3 petals[8]=vec3[8](vec3(.52,.08,.24),vec3(.8,.36,.5),vec3(.42,.3,.66),vec3(.26,.32,.66),vec3(.7,.68,.62),vec3(.6,.12,.34),vec3(.52,.4,.72),vec3(.84,.5,.58));
             diffuseColor.rgb=petals[int(flower+.5)]*(.75+.6*card.r)*(.85+.3*cqMat.w);
@@ -174,7 +193,11 @@ export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,dayli
         vec3 reliefNormal=normalFromHeight(normal,-vViewPosition,heightM);
         if(id<32.)normal=reliefNormal;`}`);
       shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-        ${horizon?'':'if(id>=32.)outgoingLight+=diffuseColor.rgb*(.035+.17*daylight); if(glazing)outgoingLight+=vec3(1.,.69,.40)*paneGlow;'}
+        ${horizon?'':`if(id>=32.){
+          float back=pow(max(0.,dot(normalize(vViewPosition),-normalize(mat3(viewMatrix)*crownSun))),3.);
+          outgoingLight+=diffuseColor.rgb*(.035+.17*daylight);
+          if(crownQuality>=.45)outgoingLight+=diffuseColor.rgb*vec3(1.08,1.09,.72)*back*daylight*.45;
+        } if(glazing)outgoingLight+=vec3(1.,.69,.40)*paneGlow;`}
         #include <opaque_fragment>`);
       patchIslandShadows(shader,shadows);
     };
@@ -183,21 +206,21 @@ export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,dayli
   const main=surface(false),mountain=surface(true);
   const crownDepth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
   crownDepth.onBeforeCompile=shader=>{
-    shader.uniforms.canopy=uniforms.canopy;
+    Object.assign(shader.uniforms,{canopy:uniforms.canopy,crownQuality:uniforms.crownQuality,crownPixels:uniforms.crownPixels});
     shader.vertexShader='attribute vec4 sourceMat;varying vec3 leafCard;varying float plantBurn;\n'+shader.vertexShader.replace('#include <project_vertex>',
       `#include <project_vertex>
       leafCard=vec3(sourceMat.x*255.-32.,sourceMat.yz);plantBurn=0.;
       #ifdef USE_INSTANCING_COLOR
         plantBurn=floor(instanceColor.g)/255.;
       #endif`);
-    shader.fragmentShader='uniform sampler2D canopy;varying vec3 leafCard;varying float plantBurn;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+    shader.fragmentShader=crownUniforms+'uniform sampler2D canopy;varying vec3 leafCard;varying float plantBurn;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
       if(leafCard.x>=-.01){
         float tile=floor(leafCard.x+.5);vec2 q=leafCard.yz,edge=abs(q-.5)*2.;
         vec2 uv=(vec2(mod(tile,4.),floor(tile/4.))+q*.98+.01)/vec2(4.,3.);
-        float rim=1.-smoothstep(tile==6.||tile>=8.?.95:.72,1.,max(edge.x,edge.y));
-        if(texture2D(canopy,uv).a*rim<.33+plantBurn*.34)discard;
+        ${crownCutout}
+        if(texture2D(canopy,uv).a*rim<cutoff+plantBurn*.34)discard;
       }`);
   };
-  return {main,mountain,crownDepth,waves,dispose(){main.dispose();mountain.dispose();crownDepth.dispose();falls.dispose();dispose();}};
+  return {main,mountain,crownDepth,waves,setQuality,dispose(){main.dispose();mountain.dispose();crownDepth.dispose();falls.dispose();dispose();}};
 }
 

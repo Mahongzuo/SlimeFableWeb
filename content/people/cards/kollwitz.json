@@ -1,0 +1,47 @@
+{
+  "id": "kollwitz",
+  "order": 942,
+  "name": "凯绥·珂勒惠支",
+  "island": "atlantis",
+  "era": "柏林",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "凯绥·珂勒惠支的调色板",
+    "凯绥·珂勒惠支的长发"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.76,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#6b5344",
+    "accessory": "necklace",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "凯绥·珂勒惠支，1867年生，1945年在柏林去世。她用版画表现工人和母亲。",
+    "topics": [
+      {
+        "title": "版画",
+        "text": "版画是她主要的作品种类。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%87%AF%E7%BB%A5%C2%B7%E7%8F%82%E5%8B%92%E6%83%A0%E6%94%AF"
+      },
+      {
+        "title": "柏林",
+        "text": "1945年她在柏林去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%87%AF%E7%BB%A5%C2%B7%E7%8F%82%E5%8B%92%E6%83%A0%E6%94%AF"
+      }
+    ]
+  }
+}

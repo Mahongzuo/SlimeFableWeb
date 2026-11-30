@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {voyageNoise} from '../life/voyage';
 import {SEA_LEVEL} from './layout';
 import {MarineModels} from './marine-models';
+import type {Box} from '../slime/types';
 
 /** Tapered, forked colonies. The source kit supplies rocks and algae but no coral mesh. */
 function coralGeometry(kind: number) {
@@ -47,8 +48,25 @@ function coralGeometry(kind: number) {
 }
 
 type Batch = {mesh: T.InstancedMesh; size: number; foot:T.Vector3[]};
+type Bed = (x:number,z:number)=>number|undefined;
+
+/** Seat every low footprint sample on the rendered seabed, including after tilting. */
+export function seatReefRock(matrix:T.Matrix4,foot:readonly T.Vector3[],bed:Bed) {
+  const m=matrix.elements;
+  let ground=m[13];
+  for(const p of foot){
+    const x=m[12]+m[0]*p.x+m[4]*p.y+m[8]*p.z,z=m[14]+m[2]*p.x+m[6]*p.y+m[10]*p.z;
+    const floor=bed(x,z);
+    if(floor===undefined||!Number.isFinite(floor))return false;
+    ground=Math.min(ground,floor-(m[1]*p.x+m[5]*p.y+m[9]*p.z));
+  }
+  m[13]=ground-.015;
+  return foot.length>0;
+}
+
 export class ReefGarden {
   readonly root = new T.Group();
+  boxes:Box[]=[];
   private clock = {value: 0};
   private batches: Batch[] = [];
   private resources = new Set<{dispose(): void}>();
@@ -117,7 +135,7 @@ export class ReefGarden {
     this.invalidate();
   }
   invalidate() { this.key = ''; }
-  update(t: number, x: number, y: number, z: number, seed: number, density: number, bed: (x: number,z: number)=>number) {
+  update(t: number, x: number, y: number, z: number, seed: number, density: number, bed:Bed) {
     this.clock.value = t;
     if (!this.started) {
       this.started = true;
@@ -128,8 +146,10 @@ export class ReefGarden {
     const key = [gx,gz,level,seed,density].join('/');
     if (key === this.key) return;
     this.key = key;
+    const boxes:Box[]=[];
     for (const b of this.batches) b.size = 0;
     const obj = new T.Object3D();
+    const yawFrame=new T.Matrix4(),inverseYaw=new T.Matrix4(),bounds=new T.Box3(),center=new T.Vector3(),extent=new T.Vector3();
     for (let a = gx - 3; a <= gx + 3; a++) for (let b = gz - 3; b <= gz + 3; b++) {
       const salt = Math.imul(a,7919) ^ Math.imul(b,104729);
       const n = (k: number) => voyageNoise(seed, salt, k);
@@ -138,11 +158,13 @@ export class ReefGarden {
         const k = 10 + j*11;
         if (n(k) > .27 + density*.73) continue;
         const px = cx + (n(k+1)-.5)*9, pz = cz + (n(k+2)-.5)*9;
-        const floor = bed(px,pz), depth = SEA_LEVEL-floor;
+        const floor = bed(px,pz), east=bed(px+.5,pz), south=bed(px,pz+.5);
+        if(floor===undefined||east===undefined||south===undefined)continue;
+        const depth = SEA_LEVEL-floor;
         if (depth < .75 || Math.abs(floor - level*16) > 85) continue;
         const rock = j < 4, coral = j >= 7;
         if (!rock && (depth > (coral ? 27 : 35) || n(7) < (coral ? .48 : .18))) continue;
-        const slopeX = bed(px+.5,pz)-floor, slopeZ = bed(px,pz+.5)-floor;
+        const slopeX = east-floor, slopeZ = south-floor;
         if (!Number.isFinite(slopeX+slopeZ) || Math.hypot(slopeX,slopeZ) > .55) continue;
         const id = rock ? Math.floor(n(k+3)*7) : coral ? 10+Math.floor(n(k+3)*3) : (n(k+3)<.17?9:n(k+4)<.5?7:8);
         const batch = this.batches[id];
@@ -152,16 +174,20 @@ export class ReefGarden {
         obj.rotation.set(Math.atan(2*slopeZ)*-.55,n(k+6)*Math.PI*2,Math.atan(2*slopeX)*.55,'ZXY');
         obj.scale.setScalar(scale); obj.updateMatrix();
         if(rock){
-          const m=obj.matrix.elements;let y=floor;
-          for(const p of batch.foot){
-            const dx=m[0]*p.x+m[4]*p.y+m[8]*p.z,dz=m[2]*p.x+m[6]*p.y+m[10]*p.z;
-            y=Math.min(y,bed(px+dx,pz+dz)-(m[1]*p.x+m[5]*p.y+m[9]*p.z));
-          }
-          m[13]=y-.015;
+          if(!seatReefRock(obj.matrix,batch.foot,bed))continue;
+          const yaw=obj.rotation.y;
+          yawFrame.copy(obj.matrix).setPosition(0,0,0).premultiply(inverseYaw.makeRotationY(-yaw));
+          bounds.copy(batch.mesh.geometry.boundingBox!).applyMatrix4(yawFrame);
+          bounds.getSize(extent).multiplyScalar(.41);
+          bounds.getCenter(center).applyMatrix4(inverseYaw.makeRotationY(yaw));
+          const xx=px+center.x,zz=pz+center.z,base=obj.matrix.elements[13];
+          boxes.push({name:'seabed-reef-rock',yaw,min:[xx-extent.x,base+bounds.min.y,zz-extent.z],
+            max:[xx+extent.x,base+bounds.max.y-.075*scale,zz+extent.z],camera:false,climbable:false,stepUp:false});
         }
         batch.mesh.setMatrixAt(batch.size++,obj.matrix);
       }
     }
+    this.boxes=boxes;
     for (const b of this.batches) {
       b.mesh.count = b.size;
       b.mesh.visible = b.size > 0;
@@ -171,6 +197,7 @@ export class ReefGarden {
   }
   dispose() {
     this.closed = true;
+    this.boxes=[];
     this.root.removeFromParent();
     for (const r of this.resources) r.dispose();
     this.resources.clear();

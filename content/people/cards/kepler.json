@@ -1,0 +1,48 @@
+{
+  "id": "kepler",
+  "order": 86,
+  "name": "开普勒",
+  "island": "atlantis",
+  "era": "十七世纪",
+  "field": "天文",
+  "aliases": [
+    "Johannes Kepler"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "尖须与深色外套",
+    "手中书册"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.86,
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#3a2c22",
+    "beard": "pointed",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#243044",
+    "trim": "#e6dcc8",
+    "accent": "#f4f0e6",
+    "accessory": "none",
+    "tool": "book",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "圣安德鲁斯数学史档案既有开普勒传记，也有单独的「开普勒定律」专页。",
+    "topics": [
+      {
+        "title": "一份传记",
+        "text": "数学史档案为开普勒写了传记。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Kepler/"
+      },
+      {
+        "title": "定律专页",
+        "text": "同一档案把行星运动的规律另写成「开普勒定律」。",
+        "source": "https://mathshistory.st-andrews.ac.uk/HistTopics/Keplers_laws/"
+      }
+    ]
+  }
+}

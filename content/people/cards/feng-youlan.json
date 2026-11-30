@@ -1,0 +1,41 @@
+{
+  "id": "feng-youlan",
+  "order": 421,
+  "name": "冯友兰",
+  "island": "cangque",
+  "era": "当代",
+  "field": "思想",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "长髯圆眼镜",
+    "灰蓝布袍抱书"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 0.95,
+    "hair": "parted",
+    "hairColor": "#c8c2b8",
+    "dress": "scholar",
+    "cloth": "#5e6a78",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "long",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "冯友兰，1895年生于河南唐河，1990年在北京去世。他写《中国哲学史》，在清华大学和西南联合大学教过书。",
+    "topics": [
+      {
+        "title": "唐河人",
+        "text": "他是河南唐河人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%86%AF%E5%8F%8B%E5%85%B0"
+      },
+      {
+        "title": "中国哲学史",
+        "text": "他的《中国哲学史》在二十世纪三十年代出版。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%86%AF%E5%8F%8B%E5%85%B0"
+      }
+    ]
+  }
+}

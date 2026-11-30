@@ -1,0 +1,47 @@
+{
+  "id": "sappho",
+  "order": 897,
+  "name": "萨福",
+  "island": "atlantis",
+  "era": "莱斯沃斯",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "萨福的发簪",
+    "萨福的手中的书"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.76,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#6b3d3d",
+    "accessory": "hairpin",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "萨福大约生活在公元前七到六世纪的莱斯沃斯岛。她的诗大多只剩下残篇。",
+    "topics": [
+      {
+        "title": "岛上",
+        "text": "她生活在莱斯沃斯。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E7%A6%8F"
+      },
+      {
+        "title": "残篇",
+        "text": "传下来的多是残篇。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E7%A6%8F"
+      }
+    ]
+  }
+}

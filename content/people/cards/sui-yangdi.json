@@ -1,0 +1,47 @@
+{
+  "id": "sui-yangdi",
+  "order": 146,
+  "name": "隋炀帝",
+  "island": "cangque",
+  "era": "隋",
+  "field": "帝王",
+  "aliases": [
+    "杨广"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "年轻无须",
+    "杏黄袍与折扇"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.92,
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#e0a040",
+    "trim": "#6a2424",
+    "accent": "#f7f1e4",
+    "accessory": "scarf",
+    "tool": "fan"
+  },
+  "story": {
+    "intro": "维基文库《隋书》卷三是炀帝本纪上。",
+    "topics": [
+      {
+        "title": "炀帝上",
+        "text": "这一卷题为帝纪炀帝上。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9A%8B%E6%9B%B8/%E5%8D%B703"
+      },
+      {
+        "title": "单独成卷",
+        "text": "炀帝本纪在《隋书》里自己起卷。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9A%8B%E6%9B%B8/%E5%8D%B703"
+      }
+    ]
+  }
+}

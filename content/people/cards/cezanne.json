@@ -1,0 +1,47 @@
+{
+  "id": "cezanne",
+  "order": 931,
+  "name": "保罗·塞尚",
+  "island": "atlantis",
+  "era": "普罗旺斯",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "保罗·塞尚的调色板",
+    "保罗·塞尚的围巾"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#5c4a32",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "保罗·塞尚，1839年生于普罗旺斯，1906年去世。他反复画圣维克多山。",
+    "topics": [
+      {
+        "title": "圣维克多山",
+        "text": "圣维克多山是他反复画的山。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BF%9D%E7%BD%97%C2%B7%E5%A1%9E%E5%B0%9A"
+      },
+      {
+        "title": "年份",
+        "text": "1906年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BF%9D%E7%BD%97%C2%B7%E5%A1%9E%E5%B0%9A"
+      }
+    ]
+  }
+}

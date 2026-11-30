@@ -1,0 +1,49 @@
+{
+  "id": "shanwuwei",
+  "order": 346,
+  "name": "善无畏",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸念珠",
+    "暖褐袈裟抱书"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.02,
+    "face": "round",
+    "age": "elder",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#a86830",
+    "trim": "#f0d8a8",
+    "accent": "#f7f1e4",
+    "accessory": "beads",
+    "tool": "book",
+    "beard": "none",
+    "skin": "#c07850",
+    "hairColor": "#1a120e",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《宋高僧传》卷二写释善无畏，本中印度人。",
+    "topics": [
+      {
+        "title": "来处",
+        "text": "页上写本中印度人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B702"
+      },
+      {
+        "title": "传题上的寺院",
+        "text": "传题写唐洛京圣善寺。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B702"
+      }
+    ]
+  }
+}

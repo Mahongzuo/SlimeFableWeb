@@ -1,0 +1,47 @@
+{
+  "id": "ansgar",
+  "order": 677,
+  "name": "安斯卡",
+  "island": "four-harbors",
+  "era": "汉堡",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "安斯卡的剃发会衣",
+    "安斯卡的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.76,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#2f4f5c",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "安斯卡，801年生，865年去世。他向北欧传教，后来任汉堡-不来梅大主教。",
+    "topics": [
+      {
+        "title": "北欧",
+        "text": "他的传教走向斯堪的纳维亚。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E6%96%AF%E5%8D%A1"
+      },
+      {
+        "title": "教区",
+        "text": "大主教座在汉堡-不来梅。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E6%96%AF%E5%8D%A1"
+      }
+    ]
+  }
+}

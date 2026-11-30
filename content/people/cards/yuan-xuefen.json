@@ -1,0 +1,41 @@
+{
+  "id": "yuan-xuefen",
+  "order": 453,
+  "name": "袁雪芬",
+  "island": "cangque",
+  "era": "当代",
+  "field": "戏曲",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "低髻发簪",
+    "月白长裙"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.82,
+    "presentation": "feminine",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "dress",
+    "cloth": "#e7eef2",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "袁雪芬，1922年生于浙江嵊县，2011年在上海去世。她演越剧，组建雪声剧团，把《祝福》改编为《祥林嫂》。",
+    "topics": [
+      {
+        "title": "越剧",
+        "text": "她是越剧演员，剧团名为雪声。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A2%81%E9%9B%AA%E8%8A%AC"
+      },
+      {
+        "title": "祥林嫂",
+        "text": "越剧《祥林嫂》由她这一班改编演出。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A2%81%E9%9B%AA%E8%8A%AC"
+      }
+    ]
+  }
+}

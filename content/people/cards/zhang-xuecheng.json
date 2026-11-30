@@ -1,0 +1,50 @@
+{
+  "id": "zhang-xuecheng",
+  "order": 272,
+  "name": "章学诚",
+  "island": "cangque",
+  "era": "清",
+  "field": "史学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "灰褐短褐与卷轴"
+  ],
+  "look": {
+    "height": 1.69,
+    "build": 0.96,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "jacket",
+    "cloth": "#6a645c",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "joined",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》这一卷列着章学诚。",
+    "topics": [
+      {
+        "title": "列着章学诚",
+        "text": "这一卷列着章学诚。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7485"
+      },
+      {
+        "title": "章宗源",
+        "text": "名下附列着章宗源。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7485"
+      }
+    ]
+  }
+}

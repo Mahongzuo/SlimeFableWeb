@@ -1,7 +1,9 @@
+import {playCue} from '../audio/effects';
 import * as T from 'three';
 import type {SlimeCharacter} from '../slime/character';
 import type {Box} from '../slime/types';
 import type {LifeData} from '../life/state';
+import {recordRoutineAction} from '../life/daily-routine';
 import {allOrchardTrees, fruitReady, harvestTree, plantTree, TREE_SPECIES, treeStage, type OrchardTree, type TreeSpecies} from '../life/orchard';
 import {expansionGroundAt, slotForTile} from '../world/expansion';
 import {inland} from '../world/map';
@@ -155,9 +157,11 @@ export class HomeOrchard {
     if(!fruit)return false;
     const picked=harvestTree(this.host.life,fruit.id,Date.now());
     if(picked){
+      playCue('harvest');
+      const ev=recordRoutineAction(this.host.life,'orchard_action');
       this.host.save();this.syncTrees();this.currentFruit=null;
       this.host.slime.setMood('Happy',.7);
-      this.host.toast((TREE_SPECIES[fruit.species].fruitName??'果实')+' × '+picked.n+' 已收入背包');
+      this.host.toast((TREE_SPECIES[fruit.species].fruitName??'果实')+' × '+picked.n+' 已收入背包'+(ev.completedTasks.length?' · 今日日常完成！':''));
       this.refreshUI();
     }
     return true;
@@ -180,12 +184,13 @@ export class HomeOrchard {
       const slot=tile&&slotForTile(tile);
       ids.add(tree.id);
       let live=this.trees.get(tree.id);
+      const y=slot&&tile?expansionGroundAt(tree.x,tree.z,slot,tile.theme):inland(tree.x,tree.z);
       if(!live){
         const model=createOrchardTree(this.host.ctx,tree.species,tree.id);
-        const y=slot&&tile?expansionGroundAt(tree.x,tree.z,slot,tile.theme):inland(tree.x,tree.z);
         model.group.position.set(tree.x,y,tree.z);this.root.add(model.group);
         live={model,tree,stage:'',ripe:false};this.trees.set(tree.id,live);rebuild=true;
       }
+      if(Math.abs(live.model.group.position.y-y)>.001){live.model.group.position.y=y;rebuild=true;}
       live.tree=tree;
       const stage=treeStage(tree,now),ripe=fruitReady(tree,now);
       if(stage!==live.stage||ripe!==live.ripe){
@@ -219,6 +224,8 @@ export class HomeOrchard {
       planted=!!plantTree(this.host.life,this.state.species,this.state.tileId,...point,Date.now());
     }
     if(planted){
+      playCue('plant');
+      recordRoutineAction(this.host.life,'orchard_action');
       this.state.completed++;this.host.save();this.syncTrees();this.host.slime.setMood('Happy',.50);
     }
     if(this.state.mode==='auto'){

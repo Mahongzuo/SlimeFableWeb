@@ -1,0 +1,42 @@
+{
+  "id": "zeng-baosun",
+  "order": 480,
+  "name": "曾宝荪",
+  "island": "cangque",
+  "era": "当代",
+  "field": "教育",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "银髻",
+    "米色对襟罩衫"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.8,
+    "presentation": "feminine",
+    "hair": "bun",
+    "hairColor": "#ece8e0",
+    "cap": "none",
+    "accessory": "brooch",
+    "dress": "jacket",
+    "cloth": "#e8dcc4",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "曾宝荪，1893年生于湖南湘乡，1978年去世。她是曾国藩的曾孙女，在长沙创办艺芳女校。",
+    "topics": [
+      {
+        "title": "家世",
+        "text": "她是曾国藩的曾孙女。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9B%BE%E5%AE%9D%E8%8D%AA"
+      },
+      {
+        "title": "艺芳",
+        "text": "艺芳女校是她在长沙办的。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9B%BE%E5%AE%9D%E8%8D%AA"
+      }
+    ]
+  }
+}

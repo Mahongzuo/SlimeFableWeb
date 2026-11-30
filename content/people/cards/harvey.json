@@ -1,0 +1,47 @@
+{
+  "id": "harvey",
+  "order": 856,
+  "name": "威廉·哈维",
+  "island": "atlantis",
+  "era": "伦敦",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "威廉·哈维的眼镜",
+    "威廉·哈维的深色西装"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.88,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "威廉·哈维，1578年生，1657年去世。他说明血液在体内循环。",
+    "topics": [
+      {
+        "title": "循环",
+        "text": "血液循环是他说明的事。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A8%81%E5%BB%89%C2%B7%E5%93%88%E7%BB%B4"
+      },
+      {
+        "title": "年份",
+        "text": "1657年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A8%81%E5%BB%89%C2%B7%E5%93%88%E7%BB%B4"
+      }
+    ]
+  }
+}

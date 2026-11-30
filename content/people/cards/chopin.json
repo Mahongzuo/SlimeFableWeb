@@ -1,0 +1,49 @@
+{
+  "id": "chopin",
+  "order": 84,
+  "name": "肖邦",
+  "island": "atlantis",
+  "era": "十九世纪",
+  "field": "音乐",
+  "aliases": [
+    "Frédéric Chopin"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "年轻的侧分发",
+    "黑色外套"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.74,
+    "face": "angular",
+    "age": "young",
+    "hair": "parted",
+    "hairColor": "#2a1c14",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#141414",
+    "trim": "#f7f4ee",
+    "accent": "#f2f2f2",
+    "accessory": "none",
+    "tool": "scroll",
+    "nose": "fine",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "国际乐谱库收有肖邦的作品九号夜曲和第一叙事曲。",
+    "topics": [
+      {
+        "title": "九号夜曲",
+        "text": "乐谱库有他的作品九号夜曲。",
+        "source": "https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric)"
+      },
+      {
+        "title": "第一叙事曲",
+        "text": "乐谱库把作品二十三题为第一叙事曲。",
+        "source": "https://imslp.org/wiki/Ballade_No.1,_Op.23_(Chopin,_Fr%C3%A9d%C3%A9ric)"
+      }
+    ]
+  }
+}

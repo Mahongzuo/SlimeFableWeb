@@ -1,0 +1,49 @@
+{
+  "id": "ramanujan",
+  "order": 128,
+  "name": "拉马努金",
+  "island": "atlantis",
+  "era": "二十世纪",
+  "field": "数学",
+  "aliases": [
+    "Srinivasa Ramanujan"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "年轻的侧分发",
+    "浅色外套与石板"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.78,
+    "face": "oval",
+    "age": "young",
+    "skin": "#8a5a3c",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#e6e0d4",
+    "trim": "#2a2a2a",
+    "accent": "#1c3a5a",
+    "accessory": "none",
+    "tool": "slate",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "数学史档案的传记题名写拉马努金生于 1887 年、卒于 1920 年，并另有生卒海报。",
+    "topics": [
+      {
+        "title": "传记上的年份",
+        "text": "传记页标题写着 1887 到 1920。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Ramanujan/"
+      },
+      {
+        "title": "生卒海报",
+        "text": "同一档案有他的生卒海报。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Ramanujan/poster/lived/"
+      }
+    ]
+  }
+}

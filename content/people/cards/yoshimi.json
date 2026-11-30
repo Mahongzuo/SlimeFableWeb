@@ -1,0 +1,47 @@
+{
+  "id": "yoshimi",
+  "order": 731,
+  "name": "吉见幸和",
+  "island": "four-harbors",
+  "era": "京都",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "吉见幸和的发髻",
+    "吉见幸和的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#5c4a32",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "吉见幸和，1673年生，1761年去世。他写文章反驳吉田家对神道传授的独占。",
+    "topics": [
+      {
+        "title": "反驳",
+        "text": "他反对吉田家独占神道的说法。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%89%E8%A7%81%E5%B9%B8%E5%92%8C"
+      },
+      {
+        "title": "年份",
+        "text": "1761年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%89%E8%A7%81%E5%B9%B8%E5%92%8C"
+      }
+    ]
+  }
+}

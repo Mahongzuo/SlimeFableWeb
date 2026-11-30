@@ -1,0 +1,49 @@
+{
+  "id": "shen-xiu",
+  "order": 333,
+  "name": "神秀",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸戒疤",
+    "灰绿僧袍抱书"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.04,
+    "face": "round",
+    "age": "elder",
+    "hair": "tonsure",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#3e4a44",
+    "trim": "#cbb892",
+    "accent": "#efe6d4",
+    "accessory": "beads",
+    "tool": "book",
+    "beard": "none",
+    "skin": "#c9a484",
+    "hairColor": "#2a241c",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《传灯录》卷四列北宗神秀禅师。",
+    "topics": [
+      {
+        "title": "题名",
+        "text": "页上写北宗神秀禅师。",
+        "source": "https://zh.wikisource.org/wiki/%E5%82%B3%E7%87%88%E9%8C%84/04"
+      },
+      {
+        "title": "同页下一位",
+        "text": "同页接着列嵩岳慧安国师。",
+        "source": "https://zh.wikisource.org/wiki/%E5%82%B3%E7%87%88%E9%8C%84/04"
+      }
+    ]
+  }
+}

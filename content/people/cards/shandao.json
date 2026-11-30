@@ -1,0 +1,49 @@
+{
+  "id": "shandao",
+  "order": 343,
+  "name": "善导",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "浅袍戒疤",
+    "颈间一串珠"
+  ],
+  "look": {
+    "height": 1.67,
+    "build": 0.82,
+    "face": "oval",
+    "age": "mature",
+    "hair": "tonsure",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#c4b49a",
+    "trim": "#6a5340",
+    "accent": "#f7f1e6",
+    "accessory": "beads",
+    "tool": "none",
+    "beard": "none",
+    "skin": "#d2b098",
+    "hairColor": "#2a2218",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《续高僧传》卷二十七写到山僧善导。",
+    "topics": [
+      {
+        "title": "页上的称呼",
+        "text": "这一卷写近有山僧善导者。",
+        "source": "https://zh.wikisource.org/wiki/%E7%BA%8C%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B727"
+      },
+      {
+        "title": "西河一句",
+        "text": "同页写他行至西河，遇道绰。",
+        "source": "https://zh.wikisource.org/wiki/%E7%BA%8C%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B727"
+      }
+    ]
+  }
+}

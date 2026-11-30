@@ -1,0 +1,52 @@
+{
+  "id": "ban-gu",
+  "order": 263,
+  "name": "班固",
+  "island": "cangque",
+  "era": "东汉",
+  "field": "史学",
+  "aliases": [
+    "孟坚"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "赤褐短衣与卷轴"
+  ],
+  "look": {
+    "height": 1.75,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "tunic",
+    "cloth": "#8a4030",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《后汉书》写班固字孟坚。",
+    "topics": [
+      {
+        "title": "字孟坚",
+        "text": "本传写固字孟坚。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B740%E4%B8%8A"
+      },
+      {
+        "title": "九岁属文",
+        "text": "同页写他年九岁，能属文诵诗赋。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B740%E4%B8%8A"
+      }
+    ]
+  }
+}

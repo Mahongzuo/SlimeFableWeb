@@ -10,7 +10,7 @@ import {ensureHome,type LifeData,type PlacedProp} from '../life/state';
 import {settleLegacyGarden} from '../home/build-catalog';
 import type {ZoneContext} from '../zones/types';
 import {buildInlandGround} from './terrain-mesh';
-import {buildCoastalCollisionSurfaces, buildCoastalReefBoxes, buildOceanFluidVolumes} from './island-coast';
+import {buildCoastalCollisionSurfaces, buildOceanFluidVolumes} from './island-coast';
 import {inland, inlandSurfaces, LAKE, lakeFluid, WORLD, ZONES} from './map';
 
 export function buildHomeWorld(
@@ -25,7 +25,7 @@ export function buildHomeWorld(
   const quayBoxes=buildQuay(ctx);
   const zones = buildZones(ctx, life, save, extra);
   const {boxes,footprints}=buildGardenRegions(ctx,zones.roots,life.home?.placed??[]);
-  boxes.push(...quayBoxes, ...plazaBoxes(), ...zones.boxes, ...buildCoastalReefBoxes(ensureHome(life).expansions));
+  boxes.push(...quayBoxes, ...plazaBoxes(), ...zones.boxes);
   const coastalPad = 76;
   const base: WorldDefinition = {
     indexBoxes:true,boxes, water: ctx.puddles,

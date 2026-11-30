@@ -1,0 +1,48 @@
+{
+  "id": "tang-taizong",
+  "order": 147,
+  "name": "唐太宗",
+  "island": "cangque",
+  "era": "唐",
+  "field": "帝王",
+  "aliases": [
+    "李世民"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "宽肩琥珀袍",
+    "短须与朝冠"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 1.16,
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#24160f",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#c4782a",
+    "trim": "#f7f1e0",
+    "accent": "#2a2418",
+    "accessory": "sash",
+    "tool": "scroll",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》卷二是太宗本纪上。",
+    "topics": [
+      {
+        "title": "太宗上",
+        "text": "这一卷题为本纪太宗上。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B72"
+      },
+      {
+        "title": "旧唐书本纪",
+        "text": "它收在《旧唐书》的本纪里。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B72"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "plato",
+  "order": 93,
+  "name": "柏拉图",
+  "island": "atlantis",
+  "era": "古希腊",
+  "field": "哲学",
+  "aliases": [
+    "Plato"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白发与长须",
+    "淡紫袍与卷轴"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 1.02,
+    "face": "long",
+    "age": "elder",
+    "hair": "waves",
+    "hairColor": "#e6e2da",
+    "beard": "long",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#6a5a8a",
+    "trim": "#f0e6d4",
+    "accent": "#f7f4ee",
+    "accessory": "none",
+    "tool": "scroll",
+    "brows": "bushy",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科为柏拉图立了专条，并把亚里士多德另写成一条。",
+    "topics": [
+      {
+        "title": "柏拉图条目",
+        "text": "斯坦福哲学百科有柏拉图的专条。",
+        "source": "https://plato.stanford.edu/entries/plato/"
+      },
+      {
+        "title": "学生另有专条",
+        "text": "亚里士多德在同一套百科里单独成条，不写在柏拉图的条目里。",
+        "source": "https://plato.stanford.edu/entries/aristotle/"
+      }
+    ]
+  }
+}

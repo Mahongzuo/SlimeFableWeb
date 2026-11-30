@@ -1,0 +1,40 @@
+{
+  "id": "taixu",
+  "order": 553,
+  "name": "太虚",
+  "island": "four-harbors",
+  "era": "民国",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#2c3a32",
+    "accessory": "none",
+    "tool": "book",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "太虚，1890年生，1947年去世。他提出人生佛教，办过佛学院。",
+    "topics": [
+      {
+        "title": "人生佛教",
+        "text": "人生佛教是他提出的说法。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%AA%E8%99%9A"
+      },
+      {
+        "title": "佛学院",
+        "text": "他创办并主持过佛学院。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%AA%E8%99%9A"
+      }
+    ]
+  }
+}

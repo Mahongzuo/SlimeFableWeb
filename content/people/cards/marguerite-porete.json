@@ -1,0 +1,47 @@
+{
+  "id": "marguerite-porete",
+  "order": 683,
+  "name": "玛格丽特·波雷特",
+  "island": "four-harbors",
+  "era": "巴黎",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "玛格丽特·波雷特的面纱或兜帽",
+    "玛格丽特·波雷特的深色会衣"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "veil",
+    "dress": "habit",
+    "cloth": "#2c3340",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "玛格丽特·波雷特写《单纯灵魂之镜》，1310年在巴黎被处死。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "书题为《单纯灵魂之镜》。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E6%A0%BC%E4%B8%BD%E7%89%B9%C2%B7%E6%B3%A2%E9%9B%B7%E7%89%B9"
+      },
+      {
+        "title": "巴黎",
+        "text": "1310年她在巴黎被处死。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E6%A0%BC%E4%B8%BD%E7%89%B9%C2%B7%E6%B3%A2%E9%9B%B7%E7%89%B9"
+      }
+    ]
+  }
+}

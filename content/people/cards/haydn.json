@@ -1,0 +1,47 @@
+{
+  "id": "haydn",
+  "order": 947,
+  "name": "约瑟夫·海顿",
+  "island": "atlantis",
+  "era": "维也纳",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "约瑟夫·海顿的围巾",
+    "约瑟夫·海顿的外套"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.76,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#5c4a32",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "约瑟夫·海顿，1732年生，1809年去世。他写了大量交响曲和弦乐四重奏。",
+    "topics": [
+      {
+        "title": "交响曲",
+        "text": "交响曲是他作品的一大类。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%91%9F%E5%A4%AB%C2%B7%E6%B5%B7%E9%A1%BF"
+      },
+      {
+        "title": "四重奏",
+        "text": "弦乐四重奏是另一类。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%91%9F%E5%A4%AB%C2%B7%E6%B5%B7%E9%A1%BF"
+      }
+    ]
+  }
+}

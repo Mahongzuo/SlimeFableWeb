@@ -1,0 +1,48 @@
+{
+  "id": "empress-ma",
+  "order": 183,
+  "name": "明马皇后",
+  "island": "cangque",
+  "era": "明",
+  "field": "后妃与女主",
+  "aliases": [
+    "孝慈高皇后"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "素褐襦裙",
+    "发髻与卷轴"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.96,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "mature",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "cap": "none",
+    "dress": "ruqun",
+    "cloth": "#8a7460",
+    "trim": "#f3ead6",
+    "accent": "#4a1218",
+    "accessory": "none",
+    "tool": "scroll",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "维基文库《明史》后妃传这一页列着太祖孝慈高皇后。",
+    "topics": [
+      {
+        "title": "孝慈高皇后",
+        "text": "这一页写太祖孝慈高皇后。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7113"
+      },
+      {
+        "title": "后妃传",
+        "text": "她列在《明史》这一卷后妃传的开头一档。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7113"
+      }
+    ]
+  }
+}

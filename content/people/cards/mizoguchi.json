@@ -1,0 +1,47 @@
+{
+  "id": "mizoguchi",
+  "order": 985,
+  "name": "沟口健二",
+  "island": "atlantis",
+  "era": "日本",
+  "field": "表演",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "沟口健二的围巾",
+    "沟口健二的深色西装"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 1.0,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c2830",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "沟口健二，1898年生，1956年去世。他导演《雨月物语》和《山椒大夫》。",
+    "topics": [
+      {
+        "title": "雨月",
+        "text": "《雨月物语》是他的电影。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B2%9F%E5%8F%A3%E5%81%A5%E4%BA%8C"
+      },
+      {
+        "title": "山椒大夫",
+        "text": "《山椒大夫》是另一部。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B2%9F%E5%8F%A3%E5%81%A5%E4%BA%8C"
+      }
+    ]
+  }
+}

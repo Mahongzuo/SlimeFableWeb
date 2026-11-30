@@ -1,5 +1,6 @@
 import atlantis from '../atlantis/placement.json';
 import harbors from '../four-harbors/placement.json';
+import cangque from '../cangque/placement.json';
 import {SEA_LEVEL} from '../../layout';
 import type {Vec} from '../../../slime/types';
 
@@ -34,6 +35,14 @@ export function outerReserve(x:number,z:number){
 export function islandLookAt(x:number,z:number){
  const north=1-smooth(-1500,-700,z);
  return Math.max(north,...maps.map(m=>(m.id==='atlantis'?1:.96)*(1-smooth(160,770,coastMargin(m,x,z)))));
+}
+/** Strength of source-style daylight grading around each imported city. */
+export function islandDayGrade(x:number,z:number){
+ return Math.max(
+  1-smooth(420,800,Math.hypot(x-maps[0].center[0],z-maps[0].center[1])),
+  .74*(1-smooth(400,750,Math.hypot(x-maps[1].center[0],z-maps[1].center[1]))),
+  .54*(1-smooth(340,690,Math.hypot(x,z-cangque.z))),
+ );
 }
 function smooth(a:number,b:number,x:number){const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);}
 

@@ -1,0 +1,47 @@
+{
+  "id": "fihri",
+  "order": 716,
+  "name": "法蒂玛·菲赫里",
+  "island": "four-harbors",
+  "era": "非斯",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "法蒂玛·菲赫里的发髻或长发",
+    "法蒂玛·菲赫里的裙装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.88,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#4a3d5c",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "法蒂玛·菲赫里在非斯出资建立卡鲁因大学。传统把这件事记在859年。",
+    "topics": [
+      {
+        "title": "非斯",
+        "text": "学校在非斯。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B3%95%E8%92%82%E7%8E%9B%C2%B7%E8%8F%B2%E8%B5%AB%E9%87%8C"
+      },
+      {
+        "title": "卡鲁因",
+        "text": "卡鲁因大学与她的出资连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B3%95%E8%92%82%E7%8E%9B%C2%B7%E8%8F%B2%E8%B5%AB%E9%87%8C"
+      }
+    ]
+  }
+}

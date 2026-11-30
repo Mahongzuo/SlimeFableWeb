@@ -1,0 +1,47 @@
+{
+  "id": "joyce",
+  "order": 909,
+  "name": "詹姆斯·乔伊斯",
+  "island": "atlantis",
+  "era": "都柏林",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "詹姆斯·乔伊斯的手中的书",
+    "詹姆斯·乔伊斯的外套"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.92,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2f4f5c",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "詹姆斯·乔伊斯，1882年生于都柏林，1941年去世。他写《尤利西斯》。",
+    "topics": [
+      {
+        "title": "尤利西斯",
+        "text": "《尤利西斯》是他的长篇。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A9%B9%E5%A7%86%E6%96%AF%C2%B7%E4%B9%94%E4%BC%8A%E6%96%AF"
+      },
+      {
+        "title": "都柏林",
+        "text": "他生于都柏林。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A9%B9%E5%A7%86%E6%96%AF%C2%B7%E4%B9%94%E4%BC%8A%E6%96%AF"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "edwards",
+  "order": 637,
+  "name": "爱德华兹",
+  "island": "four-harbors",
+  "era": "新英格兰",
+  "field": "基督教",
+  "aliases": [
+    "乔纳森·爱德华兹"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "爱德华兹的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "乔纳森·爱德华兹，1703年生，1758年去世。他在北安普敦做牧师，后来担任普林斯顿学院院长。",
+    "topics": [
+      {
+        "title": "北安普敦",
+        "text": "他的堂区在北安普敦。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B9%94%E7%BA%B3%E6%A3%AE%C2%B7%E7%88%B1%E5%BE%B7%E5%8D%8E%E5%85%B9"
+      },
+      {
+        "title": "普林斯顿",
+        "text": "去世那一年，他刚接任学院院长。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B9%94%E7%BA%B3%E6%A3%AE%C2%B7%E7%88%B1%E5%BE%B7%E5%8D%8E%E5%85%B9"
+      }
+    ]
+  }
+}

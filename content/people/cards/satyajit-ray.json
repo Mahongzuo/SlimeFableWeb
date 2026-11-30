@@ -1,0 +1,47 @@
+{
+  "id": "satyajit-ray",
+  "order": 991,
+  "name": "萨蒂亚吉特·雷伊",
+  "island": "atlantis",
+  "era": "加尔各答",
+  "field": "表演",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "萨蒂亚吉特·雷伊的围巾",
+    "萨蒂亚吉特·雷伊的深色西装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.88,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c2830",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "萨蒂亚吉特·雷伊，1921年生于加尔各答，1992年去世。他导演阿普三部曲。",
+    "topics": [
+      {
+        "title": "阿普",
+        "text": "阿普三部曲是他的电影。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E8%92%82%E4%BA%9A%E5%90%89%E7%89%B9%C2%B7%E9%9B%B7%E4%BC%8A"
+      },
+      {
+        "title": "加尔各答",
+        "text": "他在加尔各答工作。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E8%92%82%E4%BA%9A%E5%90%89%E7%89%B9%C2%B7%E9%9B%B7%E4%BC%8A"
+      }
+    ]
+  }
+}

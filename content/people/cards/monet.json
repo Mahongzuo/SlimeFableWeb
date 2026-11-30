@@ -1,0 +1,48 @@
+{
+  "id": "monet",
+  "order": 47,
+  "name": "莫奈",
+  "island": "atlantis",
+  "era": "近现代",
+  "field": "绘画",
+  "aliases": [
+    "Claude Monet",
+    "克劳德·莫奈"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "宽檐草帽与白须",
+    "浅色外套和调色板"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.16,
+    "face": "round",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#f3f0e8",
+    "beard": "long",
+    "cap": "straw",
+    "dress": "jacket",
+    "cloth": "#d7d2c4",
+    "trim": "#7f9a78",
+    "accent": "#e7b3c8",
+    "tool": "palette",
+    "skin": "#f0d0b6"
+  },
+  "story": {
+    "intro": "1916年，莫奈在吉维尼加盖画室，画比两米更高的睡莲。伦敦国家美术馆的这一幅让水面铺满整张画。",
+    "topics": [
+      {
+        "title": "两间椭圆的房间",
+        "text": "馆方说明，这些巨幅原本想组成一整面装饰。他把其中二十二幅送给法国，1927年装进展现在巴黎橘园美术馆的两间椭圆形展厅。",
+        "source": "https://www.nationalgallery.org.uk/paintings/claude-monet-water-lilies"
+      },
+      {
+        "title": "看不见岸的那一张",
+        "text": "橘园的画里通常还有树和叶子帮助定位。国家美术馆的这一幅没有那些锚点，宽200.7厘米、长426.7厘米，画面是连成一片的水，签了名，年代标为1916年以后。",
+        "source": "https://www.nationalgallery.org.uk/paintings/claude-monet-water-lilies"
+      }
+    ]
+  }
+}

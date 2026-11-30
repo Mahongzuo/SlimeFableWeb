@@ -1,0 +1,52 @@
+{
+  "id": "zuo-zongtang",
+  "order": 219,
+  "name": "左宗棠",
+  "island": "cangque",
+  "era": "清",
+  "field": "将领",
+  "aliases": [
+    "季高"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾长须",
+    "深褐短褐与书册"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.08,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#6a6460",
+    "beard": "long",
+    "cap": "scholar",
+    "dress": "jacket",
+    "cloth": "#4a3b30",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》写左宗棠，字季高，湖南湘阴人。",
+    "topics": [
+      {
+        "title": "字季高",
+        "text": "本传写左宗棠，字季高，湖南湘阴人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7412"
+      },
+      {
+        "title": "父观澜",
+        "text": "同页写其父观澜。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7412"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "guo-ziyi",
+  "order": 210,
+  "name": "郭子仪",
+  "island": "cangque",
+  "era": "唐",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠长须",
+    "暗金短衣与折扇"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.2,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#6a6460",
+    "beard": "long",
+    "cap": "court",
+    "dress": "tunic",
+    "cloth": "#8a7040",
+    "trim": "#f0e2b0",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "broad",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》卷一百二十列传第七十是郭子仪。",
+    "topics": [
+      {
+        "title": "郭子仪的列传",
+        "text": "这一卷列着郭子仪。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B7120"
+      },
+      {
+        "title": "下一卷",
+        "text": "页上标出下一卷写仆固怀恩。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B7120"
+      }
+    ]
+  }
+}

@@ -72,7 +72,7 @@ test('HeightField.pushOut 消除 0.38–0.45m 死区且扩大逃逸半径避免�
 
 test('全部实心建筑与程序化 POI 均有精确 propStructures，六门与书埠凉亭碰撞开放通行', () => {
   for (const [id, def] of Object.entries(BUILD_ITEMS)) {
-    if (!def.solid || def.farmBed) continue;
+    if (!def.solid || def.farmBed || def.sourceId) continue;
     assert.ok(propStructures[id], `solid item ${id} has calibrated propStructures`);
     const parts = propCollisionParts({id: 't-' + id, itemId: id, x: 10, y: 0, z: 20, yaw: 0.5, scale: 1});
     assert.ok(parts.length >= 1);

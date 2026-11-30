@@ -1,0 +1,52 @@
+{
+  "id": "wang-chong",
+  "order": 252,
+  "name": "王充",
+  "island": "cangque",
+  "era": "东汉",
+  "field": "思想",
+  "aliases": [
+    "仲任"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发无冠",
+    "灰蓝短衣与书册"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 0.94,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "flyaway",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#6d7c86",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "left",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《后汉书》写王充字仲任，会稽上虞人。",
+    "topics": [
+      {
+        "title": "字仲任",
+        "text": "本传写王充字仲任，会稽上虞人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B749"
+      },
+      {
+        "title": "师事班彪",
+        "text": "同页写他师事扶风班彪。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B749"
+      }
+    ]
+  }
+}

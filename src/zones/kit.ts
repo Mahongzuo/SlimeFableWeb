@@ -1,4 +1,5 @@
 import {climateMaterial} from '../home/climate-material';
+import {homeSurfaceMaterial} from '../home/architecture-surfaces';
 import {SERIF, paperCard, tagTexture} from '../home/paper';
 import {createChunkedGrassISM} from '../home/foliage/grass-ism';
 import {createBroadleafTreesISM} from '../home/foliage/tree-ism';
@@ -23,7 +24,7 @@ export function signpost(z: ZoneContext, x: number, zz: number, yaw: number, tit
   g.userData.signTitle = title;
   const panelY = 1.75, panelHeight = .75, panelDepth = .16;
   const top = panelY - panelHeight / 2 + .045;
-  const wood = z.toon(0x8a6a48);
+  const wood = homeSurfaceMaterial('timber', 0x9c7950);
   for (const dx of [-.62, .62]) {
     const px = x + dx * Math.cos(yaw), pz = zz - dx * Math.sin(yaw);
     const foot = Math.min(g.position.y, signPostFoot(z.ground, px, pz, yaw, .08, .08)) - g.position.y;
@@ -80,8 +81,9 @@ export function trees(z: ZoneContext, spots: [number, number, number][], colors 
 export function fence(z: ZoneContext, pts: [number, number][], color = 0xe9dfc9, height = .8) {
   const {T} = z, posts: [number, number][] = [];
   for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.2)); for (let k = i === 1 ? 0 : 1; k <= n; k++) posts.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]); }
-  const g = new T.Group(); g.name = 'fence'; const mat = z.toon(color), m = new T.Matrix4(), q = new T.Quaternion();
-  const post = new T.InstancedMesh(new T.BoxGeometry(.1, height, .1).translate(0, height / 2, 0), mat, posts.length);
+  const g = new T.Group(); g.name = 'fence'; const m = new T.Matrix4(), q = new T.Quaternion();
+  const mat = homeSurfaceMaterial('paint', color, {mapping: 'box'});
+  const post = new T.InstancedMesh(new T.BoxGeometry(.1, height, .1).translate(0, height / 2, 0), homeSurfaceMaterial('paint', color), posts.length);
   posts.forEach(([x, zz], i) => { m.compose(new T.Vector3(x, z.ground(x, zz), zz), q, new T.Vector3(1, 1, 1)); post.setMatrixAt(i, m); });
   const rails = new T.InstancedMesh(new T.BoxGeometry(1, .07, .05), mat, (posts.length - 1) * 2);
   for (let i = 1; i < posts.length; i++) { const [ax, az] = posts[i - 1], [bx, bz] = posts[i], ya = z.ground(ax, az), yb = z.ground(bx, bz);

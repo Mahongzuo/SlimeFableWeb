@@ -1,0 +1,45 @@
+{
+  "id": "shen-kuo",
+  "order": 29,
+  "name": "沈括",
+  "island": "cangque",
+  "era": "宋",
+  "field": "笔记与博物",
+  "aliases": [
+    "沈存中"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆眼镜与短髭",
+    "青袍和手中的罗盘"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.05,
+    "face": "oval",
+    "hair": "parted",
+    "beard": "moustache",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#234e52",
+    "trim": "#d6c3a1",
+    "accent": "#8fb9a8",
+    "accessory": "glasses",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "沈括在退休后写成《梦溪笔谈》。书名来自他住处的园池。",
+    "topics": [
+      {
+        "title": "针为什么不指正北",
+        "text": "美国国会图书馆地图部的文章写道：1088年的《梦溪笔谈》描述了磁针罗盘，并写下磁北和地理上的正北之间有夹角。",
+        "source": "https://blogs.loc.gov/maps/2025/05/mapping-magnetism/"
+      },
+      {
+        "title": "一本什么都记的书",
+        "text": "美国科学促进会的介绍说，这部笔记写于1088年前后，内容跨过天文、数学、物理和地质，也包括磁针并不指向正北这件事。",
+        "source": "https://www.aaas.org/membership/scientia/shen-kuo-first-renaissance-man"
+      }
+    ]
+  }
+}

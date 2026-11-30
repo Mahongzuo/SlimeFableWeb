@@ -1,0 +1,49 @@
+{
+  "id": "akutagawa",
+  "order": 389,
+  "name": "芥川龙之介",
+  "island": "atlantis",
+  "era": "日本",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "清瘦眼镜",
+    "近黑西装抱书"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.78,
+    "face": "long",
+    "age": "young",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#1c1e22",
+    "trim": "#d7d1c6",
+    "accent": "#f4efe6",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "none",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "作者页写芥川龙之介，1892年至1927年，日本小说家。",
+    "topics": [
+      {
+        "title": "年份与称呼",
+        "text": "页首写1892年—1927年，并称日本小说家。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E8%8A%A5%E5%B7%9D%E9%BE%8D%E4%B9%8B%E4%BB%8B"
+      },
+      {
+        "title": "罗生门",
+        "text": "《罗生门》署他所作，译者鲁迅，收在《现代日本小说集》。",
+        "source": "https://zh.wikisource.org/wiki/%E7%BE%85%E7%94%9F%E9%96%80"
+      }
+    ]
+  }
+}

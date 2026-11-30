@@ -1,0 +1,52 @@
+{
+  "id": "shangguan-waner",
+  "order": 184,
+  "name": "上官婉儿",
+  "island": "cangque",
+  "era": "唐",
+  "field": "后妃与女主",
+  "aliases": [
+    "上官昭容"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "花冠高髻",
+    "浅红裙与折扇"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.9,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "young",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "flowers",
+    "dress": "dress",
+    "cloth": "#c4566a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "sash",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《新唐书》卷七十六写着上官昭容，名婉儿。",
+    "topics": [
+      {
+        "title": "名为婉儿",
+        "text": "这一节写上官昭容者，名婉儿。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%B0%E5%94%90%E6%9B%B8/%E5%8D%B7076"
+      },
+      {
+        "title": "仪之孙",
+        "text": "同页写她是西台侍郎仪之孙。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%B0%E5%94%90%E6%9B%B8/%E5%8D%B7076"
+      }
+    ]
+  }
+}

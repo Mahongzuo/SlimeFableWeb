@@ -1,0 +1,42 @@
+{
+  "id": "xin-fengxia",
+  "order": 452,
+  "name": "新凤霞",
+  "island": "cangque",
+  "era": "当代",
+  "field": "戏曲",
+  "aliases": [
+    "杨淑敏"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "齐耳短发",
+    "粉裙"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.8,
+    "presentation": "feminine",
+    "hair": "bob",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#e7b7c6",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "新凤霞，1927年生于天津，1998年去世。原名杨淑敏。她演评剧，《刘巧儿》是她的代表戏。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "她原名杨淑敏。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%87%A4%E9%9C%9E"
+      },
+      {
+        "title": "刘巧儿",
+        "text": "《刘巧儿》是她常演的评剧。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%87%A4%E9%9C%9E"
+      }
+    ]
+  }
+}

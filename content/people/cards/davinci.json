@@ -1,0 +1,47 @@
+{
+  "id": "davinci",
+  "order": 42,
+  "name": "达·芬奇",
+  "island": "atlantis",
+  "era": "文艺复兴",
+  "field": "绘画",
+  "aliases": [
+    "Leonardo da Vinci",
+    "莱奥纳多·达·芬奇"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "垂胸的长发与长须",
+    "褐袍和手卷"
+  ],
+  "look": {
+    "height": 1.76,
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#efeae2",
+    "beard": "long",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#6e4b3a",
+    "trim": "#d8c3a5",
+    "accent": "#9a3b2f",
+    "tool": "scroll",
+    "skin": "#c9a07a"
+  },
+  "story": {
+    "intro": "伦敦国家美术馆的《岩间圣母》是达·芬奇为米兰圣方济各大教堂画的祭坛画，画中圣母、幼年的施洗约翰、天使和婴儿基督跪在岩洞里。",
+    "topics": [
+      {
+        "title": "同一题材的两张画",
+        "text": "馆方说明，这幅约开始于1491或1492年，后来又在1506至1508年补画。它取代了更早的一幅同类作品，那一幅现在在巴黎卢浮宫。",
+        "source": "https://www.nationalgallery.org.uk/paintings/leonardo-da-vinci-the-virgin-of-the-rocks"
+      },
+      {
+        "title": "边缘为什么是软的",
+        "text": "同一篇说明指出，他把形体的边缘涂虚，让人物从岩洞的暗处浮出来；远处的山画成蓝色，利用颜色表现距离。画中的花并不是某一种真实的花，而是几种植物的混合。",
+        "source": "https://www.nationalgallery.org.uk/paintings/leonardo-da-vinci-the-virgin-of-the-rocks"
+      }
+    ]
+  }
+}

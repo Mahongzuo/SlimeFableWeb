@@ -1,0 +1,47 @@
+{
+  "id": "semmelweis",
+  "order": 858,
+  "name": "伊格纳兹·塞麦尔维斯",
+  "island": "atlantis",
+  "era": "维也纳",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "伊格纳兹·塞麦尔维斯的眼镜",
+    "伊格纳兹·塞麦尔维斯的深色西装"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.84,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "伊格纳兹·塞麦尔维斯，1818年生，1865年去世。他指出产褥热和医生不洁的手有关，主张检查前洗手。",
+    "topics": [
+      {
+        "title": "产褥热",
+        "text": "他把产褥热和医生的手联系到一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E6%A0%BC%E7%BA%B3%E5%85%B9%C2%B7%E5%A1%9E%E9%BA%A6%E5%B0%94%E7%BB%B4%E6%96%AF"
+      },
+      {
+        "title": "洗手",
+        "text": "他主张检查产妇之前先洗手。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E6%A0%BC%E7%BA%B3%E5%85%B9%C2%B7%E5%A1%9E%E9%BA%A6%E5%B0%94%E7%BB%B4%E6%96%AF"
+      }
+    ]
+  }
+}

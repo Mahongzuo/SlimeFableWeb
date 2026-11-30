@@ -1,0 +1,50 @@
+{
+  "id": "qi-baishi",
+  "order": 292,
+  "name": "齐白石",
+  "island": "cangque",
+  "era": "近代",
+  "field": "书画",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白发长须",
+    "青衫与画板"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.05,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#d9d3c8",
+    "beard": "long",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#6e8b74",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "palette",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《齐白石年谱》序一的作者是胡适，写于1949年。",
+    "topics": [
+      {
+        "title": "胡适的序",
+        "text": "这篇序的作者是胡适，写于1949年。",
+        "source": "https://zh.wikisource.org/wiki/%E9%BD%8A%E7%99%BD%E7%9F%B3%E5%B9%B4%E8%AD%9C/%E5%BA%8F%E4%B8%80"
+      },
+      {
+        "title": "民国三十五年",
+        "text": "文中写到民国三十五年秋天的齐白石。",
+        "source": "https://zh.wikisource.org/wiki/%E9%BD%8A%E7%99%BD%E7%9F%B3%E5%B9%B4%E8%AD%9C/%E5%BA%8F%E4%B8%80"
+      }
+    ]
+  }
+}

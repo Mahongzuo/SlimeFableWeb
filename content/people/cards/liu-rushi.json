@@ -1,0 +1,50 @@
+{
+  "id": "liu-rushi",
+  "order": 281,
+  "name": "柳如是",
+  "island": "cangque",
+  "era": "明末",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发簪花",
+    "暗赤外衣与笔"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.88,
+    "presentation": "feminine",
+    "face": "angular",
+    "age": "young",
+    "hair": "long",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#8d2430",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "hairpin",
+    "tool": "brush",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《柳如是集》的作者署柳如是。",
+    "topics": [
+      {
+        "title": "作者柳如是",
+        "text": "这一集的作者署柳如是，并标明明末清初。",
+        "source": "https://zh.wikisource.org/wiki/%E6%9F%B3%E5%A6%82%E6%98%AF%E9%9B%86"
+      },
+      {
+        "title": "戊寅草",
+        "text": "开卷题作戊寅草。",
+        "source": "https://zh.wikisource.org/wiki/%E6%9F%B3%E5%A6%82%E6%98%AF%E9%9B%86"
+      }
+    ]
+  }
+}

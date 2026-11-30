@@ -1,7 +1,9 @@
+import {playCue} from '../../audio/effects';
 import * as T from 'three';
 import {personById,type Person} from '../../../content/people';
 import {journal,meetPerson,visitSchedule,type Visit} from '../../life/people';
 import {beijingDay} from '../../game/home-rewards';
+import {recordRoutineAction} from '../../life/daily-routine';
 import type {LifeData} from '../../life/state';
 import type {Vec} from '../../slime/types';
 import type {SlimeCharacter} from '../../slime/character';
@@ -226,7 +228,7 @@ export class HistoryVisitors{
       const p=personById.get(id)!;
       spots.push({id:'person-'+id,position:[g.position.x,g.position.y,g.position.z],radius:a.follower?1.35:2.65,
         prompt:()=>({title:journal(this.host.life).known[id]?p.name:'未知访客',sub:'按 F 或点按交谈'}),act:()=>{
-          if(meetPerson(this.host.life,id,beijingDay())){this.host.save();this.host.toast('初识'+p.name+' · 图鉴已收录 · 贝壳 +3');}
+          if(meetPerson(this.host.life,id,beijingDay())){const ev=recordRoutineAction(this.host.life,'people_meet');playCue('friend');this.host.save();this.host.toast('初识'+p.name+' · 图鉴已收录 · 贝壳 +3'+(ev.completedTasks.length?' · 今日日常完成！':''));}
           void this.panel.detail(p);
         }});
     }

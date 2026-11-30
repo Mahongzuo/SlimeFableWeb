@@ -1,0 +1,49 @@
+{
+  "id": "zheng-xie",
+  "order": 106,
+  "name": "郑燮",
+  "island": "cangque",
+  "era": "清",
+  "field": "书画",
+  "aliases": [
+    "郑板桥",
+    "Zheng Xie"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "瘦须与方巾",
+    "竹色袍与笔"
+  ],
+  "look": {
+    "height": 1.77,
+    "build": 0.82,
+    "face": "angular",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#6a6458",
+    "beard": "pointed",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#5a7a48",
+    "trim": "#1c1c1c",
+    "accent": "#f3ecdf",
+    "accessory": "none",
+    "tool": "brush",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《竹石》的作者栏写着郑燮。",
+    "topics": [
+      {
+        "title": "竹石",
+        "text": "这一页作者栏写着郑燮。",
+        "source": "https://zh.wikisource.org/wiki/%E7%AB%B9%E7%9F%B3"
+      },
+      {
+        "title": "单独成页",
+        "text": "这首诗在文库里自己占一页。",
+        "source": "https://zh.wikisource.org/wiki/%E7%AB%B9%E7%9F%B3"
+      }
+    ]
+  }
+}

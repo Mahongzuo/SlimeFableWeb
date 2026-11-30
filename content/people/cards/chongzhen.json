@@ -1,0 +1,49 @@
+{
+  "id": "chongzhen",
+  "order": 159,
+  "name": "崇祯帝",
+  "island": "cangque",
+  "era": "明",
+  "field": "帝王",
+  "aliases": [
+    "庄烈帝"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "窄身暗袍",
+    "清瘦无须"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.76,
+    "face": "angular",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#2a2428",
+    "trim": "#a89878",
+    "accent": "#f4efe4",
+    "accessory": "none",
+    "tool": "scroll",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "维基文库《明史》卷二十四是庄烈帝本纪，页上有崇祯年号。",
+    "topics": [
+      {
+        "title": "庄烈帝本纪",
+        "text": "这一卷题为庄烈帝二。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B724"
+      },
+      {
+        "title": "崇祯年号",
+        "text": "同一页写到崇祯。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B724"
+      }
+    ]
+  }
+}

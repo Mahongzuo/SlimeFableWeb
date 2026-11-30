@@ -1,0 +1,49 @@
+{
+  "id": "wahhab",
+  "order": 711,
+  "name": "瓦哈卜",
+  "island": "four-harbors",
+  "era": "内志",
+  "field": "伊斯兰教",
+  "aliases": [
+    "穆罕默德·伊本·阿卜杜勒·瓦哈卜"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "瓦哈卜的缠头",
+    "瓦哈卜的长髯"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.88,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#6b5434",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "穆罕默德·伊本·阿卜杜勒·瓦哈卜，1703年生，1792年去世。他在内志讲学。瓦哈比派以他的名字称呼。",
+    "topics": [
+      {
+        "title": "内志",
+        "text": "他在阿拉伯半岛的内志讲学。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%A9%86%E7%BD%95%E9%BB%98%E5%BE%B7%C2%B7%E6%9C%AC%C2%B7%E9%98%BF%E5%8D%9C%E6%9D%9C%E5%8B%92%C2%B7%E7%93%A6%E5%93%88%E5%8D%9C"
+      },
+      {
+        "title": "名称",
+        "text": "瓦哈比派用他的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%A9%86%E7%BD%95%E9%BB%98%E5%BE%B7%C2%B7%E6%9C%AC%C2%B7%E9%98%BF%E5%8D%9C%E6%9D%9C%E5%8B%92%C2%B7%E7%93%A6%E5%93%88%E5%8D%9C"
+      }
+    ]
+  }
+}

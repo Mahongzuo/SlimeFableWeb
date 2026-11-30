@@ -1,0 +1,40 @@
+{
+  "id": "gampopa",
+  "order": 517,
+  "name": "冈波巴",
+  "island": "four-harbors",
+  "era": "宋",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#243044",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "冈波巴，1079年生，1153年去世。他先学医，后来出家，师从米拉日巴。",
+    "topics": [
+      {
+        "title": "先学医",
+        "text": "出家之前，他以医为业。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%86%88%E6%B3%A2%E5%B7%B4"
+      },
+      {
+        "title": "师承",
+        "text": "他后来师从米拉日巴。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%86%88%E6%B3%A2%E5%B7%B4"
+      }
+    ]
+  }
+}

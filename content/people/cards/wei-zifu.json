@@ -1,0 +1,50 @@
+{
+  "id": "wei-zifu",
+  "order": 188,
+  "name": "卫子夫",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "后妃与女主",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "双辫无冠",
+    "杏黄裙与长带"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.88,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "young",
+    "hair": "braids",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "ruqun",
+    "cloth": "#c48a6a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "sash",
+    "tool": "none",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《史记》和《汉书》都写到卫子夫。",
+    "topics": [
+      {
+        "title": "外戚世家",
+        "text": "史记外戚世家写到卫子夫。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7049"
+      },
+      {
+        "title": "外戚传",
+        "text": "汉书卷九十七上也写到卫子夫。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7097%E4%B8%8A"
+      }
+    ]
+  }
+}

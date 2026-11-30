@@ -1,0 +1,47 @@
+{
+  "id": "vitruvius",
+  "order": 968,
+  "name": "维特鲁威",
+  "island": "atlantis",
+  "era": "罗马",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "维特鲁威的图板",
+    "维特鲁威的西装"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.84,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a4450",
+    "accessory": "none",
+    "tool": "slate"
+  },
+  "story": {
+    "intro": "维特鲁威是公元前一世纪的罗马建筑师。他写《建筑十书》。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《建筑十书》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BB%B4%E7%89%B9%E9%B2%81%E5%A8%81"
+      },
+      {
+        "title": "年代",
+        "text": "他生活在公元前一世纪。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BB%B4%E7%89%B9%E9%B2%81%E5%A8%81"
+      }
+    ]
+  }
+}

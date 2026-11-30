@@ -1,3 +1,4 @@
+import {output} from '../audio/mix';
 import {elementForKey} from '../slime/elements';
 import './ability.css';
 import * as T from 'three';
@@ -74,7 +75,7 @@ function ringPeaceBell(){
    const osc=audio.createOscillator(),gain=audio.createGain();
    osc.frequency.value=hz;gain.gain.setValueAtTime(.0001,now);
    gain.gain.exponentialRampToValueAtTime(volume,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+length);
-   osc.connect(gain).connect(audio.destination);osc.start(now);osc.stop(now+length);
+   osc.connect(gain).connect(output(audio,'effects'));osc.start(now);osc.stop(now+length);
  }
  setTimeout(()=>{void audio.close();},4000);
 }

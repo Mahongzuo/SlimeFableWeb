@@ -3,7 +3,7 @@ import {resolveElementReaction, type ReactionResult, type SkillDef} from './skil
 import {Pose,Vec,clamp,idlePose,smooth} from './types';
 export interface CombatTarget {id:number;name?:string;position:Vec;health:number;maxHealth:number;hitFlash:number;hits:number;respawnAt:number;lastElement:number;aura:number|null;auraUntil:number}
 export interface SwingStartEvent {element:number;comboIndex:number;forward:Vec;duration:number;name:string;isFinisher:boolean}
-export interface SwingAreaEvent {element:number;comboIndex:number;origin:Vec;forward:Vec;range:number;radius:number;shape:string;exec:string;isFinisher:boolean}
+export interface SwingAreaEvent {element:number;comboIndex:number;origin:Vec;forward:Vec;range:number;radius:number;shape:string;exec:string;isFinisher:boolean;contact?:boolean}
 export type TargetHitCallback=(t:CombatTarget,damage:number,element:number,reaction:ReactionResult|null)=>void;
 export function isSelfSkill(def: SkillDef) {
  return def.range===0||def.archetype==='sweep'||def.archetype==='dome'||def.archetype==='vortex';
@@ -23,15 +23,16 @@ export function stopAtMeleeTarget(move:Vec, origin:Vec, target:Vec) {
  if(over>0){move[0]-=nx*over;move[2]-=nz*over;}
 }
 export class Combat {
- index=-1;age=0;active=false;queued=false;idle=0;element=DEFAULT_ELEMENT;direction:Vec=[0,0,-1];hitTargets=new Set<number>();areaDispatched=false;totalHits=0;lastName='';
+ index=-1;age=0;active=false;private queued?:{element:number;forward:Vec};idle=0;element=DEFAULT_ELEMENT;direction:Vec=[0,0,-1];hitTargets=new Set<number>();areaDispatched=false;totalHits=0;lastName='';
  targets:CombatTarget[];
  nextHitMultiplier?:(target:CombatTarget)=>number;
- nextSwingDirection?:()=>Vec|undefined;
+ nextSwingDirection?:(element:number)=>Vec|undefined;
  onSwingStart?:(ev:SwingStartEvent)=>void;
- onSwingArea?:(ev:SwingAreaEvent)=>void;
+ onSwingArea?:(ev:SwingAreaEvent,damage:number)=>void;
+ isRangedPrimary?:(element:number)=>boolean;
  constructor(positions:Vec[]=[],private respawn=true){this.targets=positions.map((position,id)=>({id,position:[...position],health:120,maxHealth:120,hitFlash:0,hits:0,respawnAt:0,lastElement:0,aura:null,auraUntil:0}));}
 
- reset(){this.active=false;this.queued=false;this.index=-1;this.age=0;this.idle=0;this.areaDispatched=false;for(const t of this.targets){t.health=t.maxHealth;t.hitFlash=0;t.respawnAt=0;t.hits=0;t.aura=null;t.auraUntil=0}this.totalHits=0}
+ reset(){this.active=false;this.clearQueuedAttack();this.index=-1;this.age=0;this.idle=0;this.areaDispatched=false;for(const t of this.targets){t.health=t.maxHealth;t.hitFlash=0;t.respawnAt=0;t.hits=0;t.aura=null;t.auraUntil=0}this.totalHits=0}
  /** Applies damage + elemental aura + 11 UE elemental reactions to a single target. */
  applyHitToTarget(t:CombatTarget,baseDamage:number,element:number,time:number,onHit:TargetHitCallback){
   if(t.health<=0)return;
@@ -62,15 +63,20 @@ export class Combat {
   }
   return count;
  }
+ clearQueuedAttack(){this.queued=undefined;}
  attack(element:number,forward:Vec){
-  if(this.active){const c=combos[this.element][this.index];if(this.age>=c.hitStart)this.queued=true;return}
+  if(this.active){
+   const c=combos[this.element][this.index];
+   if(element!==this.element||this.age>=c.hitStart)this.queued={element,forward:[...forward]};
+   return;
+  }
   this.index=this.idle>1||element!==this.element?-1:this.index;
   this.index=(this.index+1)%4;
   this.element=element;
   this.direction=[...forward];
   this.age=0;
   this.active=true;
-  this.queued=false;
+  this.clearQueuedAttack();
   this.areaDispatched=false;
   this.hitTargets.clear();
   const c=combos[element][this.index];
@@ -92,13 +98,14 @@ export class Combat {
   else if(c.pose==='UpperStretch')pose.stretch=[1+intensity*.3,1+intensity*.95,1-intensity*.12];
   else pose.stretch=[1+intensity*1.4,1-intensity*.20,1-intensity*.25];
   let lunge=0;
-  if(this.age>=c.hitStart&&this.age<=c.hitEnd){
-   lunge=(this.index===3?.4:.7)*dt/(c.hitEnd-c.hitStart);
+  const ranged=this.isRangedPrimary?.(this.element);
+  if(this.age>=c.hitStart&&(this.age<=c.hitEnd||ranged&&!this.areaDispatched)){
+   if(!ranged)lunge=(this.index===3?.4:.7)*dt/(c.hitEnd-c.hitStart);
    if(!this.areaDispatched){
     this.areaDispatched=true;
-    this.onSwingArea?.({element:this.element,comboIndex:this.index,origin:[...position],forward:[...this.direction],range:c.range,radius:c.radius,shape:c.shape,exec:c.exec,isFinisher:this.index===3});
+    this.onSwingArea?.({element:this.element,comboIndex:this.index,origin:[...position],forward:[...this.direction],range:c.range,radius:c.radius,shape:c.shape,exec:c.exec,isFinisher:this.index===3},c.damage);
    }
-   for(const t of this.targets){
+   if(!ranged)for(const t of this.targets){
     if(t.health<=0||this.hitTargets.has(t.id))continue;
     const dx=t.position[0]-position[0],dz=t.position[2]-position[2],dy=t.position[1]-position[1];
     const along=dx*this.direction[0]+dz*this.direction[2],side=Math.abs(dx*this.direction[2]-dz*this.direction[0]);
@@ -109,7 +116,13 @@ export class Combat {
     }
    }
   }
-  if(this.age>=c.hitEnd+c.recovery){const queued=this.queued;this.active=false;this.idle=0;if(queued)this.attack(this.element,this.nextSwingDirection?.()??this.direction)}
+  if(this.age>=c.hitEnd+c.recovery){
+   const queued=this.queued;this.active=false;this.idle=0;
+   if(queued){
+    const forward=this.nextSwingDirection?.(queued.element)??(queued.element===this.element?this.direction:queued.forward);
+    this.attack(queued.element,forward);
+   }
+  }
   return {pose,lunge};
  }
  blocked: (a:Vec,b:Vec)=>boolean=()=>false;

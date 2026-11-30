@@ -1,0 +1,47 @@
+{
+  "id": "hasan-basri",
+  "order": 699,
+  "name": "哈桑·巴士里",
+  "island": "four-harbors",
+  "era": "巴士拉",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "哈桑·巴士里的念珠",
+    "哈桑·巴士里的长袍"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.92,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#4a4034",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "哈桑·巴士里，642年生，728年去世。他在巴士拉讲道，后来的苦行传统常追溯到他。",
+    "topics": [
+      {
+        "title": "巴士拉",
+        "text": "他在巴士拉讲道。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E6%A1%91%C2%B7%E5%B7%B4%E5%A3%AB%E9%87%8C"
+      },
+      {
+        "title": "年份",
+        "text": "他于728年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E6%A1%91%C2%B7%E5%B7%B4%E5%A3%AB%E9%87%8C"
+      }
+    ]
+  }
+}

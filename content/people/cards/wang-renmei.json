@@ -1,0 +1,40 @@
+{
+  "id": "wang-renmei",
+  "order": 504,
+  "name": "王人美",
+  "island": "cangque",
+  "era": "当代",
+  "field": "电影",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "齐肩短发",
+    "海军蓝外套"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bob",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#243858",
+    "age": "young"
+  },
+  "story": {
+    "intro": "王人美，1914年生于长沙，1987年去世。她出演《渔光曲》，这首片子在1935年的莫斯科电影节得过奖。",
+    "topics": [
+      {
+        "title": "长沙人",
+        "text": "她生于长沙。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%8B%E4%BA%BA%E7%BE%8E"
+      },
+      {
+        "title": "渔光曲",
+        "text": "《渔光曲》是她的代表影片。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%8B%E4%BA%BA%E7%BE%8E"
+      }
+    ]
+  }
+}

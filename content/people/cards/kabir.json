@@ -1,0 +1,42 @@
+{
+  "id": "kabir",
+  "order": 587,
+  "name": "加比尔",
+  "island": "four-harbors",
+  "era": "北印度",
+  "field": "印度教",
+  "aliases": [
+    "卡比尔"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "加比尔的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.77,
+    "build": 0.9,
+    "skin": "#8d5a3c",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#c4782a",
+    "accessory": "beads",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "加比尔大约生活在十五世纪，是瓦拉纳西的织工。他的诗后来被锡克教和印度教都收录。",
+    "topics": [
+      {
+        "title": "织工",
+        "text": "他以织布为业。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A1%E6%AF%94%E5%B0%94"
+      },
+      {
+        "title": "收录",
+        "text": "锡克教的经典里收有他的诗。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A1%E6%AF%94%E5%B0%94"
+      }
+    ]
+  }
+}

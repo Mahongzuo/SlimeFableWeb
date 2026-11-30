@@ -1,0 +1,52 @@
+{
+  "id": "sun-yat-sen",
+  "order": 239,
+  "name": "孙中山",
+  "island": "cangque",
+  "era": "近代",
+  "field": "政治",
+  "aliases": [
+    "孙文"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "侧分无冠",
+    "深色短褐"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.98,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2a3138",
+    "trim": "#d9d3c8",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "none",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库有一篇1925年3月23日的记事，写到孙文。",
+    "topics": [
+      {
+        "title": "记事的日期",
+        "text": "这一页写着1925年3月23日。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AD%AB%E6%96%87"
+      },
+      {
+        "title": "署名为记者",
+        "text": "同页的署名是记者，并写到孙文。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AD%AB%E6%96%87"
+      }
+    ]
+  }
+}

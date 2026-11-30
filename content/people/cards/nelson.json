@@ -1,0 +1,47 @@
+{
+  "id": "nelson",
+  "order": 795,
+  "name": "纳尔逊",
+  "island": "atlantis",
+  "era": "特拉法尔加",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "纳尔逊的短外套",
+    "纳尔逊的腰间的带子"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.0,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "纳尔逊是英国海军将领，1805年在特拉法尔加去世。",
+    "topics": [
+      {
+        "title": "海军",
+        "text": "他是英国海军将领。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%9C%8D%E9%9B%B7%E8%82%96%C2%B7%E7%BA%B3%E5%B0%94%E9%80%8A"
+      },
+      {
+        "title": "年份",
+        "text": "1805年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%9C%8D%E9%9B%B7%E8%82%96%C2%B7%E7%BA%B3%E5%B0%94%E9%80%8A"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "ippen",
+  "order": 537,
+  "name": "一遍",
+  "island": "four-harbors",
+  "era": "镰仓",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.8,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#4a3b2a",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "一遍，1239年生，1289年去世。他创立时宗，游行诸国。",
+    "topics": [
+      {
+        "title": "时宗",
+        "text": "时宗从他传下来。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%80%E9%81%8D"
+      },
+      {
+        "title": "游行",
+        "text": "他带着弟子在各地走动。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%80%E9%81%8D"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "tubman",
+  "order": 824,
+  "name": "哈里特·塔布曼",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "哈里特·塔布曼的发髻或长发",
+    "哈里特·塔布曼的裙装"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.92,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3d4c6b",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "哈里特·塔布曼，约1822年生，1913年去世。她多次带领被奴役的人离开南方。",
+    "topics": [
+      {
+        "title": "离开",
+        "text": "她带领的人是要离开奴役。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E8%8E%89%E7%89%B9%C2%B7%E5%A1%94%E5%B8%83%E6%9B%BC"
+      },
+      {
+        "title": "年份",
+        "text": "1913年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E8%8E%89%E7%89%B9%C2%B7%E5%A1%94%E5%B8%83%E6%9B%BC"
+      }
+    ]
+  }
+}

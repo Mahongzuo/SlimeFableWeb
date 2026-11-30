@@ -1,0 +1,40 @@
+{
+  "id": "zhu-kezhen",
+  "order": 463,
+  "name": "竺可桢",
+  "island": "cangque",
+  "era": "当代",
+  "field": "科学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "圆眼镜",
+    "藏青长衫抱书"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.86,
+    "hair": "parted",
+    "dress": "scholar",
+    "cloth": "#243656",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "竺可桢，1890年生于浙江绍兴，1974年在北京去世。他研究气象和物候，1936年起长期担任浙江大学校长。",
+    "topics": [
+      {
+        "title": "浙江大学",
+        "text": "1936年后，他担任浙江大学校长。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%AB%BA%E5%8F%AF%E6%A1%A2"
+      },
+      {
+        "title": "物候",
+        "text": "他留下物候观测记录，用来看气候。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%AB%BA%E5%8F%AF%E6%A1%A2"
+      }
+    ]
+  }
+}

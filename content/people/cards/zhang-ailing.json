@@ -1,0 +1,41 @@
+{
+  "id": "zhang-ailing",
+  "order": 422,
+  "name": "张爱玲",
+  "island": "cangque",
+  "era": "民国",
+  "field": "文学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "波浪长发花冠",
+    "暗红旗袍与胸针"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.78,
+    "presentation": "feminine",
+    "hair": "waves",
+    "cap": "flowers",
+    "dress": "dress",
+    "cloth": "#7a2438",
+    "accessory": "brooch",
+    "beard": "none",
+    "age": "young"
+  },
+  "story": {
+    "intro": "张爱玲，1920年生于上海，1995年在洛杉矶去世。她写小说，作品集名为《传奇》，其中有《倾城之恋》。",
+    "topics": [
+      {
+        "title": "上海出生",
+        "text": "她1920年生于上海。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%A0%E7%88%B1%E7%8E%B2"
+      },
+      {
+        "title": "书名",
+        "text": "小说集题为《传奇》，《倾城之恋》是其中一篇。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%A0%E7%88%B1%E7%8E%B2"
+      }
+    ]
+  }
+}

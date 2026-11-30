@@ -1,0 +1,47 @@
+{
+  "id": "trajan",
+  "order": 763,
+  "name": "图拉真",
+  "island": "atlantis",
+  "era": "罗马",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "图拉真的冠冕",
+    "图拉真的袍服"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#5c4a32",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "图拉真是罗马皇帝，117年去世。罗马城有以他命名的广场和石柱。",
+    "topics": [
+      {
+        "title": "广场",
+        "text": "图拉真广场在罗马。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9B%BE%E6%8B%89%E7%9C%9F"
+      },
+      {
+        "title": "石柱",
+        "text": "图拉真柱也在罗马。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9B%BE%E6%8B%89%E7%9C%9F"
+      }
+    ]
+  }
+}

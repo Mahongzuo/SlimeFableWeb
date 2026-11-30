@@ -1,0 +1,48 @@
+{
+  "id": "puyi",
+  "order": 167,
+  "name": "溥仪",
+  "island": "cangque",
+  "era": "清",
+  "field": "帝王",
+  "aliases": [
+    "宣统"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "更瘦的少年",
+    "素袍持卷"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.7,
+    "face": "oval",
+    "age": "young",
+    "hair": "parted",
+    "hairColor": "#1c140f",
+    "beard": "none",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#f3efe4",
+    "trim": "#1a3058",
+    "accent": "#c8a45a",
+    "accessory": "none",
+    "tool": "book",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》有宣统皇帝本纪，页上写到溥仪。",
+    "topics": [
+      {
+        "title": "宣统本纪",
+        "text": "这一卷题为宣统皇帝本纪。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B725"
+      },
+      {
+        "title": "名溥仪",
+        "text": "同一页写到溥仪。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B725"
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "machiavelli",
+  "order": 399,
+  "name": "马基雅维利",
+  "island": "atlantis",
+  "era": "意大利",
+  "field": "思想",
+  "aliases": [
+    "墨迦伏勒"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "短须偏分",
+    "褐袍持卷"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.9,
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#5c4030",
+    "trim": "#e2d0aa",
+    "accent": "#f6efe2",
+    "accessory": "none",
+    "tool": "scroll",
+    "beard": "short",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "严复《孟德斯鸠传》用墨迦伏勒称呼他。",
+    "topics": [
+      {
+        "title": "译名",
+        "text": "传里写作墨迦伏勒。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AD%9F%E5%BE%B7%E6%96%AF%E9%B3%A9%E5%82%B3"
+      },
+      {
+        "title": "同句里的位置",
+        "text": "同句把他和郝伯思、洛克、孟德斯鸠一起列为论治道的人，并标在意大利。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AD%9F%E5%BE%B7%E6%96%AF%E9%B3%A9%E5%82%B3"
+      }
+    ]
+  }
+}

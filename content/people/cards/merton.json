@@ -1,0 +1,47 @@
+{
+  "id": "merton",
+  "order": 736,
+  "name": "托马斯·默顿",
+  "island": "four-harbors",
+  "era": "肯塔基",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "托马斯·默顿的剃发会衣",
+    "托马斯·默顿的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.88,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#3d4c6b",
+    "accessory": "none",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "托马斯·默顿，1915年生，1968年在曼谷去世。他是肯塔基革责玛尼的特拉普会修士，写《七重山》。",
+    "topics": [
+      {
+        "title": "修院",
+        "text": "修道院在肯塔基的革责玛尼。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%89%98%E9%A9%AC%E6%96%AF%C2%B7%E9%BB%98%E9%A1%BF"
+      },
+      {
+        "title": "书名",
+        "text": "《七重山》写他进入修院的经过。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%89%98%E9%A9%AC%E6%96%AF%C2%B7%E9%BB%98%E9%A1%BF"
+      }
+    ]
+  }
+}

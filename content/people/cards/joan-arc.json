@@ -1,0 +1,41 @@
+{
+  "id": "joan-arc",
+  "order": 650,
+  "name": "贞德",
+  "island": "four-harbors",
+  "era": "法国",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "贞德的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.8,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "dress",
+    "cloth": "#6a3a58",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "贞德，1412年生于栋雷米，1431年在鲁昂受审后被处死。",
+    "topics": [
+      {
+        "title": "栋雷米",
+        "text": "她的家乡是栋雷米。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E5%A5%B3%E8%B4%9E%E5%BE%B7"
+      },
+      {
+        "title": "鲁昂",
+        "text": "1431年的审判在鲁昂。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E5%A5%B3%E8%B4%9E%E5%BE%B7"
+      }
+    ]
+  }
+}

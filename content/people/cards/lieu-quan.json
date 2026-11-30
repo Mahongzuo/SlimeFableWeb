@@ -1,0 +1,40 @@
+{
+  "id": "lieu-quan",
+  "order": 562,
+  "name": "了观",
+  "island": "four-harbors",
+  "era": "后黎",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#3d3428",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "了观，约1670年生，1742年去世。他在越南中兴临济宗，这一支称为了观派。",
+    "topics": [
+      {
+        "title": "临济",
+        "text": "他传的是临济宗。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%86%E8%A7%82"
+      },
+      {
+        "title": "了观派",
+        "text": "越南临济后来多从了观这一派算起。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%86%E8%A7%82"
+      }
+    ]
+  }
+}

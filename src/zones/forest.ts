@@ -1,4 +1,4 @@
-import {nativeBuildingMaterial} from '../home/architecture-surfaces';
+import {homeSurfaceMaterial, nativeBuildingMaterial} from '../home/architecture-surfaces';
 import {approachWear} from '../home/preserve-trails';
 import {slopedWaterLevel,valleyWater} from './lake-water';
 import {pathDistance} from '../world/map';
@@ -96,7 +96,7 @@ export const forest: ZoneBuilder = z => {
       }
       if(!poses.length)continue;
       const bark=batch('meadow-'+kind+'-bark',shape.trunk,0xffffff,poses);
-      bark.material=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});bark.userData.walkThrough=true;
+      bark.material=homeSurfaceMaterial('bark', 0xffffff, {vertexColors:true,mapping:'vertical'});bark.userData.walkThrough=true;
       const foliage=batch('meadow-'+kind+'-leaf',shape.canopy,0xffffff,poses);
       foliage.material=new T.MeshStandardMaterial({vertexColors:true,roughness:.88,side:T.DoubleSide});
       windy(z,foliage.material,.011);

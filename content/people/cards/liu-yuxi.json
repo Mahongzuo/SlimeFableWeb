@@ -1,0 +1,47 @@
+{
+  "id": "liu-yuxi",
+  "order": 97,
+  "name": "刘禹锡",
+  "island": "cangque",
+  "era": "唐",
+  "field": "诗歌",
+  "aliases": [
+    "刘梦得",
+    "Liu Yuxi"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "儒巾与短髭",
+    "茶色袍与扇"
+  ],
+  "look": {
+    "height": 1.76,
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#3a2a1c",
+    "beard": "moustache",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#8a6234",
+    "trim": "#f0e6d0",
+    "accent": "#efe8dc",
+    "accessory": "sash",
+    "tool": "fan"
+  },
+  "story": {
+    "intro": "维基文库的《陋室铭》作者栏是刘禹锡；《秋词》另有一页标在刘禹锡名下。",
+    "topics": [
+      {
+        "title": "陋室铭",
+        "text": "这一页作者栏写着刘禹锡。",
+        "source": "https://zh.wikisource.org/wiki/%E9%99%8B%E5%AE%A4%E9%8A%98"
+      },
+      {
+        "title": "秋词",
+        "text": "文库把一页《秋词》标在刘禹锡名下，不和同题的别家混在一起。",
+        "source": "https://zh.wikisource.org/wiki/%E7%A7%8B%E8%A9%9E_(%E5%8A%89%E7%A6%B9%E9%8C%AB)"
+      }
+    ]
+  }
+}

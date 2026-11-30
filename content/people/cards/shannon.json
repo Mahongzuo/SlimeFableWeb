@@ -1,0 +1,47 @@
+{
+  "id": "shannon",
+  "order": 886,
+  "name": "克劳德·香农",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "克劳德·香农的眼镜",
+    "克劳德·香农的西装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.88,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "克劳德·香农，1916年生，2001年去世。他写《通信的数学理论》，信息论从这里起头。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《通信的数学理论》是他的论文。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E5%8A%B3%E5%BE%B7%C2%B7%E9%A6%99%E5%86%9C"
+      },
+      {
+        "title": "信息论",
+        "text": "信息论从这个题目起头。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E5%8A%B3%E5%BE%B7%C2%B7%E9%A6%99%E5%86%9C"
+      }
+    ]
+  }
+}

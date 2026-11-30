@@ -11,9 +11,11 @@ type Species='fish-koi'|'fish-stream-trout';
 interface School {key:string;id:Species;x:number;z:number;level:number;rx:number;rz:number;size:number;river?:boolean}
 export function lotusPond(tile:ExpandedTile){
   const slot=slotForTile(tile);
-  if(!slot||tile.theme!=='jiangnan')return null;
+  if(!slot||tile.blank||tile.theme!=='jiangnan')return null;
   const x=(slot.min[0]+slot.max[0])/2,z=(slot.min[1]+slot.max[1])/2;
-  return {x,z,level:expansionHeight(x,z,slot,tile.theme)+.18,radius:Math.min(slot.max[0]-slot.min[0],slot.max[1]-slot.min[1])*.20};
+  const radius=Math.min(slot.max[0]-slot.min[0],slot.max[1]-slot.min[1])*.20;
+  if(slot.studio&&[[0,0],[-.25,0],[.25,0],[0,-.25],[0,.25]].some(([dx,dz])=>slot.studio!.sample(x+dx*radius,z+dz*radius).water===null))return null;
+  return {x,z,level:expansionHeight(x,z,{...slot,studio:undefined},tile.theme)+.18,radius:Math.min(slot.max[0]-slot.min[0],slot.max[1]-slot.min[1])*.20};
 }
 
 // Fallback procedural mesh kept for instant visibility before GLBs stream in & headless Node tests.

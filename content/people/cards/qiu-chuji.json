@@ -1,0 +1,51 @@
+{
+  "id": "qiu-chuji",
+  "order": 363,
+  "name": "丘处机",
+  "island": "four-harbors",
+  "era": "元",
+  "field": "道教",
+  "aliases": [
+    "长春子"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "行旅帽与道髻",
+    "青灰袍挂珠拄杖"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.94,
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "cap": "traveller",
+    "dress": "cross-robe",
+    "cloth": "#24383a",
+    "trim": "#d8c8a4",
+    "accent": "#f4efe4",
+    "accessory": "beads",
+    "tool": "staff",
+    "beard": "moustache",
+    "skin": "#c9a07e",
+    "hairColor": "#1e1610",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《元史》卷二百二写丘处机，登州栖霞人，自号长春子。",
+    "topics": [
+      {
+        "title": "自号与籍贯",
+        "text": "页上写登州栖霞人，自号长春子。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7202"
+      },
+      {
+        "title": "年十九",
+        "text": "同页写他年十九，为全真学于宁海。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7202"
+      }
+    ]
+  }
+}

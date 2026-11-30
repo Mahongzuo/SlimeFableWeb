@@ -1,0 +1,42 @@
+{
+  "id": "yang-luchen",
+  "order": 508,
+  "name": "杨露禅",
+  "island": "cangque",
+  "era": "清末",
+  "field": "武艺",
+  "aliases": [
+    "杨福魁"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白髯",
+    "褐袍"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.02,
+    "hair": "topknot",
+    "cap": "none",
+    "hairColor": "#e8e4dc",
+    "dress": "cross-robe",
+    "cloth": "#7a5a3a",
+    "beard": "long",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "杨露禅，名福魁，约1799年生于河北永年，1872年去世。他在北京授拳，杨氏一脉从他传下。",
+    "topics": [
+      {
+        "title": "永年人",
+        "text": "他是河北永年人。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%A8%E9%9C%B2%E7%A6%85"
+      },
+      {
+        "title": "杨氏",
+        "text": "后来称为杨氏的这一脉，从他传下。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%A8%E9%9C%B2%E7%A6%85"
+      }
+    ]
+  }
+}

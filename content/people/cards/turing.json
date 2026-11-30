@@ -1,0 +1,49 @@
+{
+  "id": "turing",
+  "order": 89,
+  "name": "图灵",
+  "island": "atlantis",
+  "era": "二十世纪",
+  "field": "数学",
+  "aliases": [
+    "艾伦·图灵",
+    "Alan Turing"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "年轻的侧分发",
+    "灰色套装"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.86,
+    "face": "oval",
+    "age": "young",
+    "hair": "parted",
+    "hairColor": "#2a241c",
+    "beard": "none",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#8a9094",
+    "trim": "#f4f1ea",
+    "accent": "#1c3a5a",
+    "accessory": "none",
+    "tool": "slate",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "圣安德鲁斯数学史档案有艾伦·图灵的传记，并有一张标明生卒的海报。",
+    "topics": [
+      {
+        "title": "一份传记",
+        "text": "数学史档案为图灵写了传记。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Turing/"
+      },
+      {
+        "title": "生卒海报",
+        "text": "同一档案用海报记下他在世的年份。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Turing/poster/lived/"
+      }
+    ]
+  }
+}

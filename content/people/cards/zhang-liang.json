@@ -1,0 +1,52 @@
+{
+  "id": "zhang-liang",
+  "order": 227,
+  "name": "张良",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "政治",
+  "aliases": [
+    "留侯"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾无须",
+    "月白短衣与折扇"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.86,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "tunic",
+    "cloth": "#d5d0c6",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《史记》卷五十五题为留侯世家。",
+    "topics": [
+      {
+        "title": "留侯世家",
+        "text": "这一卷题作留侯世家。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7055"
+      },
+      {
+        "title": "页上的张良",
+        "text": "这一页写着张良。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7055"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "alexander-macedon",
+  "order": 761,
+  "name": "亚历山大",
+  "island": "atlantis",
+  "era": "巴比伦",
+  "field": "统治者",
+  "aliases": [
+    "亚历山大大帝"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "亚历山大的冠冕",
+    "亚历山大的袍服"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#6b3d3d",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "亚历山大是马其顿国王腓力二世的儿子，曾向亚里士多德学习。公元前323年，他在巴比伦去世。",
+    "topics": [
+      {
+        "title": "老师",
+        "text": "亚里士多德做过他的老师。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%E5%A4%A7%E5%B8%9D"
+      },
+      {
+        "title": "巴比伦",
+        "text": "公元前323年他在巴比伦去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%E5%A4%A7%E5%B8%9D"
+      }
+    ]
+  }
+}

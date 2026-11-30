@@ -1,0 +1,42 @@
+{
+  "id": "mendelssohn",
+  "order": 615,
+  "name": "门德尔松",
+  "island": "four-harbors",
+  "era": "柏林",
+  "field": "犹太教",
+  "aliases": [
+    "摩西·门德尔松"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "门德尔松的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3140",
+    "accessory": "glasses",
+    "beard": "short",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "摩西·门德尔松，1729年生，1786年在柏林去世。他把托拉译成德文，是犹太启蒙运动的人物。",
+    "topics": [
+      {
+        "title": "柏林",
+        "text": "他住在柏林。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%91%A9%E8%A5%BF%C2%B7%E9%97%A8%E5%BE%B7%E5%B0%94%E6%9D%BE"
+      },
+      {
+        "title": "译本",
+        "text": "他把托拉译成德文。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%91%A9%E8%A5%BF%C2%B7%E9%97%A8%E5%BE%B7%E5%B0%94%E6%9D%BE"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "hu-shi",
+  "order": 419,
+  "name": "胡适",
+  "island": "cangque",
+  "era": "民国",
+  "field": "思想",
+  "aliases": [
+    "适之"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "圆眼镜薄髭",
+    "深西装夹书"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.92,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#3a4048",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "胡适，1891年12月17日生，1962年2月24日去世。原名嗣穈，又改名适，字适之。生于江苏川沙，籍贯安徽绩溪。他任过国立北京大学校长、中央研究院院长和驻美大使。",
+    "topics": [
+      {
+        "title": "名字",
+        "text": "原名嗣穈，读书时曾名洪骍，后改适，字适之。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E9%80%82"
+      },
+      {
+        "title": "三项职务",
+        "text": "他任过北京大学校长、中央研究院院长和中华民国驻美大使。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E9%80%82"
+      }
+    ]
+  }
+}

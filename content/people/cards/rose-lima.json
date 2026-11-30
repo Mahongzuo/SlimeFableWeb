@@ -1,0 +1,41 @@
+{
+  "id": "rose-lima",
+  "order": 659,
+  "name": "利马的玫瑰",
+  "island": "four-harbors",
+  "era": "利马",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "利马的玫瑰的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.69,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "accessory": "none",
+    "dress": "habit",
+    "cloth": "#1c2830",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "利马的玫瑰，1586年生，1617年去世。她后来被列为美洲的第一位天主教圣人。",
+    "topics": [
+      {
+        "title": "利马",
+        "text": "她是利马人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%88%A9%E9%A9%AC%E7%9A%84%E7%8E%AB%E7%91%B0"
+      },
+      {
+        "title": "圣人",
+        "text": "教会把她列为美洲的第一位圣人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%88%A9%E9%A9%AC%E7%9A%84%E7%8E%AB%E7%91%B0"
+      }
+    ]
+  }
+}

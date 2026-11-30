@@ -1,0 +1,47 @@
+{
+  "id": "armstrong",
+  "order": 846,
+  "name": "尼尔·阿姆斯特朗",
+  "island": "atlantis",
+  "era": "月球",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "尼尔·阿姆斯特朗的旅途帽",
+    "尼尔·阿姆斯特朗的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "尼尔·阿姆斯特朗，1930年生，2012年去世。1969年7月他踏上月球。",
+    "topics": [
+      {
+        "title": "月球",
+        "text": "1969年7月他踏上月球。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E5%B0%94%C2%B7%E9%98%BF%E5%A7%86%E6%96%AF%E7%89%B9%E6%9C%97"
+      },
+      {
+        "title": "年份",
+        "text": "2012年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BC%E5%B0%94%C2%B7%E9%98%BF%E5%A7%86%E6%96%AF%E7%89%B9%E6%9C%97"
+      }
+    ]
+  }
+}

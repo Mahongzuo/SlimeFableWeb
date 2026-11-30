@@ -1,0 +1,48 @@
+{
+  "id": "shunzhi",
+  "order": 162,
+  "name": "顺治帝",
+  "island": "cangque",
+  "era": "清",
+  "field": "帝王",
+  "aliases": [
+    "福临"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "年轻浅蓝袍",
+    "无须持卷"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.8,
+    "face": "oval",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#8eb4d0",
+    "trim": "#f7f4ee",
+    "accent": "#1a3058",
+    "accessory": "pendant",
+    "tool": "scroll",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》世祖本纪写到福临。",
+    "topics": [
+      {
+        "title": "世祖本纪",
+        "text": "这一卷题为世祖本纪一。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B74"
+      },
+      {
+        "title": "名福临",
+        "text": "同一页写到福临。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B74"
+      }
+    ]
+  }
+}

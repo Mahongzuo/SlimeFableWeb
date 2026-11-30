@@ -1,0 +1,40 @@
+{
+  "id": "methodius",
+  "order": 665,
+  "name": "美多德",
+  "island": "four-harbors",
+  "era": "大摩拉维亚",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "美多德的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#1c2830",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "美多德大约815年生，885年去世。他和哥哥西里尔一起到大摩拉维亚，哥哥去世后由他继续。",
+    "topics": [
+      {
+        "title": "哥哥",
+        "text": "西里尔是他的哥哥。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BE%8E%E5%A4%9A%E5%BE%B7"
+      },
+      {
+        "title": "继续",
+        "text": "869年西里尔去世后，传教由他接着做。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BE%8E%E5%A4%9A%E5%BE%B7"
+      }
+    ]
+  }
+}

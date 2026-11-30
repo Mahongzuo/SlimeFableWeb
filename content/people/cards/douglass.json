@@ -1,0 +1,47 @@
+{
+  "id": "douglass",
+  "order": 818,
+  "name": "弗雷德里克·道格拉斯",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "弗雷德里克·道格拉斯的西装",
+    "弗雷德里克·道格拉斯的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.84,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "弗雷德里克·道格拉斯，约1818年生，1895年去世。他从奴役中离开，后来写自传、讲废奴。",
+    "topics": [
+      {
+        "title": "自传",
+        "text": "自传写他的生平。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E9%9B%B7%E5%BE%B7%E9%87%8C%E5%85%8B%C2%B7%E9%81%93%E6%A0%BC%E6%8B%89%E6%96%AF"
+      },
+      {
+        "title": "废奴",
+        "text": "他公开讲废奴。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E9%9B%B7%E5%BE%B7%E9%87%8C%E5%85%8B%C2%B7%E9%81%93%E6%A0%BC%E6%8B%89%E6%96%AF"
+      }
+    ]
+  }
+}

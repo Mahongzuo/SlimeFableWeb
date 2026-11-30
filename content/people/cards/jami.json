@@ -1,0 +1,47 @@
+{
+  "id": "jami",
+  "order": 708,
+  "name": "贾米",
+  "island": "four-harbors",
+  "era": "赫拉特",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "贾米的手中的书",
+    "贾米的外套"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.84,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#4a3d5c",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "贾米，1414年生，1492年去世。他在赫拉特写作，是帖木儿朝的诗人。",
+    "topics": [
+      {
+        "title": "赫拉特",
+        "text": "他在赫拉特写作。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BE%E7%B1%B3"
+      },
+      {
+        "title": "年份",
+        "text": "1492年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BE%E7%B1%B3"
+      }
+    ]
+  }
+}

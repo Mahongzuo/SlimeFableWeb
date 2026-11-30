@@ -1,0 +1,43 @@
+{
+  "id": "huang-gongwang",
+  "order": 436,
+  "name": "黄公望",
+  "island": "cangque",
+  "era": "元",
+  "field": "书画",
+  "aliases": [
+    "子久",
+    "大痴"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "高冠长髯",
+    "赭袍持笔"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.86,
+    "hair": "topknot",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#8a4b2a",
+    "tool": "brush",
+    "beard": "long",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "黄公望，1269年生，1354年去世。字子久，号大痴，常熟人。他是元四家之一，画有《富春山居图》。",
+    "topics": [
+      {
+        "title": "字号",
+        "text": "字子久，号大痴。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%BB%84%E5%85%AC%E6%9C%9B"
+      },
+      {
+        "title": "富春山居图",
+        "text": "《富春山居图》是他的长卷。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%BB%84%E5%85%AC%E6%9C%9B"
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 export type Vec = [number, number, number];
 export type Quality = 'high' | 'balanced';
 export type BodyShape = 'dome' | 'ball';
-export interface Box {min:Vec; max:Vec; yaw?:number; camera?:boolean; climbable?:boolean; name:string}
+export interface Box {min:Vec; max:Vec; yaw?:number; camera?:boolean; climbable?:boolean; walkable?:boolean; stepUp?:boolean; name:string}
 export interface CannonLaunchSpec {muzzle:Vec; start:Vec; target:Vec; velocity:Vec; flightTime:number; gravity:number; element?:number; burstOnEnemy?:boolean}
 export interface BattleCollider {id:number; center:Vec; radius:number}
 export interface CannonImpact {shotId:number; targetId:number|null; point:Vec; element:number}
@@ -24,7 +24,7 @@ export function firstBattleContact(a:Vec,b:Vec,radius:number,targets:readonly Ba
  return best;
 }
 export interface Command {type:'launch'|'reset'|'attack'; target?:Vec; cannon?:CannonLaunchSpec; combo?:number}
-export interface Pose {active:boolean; forward:Vec; stretch:Vec; flatten:number; pulse:number}
+export interface Pose {active:boolean; forward:Vec; stretch:Vec; flatten:number; pulse:number; lean?:number; lift?:number}
 export interface FrameInput {
   anchor:Vec; velocity:Vec; forward:Vec; spread:number; grounded:boolean; recalling:boolean; impact:number; pose:Pose; dt:number; quality:Quality; commands:Command[];
   cling?:{point:Vec;normal:Vec}|null; generation:number;

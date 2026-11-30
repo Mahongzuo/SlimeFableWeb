@@ -8,6 +8,7 @@ source=root/'src/home/islands/cangque/source/bake-template.html'
 parser=argparse.ArgumentParser()
 parser.add_argument('--output',type=Path,default=root/'public/ocean/cangque')
 parser.add_argument('--noise-only',action='store_true')
+parser.add_argument('--canopy-high-only',action='store_true')
 args=parser.parse_args()
 out=args.output
 out.mkdir(parents=True,exist_ok=True)
@@ -66,6 +67,12 @@ with sync_playwright() as pw:
     page.goto(source.as_uri()+'?auto=1&lv=0&w=1024&h=1024',wait_until='domcontentloaded')
     page.wait_for_function('window.bakePixels || window.__err',timeout=180000)
     assert not page.evaluate('window.__err')
+    if args.canopy_high_only:
+        leaf=decode(page.evaluate("bakePixels('leaf')"))
+        assert leaf.size==(2048,1536),leaf.size
+        leaf.save(out/'canopy-high.webp',lossless=True)
+        browser.close()
+        raise SystemExit(0)
     decode(page.evaluate("bakePixels('grain')")).save(out/'terrain-noise.png',optimize=True)
     decode(page.evaluate("bakePixels('slopes')")).save(out/'terrain-slopes.png',optimize=True)
     if args.noise_only:

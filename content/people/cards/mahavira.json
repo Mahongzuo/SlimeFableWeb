@@ -1,0 +1,42 @@
+{
+  "id": "mahavira",
+  "order": 602,
+  "name": "大雄",
+  "island": "four-harbors",
+  "era": "古印度",
+  "field": "耆那教",
+  "aliases": [
+    "筏驮摩那"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "大雄的轮廓",
+    "白衣剃发"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.82,
+    "skin": "#a56b45",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#e6dcc4",
+    "accessory": "beads",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "大雄，也称筏驮摩那。耆那教把他算作第二十四代祖师，大约生活在公元前六到五世纪。",
+    "topics": [
+      {
+        "title": "祖师",
+        "text": "他被算作第二十四代祖师。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E9%9B%84"
+      },
+      {
+        "title": "名字",
+        "text": "筏驮摩那是他的名字，大雄是尊称。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E9%9B%84"
+      }
+    ]
+  }
+}

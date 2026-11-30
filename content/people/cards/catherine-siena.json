@@ -1,0 +1,47 @@
+{
+  "id": "catherine-siena",
+  "order": 73,
+  "name": "锡耶纳的加大利纳",
+  "island": "four-harbors",
+  "era": "十四世纪",
+  "field": "基督教",
+  "aliases": [
+    "Catherine of Siena"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "头纱与念珠",
+    "白袍黑斗篷"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.78,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "young",
+    "hair": "bun",
+    "hairColor": "#2a1c14",
+    "cap": "veil",
+    "dress": "habit",
+    "cloth": "#f4f1ea",
+    "trim": "#1a1a1a",
+    "accent": "#f0d6c8",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "基督教经典文库刊有锡耶纳的加大利纳的《对话》，并分出续页。",
+    "topics": [
+      {
+        "title": "对话",
+        "text": "文库的书名是加大利纳的对话。",
+        "source": "https://www.ccel.org/ccel/catherine/dialog.html"
+      },
+      {
+        "title": "对话的续页",
+        "text": "同一部对话在文库中有单独的续页。",
+        "source": "https://www.ccel.org/ccel/catherine/dialog.ii.html"
+      }
+    ]
+  }
+}

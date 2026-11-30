@@ -1,0 +1,43 @@
+{
+  "id": "wang-changyue",
+  "order": 576,
+  "name": "王常月",
+  "island": "four-harbors",
+  "era": "清",
+  "field": "道教",
+  "aliases": [
+    "昆阳"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "道冠或髻",
+    "宽袍"
+  ],
+  "look": {
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#2c3a32",
+    "beard": "long",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder",
+    "height": 1.7,
+    "build": 0.88
+  },
+  "story": {
+    "intro": "王常月，号昆阳，1680年去世。他在北京白云观传龙门派，顺治年间得到朝廷承认。",
+    "topics": [
+      {
+        "title": "白云观",
+        "text": "他在北京白云观传戒。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%8B%E5%B8%B8%E6%9C%88"
+      },
+      {
+        "title": "龙门",
+        "text": "龙门派这一支由他重新传开。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%8B%E5%B8%B8%E6%9C%88"
+      }
+    ]
+  }
+}

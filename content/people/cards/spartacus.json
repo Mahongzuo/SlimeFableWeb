@@ -1,0 +1,47 @@
+{
+  "id": "spartacus",
+  "order": 788,
+  "name": "斯巴达克斯",
+  "island": "atlantis",
+  "era": "意大利",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "斯巴达克斯的短外套",
+    "斯巴达克斯的腰间的带子"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.84,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "斯巴达克斯领导被奴役的人起事，公元前71年去世。",
+    "topics": [
+      {
+        "title": "身份",
+        "text": "起事之前他是角斗士。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%96%AF%E5%B7%B4%E8%BE%BE%E5%85%8B%E6%96%AF"
+      },
+      {
+        "title": "年份",
+        "text": "公元前71年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%96%AF%E5%B7%B4%E8%BE%BE%E5%85%8B%E6%96%AF"
+      }
+    ]
+  }
+}

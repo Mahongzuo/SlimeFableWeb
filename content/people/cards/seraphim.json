@@ -1,0 +1,42 @@
+{
+  "id": "seraphim",
+  "order": 641,
+  "name": "塞拉芬",
+  "island": "four-harbors",
+  "era": "俄罗斯",
+  "field": "基督教",
+  "aliases": [
+    "塞拉芬·萨罗夫斯基"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "塞拉芬的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#1c2830",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "塞拉芬·萨罗夫斯基，1754年生，1833年去世。他在萨罗夫修道院隐修，后来接待来访者。",
+    "topics": [
+      {
+        "title": "萨罗夫",
+        "text": "他的修道院在萨罗夫。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E7%BD%97%E5%A4%AB%E7%9A%84%E5%A1%9E%E6%8B%89%E8%8A%AC"
+      },
+      {
+        "title": "来访者",
+        "text": "晚年他在隐修处接见来人。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E7%BD%97%E5%A4%AB%E7%9A%84%E5%A1%9E%E6%8B%89%E8%8A%AC"
+      }
+    ]
+  }
+}

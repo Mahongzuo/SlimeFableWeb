@@ -1,0 +1,47 @@
+{
+  "id": "jmw-turner",
+  "order": 928,
+  "name": "透纳",
+  "island": "atlantis",
+  "era": "伦敦",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "透纳的调色板",
+    "透纳的围巾"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.84,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d4c6b",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "约瑟夫·玛罗德·威廉·透纳，1775年生，1851年去世。他在伦敦画海和光。",
+    "topics": [
+      {
+        "title": "题材",
+        "text": "海和光是他常画的题材。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%91%9F%E5%A4%AB%C2%B7%E9%A9%AC%E6%B4%9B%E5%BE%B7%C2%B7%E5%A8%81%E5%BB%89%C2%B7%E9%80%8F%E7%BA%B3"
+      },
+      {
+        "title": "年份",
+        "text": "1851年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%91%9F%E5%A4%AB%C2%B7%E9%A9%AC%E6%B4%9B%E5%BE%B7%C2%B7%E5%A8%81%E5%BB%89%C2%B7%E9%80%8F%E7%BA%B3"
+      }
+    ]
+  }
+}

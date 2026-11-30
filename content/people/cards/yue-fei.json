@@ -1,0 +1,52 @@
+{
+  "id": "yue-fei",
+  "order": 212,
+  "name": "岳飞",
+  "island": "cangque",
+  "era": "宋",
+  "field": "将领",
+  "aliases": [
+    "鹏举"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "束发无冠",
+    "朱红深衣与佩剑"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 1.02,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#8d2430",
+    "trim": "#e6c878",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "sheathed-sword",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#d7a888"
+  },
+  "story": {
+    "intro": "维基文库《宋史》写岳飞字鹏举，相州汤阴人。",
+    "topics": [
+      {
+        "title": "字鹏举",
+        "text": "本传写岳飞字鹏举，相州汤阴人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7365"
+      },
+      {
+        "title": "世力农",
+        "text": "同页写他家世力农。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7365"
+      }
+    ]
+  }
+}

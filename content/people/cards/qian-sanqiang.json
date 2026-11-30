@@ -1,0 +1,39 @@
+{
+  "id": "qian-sanqiang",
+  "order": 468,
+  "name": "钱三强",
+  "island": "cangque",
+  "era": "当代",
+  "field": "科学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "分头眼镜",
+    "藏蓝西装"
+  ],
+  "look": {
+    "height": 1.75,
+    "build": 0.96,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#1e3a5c",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "钱三强，1913年生，1992年去世。他是钱玄同的儿子，在法国居里实验室工作过，后来主持原子能研究机构。何泽慧是他的妻子。",
+    "topics": [
+      {
+        "title": "家世",
+        "text": "他是钱玄同的儿子。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%92%B1%E4%B8%89%E5%BC%BA"
+      },
+      {
+        "title": "居里实验室",
+        "text": "赴法期间，他在居里实验室工作。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%92%B1%E4%B8%89%E5%BC%BA"
+      }
+    ]
+  }
+}

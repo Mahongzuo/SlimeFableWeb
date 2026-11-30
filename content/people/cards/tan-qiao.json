@@ -1,0 +1,49 @@
+{
+  "id": "tan-qiao",
+  "order": 359,
+  "name": "谭峭",
+  "island": "four-harbors",
+  "era": "五代",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "蓬发无冠",
+    "窄褐短袍拄杖"
+  ],
+  "look": {
+    "height": 1.88,
+    "build": 0.72,
+    "face": "long",
+    "age": "young",
+    "hair": "flyaway",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#6a5438",
+    "trim": "#e6d7b4",
+    "accent": "#f7f1e4",
+    "accessory": "none",
+    "tool": "staff",
+    "beard": "none",
+    "skin": "#d0a888",
+    "hairColor": "#241810",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《化书》作者署谭峭，五代十国。",
+    "topics": [
+      {
+        "title": "作者",
+        "text": "页上署作者谭峭，并标明五代十国。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8C%96%E6%9B%B8"
+      },
+      {
+        "title": "旧题",
+        "text": "同页写旧本题曰齐丘子。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8C%96%E6%9B%B8"
+      }
+    ]
+  }
+}

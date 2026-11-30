@@ -1,0 +1,43 @@
+{
+  "id": "fu-dashi",
+  "order": 511,
+  "name": "傅大士",
+  "island": "four-harbors",
+  "era": "梁",
+  "field": "佛教",
+  "aliases": [
+    "傅翕",
+    "善慧大士"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.96,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "kasaya",
+    "cloth": "#6b3a2a",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "傅大士在义乌一带活动，人称善慧大士。他生活在南朝梁。",
+    "topics": [
+      {
+        "title": "义乌",
+        "text": "记载把他和义乌连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%82%85%E5%A4%A7%E5%A3%AB"
+      },
+      {
+        "title": "善慧",
+        "text": "人们称他善慧大士。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%82%85%E5%A4%A7%E5%A3%AB"
+      }
+    ]
+  }
+}

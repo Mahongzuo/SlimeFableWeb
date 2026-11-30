@@ -1,0 +1,52 @@
+{
+  "id": "xiao-guanyin",
+  "order": 185,
+  "name": "萧观音",
+  "island": "cangque",
+  "era": "辽",
+  "field": "后妃与女主",
+  "aliases": [
+    "宣懿皇后"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "幂罩长发",
+    "深紫披巾与念珠"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.92,
+    "presentation": "feminine",
+    "face": "long",
+    "age": "mature",
+    "hair": "long",
+    "hairColor": "#2a1818",
+    "beard": "none",
+    "cap": "veil",
+    "dress": "shawl",
+    "cloth": "#6a4a78",
+    "trim": "#d7c4a2",
+    "accent": "#f4efe6",
+    "accessory": "beads",
+    "tool": "none",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#d7a888"
+  },
+  "story": {
+    "intro": "维基文库《辽史》卷七十一写道宗宣懿皇后萧氏，小字观音。",
+    "topics": [
+      {
+        "title": "小字观音",
+        "text": "本传写萧氏小字观音。",
+        "source": "https://zh.wikisource.org/wiki/%E9%81%BC%E5%8F%B2/%E5%8D%B771"
+      },
+      {
+        "title": "诗与琵琶",
+        "text": "同页写她工诗，尤善琵琶。",
+        "source": "https://zh.wikisource.org/wiki/%E9%81%BC%E5%8F%B2/%E5%8D%B771"
+      }
+    ]
+  }
+}

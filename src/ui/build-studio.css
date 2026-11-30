@@ -1,0 +1,119 @@
+/* Architect's Watercolor Sketchpad & Land Expansion Sea-Chart */
+#build-ui .build-dock.studio-dock{--forest:var(--sea-deep,#2a6660);--line:rgba(91,74,58,.44);--panel:var(--paper,#f8f1e1);--pale:var(--paper-2,#efe4cc);background-color:var(--panel);padding:15px;width:clamp(312px,29vw,386px)}
+#build-ui .build-dock.studio-dock .b-head{margin-bottom:12px}
+#build-ui .build-dock.studio-dock .b-title{flex-wrap:nowrap;gap:7px}
+#build-ui .build-dock.studio-dock .b-title strong{margin:0;white-space:nowrap;font:900 19px/1.1 var(--serif);display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
+#build-ui .build-dock.studio-dock .b-title .b-fold{order:1;margin:0 0 0 auto;padding:5px;color:var(--ink-2);font-weight:700}
+#build-ui .build-dock.studio-dock .b-title .chip{font-size:11.5px}
+#build-ui .studio-mode{padding:4px 8px;border:1.4px solid var(--line);border-radius:8px 10px 9px 7px;color:var(--ink);background:linear-gradient(180deg,#fffcf4,#efe2c7);font:700 11.5px var(--sans);cursor:pointer;white-space:nowrap}
+#build-ui .studio-mode[aria-pressed=true]{background:linear-gradient(170deg,#d8ede5,#c1e0d5);border-color:var(--sea-deep);color:var(--sea-deep)}
+#build-ui .build-dock.studio-dock .b-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;border:1.4px dashed rgba(91,74,58,.38);border-radius:10px 12px 11px 9px;background:rgba(239,228,204,.65)}
+#build-ui .build-dock.studio-dock .b-tabs .b-tab{min-width:0;padding:6px 4px;border:1.2px solid transparent;border-radius:8px 10px 9px 7px;background:rgba(255,252,245,.72);font:800 12.5px/1.2 var(--serif);color:var(--ink)}
+#build-ui .build-dock.studio-dock .b-tabs .b-tab:hover:not(.on){background:#fffdf7;border-color:rgba(91,74,58,.38)}
+#build-ui .build-dock.studio-dock .b-tabs .b-tab.on,#build-ui .build-dock.studio-dock .b-tabs .b-tab.on:hover{background:linear-gradient(170deg,#4c948c,#2e6d66);color:#fffaf0;border-color:#265a54;box-shadow:0 2px 6px rgba(42,102,96,.22)}
+#build-ui .build-dock.studio-dock .b-actions{gap:5px}
+#build-ui .build-dock.studio-dock .b-actions button{font-size:11.5px;padding:5px 8px;min-height:28px;height:auto}
+#build-ui .studio-search{display:flex;align-items:center;gap:7px;border:1.4px solid var(--line);background:#fffdf7;border-radius:9px 11px 10px 8px;padding:4px 9px}
+#build-ui .studio-search span{font:800 12px var(--serif);color:var(--ink-2)}
+#build-ui .studio-search input{flex:1;min-width:0;border:0;background:transparent;font-size:13.5px;padding:3px;color:var(--ink)}
+#build-ui .studio-filters{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+#build-ui .studio-filters .b-tab{font-size:11.5px;padding:4px 8px}
+#build-ui .build-dock.studio-dock .studio-results{overflow:auto;max-height:clamp(120px,45dvh,440px);grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overscroll-behavior:contain;scrollbar-width:thin}
+#build-ui .studio-results .b-card{padding:5px;gap:4px}
+#build-ui .studio-results .b-card b{max-width:100%;white-space:normal}
+#build-ui .studio-empty{grid-column:1/-1;font-size:13px;padding:9px 0}
+#build-ui .studio-field{display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.35;color:var(--ink-2)}
+#build-ui .studio-field input,#build-ui .studio-field select{width:100%;box-sizing:border-box;min-height:30px;padding:3px 6px;border:1.3px solid var(--line);border-radius:7px;color:var(--ink);background:#fffdf7;font-size:13.5px}
+#build-ui .studio-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#build-ui .studio-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#build-ui .studio-section-head h3,#build-ui .studio-order h3{font:800 18px/1.3 var(--serif);margin:0;color:var(--ink)}
+#build-ui .studio-inspector{background:linear-gradient(155deg,#fdf7e8,#f1e5cb);border:1.4px solid var(--line);border-left:3.5px solid var(--sea);border-radius:10px;padding:10px;margin-bottom:10px}
+#build-ui .studio-inspector .studio-fields{margin:8px 0}
+#build-ui .studio-check{display:flex;align-items:center;gap:4px;font-size:13px}
+#build-ui .studio-edit-actions{display:flex;gap:6px}
+#build-ui .studio-brush-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:32dvh;overflow:auto;margin-bottom:10px}
+#build-ui .studio-brush{border:1.3px solid var(--line);border-radius:7px 9px 8px 6px;background:#fffdf7;display:flex;align-items:center;gap:5px;padding:6px 5px;font-size:12px;cursor:pointer;text-align:left;color:var(--ink)}
+#build-ui .studio-brush i{flex:none;width:12px;height:12px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(58,46,37,.22)}
+#build-ui .studio-brush.on{border-color:var(--sea-deep);background:var(--sea-wash);font-weight:800}
+#build-ui .build-dock.studio-map-open{width:min(820px,calc(100vw - 40px));left:50%;top:50%;bottom:auto;right:auto;transform:translate(-50%,-50%);padding:18px}
+#build-ui .build-dock.studio-map-open .b-head{display:grid;grid-template-columns:1fr auto;gap:4px 14px}
+#build-ui .build-dock.studio-map-open .b-title{grid-column:1/-1}
+#build-ui .build-dock.studio-map-open .b-title .b-fold{display:none}
+#build-ui .studio-expansion{display:grid;grid-template-columns:minmax(0,1fr) minmax(174px,30%);gap:14px}
+#build-ui .studio-map,#build-ui .studio-order{min-width:0}
+#build-ui .studio-order{display:flex;flex-direction:column;align-self:start;gap:10px;padding:4px 0}
+#build-ui .studio-order p,#build-ui .studio-order small{margin:0;font-size:12px;line-height:1.5;color:var(--ink-2)}
+#build-ui .studio-map-caption{display:flex;justify-content:space-between;align-items:center;padding:0 2px 5px;font:700 13px var(--serif);color:var(--ink)}
+#build-ui .studio-map-scroll{overflow:auto;max-height:52dvh;border:1.6px solid rgba(91,74,58,.52);border-radius:10px 12px 11px 9px;background:#cde0dc;overscroll-behavior:contain;scrollbar-width:thin}
+#build-ui .studio-map-plane{position:relative;width:100%;background:repeating-linear-gradient(135deg,#d8eae4 0 6px,#cfe4dd 6px 7px,#d8eae4 7px 14px)}
+#build-ui .studio-cell{position:absolute;display:grid;place-items:center;min-width:0;min-height:0;padding:0;box-sizing:border-box;border:1px solid rgba(91,74,58,.28);border-radius:0;background:#cddab8;color:var(--ink);font:700 12px var(--sans);overflow:hidden;white-space:nowrap}
+#build-ui .studio-cell.base{background:#c5d4ae;border-color:rgba(91,74,58,.3)}
+#build-ui .studio-cell.owned{background:#a5c79b}
+#build-ui .studio-cell.reserve{background:#b7ceb2;border-color:rgba(91,74,58,.28)}
+#build-ui .studio-cell.sport{background:#a3c2ab;color:var(--sea-deep);font-size:11px}
+#build-ui .studio-cell.open,#build-ui .studio-cell.selected{cursor:pointer;font-size:18px;z-index:1}
+#build-ui .studio-cell.open{border:1px dashed rgba(91,74,58,.5);background:#f3eed8}
+#build-ui .studio-cell.selected{border:2px solid var(--stamp-deep);color:#fffaf0;background:var(--stamp)}
+#build-ui .studio-cell:hover,#build-ui .studio-cell:focus-visible{border-color:var(--ink)}
+#build-ui .studio-map-player,#build-ui .studio-map-port{position:absolute;pointer-events:none;z-index:2;transform:translate(-50%,-50%)}
+#build-ui .studio-map-player{width:11px;height:11px;border-radius:50%;background:var(--stamp);border:2px solid #fffdf7;box-shadow:0 0 0 1.2px var(--ink)}
+#build-ui .studio-map-port{font:bold 12px var(--serif);white-space:nowrap;color:var(--ink);transform:translate(-50%,6px)}
+#build-ui .studio-map-key{display:flex;flex-wrap:wrap;gap:5px 12px;padding:6px 0;font-size:11px;color:var(--ink-2)}
+#build-ui .studio-map-key span:first-child{color:var(--stamp-deep)}
+#build-ui .studio-quote{display:grid;gap:3px;padding-top:9px;border-top:1.3px dashed var(--line);font-size:13px}
+#build-ui .studio-layout-preview{display:block;width:100%;height:auto;max-height:100px;object-fit:contain;background:#e5e9d5;border:1px solid rgba(91,74,58,.28);border-radius:8px}
+#build-ui .build-dock.studio-dock button:focus-visible,#build-ui .build-dock.studio-dock input:focus-visible,#build-ui .build-dock.studio-dock select:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
+#build-ui .build-dock.studio-dock.folded{width:auto}
+body:has(.guide-modal) #build-ui .build-dock.studio-dock{visibility:hidden}
+@media(max-width:760px){
+  #build-ui .build-dock.studio-dock{left:5px;right:5px;bottom:max(5px,env(safe-area-inset-bottom));top:auto;width:auto;max-height:44dvh;padding:8px 10px}
+  #build-ui .build-dock.studio-dock .b-head{margin-bottom:5px}
+  #build-ui .build-dock.studio-dock .b-title strong{font-size:17px}
+  #build-ui .build-dock.studio-dock .b-tabs,#build-ui .build-dock.studio-dock .b-actions{margin-top:4px}
+  #build-ui .build-dock.studio-dock .studio-results{display:flex;max-height:none;overflow-x:auto}
+  #build-ui .studio-results .b-card{flex:0 0 78px}
+  #build-ui .studio-brush-list{display:flex;overflow-x:auto}
+  #build-ui .studio-brush{flex:none;min-height:34px}
+  #build-ui .build-dock.studio-dock.folded{right:auto}
+  #build-ui .build-dock.studio-map-open{left:5px;right:5px;top:50%;bottom:auto;transform:translateY(-50%);max-height:92dvh;width:auto;padding:10px}
+  #build-ui .build-dock.studio-map-open .b-head{display:block}
+  #build-ui .studio-expansion{grid-template-columns:minmax(0,1fr) minmax(145px,31%);gap:10px}
+  #build-ui .studio-map-scroll{max-height:56dvh}
+}
+@media(max-width:510px) and (orientation:portrait){
+  #build-ui .studio-expansion{display:flex;flex-direction:column;gap:3px}
+  #build-ui .studio-order{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 9px;align-items:end}
+  #build-ui .studio-order h3,#build-ui .studio-order p,#build-ui .studio-order small{grid-column:1/-1}
+  #build-ui .studio-order .studio-layout-preview{max-height:64px}
+  #build-ui .studio-map-scroll{max-height:36dvh}
+  #build-ui .studio-order .studio-quote{grid-column:1/-1;display:flex;justify-content:space-between}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #build-ui .build-dock.studio-dock:not(.studio-map-open):not(.folded){top:6px;bottom:6px;left:6px;right:auto;width:min(292px,38vw);max-height:calc(100dvh - 12px)}
+  #build-ui .build-dock.studio-map-open{max-height:96dvh}
+  #build-ui .studio-map-scroll{max-height:55dvh}
+}
+
+/* At 100% all landmarks stay in view. Players can zoom the map without steering the scene camera. */
+#build-ui .studio-map-scroll{--map-height:min(52dvh,430px);height:var(--map-height);max-height:none}
+#build-ui .studio-map-plane{width:calc(min(100%,var(--map-height) * var(--map-ratio)) * var(--map-zoom));aspect-ratio:var(--map-ratio);margin:0 auto}
+#build-ui .studio-map-caption div{display:flex;align-items:center;gap:5px}
+#build-ui .studio-map-caption button{min-width:27px;border:1.3px solid var(--line);border-radius:6px;background:var(--paper-tint);color:var(--ink);font:700 15px var(--sans);cursor:pointer}
+#build-ui .studio-map-caption button:disabled{opacity:.4}
+body:has(#build-ui .studio-dock:not(.hidden)) #life-ui .coins{visibility:hidden}
+@media(max-width:760px){
+  #build-ui .studio-map-scroll{--map-height:48dvh}
+}
+@media(max-width:510px) and (orientation:portrait){
+  #build-ui .studio-map-scroll{--map-height:33dvh}
+  #build-ui .studio-map-port{font-size:10px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #build-ui .studio-map-scroll{--map-height:52dvh}
+  #build-ui .studio-map-port{font-size:9px}
+  #build-ui .build-dock.studio-map-open{padding:9px 12px}
+  #build-ui .studio-map-open .b-head{margin-bottom:4px}
+  #build-ui .studio-map-open .studio-order{gap:4px;padding:0}
+  #build-ui .studio-map-open .studio-order h3{font-size:15px}
+  #build-ui .studio-map-open .studio-order p,#build-ui .studio-map-open .studio-order small{font-size:10px}
+}

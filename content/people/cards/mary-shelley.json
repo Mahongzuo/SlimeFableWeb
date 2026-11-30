@@ -1,0 +1,49 @@
+{
+  "id": "mary-shelley",
+  "order": 136,
+  "name": "玛丽·雪莱",
+  "island": "atlantis",
+  "era": "十九世纪",
+  "field": "小说",
+  "aliases": [
+    "Mary Shelley"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "深色卷发",
+    "墨绿礼服与书"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.86,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "young",
+    "hair": "curls",
+    "hairColor": "#2a1c14",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#1e3a32",
+    "trim": "#f4f1ea",
+    "accent": "#c8a45a",
+    "accessory": "brooch",
+    "tool": "book",
+    "brows": "arched",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "英文维基文库有一页题为《弗兰肯斯坦》。",
+    "topics": [
+      {
+        "title": "弗兰肯斯坦",
+        "text": "这一页的题目是 Frankenstein。",
+        "source": "https://en.wikisource.org/wiki/Frankenstein"
+      },
+      {
+        "title": "单独成书",
+        "text": "这部小说在文库里自己占一页。",
+        "source": "https://en.wikisource.org/wiki/Frankenstein"
+      }
+    ]
+  }
+}

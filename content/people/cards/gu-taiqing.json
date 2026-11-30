@@ -1,0 +1,50 @@
+{
+  "id": "gu-taiqing",
+  "order": 280,
+  "name": "顾太清",
+  "island": "cangque",
+  "era": "清",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠高髻",
+    "深青衣与折扇"
+  ],
+  "look": {
+    "height": 1.65,
+    "build": 0.96,
+    "presentation": "feminine",
+    "face": "long",
+    "age": "mature",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "court",
+    "dress": "dress",
+    "cloth": "#2f4f62",
+    "trim": "#e6c878",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#d7a888"
+  },
+  "story": {
+    "intro": "维基文库作者页写顾太清生于1799年，卒于1877年。",
+    "topics": [
+      {
+        "title": "1799至1877",
+        "text": "这一页写着1799年至1877年。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E9%A1%A7%E5%A4%AA%E6%B8%85"
+      },
+      {
+        "title": "嘉庆到光绪",
+        "text": "同页又用嘉庆四年至光绪三年记下她的生卒。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E9%A1%A7%E5%A4%AA%E6%B8%85"
+      }
+    ]
+  }
+}

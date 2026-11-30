@@ -1,0 +1,47 @@
+{
+  "id": "liszt",
+  "order": 952,
+  "name": "弗朗茨·李斯特",
+  "island": "atlantis",
+  "era": "魏玛",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "弗朗茨·李斯特的围巾",
+    "弗朗茨·李斯特的外套"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.76,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "elder",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d4c6b",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "弗朗茨·李斯特，1811年生，1886年去世。他是钢琴家，写《匈牙利狂想曲》。",
+    "topics": [
+      {
+        "title": "钢琴",
+        "text": "他以钢琴演奏知名。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E6%9C%97%E8%8C%A8%C2%B7%E6%9D%8E%E6%96%AF%E7%89%B9"
+      },
+      {
+        "title": "狂想曲",
+        "text": "《匈牙利狂想曲》是他的作品。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E6%9C%97%E8%8C%A8%C2%B7%E6%9D%8E%E6%96%AF%E7%89%B9"
+      }
+    ]
+  }
+}

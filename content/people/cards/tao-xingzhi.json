@@ -1,0 +1,49 @@
+{
+  "id": "tao-xingzhi",
+  "order": 325,
+  "name": "陶行知",
+  "island": "cangque",
+  "era": "民国",
+  "field": "教育",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "斗笠与偏分",
+    "褐短褂夹着书"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "straw",
+    "dress": "jacket",
+    "cloth": "#5a4632",
+    "trim": "#e6d7b4",
+    "accent": "#f4efe4",
+    "accessory": "none",
+    "tool": "book",
+    "beard": "none",
+    "skin": "#c89070",
+    "hairColor": "#1e1610",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写陶行知，1891年至1946年。",
+    "topics": [
+      {
+        "title": "出生",
+        "text": "页上写1891年10月18日生于安徽歙县。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E9%99%B6%E8%A1%8C%E7%9F%A5"
+      },
+      {
+        "title": "学业",
+        "text": "同页写1914年毕业于金陵大学。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E9%99%B6%E8%A1%8C%E7%9F%A5"
+      }
+    ]
+  }
+}

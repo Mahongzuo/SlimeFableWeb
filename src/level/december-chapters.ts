@@ -1,3 +1,4 @@
+import {output} from '../audio/mix';
 import {levels} from '../../content/levels/registry';
 import {legacySources} from '../../content/legacy-sources';
 import {generateChronicle,chronicleMedal} from '../templates/chronicle';
@@ -28,7 +29,7 @@ function ringNote(high:boolean,index:number){if(!audio||audio.state!=='running')
   const oscillator=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
   oscillator.type='triangle';oscillator.frequency.value=(high?419:294)*[1,1.12,1.25][index%3];
   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.065,now+.026);gain.gain.exponentialRampToValueAtTime(.0001,now+.32);
-  oscillator.connect(gain);gain.connect(audio.destination);oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};oscillator.start();oscillator.stop(now+.34);}
+  oscillator.connect(gain);gain.connect(output(audio,'effects'));oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};oscillator.start();oscillator.stop(now+.34);}
 openChapter({id,title:s.spec.title,year:Number(id.slice(5)),gate:first?1:2,fact:chapter.fact,source,souvenir:title,opening:s.spec.goal,look:scope(s.story)},stage=>{
   const art=theatre(stage,s,builders[s.story]);let spread=false,recall=false,latched=false,shotTime=-10,played=0;
   let checkpoint:Vec=[...spawn];

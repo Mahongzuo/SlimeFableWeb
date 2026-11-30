@@ -1,0 +1,47 @@
+{
+  "id": "im-pei",
+  "order": 978,
+  "name": "贝聿铭",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "贝聿铭的图板",
+    "贝聿铭的西装"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.84,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a4450",
+    "accessory": "none",
+    "tool": "slate"
+  },
+  "story": {
+    "intro": "贝聿铭，1917年生，2019年去世。他设计卢浮宫的玻璃金字塔，也设计香港的中国银行大厦。",
+    "topics": [
+      {
+        "title": "金字塔",
+        "text": "玻璃金字塔在卢浮宫。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E8%81%BF%E9%93%AD"
+      },
+      {
+        "title": "香港",
+        "text": "中国银行大厦在香港。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E8%81%BF%E9%93%AD"
+      }
+    ]
+  }
+}

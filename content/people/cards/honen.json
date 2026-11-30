@@ -1,0 +1,40 @@
+{
+  "id": "honen",
+  "order": 538,
+  "name": "法然",
+  "island": "four-harbors",
+  "era": "镰仓",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#243044",
+    "accessory": "none",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "法然，1133年生，1212年去世。他开日本净土宗，著作题为《选择本愿念佛集》。",
+    "topics": [
+      {
+        "title": "净土宗",
+        "text": "日本净土宗把他当作宗祖。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B3%95%E7%84%B6"
+      },
+      {
+        "title": "书名",
+        "text": "《选择本愿念佛集》题在他的名下。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B3%95%E7%84%B6"
+      }
+    ]
+  }
+}

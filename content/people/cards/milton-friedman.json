@@ -1,0 +1,39 @@
+{
+  "id": "milton-friedman",
+  "order": 405,
+  "name": "米尔顿·弗里德曼",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "经济",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "矮个圆眼镜",
+    "浅灰夹克"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.86,
+    "hair": "parted",
+    "dress": "jacket",
+    "cloth": "#c5c1b6",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "米尔顿·弗里德曼，1912年生于纽约布鲁克林，2006年在旧金山去世。他长期在芝加哥大学任教，1976年获得诺贝尔经济学奖。",
+    "topics": [
+      {
+        "title": "芝加哥",
+        "text": "他的教职主要在芝加哥大学。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%B1%B3%E5%B0%94%E9%A1%BF%C2%B7%E5%BC%97%E9%87%8C%E5%BE%B7%E6%9B%BC"
+      },
+      {
+        "title": "获奖年份",
+        "text": "诺贝尔经济学奖授于1976年。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%B1%B3%E5%B0%94%E9%A1%BF%C2%B7%E5%BC%97%E9%87%8C%E5%BE%B7%E6%9B%BC"
+      }
+    ]
+  }
+}

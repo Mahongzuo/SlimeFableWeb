@@ -1,0 +1,49 @@
+{
+  "id": "sima-chengzhen",
+  "order": 356,
+  "name": "司马承祯",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "兜帽与长须",
+    "紫褐交领袍持卷"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.86,
+    "face": "oval",
+    "age": "elder",
+    "hair": "topknot",
+    "cap": "hood",
+    "dress": "cross-robe",
+    "cloth": "#3a3158",
+    "trim": "#d8c8a4",
+    "accent": "#f4efe4",
+    "accessory": "none",
+    "tool": "scroll",
+    "beard": "long",
+    "skin": "#c9a484",
+    "hairColor": "#3a342c",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《坐忘论》作者署司马承祯，唐。",
+    "topics": [
+      {
+        "title": "作者",
+        "text": "页上署作者司马承祯，并标明唐。",
+        "source": "https://zh.wikisource.org/wiki/%E5%9D%90%E5%BF%98%E8%AB%96"
+      },
+      {
+        "title": "收录",
+        "text": "同页写这篇收在《全唐文》卷九二四。",
+        "source": "https://zh.wikisource.org/wiki/%E5%9D%90%E5%BF%98%E8%AB%96"
+      }
+    ]
+  }
+}

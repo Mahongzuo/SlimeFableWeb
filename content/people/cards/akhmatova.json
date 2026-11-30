@@ -1,0 +1,47 @@
+{
+  "id": "akhmatova",
+  "order": 904,
+  "name": "安娜·阿赫玛托娃",
+  "island": "atlantis",
+  "era": "彼得堡",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "安娜·阿赫玛托娃的发簪",
+    "安娜·阿赫玛托娃的手中的书"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.92,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3d4c6b",
+    "accessory": "hairpin",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "安娜·阿赫玛托娃，1889年生，1966年去世。她的长诗题为《安魂曲》。",
+    "topics": [
+      {
+        "title": "长诗",
+        "text": "《安魂曲》是长诗的题目。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E5%A8%9C%C2%B7%E9%98%BF%E8%B5%AB%E7%8E%9B%E6%89%98%E5%A8%83"
+      },
+      {
+        "title": "年份",
+        "text": "1966年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E5%A8%9C%C2%B7%E9%98%BF%E8%B5%AB%E7%8E%9B%E6%89%98%E5%A8%83"
+      }
+    ]
+  }
+}

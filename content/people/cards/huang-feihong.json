@@ -1,0 +1,38 @@
+{
+  "id": "huang-feihong",
+  "order": 506,
+  "name": "黄飞鸿",
+  "island": "cangque",
+  "era": "清末民初",
+  "field": "武艺",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "短髭",
+    "青布短打"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.05,
+    "hair": "parted",
+    "dress": "tunic",
+    "cloth": "#2c4a44",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "黄飞鸿，1847年生于广东佛山，约1925年在广州去世。他在佛山开设宝芝林药铺，也教武术。",
+    "topics": [
+      {
+        "title": "佛山人",
+        "text": "他是佛山人。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%BB%84%E9%A3%9E%E9%B8%BF"
+      },
+      {
+        "title": "宝芝林",
+        "text": "宝芝林是他开的药铺。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%BB%84%E9%A3%9E%E9%B8%BF"
+      }
+    ]
+  }
+}

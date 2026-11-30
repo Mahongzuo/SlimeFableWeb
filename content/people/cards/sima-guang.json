@@ -1,0 +1,52 @@
+{
+  "id": "sima-guang",
+  "order": 269,
+  "name": "司马光",
+  "island": "cangque",
+  "era": "宋",
+  "field": "史学",
+  "aliases": [
+    "君实"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白发方巾",
+    "深褐袍与卷轴"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.02,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#d9d3c8",
+    "beard": "long",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#5a4636",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "broad",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《宋史》写司马光，字君实，陕州夏县人。",
+    "topics": [
+      {
+        "title": "字君实",
+        "text": "本传写司马光，字君实，陕州夏县人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7336"
+      },
+      {
+        "title": "父池",
+        "text": "同页写其父池，天章阁待制。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7336"
+      }
+    ]
+  }
+}

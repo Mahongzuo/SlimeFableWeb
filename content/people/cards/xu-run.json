@@ -1,0 +1,41 @@
+{
+  "id": "xu-run",
+  "order": 487,
+  "name": "徐润",
+  "island": "cangque",
+  "era": "清末",
+  "field": "商业",
+  "aliases": [
+    "雨之"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "清须",
+    "宝蓝袍"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.94,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#1e4a72",
+    "beard": "short",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "徐润，1838年生于广东香山，1911年去世。字雨之。他在洋行当过买办，后来进入轮船招商局。",
+    "topics": [
+      {
+        "title": "字雨之",
+        "text": "他字雨之。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BE%90%E6%B6%A6"
+      },
+      {
+        "title": "招商局",
+        "text": "他在轮船招商局任过职。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BE%90%E6%B6%A6"
+      }
+    ]
+  }
+}

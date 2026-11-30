@@ -1,0 +1,50 @@
+{
+  "id": "liu-hui",
+  "order": 294,
+  "name": "刘徽",
+  "island": "cangque",
+  "era": "魏晋",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "麻色短衣与卷轴"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 0.96,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "tunic",
+    "cloth": "#c2b48a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《九章算术》标着晋刘徽序。",
+    "topics": [
+      {
+        "title": "晋刘徽序",
+        "text": "这一页标着晋刘徽序。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B9%9D%E7%AB%A0%E7%AE%97%E8%A1%93"
+      },
+      {
+        "title": "卷第一方田",
+        "text": "同书卷第一题为方田。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B9%9D%E7%AB%A0%E7%AE%97%E8%A1%93"
+      }
+    ]
+  }
+}

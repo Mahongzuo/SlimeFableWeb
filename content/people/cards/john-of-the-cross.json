@@ -1,0 +1,47 @@
+{
+  "id": "john-of-the-cross",
+  "order": 71,
+  "name": "十字若望",
+  "island": "four-harbors",
+  "era": "十六世纪",
+  "field": "基督教",
+  "aliases": [
+    "John of the Cross"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "削发与斗篷",
+    "棕色会袍与书"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 0.8,
+    "face": "long",
+    "age": "mature",
+    "hair": "tonsure",
+    "hairColor": "#3a2c22",
+    "beard": "short",
+    "cap": "mantle",
+    "dress": "habit",
+    "cloth": "#6a4632",
+    "trim": "#f0e6d4",
+    "accent": "#e6d3a2",
+    "accessory": "beads",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "基督教经典文库同时刊有十字若望的《暗夜》和《登上加尔默罗山》。",
+    "topics": [
+      {
+        "title": "暗夜",
+        "text": "文库有他题为暗夜的一篇。",
+        "source": "https://www.ccel.org/ccel/john_cross/dark_night.html"
+      },
+      {
+        "title": "登上加尔默罗山",
+        "text": "文库另有他的《登上加尔默罗山》。",
+        "source": "https://www.ccel.org/ccel/john_cross/ascent.html"
+      }
+    ]
+  }
+}

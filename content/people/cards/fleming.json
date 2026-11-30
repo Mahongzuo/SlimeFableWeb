@@ -1,0 +1,47 @@
+{
+  "id": "fleming",
+  "order": 862,
+  "name": "亚历山大·弗莱明",
+  "island": "atlantis",
+  "era": "伦敦",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "亚历山大·弗莱明的眼镜",
+    "亚历山大·弗莱明的深色西装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.76,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "亚历山大·弗莱明，1881年生，1955年去世。1928年他注意到青霉抑制细菌，后来这味药叫做青霉素。",
+    "topics": [
+      {
+        "title": "1928年",
+        "text": "这一年他注意到青霉。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%C2%B7%E5%BC%97%E8%8E%B1%E6%98%8E"
+      },
+      {
+        "title": "青霉素",
+        "text": "青霉素是后来的药名。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%C2%B7%E5%BC%97%E8%8E%B1%E6%98%8E"
+      }
+    ]
+  }
+}

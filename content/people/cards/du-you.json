@@ -1,0 +1,52 @@
+{
+  "id": "du-you",
+  "order": 268,
+  "name": "杜佑",
+  "island": "cangque",
+  "era": "唐",
+  "field": "史学",
+  "aliases": [
+    "君卿"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "暗金短衣与书册"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.1,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "tunic",
+    "cloth": "#8a7040",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》写杜佑，字君卿，京兆万年人。",
+    "topics": [
+      {
+        "title": "字君卿",
+        "text": "本传写杜佑，字君卿，京兆万年人。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B7147"
+      },
+      {
+        "title": "同卷的杜黄裳",
+        "text": "这一卷还列着杜黄裳。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B7147"
+      }
+    ]
+  }
+}

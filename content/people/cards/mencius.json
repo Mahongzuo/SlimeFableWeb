@@ -1,0 +1,49 @@
+{
+  "id": "mencius",
+  "order": 94,
+  "name": "孟子",
+  "island": "cangque",
+  "era": "战国",
+  "field": "思想",
+  "aliases": [
+    "孟轲",
+    "Mencius"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高冠与长须",
+    "深衣与卷轴"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.08,
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#d9d3c6",
+    "beard": "long",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#6a2a2a",
+    "trim": "#f0e2c0",
+    "accent": "#f7f3ea",
+    "accessory": "sash",
+    "tool": "scroll",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "中国哲学书电子化计划收有《孟子》，并单独列出《梁惠王上》。",
+    "topics": [
+      {
+        "title": "一部孟子",
+        "text": "《孟子》在电子化计划中单列成书。",
+        "source": "https://ctext.org/mengzi"
+      },
+      {
+        "title": "梁惠王上",
+        "text": "《梁惠王上》有自己的一页。",
+        "source": "https://ctext.org/mengzi/liang-hui-wang-i"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "tessara",
+  "order": 565,
+  "name": "铁萨罗",
+  "island": "four-harbors",
+  "era": "古印度",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发袈裟",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.8,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "none",
+    "accessory": "none",
+    "dress": "kasaya",
+    "cloth": "#6b3a2a",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "汉译名录把铁萨罗记为早期僧团里的一位比丘尼。",
+    "topics": [
+      {
+        "title": "比丘尼",
+        "text": "她列在比丘尼名录里。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%93%81%E8%90%A8%E7%BD%97"
+      },
+      {
+        "title": "早期",
+        "text": "传统把她放在佛教早期。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%93%81%E8%90%A8%E7%BD%97"
+      }
+    ]
+  }
+}

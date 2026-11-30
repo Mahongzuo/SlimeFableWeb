@@ -1,0 +1,40 @@
+{
+  "id": "akiva",
+  "order": 605,
+  "name": "阿基瓦",
+  "island": "four-harbors",
+  "era": "犹太",
+  "field": "犹太教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阿基瓦的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#1c2830",
+    "beard": "long",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "阿基瓦是公元二世纪的拉比。他后来在罗马统治下被处死。",
+    "topics": [
+      {
+        "title": "拉比",
+        "text": "他是公元二世纪的拉比。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%9F%BA%E7%93%A6"
+      },
+      {
+        "title": "去世",
+        "text": "他死在罗马人的刑罚之下。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%9F%BA%E7%93%A6"
+      }
+    ]
+  }
+}

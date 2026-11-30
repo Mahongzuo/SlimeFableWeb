@@ -1,0 +1,41 @@
+{
+  "id": "sheng-xuanhuai",
+  "order": 484,
+  "name": "盛宣怀",
+  "island": "cangque",
+  "era": "清末",
+  "field": "实业",
+  "aliases": [
+    "杏荪"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "官帽长髯",
+    "石青袍"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.02,
+    "hair": "topknot",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#243c4a",
+    "beard": "long",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "盛宣怀，1844年生于江苏武进，1916年在上海去世。字杏荪。他办轮船招商局、电报局，也参与创办北洋大学堂。",
+    "topics": [
+      {
+        "title": "招商局",
+        "text": "他长期主持轮船招商局。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%9B%9B%E5%AE%A3%E6%80%80"
+      },
+      {
+        "title": "北洋大学堂",
+        "text": "北洋大学堂的创办有他一份。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%9B%9B%E5%AE%A3%E6%80%80"
+      }
+    ]
+  }
+}

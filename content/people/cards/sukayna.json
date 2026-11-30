@@ -1,0 +1,49 @@
+{
+  "id": "sukayna",
+  "order": 719,
+  "name": "苏凯娜",
+  "island": "four-harbors",
+  "era": "麦地那",
+  "field": "伊斯兰教",
+  "aliases": [
+    "苏凯娜·宾特·侯赛因"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "苏凯娜的发髻或长发",
+    "苏凯娜的裙装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.92,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3e4a3a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "苏凯娜是侯赛因的女儿，在麦地那以学问和聚会知名。大约八世纪上半叶去世。",
+    "topics": [
+      {
+        "title": "麦地那",
+        "text": "她住在麦地那。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%8F%E5%8D%A1%E4%BC%8A%E5%A8%9C%C2%B7%E5%AE%BE%E7%89%B9%C2%B7%E4%BE%AF%E8%B5%9B%E5%9B%A0"
+      },
+      {
+        "title": "父亲",
+        "text": "侯赛因是她的父亲。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%8F%E5%8D%A1%E4%BC%8A%E5%A8%9C%C2%B7%E5%AE%BE%E7%89%B9%C2%B7%E4%BE%AF%E8%B5%9B%E5%9B%A0"
+      }
+    ]
+  }
+}

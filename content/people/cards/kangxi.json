@@ -1,0 +1,48 @@
+{
+  "id": "kangxi",
+  "order": 163,
+  "name": "康熙帝",
+  "island": "cangque",
+  "era": "清",
+  "field": "帝王",
+  "aliases": [
+    "玄烨"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "稳重深蓝袍",
+    "短须与书"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.06,
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#2a2118",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#1c3a5a",
+    "trim": "#d4b15a",
+    "accent": "#f4efe4",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》圣祖本纪写到玄烨。",
+    "topics": [
+      {
+        "title": "圣祖本纪",
+        "text": "这一卷题为圣祖本纪一。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B76"
+      },
+      {
+        "title": "名玄烨",
+        "text": "同一页写到玄烨。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B76"
+      }
+    ]
+  }
+}

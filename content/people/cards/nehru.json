@@ -1,0 +1,47 @@
+{
+  "id": "nehru",
+  "order": 813,
+  "name": "尼赫鲁",
+  "island": "atlantis",
+  "era": "印度",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "尼赫鲁的西装",
+    "尼赫鲁的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.84,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "尼赫鲁，1889年生，1964年去世。他是印度独立后的第一任总理。",
+    "topics": [
+      {
+        "title": "总理",
+        "text": "他是印度第一任总理。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BE%E7%93%A6%E5%93%88%E6%8B%89%E5%B0%94%C2%B7%E5%B0%BC%E8%B5%AB%E9%B2%81"
+      },
+      {
+        "title": "年份",
+        "text": "1964年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BE%E7%93%A6%E5%93%88%E6%8B%89%E5%B0%94%C2%B7%E5%B0%BC%E8%B5%AB%E9%B2%81"
+      }
+    ]
+  }
+}

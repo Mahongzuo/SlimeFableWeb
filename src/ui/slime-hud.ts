@@ -1,7 +1,14 @@
 import './slime-hud.css';
+import {elementHandIcon, handIcon, type HandIconId} from './hand-icons';
 import type {SlimeCharacter} from '../slime/character';
 import {ELEMENT_ORDER,elements} from '../slime/elements';
 import {CHANNEL_NAMES,type SkillSlot} from '../slime/skills';
+
+const SKILL_SLOT_ICON: Record<SkillSlot, HandIconId> = {
+  E: 'skill-e',
+  R: 'skill-r',
+  Q: 'skill-q',
+};
 
 interface HudFeatures {
   elements: boolean;
@@ -20,11 +27,11 @@ export function mountSlimeHud(
   const health = features.health ? '<label class="health-meter card">生命 <span></span><progress aria-label="生命值"></progress></label>' : '';
   const jewels = features.elements ? `<div class="elements card" role="group" aria-label="切换元素">${ELEMENT_ORDER.map((id,i)=>{
     const e=elements[id];
-    return `<button class="el" data-el="${id}" style="--c:${e.color}" aria-label="${e.name}属性"><kbd>${i+1}</kbd><i></i><span>${e.name}</span><em class="el-cd"></em></button>`;
+    return `<button class="el" data-el="${id}" style="--c:${e.color}" aria-label="${e.name}属性"><kbd>${i+1}</kbd><i>${elementHandIcon(id, {size: 20})}</i><span>${e.name}</span><em class="el-cd"></em></button>`;
   }).join('')}</div>` : '';
   const skills = features.skills ? `<div class="skills-dock card" id="skills-dock"><div class="sk-role" id="sk-role"></div>
-    <div class="sk-row">${actor.canChannel?'<button class="sk-btn channel-btn" type="button" aria-label="点按普攻，长按施放环境魔法"><b class="sk-ico">✦</b><span class="sk-name"></span></button>':''}${(['E','R','Q'] as const).map(slot =>
-      `<button class="sk-btn${slot==='Q'?' sk-ult':''}" data-skill="${slot}">${slot==='Q'?'<span class="sk-ring"></span>':''}<span class="sk-key">${slot}</span><b class="sk-ico"></b><span class="sk-name"></span><em class="sk-cd"></em></button>`
+    <div class="sk-row">${actor.canChannel?`<button class="sk-btn channel-btn" type="button" aria-label="点按普攻，长按施放环境魔法"><b class="sk-ico">${handIcon('sparkle', {size: 20})}</b><span class="sk-name"></span></button>`:''}${(['E','R','Q'] as const).map(slot =>
+      `<button class="sk-btn${slot==='Q'?' sk-ult':''}" data-skill="${slot}">${slot==='Q'?'<span class="sk-ring"></span>':''}<span class="sk-key">${slot}</span><b class="sk-ico">${handIcon(SKILL_SLOT_ICON[slot], {size: slot === 'Q' ? 24 : 20})}</b><span class="sk-name"></span><em class="sk-cd"></em></button>`
     ).join('')}</div></div>` : '';
   root.innerHTML = `<div class="element-stack">${health}${jewels}</div>${skills}`;
   parent.appendChild(root);
@@ -97,12 +104,27 @@ export function mountSlimeHud(
       mask.textContent = cooling ? state.switchCd.toFixed(1) : '';
     });
     if(channelName)channelName.textContent=CHANNEL_NAMES[state.element];
-    if (role) role.textContent = element.icon+' '+element.name+' · '+state.role;
+    if (role) {
+      const roleKey = `${state.element}:${state.role}`;
+      if (role.getAttribute('data-role-key') !== roleKey) {
+        role.setAttribute('data-role-key', roleKey);
+        role.innerHTML = `${elementHandIcon(state.element, {size: 14})} ${element.name} · ${state.role}`;
+      }
+    }
     for (const {button,icon,name,mask} of skillButtons) {
-      const skill = state.skills.find(s => s.slot === button.dataset.skill)!;
+      const slot = button.dataset.skill as SkillSlot;
+      const skill = state.skills.find(s => s.slot === slot)!;
       const cooling = skill.cd > 0.05;
       button.title = skill.name+'（'+skill.slot+'） · 冷却 '+skill.maxCd+' 秒'+(skill.energyCost?' · 能量 '+skill.energyCost:'');
-      icon.textContent = skill.icon;
+      const iconKey = `${state.element}:${slot}`;
+      if (icon.getAttribute('data-icon-key') !== iconKey) {
+        icon.setAttribute('data-icon-key', iconKey);
+        icon.innerHTML = slot === 'Q'
+          ? handIcon('skill-q', {size: 24})
+          : slot === 'E'
+            ? elementHandIcon(state.element, {size: 20})
+            : handIcon('skill-r', {size: 20});
+      }
       name.textContent = skill.shortName;
       button.classList.toggle('cooling',cooling);
       button.classList.toggle('ready',skill.ready);

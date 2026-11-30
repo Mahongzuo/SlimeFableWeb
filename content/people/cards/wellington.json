@@ -1,0 +1,47 @@
+{
+  "id": "wellington",
+  "order": 796,
+  "name": "威灵顿",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "威灵顿的短外套",
+    "威灵顿的腰间的带子"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.88,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "威灵顿是英国将领。1815年的滑铁卢之后，他进入政界，后来任首相，1852年去世。",
+    "topics": [
+      {
+        "title": "滑铁卢",
+        "text": "滑铁卢是1815年他名字常连着的地方。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A8%81%E7%81%B5%E9%A1%BF%E5%85%AC%E7%88%B5"
+      },
+      {
+        "title": "首相",
+        "text": "他后来任英国首相。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A8%81%E7%81%B5%E9%A1%BF%E5%85%AC%E7%88%B5"
+      }
+    ]
+  }
+}

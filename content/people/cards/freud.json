@@ -1,0 +1,47 @@
+{
+  "id": "freud",
+  "order": 863,
+  "name": "西格蒙德·弗洛伊德",
+  "island": "atlantis",
+  "era": "维也纳",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "西格蒙德·弗洛伊德的眼镜",
+    "西格蒙德·弗洛伊德的深色西装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "西格蒙德·弗洛伊德，1856年生，1939年在伦敦去世。他在维也纳创立精神分析，写《梦的解析》。",
+    "topics": [
+      {
+        "title": "精神分析",
+        "text": "精神分析是他创立的名称。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E6%A0%BC%E8%92%99%E5%BE%B7%C2%B7%E5%BC%97%E6%B4%9B%E4%BC%8A%E5%BE%B7"
+      },
+      {
+        "title": "书名",
+        "text": "《梦的解析》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E6%A0%BC%E8%92%99%E5%BE%B7%C2%B7%E5%BC%97%E6%B4%9B%E4%BC%8A%E5%BE%B7"
+      }
+    ]
+  }
+}

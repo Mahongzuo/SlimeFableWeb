@@ -1,0 +1,49 @@
+{
+  "id": "watt",
+  "order": 387,
+  "name": "瓦特",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸偏分",
+    "褐短褂拿着罗盘"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.14,
+    "face": "round",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#5a4632",
+    "trim": "#e6d7b4",
+    "accent": "#f4efe4",
+    "accessory": "none",
+    "tool": "compass",
+    "beard": "none",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "鲁迅《科学史教篇》把瓦特写在机械学名家之列。",
+    "topics": [
+      {
+        "title": "学科",
+        "text": "页上写瓦特之于机械学。",
+        "source": "https://zh.wikisource.org/wiki/%E7%A7%91%E5%AD%B8%E5%8F%B2%E6%95%99%E7%AF%87"
+      },
+      {
+        "title": "同段提到的机器",
+        "text": "同段写到汽机已经出现。",
+        "source": "https://zh.wikisource.org/wiki/%E7%A7%91%E5%AD%B8%E5%8F%B2%E6%95%99%E7%AF%87"
+      }
+    ]
+  }
+}

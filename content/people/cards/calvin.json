@@ -1,0 +1,48 @@
+{
+  "id": "calvin",
+  "order": 40,
+  "name": "让·加尔文",
+  "island": "four-harbors",
+  "era": "宗教改革",
+  "field": "神学",
+  "aliases": [
+    "John Calvin",
+    "加尔文"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "瘦长脸与尖须",
+    "黑袍白领"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 0.8,
+    "face": "angular",
+    "hair": "parted",
+    "hairColor": "#3a3028",
+    "beard": "pointed",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#161616",
+    "trim": "#f7f4ee",
+    "accent": "#6e665c",
+    "accessory": "scarf",
+    "tool": "book",
+    "skin": "#e8c8aa"
+  },
+  "story": {
+    "intro": "加尔文的《基督教要义》初版于1536年。他写这本书，是为了帮助想了解救赎教义的人。",
+    "topics": [
+      {
+        "title": "四卷怎么分",
+        "text": "基督教经典图书馆的书目说，全书跟着《使徒信经》的顺序分成四部分：圣父、圣子、圣灵和教会。",
+        "source": "https://www.ccel.org/ccel/calvin/institutes.html"
+      },
+      {
+        "title": "你读到的是哪个译本",
+        "text": "同一页说明，这里的英译出自亨利·贝弗里奇，1845年首次出版。页面同时提供在线阅读和可下载的文本。",
+        "source": "https://www.ccel.org/ccel/calvin/institutes.html"
+      }
+    ]
+  }
+}

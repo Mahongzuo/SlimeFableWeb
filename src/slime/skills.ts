@@ -54,6 +54,7 @@ export interface SkillDef {
   chainCount?: number;
   knockback?: number;
   desc: string;
+  feedbackBatch?: number;
 }
 
 export const ELEMENT_SWITCH_COOLDOWN = 1.0;
@@ -208,6 +209,19 @@ export const SKILL_KITS: readonly Record<SkillSlot, SkillDef>[] = [
       desc:'按 Q 定住镜头，再用左键或手指划线，松开切过沿线目标；右键或再次按 Q 取消。'}},
 ];
 export const CHANNEL_NAMES = ['寒霜吐息','复苏之风','燃身龙息','引雷','引力牵引','蓄力碎地'] as const;
+
+export function aimedSkillKit(home:boolean):readonly Record<SkillSlot,SkillDef>[] {
+  const [water,wind,fire,volt,dark,stone]=SKILL_KITS;
+  return [
+    {...water,R:{...water.R,range:10,desc:'在瞄准点涌出一圈水墙，命中附近目标并挂水。'},
+      Q:home?water.Q:{...water.Q,range:10,desc:'在瞄准区域短暂凝住敌人。'}},
+    wind,
+    {...fire,R:{...fire.R,range:11,desc:'在瞄准点升起火柱，熔岩弹覆盖周围。'},Q:{...fire.Q,range:12}},
+    volt,
+    {E:{...dark.E,range:12},R:{...dark.R,range:10},Q:{...dark.Q,range:10}},
+    stone,
+  ];
+}
 
 export type ReactionKind =
   | 'Vaporize'

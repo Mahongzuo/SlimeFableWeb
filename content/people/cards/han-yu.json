@@ -1,0 +1,49 @@
+{
+  "id": "han-yu",
+  "order": 55,
+  "name": "韩愈",
+  "island": "cangque",
+  "era": "唐",
+  "field": "文章",
+  "aliases": [
+    "韩退之",
+    "Han Yu"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "花白须与儒巾",
+    "褐袍与书"
+  ],
+  "look": {
+    "height": 1.77,
+    "face": "long",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#6d6458",
+    "beard": "pointed",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#7a5340",
+    "trim": "#e4d2ae",
+    "accent": "#f3ecdf",
+    "accessory": "sash",
+    "tool": "book",
+    "brows": "bushy",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "韩愈在《师说》里写，古时求学的人一定有老师。",
+    "topics": [
+      {
+        "title": "传道受业",
+        "text": "《师说》把老师说成传道、受业、解惑的人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%B8%AB%E8%AA%AA"
+      },
+      {
+        "title": "千里马",
+        "text": "《杂说四》写到千里马。文库里这篇也可以从《马说》打开。",
+        "source": "https://zh.wikisource.org/wiki/%E9%A6%AC%E8%AA%AA"
+      }
+    ]
+  }
+}

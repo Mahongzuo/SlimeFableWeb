@@ -1,0 +1,47 @@
+{
+  "id": "virgil",
+  "order": 898,
+  "name": "维吉尔",
+  "island": "atlantis",
+  "era": "罗马",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "维吉尔的手中的书",
+    "维吉尔的外套"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.84,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d5c4a",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "维吉尔，公元前70年生，公元前19年去世。他写《埃涅阿斯纪》。",
+    "topics": [
+      {
+        "title": "史诗",
+        "text": "《埃涅阿斯纪》是他的史诗。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BB%B4%E5%90%89%E5%B0%94"
+      },
+      {
+        "title": "年份",
+        "text": "公元前19年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BB%B4%E5%90%89%E5%B0%94"
+      }
+    ]
+  }
+}

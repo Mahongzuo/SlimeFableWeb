@@ -1,0 +1,40 @@
+{
+  "id": "rong-zongjing",
+  "order": 490,
+  "name": "荣宗敬",
+  "island": "cangque",
+  "era": "民国",
+  "field": "实业",
+  "aliases": [
+    "宗锦"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "背头",
+    "深灰西装"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.98,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#3e4450",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "荣宗敬，1873年生于江苏无锡，1938年在香港去世。名宗锦。他和弟弟荣德生一起办面粉厂和纱厂，厂名有茂新、福新和申新。",
+    "topics": [
+      {
+        "title": "无锡人",
+        "text": "他是江苏无锡人。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8D%A3%E5%AE%97%E6%95%AC"
+      },
+      {
+        "title": "申新",
+        "text": "申新是他们纱厂的字号，面粉厂则用茂新、福新。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8D%A3%E5%AE%97%E6%95%AC"
+      }
+    ]
+  }
+}

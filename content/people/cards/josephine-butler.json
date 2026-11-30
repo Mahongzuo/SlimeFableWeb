@@ -1,0 +1,47 @@
+{
+  "id": "josephine-butler",
+  "order": 823,
+  "name": "约瑟芬·巴特勒",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "约瑟芬·巴特勒的发髻或长发",
+    "约瑟芬·巴特勒的裙装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.84,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3e4a3a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "约瑟芬·巴特勒，1828年生，1906年去世。她反对把强制体检加在妇女身上的传染病法。",
+    "topics": [
+      {
+        "title": "法令",
+        "text": "她反对的是那些传染病法。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%91%9F%E8%8A%AC%C2%B7%E5%B7%B4%E7%89%B9%E5%8B%92"
+      },
+      {
+        "title": "年份",
+        "text": "1906年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%91%9F%E8%8A%AC%C2%B7%E5%B7%B4%E7%89%B9%E5%8B%92"
+      }
+    ]
+  }
+}

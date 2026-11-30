@@ -1,0 +1,40 @@
+{
+  "id": "wonhyo",
+  "order": 546,
+  "name": "元晓",
+  "island": "four-harbors",
+  "era": "新罗",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.96,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#4a3b2a",
+    "accessory": "none",
+    "tool": "scroll",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "元晓，617年生，686年去世。他是新罗僧人，写过《大乘起信论疏》。",
+    "topics": [
+      {
+        "title": "新罗",
+        "text": "他生活在新罗。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%83%E6%99%93"
+      },
+      {
+        "title": "注疏",
+        "text": "《大乘起信论疏》题在他的名下。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%83%E6%99%93"
+      }
+    ]
+  }
+}

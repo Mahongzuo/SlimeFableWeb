@@ -1,0 +1,48 @@
+{
+  "id": "yuan-shizu",
+  "order": 154,
+  "name": "元世祖",
+  "island": "cangque",
+  "era": "元",
+  "field": "帝王",
+  "aliases": [
+    "忽必烈"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽与短须",
+    "深袍与书册"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.26,
+    "face": "round",
+    "age": "elder",
+    "hair": "parted",
+    "hairColor": "#c8c0b4",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "cross-robe",
+    "cloth": "#3a3430",
+    "trim": "#e6c878",
+    "accent": "#f7f4ee",
+    "accessory": "sash",
+    "tool": "book",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "维基文库《元史》卷四是世祖本纪，页上写他名忽必烈。",
+    "topics": [
+      {
+        "title": "世祖本纪",
+        "text": "这一卷题为世祖一。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7004"
+      },
+      {
+        "title": "名忽必烈",
+        "text": "本纪写这位皇帝名忽必烈。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7004"
+      }
+    ]
+  }
+}

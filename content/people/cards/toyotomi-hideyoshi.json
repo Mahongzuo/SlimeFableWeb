@@ -1,0 +1,49 @@
+{
+  "id": "toyotomi-hideyoshi",
+  "order": 375,
+  "name": "丰臣秀吉",
+  "island": "atlantis",
+  "era": "战国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸冠冕",
+    "绛袍执扇"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 1.16,
+    "face": "round",
+    "age": "mature",
+    "hair": "topknot",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#6a3028",
+    "trim": "#e6d2a4",
+    "accent": "#f7f0e2",
+    "accessory": "sash",
+    "tool": "fan",
+    "beard": "moustache",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "作者页写丰臣秀吉，1537年至1598年。",
+    "topics": [
+      {
+        "title": "页上的身份",
+        "text": "同页写他是日本战国时代末期至安土桃山时代的大名。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E8%B1%90%E8%87%A3%E7%A7%80%E5%90%89"
+      },
+      {
+        "title": "官职",
+        "text": "同页写官从一位、关白、太政大臣。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E8%B1%90%E8%87%A3%E7%A7%80%E5%90%89"
+      }
+    ]
+  }
+}

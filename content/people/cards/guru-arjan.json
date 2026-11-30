@@ -1,0 +1,42 @@
+{
+  "id": "guru-arjan",
+  "order": 594,
+  "name": "阿尔琼",
+  "island": "four-harbors",
+  "era": "锡克",
+  "field": "锡克教",
+  "aliases": [
+    "阿尔琼·辛格"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阿尔琼的轮廓",
+    "缠头与长髯"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 1.05,
+    "skin": "#8d5a3c",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#c4782a",
+    "beard": "long",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "阿尔琼是第五代锡克教祖师，1563年生，1606年在拉合尔去世。他编成《阿底格兰特》。",
+    "topics": [
+      {
+        "title": "第五代",
+        "text": "他是第五代祖师。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%A4%E9%B2%81%E9%98%BF%E5%B0%94%E7%90%BC"
+      },
+      {
+        "title": "经典",
+        "text": "《阿底格兰特》由他编成。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%A4%E9%B2%81%E9%98%BF%E5%B0%94%E7%90%BC"
+      }
+    ]
+  }
+}

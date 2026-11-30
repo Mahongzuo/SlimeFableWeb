@@ -1,0 +1,41 @@
+{
+  "id": "zhang-daqian",
+  "order": 439,
+  "name": "张大千",
+  "island": "cangque",
+  "era": "当代",
+  "field": "书画",
+  "aliases": [
+    "张爰"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "长髯道袍",
+    "宽袖与调色板"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.08,
+    "hair": "parted",
+    "dress": "cross-robe",
+    "cloth": "#1e3a34",
+    "tool": "palette",
+    "beard": "long",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "张大千，1899年生于四川内江，1983年在台北去世。原名张正权，后名张爰。他在敦煌临过壁画，后来定居海外和台湾。",
+    "topics": [
+      {
+        "title": "内江人",
+        "text": "他是四川内江人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%A0%E5%A4%A7%E5%8D%83"
+      },
+      {
+        "title": "敦煌",
+        "text": "二十世纪四十年代，他在敦煌临摹壁画。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%A0%E5%A4%A7%E5%8D%83"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "ramakrishna",
+  "order": 596,
+  "name": "罗摩克里希纳",
+  "island": "four-harbors",
+  "era": "孟加拉",
+  "field": "印度教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "罗摩克里希纳的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.79,
+    "build": 0.9,
+    "skin": "#8d5a3c",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#b86a28",
+    "accessory": "beads",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "罗摩克里希纳，1836年生，1886年去世。他在加尔各答附近的达克希什瓦尔寺做祭司。",
+    "topics": [
+      {
+        "title": "达克希什瓦尔",
+        "text": "他的寺院在达克希什瓦尔。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E6%91%A9%E5%85%8B%E9%87%8C%E5%B8%8C%E7%BA%B3"
+      },
+      {
+        "title": "年代",
+        "text": "他生活在十九世纪。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E6%91%A9%E5%85%8B%E9%87%8C%E5%B8%8C%E7%BA%B3"
+      }
+    ]
+  }
+}

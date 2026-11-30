@@ -1,0 +1,47 @@
+{
+  "id": "humboldt",
+  "order": 840,
+  "name": "亚历山大·洪堡",
+  "island": "atlantis",
+  "era": "柏林",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "亚历山大·洪堡的旅途帽",
+    "亚历山大·洪堡的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 1.0,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "elder",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "亚历山大·洪堡，1769年生，1859年去世。他考察南美，晚年写《宇宙》。",
+    "topics": [
+      {
+        "title": "南美",
+        "text": "他的长途考察在南美。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%C2%B7%E5%86%AF%C2%B7%E6%B4%AA%E5%A0%A1"
+      },
+      {
+        "title": "书名",
+        "text": "《宇宙》是他晚年的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%C2%B7%E5%86%AF%C2%B7%E6%B4%AA%E5%A0%A1"
+      }
+    ]
+  }
+}

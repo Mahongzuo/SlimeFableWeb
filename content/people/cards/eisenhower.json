@@ -1,0 +1,47 @@
+{
+  "id": "eisenhower",
+  "order": 804,
+  "name": "艾森豪威尔",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "艾森豪威尔的西装",
+    "艾森豪威尔的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "艾森豪威尔在第二次世界大战中任盟军最高统帅，后来任美国总统，1969年去世。",
+    "topics": [
+      {
+        "title": "统帅",
+        "text": "战时他的职务是盟军最高统帅。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BE%B7%E6%80%80%E7%89%B9%C2%B7%E8%89%BE%E6%A3%AE%E8%B1%AA%E5%A8%81%E5%B0%94"
+      },
+      {
+        "title": "总统",
+        "text": "他后来任美国总统。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BE%B7%E6%80%80%E7%89%B9%C2%B7%E8%89%BE%E6%A3%AE%E8%B1%AA%E5%A8%81%E5%B0%94"
+      }
+    ]
+  }
+}

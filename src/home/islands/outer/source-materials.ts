@@ -1,9 +1,72 @@
 // Surface equations ported from the two source projects' sh_scene.js (licenses next to each map).
-const header = `
+const surfaceMath = `
 float siteHash(vec2 g){return fract(sin(dot(g,vec2(127.1,311.7)))*43758.5453);}
 float siteLine(float d,float width,float fw){
   return (1.-smoothstep(max(0.,width-fw*.5),width+fw*.5+.00001,d))*min(1.,2.*width/max(.0001,fw));
 }
+float siteJoint(vec2 p,float spacing){
+  vec2 edge=(.5-abs(fract(p/spacing)-.5))*spacing;
+  return min(edge.x,edge.y);
+}`;
+
+// Shared by the original PAVE faces and the painted paving on GROUND.
+const atlantisStone = `
+vec4 atlantisMarble(vec2 uv,vec2 off,vec2 dx,vec2 dy,out float vein){
+  vec4 a=textureGrad(terrainNoise,(uv+off)*.21,dx*.21,dy*.21);
+  vec4 b=textureGrad(terrainNoise,uv*1.9,dx*1.9,dy*1.9);
+  vec4 c=textureGrad(terrainNoise,(uv+off.yx)*.047,dx*.047,dy*.047);
+  vein=.85*a.b+.15*smoothstep(.5,.75,b.b);
+  vec3 rgb=mix(vec3(1.-.07*(c.r-.5)-.05*(a.r-.5)-.03*(b.a-.5)),vec3(.62,.65,.70),vein*.4);
+  return vec4(rgb*mix(vec3(1.),vec3(1.03,1.,.95),smoothstep(.4,.65,c.r)),b.a);
+}
+void atlantisPaving(vec3 p,vec2 uv,vec2 dx,vec2 dy,float fw,out vec3 alb,out float rough,out float metal){
+  float r=length(p.xz),th=atan(p.z,p.x),joint=siteJoint(p.xz,2.);
+  vec2 cell=floor(p.xz/2.);
+  if(r<432.){
+    float ri=floor(r*.5),nt=max(6.,floor(3.141593*(2.*ri+1.)+.5)),a=th/6.283185*nt+.5*mod(ri,2.);
+    joint=min((.5-abs(fract(r*.5)-.5))*2.,(.5-abs(fract(a)-.5))*6.283185*r/nt);
+    cell=vec2(ri,floor(a));
+  }
+  vec2 seed=vec2(siteHash(cell+3.),siteHash(cell+19.));
+  float vein;
+  vec4 marble=atlantisMarble(uv,seed*40.,dx,dy,vein);
+  float j=siteLine(joint,.005,fw);
+  alb=vec3(.79,.76,.705)*marble.rgb*mix(vec3(1.),vec3(.56,.60,.68),vein*.55)*(.93+.14*seed.x)*(1.-.5*j);
+  rough=mix(.13+.12*marble.a+.08*seed.y,.7,j);
+  float lat=abs(r*sin((fract((th-1.570796)/1.047198+.5)-.5)*1.047198)),inlay=0.;
+  if(r>40.5&&r<58.5)inlay=max(siteLine(abs(r*sin((fract(th/.523599+.5)-.5)*.523599)),.07,fw),siteLine(min(abs(r-43.),min(abs(r-50.5),abs(r-56.5))),.09,fw));
+  if(r>58.5&&r<86.)inlay=max(inlay,siteLine(min(abs(r-64.2),abs(r-77.7)),.08,fw));
+  if(r>60.&&lat<6.9)inlay=max(inlay,siteLine(min(abs(lat-2.4),abs(lat-5.6)),.055,fw));
+  alb=mix(alb,vec3(.95,.68,.25),inlay);metal=inlay*.45;rough=mix(rough,.34,inlay);
+}`;
+
+export const atlantisCityGround = surfaceMath + atlantisStone + `
+void atlantisGround(vec3 p,vec4 mask,out vec3 alb,out float rough,out float metal,out float bump){
+  vec2 uv=p.xz;
+  vec2 dx=dFdx(uv),dy=dFdy(uv);
+  float fw=max(length(dFdx(p)),length(dFdy(p)));
+  vec4 a=texture2D(terrainNoise,uv*.45),b=texture2D(terrainNoise,uv*2.7);
+  float edge=(a.r-.5)*.5+(b.a-.5)*.25;
+  if(mask.r+edge*.3>.5){
+    atlantisPaving(p,uv,dx,dy,fw,alb,rough,metal);
+    bump=(b.r-.5)*.025;
+  }else{
+    float lowNoise=texture2D(terrainNoise,uv*.06).r;
+    alb=mix(vec3(.07,.115,.035),vec3(.15,.18,.06),smoothstep(.3,.7,lowNoise+(a.g-.3)*.4))*(.7+.6*b.a)*(.85+.3*a.a);
+    float bed=smoothstep(.42,.58,mask.g+edge);
+    alb=mix(alb,mix(vec3(.15,.11,.075),vec3(.07,.11,.04),smoothstep(.4,.6,a.r))*(.6+.8*b.a),bed);
+    rough=.85;metal=0.;bump=(b.r-.5)*.08;
+    float path=smoothstep(.3,.7,mask.b+edge*1.1);
+    if(path>0.){
+      float stoneWeight=smoothstep(.035,.09,textureGrad(terrainNoise,uv*.9,dx*.9,dy*.9).g),vein;
+      vec3 stone=vec3(.70,.66,.58)*atlantisMarble(uv,vec2(0.),dx,dy,vein).rgb*(.85+.3*a.r);
+      alb=mix(alb,mix(alb*.8,stone,stoneWeight),path);
+      rough=mix(rough,mix(.9,.5,stoneWeight),path);bump*=1.-.7*path*stoneWeight;
+    }
+  }
+}`;
+
+const header = `
 void siteSurface(float id,vec3 p,vec3 local,vec3 n,vec4 attr,vec3 tint,
                  inout vec3 alb,inout float rough,inout float metal,out vec3 relief){
   relief=vec3(0.);
@@ -13,6 +76,7 @@ void siteSurface(float id,vec3 p,vec3 local,vec3 n,vec4 attr,vec3 tint,
   vec4 A=texture2D(terrainNoise,uvNoise*.54),B=texture2D(terrainNoise,uvNoise*2.2);
   vec2 grad=texture2D(terrainSlopes,uvNoise*1.6).ba-.5;
   vec3 grainSlope=w.y>=max(w.x,w.z)?vec3(grad.x,0.,grad.y):w.x>w.z?vec3(0.,grad.y,grad.x):vec3(grad,0.);
+  vec2 uvDx=dFdx(uvNoise),uvDy=dFdy(uvNoise);
   `;
 
 // A model can combine several surface families. Compile only the family being drawn.
@@ -36,7 +100,13 @@ const families = [
   #endif
   if(id==2.){alb=mix(vec3(.79,.76,.7),sqrt(tint),.55)*(1.-.08*(A.r-.5)-.05*(B.a-.5));rough=.78;}
   else if(id==3.){alb=vec3(.86,.6,.22);metal=1.;rough=.33;}
-  else if(id==5.){alb=mix(vec3(.66,.64,.57),vec3(.74,.7,.58),A.r)*(.82+.3*B.a);rough=.60;}
+  else if(id==5.){
+    alb=mix(vec3(.66,.64,.57),vec3(.74,.7,.58),A.r)*(.82+.3*B.a);rough=.60;
+    #ifdef SITE_ATLANTIS
+    alb*=(1.-.16*siteLine(siteJoint(p.xz,1.5),.015,fw))*(.98+.04*siteHash(floor(p.xz/1.5)));
+    relief=grainSlope*.35;
+    #endif
+  }
   else if(id>=22.&&id<=24.){
     float fade=clamp(1.-fw/.72,0.,1.),rib=cos(attr.y*attr.w*255.*6.283185)*fade,seam=smoothstep(.77,.97,fract(attr.z*25.))*fade;
     alb=(id==22.?vec3(.72,.32,.048):id==23.?vec3(.052,.15,.135):vec3(.116,.145,.155))*(1.+.19*rib-.19*seam)*(.92+.14*A.r);rough=(id==22.?.30:.55)+.07*rib;
@@ -116,40 +186,38 @@ const families = [
     alb=mix((id==78.?vec3(.29,.138,.036):vec3(.64,.295,.048))*(.83+.23*A.a),vec3(.145,.093,.046),tarnish*.48);
     rough=.24+.13*A.r+.055*B.a+.19*tarnish;metal=.86-.22*tarnish;relief=grainSlope*.24;
     if(id==77.){alb=vec3(.049,.041,.066)*(.68+.58*A.b);rough=.33;metal=.29;}}`,
-`  if(id==0.||id==1.||id==4.||id==9.||id==14.||id==27.){
-    bool paving=id==1.||id==14.;vec2 cell=floor(p.xz/2.);float r=length(p.xz),th=atan(p.z,p.x),joint;
-    if(paving&&r<432.){float ri=floor(r*.5),nt=max(6.,floor(3.141593*(2.*ri+1.)+.5)),a=th/6.283185*nt+.5*mod(ri,2.);
-      joint=min((.5-abs(fract(r*.5)-.5))*2.,(.5-abs(fract(a)-.5))*6.283185*r/nt);cell=vec2(ri,floor(a));
-    }else{vec2 edges=(.5-abs(fract(p.xz/2.)-.5))*2.;joint=min(edges.x,edges.y);}
-    vec3 off=paving?vec3(siteHash(cell+3.),0.,siteHash(cell+19.))*40.:vec3(0.);
-    vec4 a=texture2D(terrainNoise,(uvNoise+off.xz)*.21),b=texture2D(terrainNoise,uvNoise*1.9),c=texture2D(terrainNoise,(uvNoise+off.zx)*.047);
-    float vein=.85*a.b+.15*smoothstep(.5,.75,b.b);
-    alb=(id==27.?vec3(.40,.405,.385):paving?vec3(.79,.76,.705):vec3(.82,.79,.735))*mix(vec3(1.-.07*(c.r-.5)-.05*(a.r-.5)-.03*(b.a-.5)),vec3(.62,.65,.70),vein*.4)*mix(vec3(1.),vec3(1.03,1.,.95),smoothstep(.4,.65,c.r));
+`  if(id==1.||id==14.){
+    atlantisPaving(p,uvNoise,uvDx,uvDy,fw,alb,rough,metal);relief=grainSlope*.06;
+    #ifdef SITE_ATLANTIS
+    if(id==14.&&attr.z>.5){
+      alb*=1.-.3*siteLine(siteJoint(vec2(p.y),.18),.014,fw*.6);rough=max(rough,.34);
+    }
+    #endif
+  }else if(id==12.){
+    float vein;
+    vec3 marble=atlantisMarble(uvNoise,vec2(0.),uvDx,uvDy,vein).rgb;
+    float joint=siteLine(siteJoint(p.xz,.9),.006,fw);
+    alb=vec3(.76,.72,.64)*marble*(.95+.1*siteHash(floor(p.xz/.9)))*(1.-.4*joint);
+    rough=.42;relief=grainSlope*.05;
+  }else if(id==0.||id==4.||id==9.||id==27.){
+    float vein;
+    alb=(id==27.?vec3(.40,.405,.385):vec3(.82,.79,.735))*atlantisMarble(uvNoise,vec2(0.),uvDx,uvDy,vein).rgb;
     rough=id==9.?.3:.47;relief=grainSlope*.06;
-    if(paving){
-      float j=siteLine(joint,.005,fw),lat=abs(r*sin((fract((th-1.570796)/1.047198+.5)-.5)*1.047198));
-      alb*=mix(vec3(1.),vec3(.56,.60,.68),vein*.55)*(.93+.14*siteHash(cell+3.))*(1.-.5*j);
-      rough=mix(.13+.12*b.a+.08*siteHash(cell+19.),.7,j);
-      float inlay=0.;
-      if(r>40.5&&r<58.5)inlay=max(siteLine(abs(r*sin((fract(th/.523599+.5)-.5)*.523599)),.07,fw),siteLine(min(abs(r-43.),min(abs(r-50.5),abs(r-56.5))),.09,fw));
-      if(r>58.5&&r<86.)inlay=max(inlay,siteLine(min(abs(r-64.2),abs(r-77.7)),.08,fw));
-      if(r>60.&&lat<6.9)inlay=max(inlay,siteLine(min(abs(lat-2.4),abs(lat-5.6)),.055,fw));
-      alb=mix(alb,vec3(.95,.68,.25),inlay);metal=inlay*.45;rough=mix(rough,.34,inlay);
-    }else if(id!=9.){
+    if(id!=9.){
       float row=p.y/.62,along=(w.x>w.z?p.z:p.x)/1.3+siteHash(vec2(floor(row),0.))*7.;
       alb*=1.-.32*(1.-abs(n.y))*max(siteLine((.5-abs(fract(row)-.5))*.62,.004,fw),siteLine((.5-abs(fract(along)-.5))*1.3,.004,fw));
       if(id==4.){float wet=1.-smoothstep(.02,.3+.25*B.r,p.y-(attr.y>.5?0.:6.5));alb*=mix(vec3(1.),vec3(.5,.56,.5),wet);rough=mix(rough,.2,wet);}
     }}`,
 ];
 
-export function surfaceFamily(id:number){
+export function surfaceFamily(id:number,atlantis=false){
   if(id===10||id===13)return 7;
   if(id>=64&&id<76)return 1;
   if(id===79||id===83)return 2;
   if(id===84||id===87)return 3;
   if(id===85)return 4;
   if(id>=76&&id<=86)return 5;
-  if([0,1,4,9,14,27].includes(id))return 6;
+  if([0,1,4,9,14,27].includes(id)||atlantis&&id===12)return 6;
   return 0;
 }
-export function sourceMaterials(family:number){return header+families[family]+'\n}\n';}
+export function sourceMaterials(family:number){return surfaceMath+(family===6?atlantisStone:'')+header+families[family]+'\n}\n';}

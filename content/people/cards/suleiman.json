@@ -1,0 +1,47 @@
+{
+  "id": "suleiman",
+  "order": 776,
+  "name": "苏莱曼一世",
+  "island": "atlantis",
+  "era": "伊斯坦布尔",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "苏莱曼一世的冠冕",
+    "苏莱曼一世的袍服"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.88,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#3d4c6b",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "苏莱曼一世是奥斯曼苏丹，1566年去世。伊斯坦布尔有苏莱曼尼耶清真寺。法典传统里称他为立法者。",
+    "topics": [
+      {
+        "title": "清真寺",
+        "text": "苏莱曼尼耶清真寺在伊斯坦布尔。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%8F%E8%8E%B1%E6%9B%BC%E4%B8%80%E4%B8%96"
+      },
+      {
+        "title": "立法者",
+        "text": "立法者是法典传统里对他的称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%8F%E8%8E%B1%E6%9B%BC%E4%B8%80%E4%B8%96"
+      }
+    ]
+  }
+}

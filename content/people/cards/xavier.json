@@ -1,0 +1,42 @@
+{
+  "id": "xavier",
+  "order": 655,
+  "name": "沙勿略",
+  "island": "four-harbors",
+  "era": "上川岛",
+  "field": "基督教",
+  "aliases": [
+    "方济各·沙勿略"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "沙勿略的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#2c3a32",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "方济各·沙勿略，1506年生，1552年在上川岛去世。他是耶稣会士，到过印度和日本。",
+    "topics": [
+      {
+        "title": "耶稣会",
+        "text": "他属于耶稣会。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%96%B9%E6%B5%8E%C2%B7%E6%B2%99%E5%8B%BF%E7%95%A5"
+      },
+      {
+        "title": "上川岛",
+        "text": "1552年，他死在中国沿海的上川岛。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%96%B9%E6%B5%8E%C2%B7%E6%B2%99%E5%8B%BF%E7%95%A5"
+      }
+    ]
+  }
+}

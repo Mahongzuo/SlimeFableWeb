@@ -225,6 +225,15 @@ function checkSkirmishPropAndElement(point:Vec,element:number,onScenery:boolean)
 
 const actor=new SlimeCharacter(stage,{spawn,world:ship?fleetWorld():fieldWorld(),trainingTargets:[],battleTargets:cast.map(x=>x[1]),
  createMagic:ship?undefined:actor=>new MagicRuntime(actor),defaultAim:ship,burstOnEnemy:ship,onDodgePress:startDodge,input:true,ui:false,onToast:()=>{},
+ elementCombat:!ship,
+ onCombatCue:({weight,element,source,reaction})=>{
+  if(weight==='cast')audio.playSlash(source?.kind==='basic'?source.step:source?.kind==='skill'&&source.slot==='Q'?3:1,element);
+  else if(weight==='break')audio.playPoiseBreak();
+  else if(weight==='execute')audio.playExecuteSlam();
+  else if(weight==='reaction')audio.playReaction(reaction);
+  else if(weight==='heavy'){audio.playHitmarker(true);audio.playCloneBurst(element);}
+  else audio.playHitmarker();
+ },
  onReady:()=>{if(phase==='intro')startMission();},
  onFire:()=>{
   if(phase!=='play')return;
@@ -234,11 +243,11 @@ const actor=new SlimeCharacter(stage,{spawn,world:ship?fleetWorld():fieldWorld()
  },
  onElementAttack:ev=>{
   if(phase!=='play')return;
-  audio.playSlash(ev.comboIndex,ev.element);
+  if(ship)audio.playSlash(ev.comboIndex,ev.element);
   if(!ship)checkFieldInteractiveSwing(ev.origin,ev.range+1.2,ev.element);
  },
  onBattleSceneryHit:stainScenery,onBattleCloneBurst:burstClone,
- onBattleHit:(target,damage,el,event,point)=>{
+ onBattleHit:(target,damage,el,event,point,source)=>{
   if(phase!=='play')return;
   lastDamage=damage;
   shotsHit++;
@@ -250,12 +259,12 @@ const actor=new SlimeCharacter(stage,{spawn,world:ship?fleetWorld():fieldWorld()
 
   // Audio + Hitmarker + Floating Numbers + Juice
   hitmarkerTimer=.22;hitmarkerCrit=isCrit||!!event;
-  audio.playHitmarker(hitmarkerCrit);
+  if(ship)audio.playHitmarker(hitmarkerCrit);
   if(event){
    reactionCount++;
-   audio.playReaction(event.kind);
+   if(ship)audio.playReaction(event.kind);
    floats.spawn([hitPt[0],hitPt[1]+.55,hitPt[2]],event.label,'reaction',event.color);
-   juice.addShake(0.16);
+   if(ship)juice.addShake(0.16);
    if(!ship&&rpgBuild.has('tide')){
     const h=Math.min(rpgBuild.maxHealth-life,6);
     if(h>0){life+=h;floats.spawn([actor.position[0],actor.position[1]+1.0,actor.position[2]],`+${h}`,'heal');}
@@ -264,8 +273,7 @@ const actor=new SlimeCharacter(stage,{spawn,world:ship?fleetWorld():fieldWorld()
   floats.spawn([hitPt[0],hitPt[1]+.2,hitPt[2]],(isCrit?'🎯 ':'')+'-'+damage,isCrit?'crit':'damage');
   if(isCrit){
    critCount++;
-   juice.addShake(0.22);
-   juice.triggerHitstop(0.045);
+   if(ship){juice.addShake(0.22);juice.triggerHitstop(0.045);}
    actor.skills.addEnergy(8);
   }
 
@@ -315,9 +323,7 @@ const actor=new SlimeCharacter(stage,{spawn,world:ship?fleetWorld():fieldWorld()
     breakCount++;
     rpgBuild.onBreakOrKill(clock);
     if(style.registerEvent('break'))audio.playRankUp(style.tier);
-    audio.playPoiseBreak();
-    juice.addShake(0.42);
-    juice.triggerHitstop(0.075);
+    actor.combatImpact?.hit('break',el,hitPt,source,target.id);
     floats.spawn([target.position[0],target.position[1]+1.8,target.position[2]],'⚡ 架势崩溃 · 按 F 处决!','break');
     notice('⚡ '+enemy.name+'架势崩溃！靠近按 F 发动处决重击！',3.2);
    }
@@ -382,7 +388,7 @@ const get=<E extends HTMLElement=HTMLElement>(q:string)=>ui.querySelector(q) as 
 const primary=get<HTMLButtonElement>('[data-primary]'),card=get('.bp-card'),rewards=get('.bp-rewards');
 const summaryBox=get('.bp-summary'),topTools=get('.bp-top-tools'),muteBtn=get<HTMLButtonElement>('[data-mute]');
 const bossBar=get('.bp-boss-bar'),rpgDock=get('.bp-rpg-dock'),waypointEl=get('.bp-waypoint');
-const reticleEl=get('.bp-reticle'),hitmarkerEl=get('.bp-hitmarker'),ammoTip=get('.bp-ammo-tip');
+const reticleEl=get('.bp-reticle'),hitmarkerEl=get('.bp-hitmarker'),ammoTip=get('.bp-ammo-tip'),ammo=get('.bp-ammo');
 const ammoDots=Array.from(ui.querySelectorAll<HTMLElement>('.bp-ammo span'));
 const dodgeButton=get<HTMLButtonElement>('.bp-dodge'),interactButton=get<HTMLButtonElement>('[data-interact]');
 const objectiveLabel=get('.bp-objective');
@@ -755,9 +761,7 @@ function interact(){
    life=Math.min(rpgBuild.maxHealth,life+bonus.heal);
    actor.skills.addEnergy(35);
    if(style.registerEvent('execute'))audio.playRankUp(style.tier);
-   audio.playExecuteSlam();
-   juice.addShake(0.55);
-   juice.triggerHitstop(0.085);
+   actor.combatImpact?.hit('execute',actor.element,[e.target.position[0],e.target.position[1]+.9,e.target.position[2]],undefined,e.target.id);
    floats.spawn([e.target.position[0],e.target.position[1]+1.8,e.target.position[2]],`⚔ 处决重击 -${dmg}!`,'break');
    notice(`⚔ 处决重击！造成 ${dmg} 伤害`+(bonus.shieldRefreshed?' · 磐岩护盾刷新':''),2.8);
   }
@@ -906,7 +910,7 @@ function frame(){
  const help=readingHelp();
  if(help!==helpOpen){
   helpOpen=help;actor.setMenuPointer('help',help);
-  if(help)actor.keys.clear();
+  if(help){actor.keys.clear();actor.combatImpact?.clear();}
  }
  if(help)return;
  const dt=juice.step(realDt);
@@ -923,6 +927,7 @@ function frame(){
   if(!ship)style.step(realDt);
   for(const enemy of enemies){
    if(phase==='play'){
+    enemy.rig.setHitHold(actor.combatImpact?.holding(enemy.target.id)??false);
     if(!actor.magicFrozen(enemy.target))enemy.tick(sceneDt,dt,clock,before,contact);
     enemy.drawTelegraph(telegraphs);
    }
@@ -1015,19 +1020,19 @@ function frame(){
   }).join('');
  }
 
- // Dynamic reticle + 5-clone ammo arc + Hitmarker (Skirmish)
  reticleEl.hidden=!playing||!actor.aiming;
- ui.classList.toggle('blocked',!actor.aimReady);
+ ui.classList.toggle('blocked',actor.aiming&&!actor.aimReady);
+ ammo.hidden=!actor.aiming;
+ hitmarkerTimer=Math.max(0,hitmarkerTimer-realDt);
  if(!reticleEl.hidden){
   recoilTimer=Math.max(0,recoilTimer-realDt);
-  hitmarkerTimer=Math.max(0,hitmarkerTimer-realDt);
   reticleEl.classList.toggle('recoiling',recoilTimer>0);
   hitmarkerEl.classList.toggle('show',hitmarkerTimer>0);
   hitmarkerEl.classList.toggle('crit',hitmarkerCrit);
   const out=actor.latest?.shots.length??0;
   const avail=Math.max(0,5-out);
   ammoDots.forEach((dot,i)=>dot.classList.toggle('full',i<avail));
-  ammoTip.hidden=avail>0;
+  ammoTip.hidden=!actor.aiming||avail>0;
  }
 
  // Waypoint distance indicator (Skirmish)
@@ -1054,7 +1059,7 @@ function frame(){
 
  stations?.update();
  juice.applyShake(stage.camera);
- stage.render(realDt,actor);
+ actor.renderCombat(()=>stage.render(realDt,actor));
  juice.restoreShake(stage.camera);
  floats.update(realDt,stage.camera);
 }

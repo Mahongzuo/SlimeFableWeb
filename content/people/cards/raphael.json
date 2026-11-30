@@ -1,0 +1,47 @@
+{
+  "id": "raphael",
+  "order": 921,
+  "name": "拉斐尔",
+  "island": "atlantis",
+  "era": "罗马",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "拉斐尔的调色板",
+    "拉斐尔的围巾"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.88,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b3d3d",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "拉斐尔，1483年生，1520年在罗马去世。他画梵蒂冈的签字厅。",
+    "topics": [
+      {
+        "title": "签字厅",
+        "text": "签字厅的壁画在梵蒂冈。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E6%96%90%E5%B0%94"
+      },
+      {
+        "title": "年份",
+        "text": "1520年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E6%96%90%E5%B0%94"
+      }
+    ]
+  }
+}

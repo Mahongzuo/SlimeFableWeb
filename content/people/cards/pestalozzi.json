@@ -1,0 +1,43 @@
+{
+  "id": "pestalozzi",
+  "order": 408,
+  "name": "约翰·裴斯泰洛齐",
+  "island": "atlantis",
+  "era": "瑞士",
+  "field": "教育",
+  "aliases": [
+    "裴斯泰洛齐"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "白发无须",
+    "褐袍持杖"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "hair": "flyaway",
+    "hairColor": "#eeeae2",
+    "cap": "none",
+    "dress": "scholar",
+    "cloth": "#6a5340",
+    "tool": "staff",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "约翰·裴斯泰洛齐，1746年生于苏黎世，1827年在布鲁格去世。他在瑞士办学校，伊韦尔东的学校办了大约二十年。",
+    "topics": [
+      {
+        "title": "苏黎世出身",
+        "text": "他1746年生于苏黎世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A3%B4%E6%96%AF%E6%B3%B0%E6%B4%9B%E9%BD%90"
+      },
+      {
+        "title": "伊韦尔东",
+        "text": "1805年到1825年，他在伊韦尔东主持学校。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A3%B4%E6%96%AF%E6%B3%B0%E6%B4%9B%E9%BD%90"
+      }
+    ]
+  }
+}

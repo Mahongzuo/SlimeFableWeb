@@ -1,0 +1,40 @@
+{
+  "id": "alopen",
+  "order": 639,
+  "name": "阿罗本",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阿罗本的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#243044",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "景教碑记载，阿罗本在贞观年间到长安。他属于景教，也就是东方教会的一支。",
+    "topics": [
+      {
+        "title": "景教碑",
+        "text": "他的名字写在景教碑上。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E7%BD%97%E6%9C%AC"
+      },
+      {
+        "title": "长安",
+        "text": "碑文说他在贞观时进入长安。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E7%BD%97%E6%9C%AC"
+      }
+    ]
+  }
+}

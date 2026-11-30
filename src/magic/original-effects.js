@@ -310,8 +310,8 @@ export class OriginalEffects {
     const point=main===h?h.centre:main===b?b.centre:main===w?w.base:t.centre;
     Object.assign(s,{
       active:!!(h.busy||b.phase!=='idle'||w.busy||t.on>.004||c.busy||c.post.haze>.002||nearStorm),
-      doom:Math.max(h.dark,b.dark,w.dark,t.dark),doomTint:main===h?[.45,.29,.62,.13]:main===b?[.75,.20,.10,.12]:main===w?[.40,.46,.55,.32]:t.tint,
-      white:Math.max(h.white,b.white,w.white,t.white,nearStorm*.28),ink:b.ink||t.ink,
+      doom:Math.max(h.dark,b.dark,w.dark,t.dark*.72),doomTint:main===h?[.45,.29,.62,.13]:main===b?[.75,.20,.10,.12]:main===w?[.40,.46,.55,.32]:t.tint,
+      white:Math.max(h.white,b.white,w.white,t.white*.52,nearStorm*.28),ink:b.ink||t.ink,
       blaze:b.blaze,shockRadius:(main.shockR??0)*UNIT,shockPower:main.shockP??0,
       holeRadius:h.radius*UNIT,holePower:h.power,holeBlur:h.blur,rewind:t.streak,wave:t.on>.005?t.wave:9,
       cleave:{...c.post,C:physical(c.post.C),D:(c.post.D??0)*UNIT,camera:this.actor.ctx.camera},

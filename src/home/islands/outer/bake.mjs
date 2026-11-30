@@ -11,7 +11,9 @@ const id=process.argv[2];
 if(!['atlantis','four-harbors'].includes(id))throw Error('Choose atlantis or four-harbors');
 const at=id==='atlantis', folder=fileURLToPath(new URL('../'+id+'/',import.meta.url));
 const out=path.resolve(folder,'../../../../public/ocean',id);
-fs.mkdirSync(out,{recursive:true});fs.copyFileSync(path.join(folder,'LICENSE'),path.join(out,'LICENSE'));
+const maskOnly=process.argv.includes('--ground-mask-only');
+const foliageOnly=process.argv.includes('--foliage-only');
+if(!maskOnly&&!foliageOnly){fs.mkdirSync(out,{recursive:true});fs.copyFileSync(path.join(folder,'LICENSE'),path.join(out,'LICENSE'));}
 const files=['math','materials','layout','meshes','plants',...(at?[]:'clearance masonry sanctuaries watchtower basilica temple-wings carving housing quays'.split(' ')),'city',...(at?[]:['walker','ferry']),'world','collide'];
 let code=files.map(f=>fs.readFileSync(path.join(folder,'source',f+'.js'),'utf8')).join('\n');
 if(at)code=code.replace('w = 2.6, n = 21','w = 2.6, n = 23').replace('const tLanding = type(', 'const tLanding = landingType = type(').replace('return { L, ux, uz, vx, vz, top };','bridgeProfiles.push({x0,z0,ux,uz,L,hw,low,top});return { L, ux, uz, vx, vz, top };');
@@ -24,6 +26,47 @@ const setup=at?`setHard(world.hard);return {world,POSES,SUN,landingType,bridgePr
  arch(x,z){surfaceAt(x,z,-30);return COL[1]<90000?COL[1]+1.2:null;},solidCells:new Map()};`:
  `return {world,POSES,SUN,court:COURT,solidCells,water(x,z){let r=hypot(x,z);if(r<COURT.shore&&r>=COURT.radius)return [COURT.water,1];},ports:PORTS,stairs:STAIR};`;
 const {world,water,support,arch,court,solidCells,POSES,SUN,ports,stairs,landingType,bridgeProfiles,SPOKES,stairY,quayY,banks,riverMouth}=new Function('let landingType=-1;const bridgeProfiles=[];const LV=1,QL=(h,m,l)=>m,AUTO=false,LEAFK=1,SEAK=1;\n'+code+'\nconst world=buildWorld();landY=world.ground;'+setup)();
+
+function groundMask(){
+ const atlas=Buffer.alloc(1024*1024*4);
+ for(let j=0;j<1024;j++)for(let i=0;i<1024;i++){
+  const p=(j*2*2048+i*2)*4,k=(j*1024+i)*4;
+  const x=i*2+.5-1024,z=j*2+.5-1024;
+  // The city uses alpha for planting beds. Outside the city it stores crop tone.
+  const city=at&&x*x+z*z<420*420;
+  atlas[k]=world.MAP[p];atlas[k+1]=world.MAP[p+2];atlas[k+2]=world.MAP[p+3];
+  atlas[k+3]=city?world.MAP[p+1]:world.LANDMAP[p+1];
+ }
+ return atlas;
+}
+if(maskOnly){
+ fs.writeFileSync(path.join(out,'ground-mask.gz'),gzipSync(groundMask(),{level:6}));
+ process.exit(0);
+}
+
+function saveFoliage(){
+ const instances=new Uint32Array(world.inst),types=new Set();
+ for(let i=0;i<(world.avatarStart??world.nI);i++){
+  const t=instances[i*12+9],type=world.types[t];
+  if(type.kind===1&&world.meshes[type.lods[0]].ib.length)types.add(t);
+ }
+ for(const [name,lod] of [['high',0],['middle',2]]){
+  const entries=[],offsets={};let offset=0;
+  for(const t of types){
+   const lods=world.types[t].lods,mesh=world.meshes[lods[Math.min(lod,lods.length-1)]];
+   const header=Buffer.alloc(8);
+   header.writeUInt32LE(mesh.nv,0);header.writeUInt32LE(mesh.ib.length,4);
+   const indices=Uint32Array.from(mesh.ib);
+   const data=gzipSync(Buffer.concat([header,Buffer.from(mesh.vb),Buffer.from(indices.buffer)]),{level:6});
+   offsets[t]=[offset,data.length];entries.push(data);offset+=data.length;
+  }
+  const index=Buffer.from(JSON.stringify(offsets)),size=Buffer.alloc(4);
+  size.writeUInt32LE(index.length);
+  fs.writeFileSync(path.join(out,'foliage-'+name+'.pack'),Buffer.concat([size,index,...entries]));
+ }
+}
+saveFoliage();
+if(foliageOnly)process.exit(0);
 const yaw=at?-3*Math.PI/4:0,c=Math.cos(yaw),s=Math.sin(yaw),target=at?1000:1200;
 const axis=at?[Math.SQRT1_2,Math.SQRT1_2]:[-1,0];
 const rotate=(x,z)=>[x*c+z*s,-x*s+z*c],local=(x,z)=>[x*c-z*s,x*s+z*c];
@@ -303,12 +346,7 @@ for(let iz=-bound;iz<=bound;iz++)for(let ix=-bound;ix<=bound;ix++){
 json('horizon',horizon);
 place.garden=garden;
 fs.writeFileSync(path.join(folder,'placement.json'),JSON.stringify(place)+'\n');
-const atlas=Buffer.alloc(1024*1024*4);
-for(let j=0;j<1024;j++)for(let i=0;i<1024;i++){
- const p=(j*2*2048+i*2)*4,k=(j*1024+i)*4;
- atlas[k]=world.MAP[p];atlas[k+1]=world.MAP[p+2];atlas[k+2]=world.MAP[p+3];atlas[k+3]=world.LANDMAP[p+1];
-}
-save('ground-mask',atlas);
+save('ground-mask',groundMask());
 for(const [key,entries] of archives){
  let cursor=0;const offsets={};for(const [name,buf] of entries){offsets[name]=[cursor,buf.length];cursor+=buf.length;}
  const header=Buffer.from(JSON.stringify(offsets)),len=Buffer.alloc(4);len.writeUInt32LE(header.length);

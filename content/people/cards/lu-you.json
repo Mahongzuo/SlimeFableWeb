@@ -1,0 +1,49 @@
+{
+  "id": "lu-you",
+  "order": 102,
+  "name": "陆游",
+  "island": "cangque",
+  "era": "南宋",
+  "field": "诗歌",
+  "aliases": [
+    "陆务观",
+    "Lu You"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年披发",
+    "灰绿袍与书"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "face": "long",
+    "age": "elder",
+    "hair": "waves",
+    "hairColor": "#c8c2b4",
+    "beard": "short",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#6a7058",
+    "trim": "#efe6d4",
+    "accent": "#8d3a32",
+    "accessory": "sash",
+    "tool": "book",
+    "brows": "bushy"
+  },
+  "story": {
+    "intro": "维基文库《游山西村》的作者栏写着陆游。",
+    "topics": [
+      {
+        "title": "游山西村",
+        "text": "这一页作者栏写着陆游。",
+        "source": "https://zh.wikisource.org/wiki/%E9%81%8A%E5%B1%B1%E8%A5%BF%E6%9D%91"
+      },
+      {
+        "title": "单独成页",
+        "text": "这首诗在文库里自己占一页。",
+        "source": "https://zh.wikisource.org/wiki/%E9%81%8A%E5%B1%B1%E8%A5%BF%E6%9D%91"
+      }
+    ]
+  }
+}

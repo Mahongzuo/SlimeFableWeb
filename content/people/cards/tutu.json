@@ -1,0 +1,49 @@
+{
+  "id": "tutu",
+  "order": 738,
+  "name": "图图",
+  "island": "four-harbors",
+  "era": "开普敦",
+  "field": "宗教与社会",
+  "aliases": [
+    "德斯蒙德·图图"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "图图的西装",
+    "图图的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.84,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "德斯蒙德·图图，1931年生，2021年去世。他任开普敦大主教，1984年获诺贝尔和平奖，后来主持真相与和解委员会。",
+    "topics": [
+      {
+        "title": "开普敦",
+        "text": "大主教座在开普敦。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BE%B7%E6%96%AF%E8%92%99%E5%BE%B7%C2%B7%E5%9B%BE%E5%9B%BE"
+      },
+      {
+        "title": "委员会",
+        "text": "真相与和解委员会由他主持。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BE%B7%E6%96%AF%E8%92%99%E5%BE%B7%C2%B7%E5%9B%BE%E5%9B%BE"
+      }
+    ]
+  }
+}

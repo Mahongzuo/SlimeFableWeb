@@ -1,0 +1,40 @@
+{
+  "id": "xuyun",
+  "order": 552,
+  "name": "虚云",
+  "island": "four-harbors",
+  "era": "当代",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.78,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "kasaya",
+    "cloth": "#6b3a2a",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "虚云，1840年生，1959年去世。他一生重修过多座寺院。",
+    "topics": [
+      {
+        "title": "高寿",
+        "text": "他活到1959年。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%99%9A%E4%BA%91"
+      },
+      {
+        "title": "修寺",
+        "text": "多座荒废的寺院在他手里重修。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%99%9A%E4%BA%91"
+      }
+    ]
+  }
+}

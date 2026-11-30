@@ -1,0 +1,47 @@
+{
+  "id": "nansen",
+  "order": 842,
+  "name": "弗里乔夫·南森",
+  "island": "atlantis",
+  "era": "北极",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "弗里乔夫·南森的旅途帽",
+    "弗里乔夫·南森的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "弗里乔夫·南森，1861年生，1930年去世。他乘弗拉姆号进入北冰洋，后来办理难民事务，1922年获诺贝尔和平奖。",
+    "topics": [
+      {
+        "title": "弗拉姆号",
+        "text": "弗拉姆号是他使用的船。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E9%87%8C%E4%B9%94%E5%A4%AB%C2%B7%E5%8D%97%E6%A3%AE"
+      },
+      {
+        "title": "和平奖",
+        "text": "1922年他获诺贝尔和平奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E9%87%8C%E4%B9%94%E5%A4%AB%C2%B7%E5%8D%97%E6%A3%AE"
+      }
+    ]
+  }
+}

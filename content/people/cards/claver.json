@@ -1,0 +1,40 @@
+{
+  "id": "claver",
+  "order": 661,
+  "name": "彼得·克拉弗",
+  "island": "four-harbors",
+  "era": "卡塔赫纳",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "彼得·克拉弗的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#2c3a32",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "彼得·克拉弗，1580年生，1654年去世。他在卡塔赫纳港照顾被贩运到那里的人。",
+    "topics": [
+      {
+        "title": "卡塔赫纳",
+        "text": "他的港口在今天的哥伦比亚。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E4%BC%AF%E5%A4%9A%E7%A6%84%C2%B7%E5%85%8B%E6%8B%89%E5%A8%81"
+      },
+      {
+        "title": "照顾",
+        "text": "他的工作是接待被贩到港口的人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E4%BC%AF%E5%A4%9A%E7%A6%84%C2%B7%E5%85%8B%E6%8B%89%E5%A8%81"
+      }
+    ]
+  }
+}

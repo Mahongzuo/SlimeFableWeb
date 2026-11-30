@@ -1,0 +1,947 @@
+/* ==========================================================================
+   SlimeFable Web · Direction A — Watercolor Field Journal Theme
+   Warm cold-press cotton paper, sepia dip-pen 9-slice ink frames,
+   pastel washi tape, brass-pinned notes, swallowtail watercolor bookmarks,
+   vermilion wax seals, and hand-inked watercolor SVG icons.
+   ========================================================================== */
+
+:root {
+  /* Cold-press watercolor paper & sepia dip-pen ink palette */
+  --paper: #f8f1e1;
+  --paper-2: #efe4cc;
+  --paper-3: #e3d3b4;
+  --paper-tint: #fffbf2;
+  --ink: #3a2e25;
+  --ink-2: #665647;
+  --ink-3: #95826f;
+
+  /* Watercolor pigment washes */
+  --sea: #4c948c;
+  --sea-deep: #2a6660;
+  --sea-wash: rgba(88, 162, 152, 0.2);
+  --ochre: #d8a445;
+  --ochre-wash: rgba(235, 194, 112, 0.26);
+  --stamp: #bd4732;
+  --stamp-deep: #8f2d1d;
+  --stamp-wash: rgba(196, 86, 62, 0.17);
+  --sage: #6d9674;
+  --sage-wash: rgba(132, 174, 134, 0.22);
+  --sun: #eab952;
+  --accent: #5588c8;
+
+  /* Illustrated book typography (zero-CDN local stack) */
+  --serif: "LXGW WenKai", "Kaiti SC", "STKaiti", "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
+
+  /* Soft layered paper elevation (replaces hard neo-brutalist offset shadow) */
+  --shadow: 0 7px 18px rgba(58, 46, 37, 0.14), 0 2px 4px rgba(58, 46, 37, 0.11);
+  --shadow-soft: 0 3px 10px rgba(58, 46, 37, 0.11);
+  --radius: 14px;
+}
+
+/* Inline hand-inked watercolor SVG icons */
+.hi {
+  display: inline-block;
+  vertical-align: -0.22em;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.wc-select {
+  pointer-events: auto;
+  font: 700 13px var(--sans);
+  color: var(--ink);
+  background: var(--paper-tint);
+  border: 1.5px solid rgba(58, 46, 37, 0.6);
+  border-radius: 10px 12px 11px 9px;
+  padding: 5px 11px;
+  box-shadow: inset 0 1px 2px rgba(58, 46, 37, 0.08);
+}
+
+/* Cold-press watercolor paper surface + hand-inked 9-slice dip-pen border */
+.card {
+  background-color: var(--paper);
+  background-image:
+    var(--wc-paper-grain, none),
+    radial-gradient(ellipse at 12% 8%, rgba(255, 253, 245, 0.72), transparent 56%),
+    radial-gradient(ellipse at 88% 92%, rgba(214, 189, 146, 0.24), transparent 60%),
+    linear-gradient(180deg, rgba(255, 251, 241, 0.65), rgba(240, 228, 204, 0.35));
+  background-size: 180px 180px, 100% 100%, 100% 100%, 100% 100%;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow), inset 0 0 24px rgba(173, 142, 98, 0.15);
+}
+
+html.wc-theme .card {
+  border-color: transparent;
+  border-image-source: var(--wc-frame-card);
+  border-image-slice: 22;
+  border-image-width: 13px;
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+}
+
+/* Replace legacy 5px CSS polka-dot .grain with authentic cold-press fiber grain */
+.grain {
+  background-image:
+    var(--wc-paper-grain, none),
+    radial-gradient(ellipse at 18% 12%, rgba(255, 252, 244, 0.68), transparent 58%),
+    radial-gradient(ellipse at 86% 88%, rgba(208, 181, 138, 0.22), transparent 62%);
+  background-size: 180px 180px, 100% 100%, 100% 100%;
+}
+
+/* Hand-inked paper keycap */
+.key {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1.5px solid var(--ink);
+  border-bottom-width: 2.5px;
+  border-radius: 6px 8px 6px 7px;
+  background: linear-gradient(180deg, #fffcf4, #f0e3c9);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(58, 46, 37, 0.12);
+}
+
+/* Hand-drawn paper tag buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border: 2px solid var(--ink);
+  border-radius: 12px 15px 13px 14px;
+  background-color: var(--paper-tint);
+  background-image:
+    var(--wc-paper-grain, none),
+    linear-gradient(180deg, rgba(255, 252, 245, 0.92), rgba(238, 224, 198, 0.72));
+  background-size: 160px 160px, 100% 100%;
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.16s ease, filter 0.16s ease;
+}
+
+html.wc-theme .btn:not(.ghost):not(.wax) {
+  border-color: transparent;
+  border-image-source: var(--wc-frame-btn);
+  border-image-slice: 18 22;
+  border-image-width: 10px 12px;
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+}
+
+.btn:hover:not([disabled]) {
+  transform: translateY(-1.5px);
+  background-color: #fffef9;
+  box-shadow: 0 6px 14px rgba(58, 46, 37, 0.16), inset 0 0 0 24px rgba(235, 194, 112, 0.09);
+}
+
+.btn:active:not([disabled]) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 4px rgba(58, 46, 37, 0.14);
+}
+
+/* Seafoam watercolor wash primary button */
+.btn.primary,
+html.wc-theme #game-ui .btn.primary,
+html.wc-theme #life-ui .btn.primary,
+html.wc-theme #build-ui .btn.primary {
+  background-color: var(--sea);
+  background-image:
+    var(--wc-paper-grain, none),
+    radial-gradient(ellipse at 25% 20%, rgba(145, 212, 202, 0.48), transparent 58%),
+    linear-gradient(160deg, #549e95 0%, #347770 100%);
+  color: #fffaf0;
+  text-shadow: 0 1px 1px rgba(26, 62, 58, 0.35);
+}
+
+html.wc-theme #game-ui .btn.primary .hi,
+html.wc-theme #life-ui .btn.primary .hi,
+html.wc-theme #build-ui .btn.primary .hi {
+  filter: brightness(1.45) contrast(0.95);
+}
+
+.btn.primary:hover:not([disabled]) {
+  filter: brightness(1.05);
+  background-color: #428981;
+}
+
+.btn.primary .key {
+  background: rgba(34, 80, 75, 0.85);
+  color: #fff9ec;
+  border-color: rgba(255, 249, 236, 0.72);
+}
+
+/* Signature Concept A vermilion wax-seal primary CTA/reward button */
+.btn.wax,
+#game-ui .btn.depart.wax {
+  border: none !important;
+  border-image: none !important;
+  background-color: transparent !important;
+  background-image: var(--wc-wax-seal) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  color: #fff8ed !important;
+  text-shadow: 0 1px 2px rgba(74, 24, 14, 0.55);
+  box-shadow: none !important;
+  filter: drop-shadow(0 4px 6px rgba(76, 30, 20, 0.28));
+  padding: 0 22px;
+  font-family: var(--serif);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.btn.wax .key {
+  background: rgba(94, 30, 18, 0.72);
+  color: #fff8ed;
+  border-color: rgba(255, 232, 214, 0.72);
+}
+
+.btn.wax:hover:not([disabled]),
+#game-ui .btn.depart.wax:hover:not([disabled]) {
+  transform: translateY(-1.5px) scale(1.015);
+  filter: drop-shadow(0 6px 9px rgba(76, 30, 20, 0.34)) brightness(1.06);
+}
+
+.btn.wax:active:not([disabled]),
+#game-ui .btn.depart.wax:active:not([disabled]) {
+  transform: translateY(1px) scale(0.99);
+  filter: drop-shadow(0 2px 3px rgba(76, 30, 20, 0.25));
+}
+
+.btn.ghost {
+  box-shadow: none;
+  background: transparent;
+  border-color: rgba(91, 74, 58, 0.35);
+}
+
+.btn.ghost:hover:not([disabled]) {
+  background: rgba(235, 194, 112, 0.16);
+  box-shadow: none;
+}
+
+.btn.small {
+  height: 34px;
+  padding: 0 13px;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.btn.small.wax {
+  height: 36px;
+  padding: 0 16px;
+}
+
+.btn[disabled] {
+  opacity: 0.54;
+  cursor: default;
+  transform: none;
+}
+
+/* Watercolor wash chip / badge */
+.chip {
+  min-height: 24px;
+  height: auto;
+  padding: 2px 10px;
+  border: 1.4px solid rgba(58, 46, 37, 0.45);
+  border-radius: 9px 11px 10px 8px;
+  background: linear-gradient(120deg, rgba(255, 250, 238, 0.92), rgba(239, 225, 198, 0.72));
+  color: var(--ink);
+}
+
+.chip.sea {
+  background: linear-gradient(120deg, rgba(210, 237, 230, 0.92), rgba(182, 222, 212, 0.76));
+  border-color: rgba(42, 102, 96, 0.58);
+  color: var(--sea-deep);
+}
+
+.chip.stamp {
+  background: linear-gradient(120deg, rgba(248, 220, 211, 0.92), rgba(240, 198, 184, 0.78));
+  border-color: rgba(189, 71, 50, 0.58);
+  color: var(--stamp-deep);
+}
+
+.chip.mute {
+  border-style: dashed;
+  border-color: var(--ink-3);
+  color: var(--ink-2);
+  background: rgba(255, 250, 239, 0.48);
+}
+
+/* Decorative pastel washi tape strips */
+.wc-tape {
+  position: absolute;
+  width: 76px;
+  height: 22px;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.9;
+}
+
+.wc-tape.t-tl {
+  top: -7px;
+  left: -16px;
+  transform: rotate(-32deg);
+  background-image: var(--wc-tape-rose);
+}
+
+.wc-tape.t-tr {
+  top: -7px;
+  right: -16px;
+  transform: rotate(30deg);
+  background-image: var(--wc-tape-mint);
+}
+
+.wc-tape.t-bl {
+  bottom: -7px;
+  left: -16px;
+  transform: rotate(31deg);
+  background-image: var(--wc-tape-mint);
+}
+
+.wc-tape.t-br {
+  bottom: -7px;
+  right: -16px;
+  transform: rotate(-30deg);
+  background-image: var(--wc-tape-rose);
+}
+
+.wc-tape.t-ochre {
+  background-image: var(--wc-tape-ochre);
+}
+
+@media (max-width: 650px) {
+  .wc-tape {
+    width: 52px;
+    height: 15px;
+    opacity: 0.75;
+  }
+}
+
+/* ---------- Title Screen ---------- */
+html.wc-theme .screen-title {
+  animation: fade 0.28s ease both;
+  background: radial-gradient(
+    ellipse at 18% 50%,
+    rgba(248, 241, 225, 0.96) 0,
+    rgba(248, 241, 225, 0.88) 32%,
+    rgba(248, 241, 225, 0.36) 56%,
+    rgba(248, 241, 225, 0) 76%
+  );
+}
+
+.title-col {
+  width: min(544px, 86vw);
+}
+
+.title-col h1 {
+  text-shadow: 0 2px 0 rgba(255, 250, 240, 0.82);
+}
+
+.title-col h1 svg {
+  filter: drop-shadow(0 3px 4px rgba(58, 46, 37, 0.16));
+}
+
+.postmark {
+  border: 2.5px dashed rgba(189, 71, 50, 0.85);
+  background: radial-gradient(circle, rgba(248, 241, 225, 0.78) 55%, rgba(196, 86, 62, 0.11) 100%);
+  box-shadow: inset 0 0 0 5px rgba(248, 241, 225, 0.76), inset 0 0 0 7px rgba(189, 71, 50, 0.72);
+}
+
+.today-card {
+  position: relative;
+}
+
+.today-card h3 {
+  font-family: var(--serif);
+  letter-spacing: 0.16em;
+}
+
+.year-chip {
+  border: 1.4px solid rgba(58, 46, 37, 0.55);
+  border-radius: 10px 12px 11px 9px;
+  background: linear-gradient(120deg, #fffbf2, #efe2c7);
+}
+
+.title-foot select,
+.home-weather select {
+  background: var(--paper-tint);
+  border: 1.4px solid rgba(58, 46, 37, 0.58);
+  border-radius: 10px 11px 9px 12px;
+}
+
+.audio-settings summary {
+  font-family: var(--serif);
+}
+
+.audio-settings > div {
+  background: var(--paper-tint);
+  border: 1.4px solid rgba(91, 74, 58, 0.45);
+  border-radius: 10px 12px 11px 9px;
+  box-shadow: var(--shadow-soft);
+}
+
+/* ---------- Dewdrop Harbor HUD ---------- */
+.mini-stamp {
+  border: 2px dashed rgba(189, 71, 50, 0.85);
+  background: radial-gradient(circle, rgba(255, 251, 242, 0.92), rgba(246, 216, 204, 0.52));
+  box-shadow: inset 0 0 0 3px var(--paper-tint), inset 0 0 0 4.2px rgba(189, 71, 50, 0.7);
+}
+
+/* Brass-pinned torn-edge objective note */
+.objective.wc-pinned-note {
+  position: relative;
+  border-radius: 6px 10px 8px 11px;
+  transform: rotate(-0.7deg);
+  margin-top: 4px;
+  padding: 12px 15px 9px;
+}
+
+.objective.wc-pinned-note::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 24px;
+  height: 26px;
+  transform: translateX(-50%);
+  background: var(--wc-brass-pin) center / contain no-repeat;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.icon-btn {
+  gap: 6px;
+  border-radius: 13px 16px 14px 15px;
+  background-color: var(--paper-tint);
+  background-image:
+    var(--wc-paper-grain, none),
+    linear-gradient(180deg, rgba(255, 253, 246, 0.92), rgba(239, 226, 202, 0.78));
+  background-size: 160px 160px, 100% 100%;
+  box-shadow: var(--shadow-soft);
+}
+
+html.wc-theme .icon-btn {
+  border-color: transparent;
+  border-image-source: var(--wc-frame-btn);
+  border-image-slice: 18 22;
+  border-image-width: 9px 11px;
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+}
+
+.icon-btn:hover {
+  transform: translateY(-1.5px);
+  background-color: #fffef9;
+  box-shadow: 0 6px 14px rgba(58, 46, 37, 0.16);
+}
+
+.icon-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 4px rgba(58, 46, 37, 0.14);
+}
+
+.icon-btn.open {
+  background-color: #e2f1eb;
+  color: var(--sea-deep);
+}
+
+.qm-item {
+  border-radius: 10px;
+}
+
+.qm-item:hover {
+  background: var(--ochre-wash);
+  border-color: rgba(91, 74, 58, 0.38);
+}
+
+.qm-text b {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.qm-sep {
+  height: 6px;
+  background: var(--wc-ink-rule) center / 100% 100% no-repeat;
+}
+
+.prompt .key {
+  background: linear-gradient(180deg, #f7d983, #e5b74e);
+}
+
+.prompt strong {
+  font-family: var(--serif);
+}
+
+.prompt:after {
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  border-right: 1.8px solid var(--ink);
+  border-bottom: 1.8px solid var(--ink);
+}
+
+/* ---------- Overlay, Pause & Chronicle Book ---------- */
+.overlay {
+  background: rgba(47, 38, 30, 0.34);
+}
+
+.pause h2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.close {
+  border: 1.8px solid var(--ink);
+  background: radial-gradient(circle at 35% 30%, #fffcf4, #ede0c4);
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.12s ease, background 0.14s ease;
+}
+
+.close:hover {
+  transform: scale(1.06) rotate(4deg);
+  background: #fffef9;
+}
+
+.book {
+  background-color: var(--paper);
+  border: 2px solid #593e2e;
+  border-radius: 14px 16px 15px 14px;
+  box-shadow:
+    0 0 0 6px #8f5b43,
+    0 0 0 8.5px #4e3427,
+    0 20px 44px rgba(42, 30, 22, 0.34),
+    inset 0 0 34px rgba(164, 132, 88, 0.2);
+}
+
+.book:before {
+  width: 40px;
+  background:
+    var(--wc-stitch-seam) center / 14px 44px repeat-y,
+    linear-gradient(90deg, transparent, rgba(58, 46, 37, 0.1) 40%, rgba(58, 46, 37, 0.22) 50%, rgba(58, 46, 37, 0.1) 60%, transparent);
+}
+
+.tab {
+  height: 38px;
+  border: 1.8px solid rgba(58, 46, 37, 0.78);
+  border-bottom: none;
+  border-radius: 10px 12px 0 0;
+  font-family: var(--serif);
+  letter-spacing: 0.05em;
+  background: linear-gradient(180deg, #e9d9b7, #dfcaa1);
+  transition: transform 0.14s ease;
+}
+
+.tab[data-swatch="teal"] { background: linear-gradient(180deg, #cde4dd, #b5d4cb); }
+.tab[data-swatch="ochre"] { background: linear-gradient(180deg, #f2dfb0, #e6cb8e); }
+.tab[data-swatch="terra"] { background: linear-gradient(180deg, #efc9bb, #e3b1a0); }
+.tab:hover { transform: translateY(-2px); }
+.tab.on { background: var(--paper); height: 42px; margin-top: -4px; }
+
+.arrow {
+  border: 1.6px solid rgba(58, 46, 37, 0.72);
+  background: var(--paper-tint);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 5px rgba(58, 46, 37, 0.1);
+}
+
+.arrow:hover {
+  background: var(--ochre-wash);
+}
+
+html.wc-theme .cal button:hover { background: var(--ochre-wash); }
+html.wc-theme .cal button.today { border-color: var(--sea); background: var(--sea-wash); }
+html.wc-theme #game-ui .cal button.sel { background: var(--stamp); color: #fffaf0; border-color: var(--stamp-deep); }
+.day-summary .chip { white-space: nowrap; flex-shrink: 0; }
+
+.chapter .yr { color: var(--stamp-deep); }
+.souvenir { border: 1.6px dashed rgba(91, 74, 58, 0.38); background: rgba(255, 251, 242, 0.48); }
+.souvenir.got { border-style: solid; border-color: rgba(189, 71, 50, 0.55); background: linear-gradient(155deg, #fffbf2, #f4e4ce); }
+
+.door-band { border-right: 2px solid rgba(58, 46, 37, 0.75); }
+.door-note { background: var(--ochre-wash); border: 1px dashed rgba(145, 110, 56, 0.45); }
+#game-ui .door-actions { background: linear-gradient(180deg, #f2e7d0, #eae0c7); border-top: 1.4px dashed rgba(91, 74, 58, 0.35); }
+
+/* ---------- B-Key Watercolor Life Journal & Shell Tag ---------- */
+#life-ui .coins {
+  top: 76px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+#life-ui .dex-overlay {
+  background: rgba(47, 38, 30, 0.34);
+}
+
+#life-ui .dex {
+  width: min(820px, 94vw);
+  max-height: 85dvh;
+  padding: 20px 24px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 104, 84, 0.45) transparent;
+  box-shadow: 0 20px 46px rgba(42, 30, 22, 0.28), inset 0 0 32px rgba(173, 142, 98, 0.18);
+}
+
+#life-ui .dex header {
+  border-bottom: none;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  background: var(--wc-ink-rule) left bottom / 100% 6px no-repeat;
+}
+
+#life-ui .dex h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+#life-ui .dex .dex-close {
+  border: 1.8px solid var(--ink);
+  background: var(--paper-tint);
+  box-shadow: var(--shadow-soft);
+}
+
+#life-ui .dex-tabs {
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+/* Signature Concept A Watercolor Bookmark Tabs */
+#life-ui .d-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid rgba(58, 46, 37, 0.62);
+  border-radius: 9px 11px 8px 10px;
+  padding: 5px 11px;
+  background: linear-gradient(180deg, #f5ebd4, #e9d9ba);
+  color: var(--ink);
+  font: 800 12.5px/1.2 var(--serif);
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 4px rgba(58, 46, 37, 0.08);
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+#life-ui .d-tab[data-swatch="teal"] { background: linear-gradient(175deg, #dceee8, #c4e0d7); }
+#life-ui .d-tab[data-swatch="ochre"] { background: linear-gradient(175deg, #f6e8c3, #ead39f); }
+#life-ui .d-tab[data-swatch="terra"] { background: linear-gradient(175deg, #f4d9ce, #e8bfb0); }
+#life-ui .d-tab[data-swatch="sage"] { background: linear-gradient(175deg, #e2eedb, #cde0c3); }
+
+#life-ui .d-tab:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 8px rgba(58, 46, 37, 0.13);
+}
+
+html.wc-theme #life-ui .d-tab.on {
+  background: linear-gradient(175deg, #3e8078, #2c635d);
+  color: #fffaf0;
+  border-color: #264f4a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(42, 102, 96, 0.25);
+}
+
+html.wc-theme #life-ui .d-tab.on .hi {
+  filter: brightness(1.18);
+}
+
+#life-ui .blessing-card {
+  border: 1.4px solid rgba(188, 136, 42, 0.55);
+  border-radius: 10px 13px 11px 9px;
+  background: linear-gradient(135deg, #fff9ea, #f5e6c2);
+}
+
+#life-ui .blessing-card b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #7d4714;
+}
+
+#life-ui .lv-bar,
+#life-ui .museum-hall,
+#life-ui .ranch-bar,
+#life-ui .market-card,
+#life-ui .dex .cell {
+  border: 1.4px solid rgba(91, 74, 58, 0.46);
+  border-radius: 10px 12px 11px 9px;
+  background: linear-gradient(160deg, #fffcf5, #f4ead6);
+  box-shadow: 0 2px 5px rgba(58, 46, 37, 0.06);
+}
+
+#life-ui .dex .cell.unknown {
+  border-style: dashed;
+  border-color: rgba(130, 112, 92, 0.45);
+  background: rgba(255, 251, 242, 0.42);
+  box-shadow: none;
+}
+
+#life-ui .bar-track {
+  height: 10px;
+  border-radius: 8px 10px 9px 7px;
+  background: linear-gradient(180deg, #e4d5b7, #efe3ca);
+  border: 1.3px solid rgba(58, 46, 37, 0.42);
+  box-shadow: inset 0 1px 3px rgba(58, 46, 37, 0.12);
+}
+
+#life-ui .bar-track i {
+  background: linear-gradient(90deg, #64aba0, #428a81);
+}
+
+#life-ui .bar-track.wc-ribbon-bar {
+  height: 12px;
+}
+
+#life-ui .bar-track.wc-ribbon-bar i {
+  background: linear-gradient(90deg, #6cb5aa 0%, #4b968d 58%, #dfb458 100%);
+}
+
+#life-ui .task-row {
+  padding: 9px 13px;
+  border: 1.4px solid rgba(91, 74, 58, 0.42);
+  border-radius: 10px 12px 11px 9px;
+  background: linear-gradient(160deg, #fffcf5, #f6ecda);
+  box-shadow: 0 2px 5px rgba(58, 46, 37, 0.05);
+}
+
+#life-ui .task-row .task-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+#life-ui .task-row .task-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px 11px 10px 8px;
+  background: var(--ochre-wash);
+  border: 1px solid rgba(91, 74, 58, 0.24);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+#life-ui .task-row.done {
+  background: linear-gradient(155deg, #eef7f1, #dfefe6);
+  border-color: rgba(42, 102, 96, 0.55);
+  color: var(--sea-deep);
+}
+
+#life-ui .task-row.done .task-ico {
+  background: var(--sea-wash);
+  border-color: rgba(42, 102, 96, 0.35);
+}
+
+#life-ui .task-row .task-reward {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+
+#life-ui .hab-card {
+  border-radius: 11px 13px 12px 10px;
+  border-color: rgba(130, 112, 92, 0.48);
+}
+
+#life-ui .hab-card.met {
+  background: linear-gradient(160deg, #eef8f3, #dfefe7);
+}
+
+#life-ui .hab-card.ready {
+  background: linear-gradient(160deg, #fff6ee, #f8e4d7);
+}
+
+/* ---------- F1 Guide Modal ---------- */
+.g-side {
+  background: linear-gradient(180deg, #f1e6ce, #e8d9bc);
+  border-right: 1.6px dashed rgba(91, 74, 58, 0.42);
+}
+
+.g-side-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.g-nav-item {
+  border-radius: 10px 12px 11px 9px;
+}
+
+.g-nav-item.on {
+  background: linear-gradient(155deg, #fffcf5, #f4ead5);
+  border-color: rgba(58, 46, 37, 0.72);
+  box-shadow: 0 3px 8px rgba(58, 46, 37, 0.12);
+}
+
+.g-nav-item .g-ico {
+  display: grid;
+  place-items: center;
+}
+
+.g-nav-item .g-label small {
+  border-radius: 8px;
+  background: var(--sea-wash);
+}
+
+.g-main-head {
+  border-bottom: none;
+  background: var(--wc-ink-rule) left bottom / 100% 6px no-repeat;
+}
+
+.g-card {
+  border: 1.4px solid rgba(91, 74, 58, 0.5);
+  border-radius: 11px 13px 12px 10px;
+  background: linear-gradient(160deg, #fffcf5, #f5ebd7);
+  box-shadow: 0 3px 8px rgba(58, 46, 37, 0.08);
+}
+
+.g-card-head h4 {
+  font-family: var(--serif);
+}
+
+.g-tip {
+  border: 1.4px solid rgba(42, 102, 96, 0.5);
+  border-radius: 10px 12px 11px 9px;
+  background: linear-gradient(120deg, #e4f3ed, #d6ebe3);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.g-foot {
+  border-top: 1.4px dashed rgba(91, 74, 58, 0.3);
+}
+
+/* ---------- Ocean, Voyage, Flight & Outer Chart Watercolor Harmonization ---------- */
+.ocean-pill {
+  border-radius: 14px 16px 15px 13px;
+  background-color: var(--paper-tint);
+  background-image: var(--wc-paper-grain, none), linear-gradient(180deg, rgba(255, 252, 245, 0.94), rgba(240, 228, 204, 0.88));
+  background-size: 160px 160px, 100% 100%;
+  border: 1.8px solid rgba(58, 46, 37, 0.72);
+  box-shadow: var(--shadow);
+}
+
+.ocean-btn {
+  border-radius: 10px 12px 11px 9px;
+  border-color: rgba(58, 46, 37, 0.58);
+}
+
+.outer-chart-dialog {
+  background-color: var(--paper);
+  background-image: var(--wc-paper-grain, none), radial-gradient(ellipse at 20% 10%, rgba(255, 253, 246, 0.72), transparent 60%);
+  background-size: 180px 180px, 100% 100%;
+  border: 2px solid rgba(91, 74, 58, 0.72);
+  border-radius: 14px 16px 15px 13px;
+}
+
+.outer-chart-dialog header h2 {
+  font-family: var(--serif);
+  color: var(--ink);
+}
+
+/* ---------- Build Dock Base Override (Hand-Drawn Sketchpad) ---------- */
+#build-ui .build-dock {
+  background-color: var(--paper);
+  background-image:
+    var(--wc-paper-grain, none),
+    radial-gradient(ellipse at 14% 10%, rgba(255, 253, 246, 0.76), transparent 55%),
+    linear-gradient(180deg, rgba(255, 251, 241, 0.7), rgba(239, 227, 202, 0.45));
+  background-size: 180px 180px, 100% 100%, 100% 100%;
+  border: 2px solid var(--ink);
+  border-radius: 14px 16px 15px 13px;
+  box-shadow: var(--shadow), inset 0 0 26px rgba(173, 142, 98, 0.16);
+}
+
+html.wc-theme #build-ui .build-dock {
+  border-color: transparent;
+  border-image-source: var(--wc-frame-card);
+  border-image-slice: 22;
+  border-image-width: 13px;
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+}
+
+#build-ui .b-title {
+  color: var(--ink);
+}
+
+#build-ui .b-title strong {
+  font-family: var(--serif);
+}
+
+#build-ui .b-tab,
+#build-ui .b-actions .btn,
+#build-ui .b-finish {
+  border: 1.4px solid rgba(91, 74, 58, 0.48);
+  border-radius: 9px 11px 10px 8px;
+  background: linear-gradient(180deg, #fffdf7, #f1e6ce);
+  color: var(--ink);
+}
+
+#build-ui .b-tab.on,
+#build-ui .b-actions .primary,
+#build-ui .b-finish.sel {
+  color: #fffaf0;
+  background: linear-gradient(170deg, #4f988f, #33756d);
+  border-color: #285d57;
+}
+
+#build-ui .b-card,
+#build-ui .b-preset {
+  border: 1.4px solid rgba(91, 74, 58, 0.42);
+  border-radius: 10px 12px 11px 9px;
+  background: linear-gradient(160deg, #fffcf5, #f4ead6);
+}
+
+#build-ui .b-card.sel {
+  border: 2px solid var(--sea-deep);
+  background: linear-gradient(160deg, #e7f6f0, #d6ece4);
+}
+
+@media (max-width: 600px) {
+  #game-ui .hud-buttons .icon-btn .hi {
+    display: none;
+  }
+  #game-ui .hud-buttons .icon-btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  #game-ui .hud-day {
+    max-width: calc(100vw - 196px);
+  }
+}
+
+@media (max-width: 480px) {
+  #life-ui .coins {
+    right: 10px;
+    top: 52px;
+    padding: 4px 9px;
+    font-size: 12.5px;
+  }
+  body .history-map-hud {
+    top: 94px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .icon-btn, .d-tab, .b-tab, .close, .tab {
+    transition: none !important;
+  }
+}

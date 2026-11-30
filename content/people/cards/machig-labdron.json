@@ -1,0 +1,41 @@
+{
+  "id": "machig-labdron",
+  "order": 564,
+  "name": "玛久拉准",
+  "island": "four-harbors",
+  "era": "宋",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "发髻与袈裟",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.8,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "beads",
+    "dress": "kasaya",
+    "cloth": "#4a3b2a",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "玛久拉准，1055年生，1149年去世。她开创施身法这一支，在后藏传开。",
+    "topics": [
+      {
+        "title": "后藏",
+        "text": "她主要在后藏活动。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E4%B9%85%E6%8B%89%E5%87%86"
+      },
+      {
+        "title": "施身法",
+        "text": "施身法这一支从她传下来。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E4%B9%85%E6%8B%89%E5%87%86"
+      }
+    ]
+  }
+}

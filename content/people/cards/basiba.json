@@ -1,0 +1,49 @@
+{
+  "id": "basiba",
+  "order": 349,
+  "name": "八思巴",
+  "island": "four-harbors",
+  "era": "元",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "红帽与念珠",
+    "朱红袈裟抱书"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.8,
+    "face": "round",
+    "age": "young",
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "kasaya",
+    "cloth": "#8e2430",
+    "trim": "#e6c878",
+    "accent": "#f7f0e2",
+    "accessory": "beads",
+    "tool": "book",
+    "beard": "none",
+    "skin": "#c48460",
+    "hairColor": "#1a120e",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《元史》卷二百二写帝师八思巴，土番萨斯迦人，族款氏。",
+    "topics": [
+      {
+        "title": "帝师",
+        "text": "传文称他为帝师八思巴。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7202"
+      },
+      {
+        "title": "族属",
+        "text": "同页写土番萨斯迦人，族款氏。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7202"
+      }
+    ]
+  }
+}

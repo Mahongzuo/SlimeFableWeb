@@ -1,0 +1,42 @@
+{
+  "id": "joan-robinson",
+  "order": 413,
+  "name": "琼·罗宾逊",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "经济",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "短发侧分",
+    "海军蓝套装"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.86,
+    "presentation": "feminine",
+    "hair": "bob",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#1d3558",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "琼·罗宾逊，1903年生于英格兰，1983年在剑桥去世。她是剑桥大学的经济学家，和凯恩斯在同一学术圈子里。",
+    "topics": [
+      {
+        "title": "剑桥",
+        "text": "她的学术生涯在剑桥大学。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%90%BC%C2%B7%E7%BD%97%E5%AE%BE%E9%80%8A"
+      },
+      {
+        "title": "1933年的书",
+        "text": "1933年，她出版《不完全竞争经济学》。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%90%BC%C2%B7%E7%BD%97%E5%AE%BE%E9%80%8A"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "lao-she",
+  "order": 283,
+  "name": "老舍",
+  "island": "cangque",
+  "era": "近代",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "侧分无冠",
+    "深色套装与书册"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.08,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3138",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "glasses",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《骆驼祥子》的作者署老舍，页上写着1937年。",
+    "topics": [
+      {
+        "title": "骆驼祥子",
+        "text": "《骆驼祥子》的作者署老舍，并写着1937年。",
+        "source": "https://zh.wikisource.org/wiki/%E9%A7%B1%E9%A7%9D%E7%A5%A5%E5%AD%90"
+      },
+      {
+        "title": "茶馆",
+        "text": "《茶馆》的作者也署老舍，写着1957年7月。",
+        "source": "https://zh.wikisource.org/wiki/%E8%8C%B6%E9%A4%A8"
+      }
+    ]
+  }
+}

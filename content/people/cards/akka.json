@@ -1,0 +1,44 @@
+{
+  "id": "akka",
+  "order": 590,
+  "name": "玛哈德维",
+  "island": "four-harbors",
+  "era": "卡纳塔克",
+  "field": "印度教",
+  "aliases": [
+    "阿卡·玛哈德维"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "玛哈德维的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.56,
+    "build": 0.78,
+    "skin": "#a56b45",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "dress",
+    "cloth": "#6a3a58",
+    "age": "young"
+  },
+  "story": {
+    "intro": "阿卡·玛哈德维生活在十二世纪的卡纳塔克，属于林伽派。",
+    "topics": [
+      {
+        "title": "林伽派",
+        "text": "她属于敬奉湿婆的林伽派。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%8D%A1%C2%B7%E7%8E%9B%E5%93%88%E5%BE%B7%E7%BB%B4"
+      },
+      {
+        "title": "卡纳塔克",
+        "text": "她的活动在今天的卡纳塔克一带。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%8D%A1%C2%B7%E7%8E%9B%E5%93%88%E5%BE%B7%E7%BB%B4"
+      }
+    ]
+  }
+}

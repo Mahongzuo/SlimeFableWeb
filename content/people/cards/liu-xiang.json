@@ -1,0 +1,52 @@
+{
+  "id": "liu-xiang",
+  "order": 265,
+  "name": "刘向",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "史学",
+  "aliases": [
+    "子政"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "深蓝袍与书册"
+  ],
+  "look": {
+    "height": 1.79,
+    "build": 1.04,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#5c574e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#1e3a5f",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《汉书》写刘向字子政，本名更生。",
+    "topics": [
+      {
+        "title": "字子政",
+        "text": "本传写向字子政，本名更生。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7036"
+      },
+      {
+        "title": "年十二",
+        "text": "同页写他年十二。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7036"
+      }
+    ]
+  }
+}

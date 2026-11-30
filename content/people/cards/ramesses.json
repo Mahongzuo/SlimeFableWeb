@@ -1,0 +1,47 @@
+{
+  "id": "ramesses",
+  "order": 757,
+  "name": "拉美西斯二世",
+  "island": "atlantis",
+  "era": "埃及",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "拉美西斯二世的冠冕",
+    "拉美西斯二世的袍服"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.76,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#2f4f5c",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "拉美西斯二世是埃及法老，在位大约从公元前1279年到前1213年。阿布辛贝勒的神庙与他有关。",
+    "topics": [
+      {
+        "title": "神庙",
+        "text": "阿布辛贝勒的神庙与他的名字连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E7%BE%8E%E8%A5%BF%E6%96%AF%E4%BA%8C%E4%B8%96"
+      },
+      {
+        "title": "在位",
+        "text": "在位大约到公元前1213年。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E7%BE%8E%E8%A5%BF%E6%96%AF%E4%BA%8C%E4%B8%96"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "tukaram",
+  "order": 588,
+  "name": "图卡拉姆",
+  "island": "four-harbors",
+  "era": "马拉地",
+  "field": "印度教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "图卡拉姆的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.79,
+    "build": 0.9,
+    "skin": "#8d5a3c",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#a85a18",
+    "accessory": "beads",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "图卡拉姆，1608年生，1650年去世。他用马拉地语写阿庞格，敬奉毗湿奴。",
+    "topics": [
+      {
+        "title": "年代",
+        "text": "他生活在十七世纪的马哈拉施特拉。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9B%BE%E5%8D%A1%E6%8B%89%E5%A7%86"
+      },
+      {
+        "title": "阿庞格",
+        "text": "阿庞格是他写的那种短诗。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9B%BE%E5%8D%A1%E6%8B%89%E5%A7%86"
+      }
+    ]
+  }
+}

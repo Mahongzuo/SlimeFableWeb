@@ -1,0 +1,48 @@
+{
+  "id": "liu-yong",
+  "order": 104,
+  "name": "柳永",
+  "island": "cangque",
+  "era": "北宋",
+  "field": "词",
+  "aliases": [
+    "柳耆卿",
+    "Liu Yong"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "浪发无冠",
+    "靛蓝袍与扇"
+  ],
+  "look": {
+    "height": 1.84,
+    "build": 0.92,
+    "face": "oval",
+    "age": "mature",
+    "hair": "waves",
+    "hairColor": "#24160f",
+    "beard": "none",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#243e6a",
+    "trim": "#e6d7b8",
+    "accent": "#f4efe4",
+    "accessory": "scarf",
+    "tool": "fan"
+  },
+  "story": {
+    "intro": "维基文库把一页《雨霖铃》标在柳永名下。",
+    "topics": [
+      {
+        "title": "雨霖铃",
+        "text": "这一页作者栏写着柳永。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9B%A8%E9%9C%96%E9%88%B4_(%E6%9F%B3%E6%B0%B8)"
+      },
+      {
+        "title": "单独成页",
+        "text": "这首词在文库里自己占一页，不和同题的别家混在一起。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9B%A8%E9%9C%96%E9%88%B4_(%E6%9F%B3%E6%B0%B8)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "chaitanya",
+  "order": 584,
+  "name": "阇多尼耶",
+  "island": "four-harbors",
+  "era": "孟加拉",
+  "field": "印度教",
+  "aliases": [
+    "摩诃巴布"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阇多尼耶的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.6900000000000002,
+    "build": 0.9,
+    "skin": "#8d5a3c",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#d4893a",
+    "accessory": "beads",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "阇多尼耶，1486年生于纳瓦德维普，1534年去世。他在孟加拉传毗湿奴派，人称摩诃巴布。",
+    "topics": [
+      {
+        "title": "出生地",
+        "text": "他生于纳瓦德维普。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%87%E5%A4%9A%E5%B0%BC%E8%80%B6"
+      },
+      {
+        "title": "称呼",
+        "text": "摩诃巴布是人们对他的称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%87%E5%A4%9A%E5%B0%BC%E8%80%B6"
+      }
+    ]
+  }
+}

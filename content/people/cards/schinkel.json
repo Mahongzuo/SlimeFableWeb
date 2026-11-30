@@ -1,0 +1,47 @@
+{
+  "id": "schinkel",
+  "order": 972,
+  "name": "卡尔·弗里德里希·辛克尔",
+  "island": "atlantis",
+  "era": "柏林",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "卡尔·弗里德里希·辛克尔的图板",
+    "卡尔·弗里德里希·辛克尔的西装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.76,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a4450",
+    "accessory": "none",
+    "tool": "slate"
+  },
+  "story": {
+    "intro": "卡尔·弗里德里希·辛克尔，1781年生，1841年去世。他设计柏林的老博物馆。",
+    "topics": [
+      {
+        "title": "老博物馆",
+        "text": "老博物馆在柏林。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A1%E5%B0%94%C2%B7%E5%BC%97%E9%87%8C%E5%BE%B7%E9%87%8C%E5%B8%8C%C2%B7%E7%94%B3%E5%85%8B%E5%B0%94"
+      },
+      {
+        "title": "年份",
+        "text": "1841年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%A1%E5%B0%94%C2%B7%E5%BC%97%E9%87%8C%E5%BE%B7%E9%87%8C%E5%B8%8C%C2%B7%E7%94%B3%E5%85%8B%E5%B0%94"
+      }
+    ]
+  }
+}

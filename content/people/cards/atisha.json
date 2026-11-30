@@ -1,0 +1,40 @@
+{
+  "id": "atisha",
+  "order": 519,
+  "name": "阿底峡",
+  "island": "four-harbors",
+  "era": "宋",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#8a3a20",
+    "accessory": "none",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "阿底峡，982年生于印度，1054年在吐蕃去世。他1042年入藏，后来被尊为噶当派的源头。",
+    "topics": [
+      {
+        "title": "入藏",
+        "text": "1042年，他进入吐蕃。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%BA%95%E5%B3%A1"
+      },
+      {
+        "title": "噶当",
+        "text": "噶当派把他当作源头。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%BA%95%E5%B3%A1"
+      }
+    ]
+  }
+}

@@ -5,7 +5,7 @@ import {changeShells} from './shell-wallet';
 import {ITEMS} from './catalog';
 import {hasBuff} from './cooking';
 import {isMuseumHallRestored} from './museum';
-import {addItem, ensureHome, record, takeItem, type AdoptedAnimal, type LifeData} from './state';
+import {addItem, ensureHome, RANCH_TO_CRITTER_DEX, record, takeItem, type AdoptedAnimal, type LifeData} from './state';
 import {addHomeXp} from './unlocks';
 import type {DetectedPasturePen} from '../home/voxel-mesher';
 import {rng} from '../templates/random';
@@ -244,7 +244,8 @@ export function interactWildEncounter(
   const firstDiscovery = !ranch.discovered.includes(speciesId);
   if (firstDiscovery) ranch.discovered.push(speciesId);
   if (!ranch.claimedEncounters.includes(encounterId)) ranch.claimedEncounters.push(encounterId);
-  record(life, `critter-${speciesId.replace('ranch-', '')}`);
+  const critterKey = RANCH_TO_CRITTER_DEX[speciesId] ?? `critter-${speciesId.replace('ranch-', '')}`;
+  record(life, critterKey);
   addHomeXp(life, sp.tier === 'legendary' ? 45 : sp.tier === 'rare' ? 28 : 16);
   // Gift 1 unit of its signature product on first successful wild befriend!
   addItem(life, sp.productId, 1);
@@ -296,7 +297,7 @@ export function adoptRanchAnimal(
   if (life.coins < sp.adoptCost) {
     return {ok: false, reason: `贝壳不足（收养需要 ${sp.adoptCost} 🐚）`};
   }
-  changeShells(life, -(sp.adoptCost), 'spend');
+  changeShells(life, -(sp.adoptCost), 'spend', 'ranch');
   const animal: AdoptedAnimal = {
     id: `pet-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
     speciesId,

@@ -1,0 +1,49 @@
+{
+  "id": "dao-an",
+  "order": 339,
+  "name": "道安",
+  "island": "four-harbors",
+  "era": "东晋",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸光头",
+    "赭黄袈裟持卷"
+  ],
+  "look": {
+    "height": 1.69,
+    "build": 0.86,
+    "face": "round",
+    "age": "mature",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#8a5a2a",
+    "trim": "#f0e2c0",
+    "accent": "#f7f1e4",
+    "accessory": "beads",
+    "tool": "scroll",
+    "beard": "none",
+    "skin": "#d2ae90",
+    "hairColor": "#1a120e",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《梁高僧传》卷五写释道安，姓卫氏，常山扶柳人。",
+    "topics": [
+      {
+        "title": "姓与籍贯",
+        "text": "页上写姓卫氏，常山扶柳人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%A2%81%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B7%E4%BA%94"
+      },
+      {
+        "title": "少年读书",
+        "text": "同页写他年七岁读书。",
+        "source": "https://zh.wikisource.org/wiki/%E6%A2%81%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B7%E4%BA%94"
+      }
+    ]
+  }
+}

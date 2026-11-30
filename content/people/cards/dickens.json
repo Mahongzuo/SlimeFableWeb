@@ -1,0 +1,47 @@
+{
+  "id": "dickens",
+  "order": 92,
+  "name": "狄更斯",
+  "island": "atlantis",
+  "era": "十九世纪",
+  "field": "小说",
+  "aliases": [
+    "Charles Dickens"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "浓须与侧分发",
+    "深色套装与书"
+  ],
+  "look": {
+    "height": 1.78,
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#3a3024",
+    "beard": "long",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3140",
+    "trim": "#f3eee4",
+    "accent": "#8d2e2e",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "bushy"
+  },
+  "story": {
+    "intro": "英文维基文库收有狄更斯的《圣诞颂歌》和《雾都孤儿》。",
+    "topics": [
+      {
+        "title": "圣诞颂歌",
+        "text": "文库有一本题为狄更斯《圣诞颂歌》的书。",
+        "source": "https://en.wikisource.org/wiki/A_Christmas_Carol_(Dickens)"
+      },
+      {
+        "title": "雾都孤儿",
+        "text": "《雾都孤儿》在文库中另有一页。",
+        "source": "https://en.wikisource.org/wiki/Oliver_Twist"
+      }
+    ]
+  }
+}

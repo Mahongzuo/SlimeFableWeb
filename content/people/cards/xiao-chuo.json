@@ -1,0 +1,50 @@
+{
+  "id": "xiao-chuo",
+  "order": 178,
+  "name": "萧绰",
+  "island": "cangque",
+  "era": "辽",
+  "field": "后妃与女主",
+  "aliases": [
+    "燕燕",
+    "承天皇太后"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发皮褐",
+    "手杖"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "long",
+    "hairColor": "#24160f",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#6a4428",
+    "trim": "#e6d3a8",
+    "accent": "#f6f1e4",
+    "accessory": "necklace",
+    "tool": "staff",
+    "brows": "level",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《辽史》后妃传写萧氏名绰，小字燕燕，后来上尊号承天皇太后。",
+    "topics": [
+      {
+        "title": "名绰",
+        "text": "这一页写萧氏名绰，小字燕燕。",
+        "source": "https://zh.wikisource.org/wiki/%E9%81%BC%E5%8F%B2/%E5%8D%B771"
+      },
+      {
+        "title": "承天",
+        "text": "同一页写到承天皇太后。",
+        "source": "https://zh.wikisource.org/wiki/%E9%81%BC%E5%8F%B2/%E5%8D%B771"
+      }
+    ]
+  }
+}

@@ -40,6 +40,7 @@ html,body{margin:0;overflow:hidden;background:#253944}body>canvas{position:fixed
 .bp-reticle.recoiling .bp-ch-t{transform:translateY(-6px)}.bp-reticle.recoiling .bp-ch-b{transform:translateY(6px)}
 .bp-reticle.recoiling .bp-ch-l{transform:translateX(-6px)}.bp-reticle.recoiling .bp-ch-r{transform:translateX(6px)}
 .blocked .bp-reticle i{background:#f0886d}
+.bp-reticle .bp-ammo[hidden]{display:none}
 .bp-hitmarker{position:absolute;inset:10px;opacity:0;transform:scale(.7) rotate(45deg);transition:opacity .08s ease,transform .08s ease}
 .bp-hitmarker:before,.bp-hitmarker:after{content:'';position:absolute;left:50%;top:50%;background:#ffffff;box-shadow:0 0 5px #000}
 .bp-hitmarker:before{width:22px;height:2.5px;transform:translate(-50%,-50%)}.bp-hitmarker:after{width:2.5px;height:22px;transform:translate(-50%,-50%)}

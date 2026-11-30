@@ -1,0 +1,46 @@
+{
+  "id": "rene-descartes",
+  "order": 131,
+  "name": "笛卡尔",
+  "island": "atlantis",
+  "era": "十七世纪",
+  "field": "哲学",
+  "aliases": [
+    "René Descartes"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披肩长发与短须",
+    "宽白领外套"
+  ],
+  "look": {
+    "height": 1.68,
+    "face": "oval",
+    "age": "mature",
+    "hair": "long",
+    "hairColor": "#4a4034",
+    "beard": "moustache",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#1c2838",
+    "trim": "#f7f4ee",
+    "accent": "#c8a45a",
+    "accessory": "scarf",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "数学史档案写笛卡尔生于 1596 年、卒于 1650 年。斯坦福哲学百科另有他的专条。",
+    "topics": [
+      {
+        "title": "传记上的年份",
+        "text": "数学史档案的标题写着 1596 到 1650。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Descartes/"
+      },
+      {
+        "title": "哲学百科",
+        "text": "斯坦福哲学百科有一条题为 René Descartes。",
+        "source": "https://plato.stanford.edu/entries/descartes/"
+      }
+    ]
+  }
+}

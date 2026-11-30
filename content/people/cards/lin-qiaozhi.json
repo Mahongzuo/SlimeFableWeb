@@ -1,0 +1,41 @@
+{
+  "id": "lin-qiaozhi",
+  "order": 473,
+  "name": "林巧稚",
+  "island": "cangque",
+  "era": "当代",
+  "field": "医学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "白衣圆髻",
+    "细框眼镜"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.84,
+    "presentation": "feminine",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "glasses",
+    "dress": "jacket",
+    "cloth": "#f4f1ea",
+    "beard": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "林巧稚，1901年生于福建厦门，1983年在北京去世。她是产科医生，长期在北平协和医院主持妇产科。",
+    "topics": [
+      {
+        "title": "厦门人",
+        "text": "她是福建厦门人。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9E%97%E5%B7%A7%E7%A8%9A"
+      },
+      {
+        "title": "协和",
+        "text": "她在协和医院妇产科工作了几十年。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9E%97%E5%B7%A7%E7%A8%9A"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "leonidas",
+  "order": 782,
+  "name": "列奥尼达",
+  "island": "atlantis",
+  "era": "温泉关",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "列奥尼达的短外套",
+    "列奥尼达的腰间的带子"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "列奥尼达是斯巴达国王，公元前480年死在温泉关。",
+    "topics": [
+      {
+        "title": "身份",
+        "text": "他是斯巴达国王。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%88%97%E5%A5%A5%E5%B0%BC%E8%BE%BE%E4%B8%80%E4%B8%96"
+      },
+      {
+        "title": "地点",
+        "text": "公元前480年他死在温泉关。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%88%97%E5%A5%A5%E5%B0%BC%E8%BE%BE%E4%B8%80%E4%B8%96"
+      }
+    ]
+  }
+}

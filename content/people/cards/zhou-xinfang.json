@@ -1,0 +1,41 @@
+{
+  "id": "zhou-xinfang",
+  "order": 449,
+  "name": "周信芳",
+  "island": "cangque",
+  "era": "民国",
+  "field": "戏曲",
+  "aliases": [
+    "麒麟童"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "短髯方脸",
+    "深褐短外套"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1.08,
+    "hair": "parted",
+    "face": "angular",
+    "dress": "jacket",
+    "cloth": "#3a2c24",
+    "beard": "short",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "周信芳，1895年生，1975年在上海去世。艺名麒麟童。他演京剧老生，唱做后来称为麒派。",
+    "topics": [
+      {
+        "title": "麒麟童",
+        "text": "他的艺名是麒麟童。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%91%A8%E4%BF%A1%E8%8A%B3"
+      },
+      {
+        "title": "老生",
+        "text": "他以老生戏成派，《四进士》是常演剧目。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%91%A8%E4%BF%A1%E8%8A%B3"
+      }
+    ]
+  }
+}

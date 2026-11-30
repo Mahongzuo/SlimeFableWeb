@@ -1,0 +1,47 @@
+{
+  "id": "gerty-cori",
+  "order": 867,
+  "name": "格蒂·科里",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "格蒂·科里的眼镜",
+    "格蒂·科里的发髻"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.76,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "格蒂·科里，1896年生，1957年去世。她研究糖代谢，1947年与丈夫卡尔·科里同获诺贝尔化学奖。",
+    "topics": [
+      {
+        "title": "糖代谢",
+        "text": "她研究的是糖代谢。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E8%92%82%C2%B7%E7%A7%91%E9%87%8C"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1947年她和丈夫同获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E8%92%82%C2%B7%E7%A7%91%E9%87%8C"
+      }
+    ]
+  }
+}

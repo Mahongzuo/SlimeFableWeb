@@ -1,0 +1,50 @@
+{
+  "id": "dou-taihou",
+  "order": 187,
+  "name": "窦太后",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "后妃与女主",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "风帽圆髻",
+    "褐袍与书册"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 1.02,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "elder",
+    "hair": "bun",
+    "hairColor": "#6a6460",
+    "beard": "none",
+    "cap": "hood",
+    "dress": "cross-robe",
+    "cloth": "#8a7058",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《史记》外戚世家写到窦太后。",
+    "topics": [
+      {
+        "title": "清河观津",
+        "text": "本页写窦太后是赵之清河观津人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7049"
+      },
+      {
+        "title": "外戚世家",
+        "text": "她的这一节收在外戚世家。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7049"
+      }
+    ]
+  }
+}

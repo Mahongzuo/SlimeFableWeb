@@ -1,0 +1,47 @@
+{
+  "id": "hammurabi",
+  "order": 756,
+  "name": "汉谟拉比",
+  "island": "atlantis",
+  "era": "巴比伦",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "汉谟拉比的冠冕",
+    "汉谟拉比的袍服"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "elder",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#4a3d5c",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "汉谟拉比是公元前十八世纪的巴比伦国王。一部法典以他的名字流传，刻在石碑上。",
+    "topics": [
+      {
+        "title": "巴比伦",
+        "text": "他是巴比伦的国王。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B1%89%E8%B0%9F%E6%8B%89%E6%AF%94"
+      },
+      {
+        "title": "法典",
+        "text": "法典以他的名字称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B1%89%E8%B0%9F%E6%8B%89%E6%AF%94"
+      }
+    ]
+  }
+}

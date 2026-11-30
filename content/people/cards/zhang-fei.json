@@ -1,0 +1,50 @@
+{
+  "id": "zhang-fei",
+  "order": 204,
+  "name": "张飞",
+  "island": "cangque",
+  "era": "三国",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发短须",
+    "玄色短褐与手杖"
+  ],
+  "look": {
+    "height": 1.9,
+    "build": 1.38,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "flyaway",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#16181c",
+    "trim": "#8d7344",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "broad",
+    "skin": "#a67c52"
+  },
+  "story": {
+    "intro": "维基文库《三国志》卷三十六把张飞与关羽、赵云写在一卷。",
+    "topics": [
+      {
+        "title": "同卷三人",
+        "text": "这一卷标着关羽、张飞、赵云。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B736"
+      },
+      {
+        "title": "页上的张飞",
+        "text": "本页写着张飞。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%9C%8B%E5%BF%97/%E5%8D%B736"
+      }
+    ]
+  }
+}

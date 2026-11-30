@@ -1,0 +1,50 @@
+{
+  "id": "sun-simiao",
+  "order": 308,
+  "name": "孙思邈",
+  "island": "cangque",
+  "era": "唐",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白发长须",
+    "素袍与书册"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.88,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#d9d3c8",
+    "beard": "long",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#f3f0e8",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《备急千金要方》写唐孙思邈撰，华原人。",
+    "topics": [
+      {
+        "title": "唐孙思邈",
+        "text": "这一页写唐孙思邈撰。",
+        "source": "https://zh.wikisource.org/wiki/%E5%82%99%E6%80%A5%E5%8D%83%E9%87%91%E8%A6%81%E6%96%B9"
+      },
+      {
+        "title": "华原人",
+        "text": "同页写思邈是华原人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%82%99%E6%80%A5%E5%8D%83%E9%87%91%E8%A6%81%E6%96%B9"
+      }
+    ]
+  }
+}

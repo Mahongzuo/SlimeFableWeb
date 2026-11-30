@@ -1,0 +1,47 @@
+{
+  "id": "yoshida-kanetomo",
+  "order": 720,
+  "name": "吉田兼俱",
+  "island": "four-harbors",
+  "era": "京都",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "吉田兼俱的发髻",
+    "吉田兼俱的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 1.0,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#3d4c6b",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "吉田兼俱，1435年生，1511年去世。他建立吉田神道，也称唯一神道。",
+    "topics": [
+      {
+        "title": "吉田神道",
+        "text": "这一派以他的家名称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%89%E7%94%B0%E5%85%BC%E4%BF%B1"
+      },
+      {
+        "title": "年份",
+        "text": "1511年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%89%E7%94%B0%E5%85%BC%E4%BF%B1"
+      }
+    ]
+  }
+}

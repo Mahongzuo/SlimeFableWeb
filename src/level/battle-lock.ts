@@ -2,7 +2,6 @@ import './battle-lock.css';
 import {Vector3} from 'three';
 import type {SlimeCharacter} from '../slime/character';
 import {skillAimStatus, type CombatTarget} from '../slime/combat';
-import {SKILL_KITS} from '../slime/skills';
 import type {Stage} from './stage';
 
 const focusTime = .45, occlusionGrace = .75;
@@ -99,13 +98,13 @@ export function mountBattleLock(actor:SlimeCharacter, stage:Stage, notice:(text:
     toggle.setAttribute('aria-pressed',String(aim.hard));toggle.textContent=aim.hard?'解锁':'锁定';
     const t=aim.target;
     if(!t){marker.hidden=true;return;}
-    const status=skillAimStatus(actor.position,t.position,SKILL_KITS[actor.element].E,actor.combat.blocked);
+    const status=skillAimStatus(actor.position,t.position,actor.skills.canCast(actor.element,'E').def,actor.combat.blocked);
     const p=project(t);
-    marker.hidden=p.z>1||p.z< -1||Math.abs(p.x)>1||Math.abs(p.y)>1;
+    marker.hidden=!!actor.primaryReach&&!aim.hard||p.z>1||p.z< -1||Math.abs(p.x)>1||Math.abs(p.y)>1;
     marker.style.left=(p.x*.5+.5)*100+'%';marker.style.top=(.5-p.y*.5)*100+'%';
     marker.dataset.target=String(t.id);marker.dataset.hard=String(aim.hard);marker.dataset.status=status;
     const name=t.name?' '+t.name:'';
-    label.textContent=(aim.hard?'锁定':'瞄向')+name+' · '+(status==='ready'?'E 可命中':status==='blocked'?'受遮挡':'E 超距');
+    label.textContent=(aim.hard?'锁定':'瞄向')+name+' · '+(status==='ready'?'E 范围内':status==='blocked'?'受遮挡':'E 超距');
   }
   clear();
   return {update,clear,get target(){return aim.target;},dispose(){

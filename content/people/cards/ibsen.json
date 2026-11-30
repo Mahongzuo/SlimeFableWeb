@@ -1,0 +1,47 @@
+{
+  "id": "ibsen",
+  "order": 905,
+  "name": "易卜生",
+  "island": "atlantis",
+  "era": "挪威",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "易卜生的手中的书",
+    "易卜生的外套"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 1.0,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b3d3d",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "亨里克·易卜生，1828年生，1906年去世。他写《玩偶之家》。",
+    "topics": [
+      {
+        "title": "剧本",
+        "text": "《玩偶之家》是他的剧本。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%A8%E9%87%8C%E5%85%8B%C2%B7%E6%98%93%E5%8D%9C%E7%94%9F"
+      },
+      {
+        "title": "年份",
+        "text": "1906年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%A8%E9%87%8C%E5%85%8B%C2%B7%E6%98%93%E5%8D%9C%E7%94%9F"
+      }
+    ]
+  }
+}

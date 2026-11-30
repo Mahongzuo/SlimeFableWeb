@@ -1,3 +1,4 @@
+import {beijingDay} from '../life/clock';
 import {changeShells} from '../life/shell-wallet';
 import {ITEMS} from '../life/catalog';
 import {addItem} from '../life/state';
@@ -24,7 +25,7 @@ export function farmLoop(z: ZoneContext, root: any, plots: PlotSpot[], stall: {x
     life: z.life,
     toon: z.toon,
     save: z.save,
-    dayKey: () => z.dayKey?.() ?? new Date().toISOString().slice(0, 10),
+    dayKey: () => z.dayKey?.() ?? beijingDay(),
     openSeedPicker: z.openSeedPicker,
   });
 
@@ -59,7 +60,7 @@ export function farmLoop(z: ZoneContext, root: any, plots: PlotSpot[], stall: {x
     act: () => {
       const list = sell(); if (!list.length) return;
       let total = 0; for (const [id, n] of list) { total += ITEMS[id].price * n; delete life.bag[id]; }
-      changeShells(life, total, 'earn'); z.save(); player?.toast(`卖了 ${total} 🐚`); player?.mood('Happy');
+      changeShells(life, total, 'earn', 'farm'); z.save(); player?.toast(`卖了 ${total} 🐚`); player?.mood('Happy');
     },
   });
 
@@ -73,7 +74,7 @@ export function farmLoop(z: ZoneContext, root: any, plots: PlotSpot[], stall: {x
         return;
       }
       if (life.coins < 5) { player?.toast('贝壳不够，先去卖点收获或钓点鱼'); return; }
-      changeShells(life, -(5), 'spend');
+      changeShells(life, -(5), 'spend', 'shop');
       const pool = ['seed-radish', 'seed-tomato', 'seed-chili', 'seed-mint', 'seed-strawberry', 'seed-watermelon', 'seed-rose'];
       const id = pool[Math.floor(rand() * pool.length)];
       addItem(life, id); z.save(); player?.toast(`得到 ${ITEMS[id].name} 🌱`);

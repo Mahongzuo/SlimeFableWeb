@@ -1,0 +1,47 @@
+{
+  "id": "matisse",
+  "order": 935,
+  "name": "亨利·马蒂斯",
+  "island": "atlantis",
+  "era": "尼斯",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "亨利·马蒂斯的调色板",
+    "亨利·马蒂斯的围巾"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 1.0,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3e4a3a",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "亨利·马蒂斯，1869年生，1954年去世。他晚年在尼斯用色纸剪贴。",
+    "topics": [
+      {
+        "title": "尼斯",
+        "text": "晚年他住在尼斯。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%A8%E5%88%A9%C2%B7%E9%A9%AC%E8%92%82%E6%96%AF"
+      },
+      {
+        "title": "剪贴",
+        "text": "色纸剪贴是他晚年的做法。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%A8%E5%88%A9%C2%B7%E9%A9%AC%E8%92%82%E6%96%AF"
+      }
+    ]
+  }
+}

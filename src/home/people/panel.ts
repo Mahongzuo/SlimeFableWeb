@@ -39,6 +39,7 @@ export class PeoplePanel{
   close(){if(this.open){this.dialog.close();this.host.lock(false);}this.talking=undefined;this.epoch++;}
   toggleHelp(){this.help.hidden=!this.help.hidden;this.body.hidden=!this.help.hidden;}
   private footer(){const foot=node('footer');foot.append(button('F1 帮助',()=>this.toggleHelp()),button('关闭',()=>this.close()));this.body.append(foot);}
+  private topClose(){const b=button('✕',()=>this.close());b.className='people-close';b.setAttribute('aria-label','关闭');return b;}
   list(){
     this.show();this.talking=undefined;this.epoch++;
     const known=journal(this.host.life).known;
@@ -58,7 +59,7 @@ export class PeoplePanel{
       if(pages>1){const nav=node('footer');if(this.page)nav.append(button('上一页',()=>{this.page--;render();}));nav.append(node('span',String(this.page+1)+' / '+pages));if(this.page+1<pages)nav.append(button('下一页',()=>{this.page++;render();}));list.append(nav);}
     };
     input.oninput=()=>{this.query=input.value;this.page=0;render();};
-    this.body.replaceChildren(node('h2','历史人物图鉴'),counters,input,list);render();this.footer();
+    this.body.replaceChildren(this.topClose(),node('h2','历史人物图鉴'),counters,input,list);render();this.footer();
   }
   async detail(p:Person){
     const book=journal(this.host.life),entry=book.known[p.id];if(!entry)return;
@@ -76,7 +77,7 @@ export class PeoplePanel{
     const heading=node('header'),portrait=node('img');portrait.alt=p.name+'的游戏肖像';portrait.width=65;portrait.height=76;
     heading.append(portrait,node('small',islandNames[p.island]+' · '+p.era+' · '+p.field),node('h2',p.name),node('small','造型参考 · '+p.reference));
     void loadPortrait(p.id).then(url=>{portrait.src=url;},()=>portrait.remove());
-    this.body.replaceChildren(heading,intro,topics,
+    this.body.replaceChildren(this.topClose(),heading,intro,topics,
       node('p','切磋属性　'+elements[entry.element].name+'　｜　初识于 '+entry.date),actions);this.footer();
     try{
       const story=await loadStory(p.id);

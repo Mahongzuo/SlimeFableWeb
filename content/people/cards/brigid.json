@@ -1,0 +1,43 @@
+{
+  "id": "brigid",
+  "order": 649,
+  "name": "布里吉德",
+  "island": "four-harbors",
+  "era": "爱尔兰",
+  "field": "基督教",
+  "aliases": [
+    "基尔代尔的布里吉德"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "布里吉德的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "accessory": "none",
+    "dress": "habit",
+    "cloth": "#2c3a32",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "爱尔兰传统把基尔代尔的修道院归于布里吉德。她的年代多放在五、六世纪。",
+    "topics": [
+      {
+        "title": "基尔代尔",
+        "text": "修道院的地点在基尔代尔。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%BA%E5%B0%94%E4%BB%A3%E5%B0%94%E7%9A%84%E5%B8%83%E9%87%8C%E5%90%89%E5%BE%B7"
+      },
+      {
+        "title": "传统",
+        "text": "她的事迹多半来自后来的传记。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%BA%E5%B0%94%E4%BB%A3%E5%B0%94%E7%9A%84%E5%B8%83%E9%87%8C%E5%90%89%E5%BE%B7"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "xiao-he",
+  "order": 228,
+  "name": "萧何",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "政治",
+  "aliases": [
+    "萧相国"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "深青短衣与书册"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.02,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "tunic",
+    "cloth": "#1f4d4a",
+    "trim": "#e6c878",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《史记》卷五十三题为萧相国世家。",
+    "topics": [
+      {
+        "title": "萧相国世家",
+        "text": "这一卷题作萧相国世家。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7053"
+      },
+      {
+        "title": "页上的萧何",
+        "text": "这一页写着萧何。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7053"
+      }
+    ]
+  }
+}

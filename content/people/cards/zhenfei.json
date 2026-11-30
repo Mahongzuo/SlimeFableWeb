@@ -1,0 +1,50 @@
+{
+  "id": "zhenfei",
+  "order": 191,
+  "name": "珍妃",
+  "island": "cangque",
+  "era": "清",
+  "field": "后妃与女主",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "齐耳短发",
+    "雪青衣与项链"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.86,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "young",
+    "hair": "bob",
+    "hairColor": "#2a1818",
+    "beard": "none",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#c9b6d4",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "necklace",
+    "tool": "none",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e8c0a8"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》后妃传写到珍妃。",
+    "topics": [
+      {
+        "title": "写着珍妃",
+        "text": "这一页写着珍妃。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7214"
+      },
+      {
+        "title": "同页的瑾妃",
+        "text": "同一页也写着瑾妃。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7214"
+      }
+    ]
+  }
+}

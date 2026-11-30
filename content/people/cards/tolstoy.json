@@ -1,0 +1,49 @@
+{
+  "id": "tolstoy",
+  "order": 391,
+  "name": "列夫·托尔斯泰",
+  "island": "atlantis",
+  "era": "俄国",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白袍长须",
+    "手里一册书"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.18,
+    "face": "round",
+    "age": "elder",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#d8d0c4",
+    "trim": "#6a5340",
+    "accent": "#2c3338",
+    "accessory": "sash",
+    "tool": "book",
+    "beard": "long",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "作者页写列夫·托尔斯泰，1828年至1910年。",
+    "topics": [
+      {
+        "title": "年份",
+        "text": "页首写1828年—1910年。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E5%88%97%E5%A4%AB%C2%B7%E6%89%98%E7%88%BE%E6%96%AF%E6%B3%B0"
+      },
+      {
+        "title": "页上的称呼",
+        "text": "同页称他为俄国小说家、评论家、剧作家和哲学家。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E5%88%97%E5%A4%AB%C2%B7%E6%89%98%E7%88%BE%E6%96%AF%E6%B3%B0"
+      }
+    ]
+  }
+}

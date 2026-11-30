@@ -1,0 +1,40 @@
+{
+  "id": "morrison",
+  "order": 638,
+  "name": "马礼逊",
+  "island": "four-harbors",
+  "era": "广州",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "马礼逊的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#1e3050",
+    "accessory": "none",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "马礼逊，1782年生，1834年在广州去世。他是最早到中国的新教传教士之一，在广州和澳门翻译圣经。",
+    "topics": [
+      {
+        "title": "1834年",
+        "text": "他在广州去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E7%A4%BC%E9%80%8A"
+      },
+      {
+        "title": "译本",
+        "text": "中文圣经的翻译有他一份。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E7%A4%BC%E9%80%8A"
+      }
+    ]
+  }
+}

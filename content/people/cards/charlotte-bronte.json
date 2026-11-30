@@ -1,0 +1,49 @@
+{
+  "id": "charlotte-bronte",
+  "order": 137,
+  "name": "夏洛蒂·勃朗特",
+  "island": "atlantis",
+  "era": "十九世纪",
+  "field": "小说",
+  "aliases": [
+    "Charlotte Brontë"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "发髻与灰裙",
+    "手中书册"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.76,
+    "presentation": "feminine",
+    "face": "angular",
+    "age": "young",
+    "hair": "bun",
+    "hairColor": "#4a3424",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#8a9094",
+    "trim": "#f7f4ee",
+    "accent": "#3a2428",
+    "accessory": "brooch",
+    "tool": "book",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "英文维基文库有一页题为《简·爱》。",
+    "topics": [
+      {
+        "title": "简爱",
+        "text": "这一页的题目是 Jane Eyre。",
+        "source": "https://en.wikisource.org/wiki/Jane_Eyre"
+      },
+      {
+        "title": "单独成书",
+        "text": "这部小说在文库里自己占一页。",
+        "source": "https://en.wikisource.org/wiki/Jane_Eyre"
+      }
+    ]
+  }
+}

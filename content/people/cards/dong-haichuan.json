@@ -1,0 +1,39 @@
+{
+  "id": "dong-haichuan",
+  "order": 507,
+  "name": "董海川",
+  "island": "cangque",
+  "era": "清末",
+  "field": "武艺",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "长髯",
+    "玄袍"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.1,
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#1c1e24",
+    "beard": "long",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "董海川，约1797年生，1882年在北京去世。他在肃王府当差，八卦掌一脉把他当作源头。",
+    "topics": [
+      {
+        "title": "肃王府",
+        "text": "他在北京肃王府当过差。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%91%A3%E6%B5%B7%E5%B7%9D"
+      },
+      {
+        "title": "八卦掌",
+        "text": "八卦掌这一脉从他传下来。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%91%A3%E6%B5%B7%E5%B7%9D"
+      }
+    ]
+  }
+}

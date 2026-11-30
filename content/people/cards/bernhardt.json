@@ -1,0 +1,47 @@
+{
+  "id": "bernhardt",
+  "order": 980,
+  "name": "莎拉·伯恩哈特",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "表演",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "莎拉·伯恩哈特的发髻或长发",
+    "莎拉·伯恩哈特的裙装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.0,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#4a3d5c",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "莎拉·伯恩哈特，1844年生，1923年去世。她是巴黎的舞台演员。",
+    "topics": [
+      {
+        "title": "舞台",
+        "text": "她在巴黎的舞台上演出。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8E%8E%E6%8B%89%C2%B7%E4%BC%AF%E6%81%A9%E5%93%88%E7%89%B9"
+      },
+      {
+        "title": "年份",
+        "text": "1923年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8E%8E%E6%8B%89%C2%B7%E4%BC%AF%E6%81%A9%E5%93%88%E7%89%B9"
+      }
+    ]
+  }
+}

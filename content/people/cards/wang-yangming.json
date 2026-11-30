@@ -1,0 +1,52 @@
+{
+  "id": "wang-yangming",
+  "order": 256,
+  "name": "王阳明",
+  "island": "cangque",
+  "era": "明",
+  "field": "思想",
+  "aliases": [
+    "王守仁"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽短须",
+    "暗赤深衣与折扇"
+  ],
+  "look": {
+    "height": 1.83,
+    "build": 1.06,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "cross-robe",
+    "cloth": "#7a3a32",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《明史》写王守仁，字伯安，余姚人。",
+    "topics": [
+      {
+        "title": "字伯安",
+        "text": "本传写王守仁，字伯安，余姚人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7195"
+      },
+      {
+        "title": "父华",
+        "text": "同页写其父华，字德辉。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7195"
+      }
+    ]
+  }
+}

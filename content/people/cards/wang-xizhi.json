@@ -1,0 +1,44 @@
+{
+  "id": "wang-xizhi",
+  "order": 26,
+  "name": "王羲之",
+  "island": "cangque",
+  "era": "东晋",
+  "field": "书法",
+  "aliases": [
+    "王逸少"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高冠与短须",
+    "浅青袍和握笔的手"
+  ],
+  "look": {
+    "height": 1.74,
+    "face": "oval",
+    "hair": "topknot",
+    "beard": "short",
+    "cap": "court",
+    "dress": "scholar",
+    "cloth": "#d7e4d4",
+    "trim": "#2c3338",
+    "accent": "#c6a15b",
+    "accessory": "sash",
+    "tool": "brush"
+  },
+  "story": {
+    "intro": "故宫藏有《兰亭序》的宋拓。拓本保存的是一篇序，不是王羲之的原纸。",
+    "topics": [
+      {
+        "title": "暮春的那次聚会",
+        "text": "拓文从永和九年暮春写起。众人在会稽山阴的兰亭修禊，沿着曲折的溪水列坐，让酒杯顺流而下。",
+        "source": "https://digitalarchive.npm.gov.tw/Collection/Detail/27793?dep=P"
+      },
+      {
+        "title": "同一篇序的另一件拓本",
+        "text": "故宫另一件《秘阁帖》也收了这篇序，书体标为行书。序文后半从当天的快乐转到另一层感触：刚才还高兴的事，转眼就成了陈迹。",
+        "source": "https://digitalarchive.npm.gov.tw/Collection/Detail/28034?dep=P"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "tang-gaozong",
+  "order": 148,
+  "name": "唐高宗",
+  "island": "cangque",
+  "era": "唐",
+  "field": "帝王",
+  "aliases": [
+    "李治"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "瘦高浅青袍",
+    "无须持卷"
+  ],
+  "look": {
+    "height": 1.84,
+    "build": 0.78,
+    "face": "long",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1c140f",
+    "beard": "none",
+    "cap": "court",
+    "dress": "scholar",
+    "cloth": "#7aa0b8",
+    "trim": "#f4f1ea",
+    "accent": "#2a3a48",
+    "accessory": "pendant",
+    "tool": "scroll",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》卷四是高宗本纪上。",
+    "topics": [
+      {
+        "title": "高宗上",
+        "text": "这一卷题为本纪高宗上。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B74"
+      },
+      {
+        "title": "本纪第四",
+        "text": "页上标着本纪第四。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B74"
+      }
+    ]
+  }
+}

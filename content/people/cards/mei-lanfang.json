@@ -1,0 +1,39 @@
+{
+  "id": "mei-lanfang",
+  "order": 445,
+  "name": "梅兰芳",
+  "island": "cangque",
+  "era": "民国",
+  "field": "戏曲",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "油亮分头",
+    "素色长衫持扇"
+  ],
+  "look": {
+    "height": 1.75,
+    "build": 0.9,
+    "hair": "parted",
+    "dress": "cross-robe",
+    "cloth": "#efe8dc",
+    "tool": "fan",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "梅兰芳，1894年生于北京，1961年去世。他演京剧旦角。1930年，剧团到美国演出。常演的戏有《贵妃醉酒》和《霸王别姬》。",
+    "topics": [
+      {
+        "title": "旦角",
+        "text": "他以京剧旦角知名。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%85%E5%85%B0%E8%8A%B3"
+      },
+      {
+        "title": "赴美",
+        "text": "1930年，他率剧团到美国演出。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%85%E5%85%B0%E8%8A%B3"
+      }
+    ]
+  }
+}

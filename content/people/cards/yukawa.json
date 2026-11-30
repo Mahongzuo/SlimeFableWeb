@@ -1,0 +1,47 @@
+{
+  "id": "yukawa",
+  "order": 888,
+  "name": "汤川秀树",
+  "island": "atlantis",
+  "era": "京都",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "汤川秀树的眼镜",
+    "汤川秀树的西装"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.84,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "汤川秀树，1907年生，1981年去世。他预言介子，1949年获诺贝尔物理学奖。",
+    "topics": [
+      {
+        "title": "介子",
+        "text": "介子是他预言的粒子名称。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B1%A4%E5%B7%9D%E7%A7%80%E6%A0%91"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1949年他获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B1%A4%E5%B7%9D%E7%A7%80%E6%A0%91"
+      }
+    ]
+  }
+}

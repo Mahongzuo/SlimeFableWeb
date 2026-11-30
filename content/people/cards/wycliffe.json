@@ -1,0 +1,42 @@
+{
+  "id": "wycliffe",
+  "order": 633,
+  "name": "威克里夫",
+  "island": "four-harbors",
+  "era": "英国",
+  "field": "基督教",
+  "aliases": [
+    "约翰·威克里夫"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "威克里夫的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "约翰·威克里夫大约1328年生，1384年去世。他在牛津讲学，并推动把圣经译成英文。",
+    "topics": [
+      {
+        "title": "牛津",
+        "text": "他的讲席在牛津。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E5%A8%81%E5%85%8B%E9%87%8C%E5%A4%AB"
+      },
+      {
+        "title": "译本",
+        "text": "他把圣经译成英文当作一件要做的事。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E5%A8%81%E5%85%8B%E9%87%8C%E5%A4%AB"
+      }
+    ]
+  }
+}

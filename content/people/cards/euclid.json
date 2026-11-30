@@ -1,0 +1,49 @@
+{
+  "id": "euclid",
+  "order": 386,
+  "name": "欧几里得",
+  "island": "atlantis",
+  "era": "古希腊",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "短须浅袍",
+    "手里一块石板"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#e6dcc8",
+    "trim": "#6a5340",
+    "accent": "#2c3338",
+    "accessory": "none",
+    "tool": "slate",
+    "beard": "short",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "作者页写欧几里得，生年作问号，至前285年，古希腊数学家。",
+    "topics": [
+      {
+        "title": "页上的年份",
+        "text": "页首把生年写成问号，卒年写前285年。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E6%AD%90%E5%B9%BE%E9%87%8C%E5%BE%97"
+      },
+      {
+        "title": "几何原本",
+        "text": "《几何原本》署他所作，约前300年，并写1607年译。",
+        "source": "https://zh.wikisource.org/wiki/%E5%B9%BE%E4%BD%95%E5%8E%9F%E6%9C%AC"
+      }
+    ]
+  }
+}

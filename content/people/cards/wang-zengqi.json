@@ -1,0 +1,40 @@
+{
+  "id": "wang-zengqi",
+  "order": 434,
+  "name": "汪曾祺",
+  "island": "cangque",
+  "era": "当代",
+  "field": "文学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "圆脸短髯",
+    "浅褐对襟罩衫"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.98,
+    "hair": "parted",
+    "face": "round",
+    "dress": "jacket",
+    "cloth": "#c2a37a",
+    "beard": "short",
+    "age": "elder",
+    "tool": "brush"
+  },
+  "story": {
+    "intro": "汪曾祺，1920年生于江苏高邮，1997年去世。他在西南联合大学读过书，师从沈从文，后来写小说。",
+    "topics": [
+      {
+        "title": "高邮人",
+        "text": "他是江苏高邮人。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B1%AA%E6%9B%BE%E7%A5%BA"
+      },
+      {
+        "title": "师从",
+        "text": "在西南联合大学，他师从沈从文。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B1%AA%E6%9B%BE%E7%A5%BA"
+      }
+    ]
+  }
+}

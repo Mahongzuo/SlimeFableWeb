@@ -1,0 +1,50 @@
+{
+  "id": "darwin",
+  "order": 44,
+  "name": "达尔文",
+  "island": "atlantis",
+  "era": "近现代",
+  "field": "生物学",
+  "aliases": [
+    "Charles Darwin",
+    "查尔斯·达尔文"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "秃额与满面白须",
+    "深色西装与书"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.02,
+    "face": "long",
+    "age": "elder",
+    "hair": "parted",
+    "hairColor": "#f4f1ea",
+    "beard": "long",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3338",
+    "trim": "#d9d3c7",
+    "accent": "#6d7c6a",
+    "tool": "book",
+    "brows": "bushy",
+    "nose": "strong",
+    "skin": "#e4c6aa"
+  },
+  "story": {
+    "intro": "自然历史博物馆保存着达尔文在贝格尔号上采集的标本，也保存着1859年《物种起源》的一个早期版本。",
+    "topics": [
+      {
+        "title": "船上带回来的东西",
+        "text": "博物馆介绍了贝格尔号航行中的标本，包括基林群岛的滨珊瑚，以及1832年在佛得角采集的一只普通章鱼。他在这次航行里也思考珊瑚环礁怎样形成。",
+        "source": "https://www.nhm.ac.uk/discover/museum-highlights-charles-darwin.html"
+      },
+      {
+        "title": "鸽子和那本书",
+        "text": "珍宝馆的说明说，馆中有一本1859年的《物种起源》。同一页指出，他在花园里杂交鸽子，用人工选择观察后代的差异，这份观察比人们常提到的加拉帕戈斯地雀更直接地进入了他的论证。",
+        "source": "https://www.nhm.ac.uk/discover/highlights-of-the-treasures-gallery.html"
+      }
+    ]
+  }
+}

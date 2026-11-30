@@ -18,6 +18,8 @@ export class IslandShadows {
     cqShadow0:{value:null as T.Texture|null},cqShadow1:{value:null as T.Texture|null},cqShadow2:{value:null as T.Texture|null},
     cqShadowMatrices:{value:this.matrices},cqShadowTexels:{value:new T.Vector3()},cqShadowsReady:{value:0},
   };
+  private cityQuality=0;
+  setQuality(quality:number){this.cityQuality=quality;}
   async load(terrain:T.BufferGeometry|null,crownDepth:T.MeshDepthMaterial,signal:AbortSignal,
     source?:{batches:()=>Promise<Record<string,{kind:number;cells:number[][]}>>;geometry:(id:number)=>Promise<T.BufferGeometry>;yaw:number}){
     const batches=source?await source.batches():await data<Record<string,{kind:number;cells:number[][]}>>('shadow-casters',signal);
@@ -44,7 +46,7 @@ export class IslandShadows {
   update(renderer:T.WebGLRenderer,sun:T.DirectionalLight){
     if(!this.ready)return;
     const direction=sun.position.clone().sub(sun.target.position).normalize();
-    const size=sun.shadow.mapSize.x<2048?1024:sun.shadow.mapSize.x>=4096?4096:2048;
+    const size=Math.min(renderer.capabilities.maxTextureSize,sun.shadow.mapSize.x<2048?1024:sun.shadow.mapSize.x>=4096?4096:this.cityQuality>=.65?3072:2048);
     if(this.sizes[0]!==size){
       this.targets.forEach(t=>t.dispose());
       this.sizes=[size,Math.min(size,2048),1024];

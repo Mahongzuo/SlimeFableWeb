@@ -1,0 +1,43 @@
+{
+  "id": "chen-yinque",
+  "order": 420,
+  "name": "陈寅恪",
+  "island": "cangque",
+  "era": "民国",
+  "field": "史学",
+  "aliases": [
+    "鹤寿"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "白发深眼镜",
+    "青灰长衫"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.82,
+    "hair": "parted",
+    "hairColor": "#e6e1d8",
+    "dress": "scholar",
+    "cloth": "#4a5560",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "elder",
+    "face": "long"
+  },
+  "story": {
+    "intro": "陈寅恪，1890年至1969年。字鹤寿，江西义宁人，今修水。他是陈宝箴的孙子、陈三立的次子，研究历史、古典文学和语言。",
+    "topics": [
+      {
+        "title": "家世",
+        "text": "他是陈宝箴之孙，陈三立次子。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%99%88%E5%AF%85%E6%81%AA"
+      },
+      {
+        "title": "三部书",
+        "text": "他著有《隋唐制度渊源略论稿》《唐代政治史述论稿》和《柳如是别传》。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%99%88%E5%AF%85%E6%81%AA"
+      }
+    ]
+  }
+}

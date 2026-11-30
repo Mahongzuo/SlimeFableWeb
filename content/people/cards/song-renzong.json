@@ -1,0 +1,49 @@
+{
+  "id": "song-renzong",
+  "order": 151,
+  "name": "宋仁宗",
+  "island": "cangque",
+  "era": "北宋",
+  "field": "帝王",
+  "aliases": [
+    "赵祯"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "窄身蓝袍",
+    "方巾与书册"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.86,
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#2a2118",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#3a5a78",
+    "trim": "#f0e6d4",
+    "accent": "#efe8dc",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "维基文库《宋史》卷九是仁宗本纪一。",
+    "topics": [
+      {
+        "title": "仁宗本纪",
+        "text": "这一卷题为本纪第九，仁宗一。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7009"
+      },
+      {
+        "title": "单独起卷",
+        "text": "仁宗本纪在《宋史》里自己起卷。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7009"
+      }
+    ]
+  }
+}

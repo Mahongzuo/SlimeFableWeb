@@ -1,0 +1,40 @@
+{
+  "id": "ingen",
+  "order": 540,
+  "name": "隐元隆琦",
+  "island": "four-harbors",
+  "era": "江户",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.9,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "kasaya",
+    "cloth": "#5a4034",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "隐元隆琦，1592年生于福建，1673年在日本去世。1654年他东渡，在宇治建万福寺，这一派称为黄檗宗。",
+    "topics": [
+      {
+        "title": "东渡",
+        "text": "1654年，他到达日本。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%9A%90%E5%85%83%E9%9A%86%E7%90%A6"
+      },
+      {
+        "title": "万福寺",
+        "text": "万福寺在宇治，是黄檗宗的本山。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%9A%90%E5%85%83%E9%9A%86%E7%90%A6"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "john-sung",
+  "order": 748,
+  "name": "宋尚节",
+  "island": "four-harbors",
+  "era": "中国",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "宋尚节的西装",
+    "宋尚节的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.84,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "宋尚节，1901年生，1944年去世。他在中国各地布道。",
+    "topics": [
+      {
+        "title": "布道",
+        "text": "他的工作是巡回布道。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%8B%E5%B0%9A%E8%8A%82"
+      },
+      {
+        "title": "年份",
+        "text": "1944年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%8B%E5%B0%9A%E8%8A%82"
+      }
+    ]
+  }
+}

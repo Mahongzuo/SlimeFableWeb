@@ -1,0 +1,48 @@
+{
+  "id": "jerome",
+  "order": 75,
+  "name": "哲罗姆",
+  "island": "four-harbors",
+  "era": "古代晚期",
+  "field": "基督教",
+  "aliases": [
+    "Jerome"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "削发与红缘",
+    "暗褐袍与卷轴"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.84,
+    "face": "angular",
+    "age": "elder",
+    "hair": "tonsure",
+    "hairColor": "#bdb6aa",
+    "beard": "long",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#5c4034",
+    "trim": "#8d2a2a",
+    "accent": "#f3ecdf",
+    "accessory": "none",
+    "tool": "scroll",
+    "brows": "bushy"
+  },
+  "story": {
+    "intro": "新教堂网站把哲罗姆的书信收成一集，其中一封可以单独打开。",
+    "topics": [
+      {
+        "title": "书信总目",
+        "text": "总目页的题目就是圣哲罗姆的书信。",
+        "source": "https://www.newadvent.org/fathers/3001.htm"
+      },
+      {
+        "title": "单独的一封",
+        "text": "书信集中的一封有自己的页面，不在总目里全文展开。",
+        "source": "https://www.newadvent.org/fathers/3001014.htm"
+      }
+    ]
+  }
+}

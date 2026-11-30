@@ -1,4 +1,5 @@
 import {personById} from '../../../content/people';
+import {playCombatCue} from '../../audio/effects';
 import {MagicRuntime} from '../../magic/runtime';
 import {SlimeCharacter} from '../../slime/character';
 import {elementForKey,elements} from '../../slime/elements';
@@ -50,7 +51,7 @@ export class HistoryDuel {
     this.id=id;this.element=element;this.phase='intro';this.help=false;this.seq=null;this.time=0;
     this.result=this.notice=this.lastBoard='';this.noticeUntil=0;
     const home=this.host.slime;this.wasLocked=home.inputLock;this.originalMode=home.mode;
-    home.setMenuPointer('help',true);home.pause();home.inputLock=true;
+    home.setMenuPointer('duel',true);home.pause();home.inputLock=true;
     const root=this.pane=document.createElement('section');root.className='history-duel';root.setAttribute('aria-label','独立切磋练习场');
     document.body.append(root);document.body.classList.add('history-dueling');
     this.card=document.createElement('section');this.card.className='duel-card';root.append(this.card);
@@ -62,6 +63,7 @@ export class HistoryDuel {
       this.stage=new DuelStage(root);
       this.actor=new SlimeCharacter(this.stage,{
         mount:root,world:duelWorld(),spawn:[0,0,3],battleTargets:[[0,0,-2.5]],ui:false,input:false,
+        elementCombat:true,onCombatCue:playCombatCue,
         createMagic:a=>new MagicRuntime(a),onToast:msg=>{if(this.phase==='fight')this.toast(msg);},
       }).attach();
       this.actor.ui.id='history-duel-character';
@@ -108,7 +110,7 @@ export class HistoryDuel {
   toggleHelp(){
     if(!this.pane)return;
     this.help=!this.help;
-    if(this.help){this.actor?.keys.clear();this.thumbKeys.clear();this.actor?.releaseUltimate();}
+    if(this.help){this.actor?.keys.clear();this.thumbKeys.clear();this.actor?.releaseUltimate();this.actor?.combatImpact?.clear();}
     if(this.actor)this.actor.mode=this.phase==='fight'&&!this.help?'play':'paused';
     this.paintPanel();
   }
@@ -123,8 +125,8 @@ export class HistoryDuel {
     const title=document.createElement('h2'),sub=document.createElement('p');card.append(title,sub);
     if(this.help){
       title.textContent='切磋帮助';
-      sub.textContent='用 WASD 或左下摇杆接近对手。点击场地或「普攻」连续攻击，空格跳跃。数字 1–6 或元素按钮可切换属性，E、R 蓄能，Q 满能量时施放。按住 G 并点击场地可发射分身，X 收回。';
-      const tip=document.createElement('p');tip.textContent='观察对方的起手和地面提示圈，侧移躲开，再利用空当出手。物系 Q 要在画面划线，水系能短暂停住对手。任一方生命归零结束；每个胜局获得 8 贝壳，退出后回到邀约地点。';
+      sub.textContent='点击场地或「普攻」打四段连击。水、火、暗可隔开距离发射，敌人进入射程时会自动转向。风、雷、物用 WASD 或左下摇杆接近后出手。数字 1–6 或元素按钮切换属性，下次普攻从新属性第一段起手。E、R 蓄能，Q 满能量时施放。按住 G 并点击场地可发射分身，X 收回。';
+      const tip=document.createElement('p');tip.textContent='看见对方的起手或地面提示圈，先侧移，再趁空当反击。水 Q 可在前方区域短暂停住对手，物 Q 用鼠标或手指划线。任一方生命归零结束；每个胜局获得 8 贝壳，退出后回到邀约地点。';
       card.append(tip,button('回到现场',()=>this.toggleHelp()));return;
     }
     if(this.phase==='result'){
@@ -215,7 +217,9 @@ export class HistoryDuel {
       this.time+=dt;
       if(this.phase==='fight'){
         a.update(this.time,dt);
+        const health=f.player.health;
         if(f.target.health>0)f.step(dt);
+        if(f.player.health<health)a.combatImpact?.hit('contact',this.element,[a.position[0],a.position[1]+.52,a.position[2]]);
         if(f.target.health<=0||f.player.health<=0)this.settle(f.target.health<=0);
       }else if(this.phase==='intro'){
         a.update(this.time,dt);f.model.pose('idle',this.time);
@@ -235,7 +239,7 @@ export class HistoryDuel {
       const line=this.time<this.noticeUntil?this.notice:'对方招式 · '+f.action;
       if(this.note!.textContent!==line)this.note!.textContent=line;
     }
-    this.stage.render(a,this.time);
+    a.renderCombat(()=>this.stage!.render(a,this.time));
   }
   stop(){
     if(!this.pane)return;
@@ -244,7 +248,7 @@ export class HistoryDuel {
     this.pane.remove();document.body.classList.remove('history-dueling');this.pane=undefined;
     this.foe=undefined;this.actor=undefined;this.stage=undefined;this.hud=undefined;this.bindings=undefined;
     this.bar=undefined;this.card=undefined;this.note=undefined;this.actions=undefined;
-    const s=this.host.slime;s.inputLock=this.wasLocked;s.keys.clear();s.mode=this.originalMode;s.setMenuPointer('help',false);
+    const s=this.host.slime;s.inputLock=this.wasLocked;s.keys.clear();s.mode=this.originalMode;s.setMenuPointer('duel',false);
   }
 }
 function clampStick(x:number){return Math.round(Math.min(.34,Math.max(-.34,x))*56);}

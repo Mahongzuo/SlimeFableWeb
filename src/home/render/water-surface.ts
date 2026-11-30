@@ -422,7 +422,21 @@ void main() {
     vec2 a=texture2D(tWaterNormal0,p/11.3+flow).rg*2.-1.;
     vec2 b=r1*(texture2D(tWaterNormal0,(p*r1)/5.9+.31-flow).rg*2.-1.);
     vec2 c=r2*(texture2D(tWaterNormal0,(p*r2)/3.1+.7+flow.yx).rg*2.-1.);
-    vec2 slope=-(a*.5+b*.34+c*.2)*(.8+uWind*.4);
+    #ifdef SOURCE_ISLAND_CANAL
+      vec2 drift=(texture2D(tCanalNoise,p/71.).rg-.5)*8.;
+      p+=drift;
+      vec4 chop=texture2D(tCanalNoise,p.yx/53.);
+      a=texture2D(tWaterNormal0,p/11.3+flow).rg*2.-1.;
+      vec2 slope=-a*.5;
+      if(uCanalQuality>.4&&uDaylight>.08){
+        b=r1*(texture2D(tWaterNormal0,(p*r1)/5.9+.31-flow*.71).rg*2.-1.);
+        c=r2*(texture2D(tWaterNormal0,(p*r2)/3.1+.7+flow.yx*.39).rg*2.-1.);
+        slope-=b*.34+c*.2;
+      }
+      slope*=.62+uWind*.34+.94*chop.r;
+    #else
+      vec2 slope=-(a*.5+b*.34+c*.2)*(.8+uWind*.4);
+    #endif
   #else
     vec2 slope = wDetailSlope(vWorld.xz, uFlow, t) * amp;
   #endif
@@ -526,11 +540,19 @@ void main() {
   #ifdef SLOPED_WATER
   vec4 planar=vec4(0.);
   #else
-  vec4 planar=wPlanar(vWorld,uLevel,N.xz*.035);
+  #ifdef SOURCE_ISLAND_CANAL
+    vec4 planar=uCanalQuality>.4?wPlanar(vWorld,uLevel,N.xz*.085/(1.+dist*.012)):vec4(0.);
+  #else
+    vec4 planar=wPlanar(vWorld,uLevel,N.xz*.035);
+  #endif
   #endif
   if (planar.a > 0.0) {
     refl = mix(refl, planar.rgb, planar.a);
-  } else {
+  } else
+  #ifdef SOURCE_ISLAND_CANAL
+    if(uDaylight>.08||ndv<.37)
+  #endif
+  {
     vec3 vp = (viewMatrix * vec4(vWorld, 1.0)).xyz;
     vec3 vr = normalize((viewMatrix * vec4(R, 0.0)).xyz);
     vec4 ssr = wTraceSSR(vp, vr, gl_FragCoord.xy);
@@ -542,7 +564,18 @@ void main() {
   F *= standing;
   vec3 col = mix(refr, refl, F);
 
-  col += wSun(N, V, L, mix(0.03, 0.10, uWind), 1.0 - uCalm * 0.6) * standing;
+  #ifdef SOURCE_ISLAND_CANAL
+    float ripplePixel=max(length(dFdx(vWorld.xz)),length(dFdy(vWorld.xz)));
+    float glitterRegion=smoothstep(.94,.965,dot(N,normalize(V+L)));
+    if(uDaylight>.08&&glitterRegion>0.){
+      float shadow=cqShadowsReady>.5?cqFarShadow(vWorld-uCanalCenter,vec3(0.,1.,0.)):1.;
+      float spread=.027+.043*smoothstep(.08,1.8,ripplePixel)+uWind*.02;
+      col += wSun(N,V,L,spread,.85)*standing*mix(.16,1.,shadow)*2.15*glitterRegion;
+    }
+    col *= mix(.62,1.,smoothstep(.01,.25,vdepth));
+  #else
+    col += wSun(N, V, L, mix(0.03, 0.10, uWind), 1.0 - uCalm * 0.6) * standing;
+  #endif
 
   // Delicate, organic shoreline meniscus + soft airy water froth (zero polygonal Voronoi net!)
   if (uShoreFoam > 0.0) {

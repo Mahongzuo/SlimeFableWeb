@@ -1,0 +1,47 @@
+{
+  "id": "mendel",
+  "order": 877,
+  "name": "格雷戈尔·孟德尔",
+  "island": "atlantis",
+  "era": "布尔诺",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "格雷戈尔·孟德尔的剃发会衣",
+    "格雷戈尔·孟德尔的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.76,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#2f4f5c",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "格雷戈尔·孟德尔，1822年生，1884年去世。他是布尔诺的修士，用豌豆观察性状怎样传到下一代，提出遗传法则。",
+    "topics": [
+      {
+        "title": "布尔诺",
+        "text": "他是布尔诺修道院的修士。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E9%9B%B7%E6%88%88%E5%B0%94%C2%B7%E5%AD%9F%E5%BE%B7%E5%B0%94"
+      },
+      {
+        "title": "豌豆",
+        "text": "豌豆是他观察的植物。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E9%9B%B7%E6%88%88%E5%B0%94%C2%B7%E5%AD%9F%E5%BE%B7%E5%B0%94"
+      }
+    ]
+  }
+}

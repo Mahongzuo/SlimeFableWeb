@@ -1,0 +1,41 @@
+{
+  "id": "chen-jingrun",
+  "order": 465,
+  "name": "陈景润",
+  "island": "cangque",
+  "era": "当代",
+  "field": "科学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "蓬发眼镜",
+    "瘦削短外套"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.7,
+    "hair": "flyaway",
+    "cap": "none",
+    "accessory": "glasses",
+    "dress": "jacket",
+    "cloth": "#6d7380",
+    "beard": "none",
+    "age": "mature",
+    "face": "long"
+  },
+  "story": {
+    "intro": "陈景润，1933年生于福建福州，1996年去世。他是数学家，在哥德巴赫猜想的研究里证明了被称为「1+2」的结果。",
+    "topics": [
+      {
+        "title": "福州人",
+        "text": "他是福建福州人。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%99%88%E6%99%AF%E6%B6%A6"
+      },
+      {
+        "title": "1+2",
+        "text": "他证明的结果，后来被称作陈氏定理，也叫「1+2」。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%99%88%E6%99%AF%E6%B6%A6"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "ruan-lingyu",
+  "order": 498,
+  "name": "阮玲玉",
+  "island": "cangque",
+  "era": "民国",
+  "field": "电影",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "齐耳短发",
+    "玄色旗袍"
+  ],
+  "look": {
+    "height": 1.6,
+    "build": 0.76,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bob",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#1c1e24",
+    "age": "young"
+  },
+  "story": {
+    "intro": "阮玲玉，1910年生于上海，1935年去世。她是无声电影演员，片子有《神女》。",
+    "topics": [
+      {
+        "title": "上海",
+        "text": "她在上海的电影公司拍片。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%AE%E7%8E%B2%E7%8E%89"
+      },
+      {
+        "title": "神女",
+        "text": "《神女》是她的一部影片。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%AE%E7%8E%B2%E7%8E%89"
+      }
+    ]
+  }
+}

@@ -80,6 +80,7 @@ export function createGardenStage() {
       {x: 3.2, z: 18.8, rx: 0.7, rz: 0.34, rot: 0.1},
     ],
     renderSlime: null as any,
+    renderCombat: (draw:()=>void)=>draw(),
     rainSurface: null as null | ((x: number, z: number) => RainSurface),
     rainBody: null as null | (() => RainBody|null),
     reflectActor: null as any,
@@ -321,7 +322,7 @@ export function createGardenStage() {
     for (const band of bow.children) (band as any).material.opacity = 0.24 * weather.rainbow;
 
     const fogDens = (0.00014 + 0.00095 * weather.fog * weather.fog + 0.00038 * weather.rain) * params.fogDensityScale;
-    pipeline.render(
+    ctx.renderCombat(()=>pipeline.render(
       dt,
       {
         sunDir: sunDirVec,
@@ -335,7 +336,7 @@ export function createGardenStage() {
       },
       {inOcean: ocean.isOceanAt(focusPos.x, focusPos.z) || (pipeline.inlandWaterLevel(focusPos.x,focusPos.z)??-Infinity)>focusPos.y-.28, render: (pass: any) => ctx.renderSlime?.(pass)},
       ctx.reflectActor,
-    );
+    ));
   }
 
   function run() {

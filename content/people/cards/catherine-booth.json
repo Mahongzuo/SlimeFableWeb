@@ -1,0 +1,47 @@
+{
+  "id": "catherine-booth",
+  "order": 746,
+  "name": "凯瑟琳·布思",
+  "island": "four-harbors",
+  "era": "伦敦",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "凯瑟琳·布思的发髻或长发",
+    "凯瑟琳·布思的裙装"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.88,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3d5c4a",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "凯瑟琳·布思，1829年生，1890年去世。她和威廉·布思一起创办救世军，也公开讲道。",
+    "topics": [
+      {
+        "title": "救世军",
+        "text": "她是创办人之一。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%87%AF%E7%91%9F%E7%90%B3%C2%B7%E5%B8%83%E6%80%9D"
+      },
+      {
+        "title": "讲道",
+        "text": "她自己站上讲台。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%87%AF%E7%91%9F%E7%90%B3%C2%B7%E5%B8%83%E6%80%9D"
+      }
+    ]
+  }
+}

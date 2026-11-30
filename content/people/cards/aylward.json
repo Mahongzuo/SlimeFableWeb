@@ -1,0 +1,47 @@
+{
+  "id": "aylward",
+  "order": 747,
+  "name": "艾伟德",
+  "island": "four-harbors",
+  "era": "阳城",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "艾伟德的发髻或长发",
+    "艾伟德的裙装"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.76,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#5c4a32",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "艾伟德，1902年生，1970年去世。她在山西阳城办客栈，后来收留儿童。",
+    "topics": [
+      {
+        "title": "阳城",
+        "text": "客栈在山西阳城。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%89%BE%E4%BC%9F%E5%BE%B7"
+      },
+      {
+        "title": "儿童",
+        "text": "她在那里收留儿童。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%89%BE%E4%BC%9F%E5%BE%B7"
+      }
+    ]
+  }
+}

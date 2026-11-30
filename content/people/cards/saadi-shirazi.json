@@ -1,0 +1,47 @@
+{
+  "id": "saadi-shirazi",
+  "order": 707,
+  "name": "萨迪",
+  "island": "four-harbors",
+  "era": "设拉子",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "萨迪的手中的书",
+    "萨迪的外套"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.76,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#5c4a32",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "萨迪是十三世纪设拉子的诗人。他写《蔷薇园》和《果园》，约1292年去世。",
+    "topics": [
+      {
+        "title": "蔷薇园",
+        "text": "《蔷薇园》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E8%BF%AA%C2%B7%E8%AE%BE%E6%8B%89%E5%85%B9"
+      },
+      {
+        "title": "果园",
+        "text": "《果园》是另一部。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E8%BF%AA%C2%B7%E8%AE%BE%E6%8B%89%E5%85%B9"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "hu-xueyan",
+  "order": 483,
+  "name": "胡雪岩",
+  "island": "cangque",
+  "era": "清末",
+  "field": "商业",
+  "aliases": [
+    "胡光墉"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "富态短髯",
+    "绛红袍"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.28,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#8a2430",
+    "beard": "short",
+    "age": "mature",
+    "face": "round"
+  },
+  "story": {
+    "intro": "胡雪岩，1823年生于安徽绩溪，1885年在杭州去世。名光墉。他在杭州经商，开设胡庆余堂。",
+    "topics": [
+      {
+        "title": "名字",
+        "text": "他名光墉，字雪岩。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E9%9B%AA%E5%B2%A9"
+      },
+      {
+        "title": "胡庆余堂",
+        "text": "胡庆余堂是他在杭州开的药店。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E9%9B%AA%E5%B2%A9"
+      }
+    ]
+  }
+}

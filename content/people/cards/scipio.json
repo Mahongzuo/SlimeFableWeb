@@ -1,0 +1,49 @@
+{
+  "id": "scipio",
+  "order": 785,
+  "name": "西庇阿",
+  "island": "atlantis",
+  "era": "罗马",
+  "field": "军事",
+  "aliases": [
+    "阿非利加努斯"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "西庇阿的短外套",
+    "西庇阿的腰间的带子"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 1.0,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "西庇阿是罗马统帅，得到阿非利加努斯的名号。",
+    "topics": [
+      {
+        "title": "名号",
+        "text": "阿非利加努斯是加在他名字上的称号。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E8%A5%BF%E5%BA%87%E9%98%BF"
+      },
+      {
+        "title": "身份",
+        "text": "他是罗马统帅。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E8%A5%BF%E5%BA%87%E9%98%BF"
+      }
+    ]
+  }
+}

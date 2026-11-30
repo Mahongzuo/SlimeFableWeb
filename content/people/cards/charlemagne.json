@@ -1,0 +1,47 @@
+{
+  "id": "charlemagne",
+  "order": 768,
+  "name": "查理曼",
+  "island": "atlantis",
+  "era": "亚琛",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "查理曼的冠冕",
+    "查理曼的袍服"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.84,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#3d4c6b",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "查理曼于800年在罗马由教皇加冕。他的宫廷在亚琛，814年去世。",
+    "topics": [
+      {
+        "title": "加冕",
+        "text": "800年的加冕在罗马。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9F%A5%E7%90%86%E6%9B%BC"
+      },
+      {
+        "title": "亚琛",
+        "text": "宫廷设在亚琛。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9F%A5%E7%90%86%E6%9B%BC"
+      }
+    ]
+  }
+}

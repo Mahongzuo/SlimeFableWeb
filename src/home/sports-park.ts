@@ -20,6 +20,22 @@ const layouts:[Sport,number,number,number,number][]=[
   ['tennis',20,102,35,20.8],['swim',20,128,33.4,23.8],['football',100,86,119,85]
 ];
 
+/** The five floating lane lines and the submerged parts of the ladder and stair rails. */
+export function poolFittingBoxes({x,y,z}:Pick<Court,'x'|'y'|'z'>):Box[] {
+  const box=(name:string,min:Vec,max:Vec):Box=>({
+    name:`sport-swim-${name}`,min:[x+min[0],y+min[1],z+min[2]],max:[x+max[0],y+max[1],z+max[2]],
+    walkable:false,climbable:false,camera:false,
+  });
+  const boxes=[-5,-2.5,0,2.5,5].map(lane=>box('LaneRope',[-12.494,-.217,lane-.083],[12.494,-.073,lane+.083]));
+  for(const [px,pz] of [[-5.7,-7.35],[-5.1,-7.35],[5.8,7.35],[6.4,7.35]]){
+    boxes.push(box('LadderRail',[px-.034,-1.23,pz-.034],[px+.034,.38,pz+.034]));
+  }
+  for(const px of [7.58,10.12])for(const [pz,floor] of [[-7.5,-1.6],[-9,-.8],[-10.5,0]]){
+    boxes.push(box('StairRail',[px-.04,floor,pz-.039],[px+.04,floor+.9,pz+.039]));
+  }
+  return boxes;
+}
+
 export class SportsPark {
   courts:Court[]=[];
   boxes:Box[]=[];
@@ -60,6 +76,12 @@ export class SportsPark {
         scene.traverse(o=>{
           if(!(o instanceof T.Mesh))return;
           o.castShadow=true;o.receiveShadow=true;
+          if(o.material instanceof T.MeshStandardMaterial && o.material.name.startsWith('Painted floor ') && o.material.map){
+            // Paint receives the goals' and stands' shadows. The solid plinth
+            // underneath casts the silhouette; a second flat caster self-shadows.
+            o.castShadow=false;
+            o.material.map.anisotropy=Math.min(8,ctx.renderer.capabilities.getMaxAnisotropy());
+          }
           if(/_Water$|_MatchBall$/.test(o.name))o.visible=false;
           if(o.name.endsWith('_SurfaceDetails')) {
             const geo=o.geometry,pos=geo.attributes.position,index=geo.index,kept:number[]=[];
@@ -74,6 +96,7 @@ export class SportsPark {
       }));
     }
     const pool=this.courts.find(c=>c.sport==='swim')!;
+    this.boxes.push(...poolFittingBoxes(pool));
     const basin={minX:pool.x-12.65,maxX:pool.x+12.65,minZ:pool.z-10.55,maxZ:pool.z+7.65};
     const stairSurfaces=this.surfaces.splice(0);
     const vertices:number[]=[],colors:number[]=[],indices:number[]=[],splats:number[]=[];

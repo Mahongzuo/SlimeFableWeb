@@ -1,0 +1,42 @@
+{
+  "id": "max-weber",
+  "order": 406,
+  "name": "马克斯·韦伯",
+  "island": "atlantis",
+  "era": "德国",
+  "field": "社会",
+  "aliases": [
+    "韦伯"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "尖髯深目",
+    "黑西装抱书"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.94,
+    "hair": "parted",
+    "face": "long",
+    "dress": "suit",
+    "cloth": "#1c1e24",
+    "tool": "book",
+    "beard": "pointed",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "马克斯·韦伯，1864年生于埃尔福特，1920年在慕尼黑去世。他是德国社会学家，曾在海德堡大学任教。",
+    "topics": [
+      {
+        "title": "海德堡",
+        "text": "他的教职包括海德堡大学。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%85%8B%E6%96%AF%C2%B7%E9%9F%A6%E4%BC%AF"
+      },
+      {
+        "title": "两部书",
+        "text": "1905年他发表《新教伦理与资本主义精神》；《经济与社会》在他去世后出版。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%85%8B%E6%96%AF%C2%B7%E9%9F%A6%E4%BC%AF"
+      }
+    ]
+  }
+}

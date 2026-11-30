@@ -1,0 +1,50 @@
+{
+  "id": "yan-liben",
+  "order": 287,
+  "name": "阎立本",
+  "island": "cangque",
+  "era": "唐",
+  "field": "书画",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "深蓝袍与画板"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 1.04,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#1e3a5f",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "palette",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》写到画师阎立本，当时已为主爵郎中。",
+    "topics": [
+      {
+        "title": "画师阎立本",
+        "text": "本页写到画师阎立本。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B777"
+      },
+      {
+        "title": "主爵郎中",
+        "text": "同页写他当时已为主爵郎中。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B777"
+      }
+    ]
+  }
+}

@@ -12,7 +12,31 @@ import {SkillVfxSystem, type SkillEffectCallbacks} from '../src/slime/skill-vfx'
 import {LEGACY_SKILL_KITS,SKILL_KITS} from '../src/slime/skills';
 import {DEFAULT_ELEMENT, ELEMENT_ORDER, elementForKey, elementShortcut, elements} from '../src/slime/elements';
 import {Combat} from '../src/slime/combat';
+import {VfxKit} from '../src/slime/vfx-kit';
 import type {Vec} from '../src/slime/types';
+
+test('water film composites over the scene and shares current sunlight with flowing water', () => {
+  const sun = new THREE.DirectionalLight(0xffdfb7, 8);
+  sun.position.set(4, 8, -2);
+  const kit = new VfxKit(THREE, sun);
+  const flow = kit.water();
+  const film = kit.bubble();
+  assert.equal(flow.blending, THREE.NormalBlending);
+  assert.equal(film.blending, THREE.NormalBlending);
+  assert.ok(flow.uniforms.uWaterSunDir.value.distanceTo(sun.position.clone().normalize()) < 1e-5);
+  const daylight = flow.uniforms.uWaterSunPower.value;
+
+  sun.target.position.set(4, 0, -2);
+  sun.color.set(0x90afff);
+  sun.intensity = 0.2;
+  kit.syncWaterLight();
+  for (const mat of [flow, film]) {
+    assert.deepEqual(mat.uniforms.uWaterSunDir.value.toArray(), [0, 1, 0]);
+    assert.ok(mat.uniforms.uWaterSunColor.value.equals(sun.color));
+    assert.ok(mat.uniforms.uWaterSunPower.value < daylight);
+  }
+  kit.dispose();
+});
 
 test('default slime element is Wind (1) and Physical trail is parallax crater', () => {
   assert.equal(DEFAULT_ELEMENT, 1, 'default element must be Wind (1)');
@@ -79,7 +103,10 @@ test('normal attacks: Water, Fire, Dark and Physical have their own bodies; only
       const seen = surveySwing(scene);
       if (el === 1 || el === 3) assert.ok(seen.ribbons > 0, `element ${el} keeps its arc ribbons`);
       else assert.equal(seen.ribbons, 0, `element ${el} hit ${c} must not fall back to a recoloured arc ribbon`);
-      if (el !== 3) assert.ok(seen.forms.length > 0, `element ${el} hit ${c} must build its own form meshes`);
+      if (el === 1) {
+        assert.equal(seen.ribbons, c === 3 ? 4 : 2, 'the first three Wind hits use one ribbon with two materials');
+        assert.equal(seen.forms.length, c === 3 ? 2 : 0, 'Wind keeps the finisher ring and glint without a cyclone');
+      } else if (el !== 3) assert.ok(seen.forms.length > 0, `element ${el} hit ${c} must build its own form meshes`);
       // Stone is the one element that is solid: opaque and depth-writing instead of a blended glow.
       if (el === 5) assert.ok(seen.opaque > 0, `Physical hit ${c} must contain opaque rock`);
       else assert.equal(seen.opaque, 0, `element ${el} hit ${c} must not contain opaque meshes`);
@@ -89,7 +116,7 @@ test('normal attacks: Water, Fire, Dark and Physical have their own bodies; only
       assert.equal(slash.activeSwings, 0, `element ${el} hit ${c} must finish and release its meshes`);
       slash.dispose();
     }
-    if (el !== 3) assert.ok(perHit.size >= 3, `element ${el} must vary its build across the four hits, saw ${perHit.size}`);
+    if (el !== 1 && el !== 3) assert.ok(perHit.size >= 3, `element ${el} must vary its build across the four hits, saw ${perHit.size}`);
   }
   assert.equal(new Set(primaryForm).size, 6, `each element's opening hit must use a different shader family: ${primaryForm.join(' / ')}`);
 });

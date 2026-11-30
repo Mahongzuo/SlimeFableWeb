@@ -1,0 +1,47 @@
+{
+  "id": "frederick-great",
+  "order": 773,
+  "name": "腓特烈大帝",
+  "island": "atlantis",
+  "era": "波茨坦",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "腓特烈大帝的冠冕",
+    "腓特烈大帝的袍服"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#2f4f5c",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "腓特烈大帝是普鲁士国王，1786年去世。波茨坦有无忧宫。他吹长笛，也和伏尔泰通过信。",
+    "topics": [
+      {
+        "title": "无忧宫",
+        "text": "无忧宫在波茨坦。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%85%93%E7%89%B9%E7%83%88%E4%BA%8C%E4%B8%96"
+      },
+      {
+        "title": "通信",
+        "text": "他和伏尔泰有书信往来。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%85%93%E7%89%B9%E7%83%88%E4%BA%8C%E4%B8%96"
+      }
+    ]
+  }
+}

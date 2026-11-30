@@ -1,0 +1,50 @@
+{
+  "id": "ban-chao",
+  "order": 201,
+  "name": "班超",
+  "island": "cangque",
+  "era": "东汉",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽短须",
+    "靛蓝深衣与书册"
+  ],
+  "look": {
+    "height": 1.77,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "cross-robe",
+    "cloth": "#2a3f66",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《后汉书》写班超字仲升。",
+    "topics": [
+      {
+        "title": "字仲升",
+        "text": "本传写班超字仲升。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B747"
+      },
+      {
+        "title": "注明子勇",
+        "text": "同一卷在班超名下注明子勇。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B747"
+      }
+    ]
+  }
+}

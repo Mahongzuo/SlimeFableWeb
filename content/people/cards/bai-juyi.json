@@ -1,0 +1,47 @@
+{
+  "id": "bai-juyi",
+  "order": 53,
+  "name": "白居易",
+  "island": "cangque",
+  "era": "唐",
+  "field": "诗歌",
+  "aliases": [
+    "白乐天",
+    "Bai Juyi"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠与短髭",
+    "蓝袍与折扇"
+  ],
+  "look": {
+    "height": 1.75,
+    "face": "round",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#2c2118",
+    "beard": "moustache",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#3e6f92",
+    "trim": "#e6d7b0",
+    "accent": "#f4f0e4",
+    "accessory": "sash",
+    "tool": "fan"
+  },
+  "story": {
+    "intro": "白居易的《琵琶行》从浔阳江夜送客写起，中心是一声琵琶。",
+    "topics": [
+      {
+        "title": "江上琵琶",
+        "text": "维基文库这篇诗以琵琶为题，写夜听琵琶。",
+        "source": "https://zh.wikisource.org/wiki/%E7%90%B5%E7%90%B6%E8%A1%8C"
+      },
+      {
+        "title": "一篇长恨",
+        "text": "《长恨歌》以长恨为题。",
+        "source": "https://zh.wikisource.org/wiki/%E9%95%B7%E6%81%A8%E6%AD%8C"
+      }
+    ]
+  }
+}

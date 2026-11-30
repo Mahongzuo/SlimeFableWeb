@@ -1,5 +1,5 @@
 import type {MarineModels} from './marine-models';
-import {spawnPackModel, type SpawnedPackModel} from './model-pack';
+import {VoyageGulls} from './voyage-gulls';
 import * as T from 'three';
 
 type Wave = (x: number, z: number) => number;
@@ -62,11 +62,10 @@ export class VoyageSea {
     }),
   );
   private dummy = new T.Object3D();
-  private gulls: T.Group[] = [];
+  private gulls = new VoyageGulls();
   private fish: T.Group[] = [];
   private leaps: {x: number; z: number; dx: number; dz: number; age: number}[] = [];
   private stamps = [0, 0];
-  private birds: SpawnedPackModel[] = [];
   private swimmers: ReturnType<MarineModels['fish']>[] = [];
   private fishClock = 2;
   constructor(
@@ -79,13 +78,7 @@ export class VoyageSea {
     this.root.add(this.foamMesh, this.shotMesh, this.marker);
     this.foamMesh.count = this.shotMesh.count = 0;
     this.foamMesh.frustumCulled = this.shotMesh.frustumCulled = false;
-    for (let i = 0; i < 4; i++) {
-      const bird = spawnPackModel(T,'sea-gull',1.65,{outline:false, clip:'Fly', phaseOffset:i*.23, onLoaded:g => g.visible=true});
-      bird.group.visible = false;
-      this.root.add(bird.group);
-      this.gulls.push(bird.group);
-      this.birds.push(bird);
-    }
+    this.root.add(this.gulls.root);
     for (let i=0; i<3; i++) {
       const g = new T.Group();
       this.swimmers.push(models.fish(g,.85,i*.31));
@@ -196,13 +189,7 @@ export class VoyageSea {
     this.shots = this.shots.filter((s) => s.age < s.duration);
     this.shotMesh.count = count;
     this.shotMesh.instanceMatrix.needsUpdate = true;
-    for (const [i, g] of this.gulls.entries()) {
-      const a = t * (0.2 + i * 0.024) + i * 1.8,
-        r = 11 + 8 * Math.sin(0.11 * t + i) + i * 2;
-      g.position.set(x + r * Math.cos(a), 4.6 + 2.3 * Math.sin(t * 0.22 + i) + i * 0.6, z + r * Math.sin(a));
-      g.rotation.y = -a;
-      g.rotation.z = .12*Math.sin(a);
-    }
+    this.gulls.update(t, dt, x, z);
     if (!allowLeaps) {
       if (this.leaps.length) {
         this.leaps = [];
@@ -256,7 +243,7 @@ export class VoyageSea {
     this.root.visible = false;
   }
   dispose() {
-    for (const bird of this.birds) bird.dispose();
+    this.gulls.dispose();
     for (const fish of this.swimmers) fish.dispose();
     const resources = new Set<{dispose: () => void}>();
     this.root.traverse((o) => {

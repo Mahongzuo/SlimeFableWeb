@@ -27,7 +27,7 @@ export function settleSport(life:LifeData,sequence:number,sport:Sport,rank:numbe
   const log=sportsLog(life);
   if(sequence!==log.matches+1 || !Number.isInteger(rank)||rank<1||rank>(sport==='swim'?6:2))return null;
   const shells=reward(sport,rank),before=log.ability;
-  if(!changeShells(life,shells,'earn'))return null;
+  if(!changeShells(life,shells,'earn','sport'))return null;
   if(log.day!==day){log.day=day;log.trained=0;}
   if(log.trained<4){log.trained++;log.ability=Math.min(95,log.ability+1);}
   log.matches=sequence;

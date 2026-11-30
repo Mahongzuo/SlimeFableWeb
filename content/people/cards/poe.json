@@ -1,0 +1,47 @@
+{
+  "id": "poe",
+  "order": 913,
+  "name": "爱伦·坡",
+  "island": "atlantis",
+  "era": "巴尔的摩",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "爱伦·坡的手中的书",
+    "爱伦·坡的外套"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.84,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b3d3d",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "爱伦·坡，1809年生，1849年在巴尔的摩去世。他写短篇和诗。",
+    "topics": [
+      {
+        "title": "短篇",
+        "text": "他以短篇故事知名。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%83%E5%BE%B7%E5%8A%A0%C2%B7%E7%88%B1%E4%BC%A6%C2%B7%E5%9D%A1"
+      },
+      {
+        "title": "年份",
+        "text": "1849年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%83%E5%BE%B7%E5%8A%A0%C2%B7%E7%88%B1%E4%BC%A6%C2%B7%E5%9D%A1"
+      }
+    ]
+  }
+}

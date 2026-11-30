@@ -1,0 +1,50 @@
+{
+  "id": "xie-daoyun",
+  "order": 277,
+  "name": "谢道韫",
+  "island": "cangque",
+  "era": "东晋",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆髻方巾",
+    "月白深衣与折扇"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.9,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#e4e0d4",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e8c0a8"
+  },
+  "story": {
+    "intro": "维基文库《晋书》写谢道韫对出「未若柳絮因风起」。",
+    "topics": [
+      {
+        "title": "柳絮之句",
+        "text": "本传写她说：未若柳絮因风起。",
+        "source": "https://zh.wikisource.org/wiki/%E6%99%89%E6%9B%B8/%E5%8D%B7096"
+      },
+      {
+        "title": "谢安大悦",
+        "text": "同页写谢安听后大悦。",
+        "source": "https://zh.wikisource.org/wiki/%E6%99%89%E6%9B%B8/%E5%8D%B7096"
+      }
+    ]
+  }
+}

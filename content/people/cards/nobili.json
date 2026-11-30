@@ -1,0 +1,42 @@
+{
+  "id": "nobili",
+  "order": 656,
+  "name": "诺比利",
+  "island": "four-harbors",
+  "era": "马杜赖",
+  "field": "基督教",
+  "aliases": [
+    "罗伯托·德·诺比利"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "诺比利的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#4a3b2a",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "罗伯托·德·诺比利，1577年生，1656年去世。他在马杜赖传教，穿当地学者的衣服。",
+    "topics": [
+      {
+        "title": "马杜赖",
+        "text": "他的传教地点在马杜赖。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E4%BC%AF%E6%89%98%C2%B7%E5%BE%B7%C2%B7%E8%AF%BA%E6%AF%94%E5%88%A9"
+      },
+      {
+        "title": "衣着",
+        "text": "他改穿印度学者的服装。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E4%BC%AF%E6%89%98%C2%B7%E5%BE%B7%C2%B7%E8%AF%BA%E6%AF%94%E5%88%A9"
+      }
+    ]
+  }
+}

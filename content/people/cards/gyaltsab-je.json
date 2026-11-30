@@ -1,0 +1,40 @@
+{
+  "id": "gyaltsab-je",
+  "order": 528,
+  "name": "贾曹杰",
+  "island": "four-harbors",
+  "era": "明",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.92,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#5a4034",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "贾曹杰，1364年生，1432年去世。他是宗喀巴的弟子，继任甘丹寺的法座。",
+    "topics": [
+      {
+        "title": "师承",
+        "text": "他师从宗喀巴。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BE%E6%9B%B9%E6%9D%B0"
+      },
+      {
+        "title": "甘丹寺",
+        "text": "宗喀巴之后，甘丹寺的法座由他接过。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%BE%E6%9B%B9%E6%9D%B0"
+      }
+    ]
+  }
+}

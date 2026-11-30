@@ -1,11 +1,14 @@
+import {beijingDay} from '../life/clock';
 import {ITEMS} from '../life/catalog';
 import {cook, cookable, nearest, FIRE} from '../life/cooking';
+import {recordRoutineAction} from '../life/daily-routine';
 import {deliver, requester, today} from '../life/requests';
 import {SERIF, paperCard, tagTexture} from '../home/paper';
+import {homeSurfaceMaterial} from '../home/architecture-surfaces';
 import type {Box} from '../slime/types';
 import type {PlayerHandle, ZoneContext} from './types';
 import {signPostFoot} from './kit';
-const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dayKey = () => beijingDay();
 const needs = (n: Record<string, number>) => Object.entries(n).map(([k, c]) => `${ITEMS[k].icon}${ITEMS[k].name}×${c}`).join(' ');
 /**
  * 凝露小厨 (a brick stove with a wok: cook dishes from your harvest, fire element lights it) and the 委托板
@@ -25,7 +28,8 @@ export function plazaLife(z: ZoneContext, root: any, stove: [number, number], bo
   addObb(stove[0], sy, stove[1], sYaw, 'cook-stove-body', 0, 0, 1.6, 1.0, 0, .80, true);
   addObb(stove[0], sy, stove[1], sYaw, 'cook-stove-top', 0, 0, 1.7, 1.1, .80, .88, false);
   addObb(stove[0], sy, stove[1], sYaw, 'cook-stove-chimney', .55, -.25, .44, .44, .80, 2.46, true);
-  const brick = z.toon(0xb65a40), stone = z.toon(0xb8b1a3), iron = z.toon(0x3b3f42), wood = z.toon(0x8a6a48);
+  const brick = homeSurfaceMaterial('stone', 0xb65a40), stone = homeSurfaceMaterial('stone', 0xb8b1a3);
+  const iron = z.toon(0x3b3f42), wood = homeSurfaceMaterial('timber', 0x9c7950);
   const add = (geo: any, mat: any, x: number, y: number, zz: number, name = 'cook-stove-part') => { const m = new T.Mesh(geo, mat); m.position.set(x, y, zz); m.castShadow = m.receiveShadow = true; m.name = name; s.add(m); return m; };
   add(new T.BoxGeometry(1.6, .8, 1), brick, 0, .4, 0); add(new T.BoxGeometry(1.7, .08, 1.1), stone, 0, .84, 0);
   // Thick-walled cast-iron wok (outer + rim + inner bowl — never transparent from above)
@@ -52,7 +56,7 @@ export function plazaLife(z: ZoneContext, root: any, stove: [number, number], bo
       const r = cookable(life)[0]; if (!r) return;
       const res = cook(life, r.id, player?.element ?? 0);
       if (res.reason === 'fire') { player?.toast('灶膛是冷的：切到火属性（按 3）再来点火'); return; }
-      if (res.ok) { z.save(); cooking = 2.2; player?.mood('Happy', 1.4); player?.toast(`${ITEMS[r.id].icon} 做好了${ITEMS[r.id].name}${res.first ? ' · 图鉴新增！' : ''}`, 3000); }
+      if (res.ok) { const ev = recordRoutineAction(life, 'cook_dish'); z.save(); cooking = 2.2; player?.mood('Happy', 1.4); player?.toast(`${ITEMS[r.id].icon} 做好了${ITEMS[r.id].name}${res.first ? ' · 图鉴新增！' : ''}${ev.completedTasks.length ? ' · 今日日常完成！' : ''}`, 3000); }
     }});
   // ---- request board
   const by = z.ground(board[0], board[1]), bYaw = -Math.PI * .8;
@@ -67,11 +71,11 @@ export function plazaLife(z: ZoneContext, root: any, stove: [number, number], bo
     const p = new T.Mesh(new T.BoxGeometry(.12, 2.2 - foot, .12), wood);
     p.name='notice-support'; p.position.set(x, (2.2 + foot) / 2, 0); p.castShadow = true; b.add(p);
   }
-  const panel = new T.Mesh(new T.BoxGeometry(1.9, 1.2, .17), z.toon(0x9c7a52)); panel.name='notice-panel'; panel.position.y = 1.45; panel.castShadow = true; b.add(panel);
-  const roof = new T.Mesh(new T.BoxGeometry(2.2, .1, .5), z.toon(0x5d6266)); roof.position.y = 2.2; b.add(roof);
-  const boardTex = tagTexture(T, (g, w, h) => { g.fillStyle = '#9c7a52'; g.fillRect(0, 0, w, h); g.fillStyle = '#f6e7c8'; g.fillRect(0, 0, w, 64); g.fillStyle = '#9d3b27'; g.textAlign = 'center'; g.font = `900 46px ${SERIF}`; g.fillText('委 托 板', w / 2, 48);
+  const panel = new T.Mesh(new T.BoxGeometry(1.9, 1.2, .17), homeSurfaceMaterial('timber', 0xb08a5e, {mapping: 'horizontal'})); panel.name='notice-panel'; panel.position.y = 1.45; panel.castShadow = panel.receiveShadow = true; b.add(panel);
+  const roof = new T.Mesh(new T.BoxGeometry(2.2, .1, .5), homeSurfaceMaterial('clay', 0x5d6266)); roof.position.y = 2.2; b.add(roof);
+  const boardTex = tagTexture(T, (g, w, h) => { g.fillStyle = '#f6e7c8'; g.fillRect(0, 0, w, 64); g.fillStyle = '#9d3b27'; g.textAlign = 'center'; g.font = `900 46px ${SERIF}`; g.fillText('委 托 板', w / 2, 48);
     [[40, 90, -.05], [190, 96, .04], [340, 88, -.02]].forEach(([x, y, r]) => { g.save(); g.translate(x + 60, y + 70); g.rotate(r); g.fillStyle = '#fbf6ea'; g.fillRect(-62, -70, 124, 140); g.fillStyle = '#c8553d'; g.beginPath(); g.arc(0, -62, 7, 0, 7); g.fill(); g.fillStyle = '#5b5249'; for (let k = 0; k < 5; k++) g.fillRect(-46, -38 + k * 20, 70 + (k * 23) % 22, 6); g.restore(); }); }, 512, 256);
-  const face = new T.Mesh(new T.PlaneGeometry(1.8, .9), z.toon(0xffffff, {map: boardTex})); face.position.set(0, 1.45, .094); b.add(face);
+  const face = new T.Mesh(new T.PlaneGeometry(1.8, .9), new T.MeshStandardMaterial({map: boardTex, alphaTest: .5, roughness: .92})); face.position.set(0, 1.45, .094); face.receiveShadow = true; b.add(face);
   z.interact({id: 'request-board', position: [board[0], z.ground(board[0], board[1]), board[1]], radius: 2.4,
     prompt: () => { const list = today(life, dayKey()), open = list.filter(q => !q.done); if (!open.length) return {title: '今天的委托都完成了', sub: '明天再来看看'};
       const ready = open.find(q => (life.bag[q.item] ?? 0) >= q.count), q = ready ?? open[0];

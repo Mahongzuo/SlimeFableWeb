@@ -1,0 +1,48 @@
+{
+  "id": "cao-xueqin",
+  "order": 57,
+  "name": "曹雪芹",
+  "island": "cangque",
+  "era": "清",
+  "field": "小说",
+  "aliases": [
+    "曹霑",
+    "Cao Xueqin"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发无冠",
+    "灰蓝长袍与笔"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.88,
+    "face": "long",
+    "age": "mature",
+    "hair": "long",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#5d6a78",
+    "trim": "#efe6d2",
+    "accent": "#8d3b3b",
+    "accessory": "scarf",
+    "tool": "brush"
+  },
+  "story": {
+    "intro": "维基文库的《红楼梦》页面写到雪芹，并单独列出第一回。",
+    "topics": [
+      {
+        "title": "页面上的雪芹",
+        "text": "这部书的文库目录页出现「雪芹」。",
+        "source": "https://zh.wikisource.org/wiki/%E7%B4%85%E6%A8%93%E5%A4%A2"
+      },
+      {
+        "title": "第一回",
+        "text": "同一书有单独的第一回页面。",
+        "source": "https://zh.wikisource.org/wiki/%E7%B4%85%E6%A8%93%E5%A4%A2/%E7%AC%AC001%E5%9B%9E"
+      }
+    ]
+  }
+}

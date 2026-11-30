@@ -1,0 +1,40 @@
+{
+  "id": "nanak",
+  "order": 593,
+  "name": "那纳克",
+  "island": "four-harbors",
+  "era": "锡克",
+  "field": "锡克教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "那纳克的轮廓",
+    "缠头与长髯"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.05,
+    "skin": "#8d5a3c",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#d4893a",
+    "beard": "long",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "那纳克，1469年生，1539年去世。他开创锡克教，晚年住在卡塔普尔。",
+    "topics": [
+      {
+        "title": "开创",
+        "text": "锡克教从他算起。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%82%A3%E7%BA%B3%E5%85%8B"
+      },
+      {
+        "title": "卡塔普尔",
+        "text": "他晚年定居卡塔普尔。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%82%A3%E7%BA%B3%E5%85%8B"
+      }
+    ]
+  }
+}

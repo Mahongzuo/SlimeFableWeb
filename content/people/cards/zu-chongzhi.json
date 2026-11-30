@@ -1,0 +1,47 @@
+{
+  "id": "zu-chongzhi",
+  "order": 60,
+  "name": "祖冲之",
+  "island": "cangque",
+  "era": "南北朝",
+  "field": "历算",
+  "aliases": [
+    "Zu Chongzhi"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠与短须",
+    "青色袍与圆规"
+  ],
+  "look": {
+    "height": 1.74,
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#2b2118",
+    "beard": "short",
+    "cap": "court",
+    "dress": "scholar",
+    "cloth": "#1f6a6a",
+    "trim": "#e7d7a8",
+    "accent": "#f4efe2",
+    "accessory": "sash",
+    "tool": "compass",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "圣安德鲁斯数学史档案写祖冲之生于 429 年、卒于 501 年。传记还写到他的大明历和圆周率分数。",
+    "topics": [
+      {
+        "title": "大明历",
+        "text": "传记写他在 462 年提出大明历，以 391 年为一周，其中 144 个闰月。同页还给出近似分数 355/113，并说它准确到小数点后六位。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Chongzhi/"
+      },
+      {
+        "title": "生卒海报",
+        "text": "海报写他生活在 429 年到 501 年，并再次写出 355/113。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Chongzhi/poster/lived/"
+      }
+    ]
+  }
+}

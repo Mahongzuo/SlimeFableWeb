@@ -208,7 +208,7 @@ export function donateToMuseum(
     rewardCoins += hall.rewardCoins;
     addHomeXp(life, 60);
   }
-  changeShells(life, rewardCoins, 'earn');
+  changeShells(life, rewardCoins, 'earn', 'museum');
   return {ok: true, hallRestored, rewardCoins};
 }
 

@@ -1,0 +1,42 @@
+{
+  "id": "luria",
+  "order": 611,
+  "name": "卢里亚",
+  "island": "four-harbors",
+  "era": "采法特",
+  "field": "犹太教",
+  "aliases": [
+    "以撒·卢里亚"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "卢里亚的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#1c2830",
+    "beard": "long",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "以撒·卢里亚，1534年生，1572年在采法特去世。他讲的卡巴拉后来称为卢里亚派。",
+    "topics": [
+      {
+        "title": "采法特",
+        "text": "他在采法特讲学。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BB%A5%E6%92%92%C2%B7%E5%8D%A2%E9%87%8C%E4%BA%9A"
+      },
+      {
+        "title": "派名",
+        "text": "卢里亚派用他的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BB%A5%E6%92%92%C2%B7%E5%8D%A2%E9%87%8C%E4%BA%9A"
+      }
+    ]
+  }
+}

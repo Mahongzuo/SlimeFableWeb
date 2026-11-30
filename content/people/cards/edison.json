@@ -1,0 +1,47 @@
+{
+  "id": "edison",
+  "order": 878,
+  "name": "托马斯·爱迪生",
+  "island": "atlantis",
+  "era": "门洛帕克",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "托马斯·爱迪生的眼镜",
+    "托马斯·爱迪生的西装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "托马斯·爱迪生，1847年生，1931年去世。电灯和留声机与他的工场连在一起。",
+    "topics": [
+      {
+        "title": "电灯",
+        "text": "电灯是他工场里做成的器物。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%89%98%E9%A9%AC%E6%96%AF%C2%B7%E7%88%B1%E8%BF%AA%E7%94%9F"
+      },
+      {
+        "title": "留声机",
+        "text": "留声机也与他的名字连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%89%98%E9%A9%AC%E6%96%AF%C2%B7%E7%88%B1%E8%BF%AA%E7%94%9F"
+      }
+    ]
+  }
+}

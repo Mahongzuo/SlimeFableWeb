@@ -1,0 +1,42 @@
+{
+  "id": "jin-yong",
+  "order": 431,
+  "name": "金庸",
+  "island": "cangque",
+  "era": "当代",
+  "field": "文学",
+  "aliases": [
+    "查良镛"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "花白短发眼镜",
+    "深褐夹克"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.02,
+    "hair": "parted",
+    "hairColor": "#d5d0c8",
+    "dress": "jacket",
+    "cloth": "#4a3428",
+    "accessory": "glasses",
+    "beard": "short",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "金庸，1924年生于浙江海宁，2018年在香港去世。原名查良镛。他办《明报》，并写武侠小说。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "他原名查良镛。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%87%91%E5%BA%B8"
+      },
+      {
+        "title": "明报",
+        "text": "1959年，他在香港创办《明报》。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%87%91%E5%BA%B8"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "dai-zhen",
+  "order": 260,
+  "name": "戴震",
+  "island": "cangque",
+  "era": "清",
+  "field": "思想",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾眼镜",
+    "褐灰短褐与书册"
+  ],
+  "look": {
+    "height": 1.69,
+    "build": 0.94,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "jacket",
+    "cloth": "#6b5a48",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "glasses",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》儒林传列着戴震。",
+    "topics": [
+      {
+        "title": "列着戴震",
+        "text": "这一卷的儒林传列着戴震。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7481"
+      },
+      {
+        "title": "东原戴氏",
+        "text": "同页写到东原戴氏。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7481"
+      }
+    ]
+  }
+}

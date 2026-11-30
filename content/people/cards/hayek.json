@@ -1,0 +1,42 @@
+{
+  "id": "hayek",
+  "order": 404,
+  "name": "弗里德里希·哈耶克",
+  "island": "atlantis",
+  "era": "奥地利",
+  "field": "经济",
+  "aliases": [
+    "海耶克"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "花白偏分",
+    "灰西装与眼镜"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 0.9,
+    "hair": "parted",
+    "hairColor": "#d9d3c8",
+    "dress": "suit",
+    "cloth": "#6d7278",
+    "accessory": "glasses",
+    "beard": "short",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "弗里德里希·哈耶克，1899年生于维也纳，1992年在弗赖堡去世。他后来入英国籍，1974年获得诺贝尔经济学奖。",
+    "topics": [
+      {
+        "title": "入英国籍",
+        "text": "1938年，他成为英国公民。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E9%87%8C%E5%BE%B7%E9%87%8C%E5%B8%8C%C2%B7%E5%93%88%E8%80%B6%E5%85%8B"
+      },
+      {
+        "title": "书名",
+        "text": "1944年，他出版《通往奴役之路》。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%97%E9%87%8C%E5%BE%B7%E9%87%8C%E5%B8%8C%C2%B7%E5%93%88%E8%80%B6%E5%85%8B"
+      }
+    ]
+  }
+}

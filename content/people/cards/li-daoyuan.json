@@ -1,0 +1,52 @@
+{
+  "id": "li-daoyuan",
+  "order": 301,
+  "name": "郦道元",
+  "island": "cangque",
+  "era": "北魏",
+  "field": "科学",
+  "aliases": [
+    "善长"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "风帽短须",
+    "深青袍与卷轴"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "hood",
+    "dress": "cross-robe",
+    "cloth": "#2a3f55",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《水经注》写郦道元字善长，范阳人。",
+    "topics": [
+      {
+        "title": "字善长",
+        "text": "这一页写道元字善长，范阳人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B0%B4%E7%B6%93%E6%B3%A8"
+      },
+      {
+        "title": "四十卷",
+        "text": "同页写《水经注》四十卷，并标明北魏。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B0%B4%E7%B6%93%E6%B3%A8"
+      }
+    ]
+  }
+}

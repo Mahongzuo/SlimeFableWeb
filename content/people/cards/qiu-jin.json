@@ -1,0 +1,50 @@
+{
+  "id": "qiu-jin",
+  "order": 246,
+  "name": "秋瑾",
+  "island": "cangque",
+  "era": "近代",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆髻簪花",
+    "茜红外衣与书册"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.9,
+    "presentation": "feminine",
+    "face": "angular",
+    "age": "young",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#a33b3b",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "hairpin",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#e8c0a8"
+  },
+  "story": {
+    "intro": "维基文库收有周作人的一篇回忆，题为秋瑾。",
+    "topics": [
+      {
+        "title": "周作人的回忆",
+        "text": "这篇回忆的作者是周作人。",
+        "source": "https://zh.wikisource.org/wiki/%E7%A7%8B%E7%91%BE"
+      },
+      {
+        "title": "一九零五年",
+        "text": "文中写他于1905年在南京见到秋瑾。",
+        "source": "https://zh.wikisource.org/wiki/%E7%A7%8B%E7%91%BE"
+      }
+    ]
+  }
+}

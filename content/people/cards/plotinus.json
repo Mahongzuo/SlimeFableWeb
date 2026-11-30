@@ -1,0 +1,48 @@
+{
+  "id": "plotinus",
+  "order": 121,
+  "name": "普罗提诺",
+  "island": "four-harbors",
+  "era": "古代",
+  "field": "希腊思想",
+  "aliases": [
+    "Plotinus"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白发长须",
+    "橄榄绿袍与卷轴"
+  ],
+  "look": {
+    "height": 1.76,
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#e6e2da",
+    "beard": "long",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#6a7048",
+    "trim": "#f0e6d4",
+    "accent": "#f7f4ee",
+    "accessory": "none",
+    "tool": "scroll",
+    "brows": "level",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科有一篇题为普罗提诺的专条。",
+    "topics": [
+      {
+        "title": "百科专条",
+        "text": "斯坦福哲学百科的条目题为 Plotinus。",
+        "source": "https://plato.stanford.edu/entries/plotinus/"
+      },
+      {
+        "title": "单独成条",
+        "text": "普罗提诺在这套百科里自己占一条。",
+        "source": "https://plato.stanford.edu/entries/plotinus/"
+      }
+    ]
+  }
+}

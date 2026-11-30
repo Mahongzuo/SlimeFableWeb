@@ -161,3 +161,16 @@ test('远洋起步、收帆和反向制动在不同帧率下逐渐变速', () =>
     assert.equal(simulate(10, -4, 5), -4);
   }
 });
+
+test('航向罗盘方位角与距离格式与船体朝向一致', async () => {
+  const {formatCompassBearing} = await import('../src/home/voyage-controls');
+  // Facing +Z (yaw = 0): +Z is ahead, +X is port (left), -X is starboard (right), -Z is astern.
+  assert.equal(formatCompassBearing(0, 0, 0, 0, 120).label, '↑120m');
+  assert.equal(formatCompassBearing(0, 0, 0, 120, 0).label, '←120m');
+  assert.equal(formatCompassBearing(0, 0, 0, -120, 0).label, '→120m');
+  assert.equal(formatCompassBearing(0, 0, 0, 0, -120).label, '↓120m');
+  // Facing -Z (yaw = PI, outbound from harbor): -X is left, +X is right, >= 1000m uses km.
+  assert.equal(formatCompassBearing(0, 0, Math.PI, 0, -1500).label, '↑1.5km');
+  assert.equal(formatCompassBearing(0, 0, Math.PI, -400, -400).label, '↖566m');
+  assert.equal(formatCompassBearing(0, 0, Math.PI, 400, -400).label, '↗566m');
+});

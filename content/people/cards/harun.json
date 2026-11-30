@@ -1,0 +1,47 @@
+{
+  "id": "harun",
+  "order": 774,
+  "name": "哈伦·拉希德",
+  "island": "atlantis",
+  "era": "巴格达",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "哈伦·拉希德的冠冕",
+    "哈伦·拉希德的袍服"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.92,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#6b5344",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "哈伦·拉希德是阿拔斯朝哈里发，都城在巴格达，809年去世。",
+    "topics": [
+      {
+        "title": "巴格达",
+        "text": "他的都城在巴格达。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E4%BC%A6%C2%B7%E6%8B%89%E5%B8%8C%E5%BE%B7"
+      },
+      {
+        "title": "年份",
+        "text": "809年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E4%BC%A6%C2%B7%E6%8B%89%E5%B8%8C%E5%BE%B7"
+      }
+    ]
+  }
+}

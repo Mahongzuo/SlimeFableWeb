@@ -1,0 +1,49 @@
+{
+  "id": "kant",
+  "order": 397,
+  "name": "康德",
+  "island": "atlantis",
+  "era": "德国",
+  "field": "思想",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "瘦小偏分",
+    "深灰儒袍抱书"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.8,
+    "face": "oval",
+    "age": "elder",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "scholar",
+    "cloth": "#2c3338",
+    "trim": "#d8d0c4",
+    "accent": "#efe6d4",
+    "accessory": "none",
+    "tool": "book",
+    "beard": "none",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "梁启超《近世第一大哲康德之学说》写他是德国人，生于1724年。",
+    "topics": [
+      {
+        "title": "生年",
+        "text": "页上写生西历千七百二十四年。",
+        "source": "https://zh.wikisource.org/wiki/%E8%BF%91%E4%B8%96%E7%AC%AC%E4%B8%80%E5%A4%A7%E5%93%B2%E5%BA%B7%E5%BE%B7%E4%B9%8B%E5%AD%B8%E8%AA%AA"
+      },
+      {
+        "title": "父亲的行业",
+        "text": "同页写家世寒微，父为马鞍匠。",
+        "source": "https://zh.wikisource.org/wiki/%E8%BF%91%E4%B8%96%E7%AC%AC%E4%B8%80%E5%A4%A7%E5%93%B2%E5%BA%B7%E5%BE%B7%E4%B9%8B%E5%AD%B8%E8%AA%AA"
+      }
+    ]
+  }
+}

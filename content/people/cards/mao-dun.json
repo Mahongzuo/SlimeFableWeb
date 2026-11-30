@@ -1,0 +1,41 @@
+{
+  "id": "mao-dun",
+  "order": 428,
+  "name": "茅盾",
+  "island": "cangque",
+  "era": "当代",
+  "field": "文学",
+  "aliases": [
+    "沈雁冰"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "背头短髭",
+    "灰西装眼镜"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.94,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#8d8a84",
+    "accessory": "glasses",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "茅盾，1896年生于浙江桐乡，1981年去世。原名沈德鸿，字雁冰。长篇小说《子夜》在1933年出版。他后来担任过文化部部长。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "原名沈德鸿，字雁冰。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8C%85%E7%9B%BE"
+      },
+      {
+        "title": "子夜与职务",
+        "text": "《子夜》出版于1933年。他担任过文化部部长。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8C%85%E7%9B%BE"
+      }
+    ]
+  }
+}

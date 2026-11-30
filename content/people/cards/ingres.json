@@ -1,0 +1,47 @@
+{
+  "id": "ingres",
+  "order": 926,
+  "name": "安格尔",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "安格尔的调色板",
+    "安格尔的围巾"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.88,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b5344",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "安格尔，1780年生，1867年去世。他在巴黎画肖像和人体。",
+    "topics": [
+      {
+        "title": "巴黎",
+        "text": "他主要在巴黎作画。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%AE%A9-%E5%A5%A5%E5%8F%A4%E6%96%AF%E7%89%B9-%E5%A4%9A%E7%B1%B3%E5%B0%BC%E5%85%8B%C2%B7%E5%AE%89%E6%A0%BC%E5%B0%94"
+      },
+      {
+        "title": "年份",
+        "text": "1867年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%AE%A9-%E5%A5%A5%E5%8F%A4%E6%96%AF%E7%89%B9-%E5%A4%9A%E7%B1%B3%E5%B0%BC%E5%85%8B%C2%B7%E5%AE%89%E6%A0%BC%E5%B0%94"
+      }
+    ]
+  }
+}

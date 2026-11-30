@@ -1,0 +1,47 @@
+{
+  "id": "tabei",
+  "order": 850,
+  "name": "田部井淳子",
+  "island": "atlantis",
+  "era": "珠峰",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "田部井淳子的旅途帽",
+    "田部井淳子的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 1.0,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "田部井淳子，1939年生，2016年去世。1975年她登顶珠穆朗玛峰。",
+    "topics": [
+      {
+        "title": "珠峰",
+        "text": "1975年她登顶珠穆朗玛峰。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%94%B0%E9%83%A8%E4%BA%95%E6%B7%B3%E5%AD%90"
+      },
+      {
+        "title": "年份",
+        "text": "2016年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%94%B0%E9%83%A8%E4%BA%95%E6%B7%B3%E5%AD%90"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "chang-xiangyu",
+  "order": 451,
+  "name": "常香玉",
+  "island": "cangque",
+  "era": "当代",
+  "field": "戏曲",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "红衣圆髻",
+    "发簪"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.96,
+    "presentation": "feminine",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "ruqun",
+    "cloth": "#9a2430",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "常香玉，1923年生于河南巩县，2004年在郑州去世。她演豫剧，常演剧目有《花木兰》。",
+    "topics": [
+      {
+        "title": "豫剧",
+        "text": "她是豫剧演员。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%B8%E9%A6%99%E7%8E%89"
+      },
+      {
+        "title": "花木兰",
+        "text": "《花木兰》是她的代表剧目。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%B8%E9%A6%99%E7%8E%89"
+      }
+    ]
+  }
+}

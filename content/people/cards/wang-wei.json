@@ -1,0 +1,49 @@
+{
+  "id": "wang-wei",
+  "order": 52,
+  "name": "王维",
+  "island": "cangque",
+  "era": "唐",
+  "field": "诗歌",
+  "aliases": [
+    "王摩诘",
+    "Wang Wei"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "儒巾与束发",
+    "淡青袍与笔"
+  ],
+  "look": {
+    "height": 1.76,
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#221810",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#d7e3d4",
+    "trim": "#6e8f78",
+    "accent": "#f7f3e8",
+    "accessory": "sash",
+    "tool": "brush",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "王维《送元二使安西》写渭城送别，诗里有阳关。",
+    "topics": [
+      {
+        "title": "西出阳关",
+        "text": "这首送别诗写到阳关。",
+        "source": "https://zh.wikisource.org/wiki/%E9%80%81%E5%85%83%E4%BA%8C%E4%BD%BF%E5%AE%89%E8%A5%BF"
+      },
+      {
+        "title": "佳节思亲",
+        "text": "《九月九日忆山东兄弟》写人在异乡，每逢佳节更加思念亲人。",
+        "source": "https://zh.wikisource.org/wiki/%E4%B9%9D%E6%9C%88%E4%B9%9D%E6%97%A5%E6%86%B6%E5%B1%B1%E6%9D%B1%E5%85%84%E5%BC%9F"
+      }
+    ]
+  }
+}

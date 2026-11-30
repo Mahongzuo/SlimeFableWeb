@@ -1,0 +1,47 @@
+{
+  "id": "fitzgerald",
+  "order": 967,
+  "name": "埃拉·菲茨杰拉德",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "埃拉·菲茨杰拉德的胸针",
+    "埃拉·菲茨杰拉德的裙装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.76,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3e4a3a",
+    "accessory": "brooch",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "埃拉·菲茨杰拉德，1917年生，1996年去世。她唱爵士，并灌录一套美国歌本。",
+    "topics": [
+      {
+        "title": "爵士",
+        "text": "她是爵士歌手。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%89%BE%E6%8B%89%C2%B7%E8%B4%B9%E5%85%B9%E6%9D%B0%E6%8B%89"
+      },
+      {
+        "title": "歌本",
+        "text": "美国歌本是她灌录的一套唱片。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%89%BE%E6%8B%89%C2%B7%E8%B4%B9%E5%85%B9%E6%9D%B0%E6%8B%89"
+      }
+    ]
+  }
+}

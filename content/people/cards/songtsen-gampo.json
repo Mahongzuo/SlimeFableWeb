@@ -1,0 +1,39 @@
+{
+  "id": "songtsen-gampo",
+  "order": 532,
+  "name": "松赞干布",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "王冠式高冠",
+    "深色交领"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 1.02,
+    "hair": "topknot",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#8a3a20",
+    "beard": "short",
+    "age": "young"
+  },
+  "story": {
+    "intro": "松赞干布是七世纪的吐蕃赞普，定都逻些。他迎娶尼婆罗的尺尊公主和唐朝的文成公主。",
+    "topics": [
+      {
+        "title": "都城",
+        "text": "他把都城定在逻些。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%BE%E8%B5%9E%E5%B9%B2%E5%B8%83"
+      },
+      {
+        "title": "两位王妃",
+        "text": "尺尊公主和文成公主都嫁到吐蕃。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%BE%E8%B5%9E%E5%B9%B2%E5%B8%83"
+      }
+    ]
+  }
+}

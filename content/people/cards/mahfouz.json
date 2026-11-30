@@ -1,0 +1,47 @@
+{
+  "id": "mahfouz",
+  "order": 919,
+  "name": "纳吉布·马哈福兹",
+  "island": "atlantis",
+  "era": "开罗",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "纳吉布·马哈福兹的手中的书",
+    "纳吉布·马哈福兹的外套"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.92,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3e4a3a",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "纳吉布·马哈福兹，1911年生于开罗，2006年去世。他写开罗三部曲，1988年获诺贝尔文学奖。",
+    "topics": [
+      {
+        "title": "三部曲",
+        "text": "开罗三部曲是他的小说。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%B3%E5%90%89%E5%B8%83%C2%B7%E9%A9%AC%E5%93%88%E7%A6%8F%E5%85%B9"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1988年他获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%B3%E5%90%89%E5%B8%83%C2%B7%E9%A9%AC%E5%93%88%E7%A6%8F%E5%85%B9"
+      }
+    ]
+  }
+}

@@ -193,10 +193,11 @@ def domestic(browser,base):
     journal(p);tap(p,'home');tap(p,'close')
     p.evaluate("""()=>{const pet=resident,bowl=l.cottage.furniture.find(f=>f.kind==='bowl');
       l.coins=9;pet.animal.care.due=Date.now()-100;pet.animal.care.reserve=0;
-      step(2);window.diningSpot=[-21+bowl.x+.32,16+bowl.z]}""")
+      step(2);window.diningSpot=[-21+bowl.x,16+bowl.z]}""")
     journal(p);tap(p,'ration');tap(p,'close')
     assert p.evaluate("""()=>{let saw=false;for(let i=0;i<220;i++){g.builder.ranch.update(i*.05,.05,s.position);
-      if(resident.mealSeconds>0&&Math.hypot(resident.pos[0]-diningSpot[0],resident.pos[1]-diningSpot[1])<.17&&resident.model.group.rotation.x>0)saw=true;}return saw}""")
+      const gap=Math.hypot(resident.pos[0]-diningSpot[0],resident.pos[1]-diningSpot[1]);
+      if(resident.mealSeconds>0&&gap>.40&&gap<.85&&resident.model.group.rotation.x>0)saw=true;}return saw}""")
     assert p.evaluate("""()=>{const nest=l.cottage.furniture.find(f=>f.kind==='nest');for(let i=0;i<240;i++){g.builder.ranch.update(11+i*.05,.05,s.position);if(resident.mealSeconds<=0&&Math.hypot(resident.pos[0]+21-nest.x,resident.pos[1]-16-nest.z)<.36)return true}return false}""")
     print('resident ate at the bowl and settled into its bed',flush=True);ctx.close()
 

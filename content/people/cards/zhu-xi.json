@@ -1,0 +1,52 @@
+{
+  "id": "zhu-xi",
+  "order": 254,
+  "name": "朱熹",
+  "island": "cangque",
+  "era": "宋",
+  "field": "思想",
+  "aliases": [
+    "元晦"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白发方巾",
+    "深褐袍与书册"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#d5d0c4",
+    "beard": "long",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#5c4030",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《宋史》写朱熹，字元晦，一字仲晦，徽州婺源人。",
+    "topics": [
+      {
+        "title": "字元晦",
+        "text": "本传写朱熹，字元晦，一字仲晦，徽州婺源人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7429"
+      },
+      {
+        "title": "父松",
+        "text": "同页写其父松，字乔年。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7429"
+      }
+    ]
+  }
+}

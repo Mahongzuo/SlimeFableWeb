@@ -1,4 +1,5 @@
 import {AttackFormSystem} from './attack-forms';
+import type {ElementFlight} from './element-combat';
 import {clamp, smooth, type Vec} from './types';
 
 /**
@@ -170,19 +171,17 @@ export function computeSwingTrajectory(comboIndex: number, element?: number): Sw
           };
       }
 
-    case 1: // WIND: ultra-thin multi-blade assassin combo -> X-scissor -> rising cyclone -> 310° counter-spin
+    case 1: // WIND: three single blades -> 310° counter-spin
       switch (comboIndex) {
         case 1:
           return {
             startYawDeg: -98, endYawDeg: 102, startPitchDeg: 12, endPitchDeg: -12,
             scale: n * 1.06, isFinisher: false, widthScale: 0.86 * w,
-            secondary: {startYawDeg: 98, endYawDeg: -102, startPitchDeg: -12, endPitchDeg: 12, scale: n * 1.12, widthScale: 0.72 * w, delay: 0.014, yOffset: 0.14},
           };
         case 2:
           return {
             startYawDeg: -136, endYawDeg: 136, startPitchDeg: -22, endPitchDeg: 38,
             scale: n * 1.14, isFinisher: false, widthScale: 0.84 * w,
-            secondary: {startYawDeg: -128, endYawDeg: 144, startPitchDeg: -6, endPitchDeg: 44, scale: n * 1.24, widthScale: 0.62 * w, delay: 0.020, yOffset: 0.30},
           };
         case 3:
           return {
@@ -194,7 +193,6 @@ export function computeSwingTrajectory(comboIndex: number, element?: number): Sw
           return {
             startYawDeg: 78, endYawDeg: -80, startPitchDeg: 6, endPitchDeg: -4,
             scale: n * 1.04, isFinisher: false, widthScale: 0.80 * w,
-            secondary: {startYawDeg: 66, endYawDeg: -90, startPitchDeg: 14, endPitchDeg: 4, scale: n * 1.18, widthScale: 0.60 * w, delay: 0.016, yOffset: 0.15},
           };
       }
 
@@ -1017,12 +1015,12 @@ export class SlashVfxSystem {
   private clock = 0;
   private forms: AttackFormSystem;
 
-  constructor(private ctx: {THREE: any; scene: any}) {
+  constructor(private ctx: {THREE: any; scene: any; sun?: import('three').DirectionalLight}) {
     this.T = ctx.THREE;
     this.root = new this.T.Group();
     this.root.name = 'slime-slash-vfx';
     ctx.scene.add(this.root);
-    this.forms = new AttackFormSystem(this.T, this.root, p => this.spawn(p));
+    this.forms = new AttackFormSystem(this.T, this.root, p => this.spawn(p), ctx.sun);
 
     const makeRibbonPair = (renderBase: number): RibbonPair => {
       const segs = SLASH_CONFIG.segments;
@@ -1311,7 +1309,8 @@ export class SlashVfxSystem {
     slot.boltMat.uniforms.uFade.value = 0;
     slot.boltMesh.visible = el === 3;
 
-    slot.glintActive = true;
+    const ribbonOnly = el === 1 && !traj.isFinisher;
+    slot.glintActive = !ribbonOnly;
     slot.glintElapsed = 0;
     const glintBase = traj.isFinisher ? 0.24 : comboIndex === 2 ? 0.20 : 0.14;
     slot.glintDuration = el === 3 ? glintBase * 0.6 : el === 4 ? glintBase * 1.6 : el === 0 ? glintBase * 1.4 : glintBase;
@@ -1331,7 +1330,7 @@ export class SlashVfxSystem {
     const gScale = traj.isFinisher ? 2.15 : comboIndex === 2 ? 1.55 : 1.05;
     const gAspect = el === 1 ? [2.1, 0.7] : el === 0 || el === 4 ? [1.1, 1.1] : [1.35, 0.88];
     slot.glintMesh.scale.set(gScale * gAspect[0], gScale * gAspect[1], 1);
-    slot.glintMesh.visible = true;
+    slot.glintMesh.visible = slot.glintActive;
 
     if (traj.isFinisher) {
       slot.ringActive = true;
@@ -1348,9 +1347,16 @@ export class SlashVfxSystem {
       this.emitFinisherSignature(slot);
     }
 
-    this.emitTipParticles(slot, 0.08, traj.isFinisher ? 14 : 7);
+    if (!ribbonOnly) this.emitTipParticles(slot, 0.08, traj.isFinisher ? 14 : 7);
     this.rebuildRibbon(slot, slot.primary, 0, 0.08, false);
-    if (el === 1) this.forms.play(el, comboIndex, origin, forward, slot.duration);
+  }
+
+  playFlight(element:number,comboIndex:number,flight:ElementFlight,durationSeconds:number){
+    this.forms.play(element,comboIndex,flight.position,flight.forward,clamp(durationSeconds,.16,.42),{flight});
+  }
+
+  playPlaced(element:number,comboIndex:number,center:Vec,forward:Vec,durationSeconds:number,mirrorSweep=false){
+    this.forms.play(element,comboIndex,center,forward,clamp(durationSeconds,.16,.42),{fixed:true,mirrorSweep});
   }
 
   /** Spawn an element-flavoured burst at a world point (crop reactions, destruction and target hits). */
@@ -1506,7 +1512,7 @@ export class SlashVfxSystem {
 
       if (s.element === 3) this.rebuildBolts(s, tailAlpha, Math.max(tailAlpha + 0.04, headAlpha), fade, t);
 
-      if (s.elapsed <= s.duration) {
+      if (s.elapsed <= s.duration && (s.element !== 1 || s.traj.isFinisher)) {
         const rate = (s.traj.isFinisher ? 86 : 52) * (s.element === 3 ? 1.5 : s.element === 1 ? 1.2 : 1);
         s.spawnAcc += dt * rate;
         const emitN = Math.floor(s.spawnAcc);

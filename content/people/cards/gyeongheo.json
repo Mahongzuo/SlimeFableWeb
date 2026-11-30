@@ -1,0 +1,40 @@
+{
+  "id": "gyeongheo",
+  "order": 550,
+  "name": "镜虚",
+  "island": "four-harbors",
+  "era": "朝鲜",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#2f3a44",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "镜虚，1849年生，1912年去世。他在近代重振朝鲜的禅门。",
+    "topics": [
+      {
+        "title": "近代",
+        "text": "他生活在十九世纪末、二十世纪初。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%95%9C%E8%99%9A"
+      },
+      {
+        "title": "禅门",
+        "text": "朝鲜禅门把他当作重振的人。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%95%9C%E8%99%9A"
+      }
+    ]
+  }
+}

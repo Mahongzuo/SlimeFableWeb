@@ -1,0 +1,47 @@
+{
+  "id": "ouyang-xiu",
+  "order": 56,
+  "name": "欧阳修",
+  "island": "cangque",
+  "era": "北宋",
+  "field": "文章",
+  "aliases": [
+    "欧阳永叔",
+    "Ouyang Xiu"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "中年短须",
+    "石青袍与卷轴"
+  ],
+  "look": {
+    "height": 1.76,
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#2a1c14",
+    "beard": "short",
+    "cap": "court",
+    "dress": "scholar",
+    "cloth": "#3f5c62",
+    "trim": "#d9c59a",
+    "accent": "#f6f2e8",
+    "accessory": "sash",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "欧阳修有《醉翁亭记》和《秋声赋》。",
+    "topics": [
+      {
+        "title": "醉翁亭",
+        "text": "《醉翁亭记》的文库页以醉翁亭为题。",
+        "source": "https://zh.wikisource.org/wiki/%E9%86%89%E7%BF%81%E4%BA%AD%E8%A8%98"
+      },
+      {
+        "title": "秋声",
+        "text": "《秋声赋》以秋声为题。",
+        "source": "https://zh.wikisource.org/wiki/%E7%A7%8B%E8%81%B2%E8%B3%A6"
+      }
+    ]
+  }
+}

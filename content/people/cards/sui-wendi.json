@@ -1,0 +1,49 @@
+{
+  "id": "sui-wendi",
+  "order": 145,
+  "name": "隋文帝",
+  "island": "cangque",
+  "era": "隋",
+  "field": "帝王",
+  "aliases": [
+    "杨坚"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾与白须",
+    "深紫袍与书"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.05,
+    "face": "angular",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#d9d3c6",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#3a2458",
+    "trim": "#f0e2c0",
+    "accent": "#f7f3ea",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "level",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《隋书》卷一是高祖本纪上。",
+    "topics": [
+      {
+        "title": "高祖上",
+        "text": "这一卷题为帝纪高祖上。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9A%8B%E6%9B%B8/%E5%8D%B701"
+      },
+      {
+        "title": "隋书帝纪",
+        "text": "它排在《隋书》帝纪的开头。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9A%8B%E6%9B%B8/%E5%8D%B701"
+      }
+    ]
+  }
+}

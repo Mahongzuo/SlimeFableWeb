@@ -1,0 +1,47 @@
+{
+  "id": "da-gama",
+  "order": 836,
+  "name": "瓦斯科·达·伽马",
+  "island": "atlantis",
+  "era": "卡利卡特",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "瓦斯科·达·伽马的旅途帽",
+    "瓦斯科·达·伽马的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.88,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "瓦斯科·达·伽马约1469年生，1524年去世。1498年他的船队到达印度的卡利卡特。",
+    "topics": [
+      {
+        "title": "1498年",
+        "text": "这一年船队到达卡利卡特。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%93%A6%E6%96%AF%E7%A7%91%C2%B7%E8%BE%BE%E4%BC%BD%E9%A9%AC"
+      },
+      {
+        "title": "年份",
+        "text": "1524年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%93%A6%E6%96%AF%E7%A7%91%C2%B7%E8%BE%BE%E4%BC%BD%E9%A9%AC"
+      }
+    ]
+  }
+}

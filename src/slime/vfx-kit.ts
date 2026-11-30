@@ -13,6 +13,8 @@
  * Materials are pooled instead of disposed, so shader programs stay compiled between attacks.
  */
 
+import type {Color, DirectionalLight, Vector3} from 'three';
+
 export type Rgb = readonly [number, number, number];
 
 export const KIT_NOISE = /* glsl */ `
@@ -81,8 +83,23 @@ uniform float uSeed;
 ${KIT_NOISE}
 `;
 
-/** Liquid body: cel-banded deep core, bright refracting rim, drifting caustic streaks and a foaming head/crest. */
-const WATER_FRAG = /* glsl */ `${FRAG_HEAD}
+const WATER_LIGHT = /* glsl */ `
+uniform vec3 uWaterSunDir;
+uniform vec3 uWaterSunColor;
+uniform float uWaterSunPower;
+vec3 waterLightDir() {
+  return normalize(mat3(viewMatrix) * uWaterSunDir);
+}
+vec3 waterLightTint() {
+  return mix(vec3(0.73, 0.86, 1.0), uWaterSunColor, 0.58 * uWaterSunPower);
+}
+float waterGlint(vec3 N, vec3 L, vec3 V, float gloss) {
+  return pow(max(dot(reflect(-L, N), V), 0.0), gloss) * uWaterSunPower;
+}
+`;
+
+/** Liquid body: cel-banded depth, moving streaks and a narrow foaming crest. */
+const WATER_FRAG = /* glsl */ `${FRAG_HEAD}${WATER_LIGHT}
 uniform vec3 uDeep;
 uniform vec3 uMid;
 uniform vec3 uFoam;
@@ -100,16 +117,18 @@ void main() {
   vec2 fuv = uMode < 0.5 ? vec2(vUv.x * uRep - uTime * uFlow, vUv.y * 5.0) : vec2(vUv.x * uRep, vUv.y * 3.0 - uTime * uFlow);
   float n = kNoise(fuv + uSeed);
   float n2 = kNoise(fuv * 2.3 + 7.0 + uSeed);
-  float body = (1.0 - ndv) + (n - 0.5) * 0.30;
-  vec3 col = mix(uDeep, uMid, smoothstep(0.20, 0.26, body));
-  col = mix(col, uFoam, smoothstep(0.60, 0.66, body));
-  float streak = smoothstep(0.70, 0.76, n2) * smoothstep(0.25, 0.65, ndv);
-  col = mix(col, uFoam, streak * 0.55);
-  vec3 H = normalize(normalize(vec3(0.3, 0.9, 0.4)) + V);
-  col += uFoam * smoothstep(0.90, 0.94, dot(N, H)) * 0.8;
-  float crest = smoothstep(uCrest, uCrest + 0.10, along + (n - 0.5) * 0.18);
-  col = mix(col, uFoam * 1.12, crest);
-  float a = uAlpha * mix(0.74, 1.0, max(smoothstep(0.5, 0.7, body), crest));
+  vec3 L = waterLightDir();
+  float rim = pow(1.0 - ndv, 3.2);
+  float depth = ndv + (n - 0.5) * 0.22;
+  vec3 col = mix(uMid, uDeep, smoothstep(0.35, 0.78, depth));
+  float streak = smoothstep(0.69, 0.85, n2) * smoothstep(0.25, 0.72, ndv);
+  float crest = smoothstep(uCrest, uCrest + 0.16, along + (n - 0.5) * 0.26);
+  float foam = max(crest * mix(0.38, 0.87, n2), rim * 0.40 + streak * 0.30);
+  col = mix(col, uFoam, foam);
+  float sun = max(dot(N, L), 0.0) * uWaterSunPower;
+  col *= waterLightTint() * (0.52 + 0.30 * uWaterSunPower + 0.32 * sun);
+  col = mix(col, uFoam * waterLightTint(), 0.36 * waterGlint(N, L, V, 40.0));
+  float a = uAlpha * (0.42 + 0.24 * max(rim, foam));
   if (a < 0.01) discard;
   gl_FragColor = vec4(col, a);
 }
@@ -268,7 +287,7 @@ void main() {
 `;
 
 /** Thin-film soap bubble: iridescent Fresnel rim, clear centre, one hard specular glint. */
-const BUBBLE_FRAG = /* glsl */ `${FRAG_HEAD}
+const BUBBLE_FRAG = /* glsl */ `${FRAG_HEAD}${WATER_LIGHT}
 uniform vec3 uColor;
 uniform vec3 uCore;
 uniform float uAlpha;
@@ -279,13 +298,14 @@ void main() {
   float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
   float fresnel = pow(1.0 - ndv, 3.0);
   float film = sin(vObj.y * 12.0 + vObj.x * 7.0 - uTime * 4.2) * 0.5 + 0.5;
-  vec3 irid = mix(uColor * 0.75, vec3(0.28, 0.96, 1.25), film * 0.55);
-  irid = mix(irid, vec3(0.62, 0.52, 1.15), pow(film, 3.0) * 0.32);
-  irid = mix(irid, uCore * 0.82, fresnel * 0.75);
-  float spec = pow(max(0.0, dot(reflect(-normalize(vec3(0.4, 0.85, 0.35)), N), V)), 26.0) * 0.85;
-  float alpha = (0.02 + fresnel * 0.60 + spec * 0.55) * uAlpha;
+  vec3 L = waterLightDir();
+  vec3 irid = mix(uColor, vec3(0.22, 0.23, 0.43), film * 0.32);
+  float spec = waterGlint(N, L, V, 36.0);
+  vec3 col = mix(irid, uCore, fresnel * 0.60 + spec * 0.23);
+  col *= waterLightTint() * (0.66 + 0.34 * uWaterSunPower);
+  float alpha = (0.034 + fresnel * 0.42 + spec * 0.14) * uAlpha;
   if (alpha < 0.01) discard;
-  gl_FragColor = vec4(irid * (0.65 + fresnel * 0.75) + uCore * spec * 0.75, clamp(alpha, 0.0, 0.8));
+  gl_FragColor = vec4(col, alpha);
 }
 `;
 
@@ -330,7 +350,7 @@ void main() {
     }
     float film = (1.0 - smoothstep(R * 0.3, R, r)) * 0.20;
     col = mix(uDark, uColor, clamp(m, 0.0, 1.0));
-    a = clamp(m + film, 0.0, 1.0) * (1.0 - uProgress);
+    a = clamp(m * 0.58 + film * 0.68, 0.0, 0.64) * (1.0 - uProgress);
   } else if (uMode < 1.5) {
     float n = kNoise(p * 5.0 + uSeed);
     float n2 = kNoise(p * 13.0 + uSeed * 2.0);
@@ -631,6 +651,10 @@ export interface WaterOpts {alpha?: number; flow?: number; rep?: number; mode?: 
 export interface FireOpts {displace?: number; freq?: number; rise?: number; hot?: number; taper?: number; seed?: number; alpha?: number; flowDir?: Rgb; palette?: readonly Rgb[]}
 export interface RockOpts {seed?: number; glow?: number; vein?: number; shade?: Rgb; base?: Rgb; light?: Rgb; glowColor?: Rgb}
 
+export const WATER_COLORS = {
+  deep: [0.018, 0.145, 0.30], mid: [0.065, 0.35, 0.59], foam: [0.46, 0.73, 0.83],
+} as const;
+
 export const FIRE_PALETTE: readonly Rgb[] = [[2.6, 2.3, 1.5], [2.5, 1.55, 0.32], [2.1, 0.62, 0.06], [0.95, 0.10, 0.02], [0.09, 0.05, 0.05]];
 /** Fire shader repainted as void-flame for Dark bursts. */
 export const VOID_PALETTE: readonly Rgb[] = [[2.3, 1.7, 2.6], [1.75, 0.45, 1.9], [0.62, 0.12, 1.25], [0.16, 0.03, 0.42], [0.02, 0.008, 0.05]];
@@ -643,7 +667,28 @@ export class VfxKit {
   private made = new Set<any>();
   private sharedGeos = new Map<string, any>();
 
-  constructor(readonly T: any) {}
+  private waterLight: {uWaterSunDir:{value:Vector3}; uWaterSunColor:{value:Color}; uWaterSunPower:{value:number}};
+
+  constructor(readonly T: any, private sun?: DirectionalLight) {
+    this.waterLight = {
+      uWaterSunDir: {value: new T.Vector3(0.4, 0.85, 0.35).normalize()},
+      uWaterSunColor: {value: new T.Color(1, 0.95, 0.87)},
+      uWaterSunPower: {value: 0.7},
+    };
+    this.syncWaterLight();
+  }
+
+  syncWaterLight() {
+    const sun = this.sun;
+    if (!sun) return;
+    const {uWaterSunDir, uWaterSunColor, uWaterSunPower} = this.waterLight;
+    uWaterSunDir.value.subVectors(sun.position, sun.target.position);
+    if (uWaterSunDir.value.lengthSq() < 1e-6) uWaterSunDir.value.set(0, 1, 0);
+    uWaterSunDir.value.normalize();
+    uWaterSunColor.value.copy(sun.color);
+    // Fit both the bright HDR harbor and the lower intensity combat stages into the same lighting range.
+    uWaterSunPower.value = 1 - Math.exp(-Math.max(0, sun.intensity) * 0.45);
+  }
 
   private take(key: string, make: () => any) {
     const mat = this.pools.get(key)?.pop() ?? make();
@@ -696,13 +741,14 @@ export class VfxKit {
 
   water(o: WaterOpts = {}) {
     const m = this.take('water', () => this.shader(WATER_FRAG, {
+      ...this.waterLight,
       uDeep: {value: this.v3([0, 0, 0])}, uMid: {value: this.v3([0, 0, 0])}, uFoam: {value: this.v3([0, 0, 0])},
       uAlpha: {value: 1}, uFlow: {value: 3}, uRep: {value: 5}, uMode: {value: 0}, uCrest: {value: 0.82},
     }));
     const u = m.uniforms;
-    u.uDeep.value.set(...(o.deep ?? [0.02, 0.22, 0.70]));
-    u.uMid.value.set(...(o.mid ?? [0.10, 0.66, 1.10]));
-    u.uFoam.value.set(...(o.foam ?? [1.22, 1.50, 1.62]));
+    u.uDeep.value.set(...(o.deep ?? WATER_COLORS.deep));
+    u.uMid.value.set(...(o.mid ?? WATER_COLORS.mid));
+    u.uFoam.value.set(...(o.foam ?? WATER_COLORS.foam));
     u.uAlpha.value = o.alpha ?? 1;
     u.uFlow.value = o.flow ?? 3.2;
     u.uRep.value = o.rep ?? 5;
@@ -810,10 +856,11 @@ export class VfxKit {
 
   bubble(o: {alpha?: number; color?: Rgb; core?: Rgb} = {}) {
     const m = this.take('bubble', () => this.shader(BUBBLE_FRAG, {
+      ...this.waterLight,
       uColor: {value: this.v3([0, 0, 0])}, uCore: {value: this.v3([0, 0, 0])}, uAlpha: {value: 1},
-    }, {additive: true}));
-    m.uniforms.uColor.value.set(...(o.color ?? [0.18, 0.86, 1.82]));
-    m.uniforms.uCore.value.set(...(o.core ?? [1.40, 2.00, 2.25]));
+    }));
+    m.uniforms.uColor.value.set(...(o.color ?? WATER_COLORS.mid));
+    m.uniforms.uCore.value.set(...(o.core ?? WATER_COLORS.foam));
     m.uniforms.uAlpha.value = o.alpha ?? 1;
     return m;
   }

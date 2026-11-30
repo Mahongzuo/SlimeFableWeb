@@ -1,0 +1,47 @@
+{
+  "id": "beauvoir",
+  "order": 911,
+  "name": "西蒙娜·德·波伏瓦",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "西蒙娜·德·波伏瓦的发簪",
+    "西蒙娜·德·波伏瓦的手中的书"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3e4a3a",
+    "accessory": "hairpin",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "西蒙娜·德·波伏瓦，1908年生，1986年去世。她写《第二性》。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《第二性》是她的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E8%92%99%E5%A8%9C%C2%B7%E5%BE%B7%C2%B7%E6%B3%A2%E4%BC%8F%E7%93%A6"
+      },
+      {
+        "title": "年份",
+        "text": "1986年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A5%BF%E8%92%99%E5%A8%9C%C2%B7%E5%BE%B7%C2%B7%E6%B3%A2%E4%BC%8F%E7%93%A6"
+      }
+    ]
+  }
+}

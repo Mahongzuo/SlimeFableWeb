@@ -1,0 +1,47 @@
+{
+  "id": "gibran",
+  "order": 918,
+  "name": "纪伯伦",
+  "island": "atlantis",
+  "era": "纽约",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "纪伯伦的手中的书",
+    "纪伯伦的外套"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#6b5344",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "纪伯伦，1883年生于黎巴嫩，1931年在纽约去世。他写《先知》。",
+    "topics": [
+      {
+        "title": "先知",
+        "text": "《先知》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%AA%E4%BC%AF%E4%BC%A6"
+      },
+      {
+        "title": "纽约",
+        "text": "1931年他在纽约去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%AA%E4%BC%AF%E4%BC%A6"
+      }
+    ]
+  }
+}

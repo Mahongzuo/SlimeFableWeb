@@ -1,0 +1,52 @@
+{
+  "id": "zeng-yi",
+  "order": 324,
+  "name": "曾懿",
+  "island": "cangque",
+  "era": "清",
+  "field": "医学",
+  "aliases": [
+    "伯渊"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆髻与胸针",
+    "浅绛披巾持卷"
+  ],
+  "look": {
+    "height": 1.61,
+    "build": 0.9,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "mature",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "shawl",
+    "cloth": "#8e5a62",
+    "trim": "#f0e2c8",
+    "accent": "#d7c4a4",
+    "accessory": "brooch",
+    "tool": "scroll",
+    "beard": "none",
+    "skin": "#e0b090",
+    "hairColor": "#2a1c16",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写曾懿，字伯渊，一字朗秋。",
+    "topics": [
+      {
+        "title": "籍贯",
+        "text": "页上写她是华阳人。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E6%9B%BE%E6%87%BF"
+      },
+      {
+        "title": "家世一句",
+        "text": "同页写她是太仆卿咏的女儿。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E6%9B%BE%E6%87%BF"
+      }
+    ]
+  }
+}

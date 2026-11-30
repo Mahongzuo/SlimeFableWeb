@@ -1,0 +1,39 @@
+{
+  "id": "trisong-detsen",
+  "order": 533,
+  "name": "赤松德赞",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "王冠式高冠",
+    "深色交领"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.04,
+    "hair": "topknot",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#5c3a28",
+    "beard": "short",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "赤松德赞是八世纪的吐蕃赞普。他在位时建桑耶寺，迎请寂护和莲花生。",
+    "topics": [
+      {
+        "title": "桑耶寺",
+        "text": "桑耶寺在他在位时建立。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B5%A4%E6%9D%BE%E5%BE%B7%E8%B5%9E"
+      },
+      {
+        "title": "迎请",
+        "text": "寂护和莲花生都在这时到达吐蕃。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B5%A4%E6%9D%BE%E5%BE%B7%E8%B5%9E"
+      }
+    ]
+  }
+}

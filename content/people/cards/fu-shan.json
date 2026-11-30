@@ -1,0 +1,52 @@
+{
+  "id": "fu-shan",
+  "order": 318,
+  "name": "傅山",
+  "island": "cangque",
+  "era": "明末",
+  "field": "医学",
+  "aliases": [
+    "傅青主"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披发长须",
+    "玄袍与书册"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.96,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#4a4642",
+    "beard": "long",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#16181c",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《傅青主女科》的作者署傅山。",
+    "topics": [
+      {
+        "title": "作者傅山",
+        "text": "这一页的作者署傅山，并标明明末清初。",
+        "source": "https://zh.wikisource.org/wiki/%E5%82%85%E9%9D%92%E4%B8%BB%E5%A5%B3%E7%A7%91"
+      },
+      {
+        "title": "海山仙馆丛书",
+        "text": "同页写它收于《海山仙馆丛书》。",
+        "source": "https://zh.wikisource.org/wiki/%E5%82%85%E9%9D%92%E4%B8%BB%E5%A5%B3%E7%A7%91"
+      }
+    ]
+  }
+}

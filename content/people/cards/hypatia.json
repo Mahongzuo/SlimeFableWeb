@@ -1,0 +1,47 @@
+{
+  "id": "hypatia",
+  "order": 871,
+  "name": "希帕提娅",
+  "island": "atlantis",
+  "era": "亚历山大",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "希帕提娅的发髻或长发",
+    "希帕提娅的裙装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.88,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3e4a3a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "希帕提娅约370年生于亚历山大，415年死于城中的冲突。她在那里讲授哲学和数学。",
+    "topics": [
+      {
+        "title": "讲学",
+        "text": "她在亚历山大讲授哲学和数学。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%8C%E5%B8%95%E6%8F%90%E5%A8%85"
+      },
+      {
+        "title": "年份",
+        "text": "415年死于城中的冲突。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%8C%E5%B8%95%E6%8F%90%E5%A8%85"
+      }
+    ]
+  }
+}

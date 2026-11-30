@@ -1,5 +1,9 @@
+import './build-studio.css';
+import {handIcon, iconFromLegacy} from './hand-icons';
+import {brushPanel, escapeStudioText, expansionPanel, inspector, libraryCategories, libraryResults, paintLayoutPreview, type StudioUIState} from './build-studio';
+import {STUDIO_BRUSHES} from '../home/studio/terrain';
 import type {BuildTool} from '../home/builder';
-import {BUILD_CATALOG, HOME_PRESETS, type BuildCategory} from '../home/build-catalog';
+import {HOME_PRESETS} from '../home/build-catalog';
 import {
   BUILTIN_VOXEL_BLUEPRINTS,
   VOXEL_CATALOG,
@@ -10,19 +14,13 @@ import {
   type VoxelGroup,
 } from '../home/voxel-catalog';
 import {ensureHome, type ExpansionThemeId, type LifeData} from '../life/state';
-import {isBuildItemUnlocked, isPresetUnlocked, nextLevelXp} from '../life/unlocks';
+import {isPresetUnlocked} from '../life/unlocks';
 import {buySeed, shopSeedList} from '../life/cultivation';
 import {CROP_META, CROPS, ITEMS, type CropCategory} from '../life/catalog';
 import {TREE_SPECIES, buySapling, type TreeSpecies} from '../life/orchard';
-import {
-  computeDynamicFrontier,
-  EXPANSION_COST_CAP,
-  EXPANSION_THEME_LIST,
-  expansionCost,
-  resolveExpansionSlot,
-} from '../world/expansion';
-
+import {buildAssetSummary, MAX_LAYOUT_SNAPSHOTS} from '../life/home-snapshots';
 export interface BuildUIHandlers {
+  studio?(action:string,value?:any):void;
   openOrchardHelp?(): void;
   setTool(tool: BuildTool): void;
   restore(redo: boolean): void;
@@ -40,10 +38,14 @@ export interface BuildUIHandlers {
   setVoxelTint(hex: number | null): void;
   selectVoxelBlueprint(id: string): void;
   saveVoxelBlueprint(): void;
+  saveSnapshot?(name: string): void;
+  restoreSnapshot?(id: string): void;
+  deleteSnapshot?(id: string): void;
   exit(): void;
 }
 
 export interface BuildUIState {
+  studio?:StudioUIState;
   selectedId: string;
   demolish: boolean;
   expandMode: boolean;
@@ -61,17 +63,9 @@ export interface BuildUIState {
   frontierFocus?: [number, number];
 }
 
-type DockTab = BuildCategory | 'voxel' | 'preset' | 'expand' | 'ground';
-
-const CATS: [DockTab, string][] = [
-  ['voxel', '🧱积木'],
-  ['facility', '工坊POI'],
-  ['farm', '农田'],
-  ['house', '建筑'],
-  ['plant', '植物'],
-  ['ground', '地面'],
-  ['preset', '景组'],
-  ['expand', '扩建'],
+type DockTab = 'library' | 'voxel' | 'preset' | 'expand' | 'ground' | 'snapshots';
+const CATS: [DockTab,string][] = [
+  ['library','素材库'],['expand','扩地'],['ground','地形'],['preset','景组'],['voxel','积木'],['snapshots','快照'],
 ];
 
 type ShopTab = CropCategory | 'all' | 'trees';
@@ -85,14 +79,25 @@ const SHOP_CATS: [ShopTab, string][] = [
   ['special', '元素特产'],
 ];
 
-const EL_BADGES = ['💧水', '🍃风', '🔥火', '⚡雷', '🌑暗', '🪨物'] as const;
+const EL_BADGES = [
+  `${handIcon('el-water', {size: 13})}水`,
+  `${handIcon('el-wind', {size: 13})}风`,
+  `${handIcon('el-fire', {size: 13})}火`,
+  `${handIcon('el-electro', {size: 13})}雷`,
+  `${handIcon('el-void', {size: 13})}暗`,
+  `${handIcon('el-geo', {size: 13})}物`,
+] as const;
 
 /** Storybook-styled build workbench (Props + Voxel-Craft + Territory Expansion + Seed Shop & Picker). */
 export class BuildUI {
   readonly root: HTMLElement;
   private dock: HTMLElement;
   private shopEl: HTMLElement;
-  private tab: DockTab = 'facility';
+  private tab: DockTab = 'library';
+  private libraryCategory = 'all';
+  private brushFamily = 'terrain';
+  private search = '';
+  private mapZoom = 1;
   private voxelGroup: VoxelGroup = 'struct';
   private collapsed = false;
   private open = false;
@@ -120,9 +125,67 @@ export class BuildUI {
     this.dock = this.root.querySelector('.build-dock')!;
     this.shopEl = this.root.querySelector('.seed-shop-wrap')!;
 
+    this.dock.addEventListener('input', e => {
+      const target=e.target as HTMLInputElement;
+      if(!target.hasAttribute('data-library-search') || !this.lastLife)return;
+      this.search=target.value;
+      const results=this.dock.querySelector('.studio-results');
+      if(results){results.innerHTML=this.libraryCards(); results.scrollTop=0;}
+      this.dock.querySelectorAll('[data-library-cat]').forEach(el=>{
+        const selected=!this.search.trim() && (el as HTMLElement).dataset.libraryCat===this.libraryCategory;
+        el.classList.toggle('on',selected);el.setAttribute('aria-pressed',String(selected));
+      });
+    });
+    this.dock.addEventListener('change', e => {
+      const target=e.target as HTMLInputElement|HTMLSelectElement;
+      const field=target.dataset.studioField;
+      if(!field)return;
+      let value:string|number|boolean=target.value;
+      if(target instanceof HTMLInputElement && target.type==='number'){
+        if(!target.value.trim()|| !target.validity.valid || !Number.isFinite(target.valueAsNumber)){this.render();return;}
+        value=target.valueAsNumber;
+        if(field==='yaw')value=value*Math.PI/180;
+      }else if(target instanceof HTMLInputElement && target.type==='checkbox')value=target.checked;
+      const group=target.dataset.group;
+      this.h.studio?.(group||field, group?{[field]:value}:value);
+    });
+    this.dock.addEventListener('keydown', e => {
+      const target=e.target as HTMLElement;
+      if(target.matches('input,select') && !['F1','Escape','Tab'].includes(e.key)){
+        e.stopPropagation();
+        if(e.key==='Enter' && !e.isComposing && target.matches('input[type="number"]'))target.blur();
+      }
+    });
     this.dock.addEventListener('click', e => {
-      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-cat],[data-item],[data-preset],[data-slot],[data-theme],[data-vgroup],[data-vblock],[data-vdye],[data-vbp]');
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-cat],[data-item],[data-preset],[data-slot],[data-theme],[data-vgroup],[data-vblock],[data-vdye],[data-vbp],[data-studio],[data-library-cat],[data-brush-family],[data-map-zoom],[data-snap-restore],[data-snap-del]');
       if (!btn) return;
+      if (btn.dataset.snapRestore) { this.h.restoreSnapshot?.(btn.dataset.snapRestore); return; }
+      if (btn.dataset.snapDel) { this.h.deleteSnapshot?.(btn.dataset.snapDel); return; }
+      if (btn.dataset.act === 'snap-save') {
+        const input = this.dock.querySelector<HTMLInputElement>('[data-snap-name]');
+        this.h.saveSnapshot?.(input?.value ?? '');
+        if (input) input.value = '';
+        return;
+      }
+      if(btn.dataset.mapZoom){
+        this.mapZoom=Math.max(1,Math.min(4,this.mapZoom*(btn.dataset.mapZoom==='in'?2:.5)));
+        this.render();return;
+      }
+      if (btn.dataset.libraryCat) {
+        this.libraryCategory=btn.dataset.libraryCat;this.search='';this.render();return;
+      }
+      if (btn.dataset.brushFamily) {
+        this.brushFamily=btn.dataset.brushFamily;
+        if(this.brushFamily==='paving')this.h.setTool('stone');
+        else {const b=STUDIO_BRUSHES.find(b=>b.category===this.brushFamily);if(b)this.h.studio?.('brush',b.id);}
+        this.render();return;
+      }
+      if (btn.dataset.studio) {
+        const action=btn.dataset.studio;
+        if(action==='cancelExpand')this.tab='library';
+        this.h.studio?.(action,action==='creative'?!this.state.studio?.creative:btn.dataset.value);
+        return;
+      }
       if (btn.dataset.act === 'collapse') { this.collapsed = !this.collapsed; this.render(); return; }
       if (btn.dataset.act === 'undo' || btn.dataset.act === 'redo') { this.h.restore(btn.dataset.act === 'redo'); return; }
       if (btn.dataset.act === 'rotate' || btn.dataset.act === 'scale') { this.h.transform(btn.dataset.act === 'scale'); return; }
@@ -139,11 +202,13 @@ export class BuildUI {
       if (btn.dataset.cat) {
         const nextTab = btn.dataset.cat as DockTab;
         this.tab = nextTab;
-        if (nextTab === 'expand') this.h.setExpandMode(true);
+        if (nextTab === 'expand') {this.mapZoom=1;this.h.setExpandMode(true);}
         else if (nextTab === 'voxel') this.h.setVoxelMode(true);
-        else if (nextTab === 'ground') this.h.setTool('stone');
-        else if (nextTab === 'preset') this.h.setTool('place');
-        else { const first = BUILD_CATALOG.find(i => i.category === nextTab); if (first) this.h.selectItem(first.id); }
+        else if (nextTab === 'ground') {
+          const current=STUDIO_BRUSHES.find(b=>b.id===this.state.studio?.brush);
+          const brush=current??STUDIO_BRUSHES.find(b=>b.category==='terrain');
+          if(brush){this.brushFamily=brush.category;this.h.studio?.('brush',brush.id);}
+        }else this.h.setTool('place');
         this.render();
         return;
       }
@@ -163,12 +228,14 @@ export class BuildUI {
   show(on: boolean, life?: LifeData, nextState?: Partial<BuildUIState>) {
     if (on && !this.open) {
       this.collapsed = false;
-      this.tab = nextState?.voxelMode ? 'voxel' : (BUILD_CATALOG.find(i => i.id === nextState?.selectedId)?.category ?? 'facility');
+      this.tab = nextState?.voxelMode ? 'voxel' : 'library';
     }
     this.open = on;
     if (life) this.lastLife = life;
     if (nextState) {
+      const leftMap=this.state.expandMode && nextState.expandMode===false && this.tab==='expand';
       this.state = {...this.state, ...nextState};
+      if(leftMap)this.tab='library';
       if (nextState.expandMode) this.tab = 'expand';
       else if (nextState.voxelMode) this.tab = 'voxel';
     }
@@ -176,11 +243,25 @@ export class BuildUI {
     if (on) this.render();
   }
 
+  private libraryCards() {
+    if(!this.lastLife)return '';
+    return libraryResults(this.lastLife,this.state.selectedId,this.libraryCategory,this.search,!!this.state.studio?.creative);
+  }
+
   render() {
     if (!this.open || !this.lastLife) return;
     const life = this.lastLife;
+    const studio=this.state.studio??{};
+    const hasSelection=!!(studio.selection||studio.selectedStroke);
+    this.dock.classList.toggle('studio-map-open', this.tab==='expand'&&!this.collapsed);
+    this.dock.classList.add('studio-dock');
+    const oldMap=this.dock.querySelector('.studio-map-scroll');
+    const mapScroll=oldMap?[oldMap.scrollLeft,oldMap.scrollTop]:null;
+    const oldResults=this.dock.querySelector('.studio-results');
+    const resultsScroll=oldResults?.scrollTop??0;
+    const dockScroll=this.dock.scrollTop;
+
     const home = ensureHome(life);
-    const nextXp = nextLevelXp(home.level);
     const tabs = CATS.map(([k, label]) =>
       `<button class="b-tab ${this.tab === k ? 'on' : ''}" data-cat="${k}">${label}</button>`,
     ).join('');
@@ -188,7 +269,7 @@ export class BuildUI {
     let bodyHtml = '';
     this.dock.classList.toggle('folded', this.collapsed);
     if (this.collapsed) {
-      this.dock.innerHTML = '<button class="btn" data-act="collapse">展开素材库</button><button class="btn small" data-act="exit">完成</button>';
+      this.dock.innerHTML = '<button class="btn" data-act="collapse">展开建造</button><button class="btn small" data-studio="help">帮助</button><button class="btn small" data-act="exit">完成</button>';
       return;
     }
 
@@ -209,12 +290,12 @@ export class BuildUI {
         return `<button class="b-card ${sel ? 'sel' : ''} ${unlocked ? '' : 'locked'}" data-vblock="${b.id}" title="${b.desc}">
           <div class="vx-swatch" style="background:${hexCss}">${b.icon}</div>
           <b>${b.name}</b>
-          <small>${unlocked ? (price === 0 ? '免费' : `🐚 ${price}`) : '🔒 史海解锁'}</small>
+          <small>${unlocked ? (price === 0 ? '免费' : `${handIcon('shell', {size: 13})} ${price}`) : `${handIcon('lock', {size: 13})} 史海解锁`}</small>
         </button>`;
       }).join('');
       const allBps = [...BUILTIN_VOXEL_BLUEPRINTS, ...(home.voxelBlueprints ?? [])];
       const bpsHtml = allBps.map(bp =>
-        `<button class="btn small ${this.state.voxelBlueprintId === bp.id ? 'primary' : ''}" data-vbp="${bp.id}">📐 ${bp.name} (${bp.blocks.length})</button>`,
+        `<button class="btn small ${this.state.voxelBlueprintId === bp.id ? 'primary' : ''}" data-vbp="${bp.id}">${handIcon('build', {size: 14})} ${bp.name} (${bp.blocks.length})</button>`,
       ).join('');
       bodyHtml = `
         <div class="vx-bar">${groupTabs}</div>
@@ -222,112 +303,96 @@ export class BuildUI {
         <div class="b-strip">${blocks}</div>
         <div class="vx-bp-row">
           ${bpsHtml}
-          <button class="btn small" data-act="save-vbp" title="把镜头中心6米内的自建积木存为蓝图">💾 存为蓝图</button>
+          <button class="btn small" data-act="save-vbp" title="把镜头中心6米内的自建积木存为蓝图">${handIcon('save', {size: 14})} 存为蓝图</button>
         </div>`;
+    } else if (this.tab === 'snapshots') {
+      const assets = buildAssetSummary(life);
+      const snaps = home.snapshots ?? [];
+      const snapCards = snaps.length
+        ? snaps.map(s => `<div class="snap-row">
+            <div><b>${handIcon('snapshot', {size: 15})} ${escapeStudioText(s.name)}</b><small>${s.placed.length} 件摆件 · ${s.voxels.length} 积木 · ${s.strokes.length} 地形 · ${new Date(s.savedAt).toLocaleString('zh-CN', {month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'})}</small></div>
+            <div class="row">
+              <button type="button" class="btn small primary" data-snap-restore="${s.id}">恢复</button>
+              <button type="button" class="btn small" data-snap-del="${s.id}">删除</button>
+            </div>
+          </div>`).join('')
+        : '<p class="snap-empty">尚未保存布局方案，最多可存 3 套，随时恢复或切换。</p>';
+      bodyHtml = `<div class="snap-panel">
+        <div class="snap-assets">
+          <span>${handIcon('museum', {size: 14})} 摆件 <b>${assets.placedCount}</b></span>
+          <span>${handIcon('voxel', {size: 14})} 积木 <b>${assets.voxelCount}</b></span>
+          <span>${handIcon('map', {size: 14})} 扩地 <b>${assets.expansionCount}</b></span>
+          <span>${handIcon('tree', {size: 14})} 果树 <b>${assets.treeCount}</b></span>
+          <span>${handIcon('furniture', {size: 14})} 小院家具 <b>${assets.furnitureCount}</b></span>
+          <span>${handIcon('shell', {size: 14})} 建造总投入 <b>${assets.investedShells}</b></span>
+        </div>
+        <div class="snap-create">
+          <input type="text" data-snap-name maxlength="18" placeholder="输入方案名称（如：江南茶院）" aria-label="布局方案名称">
+          <button type="button" class="btn small primary" data-act="snap-save">${handIcon('save', {size: 14})} 保存当前布局 (${snaps.length}/${MAX_LAYOUT_SNAPSHOTS})</button>
+          ${home.autoBackup ? `<button type="button" class="btn small" data-snap-restore="auto-backup">${handIcon('rewind', {size: 14})} 回滚进入建造前</button>` : ''}
+        </div>
+        <div class="snap-list">${snapCards}</div>
+      </div>`;
     } else if (this.tab === 'ground') {
-      bodyHtml = '<div class="b-finishes">' + [['stone', '青石径'], ['earth', '夯土路'], ['border', '低矮种植带']].map(([id, name]) =>
-        `<button class="b-finish ${this.state.tool === id ? 'sel' : ''}" data-act="${id}"><i class="swatch-${id}"></i>${name}</button>`).join('') + '</div>';
+      bodyHtml=brushPanel(studio,this.brushFamily);
     } else if (this.tab === 'expand') {
-      const focus = this.state.frontierFocus ?? [-30, 142];
-      const frontier = computeDynamicFrontier(home.expansions, focus, 8);
-      const sandboxOn = !!home.sandboxFreeExpand;
-      const cost = expansionCost(home.expansions.length, sandboxOn);
-      const selSlot = (this.state.selectedSlotId ? resolveExpansionSlot(this.state.selectedSlotId) : null) ?? frontier[0] ?? null;
-      const slotsHtml = frontier.map(s =>
-        `<button class="b-slot ${selSlot?.id === s.id ? 'sel' : ''}" data-slot="${s.id}"><b>${s.name}</b><small>${Math.round(s.max[0] - s.min[0])}×${Math.round(s.max[1] - s.min[1])}m</small></button>`,
-      ).join('');
-      const themesHtml = EXPANSION_THEME_LIST.map(th =>
-        `<button class="b-theme ${this.state.selectedTheme === th.id ? 'sel' : ''}" data-theme="${th.id}" title="${th.desc}">
-          <span>${th.icon} <b>${th.name}</b></span>
-          <small>${th.desc}</small>
-        </button>`,
-      ).join('');
-      const canAfford = life.coins >= cost;
-      bodyHtml = `
-        <div class="b-expand-wrap">
-          <div class="b-expand-col">
-            <div class="b-subhead">1. 选择相邻绿色虚线边疆（已开垦 ${home.expansions.length} 块）</div>
-            <div class="b-slot-row">${slotsHtml}</div>
-          </div>
-          <div class="b-expand-col">
-            <div class="b-subhead">2. 选择地貌主题</div>
-            <div class="b-theme-row">${themesHtml}</div>
-          </div>
-          <div class="b-expand-cta">
-            <div class="b-exp-summary">
-              <b>${selSlot ? selSlot.name : '移动镜头选择边疆'}</b>
-              <small>${sandboxOn ? '🏖️ 创意体验模式（免费）' : cost === 0 ? '🎁 首块免费 · 后续封顶 50🐚' : `开垦费用：🐚 ${cost}（封顶 ${EXPANSION_COST_CAP}🐚）`}</small>
-            </div>
-            <button class="btn primary" data-act="confirm-expand" ${!selSlot || !canAfford ? 'disabled' : ''}>
-              ${!selSlot ? '请选择边疆' : cost === 0 ? '免费开垦此地' : `开垦领土 · 🐚 ${cost}`}
-            </button>
-            <div class="b-sandbox-note">
-              <span>创意体验开关</span>
-              <button class="btn small ${sandboxOn ? 'primary' : ''}" data-act="sandbox-expand" title="仅用于纯创意沙盒体验；常规养成建议关闭">${sandboxOn ? '沙盒:开' : '养成模式'}</button>
-            </div>
-          </div>
-        </div>`;
+      bodyHtml=expansionPanel(life,studio,this.mapZoom);
     } else if (this.tab === 'preset') {
       bodyHtml = `<div class="b-strip">${HOME_PRESETS.map(p => {
-        const unlocked = isPresetUnlocked(life, p.id);
+        const unlocked = studio.creative || isPresetUnlocked(life, p.id);
         return `<button class="b-preset ${unlocked ? '' : 'locked'}" data-preset="${p.id}">
           <strong>${p.name}</strong>
           <small>${p.subtitle}</small>
-          <span class="b-price">${unlocked ? `🐚 ${p.discountPrice} 预览景组` : `🔒 Lv.${p.unlockLevel} 解锁`}</span>
+          <span class="b-price">${unlocked ? `${handIcon('shell', {size: 13})} ${studio.creative?0:p.discountPrice} 预览景组` : `${handIcon('lock', {size: 13})} Lv.${p.unlockLevel} 解锁`}</span>
         </button>`;
       }).join('')}</div>`;
     } else {
-      const list = BUILD_CATALOG.filter(i => i.category === this.tab);
-      bodyHtml = `<div class="b-strip">${list.map(item => {
-        const unlocked = isBuildItemUnlocked(life, item.id);
-        const sel = !this.state.demolish && !this.state.expandMode && !this.state.voxelMode && this.state.selectedId === item.id;
-        const preview = item.thumb
-          ? `<img src="${item.thumb}" alt="${item.name}" loading="lazy"/>`
-          : `<span class="b-emoji">${item.icon}</span>`;
-        const animalTag = item.attracts?.length
-          ? `<span class="b-attract" title="吸引来客：${item.attracts.join('、')}">🐾 ${item.attracts[0]}</span>`
-          : '';
-        return `<button class="b-card ${sel ? 'sel' : ''} ${unlocked ? '' : 'locked'}" data-item="${item.id}" title="${item.desc}">
-          ${animalTag}
-          <div class="b-thumb">${preview}</div>
-          <b>${item.name}</b>
-          <small>${unlocked ? `🐚 ${item.price}` : `🔒 Lv.${item.unlockLevel}`}</small>
-        </button>`;
-      }).join('')}</div>`;
+      bodyHtml = '<label class="studio-search"><span>搜索</span><input type="search" data-library-search autocomplete="off" aria-label="搜索全部素材" placeholder="木屋、石桥、柳树…" value="'+escapeStudioText(this.search)+'"></label>'+
+        '<div class="studio-filters">'+libraryCategories.map(([id,name])=>'<button class="b-tab '+(!this.search && this.libraryCategory===id?'on':'')+'" data-library-cat="'+id+'" aria-pressed="'+(!this.search && this.libraryCategory===id)+'">'+name+'</button>').join('')+'</div>'+
+        '<div class="b-strip studio-results">'+this.libraryCards()+'</div>';
     }
 
     const activePreset = HOME_PRESETS.find(p => p.id === this.state.presetId);
     const footText = this.tab === 'voxel'
       ? '左键贴面堆叠搭建 · <b>Shift+左键</b> 直线拉墙 · <b>Alt+左键</b> 吸取积木 · <b>Q/E</b> 旋转瓦坡阶梯 · 木栅栏围成圈自动成为牧场！'
-      : this.tab === 'expand'
-        ? 'WASD 平移镜头 · 右键旋转 · 滚轮缩放 · 用种植加工赚取贝壳开垦四方边疆！'
-        : activePreset ? activePreset.name + ' · 点击地面确认整组摆放'
-          : this.state.tool === 'move' ? '点选自建物件，再点地面确认新位置'
-            : this.tab === 'ground' ? '点地面铺设 2 米地块 · 可从岸路末端续接'
-              : 'WASD 平移 · 右键旋转 · <b>Q/E</b> 旋转 · <b>R</b> 缩放 · 工坊 POI 与鱼塘/牧舍放好即可按 F 深度互动！';
+      : this.tab === 'snapshots'
+        ? '可保存最多 3 套家园布局，恢复时自动按实付差额结算或退还贝壳。'
+        : this.tab === 'expand'
+        ? ''
+        : activePreset ? activePreset.name + ' · 点地面确认整组摆放'
+          : this.tab === 'ground' ? (this.brushFamily==='paving'?'点地面铺设一块。':'在扩建地拖画，松手完成一笔。')
+            : hasSelection?'拖动场景手柄，或输入数值调整。':'点素材后轻点地面摆放。双指移动、缩放视野。';
 
     this.dock.innerHTML = `
       <div class="b-head">
         <div class="b-title">
-          <strong>建造工坊</strong><button class="b-fold" data-act="collapse" aria-label="收起素材库">收起</button>
-          <span class="chip sea">Lv.${home.level}${nextXp ? ` · ${home.xp}/${nextXp}` : ' · MAX'}</span>
-          <span class="chip">🐚 ${life.coins}</span>
-          <span class="chip mute">物件 ${home.placed.length} · 积木 ${home.voxels?.length ?? 0}</span>
+          <strong>${handIcon('build', {size: 18})} 家园建造</strong><button class="b-fold" data-act="collapse" aria-label="收起素材库">收起</button>
+          <span class="chip" title="现有贝壳">${handIcon('shell', {size: 14})} ${life.coins}</span>
+          <button class="studio-mode" data-studio="creative" aria-pressed="${!!studio.creative}" title="切换养成与免费创造">${studio.creative?'创造 · 免费':'养成 · Lv.'+home.level} ⇄</button>
         </div>
-        <div class="b-tabs">${tabs}</div>
+        <div class="b-tabs" aria-label="建造分类">${tabs}</div>
         <div class="b-actions">
-          ${this.tab !== 'voxel' ? `<button class="btn small ${this.state.tool === 'move' ? 'primary' : ''}" data-act="move">移动</button>` : ''}
-          <button class="btn small" data-act="rotate">旋转</button>
-          ${this.tab !== 'voxel' ? '<button class="btn small" data-act="scale">缩放</button>' : ''}
+          ${this.tab !== 'expand' && this.tab !== 'voxel' ? '<button class="btn small" data-studio="selectTool">选择编辑</button>' : ''}
+          ${this.tab !== 'expand' ? '<button class="btn small" data-act="rotate">旋转</button>' : ''}
+          ${this.tab === 'library'&&!hasSelection ? '<button class="btn small" data-act="scale">缩放</button>' : ''}
           <button class="btn small" data-act="undo" ${this.state.canUndo ? '' : 'disabled'}>撤销</button>
           <button class="btn small" data-act="redo" ${this.state.canRedo ? '' : 'disabled'}>重做</button>
-          <button class="btn small ${this.state.demolish ? 'primary' : ''}" data-act="demolish">${this.state.demolish ? '拆除中' : '拆除'}</button>
+          ${this.tab!=='expand' ? `<button class="btn small ${this.state.demolish ? 'primary' : ''}" data-act="demolish">${this.state.demolish ? '拆除中' : '拆除'}</button>` : ''}
+          <button class="btn small" data-studio="help">F1 帮助</button>
           <button class="btn small" data-act="exit">完成 <span class="key">V</span></button>
         </div>
       </div>
+      ${this.tab!=='expand' && hasSelection?inspector(studio):''}
       ${bodyHtml}
       <div class="b-foot">${footText}</div><output class="b-status"></output>
     `;
+    const preview=this.dock.querySelector<HTMLCanvasElement>('[data-preview-layout]');
+    if(preview)paintLayoutPreview(preview);
+    const map=this.dock.querySelector('.studio-map-scroll');
+    if(map && mapScroll){map.scrollLeft=mapScroll[0];map.scrollTop=mapScroll[1];}
+    const results=this.dock.querySelector('.studio-results');
+    if(results)results.scrollTop=resultsScroll;
+    this.dock.scrollTop=dockScroll;
   }
 
   setStatus(reason: string) {
@@ -344,37 +409,38 @@ export class BuildUI {
       const catTabs = SHOP_CATS.map(([k, label]) =>
         `<button class="b-tab ${this.shopCat === k ? 'on' : ''}" data-scat="${k}">${label}</button>`,
       ).join('');
+      const shellSm = handIcon('shell', {size: 13});
       const treeCards = this.shopCat === 'trees' ? Object.entries(TREE_SPECIES).map(([id, spec]) => {
         const stock = life.bag[spec.saplingId] ?? 0;
         const buttons = [1, 5].map(qty =>
-          `<button class="btn small ${qty === 1 ? 'primary' : ''}" data-sapling="${id}" data-qty="${qty}" ${life.coins < qty * spec.price ? 'disabled' : ''}>买 ${qty} 株 · 🐚${spec.price * qty}</button>`
+          `<button class="btn small ${qty === 1 ? 'primary' : ''}" data-sapling="${id}" data-qty="${qty}" ${life.coins < qty * spec.price ? 'disabled' : ''}>买 ${qty} 株 · ${shellSm}${spec.price * qty}</button>`
         ).join('');
-        return `<div class="seed-item"><div class="s-top"><b>${spec.icon} ${spec.name}苗</b><span class="chip mute">背包 ${stock}</span></div>
+        return `<div class="seed-item"><div class="s-top"><b>${iconFromLegacy(spec.icon, {size: 15})} ${spec.name}苗</b><span class="chip mute">背包 ${stock}</span></div>
           <small>${spec.fruitId ? '20 分钟可采首果，每 15 分钟再结果' : '15 分钟成树'} · 树冠宽约 ${(spec.crownRadius * 2).toFixed(1)} 米</small>
           <div class="s-buy-row">${buttons}</div></div>`;
       }).join('') : '';
       this.shopEl.innerHTML = `<div class="overlay"><div class="seed-shop card grain">
         <header>
-          <div><h2>🌱 家园种子铺</h2><small>${this.shopCat === 'trees' ? '带树苗到已购扩建地，选「种树」亲手栽下或让史莱姆逐棵造林。' : '32 种作物 · 收获后可投入水磨坊、茶坊、酿造桶或窑炉加工'}</small></div>
-          <div class="row"><span>🐚 ${life.coins}</span>${this.shopCat === 'trees' ? '<button class="btn small" data-shop-help>F1 帮助</button>' : ''}<button class="btn small" data-sclose>关上</button></div>
+          <div><h2>${handIcon('sprout', {size: 22})} 家园种子铺</h2><small>${this.shopCat === 'trees' ? '带树苗到已购扩建地，选「种树」亲手栽下或让史莱姆逐棵造林。' : '32 种作物 · 收获后可投入水磨坊、茶坊、酿造桶或窑炉加工'}</small></div>
+          <div class="row"><span>${shellSm} ${life.coins}</span>${this.shopCat === 'trees' ? '<button class="btn small" data-shop-help>F1 帮助</button>' : ''}<button class="btn small" data-sclose>关上</button></div>
         </header>
         <div class="b-tabs shop-tabs">${catTabs}</div>
         <div class="seed-grid">${treeCards}${filtered.map(s => {
           const owned = life.bag[s.id] ?? 0;
-          const elTag = EL_BADGES[s.preferredElement] ?? '💧水';
+          const elTag = EL_BADGES[s.preferredElement] ?? EL_BADGES[0];
           return `<div class="seed-item ${s.special ? 'special' : ''}">
             <div class="s-top">
-              <b>${s.icon} ${s.name}</b>
+              <b>${iconFromLegacy(s.icon, {size: 15})} ${s.name}</b>
               <span class="s-tags">
                 <span class="chip mute">${elTag}</span>
                 ${s.waterSensitive ? '<span class="chip warn">怕涝</span>' : ''}
                 ${s.special ? '<span class="chip stamp">特供</span>' : ''}
               </span>
             </div>
-            <small>${s.growMin}分钟成熟 · 售价 🐚${ITEMS[CROPS[s.id].crop]?.price ?? 0}${owned ? ` · 背包 ${owned}` : ''}</small>
+            <small>${s.growMin}分钟成熟 · 售价 ${shellSm}${ITEMS[CROPS[s.id].crop]?.price ?? 0}${owned ? ` · 背包 ${owned}` : ''}</small>
             <div class="s-buy-row">
-              <button class="btn small primary" data-buy="${s.id}" data-qty="1" ${life.coins < s.price ? 'disabled' : ''}>买1 · 🐚${s.price}</button>
-              <button class="btn small" data-buy="${s.id}" data-qty="5" ${life.coins < s.price * 5 ? 'disabled' : ''}>买5 · 🐚${s.price * 5}</button>
+              <button class="btn small primary" data-buy="${s.id}" data-qty="1" ${life.coins < s.price ? 'disabled' : ''}>买1 · ${shellSm}${s.price}</button>
+              <button class="btn small" data-buy="${s.id}" data-qty="5" ${life.coins < s.price * 5 ? 'disabled' : ''}>买5 · ${shellSm}${s.price * 5}</button>
             </div>
           </div>`;
         }).join('')}</div>
@@ -382,6 +448,7 @@ export class BuildUI {
     };
     draw();
     this.shopEl.onclick = (e: Event) => {
+      if ((e.target as HTMLElement).classList.contains('overlay')) { this.closeSeedShop(); onClose(); return; }
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-buy],[data-sapling],[data-sclose],[data-scat],[data-shop-help]');
       if (!t) return;
       if (t.dataset.shopHelp !== undefined) { this.h.openOrchardHelp?.(); return; }
@@ -395,7 +462,7 @@ export class BuildUI {
       if (t.dataset.buy) {
         const qty = Number(t.dataset.qty ?? 1) || 1;
         const res = buySeed(life, t.dataset.buy, qty);
-        if (res.ok) { onBought(`购入 ${ITEMS[t.dataset.buy].name} ×${qty} 🌱`); draw(); }
+        if (res.ok) { onBought(`购入 ${ITEMS[t.dataset.buy].name} ×${qty}`); draw(); }
       }
     };
   }
@@ -411,9 +478,9 @@ export class BuildUI {
 
     this.shopEl.innerHTML = `<div class="overlay"><div class="seed-shop seed-picker card grain">
       <header>
-        <div><h2>🌱 选择要种下的作物</h2><small>点击任意种子直接种下并浇水 · 记住每种作物的喜元素与怕涝特性</small></div>
+        <div><h2>${handIcon('sprout', {size: 22})} 选择要种下的作物</h2><small>点击任意种子直接种下并浇水 · 记住每种作物的喜元素与怕涝特性</small></div>
         <div class="row">
-          ${lastSeed ? `<button class="btn small primary" data-pick="${lastSeed}">⚡ 再种${ITEMS[lastSeed].icon}${ITEMS[lastSeed].name}</button>` : ''}
+          ${lastSeed ? `<button class="btn small primary" data-pick="${lastSeed}">${handIcon('sparkle', {size: 14})} 再种${ITEMS[lastSeed].name}</button>` : ''}
           <button class="btn small" data-sclose>取消</button>
         </div>
       </header>
@@ -424,7 +491,7 @@ export class BuildUI {
         const elTag = EL_BADGES[meta?.preferredElement ?? 0];
         return `<button class="seed-item seed-pick-btn" data-pick="${id}">
           <div class="s-top">
-            <b>${def.icon} ${def.name}</b>
+            <b>${iconFromLegacy(def.icon, {size: 15})} ${def.name}</b>
             <span class="s-tags">
               <span class="chip mute">${elTag}</span>
               ${meta?.waterSensitive ? '<span class="chip warn">怕涝</span>' : ''}
@@ -437,6 +504,7 @@ export class BuildUI {
     </div></div>`;
 
     this.shopEl.onclick = (e: Event) => {
+      if ((e.target as HTMLElement).classList.contains('overlay')) { this.closeSeedShop(); onClose(); return; }
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-pick],[data-sclose]');
       if (!t) return;
       if (t.dataset.sclose !== undefined) { this.closeSeedShop(); onClose(); return; }

@@ -1,0 +1,52 @@
+{
+  "id": "zheng-qiao",
+  "order": 270,
+  "name": "郑樵",
+  "island": "cangque",
+  "era": "宋",
+  "field": "史学",
+  "aliases": [
+    "渔仲"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "斗笠短须",
+    "山绿短衣与手杖"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 0.98,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "straw",
+    "dress": "tunic",
+    "cloth": "#5d6e48",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《宋史》写郑樵，字渔仲，兴化军莆田人。",
+    "topics": [
+      {
+        "title": "字渔仲",
+        "text": "本传写郑樵，字渔仲，兴化军莆田人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7436"
+      },
+      {
+        "title": "夹漈山",
+        "text": "同页写他好著书，居夹漈山。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7436"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "lu-xiujing",
+  "order": 573,
+  "name": "陆修静",
+  "island": "four-harbors",
+  "era": "刘宋",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "道冠或髻",
+    "宽袍"
+  ],
+  "look": {
+    "hair": "topknot",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#243044",
+    "beard": "short",
+    "tool": "scroll",
+    "age": "elder",
+    "height": 1.72,
+    "build": 0.84
+  },
+  "story": {
+    "intro": "陆修静，406年生，477年去世。刘宋时他在建康整理道经，编成目录，分成三洞。",
+    "topics": [
+      {
+        "title": "建康",
+        "text": "他在建康整理经书。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%99%86%E4%BF%AE%E9%9D%99"
+      },
+      {
+        "title": "三洞",
+        "text": "三洞是他给道经分的类。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%99%86%E4%BF%AE%E9%9D%99"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "wang-zhaojun",
+  "order": 189,
+  "name": "王昭君",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "后妃与女主",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "披风长发",
+    "青灰披巾与坠饰"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.9,
+    "presentation": "feminine",
+    "face": "long",
+    "age": "young",
+    "hair": "long",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "mantle",
+    "dress": "shawl",
+    "cloth": "#7a9a8a",
+    "trim": "#d9cda8",
+    "accent": "#f4efe6",
+    "accessory": "pendant",
+    "tool": "none",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《汉书》写王墙字昭君，《后汉书》写昭君字嫱。",
+    "topics": [
+      {
+        "title": "字昭君",
+        "text": "汉书写王墙字昭君。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7094%E4%B8%8B"
+      },
+      {
+        "title": "南郡人",
+        "text": "后汉书写昭君字嫱，南郡人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%BE%8C%E6%BC%A2%E6%9B%B8/%E5%8D%B789"
+      }
+    ]
+  }
+}

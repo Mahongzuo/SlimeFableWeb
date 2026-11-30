@@ -1,5 +1,5 @@
 async function sailOuterIsland(){
-  s.teleport([-9.15,1,6.15]);o.action('launch');o.deckFoot.set(.05,1.29,-2.68);o.action('helm');
+  s.teleport([-9.15,1,6.15]);o.action('launch');if(o.mode!=='boat'){o.deckFoot.set(.05,1.29,-2.68);o.action('helm');}
   if(o.mode!=='boat')throw Error('helm');
   const coords=(x,z)=>{const p=point(x,0,z);return [p[0],p[2]];};
   const route=m.id==='atlantis'?[[0,-165],[335,-210],[397,75],[397,387],coords(0,820),coords(22,660),coords(26,626),coords(26,501)]:

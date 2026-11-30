@@ -1,0 +1,47 @@
+{
+  "id": "euler",
+  "order": 126,
+  "name": "欧拉",
+  "island": "atlantis",
+  "era": "十八世纪",
+  "field": "数学",
+  "aliases": [
+    "Leonhard Euler"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "软帽与长外套",
+    "卷轴"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.9,
+    "face": "oval",
+    "age": "elder",
+    "hair": "waves",
+    "hairColor": "#c8c2b4",
+    "beard": "none",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#2a4a6a",
+    "trim": "#f2efe8",
+    "accent": "#d8c7a4",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "数学史档案的传记题名写欧拉生于 1707 年、卒于 1783 年，并另有生卒海报。",
+    "topics": [
+      {
+        "title": "传记上的年份",
+        "text": "传记页标题写着 1707 到 1783。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/"
+      },
+      {
+        "title": "生卒海报",
+        "text": "同一档案有他的生卒海报。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Euler/poster/lived/"
+      }
+    ]
+  }
+}

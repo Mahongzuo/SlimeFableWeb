@@ -1,0 +1,47 @@
+{
+  "id": "korin",
+  "order": 938,
+  "name": "尾形光琳",
+  "island": "atlantis",
+  "era": "京都",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "尾形光琳的调色板",
+    "尾形光琳的围巾"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.84,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d5c4a",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "尾形光琳，1658年生，1716年去世。他画《燕子花图》，琳派与他的名字连在一起。",
+    "topics": [
+      {
+        "title": "燕子花",
+        "text": "《燕子花图》是他的屏风。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BE%E5%BD%A2%E5%85%89%E7%90%B3"
+      },
+      {
+        "title": "琳派",
+        "text": "琳派用他的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%BE%E5%BD%A2%E5%85%89%E7%90%B3"
+      }
+    ]
+  }
+}

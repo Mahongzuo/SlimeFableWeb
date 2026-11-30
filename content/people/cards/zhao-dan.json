@@ -1,0 +1,40 @@
+{
+  "id": "zhao-dan",
+  "order": 501,
+  "name": "赵丹",
+  "island": "cangque",
+  "era": "当代",
+  "field": "电影",
+  "aliases": [
+    "赵凤翱"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "浓眉",
+    "深色中山装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.96,
+    "hair": "parted",
+    "brows": "bushy",
+    "dress": "jacket",
+    "cloth": "#2a3140",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "赵丹，1915年生于江苏南通，1980年在北京去世。原名赵凤翱。他演过《十字街头》和《林则徐》。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "他原名赵凤翱。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B5%B5%E4%B8%B9"
+      },
+      {
+        "title": "两部影片",
+        "text": "《十字街头》和《林则徐》都有他出演。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B5%B5%E4%B8%B9"
+      }
+    ]
+  }
+}

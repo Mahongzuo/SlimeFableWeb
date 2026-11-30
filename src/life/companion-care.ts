@@ -50,7 +50,7 @@ export function feedNow(a: AdoptedAnimal,now=Date.now()) {
 export function buyRation(life: LifeData,id:string,now=Date.now()) {
   settleMeals(life,now);
   const a=life.home?.ranch?.animals.find(a=>a.id===id);
-  if (!a?.care || (mealState(a,now)==='饱足' && a.care.reserve>=3) || !changeShells(life,-3,'spend')) return false;
+  if (!a?.care || (mealState(a,now)==='饱足' && a.care.reserve>=3) || !changeShells(life,-3,'spend','ranch')) return false;
   if (mealState(a,now)==='饱足') a.care.reserve++;
   else feedNow(a,now);
   return true;

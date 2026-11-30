@@ -1,5 +1,215 @@
 # 会话检查点
 
+## 2026-11-30 · 方向 A 水彩手账绘本风 UI 改版
+
+- **做到哪**：
+  1. **手绘水彩视觉底座与图标库**（[watercolor-assets.ts](../../src/ui/watercolor-assets.ts)、[hand-icons.ts](../../src/ui/hand-icons.ts)、[watercolor-theme.css](../../src/ui/watercolor-theme.css)）：以零外部 CDN 的程序化 SVG Data-URI 构建冷压水彩纸纤维纹、3 套蘸水笔 9-slice 边框（卡片/便签/按钮）、粉/青/赭三色和纸胶带、朱红火漆印章按钮、黄铜图钉便签与线装书脊缝线；绘制 62 枚蘸水笔+水彩淡彩 SVG 图标并提供 Emoji 兼容映射，全面替代核心 UI 中的操作系统彩色 Emoji。
+  2. **标题页、主 HUD、史书与 B 键手账重做**（[game-ui.ts](../../src/ui/game-ui.ts)、[life-ui.ts](../../src/ui/life-ui.ts)、[ui.css](../../src/ui/ui.css)、[level-ui.ts](../../src/ui/level-ui.ts)）：标题页升级为暖水彩雾纱 + 虚线朱砂邮戳 + 和纸胶带档案卡 + 朱红火漆主按钮；主 HUD 升级为铜钉微斜目标便签、手绘珠光贝壳牌与水彩快捷菜单；史书与 B 键手账改版为线装水彩本，配多色水彩书签页签、水彩丝带活跃度条、礼袋/火漆档位节点与火漆领奖按钮；20 个历史关卡通过共享变量与 `level-ui.ts` 自动继承手绘纸墨风格。
+  3. **建造草图板、彩陶技能栏与港内子面板统一**（[build-studio.css](../../src/ui/build-studio.css)、[build-ui.ts](../../src/ui/build-ui.ts)、[build-studio.ts](../../src/ui/build-studio.ts)、[slime-hud.css](../../src/ui/slime-hud.css)、[slime-hud.ts](../../src/ui/slime-hud.ts)、[companion-panel.css](../../src/ui/companion-panel.css)、[companion-panel.ts](../../src/ui/companion-panel.ts)、[orchard.css](../../src/ui/orchard.css)、[sports.css](../../src/home/sports.css)、[ecology.css](../../src/home/ecology/ecology.css)、[people.css](../../src/home/people/people.css)、[map.css](../../src/home/people/map.css)、[duel.css](../../src/home/people/duel.css)）：建造工作台由森绿后台表单改版为冷压水彩草图板并修复 6 页签 3×2 均衡布局；元素与 `E / R / Q` 技能栏改版为彩陶水彩徽章托盘（未改动 `src/slime/` 与 `src/game/game.ts`）。
+- **验收与证据**：新增 [watercolor-ui.test.ts](../../tests/watercolor-ui.test.ts)；`npm run check`、`npm test`（2,228/2,228 通过）、`npm run build` 均通过；独立无头 Chrome 生产构建横竖屏回归 `python scripts/qa-watercolor-ui.py` 与 `python scripts/qa-save-daily-codex.py` 均 0 报错通过，实机截图留存于 `qa/evidence/wc-*.jpg`（[标题页](../../qa/evidence/wc-title-desktop.jpg)、[主HUD](../../qa/evidence/wc-hud-desktop.jpg)、[今日日常](../../qa/evidence/wc-journal-desktop.jpg)、[史书](../../qa/evidence/wc-book-desktop.jpg)、[建造素材库](../../qa/evidence/wc-build-library-desktop.jpg)、[存档管理](../../qa/evidence/wc-save-desktop.jpg)、[F1帮助](../../qa/evidence/wc-help-desktop.jpg)、[竖屏HUD](../../qa/evidence/wc-hud-portrait.jpg)、[竖屏手账](../../qa/evidence/wc-journal-portrait.jpg)）。
+- **下一步**：待用户本机实玩验收水彩纸墨质感、和纸胶带/火漆按钮观感及手机竖屏交互手感。
+
+## 2026-11-30 · 四岛光影与植被
+
+亚特兰蒂斯和四津岛补齐分档植被、细波、平面倒影及受阴影影响的水光。沧阙岛补高精树冠与逆光，凝露港调整远树、花带和镜湖。沿用原位置、碰撞、水位与存档键，三个外岛已重烘远景底色。低画质横屏和竖屏均未请求新增高精分包。无头复验三岛连续返港和两处运河进出水，水面登记返港后回到 8。类型检查、2,225 项测试和生产构建通过。亚特兰蒂斯桥上白天和黄昏的固定分辨率 P95 仍超预算，下一步复测玩家观感、现场帧时间和手机真机帧率。 [同机位对照与性能记录](../../tasks/reports/four-island-render-quality.md)
+
+## 2026-11-30 · 亚特兰蒂斯地面材质恢复
+
+对照独立原作与首次接入提交 `ebb53ac`，确认南港台地漏接石砖着色，城区地面被通用地形着色接管，打包时也漏了花床遮罩。现已恢复南港浅色石砖纹理、砖缝及台阶纹理，并按原作遮罩区分城区铺装、草地、花床与踏石。沿用现有纹理资源，重烘了亚特兰蒂斯远景底色。
+
+独立无头浏览器通过南港平台、阶梯侧面、城区和低画质检查，核对三层平台的八处竖直射线并走回港入口。类型检查、2,222 项测试和生产构建通过。下一步由玩家确认实机观感。 [原作与修复前后](../../qa/evidence/atlantis-floor-materials-comparison.jpg) · [低画质](../../qa/evidence/atlantis-floor-materials-low.jpg)
+
+## 2026-11-30 · 切属性连击与施法动作
+
+切属性后清除旧普攻缓冲，新按下的普攻从当前元素第一段起手。水、火、暗施放 E／R／Q 时本体会压身和伸展，凝露港长按施法也会维持姿态。已在关原验证火切雷，在凝露港核对九招的实际软体网格，并同步凝露港、人物切磋和关原的 F1。2,220 项测试、生产构建和关卡目录检查通过。下一步由玩家确认动作观感。 [试玩与动作截图](../../tasks/reports/element-switch-cast-pose.md)
+
+## 2026-11-30 · 泳池接缝与海中礁石
+
+泳池平台外壳、倒角、内壁和台阶裁掉了重叠面。直边、转角和池内的 20 条测试射线由每条命中两层减为一层。五条浮标绳与梯子、台阶扶手立柱接入碰撞，泳池采用池内淡水水位。已实游验证横向接触浮标、沿绳游动及往返台阶，也完成了竖屏游泳比赛。 [池边两角度](../../qa/evidence/home-pool-seams-side.jpg) · [浮标接触](../../qa/evidence/home-pool-seams-swim.jpg)
+
+近岸按实景海床的非均匀三角网格取高，水下石头沿模型脚部采样落底。近岸 180 个礁石实例均有对应碰撞，扩建后旧碰撞已回收。潜水实测横向撞礁，与实际海床射线结果一致。远洋 4 个分块共 40 处礁石的碰撞随加载同步，返港后回收。类型检查、2,218 项测试和生产构建全部通过。 [近岸礁石](../../qa/evidence/home-reef-contact-shore.jpg) · [海底实景](../../qa/evidence/home-reef-contact-seabed.jpg)
+
+## 2026-11-30 · 存档系统 v2、非 6 门日常与全图鉴总览
+
+- **做到哪**：
+  1. **存档底座升级（Save v2）**（[save-codec.ts](../../src/game/save-codec.ts)、[save.ts](../../src/game/save.ts)）：保留原键 `slimefable.web.save.v1` 自动无损迁移老档，新增写入前自动滚动备份键 `slimefable.web.save.backup`、主档损坏自动恢复、`meta.revision` 跨页签合并防覆盖、地形笔刷浮点压缩、5MB 配额 70% 告警，以及含声音偏好的 `.json` 导出/导入、一键回滚与双确认重置；在标题页、暂停菜单与 F2 菜单接入「存档管理与备份」弹窗。
+  2. **经济账本与建造快照**（[shell-wallet.ts](../../src/life/shell-wallet.ts)、[home-snapshots.ts](../../src/life/home-snapshots.ts)、[build-history.ts](../../src/home/build-history.ts)、[homestead.ts](../../src/home/homestead.ts)、[build-ui.ts](../../src/ui/build-ui.ts)）：保持贝壳单一主货币并新增 `wallet` 收支账本；修复建造撤销回滚每日日常问题；小院家具记录 `paidShells` 并支持按实付额退还；进入建造模式自动保存「进入建造前」安全点，新增「快照」页签支持最多 3 套家园布局方案（严格贝壳守恒）与建造资产统计。
+  3. **统一北京时间时钟与除 6 扇门外的每日日常**（[clock.ts](../../src/life/clock.ts)、[daily-routine.ts](../../src/life/daily-routine.ts)、[game.ts](../../src/game/game.ts)、[plaza-life.ts](../../src/zones/plaza-life.ts) 等）：全项目统一按北京时间 `beijingDay()` 零点刷新；建立 6 大生活轨道 19 项非门类日常池（每日从 5 个不同轨道抽取 5 项），接入 0–100 活跃度与 4 档可领礼盒（25/50/75/100）、累计满勤不断签称号奖励，并在 B 键手账首页汇总今日委托板实时背包状态与港湾日常清单。
+  4. **全图鉴补漏与 10 大分馆总览**（[codex.ts](../../src/life/codex.ts)、[life-ui.ts](../../src/ui/life-ui.ts)、[ocean-adventure.ts](../../src/home/ocean-adventure.ts)、[ranch.ts](../../src/life/ranch.ts)、[ecology/runtime.ts](../../src/home/ecology/runtime.ts)）：补齐深海 9 种潜游生物持久化（首次 +3🐚）与 24 道料理图鉴展示；修复 `ranch-pheasant`/`ranch-hare`/`ranch-red-panda` 错键并在迁移时自动补录；生态观察首次发现新增 +2🐚 与日常进度；B 键全图鉴升级为 10 维度看板、搜索筛选与里程碑领奖。
+  5. **关内 F1 帮助同步**（[guide-catalog.ts](../../src/ui/guide-catalog.ts)）：新增「存档管理、每日日常与全图鉴」章节。
+- **验收与证据**：新增 [save-system-v2.test.ts](../../tests/save-system-v2.test.ts)、[daily-routine.test.ts](../../tests/daily-routine.test.ts)、[codex-and-snapshots.test.ts](../../tests/codex-and-snapshots.test.ts)；`npm run check`、`npm test`（2,216/2,216 通过）、`npm run build` 均通过；独立无头 Chrome 生产构建横竖屏回归 `python scripts/qa-save-daily-codex.py` 0 报错通过，截图留存于 [今日日常桌面](../../qa/evidence/save-daily-journal-desktop.jpg)、[全图鉴桌面](../../qa/evidence/save-codex-desktop.jpg)、[存档管理桌面](../../qa/evidence/save-manager-desktop.jpg)、[建造快照桌面](../../qa/evidence/save-build-snapshots-desktop.jpg)、[F1帮助桌面](../../qa/evidence/save-help-desktop.jpg)、[今日日常竖屏](../../qa/evidence/save-daily-journal-portrait.jpg)、[存档管理竖屏](../../qa/evidence/save-manager-portrait.jpg)、[F1帮助竖屏](../../qa/evidence/save-help-portrait.jpg)。
+- **下一步**：待用户本机试玩确认存档导入/导出体验、日常手账与全图鉴排版及建造快照手感。
+
+## 2026-11-30 · 水系技能光照
+
+水蛇、水牢泡和回澜采用场景主光的颜色和方向，泡膜改用透明混合，浪头、涟漪和凝时的亮闪收敛。凝露港已拍摄白天前后与夜间同机位，《关原雾阵》已用 E、R、Q 验证命中。2,216 项全量测试、生产构建和内容规范检查通过。 [前后对照与测试记录](../../tasks/reports/water-skill-lighting.md)
+
+## 2026-11-30 · 家园动物遇障停步与绕行
+
+跟随宠物、栖息地访客和群岛动物沿用建筑、树木、摆件的碰撞数据。动物会走完选定的短绕行段，身体转向有速度上限。走不通时先待机，过一小段时间再尝试。凝露小厨实测豚鼠全程绕开灶台，在封闭角落连续 100 帧站稳，撤挡板后恢复跟随。室内寻物、吃饭、回窝、登船回港以及群岛海陆生态已在独立无头浏览器复验。类型检查、2,204 项测试和生产构建均通过。 [凝露小厨实景](../../qa/evidence/home-animal-movement.jpg) · [任务与验收范围](../../tasks/cards/home-animal-movement.md)
+
+## 2026-11-30 · 风与水普攻修正
+
+风普攻前三段各只画一道主刀光，第四段保留横扫和地面环。水二段每套从右、左交替起手，三段是前方定点涌泉，四段在落点砸浪。凝露港木靶录到两套水普攻共八次命中，关原横竖屏帮助和冰场 J 键回归通过。2,201 项测试、生产构建与关卡目录检查通过。下一步由玩家确认画面。 [凝露港对照与试玩路线](../../tasks/reports/combat-feedback.md)
+
+## 2026-11-30 · 水火暗普攻逐段落点
+
+水二段定点横扫、水四段定点砸浪，火三、四段定点升焰和爆开，暗的四段在前方中距离原地展开。定点段出手时确定落点，敌人与角色后续移动也会保留原落点。水一、三与火一、二继续飞行。2,200 项全量测试、生产构建、家园与关原横竖屏回归通过。 [实拍与验收](../../tasks/reports/combat-feedback.md)
+
+## 2026-11-30 · 广场地标与窗玻璃
+
+六扇时光门改为带铜边和门号的分块石拱。史书加入弧面装订、页上图文与低幅度正弦高亮。外海航图改为双面罗盘式海图。小院窗片、温室及可区分的建筑窗面接入透明玻璃和现有天空反光。已检查门柱碰撞、史书与航图入口，并从沧阙岛返回家园。 [同机位对照](../../qa/evidence/home-plaza-landmarks.jpg) · [验收记录](../../tasks/reports/home-plaza-landmarks.md)
+
+## 2026-11-30 · 每日访客改为抽取未结识的人
+
+每天北京时间零点，每座岛从还没交谈过的人里按日期随机抽取，名额仍是总人数除以 20 向上取整，现在每岛 17 位。交谈后下一天不再抽到；当天没交谈的人留在库里。同一天重进游戏，来的还是这批人。F1 帮助和进度说明已改成这个规则。
+
+## 2026-11-30 · 原版远程攻击特效与自动索敌
+
+水、火、暗以原有的十二段三维攻击造型沿实际弹道飞行。场景中有射程内无遮挡的敌人时自动选目标，平时朝角色正前发射。普通攻击时隐藏准星。凝露港保留农田和设施接触效果，关原与切磋的说明同步修订。2,198 项全量测试、生产构建及浏览器回归通过。 [十二段飞行实拍](../../qa/evidence/combat-original-forms.jpg) · [验收记录](../../tasks/reports/combat-feedback.md)
+
+## 2026-11-30 · 三岛名单写完
+
+剩余名单从热那亚的凯瑟琳写到亚历山大·汉密尔顿，序号 672–1002，共 331 人。四津岛 84 人，亚特兰蒂斯 247 人。游戏里现有 1002 人，三岛各 334，每天各 17 位。宗教只写宗派、寺院、书名和职务，将领和统治者不写战法。造型总览：[第一张](../../qa/evidence/history-people-casting-final-1.jpg)、[第二张](../../qa/evidence/history-people-casting-final-2.jpg)、[第三张](../../qa/evidence/history-people-casting-final-3.jpg)、[第四张](../../qa/evidence/history-people-casting-final-4.jpg)。出处表在 [tasks/cards/history-facts-final.md](../../tasks/cards/history-facts-final.md)。这份名单已经没有下一位。
+
+## 2026-11-30 · 家园建筑与摆件材质复查
+
+逐项核对建造目录的 52 个建筑和 24 个摆件，并补查凝露港固定场景、小院和扩建地。屋瓦、灰泥墙、石构、砖、茅草和木件使用各自的表面，继续共享上一轮的基础贴图。中画质、触屏低画质和摆放后重载已通过。实体手机帧率和最终观感待试玩。 [实景对照](../../qa/evidence/home-surface-sweep.jpg) · [验收记录](../../tasks/reports/home-surface-sweep.md)
+
+## 2026-11-30 · 三近战三远程与命中反馈
+
+水、火、暗四段普攻改用弹体，主要技能按瞄准落点展开。风、雷、物延用原四段近战。凝露港、人物切磋和《关原雾阵》启用命中冲量、重击短停与分级音效。关原 F1 同步远程瞄准、遮挡、回能和处决步骤。2,197 项测试、生产构建和横竖屏操作回归通过，画面和震感待玩家确认。 [试玩与测试记录](../../tasks/reports/combat-feedback.md)
+
+## 2026-11-30 · 三岛第十四批 90 人
+
+按剩余名单从伐尔罗婆写到布里吉特，序号 582–671，都在四津岛。宗教只写到宗派、寺院、书名和职务。游戏里现有 671 人，沧阙 334、四津 250、亚特兰蒂斯 87。沧阙岛每天 17 位，四津岛每天 13 位，亚特兰蒂斯每天 5 位。造型总览在 [qa/evidence/history-people-casting-batch14-named.jpg](../../qa/evidence/history-people-casting-batch14-named.jpg)。出处表在 [tasks/cards/history-facts-batch14.md](../../tasks/cards/history-facts-batch14.md)。下一轮从热那亚的凯瑟琳接着取。
+
+## 2026-11-30 · 老家园 PBR 材质
+
+凝露港广场、风车公园、镜湖、梯田和老树林的主要木构、告示牌、瓦顶、石基与常见树干升级 PBR 表面。木构共用一组木纹贴图，按原木或漆木调整反光，重复部件继续实例化。已完成同机位、无头低画质和碰撞相关检查，画面观感与实体手机帧率待试玩。 [同机位对照](../../qa/evidence/home-surface-pbr.jpg) · [材质与验收记录](../../tasks/reports/home-surface-pbr.md)
+
+## 2026-11-30 · 三岛第十三批 90 人
+
+按剩余名单从卢作孚写到摩陀婆，序号 492–581。沧阙岛 19 人，四津岛 71 人。武艺只写到师承和铺号，宗教只写到宗派、寺院和书名。游戏里现有 581 人，沧阙 334、四津 160、亚特兰蒂斯 87。沧阙岛每天 17 位，四津岛每天 8 位，亚特兰蒂斯每天 5 位。造型总览在 [qa/evidence/history-people-casting-batch13-named.jpg](../../qa/evidence/history-people-casting-batch13-named.jpg)。出处表在 [tasks/cards/history-facts-batch13.md](../../tasks/cards/history-facts-batch13.md)。下一轮从伐尔罗婆接着取。
+
+## 2026-11-30 · 幼宠领养顺序
+
+领养列表依次为悠闲水豚、金毛犬、小鸡、小鸭、仓鼠、豚鼠、橘猫、垂耳兔、刺猬、虎皮鹦鹉。打开时默认预览水豚。 [新版领养列表](../../qa/evidence/home-companions-starter-order.jpg)
+
+## 2026-11-30 · 幼宠眼睛与领养预览
+
+橘猫、垂耳兔的近远景眼球已缩小并稍微收进眼眶，降低高光。领养预览按模型姿态和画布比例自动取景，保留小鸡、小鸭的头、脚与身体。 [幼宠预览回归](../../tasks/reports/home-companions.md)
+
+## 2026-11-30 · 三岛第十二批 45 人
+
+按剩余名单从尚小云写到荣德生，序号 447–491，都在沧阙岛。生平仍用维基百科条目。游戏里现有 491 人，沧阙 315、四津 89、亚特兰蒂斯 87。沧阙岛每天 16 位，四津岛和亚特兰蒂斯每天各 5 位。造型总览在 [qa/evidence/history-people-casting-batch12-named.jpg](../../qa/evidence/history-people-casting-batch12-named.jpg)。出处表在 [tasks/cards/history-facts-batch12.md](../../tasks/cards/history-facts-batch12.md)。下一轮从卢作孚接着取。
+
+## 2026-11-30 · 三岛第十一批 45 人
+
+按剩余名单从大卫·李嘉图写到程砚秋，序号 402–446。亚特兰蒂斯 12 人，沧阙岛 33 人。维基百科或常见文章里有的人直接写入生平，链接用百科条目，不再为原始文献逐条抓页面。游戏里现有 446 人，沧阙 270、四津 89、亚特兰蒂斯 87。沧阙岛每天 14 位，四津岛和亚特兰蒂斯每天各 5 位。造型总览在 [qa/evidence/history-people-casting-batch11-named.jpg](../../qa/evidence/history-people-casting-batch11-named.jpg)。出处表在 [tasks/cards/history-facts-batch11.md](../../tasks/cards/history-facts-batch11.md)。下一轮从尚小云接着取。
+
+## 2026-11-30 · 群岛动物近距离生成与避障
+
+生态动物按存档种子分散在原栖息地。出生和移动按模型占用空间检查现有建筑、围栏、树干、树冠和玩家摆件。动态建造占用动物位置时先隐藏，找到空地再出现。普通动物约 21 米内开始生成，离开缓冲距离后回收。 [回归记录](../../tasks/reports/archipelago-ecology.md)
+
+## 2026-11-30 · 三岛第十批 38 人
+
+按剩余名单从谭处端写到亚当·斯密，序号 364–401。四津岛 9 人，亚特兰蒂斯 29 人。再往下没有对上可用的传记页，这一批没有凑满 45 人。游戏里现有 401 人，沧阙 237、四津 89、亚特兰蒂斯 75。沧阙岛每天 12 位，四津岛每天 5 位，亚特兰蒂斯仍是 4 位。造型总览在 [qa/evidence/history-people-casting-batch10-named.jpg](../../qa/evidence/history-people-casting-batch10-named.jpg)。出处表在 [tasks/cards/history-facts-batch10.md](../../tasks/cards/history-facts-batch10.md)。下一轮从大卫·李嘉图接着取。
+
+## 2026-11-30 · 群岛生态观察 200 种
+
+已接入 85 种现生陆空动物、20 种淡水及湿地动物、70 种现代海洋动物与 25 种史前动物。史前海生 7 种，海洋合计 77 种。B 手账的「生态观察」支持筛选、追踪和存档登记，F1 同步了路线。所有出没点通过地形与水位校验，抽查座头鲸、鲸鲨、礁底、潮池和三角龙。后续由用户确认模型风格、近看动作与实体手机体验。 [验收与素材出处](../../tasks/reports/archipelago-ecology.md)
+
+## 2026-11-30 · 三岛第九批 45 人
+
+按剩余名单写入序号 319–363。沧阙岛 11 人，从冼星海到林徽因；四津岛 34 人，从鸠摩罗什到丘处机。没有核对到可用页面的人留在名单里。游戏里现有 363 人，沧阙 237、四津 80、亚特兰蒂斯 46。沧阙岛每天 12 位，另外两岛仍是 4 位。造型总览在 [qa/evidence/history-people-casting-batch9-named.jpg](../../qa/evidence/history-people-casting-batch9-named.jpg)。出处表在 [tasks/cards/history-facts-batch9.md](../../tasks/cards/history-facts-batch9.md)。下一轮从谭处端接着取 45 人。
+
+## 2026-11-30 · 三岛第八批 45 人
+
+按剩余名单写入序号 274–318，都在沧阙岛：从钱大昕到傅山，含史学、文学、书画、科学和医学。没有核对到可用页面的人留在名单里。游戏里现有 318 人，沧阙 226、四津 46、亚特兰蒂斯 46。沧阙岛每天 12 位，另外两岛仍是 4 位。造型总览在 [qa/evidence/history-people-casting-batch8-named.jpg](../../qa/evidence/history-people-casting-batch8-named.jpg)。下一轮从尚小云接着取 45 人。
+
+## 2026-11-30 · 三岛第七批 45 人
+
+按剩余名单写入序号 229–273，都在沧阙岛：从诸葛亮到赵翼，含政治、思想和史学。宋教仁、何香凝、胡适、陈寅恪、冯友兰还没有核对到可用传记页，留在名单里；空出的名额用司马光、郑樵、马端临、章学诚、赵翼补上。游戏里现有 273 人，沧阙 181、四津 46、亚特兰蒂斯 46。沧阙岛每天 10 位，另外两岛仍是 4 位。造型总览在 [qa/evidence/history-people-casting-batch7-named.jpg](../../qa/evidence/history-people-casting-batch7-named.jpg)。下一轮从钱大昕接着取 45 人。
+
+## 2026-11-30 · 三岛第六批 45 人
+
+按剩余名单写入序号 184–228，都在沧阙岛：上官婉儿到文成公主 9 人，将领 33 人，另以商鞅、张良、萧何补足。蔡锷、张自忠、妇好还没有核对到可用传记页，留在名单里。游戏里现有 228 人，沧阙 136、四津 46、亚特兰蒂斯 46。沧阙岛每天 7 位，另外两岛仍是 4 位。造型总览在 [qa/evidence/history-people-casting-batch6-named.jpg](../../qa/evidence/history-people-casting-batch6-named.jpg)。下一轮从诸葛亮接着取 45 人。
+
+## 2026-11-29 · 低空海面分界和运动场闪纹
+
+港口水深图与外海已连续衔接，斜向折射会随水下交点距离衰减。五个运动场馆的地面花纹已合入单层表面，修复了足球草坪自投影。25 米和 77 米跟拍、场馆 14 点射线、全量 2188 项测试及生产构建通过。实际飞行观感待用户确认。[验收记录与多角度截图](../../tasks/reports/low-flight-coast-courts.md)
+
+## 2026-11-29 · 三岛第五批 45 人
+
+按剩余名单从沧阙岛开头写入序号 139–183：36 位帝王，以及武则天、吕雉、慈禧太后、萧绰、冯太后、孝庄文皇后、独孤伽罗、长孙皇后、明马皇后。游戏里现有 183 人，沧阙 91、四津 46、亚特兰蒂斯 46。沧阙岛每天 5 位，另外两岛仍是 4 位。造型总览在 [qa/evidence/history-people-casting-batch5-named.jpg](../../qa/evidence/history-people-casting-batch5-named.jpg)。下一轮仍按 [剩余名单](../../tasks/cards/history-roster-remaining.md) 从上往下再取 45 人。
+
+## 2026-11-29 · 出航与返航流程及指引优化
+
+- **做到哪**：
+  1. **出航入口统一与可视化**（[harbor.ts](../../src/zones/harbor.ts)、[portal.ts](../../src/home/islands/cangque/portal.ts)、[ui.css](../../src/ui/ui.css)）：柳岸钓台西北岸沿新增海灯系缆桩（`harbor-sail`），靠近按 `F` 即可登船出海（与栈桥水侧 `F` 垂钓解耦，继续兼容 `H` 键）；一号门旁「外海航图」弹窗重构为「航门直达 / 潮燕号水上飞机 / 史莱姆号海舟（一键地图追踪柳岸码头）」三组清晰卡片。
+  2. **启航即掌舵 + 随处切换 + 海上罗盘**（[ocean-adventure.ts](../../src/home/ocean-adventure.ts)、[voyage-controls.ts](../../src/home/voyage-controls.ts)、[game.ts](../../src/game/game.ts)）：从柳岸码头启航后直接进入掌舵状态（`WASD` 立即开船），随时按 `F` 松舵在甲板走动，在甲板任意位置再按 `F` 即可重新掌舵；航行、甲板漫步与远海游泳栏加入「返港」及沧阙、亚特兰、四津三岛的实时方位箭头与距离读数，新增 `地图 M` 按钮；桌面端（`pointer: fine`）隐藏多余虚拟方向按钮；群岛地图动态标出停泊中的「史莱姆号（停泊点）」。
+  3. **返航 3D 泊位信标、宽容靠港与防卡死结算**：在 `berth()` 水面加入防闪烁 3D 泊位环与光柱（远距金色、进入可靠港范围转为翡翠绿）；`canLand()` 放宽至泊位 `45m` 或家园北向近海安全区（`coast < 28 && z < 55`），高亮显示 `靠港结算 (+N 贝壳)`；在柳岸钓台增加 `召回并结算`（按 `F` / `H` 或按钮），外岛穿过「凝露港」传送门回家也会同步收回海舟并结算货箱，消除游上岸或传送后码头死锁。
+  4. **潮燕号默认航向与上岸习惯**（[flight.ts](../../src/home/flight.ts)、[flight-controls.ts](../../src/home/flight-controls.ts)、[map.ts](../../src/home/people/map.ts)）：凝露港起飞默认指向当前追踪岛屿或首个外岛，外岛起飞默认指向凝露港；停泊阶段支持 `F` 或 `Enter` 上岸，起飞阶段保留灰显「爬升中…」提示。
+  5. **关内帮助同步**：已更新 [guide-catalog.ts](../../src/ui/guide-catalog.ts)、`voyageHelp` 与 `flight-controls.ts` 手册说明。
+- **验证与证据**：新增 [slime-voyage.test.ts](../../tests/slime-voyage.test.ts) 罗盘方位单测；`npm run check`、`npm test`（2,188/2,188 通过）、`npm run build` 全部通过；独立无头浏览器（禁用指针锁）验证并留存于 [外海航图面板](../../qa/evidence/voyage-ux-outer-chart.jpg)、[柳岸系缆桩](../../qa/evidence/voyage-ux-dock-bollard.jpg)、[系缆桩侧视](../../qa/evidence/voyage-ux-bollard-angle2.jpg)、[航行罗盘](../../qa/evidence/voyage-ux-sailing-compass.jpg)、[靠港结算高亮](../../qa/evidence/voyage-ux-berth-ready.jpg)、[翡翠绿泊位信标](../../qa/evidence/voyage-ux-beacon-emerald.jpg)、[竖屏航海F1](../../qa/evidence/voyage-ux-help-portrait.jpg)、[潮燕号停泊](../../qa/evidence/voyage-ux-flight-moored.jpg)。`scripts/qa-archipelago-flight.py` 已 0 报错通过。
+- **待续 / 已知**：既有旧脚本 `scripts/qa-voyage-shore.py` 未自动关闭开局宠物领养弹窗（与本次交互无关），如要复跑需在其启动段补点击「暂时不养」。下一步请用户本机试玩确认整体出航、罗盘指引与靠港返航手感。
+
+## 2026-11-29 · 剩余人物名单
+
+138 人之后的 864 人已按三岛和职业写在 [剩余名单](../../tasks/cards/history-roster-remaining.md)，每岛 288，合计 1002。其中 171 人标明为女性。还没写进游戏。玩家先看这份分类；下一轮按文件从上往下，每批 45 人。
+
+## 2026-11-29 · 潮燕号高空海面闪烁
+
+修复巡航时海面网格换位引起的大块跳色、远处碎光及深海分块边缘的蓝色色带。已在低、中、高画质复测起飞、巡航和转弯，另用高空斜视、俯视的冻结时间探针验证旧网格边界。下一步由玩家刷新本机试玩页，确认实际飞行时的观感。[高空转弯实景](../../qa/evidence/flight-ocean-medium-after-turn.jpg) · [复现与验收记录](../../tasks/reports/flight-ocean-stability.md)
+
+## 2026-11-29 · 三岛第四批 45 人
+
+在前 93 人之后追加序号 94–138，三岛各 15 人，总数 138，每岛 46 人。每天仍是 4 位，因为每岛还没超过 80 人。造型总览在 [qa/evidence/history-people-casting-batch4-named.jpg](../../qa/evidence/history-people-casting-batch4-named.jpg)。这一批先停下来等玩家看图，通过后再写下一批 45 人。
+
+## 2026-11-29 · UI 指针锁、手账与关闭交互修复
+
+修复按 `B` / `F2 -> 家园手账` / `F1` / 钓鱼 / 历史地图 / 小院 / 关卡暂停与各类弹窗时的指针锁冲突、缺少关闭按钮及竖屏重叠与溢出问题：
+- `SlimeCharacter` 拆分 `MenuPointerId` 并以 `pointerMenus` + `inputLock` 统一保护鼠标捕获、滚轮与 `Escape`；新增 `restore = true` 与 `play(lockPointer)` 参数，避免 `Esc` 或切换二级弹窗时强锁指针；
+- `LifeUI` 手账外包 `.dex-overlay` 背景层并补充右上角 `.dex-close` (`✕`)，支持点击外部、按 `B` 或 `Esc` 直接返回原画面；修复 `F2 -> dex` 强锁指针、`openBook()` 返回目标丢失及输入态拦截；
+- 补充 `skyPanel`、临水小院 (`CompanionPanel`)、历史人物面板 (`HistoryPanel`) 的右上角关闭按钮与全 `.overlay` 遮罩点击关闭；修复钓鱼抛竿误重锁与 `8` 键误触发天气面板、小地图节流期间未及时隐藏，以及 `explore/chronicle/folio/runner/solstice/lander` 暂停态 `Esc` 恢复；
+- 重排 `#game-ui` / `#life-ui` / `#build-ui` 层级 `z-index` 与竖屏移动端 HUD/手账响应式布局，解除提示框遮挡点击与竖屏溢出。
+已通过 `npm run check`、`npm test`（2187/2187 全部通过，含 `tests/ui-pointer-state.test.ts`）、`npm run build` 以及独立无头 Chrome 验收 `python scripts/qa-ui-fixes.py`。下一步请玩家在凝露港实机试用手账、快捷菜单、钓鱼、天气面板及手机竖屏布局手感。[桌面手账](../../qa/evidence/ui-fix-dex-desktop.jpg) · [桌面天气](../../qa/evidence/ui-fix-sky-desktop.jpg) · [桌面帮助](../../qa/evidence/ui-fix-help-desktop.jpg) · [竖屏 HUD](../../qa/evidence/ui-fix-hud-portrait.jpg) · [竖屏手账](../../qa/evidence/ui-fix-dex-portrait.jpg) · [竖屏帮助](../../qa/evidence/ui-fix-help-portrait.jpg)
+
+## 2026-11-29 · 凝露港地图扩建、参数模型与地形
+
+已接入林栖的 155 件模型、39 种工具和六种整景。生产浏览器已逐个摆放并重载全部模型，验证原版史莱姆走进改宽木屋，跨两块扩建地过桥、游泳及上岸。新旧档、创造零实付、两地连购及横竖屏帮助往返见[本次报告](../../tasks/reports/home-dream-studio.md)。下一步由玩家试玩地图选地、手柄响应和手机真机手势。
+
+## 2026-11-29 · 外岛远景还原地表颜色
+
+三岛的常驻网格现在使用实体材质的底色图，港口晴天远眺时也能分辨植被与岩壁。已对照同机位的港口远景和进岛交接。玩家可在刷新后沿原航线确认颜色。[三岛改前改后](../../qa/evidence/island-horizon-color-comparison.jpg)
+
+## 2026-11-29 · 三岛第三批 45 人
+
+在前 48 人之后追加序号 49–93，三岛各 15 人，总数 93。每天名额改为至少 4 人，或该岛人数除以 20 向上取整，并受 24 个站位限制；现在每岛 31 人，所以每天仍是 4 位。约 1000 人时每岛每天约 17 位，20 天可以轮完。造型总览在 [qa/evidence/history-people-casting-batch3-named.jpg](../../qa/evidence/history-people-casting-batch3-named.jpg)。这一批先停下来等玩家看图，通过后再写下一批 45 人。
+
+## 2026-11-29 · 三座外岛常驻轮廓与潮燕号环视
+
+沧阙岛、亚特兰蒂斯、四津岛的山脊和海岸随港口首帧加载。原岛资源就绪后按距离交接，离岛恢复远景。潮燕号支持鼠标拖动、双指分别操纵和环视、C 回正。下一步由玩家在惯用屏幕上确认远处辨岛、飞过后回望和触屏拖动的手感。[飞行侧视](../../qa/evidence/island-horizon-mouse-side.jpg) · [航线记录](../../tasks/reports/island-horizon.md)
+
+## 2026-11-29 · 群岛飞行与海鸥更换
+
+外海航图与三个外岛到达码头可登潮燕号。已复走四港连续飞行、水面降落、亚特兰蒂斯上岸再登机、横竖屏暂停帮助，以及史莱姆号四只骨骼海鸥的飞行。下一步请玩家确认高速压翼、观景视角和海鸥在正常航行距离的轮廓。[飞机实景](../../qa/evidence/archipelago-flight-plane.jpg) · [记录与资源](../../tasks/reports/archipelago-flight.md)
+
+## 2026-11-29 · 四岛探索音乐与生活音效
+
+凝露港、沧阙岛、亚特兰蒂斯、四津岛各有三首原创程序配乐。进游戏后首次按键或点按解锁声音，标题和暂停菜单可调音乐、环境、动作音效及总静音。生产构建已核对换岛、曲间留白、设置、后台恢复、柳岸钓鱼和篮球两种投篮结果。下一步由玩家用平时的耳机或扬声器确认旋律、环境声和咬钩提示的平衡。[十二首分段试听](../../qa/evidence/island-audio-preview.m4a) · [技术记录](../../tasks/reports/island-audio.md)
+
+## 2026-11-29 · 亚特兰蒂斯台壁叠瀑与莲座环池
+
+按原作几何分别绘制下落的靛紫水幕、池脚泡沫与双层水雾。三层台壁、两圈莲座立面和六座楼梯的侧壁按实际剖面补齐碰撞。顶层水体依照可见的 96 边环池划分，池底与石沿连续，入水与游动沿用史莱姆的接触水花和尾波。
+
+低、中、高画质的独立生产会话均通过 20 个贴墙探点和角色持续顶墙检查。从白石沿跳入环池后已实际浮游、触发水纹并跳回岸上。南港登台、环渠回岸与六属性回归通过。类型检查、2,158 项测试与生产构建通过。最终画面与操作手感待用户试玩确认。[原作与修复对照](../../qa/evidence/outer-islands-atlantis-podium-comparison.jpg) · [游动实景](../../qa/evidence/outer-islands-atlantis-medium-podium-after-swimming.jpg) · [碰撞与水面记录](../../qa/evidence/outer-islands-atlantis-medium-podium-after.json)
+
+## 2026-11-29 · 三岛第二批 24 人
+
+在首批之后追加序号 25–48，三岛各 8 人。沧阙岛为屈原、王羲之、顾恺之、郑和、沈括、李白、杜甫、蔡文姬；四津岛为鉴真、法显、奥古斯丁、本笃、阿奎那、路德、加尔各答的德肋撒、加尔文；亚特兰蒂斯为牛顿、达·芬奇、伽利略、达尔文、贝多芬、洛夫莱斯、莫奈、紫式部。目录已分成每岛两个正文包。造型总览在 [qa/evidence/history-people-casting-batch2-named.jpg](../../qa/evidence/history-people-casting-batch2-named.jpg)。事实与链接见 [第二批事实卡](../../tasks/cards/history-facts-batch2.md)。
+
 ## 2026-11-29 · 外海航图合并与人物制作手册
 
 家园一号门旁保留一座外海航图，三岛共用地图标记与地面指引。生产构建已验证通过键盘和触屏布局入口到达沧阙岛、亚特兰蒂斯、四津岛，分别返港。其他 Agent 可按手册从单张 JSON 人物卡生成模型、图鉴肖像和对白分包。[三港菜单](../../qa/evidence/outer-chart-ports.jpg) · [人物制作手册](../../content/people/README.md)

@@ -1,0 +1,47 @@
+{
+  "id": "brunelleschi",
+  "order": 969,
+  "name": "菲利波·布鲁内莱斯基",
+  "island": "atlantis",
+  "era": "佛罗伦萨",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "菲利波·布鲁内莱斯基的图板",
+    "菲利波·布鲁内莱斯基的西装"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.92,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a4450",
+    "accessory": "none",
+    "tool": "slate"
+  },
+  "story": {
+    "intro": "菲利波·布鲁内莱斯基，1377年生，1446年去世。佛罗伦萨大教堂的穹顶由他主持完成。",
+    "topics": [
+      {
+        "title": "穹顶",
+        "text": "穹顶属于佛罗伦萨大教堂。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8F%B2%E5%88%A9%E6%B3%A2%C2%B7%E5%B8%83%E9%B2%81%E5%86%85%E8%8E%B1%E6%96%AF%E5%9F%BA"
+      },
+      {
+        "title": "年份",
+        "text": "1446年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8F%B2%E5%88%A9%E6%B3%A2%C2%B7%E5%B8%83%E9%B2%81%E5%86%85%E8%8E%B1%E6%96%AF%E5%9F%BA"
+      }
+    ]
+  }
+}

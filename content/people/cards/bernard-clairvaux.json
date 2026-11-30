@@ -1,0 +1,48 @@
+{
+  "id": "bernard-clairvaux",
+  "order": 74,
+  "name": "明谷的伯尔纳",
+  "island": "four-harbors",
+  "era": "十二世纪",
+  "field": "基督教",
+  "aliases": [
+    "Bernard of Clairvaux"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白袍与兜帽",
+    "手中书册"
+  ],
+  "look": {
+    "height": 1.84,
+    "build": 0.86,
+    "face": "long",
+    "age": "mature",
+    "hair": "tonsure",
+    "hairColor": "#d5d0c6",
+    "beard": "none",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#f7f5f0",
+    "trim": "#1d1d1d",
+    "accent": "#e7d7a4",
+    "accessory": "none",
+    "tool": "book",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "基督教经典文库刊有明谷的伯尔纳《论爱上帝》，并分出续页。",
+    "topics": [
+      {
+        "title": "论爱上帝",
+        "text": "文库把这篇题为论爱上帝。",
+        "source": "https://www.ccel.org/ccel/bernard/loving_god.html"
+      },
+      {
+        "title": "续页",
+        "text": "同一篇在文库中有单独的续页。",
+        "source": "https://www.ccel.org/ccel/bernard/loving_god.ii.html"
+      }
+    ]
+  }
+}

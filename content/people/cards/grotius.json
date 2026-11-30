@@ -1,0 +1,47 @@
+{
+  "id": "grotius",
+  "order": 1000,
+  "name": "胡果·格劳秀斯",
+  "island": "atlantis",
+  "era": "荷兰",
+  "field": "法律",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "胡果·格劳秀斯的学者帽",
+    "胡果·格劳秀斯的手中的书"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 1.0,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#3d4c6b",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "胡果·格劳秀斯，1583年生，1645年去世。他写《战争与和平法》，讨论国家之间的法。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《战争与和平法》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E6%9E%9C%C2%B7%E6%A0%BC%E5%8A%B3%E7%A7%80%E6%96%AF"
+      },
+      {
+        "title": "年份",
+        "text": "1645年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%83%A1%E6%9E%9C%C2%B7%E6%A0%BC%E5%8A%B3%E7%A7%80%E6%96%AF"
+      }
+    ]
+  }
+}

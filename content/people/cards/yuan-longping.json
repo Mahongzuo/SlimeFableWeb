@@ -1,0 +1,40 @@
+{
+  "id": "yuan-longping",
+  "order": 470,
+  "name": "袁隆平",
+  "island": "cangque",
+  "era": "当代",
+  "field": "科学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "草帽瘦脸",
+    "田里的灰外套"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.78,
+    "hair": "parted",
+    "cap": "straw",
+    "dress": "jacket",
+    "cloth": "#8a8f86",
+    "beard": "none",
+    "age": "elder",
+    "face": "long"
+  },
+  "story": {
+    "intro": "袁隆平，1930年生于北京，2021年在长沙去世。他培育出杂交水稻。",
+    "topics": [
+      {
+        "title": "长沙",
+        "text": "他长期在湖南工作，2021年在长沙去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A2%81%E9%9A%86%E5%B9%B3"
+      },
+      {
+        "title": "杂交水稻",
+        "text": "他培育出可以用于大田的杂交水稻。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%A2%81%E9%9A%86%E5%B9%B3"
+      }
+    ]
+  }
+}

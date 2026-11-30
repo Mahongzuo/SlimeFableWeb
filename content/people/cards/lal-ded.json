@@ -1,0 +1,44 @@
+{
+  "id": "lal-ded",
+  "order": 591,
+  "name": "拉拉·德德",
+  "island": "four-harbors",
+  "era": "克什米尔",
+  "field": "印度教",
+  "aliases": [
+    "拉勒什瓦里"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "拉拉·德德的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.59,
+    "build": 0.78,
+    "skin": "#a56b45",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "accessory": "necklace",
+    "dress": "dress",
+    "cloth": "#c4a574",
+    "age": "young"
+  },
+  "story": {
+    "intro": "拉拉·德德是十四世纪克什米尔的女诗人，也称拉勒什瓦里。",
+    "topics": [
+      {
+        "title": "克什米尔",
+        "text": "她生活在克什米尔。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E6%8B%89%C2%B7%E5%BE%B7%E5%BE%B7"
+      },
+      {
+        "title": "别名",
+        "text": "拉勒什瓦里是她的另一个称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%8B%89%E6%8B%89%C2%B7%E5%BE%B7%E5%BE%B7"
+      }
+    ]
+  }
+}

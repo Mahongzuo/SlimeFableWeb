@@ -1,0 +1,47 @@
+{
+  "id": "basho",
+  "order": 900,
+  "name": "松尾芭蕉",
+  "island": "atlantis",
+  "era": "日本",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "松尾芭蕉的手中的书",
+    "松尾芭蕉的外套"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.0,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#4a3d5c",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "松尾芭蕉，1644年生，1694年去世。他写俳句，旅行记题为《奥之细道》。",
+    "topics": [
+      {
+        "title": "俳句",
+        "text": "他以俳句知名。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%BE%E5%B0%BE%E8%8A%AD%E8%95%89"
+      },
+      {
+        "title": "细道",
+        "text": "《奥之细道》是旅行记的书名。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9D%BE%E5%B0%BE%E8%8A%AD%E8%95%89"
+      }
+    ]
+  }
+}

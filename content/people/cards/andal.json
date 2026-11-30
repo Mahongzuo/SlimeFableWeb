@@ -1,0 +1,42 @@
+{
+  "id": "andal",
+  "order": 592,
+  "name": "安达尔",
+  "island": "four-harbors",
+  "era": "泰米尔",
+  "field": "印度教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "安达尔的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.61,
+    "build": 0.78,
+    "skin": "#a56b45",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "dress",
+    "cloth": "#2f4a44",
+    "age": "young"
+  },
+  "story": {
+    "intro": "安达尔是泰米尔阿尔瓦尔诗人中的一位，传统把她放在公元八、九世纪。",
+    "topics": [
+      {
+        "title": "阿尔瓦尔",
+        "text": "阿尔瓦尔是泰米尔敬奉毗湿奴的诗人群体。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E8%BE%BE%E5%B0%94"
+      },
+      {
+        "title": "年代",
+        "text": "传统把她放在八、九世纪。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E8%BE%BE%E5%B0%94"
+      }
+    ]
+  }
+}

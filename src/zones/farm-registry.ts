@@ -1,3 +1,4 @@
+import {playCue} from '../audio/effects';
 import {scorchCropMaterial} from '../magic/scorch-material';
 import {CROP_META, CROPS, ITEMS, type PlantStyle} from '../life/catalog';
 import {
@@ -9,9 +10,10 @@ import {
 } from '../life/cultivation';
 import {burnWeeds, growth, phase, plant, water} from '../life/farming';
 import {addItem, ensureHome, type LifeData} from '../life/state';
-import {addHomeXp, recordHomeAction} from '../life/unlocks';
+import {addHomeXp} from '../life/unlocks';
+import {recordRoutineAction} from '../life/daily-routine';
 import type {SwingAreaEvent} from '../slime/combat';
-import type {Vec} from '../slime/types';
+import {firstBattleContact,type Vec} from '../slime/types';
 import type {Interactable, PlayerHandle} from './types';
 
 export interface FarmPlotSpec {
@@ -175,6 +177,7 @@ export class FarmRegistry {
     if (!live) return false;
     const t = Date.now();
     if (!plant(this.host.life, plotId, seedId, t)) return false;
+    playCue('plant');
     const home = ensureHome(this.host.life);
     home.lastSeed = seedId;
     water(this.host.life, plotId, t, this.player?.element ?? 1, () => 1);
@@ -259,11 +262,26 @@ export class FarmRegistry {
     this.plots.delete(id);
   }
 
+  /** A pulse skimming over a planted bed can physically touch the crop canopy. */
+  primaryContact(from:Vec,to:Vec,radius:number,limit:number){
+    let first:ReturnType<typeof firstBattleContact>;
+    for(const {spec} of this.plots.values()){
+      if(!this.host.life.plots[spec.id])continue;
+      const y=spec.y+(spec.soilOffsetY??0)+.32;
+      if(Math.min(from[1],to[1])>y+.45+radius||Math.max(from[1],to[1])<spec.y)continue;
+      const reach=Math.min(spec.width,spec.depth)*.5;
+      if(Math.abs(spec.x-from[0])>reach+radius+Math.abs(to[0]-from[0])||Math.abs(spec.z-from[2])>reach+radius+Math.abs(to[2]-from[2]))continue;
+      first=firstBattleContact(from,to,radius,[{id:0,center:[spec.x,y,spec.z],radius:reach}],first?.t??limit)??first;
+    }
+    return first;
+  }
+
   /** Called when the slime swings an elemental combo attack; returns count of plots affected. */
   hitArea(
     ev: SwingAreaEvent,
     now: number,
     onReaction?: (plotPos: Vec, outcome: ElementAttackOutcome) => void,
+    blocked?: (from:Vec,to:Vec)=>boolean,
   ): number {
     let hitCount = 0;
     const fLen = Math.hypot(ev.forward[0], ev.forward[2]) || 1;
@@ -292,7 +310,7 @@ export class FarmRegistry {
       const along = toX * fx + toZ * fz;
       const side = Math.abs(toX * fz - toZ * fx);
 
-      const inHit = dist <= 0.85
+      const inHit = ev.contact ? dist<=ev.radius && !blocked?.(ev.origin,[worldClosestX,s.y,worldClosestZ]) : dist <= 0.85
         || (ev.exec === 'AoE' && dist <= ev.radius + 1.2)
         || (along > -0.45 && along <= reach && side <= Math.max(ev.radius + 0.85, reach * 0.78));
       if (!inHit) continue;
@@ -303,7 +321,7 @@ export class FarmRegistry {
       live.key = '';
       this.draw(live);
       if (!outcome.destroyed) {
-        recordHomeAction(this.host.life, this.host.dayKey(), 'element', 1);
+        recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       }
       onReaction?.([s.x, s.y + (s.soilOffsetY ?? 0.1), s.z], outcome);
     }
@@ -432,16 +450,17 @@ export class FarmRegistry {
 
     if (ph === 'ripe' && !s!.pollinated && this.player?.element === 1) {
       const res = pollinatePlot(this.host.life, spec.id, t, Math.random);
-      recordHomeAction(this.host.life, this.host.dayKey(), 'element', 1);
+      recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast(res.rare ? '🍃✨ 风属性授粉成功！催生出金色稀有变异植株！' : '🍃 风拂过花田完成了授粉，下次再试试变异吧', 3000);
       if (res.rare) this.player?.mood('Happy', 1.2);
     } else if (ph === 'ripe' || ph === 'withered') {
       const r = harvestEnhanced(this.host.life, spec.id, t, Math.random, spec.extraYield ?? 0);
       if (r && r.n) {
+        playCue('harvest');
         addHomeXp(this.host.life, r.rare ? 16 : 8);
-        const ev = recordHomeAction(this.host.life, this.host.dayKey(), 'harvest', 1);
+        const ev = recordRoutineAction(this.host.life, 'farm_harvest', 1, this.host.dayKey());
         this.player?.toast(
-          `${r.rare ? '✨ 金色丰收！' : '收获 '}${ITEMS[r.item].icon} ${ITEMS[r.item].name} ×${r.n}${r.bonusCoins ? ` +${r.bonusCoins} 🐚` : ''}${ev.completedTasks.length ? ' · 手账完成！' : ''}`,
+          `${r.rare ? '✨ 金色丰收！' : '收获 '}${ITEMS[r.item].icon} ${ITEMS[r.item].name} ×${r.n}${r.bonusCoins ? ` +${r.bonusCoins} 🐚` : ''}${ev.completedTasks.length ? ' · 今日日常完成！' : ''}`,
           3200,
         );
         this.player?.mood('Happy', 1.2);
@@ -449,16 +468,16 @@ export class FarmRegistry {
     } else if (this.player?.element === 2 && (s!.weeds || !s!.warmBoost)) {
       if (s!.weeds) burnWeeds(this.host.life, spec.id, t);
       applyWarmBoost(this.host.life, spec.id, t);
-      recordHomeAction(this.host.life, this.host.dayKey(), 'element', 1);
+      recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast('🔥☀️ 火属性暖阳已激活，成长速度 +35%！', 2800);
     } else if (this.player?.element === 1 && !s!.pollinated) {
       const res = pollinatePlot(this.host.life, spec.id, t, Math.random);
-      recordHomeAction(this.host.life, this.host.dayKey(), 'element', 1);
+      recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast(res.rare ? '🍃✨ 授粉成功！植株泛起金色星光（变异）！' : '🍃 已用微风授粉', 2800);
     } else if (t >= s!.watered) {
       water(this.host.life, spec.id, t, this.player?.element ?? 1, spec.noWeeds ? () => 1 : Math.random);
-      recordHomeAction(this.host.life, this.host.dayKey(), 'water', 1);
-      if (this.player?.element === 0) recordHomeAction(this.host.life, this.host.dayKey(), 'element', 1);
+      recordRoutineAction(this.host.life, 'farm_water', 1, this.host.dayKey());
+      if (this.player?.element === 0) recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast(this.player?.element === 0 ? '💧 水属性浇透了（湿润翻倍）' : '💧 浇好水了');
     }
     this.host.save();

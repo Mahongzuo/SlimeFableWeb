@@ -1,0 +1,49 @@
+{
+  "id": "chai-rong",
+  "order": 172,
+  "name": "后周世宗柴荣",
+  "island": "cangque",
+  "era": "五代",
+  "field": "帝王",
+  "aliases": [
+    "柴荣",
+    "周世宗"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "铁灰袍与短须",
+    "厚肩朝冠"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.12,
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1c140f",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#4a4e52",
+    "trim": "#d8c7a4",
+    "accent": "#8d3a32",
+    "accessory": "sash",
+    "tool": "scroll",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《旧五代史》写周世宗名荣，页上有柴。",
+    "topics": [
+      {
+        "title": "名荣",
+        "text": "这一页写世宗名荣。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E4%BA%94%E4%BB%A3%E5%8F%B2/%E5%8D%B7114"
+      },
+      {
+        "title": "柴",
+        "text": "同一页写到柴。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E4%BA%94%E4%BB%A3%E5%8F%B2/%E5%8D%B7114"
+      }
+    ]
+  }
+}

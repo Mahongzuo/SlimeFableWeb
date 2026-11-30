@@ -1,0 +1,47 @@
+{
+  "id": "rubens",
+  "order": 923,
+  "name": "彼得·保罗·鲁本斯",
+  "island": "atlantis",
+  "era": "安特卫普",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "彼得·保罗·鲁本斯的调色板",
+    "彼得·保罗·鲁本斯的围巾"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#5c4a32",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "彼得·保罗·鲁本斯，1577年生，1640年在安特卫普去世。他经营一间大画室。",
+    "topics": [
+      {
+        "title": "安特卫普",
+        "text": "他的画室在安特卫普。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BD%BC%E5%BE%97%C2%B7%E4%BF%9D%E7%BD%97%C2%B7%E9%B2%81%E6%9C%AC%E6%96%AF"
+      },
+      {
+        "title": "年份",
+        "text": "1640年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BD%BC%E5%BE%97%C2%B7%E4%BF%9D%E7%BD%97%C2%B7%E9%B2%81%E6%9C%AC%E6%96%AF"
+      }
+    ]
+  }
+}

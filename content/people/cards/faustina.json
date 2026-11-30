@@ -1,0 +1,43 @@
+{
+  "id": "faustina",
+  "order": 653,
+  "name": "福蒂纳",
+  "island": "four-harbors",
+  "era": "波兰",
+  "field": "基督教",
+  "aliases": [
+    "福蒂纳·科瓦尔斯卡"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "福蒂纳的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "accessory": "none",
+    "dress": "habit",
+    "cloth": "#1c2830",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "福蒂纳·科瓦尔斯卡，1905年生，1938年去世。她是波兰修女，在克拉科夫的修道院留下日记。",
+    "topics": [
+      {
+        "title": "克拉科夫",
+        "text": "她的修道院在克拉科夫。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8A%99%E4%B8%9D%E6%B1%80"
+      },
+      {
+        "title": "日记",
+        "text": "她留下的是日记，不是公开的讲义。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8A%99%E4%B8%9D%E6%B1%80"
+      }
+    ]
+  }
+}

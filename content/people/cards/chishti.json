@@ -1,0 +1,49 @@
+{
+  "id": "chishti",
+  "order": 703,
+  "name": "奇什蒂",
+  "island": "four-harbors",
+  "era": "阿杰梅尔",
+  "field": "伊斯兰教",
+  "aliases": [
+    "穆因丁·奇什蒂"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "奇什蒂的念珠",
+    "奇什蒂的长袍"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.84,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#4a4034",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "穆因丁·奇什蒂，1141年生，1236年去世。他安葬在阿杰梅尔。奇什蒂耶以他为名。",
+    "topics": [
+      {
+        "title": "阿杰梅尔",
+        "text": "他的陵墓在阿杰梅尔。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%A9%86%E5%9B%A0%E4%B8%81%C2%B7%E5%A5%87%E4%BB%80%E6%8F%90"
+      },
+      {
+        "title": "道门",
+        "text": "奇什蒂耶从他这一支传开。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%A9%86%E5%9B%A0%E4%B8%81%C2%B7%E5%A5%87%E4%BB%80%E6%8F%90"
+      }
+    ]
+  }
+}

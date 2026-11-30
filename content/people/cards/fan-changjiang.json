@@ -1,0 +1,49 @@
+{
+  "id": "fan-changjiang",
+  "order": 327,
+  "name": "范长江",
+  "island": "cangque",
+  "era": "现代",
+  "field": "新闻",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "行旅帽与短须",
+    "褐外套围着围巾"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 0.94,
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4034",
+    "trim": "#d2c4a4",
+    "accent": "#efe6d4",
+    "accessory": "scarf",
+    "tool": "book",
+    "beard": "short",
+    "skin": "#c08868",
+    "hairColor": "#1a120e",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写范长江，1909年至1970年。",
+    "topics": [
+      {
+        "title": "页首年份",
+        "text": "页首写1909年—1970年。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E8%8C%83%E9%95%B7%E6%B1%9F"
+      },
+      {
+        "title": "页上的称呼",
+        "text": "同页称他为中国新闻记者。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E8%8C%83%E9%95%B7%E6%B1%9F"
+      }
+    ]
+  }
+}

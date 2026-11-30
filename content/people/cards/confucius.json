@@ -1,0 +1,50 @@
+{
+  "id": "confucius",
+  "order": 62,
+  "name": "孔子",
+  "island": "cangque",
+  "era": "春秋",
+  "field": "思想",
+  "aliases": [
+    "孔丘",
+    "Confucius"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高冠与长须",
+    "玄色深衣与卷轴"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 1.05,
+    "face": "long",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#c8c2b4",
+    "beard": "long",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#241e1c",
+    "trim": "#d7c48a",
+    "accent": "#f3ecdf",
+    "accessory": "sash",
+    "tool": "scroll",
+    "brows": "level",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "中国哲学书电子化计划收有《论语》，第一篇是《学而》。",
+    "topics": [
+      {
+        "title": "一部论语",
+        "text": "《论语》在电子化计划中单列成书。",
+        "source": "https://ctext.org/analects"
+      },
+      {
+        "title": "学而时习",
+        "text": "《学而》篇的页面可以单独打开。",
+        "source": "https://ctext.org/analects/xue-er"
+      }
+    ]
+  }
+}

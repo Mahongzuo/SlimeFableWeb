@@ -1,0 +1,40 @@
+{
+  "id": "columba",
+  "order": 666,
+  "name": "高隆邦",
+  "island": "four-harbors",
+  "era": "艾奥纳",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高隆邦的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#3d3428",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "高隆邦大约521年生，597年去世。他从爱尔兰到艾奥纳，在那里建修道院。",
+    "topics": [
+      {
+        "title": "艾奥纳",
+        "text": "修道院建在艾奥纳岛。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E7%A7%91%E4%BC%A6%E5%B7%B4"
+      },
+      {
+        "title": "爱尔兰",
+        "text": "他从爱尔兰出发。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E7%A7%91%E4%BC%A6%E5%B7%B4"
+      }
+    ]
+  }
+}

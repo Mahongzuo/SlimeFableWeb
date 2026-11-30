@@ -1,0 +1,40 @@
+{
+  "id": "takuan",
+  "order": 542,
+  "name": "泽庵宗彭",
+  "island": "four-harbors",
+  "era": "江户",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.88,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#3d3428",
+    "accessory": "none",
+    "tool": "scroll",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "泽庵宗彭，1573年生，1645年去世。他是临济宗僧人，和当时的武士有书信来往。",
+    "topics": [
+      {
+        "title": "临济",
+        "text": "他属于临济宗。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B3%BD%E5%BA%B5%E5%AE%97%E5%BD%AD"
+      },
+      {
+        "title": "书信",
+        "text": "他给武士写过信。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B3%BD%E5%BA%B5%E5%AE%97%E5%BD%AD"
+      }
+    ]
+  }
+}

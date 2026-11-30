@@ -3,6 +3,8 @@
  * Zero external audio assets; safe in headless & SSR environments; includes throttle & persistent mute.
  */
 
+import {output} from '../audio/mix';
+
 const MUTE_KEY = 'slimefable.combatAudioMuted';
 
 function readMute(): boolean {
@@ -16,6 +18,7 @@ export class CombatAudio {
   private ctx: AudioContext | null = null;
   private noiseBuf: AudioBuffer | null = null;
   private master: GainNode | null = null;
+  private ambientVolume:GainNode|null=null;
   private airGain: GainNode | null = null;
   private airLevel = 0.08;
   private throttles = new Map<string, number>();
@@ -27,6 +30,7 @@ export class CombatAudio {
     this._muted = v;
     writeMute(v);
     if (this.master && this.ctx) {
+      this.ambientVolume?.gain.setTargetAtTime(v?0:.72,this.ctx.currentTime,.02);
       this.master.gain.setTargetAtTime(v ? 0 : 0.72, this.ctx.currentTime, 0.02);
     }
   }
@@ -45,7 +49,9 @@ export class CombatAudio {
         const ctx = new AC();
         const master = ctx.createGain();
         master.gain.value = this._muted ? 0 : 0.72;
-        master.connect(ctx.destination);
+        master.connect(output(ctx,'effects'));
+        this.ambientVolume=ctx.createGain();this.ambientVolume.gain.value=master.gain.value;
+        this.ambientVolume.connect(output(ctx,'ambient'));
         this.ctx = ctx;
         this.master = master;
         const len = Math.floor(ctx.sampleRate * 1.6);
@@ -80,7 +86,7 @@ export class CombatAudio {
     const gain = ctx.createGain();
     this.airLevel = mode === 'defense' ? 0.045 : 0.095;
     gain.gain.value = this.airLevel;
-    src.connect(filter).connect(gain).connect(this.master);
+    src.connect(filter).connect(gain).connect(this.ambientVolume!);
     src.start();
     this.airGain = gain;
   }
@@ -189,7 +195,7 @@ export class CombatAudio {
         this.noise(0.11, 0.10, 520, 0.9);
         break;
       case 'thunder':
-        this.tone(920 * j, 340 * j, 0.09, 'square', 0.06, 0, 2200);
+        this.tone(920 * j, 340 * j, 0.09, 'triangle', 0.055, 0, 1600);
         this.noise(0.08, 0.08, 2800, 1.8);
         break;
       case 'dark':
@@ -209,7 +215,7 @@ export class CombatAudio {
       this.tone(360, 110, 0.22, 'sawtooth', 0.13, 0, 1400);
       this.noise(0.22, 0.17, 1300, 0.8);
     } else if (kind === 'chain' || kind === 'ElectroCharge' || kind === 'LightningSwirl') {
-      this.tone(1180, 560, 0.12, 'square', 0.08, 0, 2600);
+      this.tone(1180, 560, 0.12, 'triangle', 0.07, 0, 1800);
       this.tone(1520, 880, 0.11, 'triangle', 0.07, 0.045);
     } else if (kind === 'BreakPoise' || kind === 'break') {
       this.playPoiseBreak();
@@ -277,7 +283,7 @@ export class CombatAudio {
       this.tone(1320, 1760, 0.11, 'triangle', 0.15);
       this.tone(1980, 2420, 0.09, 'sine', 0.10, 0.025);
     } else {
-      this.tone(920, 680, 0.065, 'triangle', 0.11);
+      this.tone(810, 630, 0.075, 'triangle', 0.085);
     }
   }
 

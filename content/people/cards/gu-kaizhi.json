@@ -1,0 +1,45 @@
+{
+  "id": "gu-kaizhi",
+  "order": 27,
+  "name": "顾恺之",
+  "island": "cangque",
+  "era": "东晋",
+  "field": "人物画",
+  "aliases": [
+    "顾长康"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸与方巾",
+    "杏色宽袍和折扇"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.92,
+    "face": "round",
+    "age": "young",
+    "hair": "topknot",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#e7c39a",
+    "trim": "#2c3338",
+    "accent": "#c23b3b",
+    "tool": "fan"
+  },
+  "story": {
+    "intro": "大英博物馆的《女史箴图》传统上归于顾恺之。馆方把这件绢本定在五至七世纪，用来图解张华的《女史箴》。",
+    "topics": [
+      {
+        "title": "衣纹怎么画",
+        "text": "画卷现存九段。衣服用连续、均匀的长线条画出，摆动主要靠衣褶的转折，而不是靠背景。",
+        "source": "https://www.britishmuseum.org/collection/object/A_1903-0408-0-1"
+      },
+      {
+        "title": "它和顾恺之的关系",
+        "text": "博物馆的展览说明写明：这卷画传统上归于大约公元345至406年的顾恺之，现存作品更可能画于公元400至700年之间。张华的原文是写给宫廷女子的劝诫。",
+        "source": "https://www.britishmuseum.org/exhibitions/admonitions-instructress-court-ladies"
+      }
+    ]
+  }
+}

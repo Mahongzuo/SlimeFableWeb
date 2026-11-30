@@ -1,0 +1,49 @@
+{
+  "id": "rembrandt",
+  "order": 85,
+  "name": "伦勃朗",
+  "island": "atlantis",
+  "era": "荷兰黄金时代",
+  "field": "绘画",
+  "aliases": [
+    "Rembrandt van Rijn"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "软帽与短须",
+    "深褐外套"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.08,
+    "face": "round",
+    "age": "elder",
+    "hair": "waves",
+    "hairColor": "#6a5844",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a3424",
+    "trim": "#e6d3a8",
+    "accent": "#1c1c1c",
+    "accessory": "none",
+    "tool": "none",
+    "brows": "bushy",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "阿姆斯特丹国立博物馆把《夜巡》标为伦勃朗 1642 年的油画，布面，编号 SK-C-5。",
+    "topics": [
+      {
+        "title": "一幅群像",
+        "text": "藏品页写这幅画高 379.5 厘米、宽 453.5 厘米，署有 Rembrandt f 1642。穿黑衣的队长在吩咐副官让队伍出发。",
+        "source": "https://www.rijksmuseum.nl/en/collection/object/The-Night-Watch-Militia-Company-of-District-II-under-the-Command-of-Captain-Frans-Banninck-Cocq--3137deb45cd7765f9a76084a16c99544"
+      },
+      {
+        "title": "博物馆的说明",
+        "text": "博物馆的解说页写伦勃朗生于 1606 年、卒于 1669 年，这幅油画作于 1642 年。",
+        "source": "https://www.rijksmuseum.nl/en/story/night-watch-in-detail"
+      }
+    ]
+  }
+}

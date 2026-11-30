@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {IslandHorizon,type HorizonId} from '../horizon';
 import type {Box} from '../../../slime/types';
 import type {GroundSurface,FluidVolume} from '../../../slime/world';
 import type {HomeMeadows} from '../../foliage/grass-ism';
@@ -10,12 +11,15 @@ import {islandMaterials} from './materials';
 import {IslandAssets} from './assets';
 import {coastMargin,toWorld,type SiteMap} from './maps';
 import {inLotusPool,lotusVolumes,lotusLevel} from './lotus-pool';
+import {plantLevel,type PlantLevel} from './plant-detail';
+import {splitIslandCanal} from './island-water';
 
 type Manifest={models:({kind:number;far:boolean;r:number;terrain:boolean}|null)[];districts:number[][];terrains:number[][]};
 type Ground={surface:GroundSurface;n:number;h:Float32Array;w:Int16Array;cover:Uint8Array;fluids:FluidVolume[]};
-type Target=IslandMagicPlant&{mesh:T.InstancedMesh;i:number;matrix:T.Matrix4;color:T.Color;kind:'tree'|'rock'|'wood';box?:Box};
+type Target=IslandMagicPlant&{mesh:T.InstancedMesh;i:number;matrix:T.Matrix4;color:T.Color;kind:'tree'|'rock'|'wood';box?:Box;visualLevel?:PlantLevel;solidGeometry?:T.BufferGeometry};
 type Far={mesh:T.InstancedMesh;i:number;matrix:T.Matrix4;id?:string;color:T.Color};
-type Tile={group:T.Group;plants:Target[]};
+type PlantBatch={type:number;radius:number;plants:Target[];meshes:Map<PlantLevel,T.InstancedMesh>;pending:Set<PlantLevel>};
+type Tile={group:T.Group;plants:Target[];foliage?:PlantBatch[]};
 const matrix=new T.Object3D(),zero=new T.Matrix4().makeScale(0,0,0);
 function rowMatrix(row:number[],i:number){
  matrix.position.fromArray(row,i);matrix.quaternion.fromArray(row,i+4).normalize();
@@ -33,6 +37,8 @@ export class OuterIsland{
  private shadows?:IslandShadows;
  private manifest?:Manifest;
  private root=new T.Group();
+ readonly skyline:IslandHorizon;
+ private horizonReady=false;
  private far=new Map<string,Far[]>();
  private tiles=new Map<string,Tile>();
  private solids=new Map<string,Box[]>();
@@ -46,12 +52,15 @@ export class OuterIsland{
  private queue:{id:string;dist:number;load:()=>Promise<void>}[]=[];
  private retries=new Map<string,number>();
  private lastX=Infinity;private lastZ=Infinity;private lastQuality=-1;
+ private plantX=Infinity;private plantZ=Infinity;private plantQuality=-1;
+ private plantRefresh=new Set<string>();
  private dirty=false;private refreshAt=0;private startAfter=0;
  private props?:Tile;
  private owned:(T.BufferGeometry|T.Material)[]=[];
  boxes:Box[]=[];
  private lotus:FluidVolume[];
  constructor(readonly map:SiteMap,private scene:T.Scene,private service:()=>HomeMeadows|undefined,private ctx:any){
+  this.skyline=new IslandHorizon(scene,map.id as HorizonId,map.center[0],map.center[1],map.yaw);
   this.lotus=map.id==='atlantis'?lotusVolumes(map.center[0],map.center[1]):[];
   this.root.name=map.name;this.root.rotation.y=map.yaw;this.root.position.set(map.center[0],SEA_LEVEL,map.center[1]);
  }
@@ -60,6 +69,9 @@ export class OuterIsland{
   const assets=this.assets=new IslandAssets(this.map.id,signal),shadows=this.shadows=new IslandShadows();
   const manifest=await assets.json<Manifest>('manifest');signal.throwIfAborted();
   const mats=await islandMaterials(this.map,assets,this.ctx,signal,shadows);if(signal.aborted){mats.dispose();return;}
+  for(const m of [...mats.main,mats.plant,mats.crystal,mats.glass,mats.petal,mats.cascade])this.skyline.bind(m);
+  mats.setQuality(this.ctx.U.uGrassDensity?.value??1);
+  shadows.setQuality(this.ctx.U.uGrassDensity?.value??1);
   this.mats=mats;this.manifest=manifest;this.scene.add(this.root);this.root.updateMatrixWorld(true);
   const horizon=await assets.json<Record<string,Record<string,number[]>>>('horizon');signal.throwIfAborted();
   const entries=Object.entries(horizon).sort(([a],[b])=>Number(manifest.models[+b]!.kind===4)-Number(manifest.models[+a]!.kind===4));
@@ -67,11 +79,27 @@ export class OuterIsland{
    const m=manifest.models[+t]!,geo=await assets.geometry(+t,m.kind,m.far);signal.throwIfAborted();
    // Water has an independent pass and membership. Only the detailed site owns its surface.
    if(m.kind===4){
+    const atlantis=this.map.id==='atlantis',localLevel=atlantis?6.5:6.8,level=SEA_LEVEL+localLevel;
+    const {flat,other}=splitIslandCanal(geo,localLevel,atlantis);
+    if(flat&&flat!==geo)this.owned.push(flat);
+    if(other)this.owned.push(other);
     for(const rows of Object.values(groups))for(let i=0;i<rows.length;i+=10){
-      const water=valleyWater(this.ctx,geo,0,SEA_LEVEL+(this.map.id==='atlantis'?6.5:6.8),0,.35,.18,{
-        calm:.61,absorb:this.map.id==='four-harbors'?[.32,.12,.27]:[.52,.15,.17],minReflect:.055,band:{colors:this.map.id==='four-harbors'?[0x9ba98a,0x718e6b,0x548466,0x38674e]:[0x91c8ab,0x58b89a,0x348f7e,0x246865],stops:[.4,2,6]},levelAt:(x,z)=>this.inlandLevel(x,z)});
-      if(this.map.id==='atlantis')mats.tintRingWater(water.material);
-      rowMatrix(rows,i).decompose(water.position,water.quaternion,water.scale);this.root.add(water);
+      for(const [part,canal] of [[flat,true],[flat?other:geo,false]] as const){
+       if(!part)continue;
+       const water=valleyWater(this.ctx,part,0,level,0,.35,.18,{
+         calm:canal?.39:.61,absorb:atlantis?(canal?[.26,.065,.062]:[.52,.15,.17]):[.32,.12,.27],minReflect:canal?.027:.055,
+         band:{colors:atlantis?[0x91c8ab,0x58b89a,0x348f7e,0x246865]:[0x9ba98a,0x718e6b,0x548466,0x38674e],stops:[.4,2,6]},
+         ...(canal?{canalWaves:mats.canalWaves,shoreFoam:.018}:{levelAt:(x:number,z:number)=>this.inlandLevel(x,z)}),
+       });
+       if(canal){
+        water.name=this.map.id+'-canal';
+        water.userData.containsWater=(x:number,z:number)=>Math.abs((this.inlandLevel(x,z)??Infinity)-level)<.002;
+        water.userData.mirrorEnabled=()=>this.lastQuality>=.45&&this.ctx.pipeline.water.uDaylight.value>.18;
+        water.userData.mirrorCadence=2;
+        mats.finishCanal(water.material);
+       }else if(atlantis)mats.tintRingWater(water.material);
+       this.skyline.bind(water.material);rowMatrix(rows,i).decompose(water.position,water.quaternion,water.scale);this.root.add(water);
+      }
     }return;
    }
    const mesh=this.mesh(geo,m.kind,m.r,Object.values(groups).reduce((n,r)=>n+r.length/10,0),m.terrain);
@@ -89,6 +117,7 @@ export class OuterIsland{
    // Geometry can initially be hidden under an already loaded district.
    mesh.userData.visibleCount=visible;mesh.visible=visible>0;mesh.frustumCulled=false;this.root.add(mesh);
   }));
+  this.horizonReady=true;
   await shadows.load(null,mats.depth,signal,{yaw:this.map.yaw,batches:()=>assets.json('shadow-casters'),geometry:t=>{
     const m=manifest.models[t]!;return assets.geometry(t,m.kind,m.far);
   }});
@@ -98,7 +127,11 @@ export class OuterIsland{
   const m=this.mats!,material=kind===2?(r<1.5?m.petal:r>6?m.crystal:m.glass):kind===3?m.glass:kind===5?m.cascade:kind===1?m.plant:terrain?m.land:m.main;
   const mesh=new T.InstancedMesh(geo,material,n);mesh.layers.set(1);mesh.receiveShadow=true;mesh.castShadow=kind<=1;
   if(material===m.petal)mesh.renderOrder=2;
-  if(kind===1)mesh.customDepthMaterial=m.depth;return mesh;
+  if(kind===1){
+   mesh.customDepthMaterial=m.depth;
+   mesh.userData.omitSmallFoliageInMirror=r<2.85;
+  }
+  return mesh;
  }
  private plantId(t:number,r:number[],i:number){return [this.map.id,t,r[i],r[i+1],r[i+2]].join(':');}
  private farVisible(key:string,visible:boolean){
@@ -113,16 +146,19 @@ export class OuterIsland{
  private async loadTile(key:string,signal:AbortSignal){
   const assets=this.assets!,manifest=this.manifest!,rows=await assets.json<Record<string,number[]>>('d'+key);
   const entries=Object.entries(rows).filter(([t])=>manifest.models[+t]!.kind!==4);
-  const geos=await Promise.all(entries.map(([t,r])=>{
+  const geos=await Promise.all(entries.map(async([t,r])=>{
     const m=manifest.models[+t]!,p=toWorld(this.map,r[0],0,r[2]);
     const distant=Math.hypot(p[0]-this.lastX,p[2]-this.lastZ)>135+Math.min(m.r,60);
-    return assets.geometry(+t,m.kind,m.far&&(m.kind===1&&this.lastQuality<.65||distant&&m.terrain));
+    const base=await assets.geometry(+t,m.kind,m.far&&distant&&m.terrain);
+    return {base,far:m.kind===1&&m.far?await assets.geometry(+t,m.kind,true):base};
   }));
   if(signal.aborted||!this.desired.has('d'+key))return;
-  const tile:Tile={group:new T.Group(),plants:[]};
+  const tile:Tile={group:new T.Group(),plants:[],foliage:[]};
   entries.forEach(([t,r],j)=>{
-   const m=manifest.models[+t]!,geo=geos[j],n=r.length/10;
-   const mesh=this.mesh(geo,m.kind,m.r,n,m.terrain);tile.group.add(mesh);
+   const m=manifest.models[+t]!,{base:geo,far}=geos[j],n=r.length/10;
+   const mesh=this.mesh(m.kind===1?far:geo,m.kind,m.r,n,m.terrain);tile.group.add(mesh);
+   const batch:PlantBatch|undefined=m.kind===1?{type:+t,radius:m.r,plants:[],meshes:new Map([[3,mesh]]),pending:new Set()}:undefined;
+   if(batch)tile.foliage!.push(batch);
    if(m.kind===1&&!geo.boundingBox)geo.computeBoundingBox();
    for(let k=0;k<n;k++){
     const i=k*10,mat=rowMatrix(r,i);mesh.setMatrixAt(k,mat);
@@ -130,14 +166,55 @@ export class OuterIsland{
     if(m.kind===1){
      const [x,y,z]=toWorld(this.map,r[i],r[i+1],r[i+2]),id=this.plantId(+t,r,i);
      const bounds=geo.boundingBox!,height=Math.max(.25,(bounds.max.y-bounds.min.y)*r[i+3]*r[i+8]),radius=Math.min(6,Math.max(.35,m.r*r[i+3]*.48));
-     const p:Target={id,x,y,z,height,radius,kind:'tree',mesh,i:k,matrix:mat.clone(),color:colorOf(r[i+9])};
+     const p:Target={id,x,y,z,height,radius,kind:'tree',mesh,i:k,matrix:mat.clone(),color:colorOf(r[i+9]),solidGeometry:geo};
      if(height>3.6&&bounds.min.y<1&&radius>1)p.box={name:'岛上树干',min:[x-.19,y,z-.19],max:[x+.19,y+height*.62,z+.19]};
-     this.plants.set(id,p);tile.plants.push(p);this.apply(p);
+     this.plants.set(id,p);tile.plants.push(p);batch!.plants.push(p);this.apply(p);
     }
    }
    mesh.computeBoundingSphere();
   });
   this.farVisible(key,false);this.tiles.set(key,tile);this.root.add(tile.group);this.dirty=true;
+  this.updateFoliageTile(key,tile,this.plantX,this.plantZ,this.plantQuality);
+ }
+ private updateFoliageTile(key:string,tile:Tile,x:number,z:number,quality:number){
+  const assets=this.assets;if(!assets)return;
+  for(const batch of tile.foliage??[]){
+   const needed=new Set<PlantLevel>();
+   // In deep shade, keep one batch per plant type and district. The nearest shrubs still keep their silhouette.
+   let nightLevel:PlantLevel|undefined;
+   if(quality===.35)nightLevel=batch.plants.some(p=>(p.x-x)**2+(p.z-z)**2<54**2)?1:3;
+   const levels=batch.plants.map(p=>{
+    const level=nightLevel??plantLevel(Math.hypot(p.x-x,p.z-z),quality,p.visualLevel);
+    p.visualLevel=level;
+    if(level<3&&!batch.meshes.has(level))needed.add(level);
+    return level;
+   });
+   for(const level of needed){
+    if(batch.pending.has(level))continue;
+    batch.pending.add(level);
+    const detail=level===0?'high':level===2?'middle':undefined;
+    assets.geometry(batch.type,1,false,detail).then(geo=>{
+     if(this.tiles.get(key)!==tile)return;
+     const mesh=this.mesh(geo,1,batch.radius,batch.plants.length,false);
+     mesh.count=0;mesh.visible=false;mesh.name='island-foliage-lod-'+level;
+     batch.meshes.set(level,mesh);tile.group.add(mesh);
+     this.plantRefresh.add(key);
+    }).catch(e=>{if(this.tiles.get(key)===tile)console.warn(this.map.name,'植被精度分包',e);});
+   }
+   const selected=levels.map(level=>{
+    while(!batch.meshes.has(level))level=(level+1) as PlantLevel;
+    return batch.meshes.get(level)!;
+   });
+   if(batch.plants.every((p,i)=>p.mesh===selected[i]))continue;
+   for(const mesh of batch.meshes.values())mesh.count=0;
+   batch.plants.forEach((p,i)=>{
+    const mesh=selected[i];p.mesh=mesh;p.i=mesh.count++;this.apply(p,false);
+   });
+   for(const mesh of batch.meshes.values()){
+    mesh.visible=mesh.count>0;
+    if(mesh.visible){mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor!.needsUpdate=true;mesh.computeBoundingSphere();}
+   }
+  }
  }
  private async loadGround(key:string,n:number,signal:AbortSignal){
   const raw=await this.assets!.read('g'+key);
@@ -196,10 +273,11 @@ export class OuterIsland{
   });
  }
  plantsNear(x:number,z:number,r:number){return [...this.plants.values()].filter(p=>Math.hypot(p.x-x,p.z-z)<r+p.radius*.6);}
- private apply(p:Target){
+ private apply(p:Target,upload=true){
   const [burn,frost,broken]=this.states.get(p.id)??[0,0,false];
-  p.mesh.setColorAt(p.i,tint(p.color,burn,frost));p.mesh.instanceColor!.needsUpdate=true;
-  p.mesh.setMatrixAt(p.i,broken?zero:p.matrix);p.mesh.instanceMatrix.needsUpdate=true;
+  p.mesh.setColorAt(p.i,tint(p.color,burn,frost));
+  p.mesh.setMatrixAt(p.i,broken?zero:p.matrix);
+  if(upload){p.mesh.instanceColor!.needsUpdate=true;p.mesh.instanceMatrix.needsUpdate=true;}
  }
  paintPlant(id:string,b:number,f:number,broken=false){
    if(!id.startsWith(this.map.id+':'))return;
@@ -210,7 +288,7 @@ export class OuterIsland{
  solid(id:string){
   const p=this.plants.get(id);if(!p)return;
   this.root.updateMatrixWorld(true);
-  return {geom:p.mesh.geometry,m:p.matrix.clone().premultiply(p.mesh.matrixWorld)};
+  return {geom:p.solidGeometry??p.mesh.geometry,m:p.matrix.clone().premultiply(p.mesh.matrixWorld)};
  }
  private garden(){
   if(this.props)return;
@@ -243,7 +321,9 @@ export class OuterIsland{
   for(const id of this.emptyGrass)if(!keep.has(id))this.emptyGrass.delete(id);
  }
  update(x:number,z:number,q:number){
-  if(coastMargin(this.map,x,z)>900){if(this.controller){this.clear();return true;}return false;}
+  const inset=900-coastMargin(this.map,x,z);
+  this.skyline.update(inset,this.horizonReady,performance.now());
+  if(inset<0){if(this.controller){this.clear();return true;}return false;}
   const now=performance.now();
   if(!this.controller){
    if(now<this.startAfter)return false;
@@ -251,6 +331,26 @@ export class OuterIsland{
    this.start(signal).catch(e=>{if(!signal.aborted){console.error(this.map.name,e);this.clear();this.startAfter=performance.now()+2500;}});
   }
   if(!this.manifest)return false;
+  const camera=this.ctx.camera?.position,px=camera?.x??x,pz=camera?.z??z;
+  const daylight=this.ctx.pipeline.water.uDaylight.value;
+  // At low light the leaf texture supplies the silhouette; reserve dense crowns for visible daylight.
+  const lowLightThreshold=this.plantQuality===.35 ? .22 : .16;
+  const twilightThreshold=this.plantQuality===.6 ? .55 : .48;
+  let plantQuality=q;
+  if(q>=.65){
+   if(daylight<lowLightThreshold)plantQuality=.35;
+   else if(daylight<twilightThreshold)plantQuality=.6;
+  }
+  if(q!==this.lastQuality){this.mats?.setQuality(q);this.shadows?.setQuality(q);}
+  if(Math.hypot(px-this.plantX,pz-this.plantZ)>5||plantQuality!==this.plantQuality){
+   this.plantX=px;this.plantZ=pz;this.plantQuality=plantQuality;
+   for(const [key,tile] of this.tiles)this.updateFoliageTile(key,tile,px,pz,plantQuality);
+  }else{
+   for(const key of this.plantRefresh){
+    const tile=this.tiles.get(key);if(tile)this.updateFoliageTile(key,tile,px,pz,plantQuality);
+   }
+  }
+  this.plantRefresh.clear();
   const signal=this.controller.signal;
   if(Math.hypot(x-this.lastX,z-this.lastZ)>12||q!==this.lastQuality||[...this.retries.values()].some(t=>t<=now)){
    this.lastX=x;this.lastZ=z;this.lastQuality=q;this.desired.clear();this.queue=[];this.dirty=true;
@@ -295,6 +395,7 @@ export class OuterIsland{
   for(const child of tile.group.children)if(child.userData.releaseWater)child.userData.releaseWater();else (child as T.InstancedMesh).dispose();
  }
  clear(){
+  this.horizonReady=false;this.skyline.reset();
   this.controller?.abort();this.controller=undefined;this.assets?.clear();this.manifest=undefined;this.assets=undefined;
   for(const tile of this.tiles.values())this.remove(tile);this.tiles.clear();if(this.props)this.remove(this.props);this.props=undefined;
   for(const m of this.owned)m.dispose();this.owned=[];
@@ -302,7 +403,7 @@ export class OuterIsland{
   for(const drop of this.grass.values())drop();this.grass.clear();this.emptyGrass.clear();
   this.scene.userData.outerShadows?.delete(this.shadows);this.shadows?.dispose();this.shadows=undefined;
   this.mats?.dispose();this.mats=undefined;this.far.clear();this.solids.clear();this.grounds.clear();this.plants.clear();
-  this.lastX=Infinity;this.boxes=[];this.desired.clear();this.pending.clear();this.queue=[];this.retries.clear();this.dirty=false;
+  this.lastX=Infinity;this.plantX=Infinity;this.plantQuality=-1;this.plantRefresh.clear();this.boxes=[];this.desired.clear();this.pending.clear();this.queue=[];this.retries.clear();this.dirty=false;
  }
 }
 

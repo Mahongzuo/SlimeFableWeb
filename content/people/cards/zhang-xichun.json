@@ -1,0 +1,40 @@
+{
+  "id": "zhang-xichun",
+  "order": 472,
+  "name": "张锡纯",
+  "island": "cangque",
+  "era": "清末民初",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "长髯",
+    "赭袍抱书"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.96,
+    "hair": "topknot",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#7a4a30",
+    "tool": "book",
+    "beard": "long",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "张锡纯，1860年生于河北盐山，1933年去世。他行医，把医案收成《医学衷中参西录》。",
+    "topics": [
+      {
+        "title": "盐山人",
+        "text": "他是河北盐山人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%A0%E9%94%A1%E7%BA%AF"
+      },
+      {
+        "title": "书名",
+        "text": "医案集名为《医学衷中参西录》。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BC%A0%E9%94%A1%E7%BA%AF"
+      }
+    ]
+  }
+}

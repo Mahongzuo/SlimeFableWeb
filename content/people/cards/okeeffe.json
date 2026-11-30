@@ -1,0 +1,47 @@
+{
+  "id": "okeeffe",
+  "order": 943,
+  "name": "乔治亚·欧姬芙",
+  "island": "atlantis",
+  "era": "新墨西哥",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "乔治亚·欧姬芙的调色板",
+    "乔治亚·欧姬芙的长发"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.84,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3e4a3a",
+    "accessory": "necklace",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "乔治亚·欧姬芙，1887年生，1986年去世。她后来住在新墨西哥，画花和荒漠里的骨头。",
+    "topics": [
+      {
+        "title": "新墨西哥",
+        "text": "晚年她住在新墨西哥。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B9%94%E6%B2%BB%E4%BA%9A%C2%B7%E5%A5%A5%E5%9F%BA%E5%A4%AB"
+      },
+      {
+        "title": "题材",
+        "text": "花和骨头是她常画的东西。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B9%94%E6%B2%BB%E4%BA%9A%C2%B7%E5%A5%A5%E5%9F%BA%E5%A4%AB"
+      }
+    ]
+  }
+}

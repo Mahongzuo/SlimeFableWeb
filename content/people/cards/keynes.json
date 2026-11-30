@@ -1,0 +1,41 @@
+{
+  "id": "keynes",
+  "order": 403,
+  "name": "约翰·梅纳德·凯恩斯",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "经济",
+  "aliases": [
+    "凯恩斯"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "高个短髭",
+    "藏青西装持板"
+  ],
+  "look": {
+    "height": 1.9,
+    "build": 1.05,
+    "hair": "waves",
+    "dress": "suit",
+    "cloth": "#243044",
+    "tool": "slate",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "约翰·梅纳德·凯恩斯，1883年生于剑桥，1946年去世。他在剑桥大学国王学院任教，也在英国财政部任过职。",
+    "topics": [
+      {
+        "title": "剑桥",
+        "text": "他长期属于剑桥大学国王学院。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E6%A2%85%E7%BA%B3%E5%BE%B7%C2%B7%E5%87%AF%E6%81%A9%E6%96%AF"
+      },
+      {
+        "title": "通论",
+        "text": "1936年，他出版《就业、利息和货币通论》。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E6%A2%85%E7%BA%B3%E5%BE%B7%C2%B7%E5%87%AF%E6%81%A9%E6%96%AF"
+      }
+    ]
+  }
+}

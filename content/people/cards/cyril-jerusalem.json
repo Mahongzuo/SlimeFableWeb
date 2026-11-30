@@ -1,0 +1,47 @@
+{
+  "id": "cyril-jerusalem",
+  "order": 116,
+  "name": "耶路撒冷的济利禄",
+  "island": "four-harbors",
+  "era": "古代晚期",
+  "field": "基督教",
+  "aliases": [
+    "Cyril of Jerusalem"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白须与深色头巾",
+    "赭袍与卷轴"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.86,
+    "face": "round",
+    "age": "elder",
+    "hair": "waves",
+    "hairColor": "#ddd6c8",
+    "beard": "long",
+    "cap": "turban",
+    "dress": "habit",
+    "cloth": "#8a4030",
+    "trim": "#f0e6d4",
+    "accent": "#f7f3ea",
+    "accessory": "beads",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "新教堂网站收有耶路撒冷的济利禄的教理讲稿。",
+    "topics": [
+      {
+        "title": "教理讲稿",
+        "text": "这一页题为 Catechetical Lectures，作者是 Cyril of Jerusalem。",
+        "source": "https://www.newadvent.org/fathers/3101.htm"
+      },
+      {
+        "title": "讲稿不是信札",
+        "text": "页名写的是教理讲稿。",
+        "source": "https://www.newadvent.org/fathers/3101.htm"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "gauss",
+  "order": 127,
+  "name": "高斯",
+  "island": "atlantis",
+  "era": "十九世纪",
+  "field": "数学",
+  "aliases": [
+    "Carl Friedrich Gauss"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "侧分白发",
+    "深绒外套与书"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.02,
+    "face": "round",
+    "age": "elder",
+    "hair": "parted",
+    "hairColor": "#e4e0d8",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a2a38",
+    "trim": "#f4f1ea",
+    "accent": "#c2a15a",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "数学史档案的传记题名写高斯生于 1777 年、卒于 1855 年，并另有生卒海报。",
+    "topics": [
+      {
+        "title": "传记上的年份",
+        "text": "传记页标题写着 1777 到 1855。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/"
+      },
+      {
+        "title": "生卒海报",
+        "text": "同一档案有他的生卒海报。",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/poster/lived/"
+      }
+    ]
+  }
+}

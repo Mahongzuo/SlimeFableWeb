@@ -1,0 +1,40 @@
+{
+  "id": "gendun-drup",
+  "order": 530,
+  "name": "根敦朱巴",
+  "island": "four-harbors",
+  "era": "明",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.94,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#6b3a2a",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "根敦朱巴，1391年生，1474年去世。他建扎什伦布寺，后来被追认为第一世达赖喇嘛。",
+    "topics": [
+      {
+        "title": "扎什伦布",
+        "text": "扎什伦布寺由他建立。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%B9%E6%95%A6%E6%9C%B1%E5%B7%B4"
+      },
+      {
+        "title": "追认",
+        "text": "第一世达赖喇嘛是后来追认的称号。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%B9%E6%95%A6%E6%9C%B1%E5%B7%B4"
+      }
+    ]
+  }
+}

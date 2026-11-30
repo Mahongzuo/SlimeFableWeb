@@ -1,0 +1,49 @@
+{
+  "id": "jane-austen",
+  "order": 81,
+  "name": "简·奥斯汀",
+  "island": "atlantis",
+  "era": "英国摄政时期",
+  "field": "小说",
+  "aliases": [
+    "Jane Austen"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "发髻与胸针",
+    "浅色长裙与书"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.8,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "young",
+    "hair": "bun",
+    "hairColor": "#6a4a32",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#e7d7c3",
+    "trim": "#f7f4ee",
+    "accent": "#8d3b4a",
+    "accessory": "brooch",
+    "tool": "book",
+    "brows": "arched",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "英文维基文库收有奥斯汀的《傲慢与偏见》和《爱玛》。",
+    "topics": [
+      {
+        "title": "傲慢与偏见",
+        "text": "《傲慢与偏见》的文库页写到 Austen。",
+        "source": "https://en.wikisource.org/wiki/Pride_and_Prejudice"
+      },
+      {
+        "title": "爱玛",
+        "text": "《爱玛》在文库中另有一页。",
+        "source": "https://en.wikisource.org/wiki/Emma"
+      }
+    ]
+  }
+}

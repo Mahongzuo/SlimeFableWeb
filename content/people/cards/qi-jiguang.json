@@ -1,0 +1,50 @@
+{
+  "id": "qi-jiguang",
+  "order": 215,
+  "name": "戚继光",
+  "island": "cangque",
+  "era": "明",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽短须",
+    "石青短褐与书册"
+  ],
+  "look": {
+    "height": 1.79,
+    "build": 1.04,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#3d5c6e",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "left",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《明史》卷二百十二把戚继光和俞大猷列在一卷。",
+    "topics": [
+      {
+        "title": "卷中的戚继光",
+        "text": "这一卷列着戚继光。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7212"
+      },
+      {
+        "title": "同卷的俞大猷",
+        "text": "同一卷也列着俞大猷。",
+        "source": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7212"
+      }
+    ]
+  }
+}

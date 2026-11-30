@@ -1,0 +1,50 @@
+{
+  "id": "princess-wencheng",
+  "order": 192,
+  "name": "文成公主",
+  "island": "cangque",
+  "era": "唐",
+  "field": "后妃与女主",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "辫发披风",
+    "赭色短衣与手杖"
+  ],
+  "look": {
+    "height": 1.65,
+    "build": 0.92,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "young",
+    "hair": "braids",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "mantle",
+    "dress": "tunic",
+    "cloth": "#c46a4a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "pendant",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#d7a888"
+  },
+  "story": {
+    "intro": "维基文库两唐书的吐蕃传都写到文成公主。",
+    "topics": [
+      {
+        "title": "旧唐书",
+        "text": "旧唐书写太宗以文成公主妻之。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B7196%E4%B8%8A"
+      },
+      {
+        "title": "新唐书",
+        "text": "新唐书吐蕃传也写到文成公主。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%B0%E5%94%90%E6%9B%B8/%E5%8D%B7216%E4%B8%8A"
+      }
+    ]
+  }
+}

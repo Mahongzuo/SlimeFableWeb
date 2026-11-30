@@ -1,0 +1,47 @@
+{
+  "id": "garibaldi",
+  "order": 802,
+  "name": "加里波第",
+  "island": "atlantis",
+  "era": "意大利",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "加里波第的短外套",
+    "加里波第的腰间的带子"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.76,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "加里波第参与意大利统一，1882年去世。穿红衫的志愿军用他的名字被人记住。",
+    "topics": [
+      {
+        "title": "统一",
+        "text": "他参与的是意大利的统一。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9C%B1%E5%A1%9E%E4%BD%A9%C2%B7%E5%8A%A0%E9%87%8C%E6%B3%A2%E7%AC%AC"
+      },
+      {
+        "title": "红衫",
+        "text": "红衫是志愿军的标记。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9C%B1%E5%A1%9E%E4%BD%A9%C2%B7%E5%8A%A0%E9%87%8C%E6%B3%A2%E7%AC%AC"
+      }
+    ]
+  }
+}

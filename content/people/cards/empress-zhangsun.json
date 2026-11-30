@@ -1,0 +1,49 @@
+{
+  "id": "empress-zhangsun",
+  "order": 182,
+  "name": "长孙皇后",
+  "island": "cangque",
+  "era": "唐",
+  "field": "后妃与女主",
+  "aliases": [
+    "长孙氏"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "浅色长裙",
+    "发髻与胸针"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "young",
+    "hair": "bun",
+    "hairColor": "#3a2a1c",
+    "cap": "none",
+    "dress": "ruqun",
+    "cloth": "#f0d8c8",
+    "trim": "#f7f4ee",
+    "accent": "#8d3a32",
+    "accessory": "brooch",
+    "tool": "book",
+    "brows": "arched",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》后妃传写文德皇后长孙氏。",
+    "topics": [
+      {
+        "title": "长孙氏",
+        "text": "这一页写文德皇后长孙氏。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B751"
+      },
+      {
+        "title": "后妃传",
+        "text": "她的事迹收在《旧唐书》后妃传。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B751"
+      }
+    ]
+  }
+}

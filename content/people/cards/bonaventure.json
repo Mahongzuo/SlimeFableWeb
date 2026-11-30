@@ -1,0 +1,47 @@
+{
+  "id": "bonaventure",
+  "order": 77,
+  "name": "圣文德",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "基督教",
+  "aliases": [
+    "波拿文都拉",
+    "Bonaventure"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "棕色兜帽",
+    "念珠与书"
+  ],
+  "look": {
+    "height": 1.75,
+    "face": "oval",
+    "age": "mature",
+    "hair": "tonsure",
+    "hairColor": "#4a3a2a",
+    "beard": "short",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#7a4e32",
+    "trim": "#f0e2c4",
+    "accent": "#f7f3ea",
+    "accessory": "beads",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科把这一条题为 Bonaventure。新教堂的天主教百科题为圣文德。",
+    "topics": [
+      {
+        "title": "哲学百科",
+        "text": "斯坦福哲学百科有一篇题为 Bonaventure 的专条。",
+        "source": "https://plato.stanford.edu/entries/bonaventure/"
+      },
+      {
+        "title": "天主教百科",
+        "text": "新教堂的天主教百科把同一人题为 St. Bonaventure。",
+        "source": "https://www.newadvent.org/cathen/02648c.htm"
+      }
+    ]
+  }
+}

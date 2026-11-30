@@ -1,0 +1,40 @@
+{
+  "id": "vivekananda",
+  "order": 597,
+  "name": "辨喜",
+  "island": "four-harbors",
+  "era": "孟加拉",
+  "field": "印度教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "辨喜的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "辨喜，1863年生，1902年去世。他是罗摩克里希纳的弟子，1893年到芝加哥参加世界宗教议会。",
+    "topics": [
+      {
+        "title": "师承",
+        "text": "他师从罗摩克里希纳。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%BE%A8%E5%96%9C"
+      },
+      {
+        "title": "芝加哥",
+        "text": "1893年，他在芝加哥的世界宗教议会上发言。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%BE%A8%E5%96%9C"
+      }
+    ]
+  }
+}

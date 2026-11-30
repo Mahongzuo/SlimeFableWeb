@@ -1,0 +1,41 @@
+{
+  "id": "yu-qiaqing",
+  "order": 489,
+  "name": "虞洽卿",
+  "island": "cangque",
+  "era": "民国",
+  "field": "实业",
+  "aliases": [
+    "和德"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "宽额短髭",
+    "藏青三件套"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.16,
+    "hair": "parted",
+    "face": "round",
+    "dress": "suit",
+    "cloth": "#2a3650",
+    "beard": "moustache",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "虞洽卿，1867年生于浙江镇海，1945年在重庆去世。名和德。他在上海经营航运，公司名为三北轮埠公司。",
+    "topics": [
+      {
+        "title": "镇海人",
+        "text": "他是浙江镇海人。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%99%9E%E6%B4%BD%E5%8D%BF"
+      },
+      {
+        "title": "三北",
+        "text": "三北轮埠公司是他的航运字号。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%99%9E%E6%B4%BD%E5%8D%BF"
+      }
+    ]
+  }
+}

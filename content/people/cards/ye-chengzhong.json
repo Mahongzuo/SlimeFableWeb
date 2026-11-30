@@ -1,0 +1,41 @@
+{
+  "id": "ye-chengzhong",
+  "order": 488,
+  "name": "叶澄衷",
+  "island": "cangque",
+  "era": "清末",
+  "field": "商业",
+  "aliases": [
+    "成忠"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸短髯",
+    "茶褐袍"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.12,
+    "hair": "parted",
+    "face": "round",
+    "dress": "cross-robe",
+    "cloth": "#8a6a40",
+    "beard": "short",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "叶澄衷，1840年生于浙江镇海，1899年在上海去世。名成忠。他在上海经商，临终捐出家产办学，学校后来称为澄衷学堂。",
+    "topics": [
+      {
+        "title": "镇海人",
+        "text": "他是浙江镇海人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%B6%E6%BE%84%E8%A1%B7"
+      },
+      {
+        "title": "学堂",
+        "text": "他捐资办的学校，后来称为澄衷学堂。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%B6%E6%BE%84%E8%A1%B7"
+      }
+    ]
+  }
+}

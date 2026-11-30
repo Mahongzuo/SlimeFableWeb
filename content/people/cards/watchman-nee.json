@@ -1,0 +1,47 @@
+{
+  "id": "watchman-nee",
+  "order": 750,
+  "name": "倪柝声",
+  "island": "four-harbors",
+  "era": "上海",
+  "field": "宗教与社会",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "倪柝声的西装",
+    "倪柝声的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.0,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "倪柝声，1903年生，1972年去世。他提倡地方教会，这一系也称小群。",
+    "topics": [
+      {
+        "title": "地方教会",
+        "text": "他主张按城市成立地方教会。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%80%AA%E6%9F%9D%E5%A3%B0"
+      },
+      {
+        "title": "年份",
+        "text": "1972年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%80%AA%E6%9F%9D%E5%A3%B0"
+      }
+    ]
+  }
+}

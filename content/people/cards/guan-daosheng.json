@@ -1,0 +1,52 @@
+{
+  "id": "guan-daosheng",
+  "order": 293,
+  "name": "管道升",
+  "island": "cangque",
+  "era": "元",
+  "field": "书画",
+  "aliases": [
+    "管道昇"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "幂罩圆髻",
+    "浅碧披巾与笔"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.92,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "veil",
+    "dress": "shawl",
+    "cloth": "#9aaf9a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "brush",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库收有管道昇写给中峰的信，署女弟子管氏道昇。",
+    "topics": [
+      {
+        "title": "作者管道昇",
+        "text": "这一页的作者署管道昇。",
+        "source": "https://zh.wikisource.org/wiki/%E7%AE%A1%E9%81%93%E6%98%87%E8%87%B4%E4%B8%AD%E5%B3%B0%E5%92%8C%E5%B0%9A%E5%B0%BA%E7%89%98"
+      },
+      {
+        "title": "女弟子管氏",
+        "text": "信里署女弟子管氏道昇。",
+        "source": "https://zh.wikisource.org/wiki/%E7%AE%A1%E9%81%93%E6%98%87%E8%87%B4%E4%B8%AD%E5%B3%B0%E5%92%8C%E5%B0%9A%E5%B0%BA%E7%89%98"
+      }
+    ]
+  }
+}

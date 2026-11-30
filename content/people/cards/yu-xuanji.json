@@ -1,0 +1,52 @@
+{
+  "id": "yu-xuanji",
+  "order": 276,
+  "name": "鱼玄机",
+  "island": "cangque",
+  "era": "唐",
+  "field": "文学",
+  "aliases": [
+    "幼微"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "风帽长发",
+    "淡紫披巾与书册"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.86,
+    "presentation": "feminine",
+    "face": "long",
+    "age": "young",
+    "hair": "long",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "hood",
+    "dress": "shawl",
+    "cloth": "#8a6a98",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "beads",
+    "tool": "book",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《全唐诗》写鱼玄机，字幼微，一字蕙兰。",
+    "topics": [
+      {
+        "title": "字幼微",
+        "text": "本卷写鱼玄机，字幼微，一字蕙兰。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%A8%E5%94%90%E8%A9%A9/%E5%8D%B7804"
+      },
+      {
+        "title": "喜读书",
+        "text": "同页写她喜读书，有才思。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%A8%E5%94%90%E8%A9%A9/%E5%8D%B7804"
+      }
+    ]
+  }
+}

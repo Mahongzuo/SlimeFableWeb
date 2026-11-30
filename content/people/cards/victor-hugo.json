@@ -1,0 +1,49 @@
+{
+  "id": "victor-hugo",
+  "order": 133,
+  "name": "雨果",
+  "island": "atlantis",
+  "era": "十九世纪",
+  "field": "小说",
+  "aliases": [
+    "Victor Hugo"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "白发与满腮胡",
+    "深色外套与书"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 1.08,
+    "face": "round",
+    "age": "elder",
+    "hair": "waves",
+    "hairColor": "#e6e2da",
+    "beard": "long",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2a2420",
+    "trim": "#f2efe8",
+    "accent": "#8d2430",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "bushy",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "英文维基文库收有雨果的《悲惨世界》和《巴黎圣母院》。",
+    "topics": [
+      {
+        "title": "悲惨世界",
+        "text": "文库有一页题为 Les Misérables。",
+        "source": "https://en.wikisource.org/wiki/Les_Mis%C3%A9rables"
+      },
+      {
+        "title": "巴黎圣母院",
+        "text": "《巴黎圣母院》的英文页题为 The Hunchback of Notre Dame。",
+        "source": "https://en.wikisource.org/wiki/Notre-Dame_de_Paris"
+      }
+    ]
+  }
+}

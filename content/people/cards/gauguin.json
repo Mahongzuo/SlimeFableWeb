@@ -1,0 +1,47 @@
+{
+  "id": "gauguin",
+  "order": 932,
+  "name": "保罗·高更",
+  "island": "atlantis",
+  "era": "塔希提",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "保罗·高更的调色板",
+    "保罗·高更的围巾"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#4a3d5c",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "保罗·高更，1848年生，1903年在马克萨斯群岛去世。他后来到塔希提作画。",
+    "topics": [
+      {
+        "title": "塔希提",
+        "text": "他后来在塔希提作画。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BF%9D%E7%BD%97%C2%B7%E9%AB%98%E6%9B%B4"
+      },
+      {
+        "title": "年份",
+        "text": "1903年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BF%9D%E7%BD%97%C2%B7%E9%AB%98%E6%9B%B4"
+      }
+    ]
+  }
+}

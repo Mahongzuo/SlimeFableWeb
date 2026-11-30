@@ -1,0 +1,42 @@
+{
+  "id": "ren-bonian",
+  "order": 441,
+  "name": "任伯年",
+  "island": "cangque",
+  "era": "清末",
+  "field": "书画",
+  "aliases": [
+    "任颐"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "无冠短髯",
+    "月白袍持笔"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.88,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#d5e4ea",
+    "tool": "brush",
+    "beard": "short",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "任伯年，1840年生于浙江山阴，1896年在上海去世。名颐，字伯年。他是海上画派的画家。",
+    "topics": [
+      {
+        "title": "名字",
+        "text": "名颐，字伯年。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BB%BB%E4%BC%AF%E5%B9%B4"
+      },
+      {
+        "title": "上海",
+        "text": "他后来在上海卖画，1896年在那里去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BB%BB%E4%BC%AF%E5%B9%B4"
+      }
+    ]
+  }
+}

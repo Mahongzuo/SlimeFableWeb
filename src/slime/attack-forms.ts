@@ -1,18 +1,18 @@
+import type {DirectionalLight} from 'three';
 import type {Vec} from './types';
+import type {ElementFlight} from './element-combat';
 import {
-  DUST_PALETTE, StreamTube, VfxKit, crescentGeo, helixRibbonGeo, rockGeo, shardGeo, stoneBoxGeo, streamProfile,
+  DUST_PALETTE, StreamTube, VfxKit, WATER_COLORS, rockGeo, shardGeo, stoneBoxGeo, streamProfile,
   type Rgb,
 } from './vfx-kit';
 
 /**
- * Bespoke normal-attack forms. Volt keeps the swept plasma ribbon in slash-vfx.ts; every other element
- * attacks with a body of its own instead of a recoloured arc:
+ * Bespoke normal-attack forms. Wind and Volt use the swept ribbons in slash-vfx.ts.
  *
  *   Water    "流"  liquid tubes   : jet -> serpent whip -> twin-helix geyser -> triple arcing wave crash
  *   Fire     "炸"  eroding blasts : jab burst -> rolling triple blast -> flame pillar -> ring-of-fire nova
  *   Dark     "蚀"  rifts in space : single tear -> triple claw marks -> cross tear -> collapsing void shell
  *   Physical "重"  solid stone    : rock fist -> hook -> erupting pillar -> falling hammer block
- *   Wind     "疾"  (adds to ribbon): crescents that leave the blade and fly -> rising helix cyclone
  *
  * Everything is authored in the attacker's local frame: +Z forward, +Y up, origin at the slime's feet.
  */
@@ -41,6 +41,9 @@ interface FormInstance {
   steps: Step[];
   cy: number;
   sy: number;
+  flight?: ElementFlight;
+  flightFront?: readonly [number, number];
+  flightPose?: number;
 }
 
 const rand = Math.random;
@@ -53,28 +56,39 @@ const backOut = (x: number) => {
 };
 
 // Particle sprite shapes owned by slash-vfx.ts: 0 glow, 1 star, 2 droplet, 3 leaf, 4 ember, 5 volt, 6 void wisp, 7 rock chip.
-const WATER = {core: [0.92, 0.99, 1.0], main: [0.06, 0.56, 0.98], accent: [0.42, 0.95, 1.0]} as const;
-const WIND = {core: [0.95, 1.0, 0.97], main: [0.52, 1.0, 0.78], accent: [0.82, 1.0, 0.66]} as const;
 const FIRE = {core: [1.0, 0.94, 0.58], main: [0.98, 0.36, 0.03], edge: [0.78, 0.07, 0.01], accent: [1.0, 0.76, 0.12]} as const;
 const DARK = {core: [0.96, 0.78, 1.0], main: [0.38, 0.12, 0.68], accent: [0.98, 0.22, 0.68]} as const;
 const ROCK = {core: [1.0, 0.99, 0.94], main: [0.92, 0.74, 0.36], edge: [0.56, 0.38, 0.14]} as const;
+
+// Contact points in each existing form's local (height, forward) coordinates.
+const flightFronts:Readonly<Partial<Record<number,readonly ((readonly [number,number])|undefined)[]>>>={
+  0:[[.34,1.92]],
+  2:[[.38,1.20],[.40,1.25]],
+};
+
+// Forward offset of the authored strike center from its local effect root.
+const placedOffsets:Readonly<Partial<Record<number,readonly number[]>>>={
+  0:[0,1.12,1.1,1.75],
+  2:[0,0,1.15,0],
+  4:[1.15,1.15,1.16,0],
+};
 
 export class AttackFormSystem {
   private kit: VfxKit;
   private list: FormInstance[] = [];
   private clock = 0;
 
-  constructor(private T: any, private root: any, private emit: (p: FormParticle) => void) {
-    this.kit = new VfxKit(T);
+  constructor(private T: any, private root: any, private emit: (p: FormParticle) => void, sun?: DirectionalLight) {
+    this.kit = new VfxKit(T, sun);
   }
 
   get active(): number {
     return this.list.length;
   }
 
-  /** Plays the element's form for one combo step. Returns false for elements that have none (Volt). */
-  play(element: number, comboIndex: number, origin: Vec, forward: Vec, duration: number): boolean {
-    if (element === 3 || element < 0 || element > 5) return false;
+  /** Plays the element's form for one combo step. Returns false for elements that use ribbons. */
+  play(element: number, comboIndex: number, origin: Vec, forward: Vec, duration: number, mode?:{flight?:ElementFlight; fixed?:boolean; mirrorSweep?:boolean}): boolean {
+    if (element === 1 || element === 3 || element < 0 || element > 5) return false;
     const fl = Math.hypot(forward[0], forward[2]) || 1;
     const yaw = Math.atan2(forward[0] / fl, forward[2] / fl);
     const anchor = new this.T.Group();
@@ -82,8 +96,21 @@ export class AttackFormSystem {
     anchor.rotation.y = yaw;
     const inst: FormInstance = {anchor, age: 0, life: duration + 0.45, follow: duration, steps: [], cy: Math.cos(yaw), sy: Math.sin(yaw)};
     const combo = ((comboIndex % 4) + 4) % 4;
-    if (element === 0) this.water(inst, combo, duration);
-    else if (element === 1) this.wind(inst, combo, duration);
+    const front=flightFronts[element]?.[combo];
+    if(mode?.flight&&front){
+      inst.flight=mode.flight;
+      inst.flightFront=front;
+      inst.flightPose=element===0?duration*.45*.93:duration*.45*(combo===0?.72:1.15)+(combo===0?.02:.071);
+      anchor.name=`element-flight-${element}-${combo}`;
+      this.placeFlight(inst);
+    }else if(mode?.fixed){
+      const offset=placedOffsets[element]?.[combo]??0;
+      inst.follow=-1;
+      anchor.position.x-=inst.sy*offset;
+      anchor.position.z-=inst.cy*offset;
+      anchor.name=`element-placement-${element}-${combo}`;
+    }
+    if (element === 0) this.water(inst, combo, duration, mode?.mirrorSweep ? -1 : 1);
     else if (element === 2) this.fire(inst, combo, duration);
     else if (element === 4) this.dark(inst, combo, duration);
     else this.physical(inst, combo, duration);
@@ -95,16 +122,20 @@ export class AttackFormSystem {
 
   update(dt: number, followOrigin?: Vec) {
     this.clock += dt;
+    if (this.list.length) this.kit.syncWaterLight();
     for (let i = this.list.length - 1; i >= 0; i--) {
       const inst = this.list[i];
-      inst.age += dt;
-      if (inst.age >= inst.life) {
+      const previous=inst.age;
+      inst.age+=dt;
+      if(inst.flight?.state==='flying')inst.age=Math.min(inst.age,inst.flightPose!);
+      if (inst.age >= inst.life||inst.flight?.state==='cancelled') {
         this.kit.release(inst.anchor);
         this.list.splice(i, 1);
         continue;
       }
-      if (followOrigin && inst.age <= inst.follow) inst.anchor.position.set(followOrigin[0], followOrigin[1], followOrigin[2]);
-      for (const step of inst.steps) step(inst.age, dt);
+      if(inst.flight)this.placeFlight(inst);
+      else if (followOrigin && inst.age <= inst.follow) inst.anchor.position.set(followOrigin[0], followOrigin[1], followOrigin[2]);
+      for (const step of inst.steps) step(inst.age, inst.age-previous);
     }
   }
 
@@ -119,6 +150,13 @@ export class AttackFormSystem {
   }
 
   // ---------------------------------------------------------------- shared building blocks
+
+  private placeFlight(inst:FormInstance){
+    const flight=inst.flight!,[height,front]=inst.flightFront!;
+    const [x,y,z]=flight.position;
+    const offset=flight.state==='flying'?Math.min(front,flight.travelled+.16):front;
+    inst.anchor.position.set(x-inst.sy*offset,y-height,z-inst.cy*offset);
+  }
 
   private mesh(inst: FormInstance, geo: any, mat: any, order = 25, parent?: any) {
     const m = new this.T.Mesh(geo, mat);
@@ -152,8 +190,9 @@ export class AttackFormSystem {
     inst.life = Math.max(inst.life, t0 + life + 0.02);
     inst.steps.push(age => {
       const t = (age - t0) / life;
-      m.visible = t >= 0 && t < 1;
+      m.visible = t >= 0 && t < 1 && (!inst.flight || inst.flight.state==='contact' && inst.flight.floor!==undefined);
       if (!m.visible) return;
+      if(inst.flight)m.position.y=inst.flight.floor!-inst.anchor.position.y+lift;
       mat.uniforms.uTime.value = this.clock;
       mat.uniforms.uProgress.value = mode === 0 || mode === 4 ? t : easeOut(t / 0.45, 2);
       mat.uniforms.uFade.value = mode === 0 || mode === 4 ? 1 : 1 - easeIn((t - 0.55) / 0.45, 1.5);
@@ -203,7 +242,7 @@ export class AttackFormSystem {
       const k = speed * (0.3 + rand() * 0.9);
       this.puff(inst, at, [dir[0] * k + Math.cos(a) * lat, dir[1] * k + 1 + rand() * 2.6, dir[2] * k + Math.sin(a) * lat], {
         life: 0.4 + rand() * 0.35, size: i % 4 === 0 ? 1.3 + rand() * 0.6 : 0.7 + rand() * 0.6, shape: i % 4 === 0 ? 0 : 2,
-        grav: i % 4 === 0 ? -1.5 : -11, drag: i % 4 === 0 ? 3 : 0.9, from: WATER.core, to: WATER.main,
+        grav: i % 4 === 0 ? -1.5 : -11, drag: i % 4 === 0 ? 3 : 0.9, from: WATER_COLORS.foam, to: WATER_COLORS.mid,
       });
     }
     inst.life = Math.max(inst.life, born + life + 0.02);
@@ -223,7 +262,7 @@ export class AttackFormSystem {
     });
   }
 
-  private water(inst: FormInstance, combo: number, dur: number) {
+  private water(inst: FormInstance, combo: number, dur: number, sweepSide: number) {
     const T = this.T;
     const hit = dur * 0.45;
     const stream = (segs: number, flow: number, rep: number) => {
@@ -251,7 +290,7 @@ export class AttackFormSystem {
           o[1] = 0.34 + Math.sin(s * 7 - wob) * 0.03 * s;
           o[2] = 0.22 + s * L;
         }, u => prof(u) * girth);
-        if (!splashed && age >= hit) {
+        if (!splashed && age >= hit && (!inst.flight||inst.flight.state==='contact')) {
           splashed = true;
           this.splash(inst, [0, 0.34, 0.22 + L], 9, 3.4, [0, 0.2, 1], 0.9);
         }
@@ -272,7 +311,7 @@ export class AttackFormSystem {
         const girth = Math.min(1, (head - tail) / 0.22);
         const path = (s: number, o: number[]) => {
           const th = (-82 + 164 * s) * Math.PI / 180;
-          o[0] = Math.sin(th) * R;
+          o[0] = Math.sin(th) * R * sweepSide;
           o[1] = 0.36 + Math.sin(s * 9.5 - age * 14) * 0.13 * (0.4 + 0.6 * s);
           o[2] = 0.10 + Math.cos(th) * R * 0.95;
         };
@@ -284,7 +323,7 @@ export class AttackFormSystem {
           while (acc >= 1) {
             acc -= 1;
             this.puff(inst, [o[0], o[1], o[2]], [(rand() - 0.5) * 1.5, 1 + rand() * 2, (rand() - 0.5) * 1.5], {
-              life: 0.35 + rand() * 0.3, size: 0.7 + rand() * 0.6, shape: 2, grav: -10, drag: 1, from: WATER.core, to: WATER.main,
+              life: 0.35 + rand() * 0.3, size: 0.7 + rand() * 0.6, shape: 2, grav: -10, drag: 1, from: WATER_COLORS.foam, to: WATER_COLORS.mid,
             });
           }
         }
@@ -298,7 +337,7 @@ export class AttackFormSystem {
       const helices = [0, 1].map(k => ({...stream(30, 7.5, 7), k}));
       const helixProf = streamProfile(0.07, 0.9);
       let crowned = false;
-      this.decal(inst, 0, 1.0, 0, z0, [1.2, 1.5, 1.6], [0.1, 0.55, 1.0], hit * 0.4, 0.5);
+      this.decal(inst, 0, 1.0, 0, z0, WATER_COLORS.foam, WATER_COLORS.mid, hit * 0.4, 0.5);
       inst.steps.push(age => {
         const head = Math.max(0.03, easeOut(age / hit, 2.5));
         const tail = Math.min(head - 0.02, easeIn((age - hit * 1.35) / (inst.life - hit * 1.35), 1.4));
@@ -319,7 +358,7 @@ export class AttackFormSystem {
             o[2] = z0 + Math.sin(a) * r;
           }, u => helixProf(u) * girth);
         }
-        if (!crowned && age >= hit) {
+        if (!crowned && age >= hit && (!inst.flight||inst.flight.state==='contact')) {
           crowned = true;
           this.splash(inst, [0, 1.8, z0], 12, 2.4, [0, 0.9, 0], 1.5);
         }
@@ -332,7 +371,7 @@ export class AttackFormSystem {
       const burst = stream(14, 8.0, 2);
       burst.tube.geo.setDrawRange(0, 0);
       let landed = false;
-      this.decal(inst, 0, 1.75, 0, zl, [1.2, 1.5, 1.6], [0.1, 0.55, 1.0], hit, 0.55);
+      this.decal(inst, 0, 1.75, 0, zl, WATER_COLORS.foam, WATER_COLORS.mid, hit, 0.55);
       inst.steps.push(age => {
         for (const st of streams) {
           st.mat.uniforms.uTime.value = this.clock;
@@ -347,106 +386,18 @@ export class AttackFormSystem {
             o[2] = 0.10 + (zl - 0.10) * s;
           }, u => st.prof(u) * girth);
         }
-        if (!landed && age >= hit) {
+        if (!landed && age >= hit && (!inst.flight||inst.flight.state==='contact')) {
           landed = true;
           this.splash(inst, [0, 0.12, zl], 16, 3.0, [0, 1, 0], 1.8);
         }
         const bt = (age - hit) / 0.42;
-        if (bt > 0 && bt < 1) {
+        if (bt > 0 && bt < 1 && (!inst.flight||inst.flight.state==='contact')) {
           burst.tube.geo.setDrawRange(0, Infinity);
           burst.mat.uniforms.uTime.value = this.clock;
           const h = 1.15 * Math.sin(Math.PI * Math.pow(bt, 0.7));
           burst.tube.update(0, 1, (s, o) => { o[0] = 0; o[1] = 0.02 + s * Math.max(0.05, h); o[2] = zl; },
             u => 0.26 * (1 - 0.55 * u) * (1 - bt * 0.5) * (u > 0.9 ? Math.sqrt(Math.max(0, 1 - ((u - 0.9) / 0.1) ** 2)) : 1));
         } else burst.tube.geo.setDrawRange(0, 0);
-      });
-    }
-  }
-
-  // ---------------------------------------------------------------- 1 WIND (in addition to the hairline ribbon)
-
-  private wind(inst: FormInstance, combo: number, dur: number) {
-    const T = this.T;
-    const hit = dur * 0.45;
-    const crescent = (roll: number, t0: number, o: {y0?: number; rise?: number; reach?: number; size?: number; x?: number; pitch?: number} = {}) => {
-      const size = o.size ?? 1;
-      const mat = this.kit.wind({lines: 3, flow: 5.5, body: 0.2});
-      const holder = new T.Group();
-      holder.rotation.z = roll;
-      inst.anchor.add(holder);
-      const m = this.mesh(inst, crescentGeo(T, 1.0 * size, 0.38 * size, 2.5, 28, 0.05 * size), mat, 26, holder);
-      // Leading edge lifted, so a flat blade still shows its face to a camera behind and above the slime.
-      m.rotation.x = o.pitch ?? -0.42;
-      const life = 0.34;
-      holder.visible = false;
-      inst.life = Math.max(inst.life, t0 + life + 0.02);
-      inst.steps.push(age => {
-        const t = (age - t0) / life;
-        holder.visible = t >= 0 && t < 1;
-        if (!holder.visible) return;
-        const fly = easeOut(t, 2.2);
-        holder.position.set(o.x ?? 0, (o.y0 ?? 0.38) + (o.rise ?? 0) * fly, 0.85 + (o.reach ?? 1.9) * fly);
-        m.scale.setScalar(0.78 + 0.5 * fly);
-        mat.uniforms.uTime.value = this.clock;
-        mat.uniforms.uAlpha.value = Math.pow(1 - t, 1.2) * Math.min(1, t / 0.08);
-      });
-    };
-    const leaves = (count: number, y: number) => {
-      for (let i = 0; i < count; i++) {
-        this.puff(inst, [(rand() - 0.5) * 0.9, y + (rand() - 0.5) * 0.4, 1.0 + rand() * 0.5], [(rand() - 0.5) * 2, 0.3 + rand(), 4 + rand() * 4], {
-          life: 0.3 + rand() * 0.25, size: 0.7 + rand() * 0.6, shape: i % 3 === 0 ? 1 : 3, grav: 0.6, drag: 2.4,
-          swirl: (rand() < 0.5 ? -1 : 1) * 6, spin: 12, from: WIND.core, to: WIND.accent,
-        });
-      }
-    };
-
-    if (combo === 0) {
-      crescent(0.2, hit * 0.7);
-      leaves(6, 0.4);
-    } else if (combo === 1) {
-      crescent(0.62, hit * 0.6);
-      crescent(-0.62, hit * 0.6 + 0.035);
-      leaves(8, 0.45);
-    } else if (combo === 2) {
-      crescent(Math.PI * 0.5, hit * 0.6, {rise: 0.9, reach: 1.5, y0: 0.5, pitch: 0});
-      crescent(Math.PI * 0.5, hit * 0.6 + 0.05, {rise: 0.55, reach: 1.1, y0: 0.4, size: 0.7, pitch: 0});
-      leaves(8, 0.8);
-    } else {
-      // Finisher: three tapes wind up around the slime into a short-lived cyclone.
-      const t0 = hit * 0.5, life = 0.52;
-      const holder = new T.Group();
-      holder.position.y = 0.05;
-      inst.anchor.add(holder);
-      const mats: any[] = [];
-      for (let k = 0; k < 3; k++) {
-        const mat = this.kit.wind({lines: 2, flow: 6.5, body: 0.2});
-        mats.push(mat);
-        this.mesh(inst, helixRibbonGeo(T, {turns: 1.25, height: 1.9, r0: 0.45, r1: 1.35, width: 0.28, phase: k * Math.PI * 2 / 3, flare: 1.4}), mat, 26, holder);
-      }
-      holder.visible = false;
-      inst.life = Math.max(inst.life, t0 + life + 0.02);
-      let spun = false;
-      inst.steps.push((age, dt) => {
-        const t = (age - t0) / life;
-        holder.visible = t >= 0 && t < 1;
-        if (!holder.visible) return;
-        holder.rotation.y -= dt * 13;
-        const grow = easeOut(t / 0.4, 2);
-        holder.scale.set(0.5 + 0.5 * grow, 0.35 + 0.65 * grow, 0.5 + 0.5 * grow);
-        for (const mat of mats) {
-          mat.uniforms.uTime.value = this.clock;
-          mat.uniforms.uAlpha.value = Math.min(1, t / 0.1) * Math.pow(1 - t, 1.1);
-        }
-        if (!spun) {
-          spun = true;
-          for (let i = 0; i < 18; i++) {
-            const a = (i / 18) * Math.PI * 2;
-            const r = 0.5 + rand() * 0.7;
-            this.puff(inst, [Math.cos(a) * r, 0.15 + rand() * 0.5, Math.sin(a) * r], [-Math.sin(a) * 4.5, 1.6 + rand() * 1.6, Math.cos(a) * 4.5], {
-              life: 0.5 + rand() * 0.3, size: 0.8 + rand() * 0.6, shape: i % 3 === 0 ? 1 : 3, grav: 0.8, drag: 1.5, swirl: 6, spin: 16, from: WIND.core, to: WIND.accent,
-            });
-          }
-        }
       });
     }
   }

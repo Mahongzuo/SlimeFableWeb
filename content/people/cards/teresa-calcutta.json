@@ -1,0 +1,49 @@
+{
+  "id": "teresa-calcutta",
+  "order": 39,
+  "name": "加尔各答的德肋撒",
+  "island": "four-harbors",
+  "era": "当代",
+  "field": "慈善修会",
+  "aliases": [
+    "Mother Teresa",
+    "德肋撒修女"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "白纱与蓝边",
+    "瘦小身材和念珠"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.72,
+    "face": "long",
+    "age": "elder",
+    "presentation": "feminine",
+    "hair": "bun",
+    "hairColor": "#d9d4cc",
+    "cap": "veil",
+    "dress": "dress",
+    "cloth": "#f7f7f5",
+    "trim": "#2f5f9a",
+    "accent": "#c0c6cc",
+    "accessory": "beads",
+    "tool": "none",
+    "skin": "#e0b89a"
+  },
+  "story": {
+    "intro": "1979年的诺贝尔和平奖授给加尔各答的德肋撒。奖词写的是：为受苦的人送去帮助。",
+    "topics": [
+      {
+        "title": "仁爱传教修女会",
+        "text": "诺贝尔奖官网的事实页说，她创立了仁爱传教修女会，在加尔各答为孤儿、麻风病人和临终者建立住处，工作也延伸到其他地方。",
+        "source": "https://www.nobelprize.org/prizes/peace/1979/teresa/facts/"
+      },
+      {
+        "title": "离开学校之后",
+        "text": "当年的新闻稿说，大约三十年前她离开加尔各答一所罗马公教女子学校的教职，到城市最穷的人中间工作。她所领导的修会后来扩展到印度其他城市和世界别处。",
+        "source": "https://www.nobelprize.org/prizes/peace/1979/press-release/"
+      }
+    ]
+  }
+}

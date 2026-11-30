@@ -1,0 +1,52 @@
+{
+  "id": "lu-jiuyuan",
+  "order": 255,
+  "name": "陆九渊",
+  "island": "cangque",
+  "era": "宋",
+  "field": "思想",
+  "aliases": [
+    "子静"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "束发方巾",
+    "月白短衣与折扇"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.96,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "tunic",
+    "cloth": "#e4e0d4",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《宋史》写陆九渊，字子静。",
+    "topics": [
+      {
+        "title": "字子静",
+        "text": "本传写陆九渊，字子静。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7434"
+      },
+      {
+        "title": "问天地",
+        "text": "同页写他三四岁时问父亲，天地何所穷际。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7434"
+      }
+    ]
+  }
+}

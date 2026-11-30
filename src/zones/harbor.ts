@@ -1,4 +1,5 @@
 import {MathUtils} from 'three';
+import {homeSurfaceMaterial} from '../home/architecture-surfaces';
 import {riverCenter, riverLevel} from '../home/waterway';
 import {gardenRoads, getNativeTreeSpots} from '../home/garden-regions';
 import {coastalSeabedHeightAt, coastExtensionAt} from '../world/island-coast';
@@ -59,7 +60,7 @@ export const harbor: ZoneBuilder = z => {
     pier.name = 'fishing-pier';
     root.add(pier);
     function timber(geometry: any, color: number, dx: number, y: number, dz: number) {
-      const mesh = new T.Mesh(geometry, z.toon(color));
+      const mesh = new T.Mesh(geometry, homeSurfaceMaterial('timber', color));
       mesh.position.set(x + dx * toward, y, zz + dz);
       mesh.castShadow = mesh.receiveShadow = true;
       pier.add(mesh);
@@ -73,8 +74,37 @@ export const harbor: ZoneBuilder = z => {
       timber(new T.CylinderGeometry(.095, .12, top - foot, 9),0x76624e,dx,(top + foot) / 2,dz);
       timber(new T.TorusGeometry(.113, .024, 5, 10), 0xb6a07d, dx, floor + .30, dz).rotation.x = Math.PI / 2;
     }
-    root.add(signpost(z,x-2.15*toward,zz+1.2,Math.PI/2*toward,label,id==='fish-harbor-pier'?'H 启航':'垂钓'));
-    return fishingSpot(z,id,[x,floor,zz],[toward,0],id==='fish-harbor-pier'?'canal':'waterfall',castPoint);
+    if (id === 'fish-harbor-pier') {
+      const bx = x - 1.7, bz = zz - 1.35, base = z.ground(bx, bz);
+      const bollard = new T.Group();
+      bollard.name = 'harbor-sail-bollard';
+      bollard.position.set(bx, base, bz);
+      const stone = homeSurfaceMaterial('stone', 0x5e5852);
+      const wood = homeSurfaceMaterial('timber', 0x81644b);
+      const bronze = z.toon(0xc69e5b);
+      const lantern = new T.MeshStandardMaterial({color: 0xffebb0, emissive: 0xffc668, emissiveIntensity: 0.72, roughness: 0.35});
+      const footDepth = Math.min(base, z.ground(bx - .35, bz), z.ground(bx + .35, bz), z.ground(bx, bz - .35), z.ground(bx, bz + .35)) - base - .14;
+      const plinth = new T.Mesh(new T.CylinderGeometry(.36, .42, .22 - footDepth, 8), stone);
+      plinth.position.y = (.22 + footDepth) / 2;
+      plinth.castShadow = plinth.receiveShadow = true;
+      const post = new T.Mesh(new T.CylinderGeometry(.13, .16, 1.15, 10), wood);
+      post.position.y = .22 + .575;
+      post.castShadow = post.receiveShadow = true;
+      const collar = new T.Mesh(new T.TorusGeometry(.165, .028, 6, 12), bronze);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = .88;
+      const cap = new T.Mesh(new T.CylinderGeometry(.22, .26, .09, 8), bronze);
+      cap.position.y = 1.42;
+      const glow = new T.Mesh(new T.CylinderGeometry(.13, .13, .22, 8), lantern);
+      glow.position.y = 1.57;
+      const roof = new T.Mesh(new T.ConeGeometry(.27, .18, 8), stone);
+      roof.position.y = 1.77;
+      bollard.add(plinth, post, collar, cap, glow, roof);
+      root.add(bollard);
+    }
+    root.add(signpost(z,x-2.15*toward,zz+1.2,Math.PI/2*toward,label,id==='fish-harbor-pier'?'F 登船 / 垂钓':'垂钓'));
+    const spotStand: [number, number, number] = id === 'fish-harbor-pier' ? [x + .68 * toward, floor, zz] : [x, floor, zz];
+    return fishingSpot(z,id,spotStand,[toward,0],id==='fish-harbor-pier'?'canal':'waterfall',castPoint);
   }
   const castZ = DOCK.z + 1.6;
   const willow = landing('fish-harbor-pier',DOCK.x,DOCK.z,1,'柳岸钓台',[riverCenter(castZ),castZ]);

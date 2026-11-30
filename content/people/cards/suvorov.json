@@ -1,0 +1,47 @@
+{
+  "id": "suvorov",
+  "order": 798,
+  "name": "苏沃洛夫",
+  "island": "atlantis",
+  "era": "俄国",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "苏沃洛夫的短外套",
+    "苏沃洛夫的腰间的带子"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "elder",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "苏沃洛夫是俄国元帅，1800年去世。",
+    "topics": [
+      {
+        "title": "军衔",
+        "text": "他的军衔是元帅。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%C2%B7%E8%8B%8F%E6%B2%83%E6%B4%9B%E5%A4%AB"
+      },
+      {
+        "title": "年份",
+        "text": "1800年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%B1%B1%E5%A4%A7%C2%B7%E8%8B%8F%E6%B2%83%E6%B4%9B%E5%A4%AB"
+      }
+    ]
+  }
+}

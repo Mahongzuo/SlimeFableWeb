@@ -1,0 +1,50 @@
+{
+  "id": "lu-xun",
+  "order": 63,
+  "name": "鲁迅",
+  "island": "cangque",
+  "era": "近现代",
+  "field": "小说",
+  "aliases": [
+    "周树人",
+    "Lu Xun"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "短发与短髭",
+    "黑上衣"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.8,
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a140f",
+    "beard": "moustache",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#1c1c1c",
+    "trim": "#eceae4",
+    "accent": "#f4f1ea",
+    "accessory": "none",
+    "tool": "none",
+    "brows": "level",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "鲁迅的《狂人日记》用日记体写成。《故乡》里写到闰土。",
+    "topics": [
+      {
+        "title": "一篇日记",
+        "text": "维基文库所收《狂人日记》以日记为题。",
+        "source": "https://zh.wikisource.org/wiki/%E7%8B%82%E4%BA%BA%E6%97%A5%E8%A8%98"
+      },
+      {
+        "title": "闰土",
+        "text": "《故乡》的页面文字里有闰土。",
+        "source": "https://zh.wikisource.org/wiki/%E6%95%85%E9%84%89"
+      }
+    ]
+  }
+}

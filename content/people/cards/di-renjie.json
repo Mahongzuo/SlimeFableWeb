@@ -1,0 +1,52 @@
+{
+  "id": "di-renjie",
+  "order": 231,
+  "name": "狄仁杰",
+  "island": "cangque",
+  "era": "唐",
+  "field": "政治",
+  "aliases": [
+    "怀英"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "朝冠短须",
+    "靛蓝短衣与书册"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 1.06,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "court",
+    "dress": "tunic",
+    "cloth": "#2c4a6e",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》写狄仁杰字怀英，并州太原人。",
+    "topics": [
+      {
+        "title": "字怀英",
+        "text": "本传写狄仁杰字怀英，并州太原人。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B789"
+      },
+      {
+        "title": "祖孝绪",
+        "text": "同页写其祖孝绪，贞观中尚书左丞。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B789"
+      }
+    ]
+  }
+}

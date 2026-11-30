@@ -1,0 +1,40 @@
+{
+  "id": "tsongkhapa",
+  "order": 514,
+  "name": "宗喀巴",
+  "island": "four-harbors",
+  "era": "明",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#7a2430",
+    "accessory": "none",
+    "tool": "book",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "宗喀巴，1357年生于安多，1419年去世。他创立格鲁派，1409年建甘丹寺。",
+    "topics": [
+      {
+        "title": "安多人",
+        "text": "他生于安多。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%97%E5%96%80%E5%B7%B4"
+      },
+      {
+        "title": "甘丹寺",
+        "text": "甘丹寺在1409年建立。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%97%E5%96%80%E5%B7%B4"
+      }
+    ]
+  }
+}

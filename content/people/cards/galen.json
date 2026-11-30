@@ -1,0 +1,47 @@
+{
+  "id": "galen",
+  "order": 852,
+  "name": "盖伦",
+  "island": "atlantis",
+  "era": "罗马",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "盖伦的眼镜",
+    "盖伦的深色西装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.76,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "盖伦，129年生于帕加马，约216年去世。他在罗马行医，写下大量医学著作。",
+    "topics": [
+      {
+        "title": "罗马",
+        "text": "他后来在罗马行医。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%9B%96%E4%BC%A6"
+      },
+      {
+        "title": "著作",
+        "text": "他留下大量医学著作。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%9B%96%E4%BC%A6"
+      }
+    ]
+  }
+}

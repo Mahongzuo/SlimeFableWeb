@@ -1,0 +1,47 @@
+{
+  "id": "clara-schumann",
+  "order": 965,
+  "name": "克拉拉·舒曼",
+  "island": "atlantis",
+  "era": "法兰克福",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "克拉拉·舒曼的胸针",
+    "克拉拉·舒曼的裙装"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.0,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#2f4f5c",
+    "accessory": "brooch",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "克拉拉·舒曼，1819年生，1896年去世。她是钢琴家，也作曲，是罗伯特·舒曼的妻子。",
+    "topics": [
+      {
+        "title": "钢琴",
+        "text": "她以钢琴演奏知名。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E6%8B%89%E6%8B%89%C2%B7%E8%88%92%E6%9B%BC"
+      },
+      {
+        "title": "亲属",
+        "text": "罗伯特·舒曼是她的丈夫。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E6%8B%89%E6%8B%89%C2%B7%E8%88%92%E6%9B%BC"
+      }
+    ]
+  }
+}

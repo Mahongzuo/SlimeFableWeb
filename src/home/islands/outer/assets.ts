@@ -12,8 +12,8 @@ export class IslandAssets{
    if(!r.ok)throw Error(this.id+' '+name+' '+r.status);return r;
  }
  async read(name:string){
-   const cell=/^[bgdl](-?\d+)_(-?\d+)$/.exec(name),model=/^[mf](\d+)$/.exec(name);
-   const key=cell?'r'+Math.floor(+cell[1]/4)+'_'+Math.floor(+cell[2]/4):model?'models'+Math.floor(+model[1]/6):undefined;
+   const cell=/^[bgdl](-?\d+)_(-?\d+)$/.exec(name),model=/^[mf](\d+)$/.exec(name),plant=/^(high|middle)(\d+)$/.exec(name);
+   const key=cell?'r'+Math.floor(+cell[1]/4)+'_'+Math.floor(+cell[2]/4):model?'models'+Math.floor(+model[1]/6):plant?'foliage-'+plant[1]:undefined;
    let stream:ReadableStream<Uint8Array>;
    if(key){
      let job=this.packs.get(key);
@@ -24,14 +24,16 @@ export class IslandAssets{
        });this.packs.set(key,job);job.catch(()=>{if(this.packs.get(key)===job)this.packs.delete(key);});
        if(this.packs.size>36)this.packs.delete(this.packs.keys().next().value!);
      }
-     const {raw,index,start}=await job,[off,len]=index[name];
+     const {raw,index,start}=await job,range=index[plant?plant[2]:name];
+     if(!range)throw Error(this.id+' missing '+name);
+     const [off,len]=range;
      stream=new Blob([new Uint8Array(raw,start+off,len)]).stream();
    }else stream=(await this.fetch(name+'.gz')).body!;
    return new Response(stream.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  }
  async json<T>(name:string):Promise<T>{return JSON.parse(new TextDecoder().decode(await this.read(name)));}
- geometry(t:number,kind:number,far:boolean){
-   const name=(far?'f':'m')+t;let job=this.models.get(name);
+ geometry(t:number,kind:number,far:boolean,detail?:'high'|'middle'){
+   const name=(detail??(far?'f':'m'))+t;let job=this.models.get(name);
    if(!job){
     job=this.read(name).then(b=>{this.signal.throwIfAborted();const geo=modelGeometry(b,kind);
       const bytes=new Int8Array(b,8),ao=new Uint8Array(geo.getAttribute('position').count);
@@ -39,7 +41,7 @@ export class IslandAssets{
       geo.setAttribute('sourceAO',new BufferAttribute(ao,1,true));
       if(kind===0){
         const attr=geo.getAttribute('sourceMat'),index=geo.index!,buckets:number[][]=Array.from({length:8},()=>[]);
-        for(let j=0;j<index.count;j+=3){const vertex=index.getX(j),family=surfaceFamily(Math.round(attr.getX(vertex)*255));
+        for(let j=0;j<index.count;j+=3){const vertex=index.getX(j),family=surfaceFamily(Math.round(attr.getX(vertex)*255),this.id==='atlantis');
           buckets[family].push(vertex,index.getX(j+1),index.getX(j+2));}
         let start=0;
         for(let family=0;family<buckets.length;family++){

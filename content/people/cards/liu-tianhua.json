@@ -1,0 +1,40 @@
+{
+  "id": "liu-tianhua",
+  "order": 457,
+  "name": "刘天华",
+  "island": "cangque",
+  "era": "民国",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "分头眼镜",
+    "蓝布长衫抱书"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.9,
+    "hair": "parted",
+    "dress": "scholar",
+    "cloth": "#3d5870",
+    "accessory": "glasses",
+    "tool": "book",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "刘天华，1895年生于江苏江阴，1932年在北京病逝。他是刘半农的弟弟，发起国乐改进社，二胡曲有《病中吟》和《光明行》。",
+    "topics": [
+      {
+        "title": "国乐改进社",
+        "text": "他发起国乐改进社。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%88%98%E5%A4%A9%E5%8D%8E"
+      },
+      {
+        "title": "两首二胡曲",
+        "text": "《病中吟》和《光明行》都是他的二胡曲。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%88%98%E5%A4%A9%E5%8D%8E"
+      }
+    ]
+  }
+}

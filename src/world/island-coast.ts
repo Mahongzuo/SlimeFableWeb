@@ -357,6 +357,8 @@ export class IslandCoastSystem {
   readonly root: THREE.Group;
   sdf: IslandSDFData;
   private coastMesh: THREE.Mesh | null = null;
+  private coastSampler?: (x:number,z:number)=>number|undefined;
+  reefBoxes:Box[]=[];
   readonly marineModels = new MarineModels();
   private reefs = new THREE.Group();
   private pebbleMesh: THREE.InstancedMesh | null = null;
@@ -513,20 +515,7 @@ export class IslandCoastSystem {
 
     // Build an exterior coastal + seabed mesh with exact boundary alignment, matched inland grass vertex color,
     // organic noise-perturbed grass-to-sand blend, and analytic smooth normals so ZERO straight border seam exists!
-    const step = 2.0;
-    // Put every owned boundary on an actual grid line. Individual quads can then be
-    // discarded by their centre, including the internal seams of adjacent purchases.
-    const axis=(lo:number,hi:number,dim:'X'|'Z')=>{
-      const values=new Set<number>();
-      for(let v=Math.floor(lo);v<=Math.ceil(hi)+step;v+=step)values.add(v);
-      for(const r of rects){
-        const start=r['min'+dim as 'minX'|'minZ'], end=r['max'+dim as 'maxX'|'maxZ'];
-        const n=r.slot?expansionSegments(start,end,dim==='X'?0:1):Math.round(end-start);
-        for(let i=0;i<=n;i++)values.add(start+(end-start)*i/n);
-      }
-      return [...values].sort((a,b)=>a-b);
-    };
-    const xs=axis(minX,maxX,'X'), zs=axis(minZ,maxZ,'Z');
+    const xs=coastalMeshAxis(rects,minX,maxX,'X'),zs=coastalMeshAxis(rects,minZ,maxZ,'Z');
     const cols=xs.length-1,rows=zs.length-1;
     const vertCount = (cols + 1) * (rows + 1);
     const verts = new Float32Array(vertCount * 3);
@@ -601,7 +590,7 @@ export class IslandCoastSystem {
       }
     }
 
-    const indices: number[] = [];
+    const indices: number[] = [],present=new Uint8Array(cols*rows);
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
         const a = i + j * (cols + 1);
@@ -611,6 +600,7 @@ export class IslandCoastSystem {
         // Skip any quad fully inside owned land (zero overlap with inland-ground or expanded tiles!)
         const cx=(xs[i]+xs[i+1])*.5, cz=(zs[j]+zs[j+1])*.5;
         if(rects.some(r=>cx>r.minX&&cx<r.maxX&&cz>r.minZ&&cz<r.maxZ))continue;
+        present[i+j*cols]=1;
         indices.push(a, c, b, b, c, d);
       }
     }
@@ -628,6 +618,7 @@ export class IslandCoastSystem {
     this.coastMesh.castShadow = true;
     this.coastMesh.layers.set(1);
     this.root.add(this.coastMesh);
+    this.coastSampler=coastMeshSampler(xs,zs,(i,j)=>verts[(i+j*xs.length)*3+1],(i,j)=>!!present[i+j*cols]);
 
     // Scatter sculpted submerged & wave-washed coastal reef boulders + Pine & Parcel-style beach pebbles & cattails!
     this.buildCoastalReefs(rects);
@@ -761,21 +752,14 @@ export class IslandCoastSystem {
   }
 
   surfaceAt(x:number,z:number) {
-    const position=this.coastMesh?.geometry.attributes.position;
-    if(!position)return undefined;
-    const minX=position.getX(0),minZ=position.getZ(0);
-    const cols=Math.ceil((this.sdf.maxX-minX)/2),rows=Math.ceil((this.sdf.maxZ-minZ)/2);
-    const u=(x-minX)/2,v=(z-minZ)/2,col=Math.floor(u),row=Math.floor(v);
-    if(col<0 || row<0 || col>=cols || row>=rows)return undefined;
-    const j=row*(cols+1)+col,tx=u-col,tz=v-row;
-    const b=position.getY(j+1),c=position.getY(j+cols+1);
-    return tx+tz<=1?position.getY(j)*(1-tx-tz)+b*tx+c*tz:position.getY(j+cols+2)*(tx+tz-1)+b*(1-tz)+c*(1-tx);
+    return this.coastSampler?.(x,z);
   }
 
   private buildCoastalReefs(rects: TerritoryRect[]) {
     const {minX, minZ, maxX, maxZ} = this.sdf;
-    const poses = computeCoastalReefPosesForRects(rects, minX, minZ, maxX, maxZ);
+    const poses = computeCoastalReefPosesForRects(rects, minX, minZ, maxX, maxZ,this.coastSampler);
     const group = this.reefs = new THREE.Group();
+    this.reefBoxes=[];
     group.name = 'island-coastal-reefs';
     this.root.add(group);
     void this.marineModels.load('rocks').then(asset => {
@@ -805,10 +789,13 @@ export class IslandCoastSystem {
         batch.computeBoundingSphere();
         group.add(batch);
       });
+      if(variants.length)this.reefBoxes=coastalReefBoxes(poses);
     }).catch(e => console.warn('Coastal rocks:',e));
   }
 
   dispose() {
+    this.coastSampler=undefined;
+    this.reefBoxes=[];
     this.sdf.texture.dispose();
     this.coastMesh?.geometry.dispose();
     this.releaseReefs();
@@ -822,6 +809,35 @@ export class IslandCoastSystem {
     this.reedHeadMat.dispose();
     this.root.removeFromParent();
   }
+}
+
+function coastalMeshAxis(rects:TerritoryRect[],lo:number,hi:number,dim:'X'|'Z') {
+  const values=new Set<number>();
+  for(let v=Math.floor(lo);v<=Math.ceil(hi)+2;v+=2)values.add(v);
+  for(const r of rects){
+    const start=dim==='X'?r.minX:r.minZ,end=dim==='X'?r.maxX:r.maxZ;
+    const n=r.slot?expansionSegments(start,end,dim==='X'?0:1):Math.round(end-start);
+    for(let i=0;i<=n;i++)values.add(start+(end-start)*i/n);
+  }
+  return [...values].sort((a,b)=>a-b);
+}
+
+/** Samples the drawn triangle in a non-uniform grid, excluding cut-out cells. */
+export function coastMeshSampler(xs:readonly number[],zs:readonly number[],height:(i:number,j:number)=>number,
+  present:(i:number,j:number)=>boolean=()=>true) {
+  const cell=(axis:readonly number[],p:number)=>{
+    let lo=0,hi=axis.length-1;
+    if(p<axis[lo]||p>=axis[hi])return -1;
+    while(hi-lo>1){const mid=(lo+hi)>>1;if(p<axis[mid])hi=mid;else lo=mid;}
+    return lo;
+  };
+  return (x:number,z:number)=>{
+    const i=cell(xs,x),j=cell(zs,z);
+    if(i<0||j<0||!present(i,j))return undefined;
+    const u=(x-xs[i])/(xs[i+1]-xs[i]),v=(z-zs[j])/(zs[j+1]-zs[j]);
+    const b=height(i+1,j),c=height(i,j+1);
+    return u+v<=1?height(i,j)*(1-u-v)+b*u+c*v:height(i+1,j+1)*(u+v-1)+b*(1-v)+c*(1-u);
+  };
 }
 
 export interface CoastalReefPose {
@@ -841,6 +857,7 @@ function computeCoastalReefPosesForRects(
   minZ: number,
   maxX: number,
   maxZ: number,
+  sampledBed?: (x:number,z:number)=>number|undefined,
 ): CoastalReefPose[] {
   const poses: CoastalReefPose[] = [];
   const cache=new Map<number,Map<number,number>>();
@@ -849,6 +866,8 @@ function computeCoastalReefPosesForRects(
     let h=row.get(x);if(h===undefined){h=combinedHeightWithRects(x,z,rects);row.set(x,h);}
     return h;
   };
+  const xs=coastalMeshAxis(rects,minX,maxX,'X'),zs=coastalMeshAxis(rects,minZ,maxZ,'Z');
+  const bed=sampledBed??coastMeshSampler(xs,zs,(i,j)=>corner(xs[i],zs[j]));
   let seed = 88421;
   const rand = () => ((seed = (Math.imul(1664525, seed) + 1013904223) | 0) >>> 0) / 4294967296;
   const mouthX = riverCenter(-31);
@@ -864,9 +883,8 @@ function computeCoastalReefPosesForRects(
     const shoreDist = dBox - ext;
     if (shoreDist < -2.5 || shoreDist > 26.0) continue;
 
-    const edgeY = ownedHeightAt(x, z, rects);
-    const bedY = coastalHeightAt(x, z, edgeY, dBox);
-    if (bedY < -4.2 || bedY > 1.2) continue;
+    const bedY=bed(x,z);
+    if (bedY===undefined||bedY < -4.2 || bedY > 1.2) continue;
 
     const sx = 1.1 + rand() * 3.4;
     const sy = sx * (0.42 + rand() * 0.45);
@@ -876,10 +894,8 @@ function computeCoastalReefPosesForRects(
     let y=bedY+sy*.18;
     for(const [u,h,v] of coastalFeet[poses.length%coastalFeet.length]){
       const px=x+sx*u*Math.cos(yaw)+sz*v*Math.sin(yaw),pz=z+sz*v*Math.cos(yaw)-sx*u*Math.sin(yaw);
-      const ix=2*Math.floor((px-1)/2)+1,iz=2*Math.floor((pz-1)/2)+1,tx=(px-ix)/2,tz=(pz-iz)/2;
-      const b=corner(ix+2,iz),c=corner(ix,iz+2);
-      const floor=tx+tz<=1?corner(ix,iz)*(1-tx-tz)+b*tx+c*tz:
-        corner(ix+2,iz+2)*(tx+tz-1)+b*(1-tz)+c*(1-tx);
+      const floor=bed(px,pz);
+      if(floor===undefined)continue;
       y=Math.min(y,floor-sy*.60*h-.018);
     }
     poses.push({x, y, z, sx, sy, sz, yaw, shade: 0.72 + rand() * 0.32});
@@ -906,7 +922,10 @@ export function computeCoastalReefPoses(expansions: ExpandedTile[] = []): Coasta
  * bumps cleanly into shore rocks and can hop onto their flat stratified tops without clipping.
  */
 export function buildCoastalReefBoxes(expansions: ExpandedTile[] = []): Box[] {
-  const poses = computeCoastalReefPoses(expansions);
+  return coastalReefBoxes(computeCoastalReefPoses(expansions));
+}
+
+function coastalReefBoxes(poses:CoastalReefPose[]):Box[] {
   const boxes: Box[] = [];
   for (let i = 0; i < poses.length; i++) {
     const r = poses[i];
@@ -921,6 +940,7 @@ export function buildCoastalReefBoxes(expansions: ExpandedTile[] = []): Box[] {
       yaw: r.yaw,
       camera: false,
       climbable: false,
+      stepUp: false,
     });
   }
   return boxes;

@@ -2,7 +2,7 @@ import type {SkillDef} from './skills';
 import type {ParticleSpawnOpts, SkillEffectCallbacks} from './skill-vfx';
 import type {Vec} from './types';
 import {
-  DUST_PALETTE, StreamTube, VOID_PALETTE, crescentGeo, helixRibbonGeo, rockGeo, shardGeo, stoneBoxGeo, stoneFist,
+  DUST_PALETTE, StreamTube, VOID_PALETTE, WATER_COLORS, crescentGeo, helixRibbonGeo, rockGeo, shardGeo, stoneBoxGeo, stoneFist,
   type Rgb, type VfxKit,
 } from './vfx-kit';
 
@@ -46,8 +46,6 @@ const backOut = (x: number) => {
   return 1 + 2.70158 * y * y * y + 1.70158 * y * y;
 };
 
-const W_FOAM: Rgb = [1.2, 1.5, 1.6];
-const W_MID: Rgb = [0.1, 0.55, 1.0];
 const EMBER: Rgb = [2.4, 0.95, 0.16];
 const CHAR: Rgb = [0.05, 0.02, 0.015];
 const VOIDC: Rgb = [2.0, 0.55, 2.2];
@@ -244,7 +242,7 @@ export function waterPrison(h: SkillHost, pos: Vec, floorY: number, def: SkillDe
       if (!popped) {
         popped = true;
         beads(h, center, 14, 3.6, 4.6);
-        decal(h, 0, [center[0], floorY, center[2]], def.radius * 1.2, W_FOAM, W_MID, 0.6);
+        decal(h, 0, [center[0], floorY, center[2]], def.radius * 1.2, WATER_COLORS.foam, WATER_COLORS.mid, 0.6);
         h.burst(center, 0, 56, 0.4, 4.6, 2.2);
       }
     }
@@ -262,7 +260,7 @@ export function waterRing(h: SkillHost, origin: Vec, def: SkillDef, cb: SkillEff
   const wall = h.mesh(wallGeo, mat1, 25, g);
   const mat2 = h.kit.water({mode: 1, flow: 4.5, rep: 11, crest: 0.62});
   const inner = h.mesh(wallGeo, mat2, 24, g);
-  decal(h, 0, origin, R * 1.3, W_FOAM, W_MID, 0.7);
+  decal(h, 0, origin, R * 1.3, WATER_COLORS.foam, WATER_COLORS.mid, 0.7);
   let hit = false, acc = 0;
   h.fx(0.68, (t, dt) => {
     const r1 = 0.5 + (R - 0.5) * easeOut(t, 2.2);
@@ -345,7 +343,7 @@ export function waterDome(h: SkillHost, origin: Vec, def: SkillDef, cb: SkillEff
       if (puddles < 8 && t > 0.34 + puddles * 0.055) {
         puddles++;
         const a = rand() * TAU, d = (0.25 + rand() * 0.65) * R;
-        decal(h, 0, [origin[0] + Math.cos(a) * d, origin[1], origin[2] + Math.sin(a) * d], 0.75, W_FOAM, W_MID, 0.45);
+        decal(h, 0, [origin[0] + Math.cos(a) * d, origin[1], origin[2] + Math.sin(a) * d], 0.75, WATER_COLORS.foam, WATER_COLORS.mid, 0.45);
       }
     }
     if (!burst && t >= 0.30) {

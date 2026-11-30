@@ -1,0 +1,47 @@
+{
+  "id": "robert-scott",
+  "order": 844,
+  "name": "罗伯特·斯科特",
+  "island": "atlantis",
+  "era": "南极",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "罗伯特·斯科特的旅途帽",
+    "罗伯特·斯科特的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "罗伯特·斯科特，1868年生。1912年他到达南极点，返回途中去世。",
+    "topics": [
+      {
+        "title": "南极点",
+        "text": "1912年他到达南极点。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E4%BC%AF%E7%89%B9%C2%B7%E6%96%AF%E7%A7%91%E7%89%B9"
+      },
+      {
+        "title": "返回",
+        "text": "他在返回途中去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E4%BC%AF%E7%89%B9%C2%B7%E6%96%AF%E7%A7%91%E7%89%B9"
+      }
+    ]
+  }
+}

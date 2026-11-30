@@ -1,0 +1,41 @@
+{
+  "id": "beruriah",
+  "order": 620,
+  "name": "伯露莉亚",
+  "island": "four-harbors",
+  "era": "犹太",
+  "field": "犹太教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "伯露莉亚的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.8,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "dress",
+    "cloth": "#6a3a58",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "伯露莉亚生活在公元二世纪。她是拉比梅尔的妻子，以通晓律法被记下来。",
+    "topics": [
+      {
+        "title": "梅尔",
+        "text": "她的丈夫是拉比梅尔。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E9%9C%B2%E8%8E%89%E4%BA%9A"
+      },
+      {
+        "title": "律法",
+        "text": "记载强调她通晓律法。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E9%9C%B2%E8%8E%89%E4%BA%9A"
+      }
+    ]
+  }
+}

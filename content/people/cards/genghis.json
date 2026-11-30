@@ -1,0 +1,49 @@
+{
+  "id": "genghis",
+  "order": 171,
+  "name": "成吉思汗",
+  "island": "cangque",
+  "era": "蒙古",
+  "field": "帝王",
+  "aliases": [
+    "铁木真"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高身长须",
+    "皮褐与手杖"
+  ],
+  "look": {
+    "height": 1.9,
+    "build": 1.18,
+    "face": "long",
+    "age": "elder",
+    "hair": "waves",
+    "hairColor": "#4a4034",
+    "beard": "long",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#8a6238",
+    "trim": "#1c1c1c",
+    "accent": "#e6c878",
+    "accessory": "sash",
+    "tool": "staff",
+    "brows": "bushy",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《元史》卷一是太祖本纪，页上写他名铁木真。",
+    "topics": [
+      {
+        "title": "元太祖本纪",
+        "text": "这一卷题为太祖。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7001"
+      },
+      {
+        "title": "名铁木真",
+        "text": "本纪写这位皇帝名铁木真。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%83%E5%8F%B2/%E5%8D%B7001"
+      }
+    ]
+  }
+}

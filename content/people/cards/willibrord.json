@@ -1,0 +1,49 @@
+{
+  "id": "willibrord",
+  "order": 678,
+  "name": "威尔布罗德",
+  "island": "four-harbors",
+  "era": "乌得勒支",
+  "field": "基督教",
+  "aliases": [
+    "圣威里博"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "威尔布罗德的剃发会衣",
+    "威尔布罗德的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#6b5344",
+    "accessory": "none",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "威尔布罗德约658年生，739年去世。他从诺森布里亚到弗里西亚传教，乌得勒支的教区与他有关。",
+    "topics": [
+      {
+        "title": "弗里西亚",
+        "text": "他在弗里西亚传教。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E5%A8%81%E9%87%8C%E5%8D%9A"
+      },
+      {
+        "title": "教区",
+        "text": "教区设在乌得勒支。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E5%A8%81%E9%87%8C%E5%8D%9A"
+      }
+    ]
+  }
+}

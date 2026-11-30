@@ -1,0 +1,40 @@
+{
+  "id": "rechungpa",
+  "order": 518,
+  "name": "热琼巴",
+  "island": "four-harbors",
+  "era": "宋",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.78,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#5a4034",
+    "accessory": "none",
+    "tool": "none",
+    "age": "young"
+  },
+  "story": {
+    "intro": "热琼巴，约1084年生，1161年去世。他是米拉日巴的弟子。",
+    "topics": [
+      {
+        "title": "师承",
+        "text": "他跟随米拉日巴。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%83%AD%E7%90%BC%E5%B7%B4"
+      },
+      {
+        "title": "同门",
+        "text": "冈波巴是他的同门。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%83%AD%E7%90%BC%E5%B7%B4"
+      }
+    ]
+  }
+}

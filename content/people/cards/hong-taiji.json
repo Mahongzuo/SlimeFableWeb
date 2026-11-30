@@ -1,0 +1,48 @@
+{
+  "id": "hong-taiji",
+  "order": 161,
+  "name": "皇太极",
+  "island": "cangque",
+  "era": "清",
+  "field": "帝王",
+  "aliases": [
+    "清太宗"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "青袍短须",
+    "朝冠与卷轴"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 1.08,
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1c140f",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#1a3058",
+    "trim": "#e6d7b0",
+    "accent": "#f6f1e4",
+    "accessory": "sash",
+    "tool": "scroll",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》有太宗本纪，页上写到皇太极。",
+    "topics": [
+      {
+        "title": "太宗本纪",
+        "text": "这一卷题为太宗本纪一。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B72"
+      },
+      {
+        "title": "皇太极",
+        "text": "同一页写到皇太极。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B72"
+      }
+    ]
+  }
+}

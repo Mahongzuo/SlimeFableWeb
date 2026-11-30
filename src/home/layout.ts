@@ -2,6 +2,8 @@ import {Box,Vec} from '../slime/types';
 /** Home plaza on the harbour's front quay (metres, Y up). Pure data: collision and meshes both read it. */
 export const SEA_LEVEL = -.38;
 export const plazaCenter: Vec = [10, 0, 17];
+export const homeGate:Vec = [5.7,0,9.5];
+export const outerChartYaw = .52;
 export const homeSpawn: Vec = [1.5, 0, 17];
 export const spawnYaw = -Math.PI / 2; // facing +X, towards the lectern
 export const portalRadius = 8;
@@ -43,6 +45,16 @@ export function plazaBoxes(): Box[] {
   const [cx, , cz] = plazaCenter;
   boxes.push({name: 'prop:lectern-base', min: [cx - .50, 0, cz - .50], max: [cx + .50, .18, cz + .50], camera: false});
   boxes.push({name: 'prop:lectern', min: [cx - .44, .18, cz - .54], max: [cx + .44, 1.12, cz + .54], camera: false});
+  const chartBox=(name:string,x:number,w:number,d:number,y0:number,y1:number)=>{
+    const wx=homeGate[0]+Math.cos(outerChartYaw)*x,wz=homeGate[2]-Math.sin(outerChartYaw)*x;
+    boxes.push({name:`prop:outer-chart-${name}`,min:[wx-w/2,y0,wz-d/2],max:[wx+w/2,y1,wz+d/2],yaw:outerChartYaw,camera:false});
+  };
+  for(const x of [-.98,.98]){
+    chartBox(`foot-${x}`,x,.49,.49,0,.172);
+    chartBox(`post-${x}`,x,.233,.33,.17,1.45);
+  }
+  chartBox('brace',0,1.98,.27,.27,.383);
+  chartBox('dial',0,1.72,.27,.84,2.105);
   return boxes;
 }
 /** Time shards: a reason to explore every corner, roof and the water. y is resolved against the scene at build time. */

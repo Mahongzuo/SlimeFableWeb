@@ -1,0 +1,48 @@
+{
+  "id": "galileo",
+  "order": 43,
+  "name": "伽利略",
+  "island": "atlantis",
+  "era": "近代",
+  "field": "天文",
+  "aliases": [
+    "Galileo Galilei",
+    "伽利略·伽利莱"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "圆脸与白须",
+    "灰蓝短外套"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.06,
+    "face": "round",
+    "age": "elder",
+    "hair": "parted",
+    "hairColor": "#f2efe8",
+    "beard": "pointed",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#4d5d73",
+    "trim": "#e8e0d0",
+    "accent": "#b08d57",
+    "tool": "book",
+    "skin": "#e8c4a4"
+  },
+  "story": {
+    "intro": "1610年，伽利略用望远镜看见木星旁边的四个小天体。他在《星空信使》里公布这件事，并把它们命名为美第奇星。",
+    "topics": [
+      {
+        "title": "四个不绕着地球转的星",
+        "text": "伽利略博物馆写道：这四个天体绕着木星转。当时的亚里士多德—托勒密传统把这类现象看成难以接受的，因为它们不是在绕地球运行。",
+        "source": "https://catalogue.museogalileo.it/indepth/JupitersMoonsSatellites.html"
+      },
+      {
+        "title": "信使还报告了什么",
+        "text": "同一馆对《星空信使》的说明说，书里用图记录1610年初在帕多瓦用望远镜看见的现象，包括月球表面的起伏、无数原先看不见的恒星，以及木星的卫星。",
+        "source": "https://catalogue.museogalileo.it/object/GalileoGalileiSidereusNunciusFacsimile.html"
+      }
+    ]
+  }
+}

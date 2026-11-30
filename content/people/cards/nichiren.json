@@ -1,0 +1,40 @@
+{
+  "id": "nichiren",
+  "order": 536,
+  "name": "日莲",
+  "island": "four-harbors",
+  "era": "镰仓",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#6b2a22",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "日莲，1222年生，1282年去世。他以《法华经》为宗，写过《立正安国论》。",
+    "topics": [
+      {
+        "title": "法华经",
+        "text": "他的教团以《法华经》为中心。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%97%A5%E8%8E%B2"
+      },
+      {
+        "title": "安国论",
+        "text": "《立正安国论》是他的文章。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%97%A5%E8%8E%B2"
+      }
+    ]
+  }
+}

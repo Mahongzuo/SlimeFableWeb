@@ -1,0 +1,49 @@
+{
+  "id": "tokugawa-ieyasu",
+  "order": 376,
+  "name": "德川家康",
+  "island": "atlantis",
+  "era": "江户",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "宽面短须",
+    "深蓝袍持卷"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.2,
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#243044",
+    "trim": "#c6a56a",
+    "accent": "#f3ead8",
+    "accessory": "sash",
+    "tool": "scroll",
+    "beard": "short",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《日本国志》卷二写德川家康任征夷大将军，开府江户。",
+    "topics": [
+      {
+        "title": "将军与江户",
+        "text": "页上写任征夷大将军，开府江户。",
+        "source": "https://zh.wikisource.org/wiki/%E6%97%A5%E6%9C%AC%E5%9C%8B%E5%BF%97/%E5%8D%B7%E4%BA%8C"
+      },
+      {
+        "title": "世系一句",
+        "text": "卷三写德川氏自家康至庆喜凡十四世，二百六十六年。",
+        "source": "https://zh.wikisource.org/wiki/%E6%97%A5%E6%9C%AC%E5%9C%8B%E5%BF%97/%E5%8D%B7%E4%B8%89"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "buddhadasa",
+  "order": 559,
+  "name": "布德达萨",
+  "island": "four-harbors",
+  "era": "当代",
+  "field": "佛教",
+  "aliases": [
+    "佛使比丘"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#3e2a24",
+    "accessory": "none",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "布德达萨，也称佛使比丘，1906年生，1993年去世。他在泰国南方建立解脱自在园。",
+    "topics": [
+      {
+        "title": "别名",
+        "text": "汉译也叫佛使比丘。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BD%9B%E4%BD%BF%E6%AF%94%E4%B8%98"
+      },
+      {
+        "title": "自在园",
+        "text": "解脱自在园是他建的道场。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BD%9B%E4%BD%BF%E6%AF%94%E4%B8%98"
+      }
+    ]
+  }
+}

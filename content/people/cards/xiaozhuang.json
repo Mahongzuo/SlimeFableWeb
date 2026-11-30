@@ -1,0 +1,49 @@
+{
+  "id": "xiaozhuang",
+  "order": 180,
+  "name": "孝庄文皇后",
+  "island": "cangque",
+  "era": "清",
+  "field": "后妃与女主",
+  "aliases": [
+    "孝庄"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "浅青襦裙",
+    "发髻与卷轴"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.82,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "cap": "none",
+    "dress": "ruqun",
+    "cloth": "#9ec0c8",
+    "trim": "#f7f4ee",
+    "accent": "#1a3058",
+    "accessory": "hairpin",
+    "tool": "scroll",
+    "brows": "arched",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》后妃传这一页写有孝庄。",
+    "topics": [
+      {
+        "title": "孝庄",
+        "text": "这一页写到孝庄。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7214"
+      },
+      {
+        "title": "后妃传",
+        "text": "她列在《清史稿》这一卷后妃传里。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7214"
+      }
+    ]
+  }
+}

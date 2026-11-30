@@ -1,0 +1,47 @@
+{
+  "id": "wollstonecraft",
+  "order": 819,
+  "name": "玛丽·沃斯通克拉夫特",
+  "island": "atlantis",
+  "era": "伦敦",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "玛丽·沃斯通克拉夫特的发簪",
+    "玛丽·沃斯通克拉夫特的手中的书"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.92,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#5c4a32",
+    "accessory": "hairpin",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "玛丽·沃斯通克拉夫特，1759年生，1797年去世。她写《女权辩护》。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "书名是《女权辩护》。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E4%B8%BD%C2%B7%E6%B2%83%E6%96%AF%E9%80%9A%E5%85%8B%E6%8B%89%E5%A4%AB%E7%89%B9"
+      },
+      {
+        "title": "年份",
+        "text": "1797年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E4%B8%BD%C2%B7%E6%B2%83%E6%96%AF%E9%80%9A%E5%85%8B%E6%8B%89%E5%A4%AB%E7%89%B9"
+      }
+    ]
+  }
+}

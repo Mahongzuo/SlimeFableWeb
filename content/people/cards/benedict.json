@@ -1,0 +1,47 @@
+{
+  "id": "benedict",
+  "order": 36,
+  "name": "努西亚的本笃",
+  "island": "four-harbors",
+  "era": "中世纪早期",
+  "field": "修院规章",
+  "aliases": [
+    "Benedict of Nursia",
+    "圣本笃"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "黑色兜帽长袍",
+    "白缘与木杖"
+  ],
+  "look": {
+    "height": 1.8,
+    "face": "long",
+    "hair": "parted",
+    "hairColor": "#4a4038",
+    "beard": "none",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#2b2b2b",
+    "trim": "#f2f2f2",
+    "accent": "#8d734b",
+    "accessory": "pendant",
+    "tool": "staff",
+    "skin": "#e0c2a4"
+  },
+  "story": {
+    "intro": "本笃会至今仍每天读《本笃规则》。规则自己要求团体经常诵读，免得有人说不知道。",
+    "topics": [
+      {
+        "title": "为什么天天读",
+        "text": "本笃会档案网站的每日读本引了规则第66章：希望团体常常读这本规则，这样谁也不能拿「不知道」当借口。",
+        "source": "https://archive.osb.org/rb/text/daily.html"
+      },
+      {
+        "title": "一本规则的许多文本",
+        "text": "同一机构的目录页汇集拉丁原文、多种译本和逐日读法。偶数章的英文读本还改写成女性团体可以使用的称呼。",
+        "source": "https://archive.osb.org/rb/"
+      }
+    ]
+  }
+}

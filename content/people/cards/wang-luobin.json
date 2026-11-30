@@ -1,0 +1,39 @@
+{
+  "id": "wang-luobin",
+  "order": 460,
+  "name": "王洛宾",
+  "island": "cangque",
+  "era": "当代",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "旅行帽短髯",
+    "土黄外套"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.94,
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#c2a15a",
+    "beard": "short",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "王洛宾，1913年生于北京，1996年去世。他在西北记谱、改编民歌，歌曲有《在那遥远的地方》。",
+    "topics": [
+      {
+        "title": "西北",
+        "text": "他长期在新疆和西北记民歌。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%8B%E6%B4%9B%E5%AE%BE"
+      },
+      {
+        "title": "歌名",
+        "text": "《在那遥远的地方》是经他整理的歌。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%8B%E6%B4%9B%E5%AE%BE"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "de-gouges",
+  "order": 820,
+  "name": "奥兰普·德古热",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "奥兰普·德古热的发髻或长发",
+    "奥兰普·德古热的裙装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.0,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#4a3d5c",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "奥兰普·德古热写《妇女和女公民权利宣言》，1793年在巴黎被处死。",
+    "topics": [
+      {
+        "title": "宣言",
+        "text": "宣言题为《妇女和女公民权利宣言》。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A5%A5%E5%85%B0%E6%99%AE%C2%B7%E5%BE%B7%E5%8F%A4%E7%83%AD"
+      },
+      {
+        "title": "巴黎",
+        "text": "1793年她在巴黎被处死。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A5%A5%E5%85%B0%E6%99%AE%C2%B7%E5%BE%B7%E5%8F%A4%E7%83%AD"
+      }
+    ]
+  }
+}

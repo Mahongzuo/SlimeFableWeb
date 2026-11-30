@@ -1,0 +1,49 @@
+{
+  "id": "guangxu",
+  "order": 166,
+  "name": "光绪帝",
+  "island": "cangque",
+  "era": "清",
+  "field": "帝王",
+  "aliases": [
+    "载湉",
+    "德宗"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "少年淡色袍",
+    "瘦高无须"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.74,
+    "face": "long",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#d5d0c6",
+    "trim": "#8a7048",
+    "accent": "#1a3058",
+    "accessory": "none",
+    "tool": "scroll",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》德宗本纪写到载湉。",
+    "topics": [
+      {
+        "title": "德宗本纪",
+        "text": "这一卷题为德宗本纪一。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B723"
+      },
+      {
+        "title": "名载湉",
+        "text": "同一页写到载湉。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B723"
+      }
+    ]
+  }
+}

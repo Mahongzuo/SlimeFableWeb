@@ -1,0 +1,47 @@
+{
+  "id": "jihen",
+  "order": 724,
+  "name": "慈遍",
+  "island": "four-harbors",
+  "era": "京都",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "慈遍的剃发会衣",
+    "慈遍的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#4a3d5c",
+    "accessory": "none",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "慈遍生卒年不详，活动在镰仓末到南北朝。他是天台学僧，卜部兼显的儿子，写《旧事本纪玄义》。",
+    "topics": [
+      {
+        "title": "天台",
+        "text": "他出身天台宗。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%85%88%E9%81%8D"
+      },
+      {
+        "title": "书名",
+        "text": "《旧事本纪玄义》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%85%88%E9%81%8D"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "hillel",
+  "order": 604,
+  "name": "希勒尔",
+  "island": "four-harbors",
+  "era": "犹太",
+  "field": "犹太教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "希勒尔的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#5a4034",
+    "beard": "short",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "希勒尔大约生活在公元前一世纪到公元一世纪。他从巴比伦到耶路撒冷讲律法。",
+    "topics": [
+      {
+        "title": "巴比伦",
+        "text": "他出身巴比伦的犹太社团。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%8C%E5%8B%92%E5%B0%94"
+      },
+      {
+        "title": "耶路撒冷",
+        "text": "他后来在耶路撒冷讲学。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%8C%E5%8B%92%E5%B0%94"
+      }
+    ]
+  }
+}

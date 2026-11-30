@@ -1,0 +1,52 @@
+{
+  "id": "liu-xin",
+  "order": 266,
+  "name": "刘歆",
+  "island": "cangque",
+  "era": "西汉",
+  "field": "史学",
+  "aliases": [
+    "子骏"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾无须",
+    "青灰深衣与卷轴"
+  ],
+  "look": {
+    "height": 1.77,
+    "build": 0.92,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#5d6a72",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《汉书》写刘歆字子骏。",
+    "topics": [
+      {
+        "title": "字子骏",
+        "text": "本传写歆字子骏。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7036"
+      },
+      {
+        "title": "能属文",
+        "text": "同页写他少以通诗书能属文。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BC%A2%E6%9B%B8/%E5%8D%B7036"
+      }
+    ]
+  }
+}

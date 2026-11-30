@@ -1,0 +1,47 @@
+{
+  "id": "shakespeare",
+  "order": 79,
+  "name": "莎士比亚",
+  "island": "atlantis",
+  "era": "英国文艺复兴",
+  "field": "戏剧",
+  "aliases": [
+    "William Shakespeare"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "尖须与高领外套",
+    "深色上衣与书"
+  ],
+  "look": {
+    "height": 1.78,
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#3a2a1c",
+    "beard": "pointed",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2a2428",
+    "trim": "#f2efe8",
+    "accent": "#8d1d2c",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "福尔杰莎士比亚图书馆提供《哈姆雷特》和十四行诗的阅读文本。",
+    "topics": [
+      {
+        "title": "哈姆雷特",
+        "text": "福尔杰有一页可以通读《哈姆雷特》。",
+        "source": "https://www.folger.edu/explore/shakespeares-works/hamlet/read/"
+      },
+      {
+        "title": "十四行诗",
+        "text": "福尔杰另有十四行诗的阅读文本。",
+        "source": "https://www.folger.edu/explore/shakespeares-works/sonnets/read/"
+      }
+    ]
+  }
+}

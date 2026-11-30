@@ -29,6 +29,7 @@ export class MagicRuntime {
   private held = false;
   private released = false;
   private channelTime = 0;
+  get channelDuration() { return this.channelTime; }
   private channelPulse = 0;
   private timeMode: TimeMode = 'idle';
   private timePress = -1;
@@ -76,8 +77,9 @@ export class MagicRuntime {
   cast(slot: SkillSlot, def: SkillDef, origin: Vec, _forward: Vec, aimPoint?: Vec) {
     const fx = this.effects;
     this.aim(Math.max(2, def.range || 5), true, aimPoint);
+    if (def.feedbackBatch!==undefined && aimPoint && (def.element===0||def.element===2||def.element===4)) this.point.fromArray(aimPoint);
     if (slot !== 'Q') {
-      if ((def.element === 2 && slot === 'E') || (def.element === 5 && slot === 'R') || def.element === 3)
+      if ((def.element === 2 && slot === 'E' && def.feedbackBatch===undefined) || (def.element === 5 && slot === 'R') || def.element === 3)
         fx.minor(def, this.tip, this.point);
       if (def.element === 1 && slot === 'E') this.actor.ctx.pressDashGrass?.(origin,this.actor.position);
       return false;
@@ -86,7 +88,7 @@ export class MagicRuntime {
     this.ult = def;
     this.age = this.pulseCount = 0;
     this.center.copy(this.point);
-    if (def.element === 0) this.center.fromArray(this.actor.position);
+    if (def.element === 0 && !def.range) this.center.fromArray(this.actor.position);
     this.released = false;
     this.held = false;
     this.pulse = 0;

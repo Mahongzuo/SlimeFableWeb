@@ -1,0 +1,40 @@
+{
+  "id": "ramanuja",
+  "order": 580,
+  "name": "罗摩努阇",
+  "island": "four-harbors",
+  "era": "中古印度",
+  "field": "印度教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "赭衣念珠",
+    "南印度肤色"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.9,
+    "skin": "#8d5a3c",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#c4782a",
+    "accessory": "beads",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "罗摩努阇，约1017年生，1137年去世。他在印度南方讲毗湿奴派，这一支称为殊胜不二论。",
+    "topics": [
+      {
+        "title": "南印度",
+        "text": "他的寺院传统在印度南方。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E6%91%A9%E5%8A%AA%E9%98%87"
+      },
+      {
+        "title": "殊胜不二",
+        "text": "殊胜不二论是对他学说的称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E6%91%A9%E5%8A%AA%E9%98%87"
+      }
+    ]
+  }
+}

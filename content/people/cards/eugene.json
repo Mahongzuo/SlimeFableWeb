@@ -1,0 +1,47 @@
+{
+  "id": "eugene",
+  "order": 794,
+  "name": "欧根亲王",
+  "island": "atlantis",
+  "era": "维也纳",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "欧根亲王的短外套",
+    "欧根亲王的腰间的带子"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.92,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "欧根亲王是哈布斯堡的统帅，1736年去世。维也纳有贝尔维德宫。",
+    "topics": [
+      {
+        "title": "宫廷",
+        "text": "他服务于哈布斯堡。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AC%A7%E6%A0%B9%E4%BA%B2%E7%8E%8B"
+      },
+      {
+        "title": "宫殿",
+        "text": "贝尔维德宫在维也纳。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AC%A7%E6%A0%B9%E4%BA%B2%E7%8E%8B"
+      }
+    ]
+  }
+}

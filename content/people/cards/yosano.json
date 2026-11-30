@@ -1,0 +1,47 @@
+{
+  "id": "yosano",
+  "order": 902,
+  "name": "与谢野晶子",
+  "island": "atlantis",
+  "era": "东京",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "与谢野晶子的发簪",
+    "与谢野晶子的手中的书"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.76,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#6b5344",
+    "accessory": "hairpin",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "与谢野晶子，1878年生，1942年去世。她的歌集题为《乱发》。",
+    "topics": [
+      {
+        "title": "歌集",
+        "text": "《乱发》是歌集的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%8E%E8%B0%A2%E9%87%8E%E6%99%B6%E5%AD%90"
+      },
+      {
+        "title": "年份",
+        "text": "1942年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%8E%E8%B0%A2%E9%87%8E%E6%99%B6%E5%AD%90"
+      }
+    ]
+  }
+}

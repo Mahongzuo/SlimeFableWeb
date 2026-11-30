@@ -1,0 +1,40 @@
+{
+  "id": "ajahn-mun",
+  "order": 556,
+  "name": "阿姜曼",
+  "island": "four-harbors",
+  "era": "当代",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.76,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "kasaya",
+    "cloth": "#8a3a20",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "阿姜曼，1870年生，1949年去世。泰国森林传统把他当作近代的源头。",
+    "topics": [
+      {
+        "title": "泰国",
+        "text": "他在泰国东北活动。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%A7%9C%E6%9B%BC"
+      },
+      {
+        "title": "森林传统",
+        "text": "森林里修行的这一支，从他传开。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%A7%9C%E6%9B%BC"
+      }
+    ]
+  }
+}

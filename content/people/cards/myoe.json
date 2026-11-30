@@ -1,0 +1,40 @@
+{
+  "id": "myoe",
+  "order": 544,
+  "name": "明惠",
+  "island": "four-harbors",
+  "era": "镰仓",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.82,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#2c3a32",
+    "accessory": "none",
+    "tool": "book",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "明惠，1173年生，1232年去世。他住高山寺，属于华严宗。",
+    "topics": [
+      {
+        "title": "高山寺",
+        "text": "高山寺是他的住处。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%98%8E%E6%83%A0"
+      },
+      {
+        "title": "华严",
+        "text": "他讲华严。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%98%8E%E6%83%A0"
+      }
+    ]
+  }
+}

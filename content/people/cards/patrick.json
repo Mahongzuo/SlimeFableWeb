@@ -1,0 +1,40 @@
+{
+  "id": "patrick",
+  "order": 662,
+  "name": "圣帕特里克",
+  "island": "four-harbors",
+  "era": "爱尔兰",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圣帕特里克的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#4a3b2a",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "传统说圣帕特里克在五世纪把基督教传到爱尔兰。他的出生地多半在不列颠。",
+    "topics": [
+      {
+        "title": "五世纪",
+        "text": "他的活动被放在五世纪。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E5%8D%9A%E5%BE%B7"
+      },
+      {
+        "title": "爱尔兰",
+        "text": "后来的爱尔兰教会把他当作传来信仰的人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E5%8D%9A%E5%BE%B7"
+      }
+    ]
+  }
+}

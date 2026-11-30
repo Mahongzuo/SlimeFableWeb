@@ -1,0 +1,49 @@
+{
+  "id": "dugu-qieluo",
+  "order": 181,
+  "name": "独孤伽罗",
+  "island": "cangque",
+  "era": "隋",
+  "field": "后妃与女主",
+  "aliases": [
+    "文献独孤皇后"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "暗红襦裙",
+    "发髻与书"
+  ],
+  "look": {
+    "height": 1.64,
+    "build": 0.9,
+    "presentation": "feminine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "bun",
+    "hairColor": "#2a1c14",
+    "cap": "none",
+    "dress": "ruqun",
+    "cloth": "#7a2430",
+    "trim": "#f0e2c0",
+    "accent": "#1c1c1c",
+    "accessory": "hairpin",
+    "tool": "book",
+    "brows": "level",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《隋书》后妃传写文献独孤皇后。",
+    "topics": [
+      {
+        "title": "独孤皇后",
+        "text": "这一页写文献独孤皇后。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9A%8B%E6%9B%B8/%E5%8D%B736"
+      },
+      {
+        "title": "后妃传",
+        "text": "她的事迹收在《隋书》后妃传。",
+        "source": "https://zh.wikisource.org/wiki/%E9%9A%8B%E6%9B%B8/%E5%8D%B736"
+      }
+    ]
+  }
+}

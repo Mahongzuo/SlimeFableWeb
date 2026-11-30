@@ -1,0 +1,41 @@
+{
+  "id": "helen-keller",
+  "order": 411,
+  "name": "海伦·凯勒",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "教育",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "齐耳短发",
+    "浅色裙与圆眼镜"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.88,
+    "presentation": "feminine",
+    "hair": "bob",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#efe6d4",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "海伦·凯勒，1880年生于亚拉巴马州塔斯坎比亚，1968年去世。她一岁多时失去视力和听力。1887年，安妮·沙利文成为她的老师。1904年，她从拉德克利夫学院毕业。",
+    "topics": [
+      {
+        "title": "老师到来",
+        "text": "1887年，安妮·沙利文到塔斯坎比亚教她。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B5%B7%E4%BC%A6%C2%B7%E5%87%AF%E5%8B%92"
+      },
+      {
+        "title": "毕业",
+        "text": "1904年，她毕业于拉德克利夫学院。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%B5%B7%E4%BC%A6%C2%B7%E5%87%AF%E5%8B%92"
+      }
+    ]
+  }
+}

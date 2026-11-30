@@ -1,0 +1,47 @@
+{
+  "id": "naqshband",
+  "order": 705,
+  "name": "巴哈丁·纳克什班迪",
+  "island": "four-harbors",
+  "era": "布哈拉",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "巴哈丁·纳克什班迪的念珠",
+    "巴哈丁·纳克什班迪的长袍"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 1.0,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#4a4034",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "巴哈丁·纳克什班迪，1318年生，1389年在布哈拉去世。纳克什班迪耶以他为名。",
+    "topics": [
+      {
+        "title": "布哈拉",
+        "text": "他在布哈拉。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B7%B4%E5%93%88%E4%B8%81%C2%B7%E7%BA%B3%E5%85%8B%E4%BB%80%E7%8F%AD%E8%BF%AA"
+      },
+      {
+        "title": "道门",
+        "text": "纳克什班迪耶用他的名字。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B7%B4%E5%93%88%E4%B8%81%C2%B7%E7%BA%B3%E5%85%8B%E4%BB%80%E7%8F%AD%E8%BF%AA"
+      }
+    ]
+  }
+}

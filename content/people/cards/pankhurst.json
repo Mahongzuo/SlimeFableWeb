@@ -1,0 +1,47 @@
+{
+  "id": "pankhurst",
+  "order": 822,
+  "name": "埃米琳·潘克赫斯特",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "埃米琳·潘克赫斯特的发簪",
+    "埃米琳·潘克赫斯特的西装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.76,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "hairpin",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "埃米琳·潘克赫斯特，1858年生，1928年去世。她领导英国妇女社会政治同盟，争取选举权。",
+    "topics": [
+      {
+        "title": "组织",
+        "text": "组织的名称是妇女社会政治同盟。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%83%E7%B1%B3%E7%90%B3%C2%B7%E6%BD%98%E5%85%8B%E8%B5%AB%E6%96%AF%E7%89%B9"
+      },
+      {
+        "title": "年份",
+        "text": "1928年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%83%E7%B1%B3%E7%90%B3%C2%B7%E6%BD%98%E5%85%8B%E8%B5%AB%E6%96%AF%E7%89%B9"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "jianzhen",
+  "order": 33,
+  "name": "鉴真",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "佛教戒律",
+  "aliases": [
+    "Ganjin",
+    "鉴真和尚"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸的老年剃发",
+    "琥珀袈裟与锡杖"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.15,
+    "face": "round",
+    "age": "elder",
+    "hair": "shaved",
+    "beard": "none",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#c47b3a",
+    "trim": "#5c3317",
+    "accent": "#f0d7a4",
+    "accessory": "beads",
+    "tool": "staff",
+    "skin": "#d2a888"
+  },
+  "story": {
+    "intro": "唐招提寺记得，鉴真应邀东渡传授戒律。五次没有成功，眼睛也在路上失明，754年才到达奈良。",
+    "topics": [
+      {
+        "title": "第六次才上岸",
+        "text": "寺院的英文简介写着：邀约之后的旅程花了十二年。他在奈良东大寺设坛传戒，也为圣武天皇和孝谦天皇授戒。",
+        "source": "https://www.toshodaiji.jp/s/about-eng.html"
+      },
+      {
+        "title": "寺里的那尊像",
+        "text": "同一页说，唐招提寺于759年建立。鉴真在那里住到763年五月初六，七十六岁去世。弟子预先用干漆夹纻为他塑了像，现在供在御影堂。",
+        "source": "https://www.toshodaiji.jp/s/about-eng.html"
+      }
+    ]
+  }
+}

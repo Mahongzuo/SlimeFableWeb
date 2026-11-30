@@ -1,0 +1,38 @@
+{
+  "id": "qian-xuesen",
+  "order": 466,
+  "name": "钱学森",
+  "island": "cangque",
+  "era": "当代",
+  "field": "科学",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "背头",
+    "深色中山装"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.94,
+    "hair": "parted",
+    "dress": "jacket",
+    "cloth": "#2a3140",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "钱学森，1911年生于上海，祖籍杭州，2009年在北京去世。他在加州理工学院读过书，1955年回到中国，后来参与主持导弹与航天方面的研究机构。",
+    "topics": [
+      {
+        "title": "1955年",
+        "text": "1955年，他回到中国。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%92%B1%E5%AD%A6%E6%A3%AE"
+      },
+      {
+        "title": "研究机构",
+        "text": "他参与主持导弹和航天方面的研究机构。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%92%B1%E5%AD%A6%E6%A3%AE"
+      }
+    ]
+  }
+}

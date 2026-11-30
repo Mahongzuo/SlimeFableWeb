@@ -1,0 +1,39 @@
+{
+  "id": "xu-beihong",
+  "order": 438,
+  "name": "徐悲鸿",
+  "island": "cangque",
+  "era": "民国",
+  "field": "书画",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "分头短髭",
+    "白衬衫与调色板"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.94,
+    "hair": "parted",
+    "dress": "jacket",
+    "cloth": "#e8e4dc",
+    "tool": "palette",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "徐悲鸿，1895年生于江苏宜兴，1953年在北京去世。他到法国学画，后来担任中央美术学院院长，以画马知名。",
+    "topics": [
+      {
+        "title": "宜兴人",
+        "text": "他是江苏宜兴人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BE%90%E6%82%B2%E9%B8%BF"
+      },
+      {
+        "title": "学院",
+        "text": "他担任过中央美术学院院长。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BE%90%E6%82%B2%E9%B8%BF"
+      }
+    ]
+  }
+}

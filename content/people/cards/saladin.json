@@ -1,0 +1,47 @@
+{
+  "id": "saladin",
+  "order": 775,
+  "name": "萨拉丁",
+  "island": "atlantis",
+  "era": "大马士革",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "萨拉丁的冠冕",
+    "萨拉丁的袍服"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 1.0,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#3e4a3a",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "萨拉丁是阿尤布朝的苏丹。1187年，耶路撒冷归入他的治下。1193年去世。",
+    "topics": [
+      {
+        "title": "苏丹",
+        "text": "他是阿尤布朝的苏丹。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E6%8B%89%E4%B8%81"
+      },
+      {
+        "title": "耶路撒冷",
+        "text": "1187年耶路撒冷归入他的治下。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%90%A8%E6%8B%89%E4%B8%81"
+      }
+    ]
+  }
+}

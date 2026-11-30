@@ -1,0 +1,40 @@
+{
+  "id": "milarepa",
+  "order": 515,
+  "name": "米拉日巴",
+  "island": "four-harbors",
+  "era": "宋",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.74,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#4a3b2a",
+    "accessory": "none",
+    "tool": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "米拉日巴，约1052年生，1135年去世。他是玛尔巴的弟子，留下道歌。",
+    "topics": [
+      {
+        "title": "老师",
+        "text": "他的老师是玛尔巴。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%B1%B3%E6%8B%89%E6%97%A5%E5%B7%B4"
+      },
+      {
+        "title": "道歌",
+        "text": "后人把他的歌编成集子。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%B1%B3%E6%8B%89%E6%97%A5%E5%B7%B4"
+      }
+    ]
+  }
+}

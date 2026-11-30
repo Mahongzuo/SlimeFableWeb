@@ -1,0 +1,43 @@
+{
+  "id": "hilda",
+  "order": 648,
+  "name": "希尔达",
+  "island": "four-harbors",
+  "era": "诺森布里亚",
+  "field": "基督教",
+  "aliases": [
+    "惠特比的希尔达"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "希尔达的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.61,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "veil",
+    "accessory": "none",
+    "dress": "habit",
+    "cloth": "#3d3428",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "希尔达，614年生，680年去世。她是惠特比修道院的院长。664年的惠特比会议在她的修道院举行。",
+    "topics": [
+      {
+        "title": "院长",
+        "text": "她主持惠特比修道院。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%83%A0%E7%89%B9%E6%AF%94%E7%9A%84%E5%B8%8C%E5%B0%94%E8%BE%BE"
+      },
+      {
+        "title": "664年",
+        "text": "惠特比会议在这一年召开。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%83%A0%E7%89%B9%E6%AF%94%E7%9A%84%E5%B8%8C%E5%B0%94%E8%BE%BE"
+      }
+    ]
+  }
+}

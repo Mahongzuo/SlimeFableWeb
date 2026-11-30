@@ -120,23 +120,34 @@ export function sampleOceanWaveAt(
   };
 }
 
-const GERSTNER_GLSL = OCEAN_GERSTNER_WAVES.map(
-  ([wx, wz, L, amp, steep, spd], i) => {
+// Both stages sample the same world-space spectrum. Geometry resolves waves
+// against ring spacing; lighting resolves them against a pixel's footprint.
+const SWELL_GLSL = `
+vec3 oceanSwell(vec2 p, float time, float wind, float shore, float span, out vec2 slope) {
+  vec3 disp = vec3(0.);
+  slope = vec2(0.);
+  float ampScale = wind * (.18 + .82 * shore);
+  float horizScale = wind * shore * .85;
+${OCEAN_GERSTNER_WAVES.map(
+  ([wx, wz, L, amp, steep, spd]) => {
     const k = (2 * Math.PI) / L;
     const omega = Math.sqrt(9.81 * k) * spd;
     return `  {
     float k = ${k.toFixed(6)}, om = ${omega.toFixed(6)};
-    float a = ${(amp).toFixed(5)} * ampScale;
-    float ha = ${(amp * steep).toFixed(5)} * horizScale;
+    float resolved = 1. - smoothstep(.18, .5, span / ${L.toFixed(2)});
+    float a = ${(amp).toFixed(5)} * ampScale * resolved;
+    float ha = ${(amp * steep).toFixed(5)} * horizScale * resolved;
     vec2 dir = vec2(${wx.toFixed(4)}, ${wz.toFixed(4)});
-    float ph = k * dot(dir, p) - om * t;
+    float ph = k * dot(dir, p) - om * time;
     float s = sin(ph), c = cos(ph);
-    gDisp.xz -= dir * (ha * s);
-    gDisp.y += a * c;
-    gSlope -= dir * (k * a * s);
+    disp.xz -= dir * (ha * s);
+    disp.y += a * c;
+    slope -= dir * (k * a * s);
   }`;
   },
-).join('\n');
+).join('\n')}
+  return disp;
+}`;
 
 const FULLSCREEN_VERT = `
 varying vec2 vUv;
@@ -421,22 +432,16 @@ uniform float uL1;
 
 varying vec3 vWorldPos;
 varying vec4 vScreenPos;
-varying float vWaveCrest;
+attribute float ringSpacing;
+varying vec2 vWaveCoord;
 varying float vDist;
-varying vec2 vSwellSlope;
-
-void evalGerstnerSwell(vec2 p, float t, float windScale, float shoreDamp, out vec3 gDisp, out vec2 gSlope) {
-  float ampScale = windScale * (0.18 + 0.82 * shoreDamp);
-  float horizScale = windScale * shoreDamp * 0.85;
-  gDisp = vec3(0.0);
-  gSlope = vec2(0.0);
-${GERSTNER_GLSL}
-}
+${SWELL_GLSL}
 
 void main() {
   vec3 world = vec3(position.x + uCamCenter.x, uSeaLevel, position.z + uCamCenter.z);
   float dist = length(world.xz - cameraPosition.xz);
   vDist = dist;
+  vWaveCoord = world.xz;
 
   // Sample island SDF to damp waves smoothly as they enter shallow water & shore
   vec2 sdfUV = (world.xz - uIslandBounds.xy) * uIslandBounds.zw;
@@ -446,24 +451,15 @@ void main() {
   float shoreDamp = smoothstep(-0.5, 16.0, sdf.x);
   float farFade = 1.0 - smoothstep(450.0, 1800.0, dist);
 
-  // Shared 6-wave directional Gerstner swell (100% synced with CPU buoyancy & boat/slime rocking)
-  vec3 gDisp;
-  vec2 gSlope;
-  evalGerstnerSwell(world.xz, uTime, uWindScale, shoreDamp, gDisp, gSlope);
-  gDisp *= farFade;
-  gSlope *= farFade;
-
-  // FFT provides sub-grid slope and breaking foam. Keep geometric crests on the buoyancy field.
-  vec3 disp = gDisp;
-  world += disp;
+  // The dense inner rings use the buoyancy spectrum; coarser rings shed unresolved displacement.
+  vec2 unusedSlope;
+  world += farFade * oceanSwell(vWaveCoord, uTime, uWindScale, shoreDamp, ringSpacing, unusedSlope);
   if(uWakeOn>.5){
     float chop=voyageChopAt(world.xz,uTime).x*uWindScale*(.2+.8*shoreDamp)*farFade;
-    disp.y+=chop;world.y+=chop+voyageHeight(voyageField(world.xz));
+    world.y+=chop+voyageHeight(voyageField(world.xz));
   }
 
   vWorldPos = world;
-  vWaveCrest = disp.y;
-  vSwellSlope = gSlope;
   vec4 clip = projectionMatrix * viewMatrix * vec4(world, 1.0);
   vScreenPos = clip;
   gl_Position = clip;
@@ -498,11 +494,12 @@ uniform float uWindScale;
 ${marineHorizon}
 varying vec3 vWorldPos;
 varying vec4 vScreenPos;
-varying float vWaveCrest;
+varying vec2 vWaveCoord;
 varying float vDist;
-varying vec2 vSwellSlope;
+${SWELL_GLSL}
 
 void main() {
+  float footprint = max(length(dFdx(vWaveCoord)), length(dFdy(vWaveCoord)));
   // Distant waves converge to the dome before the mesh ends. In this zone
   // the projected waves are subpixel, so skip all near-water shading.
   if(vDist>=2450. && cameraPosition.y>uSeaLevel){
@@ -512,7 +509,15 @@ void main() {
   // Island SDF: x = metres offshore, y = seabed height, z = owned-land box distance
   vec2 sdfUV = (vWorldPos.xz - uIslandBounds.xy) * uIslandBounds.zw;
   float inBounds = step(0.002, sdfUV.x) * step(sdfUV.x, 0.998) * step(0.002, sdfUV.y) * step(sdfUV.y, 0.998);
-  vec4 sdf = inBounds > 0.5 ? texture2D(tIslandSDF, sdfUV) : vec4(120.0, -15.0, 120.0, 0.0);
+  // Continue from the last real shelf sample instead of switching depth models
+  // at the rectangular edge of the harbor map.
+  vec2 shelfUVClamped = clamp(sdfUV, 0., 1.);
+  float outsideShelf = length((sdfUV - shelfUVClamped) / uIslandBounds.zw);
+  vec4 sdf = texture2D(tIslandSDF, shelfUVClamped);
+  float edgeShore = sdf.x;
+  sdf.x += outsideShelf;
+  // Same 15..120 m regional slope as offshoreDepth(), anchored at the edge texel.
+  sdf.y -= 105. * (smoothstep(100.,1000.,sdf.x) - smoothstep(100.,1000.,edgeShore));
   vec3 bathymetry=islandShelf(vWorldPos.xz);
   sdf.x=min(sdf.x,bathymetry.x);
   // Inland river and lake own their area; the sea never overlaps them
@@ -523,15 +528,20 @@ void main() {
   float light = 0.085 + 0.915 * uDaylight;
 
   // Swell from Gerstner + FFT cascades; capillaries from mipmapped detail maps. Both settle with distance.
-  vec2 slope = -vSwellSlope * 0.85;
+  float shoreDamp = smoothstep(-.5, 16., sdf.x);
+  float farFade = 1. - smoothstep(450., 1800., vDist);
+  vec2 swellSlope;
+  float waveCrest = oceanSwell(vWaveCoord, uTime, uWindScale, shoreDamp, 3. * footprint, swellSlope).y * farFade;
+  swellSlope *= farFade;
+  vec2 slope = -swellSlope * .85;
   float crest = 0.0;
   if (uUseFFT > 0.5) {
-    vec4 n0 = texture2D(tNorm0, vWorldPos.xz / uL0);
+    vec4 n0 = texture2D(tNorm0, vWorldPos.xz / uL0, 1.5);
     slope += n0.xy * 0.55;
     crest = n0.w * 0.25;
     if (uCascades > 1.5) {
       float f1 = 1.0 - smoothstep(120.0, 420.0, vDist);
-      vec4 n1 = texture2D(tNorm1, vWorldPos.xz / uL1);
+      vec4 n1 = texture2D(tNorm1, vWorldPos.xz / uL1, 1.5);
       slope += n1.xy * 0.50 * f1;
       crest = max(crest, n1.w * 0.95 * f1);
     }
@@ -540,7 +550,8 @@ void main() {
     slope.x += 0.05 * cos(p.x * 0.21 + p.y * 0.14 + uTime * 1.4);
     slope.y += 0.04 * cos(p.y * 0.24 - p.x * 0.12 + uTime * 1.6);
   }
-  float nearField = 1.0 - smoothstep(25.0, 220.0, vDist);
+  float viewDistance = length(cameraPosition - vWorldPos);
+  float nearField = 1.0 - smoothstep(25.0, 220.0, viewDistance);
   slope += wDetailSlope(vWorldPos.xz * 0.7, vec2(0.6, 0.35), uTime) * (0.22 + 0.13 * uStorminess) * nearField;
   // Short travelling wavelets fill the space between the large swell and the capillary glints.
   slope += wDetailSlope(vWorldPos.xz * 2.8, vec2(-.16,.28), uTime * .8)
@@ -552,6 +563,7 @@ void main() {
   vec4 wake = voyageField(vWorldPos.xz);
   if(uWakeOn>.5){
     vec3 shortWind=voyageChopAt(vWorldPos.xz,uTime);
+    waveCrest+=shortWind.x*uWindScale*(.2+.8*shoreDamp)*farFade;
     slope-=shortWind.yz*uWindScale*(.20+.80*smoothstep(-.5,16.,sdf.x))*(1.-smoothstep(250.,1200.,vDist));
     vec2 e=vec2(.27,0.);
     if(dot(wake,vec4(1.))>.002){
@@ -623,8 +635,14 @@ void main() {
   float hasBed = step(rawD, 0.999999) * step(waterZ, sceneZ);
   float thick = mix(1e3, sceneZ - waterZ, hasBed);
   float analytic = max(0.0, vWorldPos.y - sdf.y);
-  float nearBlend = 1.0 - smoothstep(140.0, 360.0, vDist);
-  float depth = mix(analytic, min(thick * clamp(V.y, 0.08, 1.0), (inBounds > .5 ? analytic + 4.0 : 2000.0)), hasBed * nearBlend);
+  // Linear depth is measured along the camera axis. Convert to vertical metres
+  // before applying absorption, including off-axis pixels in a banked turn.
+  float measured = thick * max(.08, (cameraPosition.y - vWorldPos.y) / max(.001, waterZ));
+  float rayTravel = thick * viewDistance / max(.001, waterZ);
+  // A shallow-angle ray can hit a distant island through hundreds of metres of
+  // open water. Only a receiver near this entry point can describe its shallows.
+  float localHit = hasBed * (1.-smoothstep(10., 45., rayTravel));
+  float depth = mix(analytic, min(measured, analytic + 4.), localHit);
   // A grazing screen ray can jump from the shelf silhouette to the distant seabed
   // in a single pixel. Use the local water column for the offshore colour gradient.
   // Shallow foreground hits still use the captured depth (hull, rocks, swimmers).
@@ -644,17 +662,20 @@ void main() {
   vec2 entryUv=mix(suv,shelfUV,shelfWeight*edgeWeight*smoothstep(0.,.06,min(shelfMargin.x,shelfMargin.y)));
   vec2 ruv = clamp(entryUv + edgeWeight*(mat3(viewMatrix)*N).xy * min(0.03, 0.004 + depth * 0.004), vec2(0.002), vec2(0.998));
   if (wLinearDepth(texture2D(tOpaqueDepth, ruv).x) < waterZ) ruv = suv;
-  vec3 bed = mix(wBand(0.0) * 0.45 * light, texture2D(tOpaqueColor, ruv).rgb, hasBed);
+  vec3 sand = wBand(0.0) * 0.45 * light;
+  vec3 bed = sand;
 
   float cloudSun = uUseClouds > .5 ? oceanSunTransmission(tCloudPano, vWorldPos, cameraPosition, L) : 1.;
   // Reconstruct the receiver at the refracted UV, so the net stays attached to the bed.
   float receiverDepth = texture2D(tOpaqueDepth, ruv).r;
-  if (hasBed > 0.5 && receiverDepth < 0.999999) {
+  if (localHit > 0. && receiverDepth < 0.999999) {
     vec4 receiverView = uInvProj * vec4(ruv * 2.0 - 1.0, receiverDepth * 2.0 - 1.0, 1.0);
     vec3 receiver = cameraPosition + transpose(mat3(viewMatrix)) * (receiverView.xyz / receiverView.w);
     float submersion = max(0., uSeaLevel - receiver.y);
     vec3 focus = oceanCaustics(receiver, L, uSeaLevel, uTime, uDaylight, uStorminess);
-    bed = lightSeabed(bed, focus * mix(.22,1.,cloudSun), submersion, L.y);
+    vec3 litBed = lightSeabed(texture2D(tOpaqueColor, ruv).rgb, focus * mix(.22,1.,cloudSun), submersion, L.y);
+    float refractedHit = 1. - smoothstep(20., 55., distance(receiver, vWorldPos));
+    bed = mix(sand, litBed, localHit * refractedHit);
   }
 
   // Beer absorption towards the depth band (OKLab stops: sand, turquoise shelf, reef blue, ultramarine)
@@ -662,15 +683,19 @@ void main() {
   vec3 body = wBand(depth) * light * (0.6 + 0.4 * max(L.y, 0.0)) * (1.0 - 0.35 * uStorminess);
   // Offshore troughs take their colour from sky irradiance. Backlit wave faces scatter green light.
   float pelagic=smoothstep(3.5,13.5,depth);
+  // The close-up jade crest tint is stylized. Seen from the air it should
+  // approach its mean, otherwise intersecting wave trains paint a moving lattice.
+  float crestContrast = mix(1., .16, smoothstep(20., 175., cameraPosition.y-uSeaLevel));
   float faceLight=pow(max(dot(V,normalize(vec3(-L.x,.18,-L.z))),0.),3.)
-                 *smoothstep(-.09,.32,vWaveCrest)*(.45+.55*(1.-max(dot(N,L),0.)));
+                 *smoothstep(-.09,.32,waveCrest)*(.45+.55*(1.-max(dot(N,L),0.)));
   // Group the broad swell into the same jade lights and blue shadows as the harbor water.
-  float waveLight = smoothstep(-.12, .22, vWaveCrest + dot(vSwellSlope, L.xz) * .48);
+  float waveLight = smoothstep(-.12, .22, waveCrest + dot(swellSlope, L.xz) * .48);
+  waveLight = mix(.5, waveLight, crestContrast);
   vec3 shelf = mix(vec3(.022,.24,.25), vec3(.065,.45,.36), waveLight);
   vec3 offshore = mix(vec3(.012,.089,.135), vec3(.029,.22,.235), waveLight);
   vec3 paintedBody = mix(shelf, offshore, pelagic) * light * (1.0 - .36 * uStorminess);
   body = mix(body, paintedBody, mix(.53,.85,pelagic));
-  body += vec3(.022,.092,.073) * faceLight * uSunColor * light;
+  body += vec3(.022,.092,.073) * faceLight * crestContrast * uSunColor * light;
   body=mix(body,vec3(.067,.27,.24)*(.42+.65*light)+.036*uSunColor,wake.g*.76);
   // At the drop-off the sampled receiver may be the far basin rather than
   // local sand. Its silhouette should disappear into the water's scattering.
@@ -679,16 +704,19 @@ void main() {
 
   // Light through wave crests
   float back = pow(max(dot(V, -L + N * 0.45), 0.0), 3.5);
-  float crestF = smoothstep(-0.04, 0.32, vWaveCrest) + 0.15 * (1.0 - ndv);
+  float crestF = mix(.36, smoothstep(-.04, .32, waveCrest), crestContrast) + .15 * (1. - ndv);
   refr += wBand(3.0) * uSunColor * (back * 0.7 + 0.12 * max(L.y, 0.0)) * crestF * uScatterIntensity * uDaylight * 0.6;
 
   // Reflection: shared mirror (island, boat, slime), then sky LUT + cloud panorama
   vec3 R = reflect(-V, N);
   vec3 refl = wSky(R) * (1.0 - 0.25 * uStorminess);
-  vec4 hit=wTraceSSR((viewMatrix*vec4(vWorldPos,1.)).xyz,mat3(viewMatrix)*R,gl_FragCoord.xy);
-  refl=mix(refl,hit.rgb,hit.a);
+  float localRefl=(1.-smoothstep(.7,1.5,footprint))*(1.-smoothstep(160.,420.,viewDistance));
+  if(localRefl>0.){
+    vec4 hit=wTraceSSR((viewMatrix*vec4(vWorldPos,1.)).xyz,mat3(viewMatrix)*R,gl_FragCoord.xy);
+    refl=mix(refl,hit.rgb,hit.a*localRefl);
+  }
   vec4 planar = wPlanar(vWorldPos, uSeaLevel, N.xz * mix(0.012, 0.04, smoothstep(2.0, 40.0, vDist)));
-  refl = mix(refl, planar.rgb, planar.a * (1.0 - smoothstep(160.0, 420.0, vDist)));
+  refl = mix(refl, planar.rgb, planar.a * localRefl);
   float F = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
   float wakeRough=clamp(.58*wake.r+.25*wake.g,0.,.8);
   F *= 1.-wakeRough*.6;
@@ -702,9 +730,11 @@ void main() {
   }
 
   // Sun & moon reflection: broad sheen widening with distance, thresholded sparkles up close
-  float rough = mix(0.045, 0.20, smoothstep(30.0, 900.0, vDist)) + uStorminess * 0.12;
+  float rough = mix(0.045, 0.20, smoothstep(30.0, 900.0, viewDistance)) + uStorminess * 0.12;
+  rough = sqrt(rough*rough + .05*clamp(footprint/3.,0.,1.) + .05*clamp(footprint/14.,0.,1.));
   rough+=wakeRough*.22;
-  float sparkleMask = (1.0 - smoothstep(60.0, 380.0, vDist)) * (1.0 - uStorminess);
+  float resolvedGlint = 1. - smoothstep(.1, .85, footprint);
+  float sparkleMask = (1.0 - smoothstep(60.0, 380.0, viewDistance)) * (1.0 - uStorminess) * resolvedGlint;
   vec3 sheen = wSun(N, V, L, rough, sparkleMask) * uGlintStrength;
   col += sheen / (1.0 + sheen * .46);
   float nightMask = 1.0 - smoothstep(0.02, 0.34, uDaylight);
@@ -716,7 +746,7 @@ void main() {
     float ma2 = mRough * mRough;
     float mDen = mNdh * mNdh * (ma2 - 1.0) + 1.0;
     float mD = ma2 / max(W_PI * mDen * mDen, 1e-5);
-    float mSparkle = smoothstep(0.62, 1.0, pow(mNdh, 1100.0)) * (1.0 - smoothstep(60.0, 340.0, vDist)) * (1.0 - uStorminess * 0.85);
+    float mSparkle = smoothstep(0.62, 1.0, pow(mNdh, 1100.0)) * (1.0 - smoothstep(60.0, 340.0, viewDistance)) * (1.0 - uStorminess * 0.85) * resolvedGlint;
     float moonVis = smoothstep(-0.02, 0.08, moonL.y) * (1.0 - 0.75 * uStorminess) * nightMask;
     vec3 moonGlint = vec3(0.58, 0.74, 0.96) * (mD * 0.016 + mSparkle * 1.15) * moonVis;
     col += moonGlint / (1.0 + moonGlint * 0.6);
@@ -759,7 +789,7 @@ void main() {
   // Offshore whitecaps driven by steep fine-scale crests & broken into crisp filaments (no large blurred blobs)
   float steepGate = smoothstep(0.20, 0.54, length(slope));
   float caps = smoothstep(0.76, 0.98, crest) * steepGate * laceMask * 0.36;
-  float windCap = smoothstep(0.24, 0.44, vWaveCrest) * steepGate * (0.08 + 0.34 * uStorminess) * nearField * smoothstep(0.44, 0.84, filament);
+  float windCap = smoothstep(0.24, 0.44, waveCrest) * steepGate * (0.08 + 0.34 * uStorminess) * nearField * smoothstep(0.44, 0.84, filament);
   float foam = clamp((max(surf, contact * 1.05) + caps) * uFoamStrength * (0.48 + 0.68 * laceMask) + windCap, 0.0, 1.0)
     * (1.0 - smoothstep(140.0, 480.0, vDist));
   vec3 foamCol = mix(vec3(0.78, 0.88, 0.96), vec3(0.92, 0.97, 0.94), uDaylight) * light + uSunColor * max(L.y, 0.0) * 0.10 * uDaylight;
@@ -797,15 +827,19 @@ void main() {
 /** Builds a camera-following polar radial CDLOD mesh spanning r = 0..2800m (38k tris). */
 function buildRadialOceanGeometry(angularSegs = 180, radialRings = 110, maxRadius = 2800): THREE.BufferGeometry {
   const verts: number[] = [];
+  const spacing: number[] = [];
   const indices: number[] = [];
 
   for (let r = 0; r <= radialRings; r++) {
     const t = r / radialRings;
     // Exponential ring spacing: ultra-dense near camera/island (~0.6m), sweeping smoothly to 2800m horizon
     const rad = t === 0 ? 0 : Math.pow(t, 2.55) * maxRadius;
+    const nextRadius = Math.pow((r + 1) / radialRings, 2.55) * maxRadius;
+    const ringSpacing = Math.max(nextRadius - rad, 2 * Math.PI * rad / angularSegs);
     for (let a = 0; a <= angularSegs; a++) {
       const ang = (a / angularSegs) * Math.PI * 2;
       verts.push(Math.cos(ang) * rad, 0, Math.sin(ang) * rad);
+      spacing.push(ringSpacing);
     }
   }
 
@@ -822,6 +856,7 @@ function buildRadialOceanGeometry(angularSegs = 180, radialRings = 110, maxRadiu
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  geo.setAttribute('ringSpacing', new THREE.Float32BufferAttribute(spacing, 1));
   geo.setIndex(indices);
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), maxRadius * 1.2);
   return geo;
@@ -1184,14 +1219,8 @@ export class OceanSystem implements OceanRenderHook {
   }
 
   syncCameraAndEnv(camera: THREE.PerspectiveCamera, sunColor: THREE.Color, daylight: number, storminess: number, cloudCover: number) {
-    // Snap radial grid center to 4m increments to eliminate vertex swimming as camera glides
-    const snap = 4.0;
     const u = this.material.uniforms;
-    u.uCamCenter.value.set(
-      Math.round(camera.position.x / snap) * snap,
-      0,
-      Math.round(camera.position.z / snap) * snap,
-    );
+    u.uCamCenter.value.set(camera.position.x, 0, camera.position.z);
     u.uSunColor.value.copy(sunColor);
     u.uDaylight.value = daylight;
     u.uStorminess.value = storminess;

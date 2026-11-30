@@ -1,3 +1,4 @@
+import {output} from '../audio/mix';
 import * as T from 'three';
 import type {SlimeCharacter} from '../slime/character';
 import {elements} from '../slime/elements';
@@ -58,7 +59,7 @@ export class DodgeAudio {
    const wind=ctx.createBufferSource();wind.buffer=buffer;wind.loop=true;
    const filter=ctx.createBiquadFilter();filter.frequency.value=this.ship?680:1200;
    this.air=ctx.createGain();this.air.gain.value=.12;
-   wind.connect(filter).connect(this.air).connect(ctx.destination);wind.start();
+   wind.connect(filter).connect(this.air).connect(output(ctx,'ambient'));wind.start();
   }
   void this.audio.resume().catch(()=>{});
  }
@@ -68,7 +69,7 @@ export class DodgeAudio {
   for(const [delay,pitch,amp] of [[0,740,.11],[.055,1110,.06],[.15,1480,.026]]){
    const tone=a.createOscillator(),env=a.createGain(),start=t+delay;tone.frequency.value=pitch;
    env.gain.setValueAtTime(.0001,start);env.gain.exponentialRampToValueAtTime(amp,start+.009);env.gain.exponentialRampToValueAtTime(.0001,start+.29);
-   tone.connect(env).connect(a.destination);tone.start(start);tone.stop(start+.31);
+   tone.connect(env).connect(output(a,'effects'));tone.start(start);tone.stop(start+.31);
   }
  }
  pause(){void this.audio?.suspend().catch(()=>{});}

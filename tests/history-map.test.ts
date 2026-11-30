@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {BakedGround,horizontal,seaRoute,walkRoute} from '../src/home/people/map-routing';
-import {fixedMarkers,galleryRoute,islandSlots,mapRegion,transferMarker,type OuterId} from '../src/home/people/locations';
+import {fixedMarkers,galleryRoute,islandSlotNames,islandSlots,mapRegion,transferMarker,type OuterId} from '../src/home/people/locations';
 
 test('every visitor dock and landmark projects onto its island and the baked walking surface',()=>{
   for(const island of Object.keys(islandSlots) as OuterId[]){
     const bytes=gunzipSync(readFileSync(new URL('../src/home/people/map-'+island+'.bin.gz',import.meta.url)));
     const grid=new BakedGround(island,new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2));
     assert.equal(grid.heights.length,641*641);
-    assert.equal(islandSlots[island].length,8);
+    assert.equal(islandSlots[island].length,islandSlotNames[island].length);
+    assert.ok(islandSlots[island].length>=20);
     for(const position of islandSlots[island]){
       assert.equal(mapRegion(position),island);
       assert.ok(Math.abs(grid.surface(position[0],position[2])!-position[1])<.06);

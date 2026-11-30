@@ -1,0 +1,40 @@
+{
+  "id": "uicheon",
+  "order": 549,
+  "name": "义天",
+  "island": "four-harbors",
+  "era": "高丽",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "手持经卷"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#243044",
+    "accessory": "none",
+    "tool": "book",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "义天，1055年生，1101年去世。他出身高丽王室，后来出家，传天台教。",
+    "topics": [
+      {
+        "title": "王室",
+        "text": "他是高丽王室出身。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B9%89%E5%A4%A9"
+      },
+      {
+        "title": "天台",
+        "text": "他在高丽传天台教。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B9%89%E5%A4%A9"
+      }
+    ]
+  }
+}

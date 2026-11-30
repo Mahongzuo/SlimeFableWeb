@@ -1,0 +1,42 @@
+{
+  "id": "buton",
+  "order": 527,
+  "name": "布敦",
+  "island": "four-harbors",
+  "era": "元",
+  "field": "佛教",
+  "aliases": [
+    "布敦仁钦珠"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.9,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#3e2a24",
+    "accessory": "none",
+    "tool": "scroll",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "布敦仁钦珠，1290年生，1364年去世。他在夏鲁寺整理甘珠尔和丹珠尔的目录。",
+    "topics": [
+      {
+        "title": "夏鲁寺",
+        "text": "他住在夏鲁寺。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%83%E6%95%A6%E4%BB%81%E9%92%A6%E7%8F%A0"
+      },
+      {
+        "title": "目录",
+        "text": "甘珠尔和丹珠尔的目录经过他的手。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%83%E6%95%A6%E4%BB%81%E9%92%A6%E7%8F%A0"
+      }
+    ]
+  }
+}

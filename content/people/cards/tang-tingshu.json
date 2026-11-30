@@ -1,0 +1,40 @@
+{
+  "id": "tang-tingshu",
+  "order": 486,
+  "name": "唐廷枢",
+  "island": "cangque",
+  "era": "清末",
+  "field": "实业",
+  "aliases": [
+    "景星"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "西式短髭",
+    "黑呢大衣"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 1,
+    "hair": "parted",
+    "dress": "suit",
+    "cloth": "#2a2e34",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "唐廷枢，1832年生于广东香山，1892年去世。字景星。他在轮船招商局任过总办，又办开平矿务局。",
+    "topics": [
+      {
+        "title": "招商局",
+        "text": "他做过轮船招商局总办。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%94%90%E5%BB%B7%E6%9E%A2"
+      },
+      {
+        "title": "开平",
+        "text": "开平矿务局由他主办。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%94%90%E5%BB%B7%E6%9E%A2"
+      }
+    ]
+  }
+}

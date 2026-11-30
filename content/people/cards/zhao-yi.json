@@ -1,0 +1,50 @@
+{
+  "id": "zhao-yi",
+  "order": 273,
+  "name": "赵翼",
+  "island": "cangque",
+  "era": "清",
+  "field": "史学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽短须",
+    "暗蓝短衣与折扇"
+  ],
+  "look": {
+    "height": 1.77,
+    "build": 1.08,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "parted",
+    "hairColor": "#6a6460",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "tunic",
+    "cloth": "#3a4a62",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》这一卷列着赵翼。",
+    "topics": [
+      {
+        "title": "列着赵翼",
+        "text": "这一卷列着赵翼。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7485"
+      },
+      {
+        "title": "黄景仁",
+        "text": "名下附列着黄景仁。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7485"
+      }
+    ]
+  }
+}

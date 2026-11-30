@@ -1,0 +1,47 @@
+{
+  "id": "maria-theresa",
+  "order": 772,
+  "name": "玛丽亚·特蕾莎",
+  "island": "atlantis",
+  "era": "维也纳",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "玛丽亚·特蕾莎的披风",
+    "玛丽亚·特蕾莎的裙装"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.76,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "mantle",
+    "dress": "dress",
+    "cloth": "#6b3d4a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "玛丽亚·特蕾莎统治哈布斯堡的领地，1780年去世。她推动行政和初等教育。",
+    "topics": [
+      {
+        "title": "领地",
+        "text": "她统治的是哈布斯堡的领地。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E4%B8%BD%E4%BA%9A%C2%B7%E7%89%B9%E8%95%BE%E8%8E%8E"
+      },
+      {
+        "title": "教育",
+        "text": "初等教育是她推动的一项制度。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E4%B8%BD%E4%BA%9A%C2%B7%E7%89%B9%E8%95%BE%E8%8E%8E"
+      }
+    ]
+  }
+}

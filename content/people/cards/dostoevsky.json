@@ -1,0 +1,49 @@
+{
+  "id": "dostoevsky",
+  "order": 392,
+  "name": "陀思妥耶夫斯基",
+  "island": "atlantis",
+  "era": "俄国",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "瘦脸短须",
+    "近黑外套抱书"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2a2428",
+    "trim": "#c4b49a",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "beard": "short",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "鲁迅为《穷人》写的小引，一开头就写到陀思妥耶夫斯基。",
+    "topics": [
+      {
+        "title": "哪一年",
+        "text": "小引写千八百八十年，是他完成《卡拉马佐夫兄弟》的一年。",
+        "source": "https://zh.wikisource.org/wiki/%E3%80%8A%E7%AA%AE%E4%BA%BA%E3%80%8B%E5%B0%8F%E5%BC%95"
+      },
+      {
+        "title": "写在哪里",
+        "text": "这句话写在《穷人》小引的开头。",
+        "source": "https://zh.wikisource.org/wiki/%E3%80%8A%E7%AA%AE%E4%BA%BA%E3%80%8B%E5%B0%8F%E5%BC%95"
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import {output} from '../audio/mix';
 import './atlas.css';
 import * as T from 'three';
 import {levels} from '../../content/levels/registry';
@@ -55,7 +56,7 @@ function chime(note:number){
   const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
   osc.type=spec.kind==='score'?'triangle':'sine';osc.frequency.value=[261.63,329.63,392,440,523.25,659.25,783.99][note%7];
   gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.065,t+.015);gain.gain.exponentialRampToValueAtTime(.001,t+.35);
-  osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.36);
+  osc.connect(gain);gain.connect(output(audio,'effects'));osc.start(t);osc.stop(t+.36);
 }
 const controls=el('.atlas-pad'),status=el('.atlas-status'),card=el('.atlas-card'),actions=el('.atlas-actions');
 function button(label:string,act:()=>void,disabled=false){

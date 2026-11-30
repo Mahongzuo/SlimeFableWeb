@@ -2,6 +2,26 @@ import type {LifeData} from './state';
 import {changeShells} from './shell-wallet';
 import {people,personById,type Person,type PersonIsland} from '../../content/people';
 import {elements} from '../slime/elements';
+import bakedSlots from '../home/people/map-slots.json';
+
+/** A full roster should be able to appear once within this many dates. */
+export const VISITOR_DAYS=20;
+/** Keep the islands populated while a roster is still smaller than the twenty-day pace. */
+export const VISITOR_FLOOR=4;
+export function visitorQuota(poolSize:number,places:number){
+  if(poolSize<=0||places<=0)return 0;
+  return Math.min(poolSize,places,Math.max(VISITOR_FLOOR,Math.ceil(poolSize/VISITOR_DAYS)));
+}
+function spacedSlots(placeCount:number,count:number,seed:string){
+  const shift=Math.abs([...seed].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619),2166136261))%Math.max(1,placeCount-count+1);
+  const picked:number[]=[],used=new Set<number>();
+  for(let i=0;i<count;i++){
+    let slot=Math.floor(shift+i*placeCount/count)%placeCount;
+    if(used.has(slot)){for(let k=1;k<placeCount;k++){const next=(slot+k)%placeCount;if(!used.has(next)){slot=next;break;}}}
+    used.add(slot);picked.push(slot);
+  }
+  return shuffle(picked,seed+'-places');
+}
 
 export const islandNames={cangque:'沧阙岛',atlantis:'亚特兰蒂斯','four-harbors':'四津岛'};
 export function searchPeople(book:PeopleJournal,search:string,page:number,roster:readonly Person[]=people){
@@ -42,12 +62,12 @@ export function visitSchedule(life:LifeData,date:string,roster:readonly {id:stri
   if(book.date===date)return book.visits;
   const visits:Visit[]=[];
   for(const island of ['cangque','atlantis','four-harbors'] as const){
-    // Each pair covers one district, from the landing to the island's inner landmark.
-    const districts=[0,2,4,6].map(start=>shuffle([start,start+1],date+island+start)[0]);
-    const slots=shuffle(districts,date+island+'-places');
-    const pool=shuffle(roster.filter(p=>p.island===island),date+island);
-    pool.sort((a,b)=>(book.lastSeen[a.id]??'').localeCompare(book.lastSeen[b.id]??''));
-    pool.slice(0,4).forEach((p,i)=>{visits.push({id:p.id,island,slot:slots[i]});book.lastSeen[p.id]=date;});
+    const places=bakedSlots[island].length;
+    const pool=roster.filter(p=>p.island===island);
+    const unmet=pool.filter(p=>!book.known[p.id]);
+    const count=Math.min(unmet.length,visitorQuota(pool.length,places));
+    const slots=spacedSlots(places,count,date+island);
+    shuffle(unmet,date+island).slice(0,count).forEach((p,i)=>{visits.push({id:p.id,island,slot:slots[i]});book.lastSeen[p.id]=date;});
   }
   book.visits=visits;book.date=date;return visits;
 }
@@ -55,7 +75,7 @@ export function meetPerson(life:LifeData,id:string,date:string,random=Math.rando
   const book=journal(life);
   if(!personById.has(id)||book.known[id])return false;
   book.known[id]={date,element:Math.min(5,Math.floor(random()*6))};
-  changeShells(life,3,'earn');return true;
+  changeShells(life,3,'earn','people');return true;
 }
 export function followPerson(life:LifeData,id?:string){
   const book=journal(life);
@@ -72,5 +92,5 @@ export function finishPractice(life:LifeData,id:string,seq:number,won:boolean){
   if(book.pending?.id!==id || book.pending.seq!==seq)return 0;
   delete book.pending;
   if(!won)return 0;
-  changeShells(life,8,'earn');return 8;
+  changeShells(life,8,'earn','people');return 8;
 }

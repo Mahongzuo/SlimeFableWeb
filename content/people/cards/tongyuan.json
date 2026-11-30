@@ -1,0 +1,41 @@
+{
+  "id": "tongyuan",
+  "order": 570,
+  "name": "通愿",
+  "island": "four-harbors",
+  "era": "当代",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发袈裟",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.8,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "accessory": "none",
+    "dress": "kasaya",
+    "cloth": "#5a4034",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "通愿，1913年生，1991年去世。她在北京的尼众寺院讲戒律。",
+    "topics": [
+      {
+        "title": "讲戒",
+        "text": "她以向尼众讲戒律知名。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%80%9A%E6%84%BF"
+      },
+      {
+        "title": "北京",
+        "text": "晚年她在北京的尼寺。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%80%9A%E6%84%BF"
+      }
+    ]
+  }
+}

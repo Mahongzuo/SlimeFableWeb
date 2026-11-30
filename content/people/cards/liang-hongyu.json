@@ -1,0 +1,52 @@
+{
+  "id": "liang-hongyu",
+  "order": 224,
+  "name": "梁红玉",
+  "island": "cangque",
+  "era": "宋",
+  "field": "将领",
+  "aliases": [
+    "梁氏"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆髻皮帽",
+    "朱红短褐与手杖"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1,
+    "presentation": "feminine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#8d2430",
+    "trim": "#e6c878",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "staff",
+    "hand": "right",
+    "brows": "level",
+    "nose": "strong",
+    "skin": "#d7a888"
+  },
+  "story": {
+    "intro": "维基文库《宋史》韩世忠传写其妻梁氏。",
+    "topics": [
+      {
+        "title": "妻梁氏",
+        "text": "本页写世忠妻梁氏。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7364"
+      },
+      {
+        "title": "韩世忠",
+        "text": "同页写韩世忠字良臣，延安人。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7364"
+      }
+    ]
+  }
+}

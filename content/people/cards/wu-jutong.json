@@ -1,0 +1,52 @@
+{
+  "id": "wu-jutong",
+  "order": 317,
+  "name": "吴鞠通",
+  "island": "cangque",
+  "era": "清",
+  "field": "医学",
+  "aliases": [
+    "吴瑭"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽短须",
+    "暗紫短衣与书册"
+  ],
+  "look": {
+    "height": 1.75,
+    "build": 1.02,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a3d58",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《温病条辨》写吴瑭，字鞠通。",
+    "topics": [
+      {
+        "title": "字鞠通",
+        "text": "这一页写吴瑭，字鞠通。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BA%AB%E7%97%85%E6%A2%9D%E8%BE%A8"
+      },
+      {
+        "title": "1798年",
+        "text": "同页写着1798年，并标明清朝。",
+        "source": "https://zh.wikisource.org/wiki/%E6%BA%AB%E7%97%85%E6%A2%9D%E8%BE%A8"
+      }
+    ]
+  }
+}

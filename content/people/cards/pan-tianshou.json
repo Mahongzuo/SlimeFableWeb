@@ -1,0 +1,41 @@
+{
+  "id": "pan-tianshou",
+  "order": 443,
+  "name": "潘天寿",
+  "island": "cangque",
+  "era": "当代",
+  "field": "书画",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "方脸短髯眼镜",
+    "青灰长衫持笔"
+  ],
+  "look": {
+    "height": 1.78,
+    "build": 1.06,
+    "hair": "parted",
+    "face": "angular",
+    "dress": "scholar",
+    "cloth": "#3e4c55",
+    "accessory": "glasses",
+    "tool": "brush",
+    "beard": "short",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "潘天寿，1897年生于浙江宁海，1971年去世。他在杭州的国立艺术院和后来的浙江美术学院任教、作画。",
+    "topics": [
+      {
+        "title": "宁海人",
+        "text": "他是浙江宁海人。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%BD%98%E5%A4%A9%E5%AF%BF"
+      },
+      {
+        "title": "杭州",
+        "text": "他长期在杭州的美术院校任教。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%BD%98%E5%A4%A9%E5%AF%BF"
+      }
+    ]
+  }
+}

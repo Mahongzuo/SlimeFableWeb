@@ -1,0 +1,47 @@
+{
+  "id": "abu-bakr",
+  "order": 685,
+  "name": "阿布·伯克尔",
+  "island": "four-harbors",
+  "era": "麦地那",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "阿布·伯克尔的缠头",
+    "阿布·伯克尔的长髯"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.0,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "long",
+    "hair": "parted",
+    "cap": "turban",
+    "dress": "tunic",
+    "cloth": "#6b5434",
+    "accessory": "beads",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "阿布·伯克尔是穆罕默德的同伴，第一任哈里发，634年去世。",
+    "topics": [
+      {
+        "title": "同伴",
+        "text": "他属于最早的同伴。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%B8%83%C2%B7%E4%BC%AF%E5%85%8B%E5%B0%94"
+      },
+      {
+        "title": "哈里发",
+        "text": "他是第一任哈里发。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%B8%83%C2%B7%E4%BC%AF%E5%85%8B%E5%B0%94"
+      }
+    ]
+  }
+}

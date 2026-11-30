@@ -61,7 +61,7 @@ const best = () => save.data.life.records['runner-' + spec.id];
 const view = () => ({title: spec.title, branch: `${spec.pickup.name} · ${fmt(clock)}${best() ? ` · 最好 ${fmt(best() / 1000)}` : ''}`, count: got, total: spec.pickup.count, complete: false, index: Math.max(0, seg), branches: spec.segments.length});
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 function start() { if (!slime.ready || state !== 'intro') return; ui.panel(null); slime.play(); slime.yaw = layout.spawnYaw; state = 'play'; ui.showHud(true); ui.quest(view()); }
-function resume() { ui.panel(null); slime.play(); state = 'play'; ui.showHud(true); }
+function resume(lockPointer = true) { ui.panel(null); slime.play(lockPointer); state = 'play'; ui.showHud(true); }
 function goHome() { location.href = './?from=' + encodeURIComponent(spec.id); }
 function finish() {
   state = 'done'; raising = true; slime.setMood('Happy', 3, 90);
@@ -71,7 +71,10 @@ function finish() {
   ui.banner(spec.finish.done, `${fmt(clock)}${record ? ' · 新纪录' : ''} · ${spec.pickup.name} ${got}/${spec.pickup.count}`);
   setTimeout(() => { slime.pause(); ui.showHud(false); ui.complete(spec.title, spec.outro, spec.souvenir, allFlags); }, 4200);
 }
-addEventListener('keydown', e => { if (e.code === 'Enter' && state === 'intro') start(); });
+addEventListener('keydown', e => {
+  if (e.code === 'Enter' && state === 'intro') start();
+  if (e.code === 'Escape' && !e.repeat && state === 'pause') { e.preventDefault(); resume(false); }
+});
 const timer = new THREE.Clock(); let t = 0, hud = 0;
 const loop = () => {
   const dt = Math.min(timer.getDelta(), .05); t += dt;

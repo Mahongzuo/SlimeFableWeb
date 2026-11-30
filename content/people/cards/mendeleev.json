@@ -1,0 +1,47 @@
+{
+  "id": "mendeleev",
+  "order": 875,
+  "name": "德米特里·门捷列夫",
+  "island": "atlantis",
+  "era": "圣彼得堡",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "德米特里·门捷列夫的眼镜",
+    "德米特里·门捷列夫的西装"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.0,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "德米特里·门捷列夫，1834年生，1907年去世。他排成元素周期表。",
+    "topics": [
+      {
+        "title": "周期表",
+        "text": "元素周期表由他排成。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BE%B7%E7%B1%B3%E7%89%B9%E9%87%8C%C2%B7%E9%97%A8%E6%8D%B7%E5%88%97%E5%A4%AB"
+      },
+      {
+        "title": "年份",
+        "text": "1907年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%BE%B7%E7%B1%B3%E7%89%B9%E9%87%8C%C2%B7%E9%97%A8%E6%8D%B7%E5%88%97%E5%A4%AB"
+      }
+    ]
+  }
+}

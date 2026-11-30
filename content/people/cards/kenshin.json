@@ -1,0 +1,47 @@
+{
+  "id": "kenshin",
+  "order": 790,
+  "name": "上杉谦信",
+  "island": "atlantis",
+  "era": "越后",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "上杉谦信的短外套",
+    "上杉谦信的腰间的带子"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 1.0,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "上杉谦信是越后的战国大名，1530年生，1578年去世。他信奉毗沙门天。",
+    "topics": [
+      {
+        "title": "越后",
+        "text": "他的领地在越后。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%8A%E6%9D%89%E8%B0%A6%E4%BF%A1"
+      },
+      {
+        "title": "毗沙门",
+        "text": "毗沙门天是他信奉的对象。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B8%8A%E6%9D%89%E8%B0%A6%E4%BF%A1"
+      }
+    ]
+  }
+}

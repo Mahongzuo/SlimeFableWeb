@@ -1,0 +1,41 @@
+{
+  "id": "dorothy-day",
+  "order": 652,
+  "name": "多萝西·戴",
+  "island": "four-harbors",
+  "era": "纽约",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "多萝西·戴的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.8,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "dress",
+    "cloth": "#2f4a44",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "多萝西·戴，1897年生，1980年去世。她在纽约创办《天主教工人》报，并办款待所。",
+    "topics": [
+      {
+        "title": "报纸",
+        "text": "《天主教工人》是她办的报纸。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%9A%E8%90%9D%E8%A5%BF%C2%B7%E6%88%B4"
+      },
+      {
+        "title": "款待所",
+        "text": "她同时开办接待穷人的房子。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%9A%E8%90%9D%E8%A5%BF%C2%B7%E6%88%B4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "proust",
+  "order": 907,
+  "name": "普鲁斯特",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "普鲁斯特的手中的书",
+    "普鲁斯特的外套"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.76,
+    "skin": "#a56b45",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#5c4a32",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "马塞尔·普鲁斯特，1871年生，1922年去世。他写《追忆似水年华》。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《追忆似水年华》是他的长篇。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%A1%9E%E5%B0%94%C2%B7%E6%99%AE%E9%B2%81%E6%96%AF%E7%89%B9"
+      },
+      {
+        "title": "年份",
+        "text": "1922年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%A9%AC%E5%A1%9E%E5%B0%94%C2%B7%E6%99%AE%E9%B2%81%E6%96%AF%E7%89%B9"
+      }
+    ]
+  }
+}

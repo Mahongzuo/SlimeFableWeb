@@ -1,0 +1,47 @@
+{
+  "id": "munch",
+  "order": 936,
+  "name": "爱德华·蒙克",
+  "island": "atlantis",
+  "era": "奥斯陆",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "爱德华·蒙克的调色板",
+    "爱德华·蒙克的围巾"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d4c6b",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "爱德华·蒙克，1863年生，1944年去世。他画《呐喊》。",
+    "topics": [
+      {
+        "title": "呐喊",
+        "text": "《呐喊》是他的画。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%88%B1%E5%BE%B7%E5%8D%8E%C2%B7%E8%92%99%E5%85%8B"
+      },
+      {
+        "title": "年份",
+        "text": "1944年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%88%B1%E5%BE%B7%E5%8D%8E%C2%B7%E8%92%99%E5%85%8B"
+      }
+    ]
+  }
+}

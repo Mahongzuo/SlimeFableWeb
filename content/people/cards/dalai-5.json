@@ -1,0 +1,42 @@
+{
+  "id": "dalai-5",
+  "order": 531,
+  "name": "五世达赖",
+  "island": "four-harbors",
+  "era": "清",
+  "field": "佛教",
+  "aliases": [
+    "阿旺罗桑嘉措"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.96,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#7a2430",
+    "accessory": "none",
+    "tool": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "阿旺罗桑嘉措，1617年生，1682年去世。他是第五世达赖喇嘛，主持扩建布达拉宫。",
+    "topics": [
+      {
+        "title": "名字",
+        "text": "他名阿旺罗桑嘉措。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%AC%AC%E4%BA%94%E4%B8%96%E8%BE%BE%E8%B5%96%E5%96%87%E5%98%9B"
+      },
+      {
+        "title": "布达拉宫",
+        "text": "布达拉宫的扩建由他主持。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%AC%AC%E4%BA%94%E4%B8%96%E8%BE%BE%E8%B5%96%E5%96%87%E5%98%9B"
+      }
+    ]
+  }
+}

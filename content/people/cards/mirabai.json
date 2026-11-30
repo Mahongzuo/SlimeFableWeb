@@ -1,0 +1,42 @@
+{
+  "id": "mirabai",
+  "order": 589,
+  "name": "米拉巴伊",
+  "island": "four-harbors",
+  "era": "拉杰普特",
+  "field": "印度教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "米拉巴伊的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.78,
+    "skin": "#a56b45",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "accessory": "necklace",
+    "dress": "dress",
+    "cloth": "#1e3a5c",
+    "age": "young"
+  },
+  "story": {
+    "intro": "米拉巴伊是十六世纪梅瓦尔的王女，以敬奉黑天知名。",
+    "topics": [
+      {
+        "title": "王族",
+        "text": "她出身拉杰普特王族。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%B1%B3%E6%8B%89%E5%B7%B4%E4%BC%8A"
+      },
+      {
+        "title": "黑天",
+        "text": "她的诗和事迹都围绕黑天。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%B1%B3%E6%8B%89%E5%B7%B4%E4%BC%8A"
+      }
+    ]
+  }
+}

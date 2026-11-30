@@ -1,0 +1,47 @@
+{
+  "id": "themistocles",
+  "order": 783,
+  "name": "地米斯托克利",
+  "island": "atlantis",
+  "era": "雅典",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "地米斯托克利的短外套",
+    "地米斯托克利的腰间的带子"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.84,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3a4034",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "地米斯托克利是雅典的政治家，推动雅典建立舰队，后来被放逐。",
+    "topics": [
+      {
+        "title": "舰队",
+        "text": "他推动雅典建造舰队。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%B0%E7%B1%B3%E6%96%AF%E6%89%98%E5%85%8B%E5%88%A9"
+      },
+      {
+        "title": "放逐",
+        "text": "他后来被陶片放逐。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%B0%E7%B1%B3%E6%96%AF%E6%89%98%E5%85%8B%E5%88%A9"
+      }
+    ]
+  }
+}

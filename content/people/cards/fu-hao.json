@@ -1,0 +1,43 @@
+{
+  "id": "fu-hao",
+  "order": 416,
+  "name": "妇好",
+  "island": "cangque",
+  "era": "商",
+  "field": "王室",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高髻玉簪",
+    "交领深衣与项饰"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.86,
+    "presentation": "feminine",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "cross-robe",
+    "cloth": "#6e2430",
+    "accent": "#e6d7a8",
+    "tool": "none",
+    "beard": "none",
+    "age": "young"
+  },
+  "story": {
+    "intro": "妇好是商王武丁的配偶。甲骨文用这个名字记下她。1976年，殷墟五号墓被认定是她的墓。",
+    "topics": [
+      {
+        "title": "甲骨文里的名字",
+        "text": "甲骨文称她为妇好。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A6%87%E5%A5%BD"
+      },
+      {
+        "title": "五号墓",
+        "text": "1976年发掘的殷墟五号墓，被认定为她的墓。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A6%87%E5%A5%BD"
+      }
+    ]
+  }
+}

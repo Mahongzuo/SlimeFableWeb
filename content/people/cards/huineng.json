@@ -1,0 +1,47 @@
+{
+  "id": "huineng",
+  "order": 117,
+  "name": "慧能",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "禅宗",
+  "aliases": [
+    "惠能",
+    "Huineng"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "剃发的行者",
+    "深棕袈裟与杖"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.92,
+    "face": "round",
+    "age": "elder",
+    "hair": "shaved",
+    "beard": "none",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#5a3a28",
+    "trim": "#e6d3a8",
+    "accent": "#f6f1e4",
+    "accessory": "beads",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "维基文库《六祖坛经》这一页的作者栏写着慧能。",
+    "topics": [
+      {
+        "title": "坛经",
+        "text": "页上的书名作《六祖大师法宝坛经》。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%AD%E7%A5%96%E5%A3%87%E7%B6%93"
+      },
+      {
+        "title": "作者栏",
+        "text": "作者栏写的是慧能，旁边标着唐。",
+        "source": "https://zh.wikisource.org/wiki/%E5%85%AD%E7%A5%96%E5%A3%87%E7%B6%93"
+      }
+    ]
+  }
+}

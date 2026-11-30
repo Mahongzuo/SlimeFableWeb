@@ -1,0 +1,52 @@
+{
+  "id": "mei-wending",
+  "order": 303,
+  "name": "梅文鼎",
+  "island": "cangque",
+  "era": "清",
+  "field": "科学",
+  "aliases": [
+    "定九"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾长须",
+    "灰袍与书册"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.98,
+    "presentation": "masculine",
+    "face": "round",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#d5d0c4",
+    "beard": "long",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#6a645c",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库作者页写梅文鼎，字定九，号勿庵，宣城人。",
+    "topics": [
+      {
+        "title": "字定九",
+        "text": "这一页写梅文鼎，字定九，号勿庵，宣城人。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E6%A2%85%E6%96%87%E9%BC%8E"
+      },
+      {
+        "title": "绩学斋集",
+        "text": "同页写他有《绩学斋集》。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E6%A2%85%E6%96%87%E9%BC%8E"
+      }
+    ]
+  }
+}

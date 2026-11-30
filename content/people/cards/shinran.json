@@ -1,0 +1,40 @@
+{
+  "id": "shinran",
+  "order": 535,
+  "name": "亲鸾",
+  "island": "four-harbors",
+  "era": "镰仓",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#3d3428",
+    "accessory": "beads",
+    "tool": "none",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "亲鸾，1173年生，1263年去世。他是法然的弟子，净土真宗从他这一支传下来。",
+    "topics": [
+      {
+        "title": "师承",
+        "text": "他师从法然。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%B2%E9%B8%BE"
+      },
+      {
+        "title": "真宗",
+        "text": "净土真宗把他当作宗祖。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%B2%E9%B8%BE"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "seung-sahn",
+  "order": 551,
+  "name": "崇山行愿",
+  "island": "four-harbors",
+  "era": "当代",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "老年僧相",
+    "袈裟"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.96,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "kasaya",
+    "cloth": "#3d3428",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "崇山行愿，1927年生于朝鲜，2004年去世。他后来到美国传禅。",
+    "topics": [
+      {
+        "title": "赴美",
+        "text": "后半生他在美国教禅。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B4%87%E5%B1%B1%E8%A1%8C%E6%84%BF"
+      },
+      {
+        "title": "观音",
+        "text": "他创办的团体以观音为名。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B4%87%E5%B1%B1%E8%A1%8C%E6%84%BF"
+      }
+    ]
+  }
+}

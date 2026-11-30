@@ -1,0 +1,49 @@
+{
+  "id": "peter-the-great",
+  "order": 380,
+  "name": "彼得大帝",
+  "island": "atlantis",
+  "era": "俄国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "高个短髭",
+    "暗青西装持卷"
+  ],
+  "look": {
+    "height": 1.9,
+    "build": 1.08,
+    "face": "long",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#1e3a4a",
+    "trim": "#d8d0c4",
+    "accent": "#efe6d4",
+    "accessory": "sash",
+    "tool": "scroll",
+    "beard": "moustache",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "《俄国革命之远因近因》写到彼得大帝。",
+    "topics": [
+      {
+        "title": "页上的一句",
+        "text": "页上说他是把欧洲新思想介绍进俄国的最有力的人之一。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BF%84%E5%9C%8B%E9%9D%A9%E5%91%BD%E4%B9%8B%E9%81%A0%E5%9B%A0%E8%BF%91%E5%9B%A0"
+      },
+      {
+        "title": "贵族议会",
+        "text": "同页写他废了自十四世纪渐渐发达的贵族议会。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BF%84%E5%9C%8B%E9%9D%A9%E5%91%BD%E4%B9%8B%E9%81%A0%E5%9B%A0%E8%BF%91%E5%9B%A0"
+      }
+    ]
+  }
+}

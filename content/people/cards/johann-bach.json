@@ -1,0 +1,49 @@
+{
+  "id": "johann-bach",
+  "order": 83,
+  "name": "巴赫",
+  "island": "atlantis",
+  "era": "巴洛克",
+  "field": "音乐",
+  "aliases": [
+    "约翰·塞巴斯蒂安·巴赫",
+    "Johann Sebastian Bach"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "卷曲白发",
+    "黑外套与乐谱"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 1.12,
+    "face": "round",
+    "age": "elder",
+    "hair": "waves",
+    "hairColor": "#e4e0d8",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#1a1a1a",
+    "trim": "#f4f1ea",
+    "accent": "#d8c7a2",
+    "accessory": "none",
+    "tool": "scroll",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "国际乐谱库收有巴赫的 B 小调弥撒和哥德堡变奏曲。",
+    "topics": [
+      {
+        "title": "B小调弥撒",
+        "text": "乐谱库有 BWV 232，也就是 B 小调弥撒。",
+        "source": "https://imslp.org/wiki/Mass_in_B_minor,_BWV_232_(Bach,_Johann_Sebastian)"
+      },
+      {
+        "title": "哥德堡变奏曲",
+        "text": "乐谱库把 BWV 988 题为哥德堡变奏曲，作者是巴赫。",
+        "source": "https://imslp.org/wiki/Goldberg_Variations,_BWV_988_(Bach,_Johann_Sebastian)"
+      }
+    ]
+  }
+}

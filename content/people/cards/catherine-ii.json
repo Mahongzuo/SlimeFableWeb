@@ -1,0 +1,47 @@
+{
+  "id": "catherine-ii",
+  "order": 771,
+  "name": "叶卡捷琳娜二世",
+  "island": "atlantis",
+  "era": "圣彼得堡",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "叶卡捷琳娜二世的披风",
+    "叶卡捷琳娜二世的裙装"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.88,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "mantle",
+    "dress": "dress",
+    "cloth": "#6b3d4a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "叶卡捷琳娜二世是俄罗斯女皇，1762年后在位，1796年去世。埃尔米塔日的收藏在她的宫廷扩展。",
+    "topics": [
+      {
+        "title": "在位",
+        "text": "她从1762年起统治。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%B6%E5%8D%A1%E6%8D%B7%E7%90%B3%E5%A8%9C%E4%BA%8C%E4%B8%96"
+      },
+      {
+        "title": "收藏",
+        "text": "埃尔米塔日的收藏在她的宫廷扩展。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8F%B6%E5%8D%A1%E6%8D%B7%E7%90%B3%E5%A8%9C%E4%BA%8C%E4%B8%96"
+      }
+    ]
+  }
+}

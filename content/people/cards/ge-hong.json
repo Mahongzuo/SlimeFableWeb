@@ -1,0 +1,51 @@
+{
+  "id": "ge-hong",
+  "order": 354,
+  "name": "葛洪",
+  "island": "four-harbors",
+  "era": "东晋",
+  "field": "道教",
+  "aliases": [
+    "抱朴子"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "短须道髻",
+    "松绿交领袍抱书"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.96,
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#1d3a32",
+    "trim": "#c6a56a",
+    "accent": "#f3ead8",
+    "accessory": "sash",
+    "tool": "book",
+    "beard": "short",
+    "skin": "#c9a07e",
+    "hairColor": "#241810",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《抱朴子》作者署葛洪，东晋。",
+    "topics": [
+      {
+        "title": "自号",
+        "text": "页上写抱朴子是洪的自号，书因此得名。",
+        "source": "https://zh.wikisource.org/wiki/%E6%8A%B1%E6%9C%B4%E5%AD%90"
+      },
+      {
+        "title": "卷数与成书",
+        "text": "同页写内篇二十卷、外篇五十卷，并说是退居罗浮山时所作。",
+        "source": "https://zh.wikisource.org/wiki/%E6%8A%B1%E6%9C%B4%E5%AD%90"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "caesar",
+  "order": 786,
+  "name": "凯撒",
+  "island": "atlantis",
+  "era": "罗马",
+  "field": "军事",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "凯撒的冠冕",
+    "凯撒的袍服"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#3d5c4a",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "凯撒任罗马独裁官，改定历法，留下《高卢战记》这个书名。公元前44年，他在元老院被刺。",
+    "topics": [
+      {
+        "title": "历法",
+        "text": "罗马的历法在他任内改定。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%A4%E5%88%A9%E4%B9%8C%E6%96%AF%C2%B7%E5%87%AF%E6%92%92"
+      },
+      {
+        "title": "书名",
+        "text": "《高卢战记》是他留下的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%A4%E5%88%A9%E4%B9%8C%E6%96%AF%C2%B7%E5%87%AF%E6%92%92"
+      }
+    ]
+  }
+}

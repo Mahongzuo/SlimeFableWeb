@@ -1,4 +1,5 @@
 import {architectureIds, landscapeAssetUrl} from './architecture-assets';
+import {finishLandscapeMaterial, homeSurfaceMaterial} from './architecture-surfaces';
 import {propStructures} from '../world/linqi/prop-structures';
 import {climateMaterial} from './climate-material';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -51,8 +52,7 @@ function addFoundation(T: any, id: string, root: any, floor: number) {
   const geometry = id === 'pack-windmill'
     ? new T.CylinderGeometry(width / 2, width * .53, 1.18, 8)
     : new T.BoxGeometry(width, 1.18, depth);
-  const stone = new T.MeshStandardMaterial({color: 0x98958c, roughness: .94});
-  climateMaterial(stone, 'structure');
+  const stone = homeSurfaceMaterial('stone', 0x98958c);
   const skirt = new T.Mesh(geometry, stone);
   skirt.name = `${id}-foundation-skirt`;
   skirt.position.set(x, floor - .58, z);
@@ -71,7 +71,12 @@ function pump(T: any) {
         const plant=/^(nature-|pack-ginkgo|waterside-reeds|waterside-lily)/.test(id);
         root.traverse((node:any)=>{
           if (!node.isMesh) return;
-          for (const material of [].concat(node.material)) climateMaterial(material,plant?'leaves':'structure');
+          for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+            if (material.isMeshStandardMaterial) {
+              finishLandscapeMaterial(id, material, gltf.parser.associations.get(material)?.materials);
+            }
+            if(!material.userData.homeGlass)climateMaterial(material,plant?'leaves':'structure');
+          }
         });
       }
       // Wings in bind pose may be fully spread. Size and ground from the standing pose.
@@ -198,7 +203,8 @@ export function spawnPackModel(
     const layer = opts.outline === false ? 1 : 0;
     clone.traverse((node: any) => {
       if (!node.isMesh) return;
-      node.castShadow = opts.castShadow !== false;
+      const materials=Array.isArray(node.material)?node.material:[node.material];
+      node.castShadow = opts.castShadow !== false && !materials.every((m:any)=>m.userData.homeGlass);
       node.receiveShadow = true;
       node.layers.set(layer);
     });

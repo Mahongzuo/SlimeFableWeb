@@ -1,0 +1,51 @@
+{
+  "id": "adam-smith",
+  "order": 401,
+  "name": "亚当·斯密",
+  "island": "atlantis",
+  "era": "英国",
+  "field": "经济",
+  "aliases": [
+    "斯密亚丹"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "偏分无须",
+    "灰绿儒袍抱书"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.96,
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "scholar",
+    "cloth": "#3e4a44",
+    "trim": "#d8c8a4",
+    "accent": "#f4efe4",
+    "accessory": "none",
+    "tool": "book",
+    "beard": "none",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "hairColor": "#241810",
+    "skin": "#c9a07e"
+  },
+  "story": {
+    "intro": "作者页写亚当·斯密，1723年至1790年。严复的传称他斯密亚丹。",
+    "topics": [
+      {
+        "title": "作者页上的年份",
+        "text": "作者页写1723年—1790年。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E4%BA%9E%E7%95%B6%C2%B7%E6%96%AF%E5%AF%86"
+      },
+      {
+        "title": "传里的籍贯",
+        "text": "《斯密亚丹传》写斯密其氏，亚丹其名，苏格兰之噶谷邸人，十四岁进格拉斯高乡学。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%AF%E5%AF%86%E4%BA%9E%E4%B8%B9%E5%82%B3"
+      }
+    ]
+  }
+}

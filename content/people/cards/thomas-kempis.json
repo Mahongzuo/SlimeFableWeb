@@ -1,0 +1,47 @@
+{
+  "id": "thomas-kempis",
+  "order": 109,
+  "name": "肯培的多玛斯",
+  "island": "four-harbors",
+  "era": "中世纪",
+  "field": "基督教",
+  "aliases": [
+    "Thomas à Kempis"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "灰兜帽",
+    "手中小书"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.84,
+    "face": "oval",
+    "age": "mature",
+    "hair": "tonsure",
+    "hairColor": "#c8c0b4",
+    "beard": "none",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#8a8e86",
+    "trim": "#f4f1ea",
+    "accent": "#e7dcc4",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "基督教经典文库刊有肯培的多玛斯《师主篇》，并分出续页。",
+    "topics": [
+      {
+        "title": "师主篇",
+        "text": "文库把这本书题为 Imitation of Christ。",
+        "source": "https://www.ccel.org/ccel/kempis/imitation.html"
+      },
+      {
+        "title": "续页",
+        "text": "同一本书在文库中有单独的续页。",
+        "source": "https://www.ccel.org/ccel/kempis/imitation.ii.html"
+      }
+    ]
+  }
+}

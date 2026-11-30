@@ -1,0 +1,43 @@
+{
+  "id": "john-dewey",
+  "order": 409,
+  "name": "约翰·杜威",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "教育",
+  "aliases": [
+    "杜威"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "白须圆眼镜",
+    "深色三件套"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.96,
+    "hair": "parted",
+    "hairColor": "#ece7df",
+    "dress": "suit",
+    "cloth": "#2c3038",
+    "accessory": "glasses",
+    "beard": "moustache",
+    "tool": "book",
+    "age": "elder"
+  },
+  "story": {
+    "intro": "约翰·杜威，1859年生于佛蒙特州伯灵顿，1952年在纽约去世。他在芝加哥大学和哥伦比亚大学任教，1919年至1921年访问中国。",
+    "topics": [
+      {
+        "title": "两所大学",
+        "text": "他先后在芝加哥大学和哥伦比亚大学任教。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E6%9D%9C%E5%A8%81"
+      },
+      {
+        "title": "到中国",
+        "text": "1919年至1921年，他在中国讲学。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E6%9D%9C%E5%A8%81"
+      }
+    ]
+  }
+}

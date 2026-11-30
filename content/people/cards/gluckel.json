@@ -1,0 +1,41 @@
+{
+  "id": "gluckel",
+  "order": 621,
+  "name": "格吕克尔",
+  "island": "four-harbors",
+  "era": "汉堡",
+  "field": "犹太教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "格吕克尔的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.8,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "dress",
+    "cloth": "#c4a574",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "格吕克尔，1646年生，1724年去世。她是汉堡的犹太商人，留下一部意第绪语回忆录。",
+    "topics": [
+      {
+        "title": "汉堡",
+        "text": "她在汉堡经商。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E5%90%95%E5%85%8B%E5%B0%94"
+      },
+      {
+        "title": "回忆录",
+        "text": "她用意第绪语写下自己的一生。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E5%90%95%E5%85%8B%E5%B0%94"
+      }
+    ]
+  }
+}

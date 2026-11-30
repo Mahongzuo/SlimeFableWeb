@@ -355,11 +355,12 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
     shader.uniforms.uSunDir = U.uSunDir ?? {value: new THREE.Vector3(0.4, 0.7, 0.5)};
     shader.uniforms.uSunColor = U.uSunColor ?? {value: new THREE.Color(0xfff1d5)};
     shader.uniforms.uWildMagic = {value:magicTexture(z.ctx)};
+    shader.uniforms.uFlowerQuality = U.uGrassDensity ?? {value: 1};
     shader.uniforms.uMeadowField = {value:surface.texture};
     shader.uniforms.uFieldRect = {value:new THREE.Vector4(...surface.area.min,...surface.area.max)};
     shader.vertexShader =
       `${MEADOW_WIND_GLSL}
-       uniform vec4 uSlimePos;
+       uniform vec4 uSlimePos;uniform float uFlowerQuality;
        ${FIELD_GLSL}
        ${magicFieldShader}
        varying float vFlowerTip;
@@ -375,7 +376,7 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
         #endif
         float exclKeep = smoothstep(.22,.75,meadowSample(fInst.xz).w);
         float camDist = length(fInst.xz - cameraPosition.xz);
-        float fade = (1.0 - smoothstep(46.0, 82.0, camDist)) * exclKeep;
+        float fade = (1.0 - smoothstep(46.0, 82.0+6.0*step(.45,uFlowerQuality), camDist)) * exclKeep;
         if (fade <= 0.002) {
           transformed = vec3(0.0, -40.0, 0.0);
         } else {
@@ -837,17 +838,19 @@ export class HomeMeadows {
   }
   syncExpansions(expansions:ExpandedTile[]){
     this.expansions=expansions;
-    const keys=new Set(expansions.map(t=>t.id+':'+t.theme));
+    const keyFor=(t:ExpandedTile)=>t.id+':'+t.theme+':'+(slotForTile(t)?.studio?.key??'')+(t.blank?':blank':'');
+    const keys=new Set(expansions.map(keyFor));
     for(const [key,field] of this.frontier)if(!keys.has(key)){field.dispose();this.frontier.delete(key);}
     for(const tile of expansions){
-      const key=tile.id+':'+tile.theme,slot=slotForTile(tile);if(this.frontier.has(key)||!slot)continue;
+      const key=keyFor(tile),slot=slotForTile(tile);if(this.frontier.has(key)||!slot)continue;
       const def=EXPANSION_THEMES[tile.theme],ctx=this.ctx;
       const cx=(slot.min[0]+slot.max[0])/2,cz=(slot.min[1]+slot.max[1])/2;
       const w=slot.max[0]-slot.min[0],h=slot.max[1]-slot.min[1];
-      const obstacles=def.naturalProps.map(p=>[slot.min[0]+p.u*w,slot.min[1]+p.v*h,Math.min(1,p.width*.21)]);
+      const obstacles=(tile.blank?[]:def.naturalProps).map(p=>[slot.min[0]+p.u*w,slot.min[1]+p.v*h,Math.min(1,p.width*.21)]);
       const cover=(x:number,z:number)=>{
         const s=expansionSurfaceWeights(x,z,slot,tile.theme);
-        if(tile.theme==='jiangnan'&&Math.hypot(x-cx,z-cz)<Math.min(w,h)*.20+.32)return 0;
+        if((slot.studio?.sample(x,z).bare??0)>.4)return 0;
+        if(!tile.blank&&!slot.studio&&tile.theme==='jiangnan'&&Math.hypot(x-cx,z-cz)<Math.min(w,h)*.20+.32)return 0;
         if(obstacles.some(([tx,tz,r])=>Math.hypot(tx-x,tz-z)<r))return 0;
         return (1-s.road)*(1-s.sand)*(1-s.pond);
       };

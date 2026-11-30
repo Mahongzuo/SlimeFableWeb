@@ -1,0 +1,47 @@
+{
+  "id": "billie-holiday",
+  "order": 966,
+  "name": "比莉·霍利迪",
+  "island": "atlantis",
+  "era": "纽约",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "比莉·霍利迪的胸针",
+    "比莉·霍利迪的裙装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "elder",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#6b5344",
+    "accessory": "brooch",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "比莉·霍利迪，1915年生，1959年去世。她在纽约唱爵士。",
+    "topics": [
+      {
+        "title": "爵士",
+        "text": "她唱的是爵士。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AF%94%E8%8E%89%C2%B7%E9%9C%8D%E5%88%A9%E8%BF%AA"
+      },
+      {
+        "title": "年份",
+        "text": "1959年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AF%94%E8%8E%89%C2%B7%E9%9C%8D%E5%88%A9%E8%BF%AA"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "amundsen",
+  "order": 843,
+  "name": "罗阿尔·阿蒙森",
+  "island": "atlantis",
+  "era": "南极",
+  "field": "探险",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "罗阿尔·阿蒙森的旅途帽",
+    "罗阿尔·阿蒙森的手中的罗盘"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 0.84,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#4a4030",
+    "accessory": "none",
+    "tool": "compass"
+  },
+  "story": {
+    "intro": "罗阿尔·阿蒙森，1872年生，1928年去世。1911年他到达南极点。",
+    "topics": [
+      {
+        "title": "南极点",
+        "text": "1911年他到达南极点。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E9%98%BF%E5%B0%94%C2%B7%E9%98%BF%E8%92%99%E6%A3%AE"
+      },
+      {
+        "title": "年份",
+        "text": "1928年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BD%97%E9%98%BF%E5%B0%94%C2%B7%E9%98%BF%E8%92%99%E6%A3%AE"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "tran-nhan-tong",
+  "order": 560,
+  "name": "陈仁宗",
+  "island": "four-harbors",
+  "era": "陈朝",
+  "field": "佛教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "王冠式高冠",
+    "深色交领"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.88,
+    "hair": "topknot",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#7a2430",
+    "beard": "short",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "陈仁宗，1258年生，1308年去世。他做过陈朝皇帝，后来在安子山出家，竹林禅派从这里传下来。",
+    "topics": [
+      {
+        "title": "皇帝",
+        "text": "他先是陈朝的皇帝。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%99%88%E4%BB%81%E5%AE%97"
+      },
+      {
+        "title": "安子山",
+        "text": "出家之后，他住在安子山。",
+        "source": "https://zh.wikipedia.org/wiki/%E9%99%88%E4%BB%81%E5%AE%97"
+      }
+    ]
+  }
+}

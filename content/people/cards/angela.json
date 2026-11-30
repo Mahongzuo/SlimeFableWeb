@@ -1,0 +1,43 @@
+{
+  "id": "angela",
+  "order": 654,
+  "name": "安琪拉",
+  "island": "four-harbors",
+  "era": "布雷西亚",
+  "field": "基督教",
+  "aliases": [
+    "安琪拉·梅里奇"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "安琪拉的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.56,
+    "build": 0.78,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "veil",
+    "accessory": "none",
+    "dress": "habit",
+    "cloth": "#3d3428",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "安琪拉·梅里奇，1474年生，1540年去世。她在布雷西亚创立乌尔苏拉会。",
+    "topics": [
+      {
+        "title": "布雷西亚",
+        "text": "她的活动在意大利布雷西亚。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E6%9D%B0%E6%8B%89%C2%B7%E6%A2%85%E9%87%8C%E5%A5%87"
+      },
+      {
+        "title": "乌尔苏拉会",
+        "text": "乌尔苏拉会是她创立的。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%AE%89%E6%9D%B0%E6%8B%89%C2%B7%E6%A2%85%E9%87%8C%E5%A5%87"
+      }
+    ]
+  }
+}

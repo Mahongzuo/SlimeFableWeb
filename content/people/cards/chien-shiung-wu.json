@@ -1,0 +1,47 @@
+{
+  "id": "chien-shiung-wu",
+  "order": 893,
+  "name": "吴健雄",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "吴健雄的眼镜",
+    "吴健雄的发髻"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.84,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "吴健雄，1912年生于江苏，1997年在美国去世。她用实验检验弱相互作用里的宇称。",
+    "topics": [
+      {
+        "title": "实验",
+        "text": "她的实验检验宇称。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%B4%E5%81%A5%E9%9B%84"
+      },
+      {
+        "title": "年份",
+        "text": "1997年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%B4%E5%81%A5%E9%9B%84"
+      }
+    ]
+  }
+}

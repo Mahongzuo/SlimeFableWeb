@@ -1,0 +1,48 @@
+{
+  "id": "handel",
+  "order": 135,
+  "name": "亨德尔",
+  "island": "atlantis",
+  "era": "巴洛克",
+  "field": "音乐",
+  "aliases": [
+    "George Frideric Handel"
+  ],
+  "reference": "传世肖像",
+  "signatures": [
+    "白色卷发",
+    "酒红外套与乐谱"
+  ],
+  "look": {
+    "height": 1.84,
+    "build": 1.28,
+    "face": "round",
+    "age": "mature",
+    "hair": "curls",
+    "hairColor": "#f2efe8",
+    "beard": "none",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#7a2430",
+    "trim": "#f0e2c0",
+    "accent": "#f7f4ee",
+    "accessory": "scarf",
+    "tool": "scroll",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "国际乐谱库收有亨德尔的《弥赛亚》和《水上音乐》。",
+    "topics": [
+      {
+        "title": "弥赛亚",
+        "text": "乐谱库有 HWV 56，题为 Messiah，作者是亨德尔。",
+        "source": "https://imslp.org/wiki/Messiah,_HWV_56_(Handel,_George_Frideric)"
+      },
+      {
+        "title": "水上音乐",
+        "text": "乐谱库把 HWV 348–350 题为 Water Music，作者同样是亨德尔。",
+        "source": "https://imslp.org/wiki/Water_Music,_HWV_348-350_(Handel,_George_Frideric)"
+      }
+    ]
+  }
+}

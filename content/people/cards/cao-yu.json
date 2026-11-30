@@ -1,0 +1,41 @@
+{
+  "id": "cao-yu",
+  "order": 430,
+  "name": "曹禺",
+  "island": "cangque",
+  "era": "当代",
+  "field": "文学",
+  "aliases": [
+    "万家宝"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "大眼分头",
+    "咖啡西装"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.96,
+    "hair": "waves",
+    "dress": "suit",
+    "cloth": "#5a4034",
+    "beard": "none",
+    "age": "mature",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "曹禺，1910年生于天津，1996年去世。原名万家宝。他写话剧，《雷雨》完成于1933年，次年发表。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "他原名万家宝。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9B%B9%E7%A6%BA"
+      },
+      {
+        "title": "雷雨",
+        "text": "话剧《雷雨》在1934年发表。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%9B%B9%E7%A6%BA"
+      }
+    ]
+  }
+}

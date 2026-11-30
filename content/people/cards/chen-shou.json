@@ -1,0 +1,52 @@
+{
+  "id": "chen-shou",
+  "order": 264,
+  "name": "陈寿",
+  "island": "cangque",
+  "era": "西晋",
+  "field": "史学",
+  "aliases": [
+    "承祚"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "米褐短衣与笔"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.96,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "tunic",
+    "cloth": "#c6b48a",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "brush",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《晋书》写陈寿，字承祚，巴西安汉人。",
+    "topics": [
+      {
+        "title": "字承祚",
+        "text": "本传写陈寿，字承祚，巴西安汉人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%99%89%E6%9B%B8/%E5%8D%B7082"
+      },
+      {
+        "title": "师事谯周",
+        "text": "同页写他少好学，师事谯周。",
+        "source": "https://zh.wikisource.org/wiki/%E6%99%89%E6%9B%B8/%E5%8D%B7082"
+      }
+    ]
+  }
+}

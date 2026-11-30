@@ -1,0 +1,40 @@
+{
+  "id": "dominic",
+  "order": 630,
+  "name": "多明我",
+  "island": "four-harbors",
+  "era": "西班牙",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "多明我的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.86,
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#3d3428",
+    "accessory": "none",
+    "tool": "staff",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "多明我，1170年生，1221年去世。他创立道明会，也称宣道兄弟会。",
+    "topics": [
+      {
+        "title": "道明会",
+        "text": "道明会是他创立的修会。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E9%81%93%E6%98%8E"
+      },
+      {
+        "title": "别名",
+        "text": "宣道兄弟会是这个修会的另一称呼。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E9%81%93%E6%98%8E"
+      }
+    ]
+  }
+}

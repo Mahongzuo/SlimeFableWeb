@@ -1,0 +1,50 @@
+{
+  "id": "wang-qingren",
+  "order": 315,
+  "name": "王清任",
+  "island": "cangque",
+  "era": "清",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "侧分短须",
+    "深褐套装与书册"
+  ],
+  "look": {
+    "height": 1.73,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3e342c",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#d2b098"
+  },
+  "story": {
+    "intro": "维基文库《医林改错》的作者署王清任。",
+    "topics": [
+      {
+        "title": "作者王清任",
+        "text": "这一页的作者署王清任。",
+        "source": "https://zh.wikisource.org/wiki/%E9%86%AB%E6%9E%97%E6%94%B9%E9%8C%AF"
+      },
+      {
+        "title": "标明清朝",
+        "text": "同页把它标为清朝的书。",
+        "source": "https://zh.wikisource.org/wiki/%E9%86%AB%E6%9E%97%E6%94%B9%E9%8C%AF"
+      }
+    ]
+  }
+}

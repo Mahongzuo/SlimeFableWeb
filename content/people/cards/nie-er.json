@@ -1,0 +1,40 @@
+{
+  "id": "nie-er",
+  "order": 456,
+  "name": "聂耳",
+  "island": "cangque",
+  "era": "民国",
+  "field": "音乐",
+  "aliases": [
+    "聂守信"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "短发青年",
+    "浅灰学生装"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.86,
+    "hair": "parted",
+    "dress": "jacket",
+    "cloth": "#d5d8dc",
+    "beard": "none",
+    "age": "young"
+  },
+  "story": {
+    "intro": "聂耳，1912年生于云南玉溪，原名聂守信，1935年在日本藤泽去世。他为《义勇军进行曲》作曲。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "他原名聂守信。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%81%82%E8%80%B3"
+      },
+      {
+        "title": "一首曲",
+        "text": "《义勇军进行曲》的曲子是他写的。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%81%82%E8%80%B3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "mechthild-magdeburg",
+  "order": 680,
+  "name": "梅希特希尔德·冯·马格德堡",
+  "island": "four-harbors",
+  "era": "赫尔夫塔",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "梅希特希尔德·冯·马格德堡的面纱或兜帽",
+    "梅希特希尔德·冯·马格德堡的深色会衣"
+  ],
+  "look": {
+    "height": 1.52,
+    "build": 1.0,
+    "skin": "#8d5a3c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#2c3340",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "梅希特希尔德·冯·马格德堡约1207年生，约1282年去世。她后来到赫尔夫塔，写《神性的流光》。",
+    "topics": [
+      {
+        "title": "赫尔夫塔",
+        "text": "晚年她住进赫尔夫塔的修道院。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%85%E5%B8%8C%E7%89%B9%E5%B8%8C%E5%B0%94%E5%BE%B7%C2%B7%E5%86%AF%C2%B7%E9%A9%AC%E6%A0%BC%E5%BE%B7%E5%A0%A1"
+      },
+      {
+        "title": "书名",
+        "text": "书名是《神性的流光》。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A2%85%E5%B8%8C%E7%89%B9%E5%B8%8C%E5%B0%94%E5%BE%B7%C2%B7%E5%86%AF%C2%B7%E9%A9%AC%E6%A0%BC%E5%BE%B7%E5%A0%A1"
+      }
+    ]
+  }
+}

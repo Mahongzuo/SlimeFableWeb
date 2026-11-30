@@ -1,0 +1,48 @@
+{
+  "id": "augustine",
+  "order": 35,
+  "name": "希波的奥古斯丁",
+  "island": "four-harbors",
+  "era": "古代晚期",
+  "field": "神学与自述",
+  "aliases": [
+    "Augustine of Hippo",
+    "奥古斯丁"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "削顶与短须",
+    "酒红罩袍和厚书"
+  ],
+  "look": {
+    "height": 1.75,
+    "build": 1.08,
+    "face": "oval",
+    "age": "elder",
+    "hair": "tonsure",
+    "hairColor": "#c8c0b4",
+    "beard": "short",
+    "cap": "mantle",
+    "dress": "habit",
+    "cloth": "#4a2740",
+    "trim": "#d4b483",
+    "accent": "#efe6d6",
+    "tool": "book",
+    "skin": "#c9956e"
+  },
+  "story": {
+    "intro": "奥古斯丁在《忏悔录》第一卷从呼唤上帝写起，接着回忆自己记不住的婴儿时期。",
+    "topics": [
+      {
+        "title": "心停不下来",
+        "text": "开篇的拉丁文后来常被引成一句：你造我们是为了你，我们的心不得安宁，直到安息在你里面。",
+        "source": "https://www.newadvent.org/fathers/110101.htm"
+      },
+      {
+        "title": "记不住的那几年",
+        "text": "这一卷的题解说，他细写生命的开始、婴儿期和少年，直到十五岁。正文里他承认自己不记得吃奶的日子，只能依靠父母的转述，再对照后来看见的婴儿。",
+        "source": "https://www.newadvent.org/fathers/110101.htm"
+      }
+    ]
+  }
+}

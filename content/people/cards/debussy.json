@@ -1,0 +1,47 @@
+{
+  "id": "debussy",
+  "order": 959,
+  "name": "克劳德·德彪西",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "克劳德·德彪西的围巾",
+    "克劳德·德彪西的外套"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.92,
+    "skin": "#d7b08a",
+    "face": "angular",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3e4a3a",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "克劳德·德彪西，1862年生，1918年去世。他写《牧神午后前奏曲》。",
+    "topics": [
+      {
+        "title": "前奏曲",
+        "text": "《牧神午后前奏曲》是他的管弦乐。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E5%8A%B3%E5%BE%B7%C2%B7%E5%BE%B7%E5%BD%AA%E8%A5%BF"
+      },
+      {
+        "title": "年份",
+        "text": "1918年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E5%8A%B3%E5%BE%B7%C2%B7%E5%BE%B7%E5%BD%AA%E8%A5%BF"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "berlioz",
+  "order": 949,
+  "name": "埃克托·柏辽兹",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "埃克托·柏辽兹的围巾",
+    "埃克托·柏辽兹的外套"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.92,
+    "skin": "#a56b45",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#2f4f5c",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "埃克托·柏辽兹，1803年生，1869年去世。他写《幻想交响曲》。",
+    "topics": [
+      {
+        "title": "交响曲",
+        "text": "《幻想交响曲》是他的作品。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%83%E5%85%8B%E6%89%98%C2%B7%E6%9F%8F%E8%BE%BD%E5%85%B9"
+      },
+      {
+        "title": "年份",
+        "text": "1869年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%9F%83%E5%85%8B%E6%89%98%C2%B7%E6%9F%8F%E8%BE%BD%E5%85%B9"
+      }
+    ]
+  }
+}

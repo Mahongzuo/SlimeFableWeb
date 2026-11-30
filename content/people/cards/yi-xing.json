@@ -1,0 +1,52 @@
+{
+  "id": "yi-xing",
+  "order": 295,
+  "name": "一行",
+  "island": "cangque",
+  "era": "唐",
+  "field": "科学",
+  "aliases": [
+    "僧一行"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "僧帽无须",
+    "深褐袍与书册"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "shaved",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "hood",
+    "dress": "habit",
+    "cloth": "#5c4030",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》这一卷列着僧一行。",
+    "topics": [
+      {
+        "title": "列着僧一行",
+        "text": "这一卷列着僧一行。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B7191"
+      },
+      {
+        "title": "同卷的普寂",
+        "text": "同卷还列着普寂。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B7191"
+      }
+    ]
+  }
+}

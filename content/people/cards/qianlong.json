@@ -1,0 +1,48 @@
+{
+  "id": "qianlong",
+  "order": 165,
+  "name": "乾隆帝",
+  "island": "cangque",
+  "era": "清",
+  "field": "帝王",
+  "aliases": [
+    "弘历"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "圆脸金缘袍",
+    "白须与折扇"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 1.16,
+    "face": "round",
+    "age": "elder",
+    "hair": "topknot",
+    "hairColor": "#e6e2da",
+    "beard": "short",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#c4a46a",
+    "trim": "#6a2424",
+    "accent": "#f7f4ee",
+    "accessory": "necklace",
+    "tool": "fan",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》高宗本纪写到弘历。",
+    "topics": [
+      {
+        "title": "高宗本纪",
+        "text": "这一卷题为高宗本纪一。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B710"
+      },
+      {
+        "title": "名弘历",
+        "text": "同一页写到弘历。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B710"
+      }
+    ]
+  }
+}

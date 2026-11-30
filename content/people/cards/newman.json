@@ -1,0 +1,42 @@
+{
+  "id": "newman",
+  "order": 645,
+  "name": "亨利·纽曼",
+  "island": "four-harbors",
+  "era": "英国",
+  "field": "基督教",
+  "aliases": [
+    "若望·亨利·纽曼"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "亨利·纽曼的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#243044",
+    "accessory": "glasses",
+    "beard": "moustache",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "若望·亨利·纽曼，1801年生，1890年去世。他从圣公会转入天主教，后来成为枢机。",
+    "topics": [
+      {
+        "title": "转入",
+        "text": "他中年从圣公会转入天主教。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E4%BA%A8%E5%88%A9%C2%B7%E7%BA%BD%E6%9B%BC"
+      },
+      {
+        "title": "枢机",
+        "text": "天主教后来授予他枢机。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E4%BA%A8%E5%88%A9%C2%B7%E7%BA%BD%E6%9B%BC"
+      }
+    ]
+  }
+}

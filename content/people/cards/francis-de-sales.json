@@ -1,0 +1,46 @@
+{
+  "id": "francis-de-sales",
+  "order": 110,
+  "name": "方济各·沙雷氏",
+  "island": "four-harbors",
+  "era": "十七世纪",
+  "field": "基督教",
+  "aliases": [
+    "Francis de Sales"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "短须与黑袍",
+    "白领和书"
+  ],
+  "look": {
+    "height": 1.74,
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#2a2118",
+    "beard": "short",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#1a1a1a",
+    "trim": "#f7f4ee",
+    "accent": "#c8a45a",
+    "accessory": "pendant",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "基督教经典文库刊有沙雷氏《虔敬生活导论》，并分出续页。",
+    "topics": [
+      {
+        "title": "导论",
+        "text": "文库把这本书题为 Introduction to the Devout Life。",
+        "source": "https://www.ccel.org/ccel/desales/devout_life.html"
+      },
+      {
+        "title": "续页",
+        "text": "同一本书在文库中有单独的续页。",
+        "source": "https://www.ccel.org/ccel/desales/devout_life.ii.html"
+      }
+    ]
+  }
+}

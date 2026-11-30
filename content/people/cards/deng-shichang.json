@@ -1,0 +1,52 @@
+{
+  "id": "deng-shichang",
+  "order": 220,
+  "name": "邓世昌",
+  "island": "cangque",
+  "era": "清",
+  "field": "将领",
+  "aliases": [
+    "正卿"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "侧分无冠",
+    "深色套装与眼镜"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.94,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "young",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#1c2430",
+    "trim": "#d9d3c8",
+    "accent": "#f4efe6",
+    "accessory": "glasses",
+    "tool": "none",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》写邓世昌，字正卿，广东番禺人。",
+    "topics": [
+      {
+        "title": "字正卿",
+        "text": "本传写邓世昌，字正卿，广东番禺人。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7460"
+      },
+      {
+        "title": "学堂",
+        "text": "同页写他习布算术，并进入水师学堂。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B7460"
+      }
+    ]
+  }
+}

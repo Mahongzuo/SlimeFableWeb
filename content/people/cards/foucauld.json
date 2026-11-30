@@ -1,0 +1,47 @@
+{
+  "id": "foucauld",
+  "order": 674,
+  "name": "夏尔·德·富科",
+  "island": "four-harbors",
+  "era": "塔曼拉塞特",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "夏尔·德·富科的剃发会衣",
+    "夏尔·德·富科的手杖或念珠"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.92,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "shaved",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#3d5c4a",
+    "accessory": "none",
+    "tool": "staff"
+  },
+  "story": {
+    "intro": "夏尔·德·富科，1858年生，1916年在阿尔及利亚的塔曼拉塞特去世。他在那里过隐修生活。小兄弟会后来沿用他的名字。",
+    "topics": [
+      {
+        "title": "住处",
+        "text": "他住在塔曼拉塞特。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%8F%E5%B0%94%C2%B7%E5%BE%B7%C2%B7%E5%AF%8C%E7%A7%91"
+      },
+      {
+        "title": "修会",
+        "text": "小兄弟会以他的榜样成立。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%A4%8F%E5%B0%94%C2%B7%E5%BE%B7%C2%B7%E5%AF%8C%E7%A7%91"
+      }
+    ]
+  }
+}

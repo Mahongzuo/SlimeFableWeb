@@ -1,0 +1,47 @@
+{
+  "id": "bergman",
+  "order": 989,
+  "name": "英格玛·伯格曼",
+  "island": "atlantis",
+  "era": "瑞典",
+  "field": "表演",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "英格玛·伯格曼的围巾",
+    "英格玛·伯格曼的深色西装"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 0.92,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "moustache",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c2830",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "英格玛·伯格曼，1918年生，2007年去世。他导演《第七封印》和《假面》。",
+    "topics": [
+      {
+        "title": "第七封印",
+        "text": "《第七封印》是他的电影。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%B1%E6%A0%BC%E7%8E%9B%C2%B7%E4%BC%AF%E6%A0%BC%E6%9B%BC"
+      },
+      {
+        "title": "假面",
+        "text": "《假面》是另一部。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8B%B1%E6%A0%BC%E7%8E%9B%C2%B7%E4%BC%AF%E6%A0%BC%E6%9B%BC"
+      }
+    ]
+  }
+}

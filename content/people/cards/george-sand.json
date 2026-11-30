@@ -1,0 +1,47 @@
+{
+  "id": "george-sand",
+  "order": 906,
+  "name": "乔治·桑",
+  "island": "atlantis",
+  "era": "诺昂",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "乔治·桑的发簪",
+    "乔治·桑的手中的书"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.88,
+    "skin": "#c4a484",
+    "face": "long",
+    "age": "mature",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#3d5c4a",
+    "accessory": "hairpin",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "乔治·桑，1804年生，1876年在诺昂去世。她用这个笔名写小说。",
+    "topics": [
+      {
+        "title": "笔名",
+        "text": "乔治·桑是笔名。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B9%94%E6%B2%BB%C2%B7%E6%A1%91"
+      },
+      {
+        "title": "诺昂",
+        "text": "1876年她在诺昂去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B9%94%E6%B2%BB%C2%B7%E6%A1%91"
+      }
+    ]
+  }
+}

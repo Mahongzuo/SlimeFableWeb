@@ -1,0 +1,49 @@
+{
+  "id": "wu-yun",
+  "order": 357,
+  "name": "吴筠",
+  "island": "four-harbors",
+  "era": "唐",
+  "field": "道教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "道髻短髭",
+    "青绿袍执扇"
+  ],
+  "look": {
+    "height": 1.85,
+    "build": 0.92,
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#2a4038",
+    "trim": "#e2d0aa",
+    "accent": "#f6efe2",
+    "accessory": "sash",
+    "tool": "fan",
+    "beard": "moustache",
+    "skin": "#c89070",
+    "hairColor": "#1e1610",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "《宗玄先生文集》写唐吴筠著，三卷。",
+    "topics": [
+      {
+        "title": "卷数",
+        "text": "页上写三卷。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%97%E7%8E%84%E5%85%88%E7%94%9F%E6%96%87%E9%9B%86"
+      },
+      {
+        "title": "底本",
+        "text": "同页写底本出自《正统道藏》太玄部。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%97%E7%8E%84%E5%85%88%E7%94%9F%E6%96%87%E9%9B%86"
+      }
+    ]
+  }
+}

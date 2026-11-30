@@ -1,0 +1,47 @@
+{
+  "id": "hafez",
+  "order": 706,
+  "name": "哈菲兹",
+  "island": "four-harbors",
+  "era": "设拉子",
+  "field": "伊斯兰教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "哈菲兹的手中的书",
+    "哈菲兹的外套"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 0.88,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#3d5c4a",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "哈菲兹约1315年生于设拉子，1390年去世。他的诗集以他的名字流传。",
+    "topics": [
+      {
+        "title": "设拉子",
+        "text": "他是设拉子的诗人。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E8%8F%B2%E5%85%B9"
+      },
+      {
+        "title": "诗集",
+        "text": "诗集称《哈菲兹集》。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%93%88%E8%8F%B2%E5%85%B9"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "knox",
+  "order": 635,
+  "name": "约翰·诺克斯",
+  "island": "four-harbors",
+  "era": "苏格兰",
+  "field": "基督教",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "约翰·诺克斯的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a342c",
+    "accessory": "glasses",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "约翰·诺克斯大约1514年生，1572年去世。他在苏格兰推动长老宗。",
+    "topics": [
+      {
+        "title": "苏格兰",
+        "text": "他的改革在苏格兰。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E8%AF%BA%E5%85%8B%E6%96%AF"
+      },
+      {
+        "title": "长老宗",
+        "text": "长老宗的教会制度和他连在一起。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%BA%A6%E7%BF%B0%C2%B7%E8%AF%BA%E5%85%8B%E6%96%AF"
+      }
+    ]
+  }
+}

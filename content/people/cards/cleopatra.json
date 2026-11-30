@@ -1,0 +1,47 @@
+{
+  "id": "cleopatra",
+  "order": 759,
+  "name": "克娄巴特拉",
+  "island": "atlantis",
+  "era": "亚历山大",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "克娄巴特拉的披风",
+    "克娄巴特拉的裙装"
+  ],
+  "look": {
+    "height": 1.71,
+    "build": 0.92,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "mantle",
+    "dress": "dress",
+    "cloth": "#6b3d4a",
+    "accessory": "necklace",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "克娄巴特拉是托勒密埃及的末代女王，公元前30年在亚历山大去世。",
+    "topics": [
+      {
+        "title": "王朝",
+        "text": "她属于托勒密王朝。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E5%A8%84%E5%B7%B4%E7%89%B9%E6%8B%89%E4%B8%83%E4%B8%96"
+      },
+      {
+        "title": "年份",
+        "text": "公元前30年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%85%8B%E5%A8%84%E5%B7%B4%E7%89%B9%E6%8B%89%E4%B8%83%E4%B8%96"
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import {playCue} from '../audio/effects';
 import {trainingFactors,type Athlete,type Sport} from '../life/sports';
 
 type Team=0|1;
@@ -66,6 +67,7 @@ export class SportsMatch {
   }
   private launch(i:number,to:Point,kind:Flight['kind'],duration:number,height:number,endY=0,serve=false){
     const p=this.players[i];
+    if(this.sport!=='swim')playCue(this.sport);
     this.owner=-1;this.lastHit=i;this.passed=kind==='pass'?i:-1;
     this.flight={from:{x:p.x,z:p.z},to:{...to},kind,duration,height,startY:this.net?1.05:kind==='shot'&&this.sport==='basketball'?1.55:.31,endY,age:0,hitter:i,serve};
     this.ball={x:p.x,y:this.flight.startY,z:p.z};p.cool=.32;this.touches++;
@@ -208,6 +210,7 @@ export class SportsMatch {
     const p=this.players[0];
     if(this.sport==='swim'){
       if(alt&&(!this.swimStarted||p.distance>=25&&!p.split)){
+        playCue(this.swimStarted?'wall':'splash');
         this.swimStarted=true;p.boost=.95;p.wet=true;this.message='沿本泳道划水 · 到对岸触壁';
         if(p.distance>=25){p.split=this.time;this.splash.push(0);this.message='已蹬壁 · 游回出发端触壁';}
       }else if(!alt&&this.swimStarted){this.stroke=Math.min(1,this.stroke+.38);p.energy=Math.max(.18,p.energy-.025*trainingFactors(p.athlete.rating).fatigue);}
@@ -236,6 +239,7 @@ export class SportsMatch {
       p.energy=clamp(p.energy-dt*.018*f.fatigue*(1-.07*(p.athlete.traits[1]-3))+(i===0&&!input.held?dt*.015:0),.18,1);
       const next=Math.min(p.split?50:25,p.distance+dt*speed);
       if(p.distance<1.1&&next>=1.1)this.splash.push(i);
+      if(!i && ((next===25 && p.distance<25)||next===50))playCue('wall');
       if(next===50)p.finish=this.time-dt+(50-p.distance)/speed;
       p.x=-12.5+(next<=25?next:50-next);p.distance=next;
     }
@@ -273,9 +277,11 @@ export class SportsMatch {
       if(f.kind==='shot'&&u===1){
         const good=dist(this.ball,hoop)<.10;
         if(good){
+          playCue('net');
           // Carry the shot value from release through the net animation.
           this.flight={...f,from:{...this.ball},to:{...this.ball},age:0,duration:.34,startY:3.05,endY:2.1,height:0,kind:'netDrop',points:basketValue(f.from)};
         }else{
+          playCue('rim');
           const dx=(this.ball.x-hoop.x)/.23,dz=(this.ball.z-hoop.z)/.23;
           this.flight={...f,kind:'rebound',from:{...this.ball},to:{x:hoop.x-Math.abs(dx)*2.1-.45,z:dz*2.25},age:0,duration:1.15,startY:3.05,endY:.2,height:.85};
           this.message='弹筐而出 · 靠近落点抢篮板';

@@ -1,0 +1,50 @@
+{
+  "id": "qiu-ying",
+  "order": 289,
+  "name": "仇英",
+  "island": "cangque",
+  "era": "明",
+  "field": "书画",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽无须",
+    "石青短衣与画板"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.96,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#3d5c6e",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "palette",
+    "hand": "left",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库收有刘大櫆的诗，题为《仇英战马图》。",
+    "topics": [
+      {
+        "title": "诗题仇英",
+        "text": "这首诗的题目写着仇英。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BB%87%E8%8B%B1%E6%88%B0%E9%A6%AC%E5%9C%96"
+      },
+      {
+        "title": "作者刘大櫆",
+        "text": "这一页的作者是刘大櫆。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BB%87%E8%8B%B1%E6%88%B0%E9%A6%AC%E5%9C%96"
+      }
+    ]
+  }
+}

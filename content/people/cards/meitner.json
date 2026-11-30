@@ -1,0 +1,47 @@
+{
+  "id": "meitner",
+  "order": 890,
+  "name": "莉泽·迈特纳",
+  "island": "atlantis",
+  "era": "斯德哥尔摩",
+  "field": "科学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "莉泽·迈特纳的眼镜",
+    "莉泽·迈特纳的发髻"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 1.0,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "莉泽·迈特纳，1878年生，1968年去世。她研究原子核物理，1938年离开德国，后来在瑞典工作。",
+    "topics": [
+      {
+        "title": "1938年",
+        "text": "这一年她离开德国。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8E%89%E6%B3%BD%C2%B7%E8%BF%88%E7%89%B9%E7%BA%B3"
+      },
+      {
+        "title": "瑞典",
+        "text": "她后来在瑞典继续研究。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8E%89%E6%B3%BD%C2%B7%E8%BF%88%E7%89%B9%E7%BA%B3"
+      }
+    ]
+  }
+}

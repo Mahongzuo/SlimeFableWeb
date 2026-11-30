@@ -1,0 +1,49 @@
+{
+  "id": "laozi",
+  "order": 64,
+  "name": "老子",
+  "island": "four-harbors",
+  "era": "春秋",
+  "field": "道家",
+  "aliases": [
+    "李耳",
+    "Laozi"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "白发长须",
+    "灰袍与卷轴"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.86,
+    "face": "long",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#ddd6c8",
+    "beard": "long",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#8d8a84",
+    "trim": "#efe6d2",
+    "accent": "#f7f4ec",
+    "accessory": "none",
+    "tool": "scroll",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "斯坦福哲学百科为老子立了专条，中国哲学书电子化计划收有《道德经》。",
+    "topics": [
+      {
+        "title": "百科中的老子",
+        "text": "斯坦福哲学百科有一篇老子条目。",
+        "source": "https://plato.stanford.edu/entries/laozi/"
+      },
+      {
+        "title": "一部道德经",
+        "text": "《道德经》在电子化计划中可以整部打开。",
+        "source": "https://ctext.org/dao-de-jing"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "kada",
+  "order": 725,
+  "name": "荷田春满",
+  "island": "four-harbors",
+  "era": "京都",
+  "field": "神道",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "荷田春满的发髻",
+    "荷田春满的手中的卷轴"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.0,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "topknot",
+    "cap": "none",
+    "dress": "cross-robe",
+    "cloth": "#2f4f5c",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "荷田春满，1669年生，1736年去世。他在京都讲国学，后来的贺茂真渊一系从这里接上。",
+    "topics": [
+      {
+        "title": "京都",
+        "text": "他在京都讲学。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8D%B7%E7%94%B0%E6%98%A5%E6%BB%A1"
+      },
+      {
+        "title": "国学",
+        "text": "后人把他算作国学的先驱。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8D%B7%E7%94%B0%E6%98%A5%E6%BB%A1"
+      }
+    ]
+  }
+}

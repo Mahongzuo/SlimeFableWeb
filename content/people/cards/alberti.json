@@ -1,0 +1,47 @@
+{
+  "id": "alberti",
+  "order": 970,
+  "name": "莱昂·巴蒂斯塔·阿尔伯蒂",
+  "island": "atlantis",
+  "era": "佛罗伦萨",
+  "field": "建筑",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "莱昂·巴蒂斯塔·阿尔伯蒂的图板",
+    "莱昂·巴蒂斯塔·阿尔伯蒂的西装"
+  ],
+  "look": {
+    "height": 1.63,
+    "build": 1.0,
+    "skin": "#c9956c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#3a4450",
+    "accessory": "none",
+    "tool": "slate"
+  },
+  "story": {
+    "intro": "莱昂·巴蒂斯塔·阿尔伯蒂，1404年生，1472年去世。他写《论建筑》，也设计佛罗伦萨的建筑立面。",
+    "topics": [
+      {
+        "title": "书名",
+        "text": "《论建筑》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8E%B1%E6%98%82%C2%B7%E5%B7%B4%E8%92%82%E6%96%AF%E5%A1%94%C2%B7%E9%98%BF%E5%B0%94%E8%B4%9D%E8%92%82"
+      },
+      {
+        "title": "立面",
+        "text": "他设计过教堂的立面。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%8E%B1%E6%98%82%C2%B7%E5%B7%B4%E8%92%82%E6%96%AF%E5%A1%94%C2%B7%E9%98%BF%E5%B0%94%E8%B4%9D%E8%92%82"
+      }
+    ]
+  }
+}

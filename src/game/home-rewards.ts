@@ -7,8 +7,9 @@ import type {ExpandedTile} from '../life/state';
 import type {CollisionWorld} from '../slime/world';
 import type {ShardSpot} from '../home/layout';
 
+import {beijingDay} from '../life/clock';
+export {beijingDay};
 export const SHARD_COUNT=12, SHARD_SHELLS=3, GATE_SHELLS=8;
-export const beijingDay=(now=Date.now())=>new Date(now+8*3600000).toISOString().slice(0,10);
 export interface DailySpot extends ShardSpot {area:string;y:number}
 export interface HomeDaily {date:string;gates:number[];lastWin?:string;shards:string[];spots:DailySpot[]}
 export function completedGate(id:string){

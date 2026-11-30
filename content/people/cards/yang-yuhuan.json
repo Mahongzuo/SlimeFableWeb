@@ -1,0 +1,53 @@
+{
+  "id": "yang-yuhuan",
+  "order": 186,
+  "name": "杨玉环",
+  "island": "cangque",
+  "era": "唐",
+  "field": "后妃与女主",
+  "aliases": [
+    "杨氏",
+    "太真"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "花冠波浪发",
+    "浅粉衣与项链"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.08,
+    "presentation": "feminine",
+    "face": "round",
+    "age": "young",
+    "hair": "waves",
+    "hairColor": "#3a2418",
+    "beard": "none",
+    "cap": "flowers",
+    "dress": "dress",
+    "cloth": "#e4b4c4",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "necklace",
+    "tool": "fan",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e8c0a8"
+  },
+  "story": {
+    "intro": "维基文库《新唐书》后妃传有一节，题为玄宗贵妃杨氏。",
+    "topics": [
+      {
+        "title": "贵妃杨氏",
+        "text": "这一节题作玄宗贵妃杨氏。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%B0%E5%94%90%E6%9B%B8/%E5%8D%B7076"
+      },
+      {
+        "title": "号太真",
+        "text": "同页写她号太真，并写她善歌舞。",
+        "source": "https://zh.wikisource.org/wiki/%E6%96%B0%E5%94%90%E6%9B%B8/%E5%8D%B7076"
+      }
+    ]
+  }
+}

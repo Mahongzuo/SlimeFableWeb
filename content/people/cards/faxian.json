@@ -1,0 +1,45 @@
+{
+  "id": "faxian",
+  "order": 34,
+  "name": "法显",
+  "island": "four-harbors",
+  "era": "东晋",
+  "field": "求法与游记",
+  "aliases": [
+    "法显和尚"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "削瘦的行脚僧",
+    "灰褐袈裟与行记"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.78,
+    "face": "angular",
+    "hair": "shaved",
+    "beard": "none",
+    "cap": "none",
+    "dress": "kasaya",
+    "cloth": "#8a7a68",
+    "trim": "#3e342c",
+    "accent": "#d9cbb8",
+    "accessory": "none",
+    "tool": "scroll"
+  },
+  "story": {
+    "intro": "法显自己写下一路的见闻。理雅各的英译把书名译成《佛国记》，时间标在公元399至414年。",
+    "topics": [
+      {
+        "title": "他去找什么书",
+        "text": "古腾堡计划的书目说明：这是中国僧人法显的行记，他前往印度和斯里兰卡，是为了寻找佛教戒律的文本。",
+        "source": "https://www.gutenberg.org/ebooks/2124"
+      },
+      {
+        "title": "沿途的国家",
+        "text": "同一说明把这本书称作他对所经诸国的记述。读的时候可以按路程看：一个地方的寺院、戒律和风俗，怎样写进下一段。",
+        "source": "https://www.gutenberg.org/ebooks/2124"
+      }
+    ]
+  }
+}

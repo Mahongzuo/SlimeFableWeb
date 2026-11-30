@@ -17,7 +17,8 @@ async function testPodium(){
   const walkIntoWall=Math.hypot(s.position[0]-wallCentre[0],s.position[2]-wallCentre[2])-58;
   const theta=.48,cos=Math.cos(theta),sin=Math.sin(theta);
   const start=await at(45*cos,40.01,45*sin),center=point(0,40,0);
-  let t=a.ctx.U.uTime.value,jumped=false,swam=false,backOnLand=false;
+  const startTime=a.ctx.U.uTime.value;
+  let t=startTime,jumped=false,swam=false,backOnLand=false;
   const radius=()=>Math.hypot(s.position[0]-center[0],s.position[2]-center[2]);
   const tick=()=>{t+=1/60;a.ctx.U.uTime.value=t;s.movement(1/60,t);g.fx.update(1/60,s);};
   for(let i=0;i<12;i++)tick();
@@ -35,7 +36,7 @@ async function testPodium(){
     eye=point(43.6*cos+2.2*sin,41.8,43.6*sin-2.2*cos);
     look=[s.position[0],s.position[1]+.16,s.position[2]];
     // Transfer the contact ages from the movement clock to the draw clock.
-    for(const e of contacts())e.z-=t-a.pipeline.time;
+    for(const e of contacts())e.z-=t-startTime;
     for(let j=0;j<3;j++)a.step(.016);
     window.poolPhoto=a.renderer.domElement.toDataURL('image/jpeg',.94).split(',')[1];
   }

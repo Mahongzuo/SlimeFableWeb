@@ -86,7 +86,7 @@ with serve_game() as server, sync_playwright() as pw:
         check("""()=>{const yaw=s.yaw;document.dispatchEvent(new MouseEvent('mousemove',{movementX:40}));return s.yaw<yaw && s.mode==='play'}""")
     page.set_viewport_size({'width': 900, 'height': 580})
 
-    check('o.mode==="deck" && !o.nearHelm()')
+    check('o.mode==="boat"')
     page.keyboard.press('f')
     check('o.mode==="deck"')
     page.evaluate('s.yaw=o.boatYaw;window.startX=o.run.x;window.startZ=o.run.z')

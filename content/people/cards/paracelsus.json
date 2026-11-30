@@ -1,0 +1,47 @@
+{
+  "id": "paracelsus",
+  "order": 854,
+  "name": "帕拉塞尔苏斯",
+  "island": "atlantis",
+  "era": "瑞士",
+  "field": "医学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "帕拉塞尔苏斯的眼镜",
+    "帕拉塞尔苏斯的深色西装"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.92,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2c3a44",
+    "accessory": "glasses",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "帕拉塞尔苏斯，1493年生，1541年去世。他写医学著作，把化学观察带进医学讨论。",
+    "topics": [
+      {
+        "title": "著作",
+        "text": "他留下医学著作。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%95%E6%8B%89%E5%A1%9E%E5%B0%94%E8%8B%8F%E6%96%AF"
+      },
+      {
+        "title": "年份",
+        "text": "1541年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B8%95%E6%8B%89%E5%A1%9E%E5%B0%94%E8%8B%8F%E6%96%AF"
+      }
+    ]
+  }
+}

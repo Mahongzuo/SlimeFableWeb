@@ -1,0 +1,44 @@
+{
+  "id": "hua-yanjun",
+  "order": 455,
+  "name": "华彦钧",
+  "island": "cangque",
+  "era": "民国",
+  "field": "音乐",
+  "aliases": [
+    "阿炳"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "蓬发墨镜",
+    "深衣持杖"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.74,
+    "hair": "flyaway",
+    "cap": "none",
+    "accessory": "glasses",
+    "dress": "jacket",
+    "cloth": "#2a2c30",
+    "tool": "staff",
+    "beard": "none",
+    "age": "mature",
+    "face": "long"
+  },
+  "story": {
+    "intro": "华彦钧，1893年生于无锡，1950年去世。人们称他阿炳。他双目失明，留下二胡曲《二泉映月》和琵琶曲《大浪淘沙》。",
+    "topics": [
+      {
+        "title": "阿炳",
+        "text": "无锡人叫他阿炳。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%8E%E5%BD%A6%E9%92%A7"
+      },
+      {
+        "title": "两首曲子",
+        "text": "《二泉映月》是二胡曲，《大浪淘沙》是琵琶曲。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%8D%8E%E5%BD%A6%E9%92%A7"
+      }
+    ]
+  }
+}

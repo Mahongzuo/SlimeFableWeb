@@ -1,0 +1,47 @@
+{
+  "id": "tocqueville",
+  "order": 1001,
+  "name": "亚历克西·德·托克维尔",
+  "island": "atlantis",
+  "era": "法国",
+  "field": "法律",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "亚历克西·德·托克维尔的学者帽",
+    "亚历克西·德·托克维尔的手中的书"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.88,
+    "skin": "#d7b08a",
+    "face": "round",
+    "age": "elder",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "scholar",
+    "dress": "scholar",
+    "cloth": "#6b3d3d",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "亚历克西·德·托克维尔，1805年生，1859年去世。他考察美国之后写《论美国的民主》。",
+    "topics": [
+      {
+        "title": "美国",
+        "text": "他到美国考察。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%85%8B%E8%A5%BF%C2%B7%E5%BE%B7%C2%B7%E6%89%98%E5%85%8B%E7%BB%B4%E5%B0%94"
+      },
+      {
+        "title": "书名",
+        "text": "《论美国的民主》是他的书。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%BA%9A%E5%8E%86%E5%85%8B%E8%A5%BF%C2%B7%E5%BE%B7%C2%B7%E6%89%98%E5%85%8B%E7%BB%B4%E5%B0%94"
+      }
+    ]
+  }
+}

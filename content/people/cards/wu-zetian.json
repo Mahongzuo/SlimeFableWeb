@@ -1,0 +1,49 @@
+{
+  "id": "wu-zetian",
+  "order": 175,
+  "name": "武则天",
+  "island": "cangque",
+  "era": "唐",
+  "field": "后妃与女主",
+  "aliases": [
+    "则天皇后"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "金冠高髻",
+    "深红袍与折扇"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.96,
+    "presentation": "feminine",
+    "face": "angular",
+    "age": "mature",
+    "hair": "bun",
+    "hairColor": "#1a120e",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#8d2430",
+    "trim": "#e6c878",
+    "accent": "#f7f4ee",
+    "accessory": "brooch",
+    "tool": "fan",
+    "brows": "arched",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《旧唐书》卷六的本纪题为则天皇后。",
+    "topics": [
+      {
+        "title": "则天皇后",
+        "text": "这一卷题为本纪第六，则天皇后。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B76"
+      },
+      {
+        "title": "收在本纪",
+        "text": "她的这一卷列在本纪，不在后妃传。",
+        "source": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B76"
+      }
+    ]
+  }
+}

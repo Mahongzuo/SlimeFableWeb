@@ -1,0 +1,47 @@
+{
+  "id": "joplin",
+  "order": 964,
+  "name": "斯科特·乔普林",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "音乐",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "斯科特·乔普林的围巾",
+    "斯科特·乔普林的外套"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#4a3d5c",
+    "accessory": "scarf",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "斯科特·乔普林，1868年生，1917年去世。他写拉格泰姆，有一首题为《枫叶拉格》。",
+    "topics": [
+      {
+        "title": "拉格泰姆",
+        "text": "拉格泰姆是他写的音乐种类。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%96%AF%E7%A7%91%E7%89%B9%C2%B7%E4%B9%94%E6%99%AE%E6%9E%97"
+      },
+      {
+        "title": "枫叶",
+        "text": "《枫叶拉格》是曲名。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%96%AF%E7%A7%91%E7%89%B9%C2%B7%E4%B9%94%E6%99%AE%E6%9E%97"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "hemingway",
+  "order": 915,
+  "name": "欧内斯特·海明威",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "文学",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "欧内斯特·海明威的手中的书",
+    "欧内斯特·海明威的外套"
+  ],
+  "look": {
+    "height": 1.68,
+    "build": 1.0,
+    "skin": "#e0b896",
+    "face": "angular",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#5c4a32",
+    "accessory": "none",
+    "tool": "book"
+  },
+  "story": {
+    "intro": "欧内斯特·海明威，1899年生，1961年去世。他写《老人与海》，1954年获诺贝尔文学奖。",
+    "topics": [
+      {
+        "title": "小说",
+        "text": "《老人与海》是他的小说。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AC%A7%E5%86%85%E6%96%AF%E7%89%B9%C2%B7%E6%B5%B7%E6%98%8E%E5%A8%81"
+      },
+      {
+        "title": "诺贝尔奖",
+        "text": "1954年他获奖。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%AC%A7%E5%86%85%E6%96%AF%E7%89%B9%C2%B7%E6%B5%B7%E6%98%8E%E5%A8%81"
+      }
+    ]
+  }
+}

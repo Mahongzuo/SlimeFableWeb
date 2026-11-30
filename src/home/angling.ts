@@ -1,3 +1,4 @@
+import {playCue} from '../audio/effects';
 import * as T from 'three';
 import { OtterCompanion } from './fishing-reference.js';
 import { anglingFish, disposeFish } from './angling-fish';
@@ -11,6 +12,7 @@ import {
 } from '../life/fishing';
 import { lures, waterNames } from '../life/fish-species';
 import { ensureHome, takeItem } from '../life/state';
+import { recordRoutineAction } from '../life/daily-routine';
 import { ITEMS } from '../life/catalog';
 import { beijingSky } from './climate';
 import type { OceanAdventureDeps } from './ocean-adventure';
@@ -278,6 +280,7 @@ export class HarborAngling {
       ) ?? null;
     const now = Date.now(),
       hour = ctx.anglingHour();
+    playCue('cast');
     this.session = new FishingSession(
       site.spot(point.x, point.z),
       {
@@ -300,7 +303,6 @@ export class HarborAngling {
     this.root.add(this.fish);
     this.deps.slime.setMood('Squash', 0.38, 75);
     this.castTime = 0;
-    this.deps.slime.setMenuPointer('angling', false);
     this.bob.visible = this.line.visible = true;
     this.paint();
   }
@@ -314,14 +316,14 @@ export class HarborAngling {
       this.cast();
       return;
     }
-    this.session.hook();
+    if(this.session.hook())playCue('reel');
     this.held = true;
   }
   private toggleJournal() {
     if (this.session && !this.finished) return;
     this.journal = !this.journal;
     this.help=false;
-    if (this.journal) this.deps.lifeUI.openTab('fish', this.deps.life);
+    if (this.journal) this.deps.lifeUI.openTab('fish', this.deps.life, undefined, {onRequestClose: () => { if (this.journal) this.toggleJournal(); }});
     else this.deps.lifeUI.dex(null);
     this.paint();
   }
@@ -329,7 +331,6 @@ export class HarborAngling {
     this.help = !this.help;
     this.held = false;
     this.lean = 0;
-    this.deps.slime.setMenuPointer('angling', this.help || !this.session || this.finished);
     this.paint();
   }
   private key(e: KeyboardEvent, down: boolean) {
@@ -365,6 +366,10 @@ export class HarborAngling {
         'KeyB',
         'KeyW',
         'KeyS',
+        'Digit8',
+        'Numpad8',
+        'F2',
+        'F3',
       ].includes(e.code)
     )
       return;
@@ -490,7 +495,11 @@ export class HarborAngling {
     const [dx, ,dz] = direction.lengthSq()>0 ? direction.toArray() : [site.direction[0],0,site.direction[1]];
     const s = this.session;
     if (!this.help) {
+      const previous=s?.phase;
       s?.update(dt, this.held, this.lean);
+      if(previous==='cast'&&s?.phase==='wait')playCue('float');
+      if(previous==='wait'&&s?.phase==='bite')playCue('bite');
+      if(s?.phase==='reel'&&this.held)playCue('reel');
       this.castTime += dt;
       if (s?.phase === 'cast') this.deps.slime.fishingCastPose(this.castTime);
     }
@@ -498,6 +507,8 @@ export class HarborAngling {
       this.finished = true;
       this.held = false;
       if (s.settle(this.deps.life)) {
+        recordRoutineAction(this.deps.life, 'fish_catch');
+        playCue('caught');
         this.otter?.celebrateCatch();
         this.deps.slime.setMood('Happy', 2, 75);
         this.deps.save();

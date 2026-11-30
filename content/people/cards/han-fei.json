@@ -1,0 +1,50 @@
+{
+  "id": "han-fei",
+  "order": 249,
+  "name": "韩非子",
+  "island": "cangque",
+  "era": "战国",
+  "field": "思想",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "方巾短须",
+    "玄衣与卷轴"
+  ],
+  "look": {
+    "height": 1.82,
+    "build": 1,
+    "presentation": "masculine",
+    "face": "long",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "short",
+    "cap": "scholar",
+    "dress": "cross-robe",
+    "cloth": "#241c18",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "scroll",
+    "hand": "right",
+    "brows": "joined",
+    "nose": "strong",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《史记》写韩非是韩之诸公子。",
+    "topics": [
+      {
+        "title": "诸公子",
+        "text": "本传写韩非者，韩之诸公子。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7063"
+      },
+      {
+        "title": "善著书",
+        "text": "同页写他善著书，其学归本于黄老。",
+        "source": "https://zh.wikisource.org/wiki/%E5%8F%B2%E8%A8%98/%E5%8D%B7063"
+      }
+    ]
+  }
+}

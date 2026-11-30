@@ -1,0 +1,47 @@
+{
+  "id": "velazquez",
+  "order": 924,
+  "name": "迭戈·委拉斯开兹",
+  "island": "atlantis",
+  "era": "马德里",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "迭戈·委拉斯开兹的调色板",
+    "迭戈·委拉斯开兹的围巾"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 0.92,
+    "skin": "#c4a484",
+    "face": "oval",
+    "age": "elder",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "none",
+    "hair": "waves",
+    "cap": "none",
+    "dress": "jacket",
+    "cloth": "#4a3d5c",
+    "accessory": "scarf",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "迭戈·委拉斯开兹，1599年生，1660年去世。他是西班牙宫廷画家，画《宫娥》。",
+    "topics": [
+      {
+        "title": "宫娥",
+        "text": "《宫娥》是他的画。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%BF%AD%E6%88%88%C2%B7%E5%A7%94%E6%8B%89%E6%96%AF%E5%BC%80%E5%85%B9"
+      },
+      {
+        "title": "宫廷",
+        "text": "他服务于西班牙宫廷。",
+        "source": "https://zh.wikipedia.org/wiki/%E8%BF%AD%E6%88%88%C2%B7%E5%A7%94%E6%8B%89%E6%96%AF%E5%BC%80%E5%85%B9"
+      }
+    ]
+  }
+}

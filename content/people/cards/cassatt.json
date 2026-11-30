@@ -1,0 +1,47 @@
+{
+  "id": "cassatt",
+  "order": 940,
+  "name": "玛丽·卡萨特",
+  "island": "atlantis",
+  "era": "巴黎",
+  "field": "美术",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "玛丽·卡萨特的调色板",
+    "玛丽·卡萨特的长发"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.0,
+    "skin": "#c9956c",
+    "face": "oval",
+    "age": "mature",
+    "hand": "right",
+    "brows": "level",
+    "nose": "broad",
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "long",
+    "cap": "none",
+    "dress": "dress",
+    "cloth": "#4a3d5c",
+    "accessory": "necklace",
+    "tool": "palette"
+  },
+  "story": {
+    "intro": "玛丽·卡萨特，1844年生于美国，1926年去世。她在巴黎作画，常画妇女和儿童。",
+    "topics": [
+      {
+        "title": "巴黎",
+        "text": "她主要在巴黎作画。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E4%B8%BD%C2%B7%E5%8D%A1%E8%90%A8%E7%89%B9"
+      },
+      {
+        "title": "题材",
+        "text": "妇女和儿童是她常画的人。",
+        "source": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E4%B8%BD%C2%B7%E5%8D%A1%E8%90%A8%E7%89%B9"
+      }
+    ]
+  }
+}

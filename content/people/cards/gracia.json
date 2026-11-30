@@ -1,0 +1,43 @@
+{
+  "id": "gracia",
+  "order": 619,
+  "name": "格拉西亚",
+  "island": "four-harbors",
+  "era": "奥斯曼",
+  "field": "犹太教",
+  "aliases": [
+    "多娜·格拉西亚"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "格拉西亚的轮廓",
+    "手中的书或珠"
+  ],
+  "look": {
+    "height": 1.69,
+    "build": 0.8,
+    "presentation": "feminine",
+    "beard": "none",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "dress",
+    "cloth": "#1e3a5c",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "多娜·格拉西亚，约1510年生，1569年去世。她从葡萄牙流亡到奥斯曼帝国，出资帮助犹太难民。",
+    "topics": [
+      {
+        "title": "流亡",
+        "text": "她从伊比利亚半岛流亡到东方。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E6%8B%89%E8%A5%BF%E4%BA%9A%C2%B7%E9%97%A8%E5%BE%B7%E6%96%AF"
+      },
+      {
+        "title": "援助",
+        "text": "她出钱安置流亡的犹太人。",
+        "source": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E6%8B%89%E8%A5%BF%E4%BA%9A%C2%B7%E9%97%A8%E5%BE%B7%E6%96%AF"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "xie-xuan",
+  "order": 207,
+  "name": "谢玄",
+  "island": "cangque",
+  "era": "东晋",
+  "field": "将领",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "侧分皮帽",
+    "茶绿短褐与书册"
+  ],
+  "look": {
+    "height": 1.79,
+    "build": 0.96,
+    "presentation": "masculine",
+    "face": "oval",
+    "age": "young",
+    "hair": "parted",
+    "hairColor": "#1a120e",
+    "beard": "none",
+    "cap": "traveller",
+    "dress": "jacket",
+    "cloth": "#6e8b74",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "book",
+    "hand": "left",
+    "brows": "arched",
+    "nose": "fine",
+    "skin": "#e0b090"
+  },
+  "story": {
+    "intro": "维基文库《晋书》卷七十九在谢奕名下写着：玄字幼度。",
+    "topics": [
+      {
+        "title": "字幼度",
+        "text": "本页写玄字幼度。",
+        "source": "https://zh.wikisource.org/wiki/%E6%99%89%E6%9B%B8/%E5%8D%B7079"
+      },
+      {
+        "title": "谢奕之子",
+        "text": "这一节列在谢奕名下。",
+        "source": "https://zh.wikisource.org/wiki/%E6%99%89%E6%9B%B8/%E5%8D%B7079"
+      }
+    ]
+  }
+}

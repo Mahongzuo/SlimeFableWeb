@@ -1,0 +1,48 @@
+{
+  "id": "liao-taizu",
+  "order": 169,
+  "name": "辽太祖",
+  "island": "cangque",
+  "era": "辽",
+  "field": "帝王",
+  "aliases": [
+    "耶律阿保机"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮帽与短髭",
+    "褐短衣"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.14,
+    "face": "angular",
+    "age": "mature",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "moustache",
+    "cap": "traveller",
+    "dress": "tunic",
+    "cloth": "#6a4a28",
+    "trim": "#e6d3a8",
+    "accent": "#f3ead6",
+    "accessory": "sash",
+    "tool": "staff",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《辽史》卷一是太祖本纪，页上写他姓耶律，字阿保机。",
+    "topics": [
+      {
+        "title": "太祖本纪",
+        "text": "这一卷题为太祖上。",
+        "source": "https://zh.wikisource.org/wiki/%E9%81%BC%E5%8F%B2/%E5%8D%B71"
+      },
+      {
+        "title": "字阿保机",
+        "text": "本纪写他姓耶律，字阿保机。",
+        "source": "https://zh.wikisource.org/wiki/%E9%81%BC%E5%8F%B2/%E5%8D%B71"
+      }
+    ]
+  }
+}

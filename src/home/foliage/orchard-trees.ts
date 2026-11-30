@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {hashSeed, rng, type Rng} from '../../templates/random';
 import type {TreeSpecies, TreeStage} from '../../life/orchard';
 import {climateMaterial} from '../climate-material';
+import {homeSurfaceMaterial} from '../architecture-surfaces';
 
 const TAU = Math.PI * 2;
 type Lobe = [number, number, number, number, number?];
@@ -312,11 +313,12 @@ export function orchardGeometry(species: TreeSpecies, variant: 0 | 1): TreeGeome
   return model;
 }
 
-const materials = new WeakMap<object, {bark: THREE.MeshStandardMaterial; leaves: THREE.MeshStandardMaterial}>();
+const materials = new WeakMap<object, {bark: THREE.MeshStandardMaterial; leaves: THREE.MeshStandardMaterial; fruit: THREE.MeshStandardMaterial}>();
+const fruitMaterial = climateMaterial(new THREE.MeshStandardMaterial({vertexColors: true, roughness: .91, side: THREE.DoubleSide}), 'structure');
 function orchardMaterials(ctx: any) {
   const cached = materials.get(ctx);
   if (cached) return cached;
-  const bark = climateMaterial(new THREE.MeshStandardMaterial({vertexColors: true, roughness: .91, side: THREE.DoubleSide}), 'structure');
+  const bark = homeSurfaceMaterial('bark', 0xffffff, {vertexColors: true, side: THREE.DoubleSide, mapping: 'vertical'});
   const leaves = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .84, side: THREE.DoubleSide});
   leaves.onBeforeCompile = shader => {
     shader.uniforms.orchardTime = ctx.U?.uTime ?? {value: 0};
@@ -329,7 +331,7 @@ function orchardMaterials(ctx: any) {
   };
   leaves.customProgramCacheKey = () => 'orchard-leaf-wind-v1';
   climateMaterial(leaves, 'leaves');
-  const mats = {bark, leaves}; materials.set(ctx, mats);
+  const mats = {bark, leaves, fruit: fruitMaterial}; materials.set(ctx, mats);
   return mats;
 }
 
@@ -342,7 +344,7 @@ export function createOrchardTree(ctx: any, species: TreeSpecies, id: string) {
   const bark = new THREE.Mesh(shape.trunk, mat.bark), crown = new THREE.Mesh(shape.canopy, mat.leaves);
   bark.name = 'orchard-trunk'; crown.name = 'orchard-leaves';
   model.add(bark, crown);
-  const fruit = shape.fruit ? new THREE.Mesh(shape.fruit, mat.bark) : null;
+  const fruit = shape.fruit ? new THREE.Mesh(shape.fruit, mat.fruit) : null;
   if (fruit) { fruit.name = 'orchard-fruit'; model.add(fruit); }
   group.add(model);
   model.traverse(mesh => { if (mesh.isMesh) { mesh.castShadow = true; mesh.receiveShadow = true; } });

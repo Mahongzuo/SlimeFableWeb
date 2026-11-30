@@ -1,0 +1,41 @@
+{
+  "id": "wu-yifang",
+  "order": 479,
+  "name": "吴贻芳",
+  "island": "cangque",
+  "era": "当代",
+  "field": "教育",
+  "aliases": [],
+  "reference": "历史照片",
+  "signatures": [
+    "黑髻发簪",
+    "深青旗袍"
+  ],
+  "look": {
+    "height": 1.62,
+    "build": 0.82,
+    "presentation": "feminine",
+    "hair": "bun",
+    "cap": "none",
+    "accessory": "hairpin",
+    "dress": "dress",
+    "cloth": "#1a3a40",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "吴贻芳，1893年生于湖北武昌，1985年在南京去世。她在美国密歇根大学取得博士学位，长期担任金陵女子文理学院院长。",
+    "topics": [
+      {
+        "title": "博士",
+        "text": "她的博士学位来自密歇根大学。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%B4%E8%B4%BB%E8%8A%B3"
+      },
+      {
+        "title": "金陵女大",
+        "text": "她担任金陵女子文理学院院长。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%B4%E8%B4%BB%E8%8A%B3"
+      }
+    ]
+  }
+}

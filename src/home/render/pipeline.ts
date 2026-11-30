@@ -675,6 +675,7 @@ export class HomeRenderPipeline {
   private mirrorSkip: {mesh: THREE.Mesh; top: number; tiny: boolean}[] = [];
   private scanMirrorSkip(m: THREE.Mesh) {
     if ((m.layers.mask & REFLECT_MASK) === 0 || m === this.atmosphere.skyDome || !m.visible) return;
+    if(m.userData.omitSmallFoliageInMirror){this.mirrorSkip.push({mesh:m,top:Infinity,tiny:true});return;}
     const g = m.geometry;
     if (!g?.attributes?.position) return;
     let tiny = false;
@@ -756,13 +757,14 @@ export class HomeRenderPipeline {
     this.frustum.setFromProjectionMatrix(this.projView);
     let best: number | null = null;
     let bestScore = 0;
+    this.mirrorCadence=this.reflEvery;
     const ocean = this.oceanHook?.mesh;
     if (ocean && ocean.visible && cam.position.y > SEA_LEVEL + 0.02) {
       best = SEA_LEVEL;
       bestScore = 0.5;
     }
     for (const e of this.waters) {
-      if(e.mesh.userData.levelAt)continue;
+      if(e.mesh.userData.levelAt||e.mesh.userData.mirrorEnabled?.()===false)continue;
       if (!isWorldVisible(e.mesh) || cam.position.y < e.level + 0.02) continue;
       const g = e.mesh.geometry;
       if (!g.boundingSphere) g.computeBoundingSphere();
@@ -773,10 +775,13 @@ export class HomeRenderPipeline {
       if (score > bestScore) {
         bestScore = score;
         best = e.level;
+        this.mirrorCadence=Math.max(this.reflEvery,e.mesh.userData.mirrorCadence??1);
       }
     }
     return best;
   }
+
+  private mirrorCadence=1;
 
   private renderMirror(level: number, reflectActor: ((renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, target: THREE.WebGLRenderTarget) => void) | null | undefined) {
     const r = this.renderer;
@@ -909,7 +914,7 @@ export class HomeRenderPipeline {
 
     const {x,y,z}=this.camera.position;
     const islandLook=islandLookAt(x,z);
-    const farLimit=THREE.MathUtils.lerp(3200,10000,islandLook);
+    const farLimit=16000; // Includes the opposite archipelago from the outer flight boundary.
     if(Math.abs(this.camera.far-farLimit)>1){this.camera.far=farLimit;this.camera.updateProjectionMatrix();}
     const inlandNormal:[number,number,number]=[0,1,0];
     const inlandLevel=this.inlandWaterLevel(x,z,inlandNormal);
@@ -965,7 +970,7 @@ export class HomeRenderPipeline {
       w.uUsePlanar.value = 0;
       this.reflValid = false;
     } else {
-      const due = this.frameId - this.reflFrame >= this.reflEvery;
+      const due = this.frameId - this.reflFrame >= this.mirrorCadence;
       const moved = !this.reflValid || Math.abs(w.uReflPlaneY.value - level) > 1e-3;
       if (due || moved) {
         this.reflFrame = this.frameId;

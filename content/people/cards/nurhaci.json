@@ -1,0 +1,49 @@
+{
+  "id": "nurhaci",
+  "order": 160,
+  "name": "努尔哈赤",
+  "island": "cangque",
+  "era": "清",
+  "field": "帝王",
+  "aliases": [
+    "努尔哈齐"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "皮褐与长须",
+    "披发无冠"
+  ],
+  "look": {
+    "height": 1.74,
+    "build": 1.22,
+    "face": "round",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#3a3024",
+    "beard": "long",
+    "cap": "none",
+    "dress": "tunic",
+    "cloth": "#5a4030",
+    "trim": "#c8a45a",
+    "accent": "#f3ead6",
+    "accessory": "sash",
+    "tool": "staff",
+    "brows": "bushy",
+    "nose": "broad"
+  },
+  "story": {
+    "intro": "维基文库《清史稿》太祖本纪写他姓爱新觉罗，名努尔哈齐。",
+    "topics": [
+      {
+        "title": "太祖本纪",
+        "text": "这一卷题为太祖本纪。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B71"
+      },
+      {
+        "title": "努尔哈齐",
+        "text": "本纪写他名努尔哈齐。",
+        "source": "https://zh.wikisource.org/wiki/%E6%B8%85%E5%8F%B2%E7%A8%BF/%E5%8D%B71"
+      }
+    ]
+  }
+}

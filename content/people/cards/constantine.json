@@ -1,0 +1,47 @@
+{
+  "id": "constantine",
+  "order": 765,
+  "name": "君士坦丁",
+  "island": "atlantis",
+  "era": "君士坦丁堡",
+  "field": "统治者",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "君士坦丁的冠冕",
+    "君士坦丁的袍服"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.0,
+    "skin": "#e0b896",
+    "face": "round",
+    "age": "mature",
+    "hand": "right",
+    "brows": "arched",
+    "nose": "fine",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#2f4f5c",
+    "accessory": "sash",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "君士坦丁是罗马皇帝，330年前后把宫廷设到君士坦丁堡。325年他召开尼西亚会议，337年去世。",
+    "topics": [
+      {
+        "title": "都城",
+        "text": "宫廷后来设在君士坦丁堡。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%9B%E5%A3%AB%E5%9D%A6%E4%B8%81%E5%A4%A7%E5%B8%9D"
+      },
+      {
+        "title": "会议",
+        "text": "尼西亚会议在325年。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%90%9B%E5%A3%AB%E5%9D%A6%E4%B8%81%E5%A4%A7%E5%B8%9D"
+      }
+    ]
+  }
+}

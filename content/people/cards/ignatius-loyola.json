@@ -1,0 +1,48 @@
+{
+  "id": "ignatius-loyola",
+  "order": 70,
+  "name": "依纳爵·罗耀拉",
+  "island": "four-harbors",
+  "era": "十六世纪",
+  "field": "基督教",
+  "aliases": [
+    "Ignatius of Loyola"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "黑袍与短须",
+    "手中书册"
+  ],
+  "look": {
+    "height": 1.7,
+    "build": 0.9,
+    "face": "angular",
+    "age": "mature",
+    "hair": "parted",
+    "hairColor": "#1c140f",
+    "beard": "short",
+    "cap": "none",
+    "dress": "habit",
+    "cloth": "#161616",
+    "trim": "#f2efe8",
+    "accent": "#8d1f1f",
+    "accessory": "none",
+    "tool": "book",
+    "brows": "level"
+  },
+  "story": {
+    "intro": "基督教经典文库刊有依纳爵的《神操》，并分出续页。",
+    "topics": [
+      {
+        "title": "神操",
+        "text": "文库的书名页题为圣依纳爵的神操。",
+        "source": "https://www.ccel.org/ccel/ignatius/exercises.html"
+      },
+      {
+        "title": "神操的续页",
+        "text": "同一部神操在文库中还有单独的续页。",
+        "source": "https://www.ccel.org/ccel/ignatius/exercises.ii.html"
+      }
+    ]
+  }
+}

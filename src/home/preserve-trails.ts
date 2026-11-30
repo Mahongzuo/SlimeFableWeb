@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {homeSurfaceMaterial} from './architecture-surfaces';
 import {preserveHeight,type PreserveRect} from '../world/expansion';
 import {rng} from '../templates/random';
 import {eastTrailWear} from './sports-trails';
@@ -80,7 +81,7 @@ export function timberFence(name:string,seed:string,runs:[number,number][][],gro
       prev=p;
     }
   }
-  const mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.94}),poses.length);
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),homeSurfaceMaterial('timber',0xffffff,{mapping:'box'}),poses.length);
   poses.forEach((m,i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,colors[i]);});mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);
   return {root,boxes};
 }
@@ -107,6 +108,6 @@ export function makeBoardwalk(r:PreserveRect){
     boxes.push({name:'弯木栈道',min:[cx-width,h-.15,cz-len/2-.02],max:[cx+width,h,cz+len/2+.02],yaw:Math.atan2(x1-x0,z1-z0),camera:false});
   }
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
-  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.96}));mesh.receiveShadow=true;mesh.name='弯木栈道';
+  const mesh=new T.Mesh(geo,homeSurfaceMaterial('timber',0xffffff,{vertexColors:true,mapping:'crosswise'}));mesh.receiveShadow=true;mesh.name='弯木栈道';
   return {mesh,boxes};
 }

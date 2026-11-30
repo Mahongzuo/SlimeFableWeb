@@ -1,0 +1,48 @@
+{
+  "id": "song-shenzong",
+  "order": 152,
+  "name": "宋神宗",
+  "island": "cangque",
+  "era": "北宋",
+  "field": "帝王",
+  "aliases": [
+    "赵顼"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "瘦脸青绿袍",
+    "尖须与诏卷"
+  ],
+  "look": {
+    "height": 1.76,
+    "build": 0.8,
+    "face": "angular",
+    "age": "young",
+    "hair": "topknot",
+    "hairColor": "#1a120e",
+    "beard": "pointed",
+    "cap": "court",
+    "dress": "cross-robe",
+    "cloth": "#2a5a48",
+    "trim": "#e6d7b0",
+    "accent": "#f6f1e4",
+    "accessory": "sash",
+    "tool": "scroll",
+    "nose": "strong"
+  },
+  "story": {
+    "intro": "维基文库《宋史》卷十四是神宗本纪一。",
+    "topics": [
+      {
+        "title": "神宗本纪",
+        "text": "这一卷题为本纪第十四，神宗一。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7014"
+      },
+      {
+        "title": "单独起卷",
+        "text": "神宗本纪在《宋史》里自己起卷。",
+        "source": "https://zh.wikisource.org/wiki/%E5%AE%8B%E5%8F%B2/%E5%8D%B7014"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "wang-zhenyi",
+  "order": 323,
+  "name": "王贞仪",
+  "island": "cangque",
+  "era": "清",
+  "field": "科学",
+  "aliases": [
+    "德卿"
+  ],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "双辫与发簪",
+    "绛色襦裙抱书"
+  ],
+  "look": {
+    "height": 1.58,
+    "build": 0.84,
+    "presentation": "feminine",
+    "face": "oval",
+    "age": "young",
+    "hair": "braids",
+    "cap": "none",
+    "dress": "ruqun",
+    "cloth": "#6d3a48",
+    "trim": "#e4d2b0",
+    "accent": "#f7efe2",
+    "accessory": "hairpin",
+    "tool": "book",
+    "beard": "none",
+    "skin": "#e2b496",
+    "hairColor": "#1a120e",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine"
+  },
+  "story": {
+    "intro": "作者页写王贞仪，字德卿，1768年至1797年。",
+    "topics": [
+      {
+        "title": "页上的称呼",
+        "text": "同页称她为清朝女学者。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E7%8E%8B%E8%B2%9E%E5%84%80"
+      },
+      {
+        "title": "页上点到的方面",
+        "text": "同页写她在天文、数学和诗歌方面留下名字。",
+        "source": "https://zh.wikisource.org/wiki/%E4%BD%9C%E8%80%85%3A%E7%8E%8B%E8%B2%9E%E5%84%80"
+      }
+    ]
+  }
+}

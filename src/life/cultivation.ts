@@ -73,7 +73,7 @@ export function buySeed(life: LifeData, seedId: string, count = 1): {ok: boolean
   if (!Number.isSafeInteger(count) || count < 1 || !def || def.kind !== 'seed') return {ok: false, reason: 'invalid'};
   const cost = def.price * count;
   if (life.coins < cost) return {ok: false, reason: 'coins'};
-  changeShells(life, -(cost), 'spend');
+  changeShells(life, -(cost), 'spend', 'shop');
   addItem(life, seedId, count);
   return {ok: true};
 }
@@ -313,6 +313,6 @@ export function harvestEnhanced(
   addItem(life, s.crop, n);
   record(life, s.crop, n);
   const bonusCoins = rare ? Math.round((ITEMS[s.crop]?.price ?? 6) * 1.5) : 0;
-  if (bonusCoins > 0) changeShells(life, bonusCoins, 'earn');
+  if (bonusCoins > 0) changeShells(life, bonusCoins, 'earn', 'farm');
   return {item: s.crop, n, rare, bonusCoins};
 }

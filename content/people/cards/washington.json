@@ -1,0 +1,47 @@
+{
+  "id": "washington",
+  "order": 806,
+  "name": "华盛顿",
+  "island": "atlantis",
+  "era": "美国",
+  "field": "政治",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "华盛顿的西装",
+    "华盛顿的短髭或眼镜"
+  ],
+  "look": {
+    "height": 1.66,
+    "build": 0.88,
+    "skin": "#8d5a3c",
+    "face": "long",
+    "age": "mature",
+    "hand": "right",
+    "brows": "bushy",
+    "nose": "strong",
+    "presentation": "masculine",
+    "beard": "short",
+    "hair": "parted",
+    "cap": "none",
+    "dress": "suit",
+    "cloth": "#2a3344",
+    "accessory": "none",
+    "tool": "none"
+  },
+  "story": {
+    "intro": "华盛顿，1732年生，1799年去世。1789年他就任美国第一任总统。",
+    "topics": [
+      {
+        "title": "总统",
+        "text": "他是第一任总统。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B9%94%E6%B2%BB%C2%B7%E5%8D%8E%E7%9B%9B%E9%A1%BF"
+      },
+      {
+        "title": "年份",
+        "text": "就任在1789年，1799年去世。",
+        "source": "https://zh.wikipedia.org/wiki/%E4%B9%94%E6%B2%BB%C2%B7%E5%8D%8E%E7%9B%9B%E9%A1%BF"
+      }
+    ]
+  }
+}

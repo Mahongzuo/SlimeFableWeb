@@ -1,0 +1,42 @@
+{
+  "id": "shang-xiaoyun",
+  "order": 447,
+  "name": "尚小云",
+  "island": "cangque",
+  "era": "民国",
+  "field": "戏曲",
+  "aliases": [
+    "尚德泉"
+  ],
+  "reference": "历史照片",
+  "signatures": [
+    "高个持扇",
+    "月白长衫"
+  ],
+  "look": {
+    "height": 1.8,
+    "build": 1.02,
+    "hair": "parted",
+    "face": "angular",
+    "dress": "cross-robe",
+    "cloth": "#efe6d4",
+    "tool": "fan",
+    "beard": "none",
+    "age": "mature"
+  },
+  "story": {
+    "intro": "尚小云，1900年生，原名尚德泉，1976年在西安去世。他是京剧四大名旦之一，唱腔后来称为尚派。",
+    "topics": [
+      {
+        "title": "原名",
+        "text": "他原名尚德泉。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%9A%E5%B0%8F%E4%BA%91"
+      },
+      {
+        "title": "尚派",
+        "text": "他以旦角成派，代表戏有《昭君出塞》。",
+        "source": "https://zh.wikipedia.org/wiki/%E5%B0%9A%E5%B0%8F%E4%BA%91"
+      }
+    ]
+  }
+}

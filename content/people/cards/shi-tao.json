@@ -1,0 +1,50 @@
+{
+  "id": "shi-tao",
+  "order": 291,
+  "name": "石涛",
+  "island": "cangque",
+  "era": "清",
+  "field": "书画",
+  "aliases": [],
+  "reference": "时代服饰重构",
+  "signatures": [
+    "斗笠长须",
+    "灰褐短衣与画板"
+  ],
+  "look": {
+    "height": 1.72,
+    "build": 0.9,
+    "presentation": "masculine",
+    "face": "angular",
+    "age": "elder",
+    "hair": "long",
+    "hairColor": "#6a6460",
+    "beard": "long",
+    "cap": "straw",
+    "dress": "tunic",
+    "cloth": "#6a645c",
+    "trim": "#c0a874",
+    "accent": "#f4efe6",
+    "accessory": "none",
+    "tool": "palette",
+    "hand": "right",
+    "brows": "level",
+    "nose": "fine",
+    "skin": "#c99375"
+  },
+  "story": {
+    "intro": "维基文库《苦瓜和尚画语录》的作者署石涛。",
+    "topics": [
+      {
+        "title": "作者石涛",
+        "text": "这一页的作者署石涛。",
+        "source": "https://zh.wikisource.org/wiki/%E8%8B%A6%E7%93%9C%E5%92%8C%E5%B0%9A%E7%95%AB%E8%AA%9E%E9%8C%84"
+      },
+      {
+        "title": "标明清朝",
+        "text": "同页把它标为清朝的书。",
+        "source": "https://zh.wikisource.org/wiki/%E8%8B%A6%E7%93%9C%E5%92%8C%E5%B0%9A%E7%95%AB%E8%AA%9E%E9%8C%84"
+      }
+    ]
+  }
+}
