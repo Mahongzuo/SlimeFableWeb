@@ -323,6 +323,7 @@ export interface HomeBuildState {
 }
 
 export interface LifeData {
+  forms?:import('../home/forms/journal').FormJournal;
   people?: import('./people').PeopleJournal;
   sports?: import('./sports').SportsLog;
   sailing?: import('./voyage').SailingLog;

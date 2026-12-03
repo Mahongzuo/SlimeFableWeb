@@ -1,0 +1,29 @@
+[
+  {
+    "id": "guardian",
+    "tier": "medium",
+    "frames": 193,
+    "hits": 40,
+    "won": true,
+    "detail": "中等 · 永久解锁妮儿幻形 · 贝壳 +15 · 用时 7.8 秒 · 各难度最佳 7.8 秒",
+    "unlocked": true
+  },
+  {
+    "id": "phoebe",
+    "tier": "hard",
+    "frames": 314,
+    "hits": 39,
+    "won": true,
+    "detail": "困难 · 永久解锁湫比幻形 · 贝壳 +15 · 用时 12.6 秒 · 各难度最佳 12.6 秒",
+    "unlocked": true
+  },
+  {
+    "id": "florolo",
+    "tier": "nightmare",
+    "frames": 469,
+    "hits": 60,
+    "won": true,
+    "detail": "噩梦 · 永久解锁糯糯幻形 · 贝壳 +15 · 用时 18.8 秒 · 各难度最佳 18.8 秒",
+    "unlocked": true
+  }
+]

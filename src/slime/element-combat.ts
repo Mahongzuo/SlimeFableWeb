@@ -16,7 +16,7 @@ export function primaryPlacement(element:number,step:number){return placements[e
 
 export type AttackSource =
   | {kind:'basic'; batch:number; step:number}
-  | {kind:'skill'; batch:number; slot:'E'|'R'|'Q'}
+  | {kind:'skill'; batch:number; slot:'E'|'R'|'Q'; beat?:'pulse'|'finish'}
   | {kind:'clone'; batch:number};
 
 export const targetCenter = (target: CombatTarget): Vec => [target.position[0], target.position[1]+.52, target.position[2]];
@@ -25,17 +25,34 @@ export function sweptTarget(from:Vec, to:Vec, radius:number, targets:readonly Co
   return firstBattleContact(from,to,radius,targets.filter(t=>t.health>0).map(t=>({id:t.id,center:targetCenter(t),radius:.52})),wallFraction);
 }
 
-export function combatAim(world:CollisionWorld, origin:Vec, forward:Vec, range:number, targets:readonly CombatTarget[], ground=false, preferred?:CombatTarget, frontDistance=range):Vec {
+/** Pick once per swing. A duel opponent or a manual lock can be turned towards even from behind. */
+export function selectAttackTarget(world:CollisionWorld, origin:Vec, forward:Vec, range:number,
+  targets:readonly CombatTarget[], preferred?:CombatTarget, allowBehind=false, previous?:CombatTarget) {
   const muzzle:Vec=[origin[0],origin[1]+.52,origin[2]];
+  const facing=Math.hypot(forward[0],forward[2])||1;
   let chosen:CombatTarget|undefined;
-  let nearest=range;
+  let best=Infinity;
   for(const target of targets){
     if(target.health<=0)continue;
     const center=targetCenter(target),reach=distance(muzzle,center);
-    if(reach>(target===preferred?range:nearest)||world.cast(muzzle,center,.025))continue;
-    chosen=target;nearest=reach;
-    if(target===preferred)break;
+    if(reach>range)continue;
+    const dx=center[0]-origin[0],dz=center[2]-origin[2],flat=Math.hypot(dx,dz);
+    const dot=flat<.01?1:(dx*forward[0]+dz*forward[2])/(flat*facing);
+    if(dot<0&&!(target===preferred&&allowBehind))continue;
+    const score=target===preferred&&allowBehind?-3:target===previous?-2:target===preferred?-1:1-dot+reach/range*.55;
+    if(score>=best||world.cast(muzzle,center,.025))continue;
+    chosen=target;best=score;
   }
+  return chosen;
+}
+
+export function combatAim(world:CollisionWorld, origin:Vec, forward:Vec, range:number, targets:readonly CombatTarget[], ground=false, preferred?:CombatTarget, frontDistance=range):Vec {
+  const chosen=selectAttackTarget(world,origin,forward,range,targets,preferred,!!preferred);
+  return attackPoint(world,origin,forward,chosen,ground,frontDistance);
+}
+
+export function attackPoint(world:CollisionWorld,origin:Vec,forward:Vec,chosen:CombatTarget|undefined,ground:boolean,frontDistance:number):Vec {
+  const muzzle:Vec=[origin[0],origin[1]+.52,origin[2]];
   const len=Math.hypot(forward[0],forward[2])||1;
   const aim:Vec=chosen?targetCenter(chosen):[origin[0]+forward[0]*frontDistance/len,muzzle[1],origin[2]+forward[2]*frontDistance/len];
   if(!ground)return aim;

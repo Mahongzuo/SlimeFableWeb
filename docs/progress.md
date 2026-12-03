@@ -1,8 +1,56 @@
 # SlimeFable Web 项目进度与试玩目录
 
+## 2026-12-03 · 场景受击反馈
+
+刷新[凝露岛](http://127.0.0.1:5278/)，在港口树旁试普攻和技能。史莱姆本体和三个人形打中碰撞体时，接触处会出现元素光圈、亮星、碎屑并播放碰撞声。重击的闪光更大，延时技能在落地时触发。打墙不会增加敌人命中或花音。[实现与实景检查](../tasks/reports/island-scenery.md)
+
+## 2026-12-03 · 三人四段普攻
+
+刷新[凝露岛](http://127.0.0.1:5278/)，长按 Tab 换成人形，连续轻点左键或触屏普攻。收招时可以提前点下一击。湫比第四剑打出金蓝星芒，妮儿的光环跟随杖芯，第四击发射强化飞晶。糯糯第四拍自动奏出重击和弦，命中消耗花音。仍可长按直接重击。
+
+[湫比四剑](../qa/evidence/island-combos-phoebe.jpg) · [妮儿杖芯](../qa/evidence/island-combos-focus.jpg) · [糯糯和弦](../qa/evidence/island-combos-florolo.jpg) · [验收记录](../tasks/reports/island-combos.md)
+
+## 2026-12-03 · 港口探索也能点头像换系
+
+刷新[凝露岛](http://127.0.0.1:5278/)，用史莱姆本体探索时，点左侧头像或按 1–6 换系。金边标出当前属性。每场邀战从六系满血开始，短条随各自剩余生命变化。触屏右下角分开排列技能、幻形、闪避和跳跃。
+
+[港口画面](../qa/evidence/island-tiers-explore-1014.jpg) · [手机横屏](../qa/evidence/island-tiers-explore-852.jpg) · [手机竖屏](../qa/evidence/island-tiers-explore-390.jpg)
+
+## 2026-12-03 · 邀战习招与技能装配
+
+[凝露岛](http://127.0.0.1:5278/)三位来客各有十招可学。中等、困难、噩梦依次多学 3、3、4 招，越级补齐。点击「幻形 → 技能装配」，或长按 Tab 后按 E。六系和三人分别保存搭配，每套 E、R 最多借一招，Q 保留专属终式。轻按 Tab 切回上一形态，人形长按普攻重击。旧档保留幻形，重新获胜按难度补招。
+
+[装配页面](../qa/evidence/island-loadout-kit-1280.jpg) · [手机实战](../qa/evidence/island-loadout-ultimate-390.jpg) · [玩法和验收](../tasks/reports/island-loadout.md)
+
+## 2026-12-03 · 六系邀战分工
+
+[凝露岛](http://127.0.0.1:5278/)三位来客的邀战中，物理能扛伤破盾，风适合贴身追击，水能远程挂水，雷擅长 E、R 连招，火用 Q 瞬间爆发，暗靠长按黑洞打满多段。六系总生命仍是 6000。左侧短条按各自上限显示，底部只显示当前属性的定位与生命。按 F1 查看各系打法和倍率。[实战画面](../qa/evidence/island-tiers-guardian-cage-1280.jpg) · [逐招测量](../tasks/reports/island-tiers.md)
+
+## 2026-12-03 · 凝露岛四档邀战与六系接力
+
+在[凝露岛](http://127.0.0.1:5278/)按 M 追踪湫比、妮儿或糯糯，靠近按 F 选难度。三人各有十招新技能，中等轮换三招，困难加强追击，噩梦换成另外七招。普通保留原来的打法。按 1–6 或点左侧头像换系，短血条记录各自的剩余生命。倒下后自动接力，重试六系回满。各档共用每日首胜和幻形解锁。
+
+[冰牢与队伍栏](../qa/evidence/island-tiers-guardian-cage-1280.jpg) · [阵亡接力](../qa/evidence/island-tiers-phoebe-comet-1280.jpg) · [手机竖屏](../qa/evidence/island-tiers-guardian-ridge-390.jpg) · [验收记录](../tasks/reports/island-tiers.md)
+
+## 2026-12-03 · 本体追击与受击
+
+风、雷、物理在约三米内轻点普攻会扑向敌人，连续点按能追击撤步的对手；水、火、暗保持中距离。用水弹打妮儿正面会看到金色格挡和减伤后的数字，绕到背面会挂水。到[凝露岛](http://127.0.0.1:5278/)找妮儿邀战，或在[关原雾阵](http://127.0.0.1:5278/level.html?id=1021-rpg)体验四段终击与破防。[修复前原声实录](../qa/evidence/slime-arpg-before-guardian.mp4) · [修复后原声实录](../qa/evidence/slime-arpg-after-guardian.mp4) · [关原命中帧](../qa/evidence/slime-arpg-action.jpg) · [验收记录](../tasks/reports/slime-arpg.md)
+
+## 2026-12-03 · 凝露岛三人挑战与幻形
+
+三位来客的「今日线索」现在标出当天的搜寻圈。沿地面连续的亮黄色箭头走进空地，问号会换成本人头像，继续跟到能按 F 邀战的位置。[松果林搜寻地图](../qa/evidence/island-forms-forest-search-map.jpg) · [桌面草地路线](../qa/evidence/island-forms-forest-trail-desktop.jpg) · [手机雪地路线](../qa/evidence/island-forms-forest-trail-phone.jpg) · [在林间找到糯糯](../qa/evidence/island-forms-forest-search-found.jpg)
+
+湫比用 Q 打碎妮儿的钟盾后，妮儿会在原地重新架盾。已实测在她起步闪避的同一帧施放，解冻后的滑移归零。[贴身破盾实录](../qa/evidence/island-forms-guardian-break.mp4)
+
+玩家使用人形按 Q 时，对手和已出手的敌方招式会停在原处。湫比的碎钟、妮儿的三重落钟、糯糯的绯月花谱各有对应的屏幕演出。湫比收招平滑接回探索镜头，结算后对手从战斗落脚处步行返回。冬晨修正版录像（本地视频 `island-forms-ultimate-stop.mp4`） · [收招位移对照](../qa/evidence/island-forms-ultimate-comparison.json)
+
+湫比、妮儿和糯糯已接入 Mixamo 待机、走跑与跳跃，起跳和落地跟随实际碰撞。三人的大招各有原工程对应的战斗机位。屏底绿条显示玩家生命，对手生命和钟盾跟随对手头部。冬季 07:50 三场岛上实战（本地视频 `island-forms-winter-0750.mp4`） · [三人动作分解](../qa/evidence/island-forms-mixamo-poses.jpg)
+
+按 M 查湫比、妮儿和糯糯今天出现的地标，找到本人后按 F 原地邀战。首次击败谁，就永久获得谁的幻形。长按 Tab 选中头像、松开换形，手机按住「幻形」拖选。已实测从旧档史莱姆逐一取胜拿到三种形态和 45 贝壳，再带着幻形前往三个外岛。玩法与按键见游戏内 F1。[本机试玩](http://127.0.0.1:5278/) · [三人与原工程画面对照](../qa/evidence/island-forms-visual-comparison.jpg) · [验收记录](../tasks/reports/island-forms.md)
+
 ## 2026-11-30 · 桌面全屏试玩更新
 
-Windows 安装包和 Mac 构建材料现支持默认原生全屏。港口和关卡按 F11 切换，港口也可点「F2 菜单 → 切换全屏」。中键拖动或按住 Ctrl 移动指针可转向，点击攻击时光标仍可自由移动。[桌面试玩说明](desktop-trial.md)
+Windows 安装包和 Mac 构建材料现支持默认原生全屏。港口和关卡按 F11 切换，港口也可点「F2 菜单 → 切换全屏」。自由漫游默认隐藏光标，直接移动鼠标就能转镜头。按住 Alt（Mac 的 Option）或打开菜单会显示光标。[桌面试玩说明](desktop-trial.md)
 
 ## 2026-11-30 · 凝露港画质提升第二轮
 

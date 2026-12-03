@@ -230,6 +230,11 @@ void main(){
 }`;
 
 export class SlimeRenderer {
+ private bodyVisible=true;
+ setBodyVisible(visible:boolean){
+  this.bodyVisible=visible;this.proxy.visible=visible;
+  if(!visible)for(const shadow of this.shadows)shadow.visible=false;
+ }
  scene:any;mesh:any;xray:any;geometry:any;material:any;xrayMaterial:any;frame:MeshFrame|null=null;private shadows:any[]=[];private proxy:any;private color:any;private drawingSize:any;private bubbles:FizzBubbles;private actorTarget:any;private compositeScene:any;private compositeMat:any;private compositeGeo:any;private compositeCamera:any;private reflectionCopy:any;private reflectionCopyMat:any;private reflectionCopyScene:any;
  constructor(private ctx:any,private world:CollisionWorld=flatWorld){
   const T=ctx.THREE;this.scene=new T.Scene();
@@ -277,8 +282,8 @@ export class SlimeRenderer {
   this.geometry.setDrawRange(0,frame.count);
   for(let i=0;i<6;i++){
    if(frame.centers[i]){this.material.uniforms.uCenters.value[i].fromArray(frame.centers[i]);this.material.uniforms.uRadii.value[i].fromArray(frame.radii[i])}
-   const shadow=this.shadows[i],c=frame.centers[i],r=frame.radii[i];shadow.visible=!!c;
-   if(c&&r){
+   const shadow=this.shadows[i],c=frame.centers[i],r=frame.radii[i];shadow.visible=this.bodyVisible&&!!c;
+   if(this.bodyVisible&&c&&r){
     const solidFloor=this.world.support(c[0],c[2],c[1]+.1,true);
     const fluidLevel=this.world.fluid(c[0],c[2]);
     const inOpenWater=fluidLevel!==null&&(solidFloor===null||solidFloor<fluidLevel-.18);

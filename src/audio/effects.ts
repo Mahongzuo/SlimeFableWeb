@@ -10,6 +10,8 @@ const cues={
   jump:{gap:.09},land:{gap:.18},splash:{gap:.20},dodge:{gap:.16},shot:{gap:.08},
   hull:{hits:[[118,86,.22,.12],[182,126,.16,.055,.05]],gap:3},
   cast:{rustle:[1550,.21,.22],gap:.3},
+  combatBlock:{hits:[[1180,810,.095,.16],[1730,1380,.13,.065,.009]],rustle:[3200,.04,.12],gap:.065},
+  combatBreak:{hits:[[1850,480,.17,.16],[190,55,.24,.2]],rustle:[2450,.21,.30],gap:.065},
   combatCast:{gap:.065},combatHit:{gap:.065},combatHeavy:{gap:.09},combatReaction:{gap:.16},
   float:{hits:[[560,255,.09,.14]],rustle:[890,.09,.13],gap:.25},
   bite:{hits:[[580,510,.095,.23],[720,630,.13,.21,.15]],gap:.45},
@@ -33,6 +35,8 @@ export function playCombatCue(cue:CombatCue) {
   if(!context||preferences.muted||!preferences.effects)return;
   if(playElementSound(context,output(context,'effects'),cue))return;
   const {weight,element,source}=cue;
+  if(weight==='block'){playCue('combatBlock');return;}
+  if(weight==='break'){playCue('combatBreak');return;}
   playCue(weight==='cast'?(source?.kind==='skill'?'combatReaction':'combatCast'):weight==='contact'?'combatHit':weight==='reaction'?'combatReaction':'combatHeavy',element===2||element===5?1.12:1);
 }
 let context:AudioContext|undefined;

@@ -1,0 +1,130 @@
+[
+  {
+    "el": 1,
+    "hp": 950,
+    "primary": {
+      "hits": 4,
+      "damage": 204
+    },
+    "E": {
+      "hits": 2,
+      "damage": 168
+    },
+    "R": {
+      "hits": 3,
+      "damage": 66
+    },
+    "Q": {
+      "hits": 3,
+      "damage": 142
+    },
+    "heldQ": {
+      "hits": 3,
+      "damage": 142
+    }
+  },
+  {
+    "el": 2,
+    "hp": 800,
+    "primary": {
+      "hits": 4,
+      "damage": 158
+    },
+    "E": {
+      "hits": 1,
+      "damage": 112
+    },
+    "R": {
+      "hits": 3,
+      "damage": 116
+    },
+    "Q": {
+      "hits": 1,
+      "damage": 315
+    }
+  },
+  {
+    "el": 0,
+    "hp": 1150,
+    "primary": {
+      "hits": 4,
+      "damage": 169
+    },
+    "E": {
+      "hits": 1,
+      "damage": 66
+    },
+    "R": {
+      "hits": 1,
+      "damage": 101
+    },
+    "Q": {
+      "hits": 1,
+      "damage": 146
+    }
+  },
+  {
+    "el": 3,
+    "hp": 900,
+    "primary": {
+      "hits": 4,
+      "damage": 205
+    },
+    "E": {
+      "hits": 1,
+      "damage": 108
+    },
+    "R": {
+      "hits": 1,
+      "damage": 130
+    },
+    "Q": {
+      "hits": 5,
+      "damage": 270
+    }
+  },
+  {
+    "el": 5,
+    "hp": 1500,
+    "primary": {
+      "hits": 4,
+      "damage": 239
+    },
+    "E": {
+      "hits": 1,
+      "damage": 97
+    },
+    "R": {
+      "hits": 2,
+      "damage": 92
+    },
+    "Q": {
+      "hits": 1,
+      "damage": 178
+    }
+  },
+  {
+    "el": 4,
+    "hp": 700,
+    "primary": {
+      "hits": 4,
+      "damage": 147
+    },
+    "E": {
+      "hits": 1,
+      "damage": 66
+    },
+    "R": {
+      "hits": 4,
+      "damage": 131
+    },
+    "Q": {
+      "hits": 4,
+      "damage": 211
+    },
+    "heldQ": {
+      "hits": 6,
+      "damage": 355
+    }
+  }
+]

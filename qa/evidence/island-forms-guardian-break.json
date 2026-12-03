@@ -1,0 +1,46 @@
+{
+  "held": 0,
+  "heldPelvis": 0,
+  "firstQuarter": 0,
+  "peak": 0,
+  "vertical": 0,
+  "release": {
+    "action": "broken",
+    "broken": 2.45,
+    "damage": 282,
+    "seconds": 8.1
+  },
+  "resumedDisplacement": 0,
+  "resumedActions": [
+    [
+      10.566666666666666,
+      "bellCharge",
+      "skill"
+    ],
+    [
+      11.1,
+      "bellRelease",
+      "skill"
+    ],
+    [
+      11.65,
+      "bellCharge",
+      "heavy"
+    ]
+  ],
+  "clock": {
+    "season": 3,
+    "date": "2026-12-02",
+    "minute": 470,
+    "snow": 1,
+    "bundle": "http://127.0.0.1:5278/assets/home-CBy01rk8.js"
+  },
+  "dodge": {
+    "time": 0,
+    "position": [
+      -17.90411791901044,
+      0.6403791732204333,
+      83.09300502630327
+    ]
+  }
+}

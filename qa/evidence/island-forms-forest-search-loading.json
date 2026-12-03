@@ -1,0 +1,50 @@
+{
+  "initial": {
+    "bundle": "http://127.0.0.1:5278/assets/home-CnHZ5Elr.js",
+    "landmark": [
+      -62,
+      1.15836542156853,
+      67
+    ],
+    "feet": [
+      -96,
+      1.4077748002741477,
+      116
+    ],
+    "question": [
+      -93.17157287525382,
+      1.5585455661193044,
+      113.17157287525382
+    ],
+    "visit": {
+      "district": "forest",
+      "index": 4,
+      "found": false
+    },
+    "distance": 59.64059020499378,
+    "id": "forms-2026-12-03-florolo"
+  },
+  "result": {
+    "foundAt": [
+      -95.79760260023167,
+      1.4139617253692414,
+      115.88331882734126
+    ],
+    "walked": 73.28665860698383,
+    "waitingFrames": 73,
+    "tracked": "",
+    "kind": "known",
+    "player": [
+      -95.79760260023167,
+      1.4139617253692414,
+      115.88331882734126
+    ],
+    "visible": true,
+    "focus": "invite-florolo",
+    "groundArrows": {
+      "count": 31,
+      "aligned": 31
+    }
+  },
+  "opponent": "florolo"
+}

@@ -375,7 +375,7 @@ export function createBattleRig(ship:boolean,variant?:BattleVariant) {
     s,k:s==='L'?-1:1,arm:twoBoneSolver(joints['Arm'+s],joints['Elbow'+s],.30,.285),
     leg:twoBoneSolver(joints['Thigh'+s],joints['Shin'+s],.31,.28)
   }));
-  let active='',age=-1,dead=false,clock=0,hitAge=1,hitSide=1,holdHit=false;
+  let active='',age=-1,dead=false,clock=0,hitAge=1,hitSide=1,holdHit=false,hitStrength=1;
   const position=vec(),previousPosition=vec(),heading=vec(0,0,1),delta=vec(),target=vec(),pole=vec();
   const from=vec(),shaft=vec(),clamped=vec(),correction=new T.Quaternion(),parentQ=new T.Quaternion();
   const dropStart=vec(),dropEnd=ship?vec(.68,-.136,-.13):vec(.22,.036,.49),dropStartQ=new T.Quaternion();
@@ -439,7 +439,7 @@ export function createBattleRig(ship:boolean,variant?:BattleVariant) {
     }
     mixer.update(dt);
     const ageOfFlinch=holdHit?Math.max(.038,hitAge):hitAge;
-    const snap=ageOfFlinch<.34?Math.sin(Math.PI*ageOfFlinch/.34)*Math.exp(-ageOfFlinch*7):0;
+    const snap=ageOfFlinch<.34?Math.sin(Math.PI*ageOfFlinch/.34)*Math.exp(-ageOfFlinch*7)*hitStrength:0;
     joints.Flinch.rotation.set(-.18*snap,.44*hitSide*snap,-.26*hitSide*snap);
     root.getWorldPosition(position);root.getWorldQuaternion(invRoot).invert();
     delta.copy(position).sub(previousPosition).applyQuaternion(invRoot);delta.y=0;
@@ -508,7 +508,7 @@ export function createBattleRig(ship:boolean,variant?:BattleVariant) {
       age=-1;stun=seconds;play('broken-standard',false,.09);return true;
     },
     hit(side:number){if(!dead){hitAge=0;hitSide=side<0?-1:1;}},
-    setHitHold(hold:boolean){holdHit=hold;},
+    setHitHold(hold:boolean,strength=1){holdHit=hold;hitStrength=strength;},
     defeat(){
       if(dead)return;
       const item=ship?joints.Hat:joints.Pole;

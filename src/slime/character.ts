@@ -1,5 +1,5 @@
 import type {Plane,Vector3} from 'three';
-import {desktopGame} from '../ui/desktop-window';
+import {desktopGame, desktopLookActive, desktopMouseDelta, setDesktopLook} from '../ui/desktop-window';
 import type {MagicRuntime} from '../magic/runtime';
 import {SpellPress} from '../magic/spell-controls';
 import {transientElement} from './contact-fx';
@@ -7,11 +7,13 @@ import {GroundCameraHeight} from './camera-follow';
 import {SlimeRenderer} from './render';
 import {TrailDecals} from './wet-film';
 import {FaceDirector,Mood} from './face';
-import {Combat,isSelfSkill,skillAimStatus,stopAtMeleeTarget,type CombatTarget,type SwingAreaEvent} from './combat';
+import {Combat,isSelfSkill,skillAimStatus,stopAtMeleeTarget,type CombatTarget,type ResolvedContact,type SwingAreaEvent} from './combat';
 import {CombatImpact,impactWeight,type CombatCue} from './combat-impact';
+import {SceneryContact} from './scenery-contact';
 import {channelCastPose,skillCastPose,startCastMotion,type CastMotion} from './cast-pose';
-import {combatAim,ElementBolts,primaryPlacement,rangedReach,sweptTarget,targetCenter,type AttackSource} from './element-combat';
-import {DEFAULT_ELEMENT,ELEMENT_ORDER,elementForKey,elements} from './elements';
+import {attackPoint,ElementBolts,primaryPlacement,rangedReach,selectAttackTarget,sweptTarget,targetCenter,type AttackSource} from './element-combat';
+import {combos,DEFAULT_ELEMENT,ELEMENT_ORDER,elementForKey,elements} from './elements';
+import {pursuitReach,pursuitStep,safeAttackTravel,startPursuit,type Pursuit} from './pursuit';
 import {CLING,stepCling,tryAttach,type ClingState} from './cling';
 import {createWorld,CollisionWorld,FluidVolume,GroundSurface,WorldDefinition} from './world';
 import {UMBRELLA,UmbrellaLogic} from './umbrella';
@@ -46,7 +48,7 @@ export interface SlimeOptions {
   primarySceneryContact?:(from:Vec,to:Vec,radius:number,limit:number)=>{point:Vec;t:number}|undefined;
   onBattleCloneBurst?:(point:Vec,element:number)=>void;
   onBattleSceneryHit?:(point:Vec,element:number)=>void;
-  onBattleHit?:(target:CombatTarget,damage:number,element:number,reaction:ReactionResult|null,point:Vec,source?:AttackSource)=>void;
+  onBattleHit?:(target:CombatTarget,damage:number,element:number,reaction:ReactionResult|null,point:Vec,source?:AttackSource,result?:ResolvedContact)=>void;
   /** Fired during active hit window of every combo attack so farm plots & interactive world objects can react. */
   onElementAttack?:(ev:SwingAreaEvent)=>void;
 }
@@ -58,7 +60,7 @@ export const CAMERA_ARM_MIN = 1.2;
 export const CAMERA_ARM_MAX = 26.0;
 export type MenuPointerId =
   | 'alt' | 'voyage' | 'quickMenu' | 'angling' | 'orchard' | 'help'
-  | 'dex' | 'companions' | 'people' | 'map' | 'sports' | 'duel' | 'flight' | 'gate';
+  | 'dex' | 'companions' | 'people' | 'map' | 'sports' | 'duel' | 'flight' | 'gate' | 'forms';
 
 function createUI(mount?:HTMLElement){
  const ui=document.createElement('div');ui.id='slime-ui';ui.innerHTML=`
@@ -86,6 +88,13 @@ export class SlimeCharacter {
  ridePlane:{point:Vec;normal:Vec}|null=null;
  get isDashing(){return this.homeDashTimer>0}
  readonly bodyShape='dome';readonly shapeBlend=1;
+ humanoid=false;
+ setHumanoid(active:boolean){
+  if(this.humanoid===active)return;
+  this.humanoid=active;this.renderer.setBodyVisible(!active);
+  this.cancelSwing();this.attackAfterDodge=false;
+  this.keys.clear();this.cancelMagicInput();this.umbrella.cancel(true);this.cling=null;
+ }
  readonly umbrella=new UmbrellaLogic();
  readonly slashVfx:SlashVfxSystem;
  readonly skills:SkillRuntime;
@@ -125,7 +134,7 @@ export class SlimeCharacter {
  /** Level-authored dodges feed displacement through the usual capsule, floor and camera. */
  dodgeMotion:Vec|null=null;
  /** Only the RPG supplies a target; other scenes keep their existing camera and casting controls. */
- battleAim?:{target:CombatTarget|null;hard:boolean;denied:(text:string)=>void};
+ battleAim?:{target:CombatTarget|null;hard:boolean;duel?:boolean;denied:(text:string)=>void};
  inputLock=false;cling:ClingState|null=null;private clingCooldown=0;private clingPush=0;private detachRequest=false;
  private launchTarget:Vec=[3,0,13];private pendingCannon:CannonLaunchSpec|null=null;private rightAimHeld=false;
  private impact=0;private dragging=false;private toastTimer=0;private camPos:any;private target:any;private saved:any;private lastUi=0;private lastPerf=performance.now();
@@ -133,13 +142,19 @@ export class SlimeCharacter {
  private cameraHeight=new GroundCameraHeight();
  private shake=0;private aimBlend=0;private launchBlocked=false;private listeners:{target:EventTarget;type:string;fn:EventListener}[]=[];
  readonly combatImpact?:CombatImpact;
+ readonly scenery?:SceneryContact;
  private elementBolts?:ElementBolts;
  private attackBatch=0;
  private swingSource?:AttackSource;
  private swingDuration=.25;
  private waterSweepFromLeft=false;
  private swingPlacement?:{point:Vec;radius:number;forward:Vec};
+ private swingTarget?:CombatTarget;
+ private swingAim?:Vec;
+ private pursuit?:Pursuit;
+ private attackAfterDodge=false;
  private castMotion?:CastMotion;
+ private castSource?:AttackSource;
  private baseBoxCount=0;private pendingDynamicBoxes:Box[]|null=null;
  private baseSurfaceCount=0;private pendingDynamicSurfaces:{surfaces:GroundSurface[];fluids?:FluidVolume[];bounds?:{min:Vec;max:Vec}}|null=null;
  readonly T:any;readonly world:CollisionWorld;readonly ui:HTMLElement;private $:(s:string)=>HTMLElement;private spawn:Vec;private worldPending=true;
@@ -150,12 +165,18 @@ export class SlimeCharacter {
   const view=createUI(options.mount);this.ui=view.ui;this.$=view.$;this.ui.id='slime-ui';if(options.ui===false)this.ui.style.display='none';
   this.$('.brand strong').textContent=options.title??'史莱姆 · 可复用角色';
   this.renderer=new SlimeRenderer(ctx,this.world);this.decals=new TrailDecals(this.T,this.world,ctx);this.combat=new Combat(options.battleTargets??options.trainingTargets??[],!options.battleTargets);
-  if(options.battleTargets)this.combat.nextSwingDirection=element=>this.combat.isRangedPrimary?.(element)?this.forward:this.meleeAim();
+  if(options.elementCombat)this.combat.nextSwingDirection=()=>this.forward;
+  else if(options.battleTargets)this.combat.nextSwingDirection=()=>this.meleeAim();
+  this.combat.attackOrigin=()=>this.position;
   this.slashVfx=new SlashVfxSystem(ctx);
   this.skillVfx=new SkillVfxSystem(ctx);
   this.skills=new SkillRuntime(options.elementCombat?aimedSkillKit(!!options.homeDash):options.createMagic?undefined:LEGACY_SKILL_KITS);
   if(options.elementCombat){
    this.combatImpact=new CombatImpact(ctx.scene,options.onCombatCue);
+   this.scenery=new SceneryContact(this.world,(point,element,strong,direction)=>{
+    if(this.combatImpact!.scenery(point,element,strong,direction))
+     this.slashVfx.spawnBurst(point,element,strong?22:12,strong?2.2:1.55);
+   });
    this.elementBolts=new ElementBolts(options.primarySceneryContact);
    this.combat.isRangedPrimary=element=>!!rangedReach[element];
   }
@@ -167,20 +188,28 @@ export class SlimeCharacter {
   this.combat.onSwingStart=ev=>{
    const origin:Vec=[this.position[0],this.position[1],this.position[2]];
    this.swingPlacement=undefined;
+   this.swingAim=undefined;
+   this.pursuit=undefined;
    const reach=this.elementBolts&&rangedReach[ev.element];
+   const placement=reach?primaryPlacement(ev.element,ev.comboIndex):undefined;
+   const range=placement?.reach??reach??pursuitReach;
+   if(this.elementBolts){
+    this.swingTarget=this.selectTarget(origin,ev.forward,range,ev.comboIndex?this.swingTarget:undefined);
+    this.swingAim=attackPoint(this.world,origin,ev.forward,this.swingTarget,!!placement,placement?.distance??range);
+    const dx=this.swingAim[0]-origin[0],dz=this.swingAim[2]-origin[2],d=Math.hypot(dx,dz);
+    if(d>.01)this.forward=this.combat.direction=[dx/d,0,dz/d];
+    if(!reach&&this.swingTarget&&Math.abs(this.swingTarget.position[1]-origin[1])<1)
+     this.pursuit=startPursuit(origin,this.combat.direction,d,ev.element,ev.comboIndex);
+   }
    if(reach){
-    const placement=primaryPlacement(ev.element,ev.comboIndex);
-    const point=this.forwardAttackPoint(origin,placement?.reach??reach,!!placement,placement?.distance);
-    const dx=point[0]-origin[0],dz=point[2]-origin[2],d=Math.hypot(dx,dz);
-    const forward:Vec=d>.01?[dx/d,0,dz/d]:ev.forward;
-    this.combat.direction=forward;
     if(placement){
+     const point=this.swingAim!,forward=this.combat.direction;
      this.swingPlacement={point,radius:placement.radius,forward};
      const waterSweep=ev.element===0&&ev.comboIndex===1;
      this.slashVfx.playPlaced(ev.element,ev.comboIndex,point,forward,ev.duration,waterSweep&&this.waterSweepFromLeft);
      if(waterSweep)this.waterSweepFromLeft=!this.waterSweepFromLeft;
     }
-   }else this.slashVfx.playSwing(ev.element,ev.comboIndex,origin,ev.forward,ev.duration);
+   }else this.slashVfx.playSwing(ev.element,ev.comboIndex,origin,this.combat.direction,ev.duration,this.pursuit?.forward);
    if(this.combatImpact){
     this.swingSource={kind:'basic',batch:++this.attackBatch,step:ev.comboIndex};
     this.swingDuration=ev.duration;
@@ -194,17 +223,21 @@ export class SlimeCharacter {
      const placement=this.swingPlacement;
      if(placement){
       const {point,radius,forward}=placement;
+      this.scenery?.area(point,radius,ev.element,ev.isFinisher);
       this.combat.hitTargetsInRadius(point,radius,ev.element,damage,this.elapsed,
-       (target,amount,element,reaction)=>this.hit(target,amount,element,reaction,targetCenter(target),this.swingSource),true);
+       (target,amount,element,reaction,result)=>this.hit(target,amount,element,reaction,target.position,this.swingSource,result),true);
       this.options.onElementAttack?.({...ev,origin:point,forward,range:0,radius,shape:'Sphere',exec:'AoE',contact:true});
      }
      return;
     }
-    const aim=this.forwardAttackPoint(ev.origin,rangedReach[ev.element]!,false);
-    const flight=this.elementBolts.launch({...ev,forward:[...this.forward]},this.swingSource!,damage,aim);
+    const flight=this.elementBolts.launch(ev,this.swingSource!,damage,this.swingAim!);
     if(flight)this.slashVfx.playFlight(ev.element,ev.comboIndex,flight,this.swingDuration);
     return;
    }
+   const yaw=Math.atan2(ev.forward[0],ev.forward[2]);
+   if(ev.shape==='Cone')this.scenery?.fan(ev.origin,yaw,ev.range,.91,ev.element,ev.isFinisher,.5);
+   else if(ev.exec==='AoE')this.scenery?.area(ev.origin,ev.radius,ev.element,ev.isFinisher);
+   else this.scenery?.lane(ev.origin,yaw,ev.range,ev.radius*2,ev.element,ev.isFinisher,.5);
    this.options.onElementAttack?.(ev);
   };
   this.camPos=new this.T.Vector3();this.target=new this.T.Vector3();this.saved={position:ctx.camera.position.clone(),target:ctx.controls.target.clone(),fov:ctx.camera.fov,near:ctx.camera.near};
@@ -250,7 +283,7 @@ export class SlimeCharacter {
   else this.jumpStretch=Math.max(this.jumpStretch,.19*Math.sin(phase*Math.PI));
  }
  render(pass:SlimeRenderPass){
-  if(!this.running)return;
+  if(!this.running||this.humanoid)return;
   this.renderer.setOffset(this.surfaceOffset());
   if(this.running)this.renderer.render(pass,this.forward,this.element,this.quality,actor=>this.decals.render(pass,actor,this.quality));
  }
@@ -267,16 +300,24 @@ export class SlimeCharacter {
   }
  }
  attack(){
-  if(!this.primaryReach)this.forward=this.meleeAim()??this.forward;
+  if(this.elementBolts&&!this.primaryReach&&(this.isDashing||this.dodgeMotion)){
+   this.attackAfterDodge=true;
+   return;
+  }
+  if(!this.elementBolts)this.forward=this.meleeAim()??this.forward;
   this.combat.attack(this.element,this.forward);
  }
- private forwardAttackPoint(origin:Vec,range:number,ground:boolean,frontDistance=range){
-  const preferred=this.battleAim?.hard?this.battleAim.target??undefined:undefined;
-  return combatAim(this.world,origin,this.forward,range,this.combat.targets,ground,preferred,frontDistance);
+ private cancelSwing(){
+  this.combat.active=false;this.combat.index=-1;this.combat.clearQueuedAttack();
+  this.swingTarget=undefined;this.swingAim=undefined;this.swingPlacement=undefined;this.pursuit=undefined;
+ }
+ private selectTarget(origin:Vec,forward:Vec,range:number,previous?:CombatTarget){
+  const lock=this.battleAim;
+  return selectAttackTarget(this.world,origin,forward,range,this.combat.targets,lock?.target??undefined,!!(lock?.hard||lock?.duel),previous);
  }
  get primaryReach(){return this.elementBolts?rangedReach[this.element]:undefined;}
  private skillSource(def:SkillDef):AttackSource|undefined {
-  return def.feedbackBatch===undefined?undefined:{kind:'skill',batch:def.feedbackBatch,slot:def.slot};
+  return def.feedbackBatch===undefined?undefined:{kind:'skill',batch:def.feedbackBatch,slot:def.slot,beat:def.feedbackBeat};
  }
  renderCombat(draw:()=>void){
   if(!this.combatImpact){draw();return;}
@@ -288,7 +329,7 @@ export class SlimeCharacter {
     [...this.pointerMenus].every(menu=>menu==='alt');
  }
  beginPrimary(pointer:number){
-  if(!this.magicInputAvailable||this.magic?.cutting)return;
+  if(this.humanoid||!this.magicInputAvailable||this.magic?.cutting)return;
   if(this.aiming||this.keys.has('KeyG')){this.fire();return;}
   if(this.canChannel)this.press.begin(pointer,this.element,performance.now());
   else this.attack();
@@ -296,7 +337,7 @@ export class SlimeCharacter {
  endPrimary(pointer:number){this.press.end(pointer,performance.now());}
  cancelPrimary(pointer:number){this.press.cancel(pointer);}
  pressUltimate(){
-  if(this.qDown||!this.magicInputAvailable)return;
+  if(this.humanoid||this.qDown||!this.magicInputAvailable)return;
   this.qDown=true;
   if(this.magic?.cutting){this.magic.cut('cancel',0,0);this.cutPointer=null;this.finishCutLook();return;}
   if(this.magic?.resumeTimeInput('down'))return;
@@ -309,15 +350,17 @@ export class SlimeCharacter {
   this.magic?.qHold(false);
  }
  cancelMagicInput(){
+  this.attackAfterDodge=false;
   this.castMotion=undefined;
   this.press.cancel();this.qDown=false;this.cutPointer=null;this.lookTouch=null;this.restoreLookAfterCut=false;
   this.magic?.cancel();
  }
  magicFrozen(target:CombatTarget){return target.health>0&&(this.frozenUntil.get(target.id)??0)>this.elapsed;}
  magicHit(center:Vec,def:SkillDef){
-  this.combat.hitTargetsInRadius(center,def.radius,def.element,def.damage,this.elapsed,(t,dmg,el,reaction)=>{
-   if(def.archetype==='time_stop'&&this.options.battleTargets)this.frozenUntil.set(t.id,this.elapsed+(def.duration??2.5));
-   if(this.options.battleTargets&&(def.archetype==='twister'||def.archetype==='singularity')){
+  this.scenery?.area(center,def.radius,def.element,true);
+  this.combat.hitTargetsInRadius(center,def.radius,def.element,def.damage,this.elapsed,(t,dmg,el,reaction,result)=>{
+   if(result.kind!=='block'&&def.archetype==='time_stop'&&this.options.battleTargets)this.frozenUntil.set(t.id,this.elapsed+(def.duration??2.5));
+   if(result.kind!=='block'&&this.options.battleTargets&&(def.archetype==='twister'||def.archetype==='singularity')){
     const dx=center[0]-t.position[0],dz=center[2]-t.position[2];
     const distance=Math.hypot(dx,dz);
     if(distance>.12){
@@ -327,8 +370,8 @@ export class SlimeCharacter {
      if(floor!==null&&Math.abs(floor-t.position[1])<=.55)t.position=[pos[0],floor,pos[2]];
     }
    }
-   this.hit(t,dmg,el,reaction,t.position,this.skillSource(def));
-  },!!(this.options.battleTargets||this.elementBolts));
+   this.hit(t,dmg,el,reaction,t.position,this.skillSource(def),result);
+  },!!(this.options.battleTargets||this.elementBolts),def.slot);
  }
  magicCutHit(plane:Plane,def:SkillDef,origin:Vec,range:number,withinStroke?:(point:Vector3,radius:number)=>boolean){
   const camera=this.ctx.camera;
@@ -339,13 +382,15 @@ export class SlimeCharacter {
    if(Math.abs(plane.distanceToPoint(p))>.65)continue;
    p.project(camera);
    if(p.z < -1||p.z > 1||Math.abs(p.x)>1.05||Math.abs(p.y)>1.05)continue;
-   this.combat.applyHitToTarget(target,def.damage,def.element,this.elapsed,(t,dmg,el,r)=>this.hit(t,dmg,el,r,t.position,this.skillSource(def)));
+   this.combat.applyHitToTarget(target,def.damage,def.element,this.elapsed,(t,dmg,el,r,result)=>this.hit(t,dmg,el,r,t.position,this.skillSource(def),result),undefined,def.slot);
   }
  }
  /** Casts the active element's E (Tactical), R (Follow-up/Control), or Q (Elemental Burst) ARPG skill. */
+ islandSkills?:{cast:(slot:SkillSlot)=>boolean;hud:(state:CombatHudSnapshot)=>void};
  castSkill(slot:SkillSlot):SkillDef|null{
-  if(this.inputLock||this.options.battleTargets&&this.mode!=='play'||this.magic&&!this.magicInputAvailable)return null;
+  if(this.humanoid||this.inputLock||this.options.battleTargets&&this.mode!=='play'||this.magic&&!this.magicInputAvailable)return null;
   if(this.magic?.cutting)return null;
+  if(this.islandSkills?.cast(slot))return null;
   const check=this.skills.canCast(this.element,slot);
   if(!check.ok){
    if(check.reason==='energy')this.toast(`${check.def.name} 能量不足（${Math.floor(this.skills.energy)}/${check.def.energyCost}）`);
@@ -353,11 +398,15 @@ export class SlimeCharacter {
   }
   let aimPoint:Vec|undefined;
   const ranged=this.primaryReach&&check.def.range>0;
-  const lock=this.battleAim, target=lock?.target;
+  const lock=this.battleAim;
+  const target=this.elementBolts?this.selectTarget(this.position,this.forward,check.def.range):lock?.target;
+  if(!ranged&&lock?.hard&&lock.target&&lock.target.health>0&&!isSelfSkill(check.def)){
+   const status=skillAimStatus(this.position,lock.target.position,check.def,this.combat.blocked);
+   if(status!=='ready'){lock.denied(status==='far'?'超出'+check.def.shortName+'射程':'目标受遮挡');return null;}
+  }
   if(!ranged&&target&&target.health>0&&!isSelfSkill(check.def)){
    const status=skillAimStatus(this.position,target.position,check.def,this.combat.blocked);
    if(status==='ready')aimPoint=[...target.position];
-   else if(lock.hard){lock.denied(status==='far'?'超出'+check.def.shortName+'射程':'目标受遮挡');return null;}
   }
   const skill=this.skills.cast(this.element,slot);
   if(!skill)return null;
@@ -365,21 +414,33 @@ export class SlimeCharacter {
   const origin:Vec=[...this.position];
   const fwd:Vec=[...this.forward];
   const projectile=def.archetype==='projectile';
-  if(ranged)aimPoint=this.forwardAttackPoint(origin,def.range,!projectile);
+  if(ranged)aimPoint=attackPoint(this.world,origin,fwd,target??undefined,!projectile,def.range);
+  else if(this.elementBolts&&!aimPoint&&def.range>0&&!isSelfSkill(def)&&def.archetype!=='cleave'){
+   const distance=def.archetype==='bolt'||def.archetype==='fist'?def.range*.65:def.range;
+   aimPoint=attackPoint(this.world,origin,fwd,undefined,true,distance);
+  }
   if(aimPoint){
    const dx=aimPoint[0]-origin[0],dz=aimPoint[2]-origin[2],d=Math.hypot(dx,dz);
    if(d>.01){fwd[0]=dx/d;fwd[2]=dz/d;this.forward=[...fwd];}
   }
   this.castMotion=startCastMotion(def.element,slot,fwd);
+  this.castSource=this.skillSource(def);
   this.face.pulse(slot==='Q'?'Happy':'Attack',slot==='Q'?.65:.42,65);
   if(this.combatImpact)this.combatImpact.cast(def.element,this.skillSource(def)!);
   else this.shake=Math.max(this.shake,slot==='Q'?.045:.022);
   if(def.archetype==='dash'&&def.dashDist){
-   const moved=this.world.moveCapsule(this.position,[fwd[0]*def.dashDist,0,fwd[2]*def.dashDist],.22,.5);
-   const ty=this.world.support(moved.position[0],moved.position[2],this.position[1]+.6);
-   if(ty!==null)moved.position[1]=Math.max(moved.position[1],ty);
-   this.position=moved.position;
-   this.velocity[0]=fwd[0]*6;this.velocity[2]=fwd[2]*6;
+   const dx=fwd[0]*def.dashDist,dz=fwd[2]*def.dashDist;
+   if(this.elementBolts){
+    if(this.combat.active&&this.pursuit)this.cancelSwing();
+    this.position=safeAttackTravel(this.world,this.position,dx,dz,this.grounded);
+    this.velocity[0]=this.velocity[2]=0;
+   }else{
+    const moved=this.world.moveCapsule(this.position,[dx,0,dz],.22,.5);
+    const ty=this.world.support(moved.position[0],moved.position[2],this.position[1]+.6);
+    if(ty!==null)moved.position[1]=Math.max(moved.position[1],ty);
+    this.position=moved.position;
+    this.velocity[0]=fwd[0]*6;this.velocity[2]=fwd[2]*6;
+   }
   }else if(def.archetype==='leap_slam'){
    this.velocity[1]=5.2;this.grounded=false;this.impact=.42;
   }else if(def.archetype==='slam'||def.archetype==='sweep'){
@@ -388,7 +449,7 @@ export class SlimeCharacter {
   }else if(!this.castMotion){
    this.jumpStretch=.26;
   }
-  const dashEnd=this.options.battleTargets&&def.archetype==='dash'?this.position:undefined;
+  const dashEnd=(this.options.battleTargets||this.elementBolts)&&def.archetype==='dash'?this.position:undefined;
   if(!this.magic?.cast(slot,def,origin,fwd,aimPoint)){
    this.skillVfx.triggerSkill(def,origin,fwd,this.skillCallbacks(origin),aimPoint,dashEnd);
   }
@@ -400,7 +461,7 @@ export class SlimeCharacter {
   this.spawnFloatingText(origin,`${def.icon} ${def.name}`,elements[def.element].rim,1.25);
   return def;
  }
- getCombatHudState():CombatHudSnapshot{return this.skills.snapshot(this.element);}
+ getCombatHudState():CombatHudSnapshot{const state=this.skills.snapshot(this.element);this.islandSkills?.hud(state);return state;}
  private skillCallbacks(castOrigin?:Vec){
   let refunded=false;
   return {
@@ -413,11 +474,15 @@ export class SlimeCharacter {
    }:undefined,
    blocked:this.options.battleTargets||this.elementBolts?this.combat.blocked:undefined,
    sampleTerrain:(x:number,z:number)=>this.world.terrain(x,z),
+   onWall:(point:Vec,dir:Vec,def:SkillDef)=>this.scenery?.contact(point,dir,def.element,true),
+   onBreath:(origin:Vec,dir:Vec,length:number,radius:number,element:number)=>
+    this.scenery?.fan(origin,Math.atan2(dir[0],dir[2]),length,Math.atan2(radius+.55,length),element,true,.55),
    onSpawnBurst:(pos:Vec,el:number,count?:number,spread?:number)=>this.slashVfx.spawnBurst(pos,el,count,spread),
    onSkillHitArea:(center:Vec,def:SkillDef,isBurst?:boolean)=>{
+    if(def.archetype!=='breath')this.scenery?.area(center,def.radius,def.element,def.slot!=='E'||!!isBurst);
     if(castOrigin&&this.options.battleTargets&&def.archetype!=='chain'&&this.combat.blocked(castOrigin,center))return;
     this.magic?.skillImpact(center,def);
-    const hits=this.combat.hitTargetsInRadius(center,def.radius,def.element,def.damage,this.elapsed,(t,dmg,el,reaction)=>this.hit(t,dmg,el,reaction,t.position,this.skillSource(def)),!!(this.options.battleTargets||this.elementBolts));
+    const hits=this.combat.hitTargetsInRadius(center,def.radius,def.element,def.damage,this.elapsed,(t,dmg,el,reaction,result)=>this.hit(t,dmg,el,reaction,t.position,this.skillSource(def),result),!!(this.options.battleTargets||this.elementBolts),def.slot);
     // The former bursts have multiple impact callbacks. Moving them to R gives
     // one hit refund per cast, even when all returning blades hit the same target.
     if(hits>0&&def.energyGain>0){
@@ -443,7 +508,7 @@ export class SlimeCharacter {
  }
 
 
- teleport(p:Vec){this.castMotion=undefined;this.swingPlacement=undefined;this.elementBolts?.clear();this.combatImpact?.clear();this.cameraHeight.reset();this.currentArm=this.arm;this.frameAnchor=null;this.pendingImpacts.length=0;this.sentLaunches=0;this.commands=[];this.cling=null;this.umbrella.cancel(true);this.position=[...p];this.velocity=[0,0,0];this.generation++;this.decals.reset();}
+ teleport(p:Vec){this.castMotion=undefined;this.cancelSwing();this.attackAfterDodge=false;this.elementBolts?.clear();this.combatImpact?.clear();this.cameraHeight.reset();this.currentArm=this.arm;this.frameAnchor=null;this.pendingImpacts.length=0;this.sentLaunches=0;this.commands=[];this.cling=null;this.umbrella.cancel(true);this.position=[...p];this.velocity=[0,0,0];this.generation++;this.decals.reset();}
 
  /** Move an existing platform in the worker without regenerating the body or its clones. */
  syncBox(index:number){this.world.refreshBoxes();const box=this.world.boxes[index];if(box&&!this.worldPending)this.worker.postMessage({boxUpdate:{index,min:box.min,max:box.max}});}
@@ -530,10 +595,11 @@ export class SlimeCharacter {
    if(desktopGame&&e.pointerType!=='mouse')return;
    if(this.mode!=='play'||this.magic?.cutting||this.pointerMenus.size||this.inputLock)return;
    const canvas=this.ctx.renderer.domElement;
-   const trackpadLook=desktopGame&&e.ctrlKey&&e.target===canvas;
-   if(document.pointerLockElement===canvas||this.dragging||trackpadLook){
-    this.yaw-=e.movementX*.0024;
-    this.pitch=clamp(this.pitch+e.movementY*.0022,-.32,1.18);
+   if(desktopGame&&!desktopLookActive())return;
+   if(desktopGame||document.pointerLockElement===canvas||this.dragging){
+    const [dx,dy]=desktopGame?desktopMouseDelta(e):[e.movementX,e.movementY];
+    this.yaw-=dx*.0024;
+    this.pitch=clamp(this.pitch+dy*.0022,-.32,1.18);
    }
   });
   // Mouse events also report a second button pressed while the first is held.
@@ -573,7 +639,7 @@ export class SlimeCharacter {
    if(e.button===2&&!this.options.onDodgePress){
     e.preventDefault();
     if(this.options.homeDash){this.startHomeDash();}
-    else if(document.pointerLockElement)this.rightAimHeld=true;
+    else if(document.pointerLockElement||desktopLookActive())this.rightAimHeld=true;
     else this.dragging=true;
    }
   });
@@ -651,6 +717,7 @@ export class SlimeCharacter {
    if(dx*n[0]+dz*n[2]<0){dx=n[0];dz=n[2];}
   }
   this.umbrella.cancel();
+  if(this.pursuit&&this.combat.active)this.cancelSwing();
   this.spread=Math.min(this.spread,.12);
   this.homeDashDir=[dx,dz];
   this.homeDashTimer=HOME_DASH.duration;this.options.onAction?.('dodge');
@@ -669,7 +736,10 @@ export class SlimeCharacter {
  private pointerMenus=new Set<MenuPointerId>();
  private hadPointerLock=false;
  private restoreMouseLook=false;
- private requestMouseLook(){
+ private syncDesktopLook(){
+  if(desktopGame&&this.options.input!==false)setDesktopLook(this.running&&this.mode==='play'&&!this.pointerMenus.size&&!this.inputLock&&!this.onDeck&&!this.magic?.cutting);
+ }
+ requestMouseLook(){
   if(desktopGame)return;
   if(this.mode!=='play'||this.pointerMenus.size||this.inputLock)return;
   if(this.unlockPending){this.restoreMouseLook=true;return;}
@@ -693,6 +763,7 @@ export class SlimeCharacter {
    if(!restore&&!this.pointerMenus.size)this.restoreMouseLook=false;
    this.restoreAfterMenus();
   }
+  this.syncDesktopLook();
  }
  private restoreAfterMenus(){
   if(!this.restoreMouseLook||this.unlockPending||this.pointerMenus.size||this.inputLock)return;
@@ -707,9 +778,11 @@ export class SlimeCharacter {
   this.mode='play';this.ctx.controls.enabled=false;this.ctx.camera.fov=60;this.ctx.camera.near=.04;this.ctx.camera.updateProjectionMatrix();
   this.ui.classList.remove('viewing');this.ui.classList.add('playing');this.$('#observe').classList.remove('hidden');this.$('.combo').classList.remove('hidden');
   if(lockPointer)this.requestMouseLook();
+  this.syncDesktopLook();
   this.$('#status').textContent='正在漫游 · 六属性 decal';
  }
  pause(){
+  this.attackAfterDodge=false;
   this.combatImpact?.clear();
   this.cancelMagicInput();
   this.mode='paused';this.altKeys.clear();this.setMenuPointer('alt',false);this.keys.clear();this.jumpRequest=false;this.jumpBuffer=0;this.jumpHeld=false;this.aiming=false;this.aimReady=false;this.rightAimHeld=false;this.dragging=false;
@@ -717,6 +790,7 @@ export class SlimeCharacter {
   this.releaseForControls();this.$('#status').textContent='操控已暂停';
  }
  observe(){
+  this.attackAfterDodge=false;
   this.elementBolts?.clear();this.combatImpact?.clear();
   this.cancelMagicInput();
   this.mode='observe';this.altKeys.clear();this.setMenuPointer('alt',false);this.keys.clear();this.jumpRequest=false;this.jumpBuffer=0;this.jumpHeld=false;this.aiming=false;this.aimReady=false;this.rightAimHeld=false;this.dragging=false;
@@ -724,8 +798,11 @@ export class SlimeCharacter {
   this.ctx.camera.position.copy(this.saved.position);this.ctx.camera.fov=this.saved.fov;this.ctx.camera.near=this.saved.near;this.ctx.camera.updateProjectionMatrix();this.ctx.controls.target.copy(this.saved.target);this.ctx.controls.enabled=true;this.ctx.controls.update();
   this.ui.classList.remove('playing');this.ui.classList.add('viewing');this.$('#observe').classList.add('hidden');this.$('.combo').classList.add('hidden');this.$('#play span').textContent='开始游玩';this.$('.intro h1').innerHTML='在晴雨之间<br>软软地出发。';this.$('.eyebrow').textContent='A LITTLE JELLY, A QUIET HARBOR';this.$('.intro p').innerHTML='让身体随脚步轻轻晃动，留下一路元素印记。<br>分出一小团自己，再把它们慢慢收回来。';this.$('#status').textContent='自由观景 · 点击开始游玩';
  }
+ /** Temporary challenge rule, shared by keyboard, touch and HUD selection. */
+ allowElement?:(index:number)=>boolean;
  setElement(index:number,force=false):boolean{
   const next=clamp(index,0,5);
+  if(this.allowElement&&!this.allowElement(next))return false;
   if(!force){
    const sw=this.skills.trySwitchElement(this.element,next);
    if(!sw.ok)return false;
@@ -743,6 +820,7 @@ export class SlimeCharacter {
  }
  reset(){
   this.waterSweepFromLeft=false;
+  this.cancelSwing();this.attackAfterDodge=false;
   this.elementBolts?.clear();this.combatImpact?.clear();
   this.cancelMagicInput();this.frozenUntil.clear();
   this.cameraHeight.reset();this.currentArm=this.arm;this.face.reset();this.frameAnchor=null;this.pendingImpacts.length=0;this.sentLaunches=0;this.commands=[];this.cling=null;this.umbrella.cancel(true);this.slashVfx.reset();this.skillVfx.reset();this.skills.reset();this.debugFreeze=false;
@@ -789,7 +867,7 @@ export class SlimeCharacter {
     if(this.options.burstOnEnemy)this.options.onBattleCloneBurst?.(impact.point,impact.element);
     const target=this.combat.targets.find(t=>t.id===impact.targetId&&t.health>0);
     if(target)this.combat.applyHitToTarget(target,24,impact.element,this.elapsed,
-      (t,damage,element,reaction)=>this.hit(t,damage,element,reaction,impact.point,{kind:'clone',batch:++this.attackBatch}));
+      (t,damage,element,reaction,result)=>this.hit(t,damage,element,reaction,impact.point,{kind:'clone',batch:++this.attackBatch},result),impact.point,'clone');
     else this.slashVfx.spawnBurst(impact.point,impact.element,14,2.2);
   }
  }
@@ -878,6 +956,11 @@ export class SlimeCharacter {
  private movement(dt:number,time:number){
   this.surfaceJumpLock=Math.max(0,this.surfaceJumpLock-dt);
   this.homeDashCooldown=Math.max(0,this.homeDashCooldown-dt);
+  if(this.dodgeMotion&&this.pursuit&&this.combat.active)this.cancelSwing();
+  if(this.attackAfterDodge&&!this.isDashing&&!this.dodgeMotion){
+   this.attackAfterDodge=false;
+   if(!this.inputLock&&!this.humanoid)this.attack();
+  }
   // Crisp Home exploration right-click forward dash with fine sub-step anti-clipping & floor safety clamping
   if(this.homeDashTimer>0){
    this.homeDashTimer=Math.max(0,this.homeDashTimer-dt);
@@ -1002,7 +1085,7 @@ export class SlimeCharacter {
   }
   const mv:[number,number]=[rightX*x+fx*z,rightZ*x+fz*z];
   this.clingCooldown=Math.max(0,this.clingCooldown-dt);
-  if(!this.cling&&norm&&this.clingCooldown<=0&&this.spread<.4&&!this.swimming&&!this.aiming){
+  if(!this.humanoid&&!this.cling&&norm&&this.clingCooldown<=0&&this.spread<.4&&!this.swimming&&!this.aiming){
    const s=tryAttach(this.world,this.position,mv);
    if(s&&(!this.grounded||(this.clingPush+=dt)>=.14)){
     this.cling=s;this.clingPush=0;this.velocity=[0,0,0];this.jumps=0;this.impact=.1;
@@ -1035,7 +1118,7 @@ export class SlimeCharacter {
   if(this.jumpBuffer>0)this.jumpBuffer=Math.max(0,this.jumpBuffer-dt);
 
   // Space press while airborne after double-jump (or umbrella open) toggles UE Umbrella
-  if(this.jumpRequest&&!this.grounded&&this.coyoteTimer<=0&&(this.umbrella.open||this.jumps>=2)){
+  if(!this.humanoid&&this.jumpRequest&&!this.grounded&&this.coyoteTimer<=0&&(this.umbrella.open||this.jumps>=2)){
    this.umbrella.toggle(this.grounded,false,this.swimming,this.jumps,2);
    this.jumpRequest=false;this.jumpBuffer=0;
   }
@@ -1046,7 +1129,7 @@ export class SlimeCharacter {
    if(canFirstJump){
     this.options.onAction?.('jump');this.velocity[1]=6.6;this.grounded=false;this.swimming=false;this.jumps=1;this.coyoteTimer=0;this.jumpBuffer=0;this.jumpRequest=false;
     this.impact=.08;this.jumpStretch=.30;this.umbrella.cancel();
-   }else if(this.jumps<2){
+   }else if(!this.humanoid&&this.jumps<2){
     this.options.onAction?.('jump');this.velocity[1]=5.6;this.grounded=false;this.jumps=2;this.jumpBuffer=0;this.jumpRequest=false;
     this.airBounce=1;this.jumpStretch=.22;this.face.pulse('Happy',.2,35);this.umbrella.cancel();
    }
@@ -1064,17 +1147,44 @@ export class SlimeCharacter {
   this.umbrella.step(dt,time,this.velocity[1],this.grounded,false,this.swimming);
   this.velocity[1]=this.umbrella.limitFallVelocity(this.velocity[1],time);
 
+  const chase=this.pursuit,enemy=this.swingTarget;
+  if(this.elementBolts&&this.combat.active&&!this.dodgeMotion&&this.combat.age<combos[this.combat.element][this.combat.index].hitEnd){
+   this.forward=this.combat.direction;
+  }
+  if(chase&&enemy&&this.combat.active&&this.combat.age<combos[chase.element][this.combat.index].hitStart){
+   if(enemy.health<=0||!this.combat.targets.includes(enemy)||this.combat.blocked(this.position,enemy.position)||
+      this.dodgeMotion||!this.grounded||this.swimming||this.inputLock||this.humanoid)this.pursuit=undefined;
+   else{
+    const progress=(this.combat.age+dt)/combos[chase.element][this.combat.index].hitStart;
+    this.position=pursuitStep(this.world,chase,this.position,enemy.position,progress);
+    const dx=enemy.position[0]-this.position[0],dz=enemy.position[2]-this.position[2],gap=Math.hypot(dx,dz);
+    if(gap>.01){chase.forward[0]=dx/gap;chase.forward[2]=dz/gap;}
+    this.forward=this.combat.direction=chase.forward;
+   }
+  }
   const combat=this.combat.update(dt,this.position,time,this.meleeHit);
-  const lunge=combat.lunge;
+  const lunge=this.elementBolts?0:combat.lunge;
+  // An unassisted swing keeps its authored step, stopping on the last supported footprint.
+  if(this.elementBolts&&!chase&&combat.lunge&&this.grounded&&!this.swimming&&!this.dodgeMotion&&!this.inputLock&&!this.humanoid){
+   const direction=this.combat.direction;
+   this.position=safeAttackTravel(this.world,this.position,direction[0]*combat.lunge,direction[2]*combat.lunge,true);
+  }
+  if(chase?.element===5&&this.combat.active&&this.combat.age<combos[5][this.combat.index].hitStart){
+   const u=this.combat.age/combos[5][this.combat.index].hitStart;
+   combat.pose.flatten=Math.max(combat.pose.flatten,.6*Math.sin(Math.PI*u));
+  }
   const move:Vec=[this.velocity[0]*dt+this.combat.direction[0]*lunge,this.velocity[1]*dt,this.velocity[2]*dt+this.combat.direction[2]*lunge];
-  if(!this.dodgeMotion&&this.combat.active&&!this.combat.isRangedPrimary?.(this.combat.element)&&lock?.target&&lock.target.health>0){
-   stopAtMeleeTarget(move,this.position,lock.target.position);
+  const contactTarget=this.elementBolts?enemy:lock?.target;
+  if(!this.dodgeMotion&&this.combat.active&&!this.combat.isRangedPrimary?.(this.combat.element)&&contactTarget&&contactTarget.health>0){
+   stopAtMeleeTarget(move,this.position,contactTarget.position);
   }
   if(this.dodgeMotion){move[0]=this.dodgeMotion[0];move[2]=this.dodgeMotion[2];this.velocity[0]=move[0]/Math.max(dt,.001);this.velocity[2]=move[2]/Math.max(dt,.001);}
-  const moved=this.world.moveCapsule(this.position,move,this.spread>.4?.17:.22,mix(.52,.18,this.spread));
+  const bodyHeight=this.humanoid?1.60:mix(.52,.18,this.spread);
+  const radius=this.humanoid ? .29 : this.spread>.4 ? .17 : .22;
+  const moved=this.world.moveCapsule(this.position,move,radius,bodyHeight);
   const next=moved.position;
-  if(this.options.battleTargets&&move[1]>0){
-   const top=next[1]+mix(.52,.18,this.spread);
+  if((this.options.battleTargets||this.humanoid)&&move[1]>0){
+   const top=next[1]+bodyHeight;
    const roof=this.world.cast([next[0],top,next[2]],[next[0],top+move[1],next[2]],.015);
    if(roof){move[1]*=Math.max(0,roof.t-.01);this.velocity[1]=0;}
   }
@@ -1205,7 +1315,7 @@ export class SlimeCharacter {
   const onSteps=!this.cling&&!this.swimming&&this.jumps===0&&floor!==null
    &&this.velocity[1]<=0&&foot-floor<=stepReach;
   const filteredFoot=this.cameraHeight.update(foot,dt,onSteps);
-  const eye=baseHeight+LAUNCH_CAM.height*eased;
+  const eye=baseHeight+(this.humanoid ? .78 : 0)+LAUNCH_CAM.height*eased;
   const pivot=new this.T.Vector3(x,filteredFoot+eye,z).addScaledVector(right,LAUNCH_CAM.shoulder*eased);
   if(filteredFoot<foot&&onSteps){
    // On a steep staircase the filtered eye can lag into the tread. Keep the
@@ -1239,21 +1349,35 @@ export class SlimeCharacter {
   this.ctx.camera.updateMatrixWorld();
  }
 
- private meleeHit=(target:CombatTarget,damage:number,element:number,reaction:ReactionResult|null)=>this.hit(target,damage,element,reaction,target.position,this.swingSource);
+ private meleeHit=(target:CombatTarget,damage:number,element:number,reaction:ReactionResult|null,result:ResolvedContact)=>this.hit(target,damage,element,reaction,target.position,this.swingSource,result);
  private boltHit=(event:SwingAreaEvent,source:AttackSource,damage:number,point:Vec,target?:CombatTarget)=>{
-  if(target)this.combat.applyHitToTarget(target,damage,event.element,this.elapsed,(t,dmg,el,r)=>this.hit(t,dmg,el,r,point,source));
+  if(target)this.combat.applyHitToTarget(target,damage,event.element,this.elapsed,(t,dmg,el,r,result)=>this.hit(t,dmg,el,r,point,source,result),event.origin);
+  else if(this.scenery)this.scenery.contact(point,event.forward,event.element,event.isFinisher);
   else this.slashVfx.spawnBurst(point,event.element,event.isFinisher?18:8,1.45);
   this.options.onElementAttack?.({...event,origin:point,range:0,radius:event.isFinisher?.76:.42,shape:'Sphere',exec:'AoE',contact:true});
  };
- private hit(target:CombatTarget,damage:number,el=this.element,reaction:ReactionResult|null=null,point:Vec=target.position,source?:AttackSource){
-  const weight=this.combatImpact?.hit(reaction?'reaction':impactWeight(source),el,point===target.position?targetCenter(target):point,source,target.id,reaction?.kind);
-  const strong=!!reaction||weight==='heavy';
+ private hit(target:CombatTarget,damage:number,el:number,reaction:ReactionResult|null,point:Vec,source:AttackSource|undefined,result:ResolvedContact){
+  const {kind,direction}=result;
+  const guard=kind==='block',broken=kind==='break';
+  const anchored=point===target.position||guard||broken;
+  let contact=point;
+  if(anchored){
+   const training=this.options.trainingTargets&&target.id<this.options.trainingTargets.length;
+   const radius=guard?.52:.29;
+   contact=[target.position[0]-direction[0]*radius,target.position[1]+(training?.89:guard||broken?1.04:.65),target.position[2]-direction[2]*radius];
+  }
+  const strength=impactWeight(source);
+  const weight=guard?'block':broken?'break':reaction?'reaction':strength;
+  this.combatImpact?.hit(weight,el,contact,source,target.id,reaction?.kind,direction);
+  const strong=broken||!!reaction||strength==='heavy';
+  target.recoil={direction,strength:guard?.45:strong?1:.56};
+  if(this.combatImpact&&strong&&!guard)this.impact=Math.max(this.impact,.35);
   if(!this.combatImpact)this.shake=Math.max(this.shake,reaction?.038:.026);
   this.decals.stamp(point,el,this.elapsed,.65);
-  this.slashVfx.spawnBurst(point,el,strong?22:14,strong?3.0:2.2);
-  this.options.onBattleHit?.(target,damage,el,reaction,point,source);
+  if(!guard)this.slashVfx.spawnBurst(contact,el,strong?22:14,strong?3.0:2.2);
+  this.options.onBattleHit?.(target,damage,el,reaction,this.combatImpact?contact:point,source,result);
   const customText=this.combatImpact&&this.options.onBattleHit;
-  if(!customText)this.spawnFloatingText(target.position,`${Math.round(damage)}`,elements[el].rim,1.25);
+  if(!customText)this.spawnFloatingText(target.position,guard?'格挡 '+damage:broken?'破盾 '+damage:String(damage),guard||broken?'#ffda81':elements[el].rim,1.25);
   if(reaction){
    if(!customText)this.spawnFloatingText(target.position,reaction.label,reaction.color,1.72);
    this.skills.addEnergy(10);
@@ -1275,9 +1399,12 @@ export class SlimeCharacter {
 
  update(time:number,rawDt:number){
   if(!this.running)return;
+  this.syncDesktopLook();
   const now=performance.now(),actualDt=(now-this.lastPerf)/1000;this.lastPerf=now;
   if(actualDt>0&&actualDt<1){this.frameTimes.push(actualDt*1000);if(this.frameTimes.length>1800)this.frameTimes.shift()}
   const dt=Math.min(rawDt,.05);
+  this.combat.swingHold=this.swingSource?(this.combatImpact?.attackHoldRemaining(this.swingSource)??0):0;
+  const castHold=this.castSource?(this.combatImpact?.attackHoldRemaining(this.castSource)??0):0;
   this.combatImpact?.step(dt);
   this.elapsed=time;
   this.impact*=Math.exp(-dt*12);
@@ -1303,7 +1430,7 @@ export class SlimeCharacter {
    }
    const cast=this.castMotion;
    if(cast){
-    cast.age+=dt;
+    cast.age+=Math.max(0,dt-castHold);
     const casting=skillCastPose(cast)??(cast.element===4&&cast.slot==='Q'&&this.qDown&&this.magic
      ?channelCastPose(cast.element,cast.age,cast.forward):undefined);
     if(casting)pose=casting;
@@ -1321,6 +1448,7 @@ export class SlimeCharacter {
   this.decals.update(time,this.element,this.grounded&&!this.swimming&&!this.cling);
   this.decals.prune(this.latest?.shots.map(s=>s.id)??[]);
   this.updateLightning(time);
+  if(this.humanoid)this.lightning.visible=false;
 
   this.slashVfx.update(dt,time,[this.position[0],this.position[1],this.position[2]]);
   if(!this.options.battleTargets||this.mode==='play'){
@@ -1358,7 +1486,9 @@ export class SlimeCharacter {
 
   for(let i=0;i<this.targetLabels.length;i++){
    const target=this.combat.targets[i],mesh=this.targetMeshes[i];mesh.visible=target.health>0;
-   mesh.rotation.z=Math.sin(time*45)*target.hitFlash*.08;mesh.children[1].material.color.set(target.hitFlash>0?elements[target.lastElement].color:0xb39a76);
+   const recoil=target.recoil,tilt=recoil?Math.sin(target.hitFlash*Math.PI*.73)*target.hitFlash*recoil.strength*.34:0;
+   mesh.rotation.x=(recoil?.direction[2]??0)*tilt;
+   mesh.rotation.z=-(recoil?.direction[0]??0)*tilt;mesh.children[1].material.color.set(target.hitFlash>0?elements[target.lastElement].color:0xb39a76);
    const label=this.targetLabels[i];label.style.display='none';
    const distToTarget=distance(this.position,target.position);
    if(target.health>0&&distToTarget<18&&this.mode==='play'){

@@ -1,0 +1,1206 @@
+{
+  "bundle": "http://127.0.0.1:5278/assets/home-DxYxvsvb.js",
+  "method": "旧档邀战的独立招式采样，重置冷却和能量，固定2米起手，敌方AI照常运行",
+  "samples": {
+    "guardian": [
+      {
+        "element": 0,
+        "slot": "E",
+        "cooldown": 3.449999999999974,
+        "healthDelta": 9,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 0,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -14.038395076501493,
+              1.504792341199591,
+              86.31969866869146
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 0,
+        "slot": "R",
+        "cooldown": 6.449999999999964,
+        "healthDelta": 13,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 0,
+            "source": [
+              "R",
+              null
+            ],
+            "point": [
+              -13.92640850139047,
+              1.510791414496746,
+              86.13511915404764
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 0,
+        "slot": "Q",
+        "cooldown": 13.449999999999964,
+        "healthDelta": 24,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 0,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -14.023576123321831,
+              1.498755867838362,
+              86.45381061712847
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 1,
+        "slot": "E",
+        "cooldown": 2.4499999999999917,
+        "healthDelta": 54,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 1,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -14.035925477495791,
+              1.108755867838362,
+              85.64390476244442
+            ]
+          }
+        ],
+        "travel": 4.499999999999782
+      },
+      {
+        "element": 1,
+        "slot": "R",
+        "cooldown": 6.449999999999964,
+        "healthDelta": 27,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 1,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -15.412164068745348,
+              1.6016854907034377,
+              83.43477316644963
+            ]
+          },
+          {
+            "weight": "block",
+            "element": 1,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -15.212284198942198,
+              1.6016854907034377,
+              83.6151870438448
+            ]
+          },
+          {
+            "weight": "heavy",
+            "element": 1,
+            "source": [
+              "R",
+              "finish"
+            ],
+            "point": [
+              -15.61970643766601,
+              1.2122198759853773,
+              84.16057400396636
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 1,
+        "slot": "Q",
+        "cooldown": 12.449999999999964,
+        "healthDelta": 8,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 1,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -15.532135983441318,
+              1.6022668913768037,
+              84.38533640857779
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 2,
+        "slot": "E",
+        "cooldown": 3.449999999999974,
+        "healthDelta": 11,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 2,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -14.038395076501493,
+              1.504792341199591,
+              86.31969866869146
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 2,
+        "slot": "R",
+        "cooldown": 7.449999999999964,
+        "healthDelta": 12,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 2,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -13.92640850139047,
+              1.510791414496746,
+              86.13511915404764
+            ]
+          },
+          {
+            "weight": "block",
+            "element": 2,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -15.87145859404752,
+              1.6022668913768037,
+              84.51712064710232
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 2,
+        "slot": "Q",
+        "cooldown": 11.449999999999935,
+        "healthDelta": 27,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 2,
+            "source": [
+              "Q",
+              null
+            ],
+            "point": [
+              -15.711449711389607,
+              1.6027900790809952,
+              84.45313940330385
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 3,
+        "slot": "E",
+        "cooldown": 3.449999999999974,
+        "healthDelta": 11,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 3,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -14.023576123321831,
+              1.498755867838362,
+              86.45381061712847
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 3,
+        "slot": "R",
+        "cooldown": 6.449999999999964,
+        "healthDelta": 11,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 3,
+            "source": [
+              "R",
+              null
+            ],
+            "point": [
+              -14.023576123321831,
+              1.498755867838362,
+              86.45381061712847
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 3,
+        "slot": "Q",
+        "cooldown": 13.449999999999964,
+        "healthDelta": 126,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 3,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -14.023576123321831,
+              1.498755867838362,
+              86.45381061712847
+            ]
+          },
+          {
+            "weight": "block",
+            "element": 3,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -14.412034261253883,
+              1.5314320630717275,
+              85.75747362632976
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 3,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -15.16459045829294,
+              1.1755481972067763,
+              84.75914903345242
+            ]
+          },
+          {
+            "weight": "block",
+            "element": 3,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -15.421942937724998,
+              1.5831050967888072,
+              83.72012533004984
+            ]
+          },
+          {
+            "weight": "heavy",
+            "element": 3,
+            "source": [
+              "Q",
+              "finish"
+            ],
+            "point": [
+              -15.098565112234583,
+              1.1931050967888073,
+              84.4521554025611
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 4,
+        "slot": "E",
+        "cooldown": 4.449999999999964,
+        "healthDelta": 10,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 4,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -14.29292110693979,
+              1.540085390960996,
+              85.50272173413347
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 4,
+        "slot": "R",
+        "cooldown": 7.449999999999964,
+        "healthDelta": 12,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 4,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -13.863333717439689,
+              1.504792341199591,
+              86.26737368918302
+            ]
+          },
+          {
+            "weight": "block",
+            "element": 4,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -14.099844089417488,
+              1.5255962668559784,
+              85.81298769534968
+            ]
+          },
+          {
+            "weight": "block",
+            "element": 4,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -14.29292110693979,
+              1.540085390960996,
+              85.50272173413347
+            ]
+          },
+          {
+            "weight": "block",
+            "element": 4,
+            "source": [
+              "R",
+              "finish"
+            ],
+            "point": [
+              -14.29292110693979,
+              1.540085390960996,
+              85.50272173413347
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 4,
+        "slot": "Q",
+        "cooldown": 14.450000000000035,
+        "healthDelta": 40,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 4,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -14.136990508610433,
+              1.5285206713389374,
+              85.749997945449
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 4,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -15.148239228664602,
+              1.195997405644348,
+              84.39856461804344
+            ]
+          },
+          {
+            "weight": "block",
+            "element": 4,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -15.373955322992504,
+              1.6018750763082892,
+              84.32110490410768
+            ]
+          },
+          {
+            "weight": "block",
+            "element": 4,
+            "source": [
+              "Q",
+              "finish"
+            ],
+            "point": [
+              -15.567542754822014,
+              1.6023195574307847,
+              84.39235989727737
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 5,
+        "slot": "E",
+        "cooldown": 3.449999999999974,
+        "healthDelta": 13,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 5,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -13.894387999567057,
+              1.5077968713470713,
+              86.20100115933764
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 5,
+        "slot": "R",
+        "cooldown": 6.449999999999964,
+        "healthDelta": 66,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 5,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -14.033748434292418,
+              1.5017784452835263,
+              86.38734515091417
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 5,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -14.098286945222673,
+              1.1207914144967461,
+              85.39247235488357
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 5,
+        "slot": "Q",
+        "cooldown": 13.449999999999964,
+        "healthDelta": 30,
+        "hitBeats": [
+          {
+            "weight": "block",
+            "element": 5,
+            "source": [
+              "Q",
+              null
+            ],
+            "point": [
+              -14.023576123321831,
+              1.498755867838362,
+              86.45381061712847
+            ]
+          }
+        ],
+        "travel": 0
+      }
+    ],
+    "phoebe": [
+      {
+        "element": 0,
+        "slot": "E",
+        "cooldown": 3.449999999999974,
+        "healthDelta": 60,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 0,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -10,
+              0.6718544279692324,
+              34.39522889231054
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 0,
+        "slot": "R",
+        "cooldown": 6.449999999999964,
+        "healthDelta": 84,
+        "hitBeats": [
+          {
+            "weight": "heavy",
+            "element": 0,
+            "source": [
+              "R",
+              null
+            ],
+            "point": [
+              -10,
+              0.674315642706952,
+              33.9491583204214
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 0,
+        "slot": "Q",
+        "cooldown": 13.449999999999964,
+        "healthDelta": 162,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 0,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.6709194691819622,
+              34.3443521875
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 1,
+        "slot": "E",
+        "cooldown": 2.4499999999999917,
+        "healthDelta": 54,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 1,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -10,
+              0.6709194691819622,
+              33.7643521875
+            ]
+          }
+        ],
+        "travel": 4.500000000000146
+      },
+      {
+        "element": 1,
+        "slot": "R",
+        "cooldown": 6.449999999999964,
+        "healthDelta": 63,
+        "hitBeats": [
+          {
+            "weight": "heavy",
+            "element": 1,
+            "source": [
+              "R",
+              "finish"
+            ],
+            "point": [
+              -9.952063911666448,
+              0.6847425418007074,
+              34.52053760237058
+            ]
+          },
+          {
+            "weight": "heavy",
+            "element": 1,
+            "source": [
+              "R",
+              "finish"
+            ],
+            "point": [
+              -10,
+              0.6847425418007074,
+              34.51654832146215
+            ]
+          },
+          {
+            "weight": "heavy",
+            "element": 1,
+            "source": [
+              "R",
+              "finish"
+            ],
+            "point": [
+              -10.047936088333552,
+              0.6847425418007074,
+              34.52053760237058
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 1,
+        "slot": "Q",
+        "cooldown": 12.449999999999964,
+        "healthDelta": 150,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 1,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.6847936014882129,
+              34.51932678473166
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 1,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.6847936014882129,
+              34.51932678473166
+            ]
+          },
+          {
+            "weight": "heavy",
+            "element": 1,
+            "source": [
+              "Q",
+              "finish"
+            ],
+            "point": [
+              -10,
+              0.6847936014882129,
+              34.51932678473166
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 2,
+        "slot": "E",
+        "cooldown": 3.449999999999974,
+        "healthDelta": 72,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 2,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -10,
+              0.6718544279692324,
+              34.39522889231054
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 2,
+        "slot": "R",
+        "cooldown": 7.449999999999964,
+        "healthDelta": 105,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 2,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.674315642706952,
+              33.9491583204214
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 2,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -10.054610290489746,
+              0.6843540029989974,
+              35.070217319814326
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 2,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -10.286086827288575,
+              0.6843540029989974,
+              34.83288535547994
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 2,
+        "slot": "Q",
+        "cooldown": 11.449999999999935,
+        "healthDelta": 180,
+        "hitBeats": [
+          {
+            "weight": "heavy",
+            "element": 2,
+            "source": [
+              "Q",
+              null
+            ],
+            "point": [
+              -10,
+              0.6848178936049156,
+              34.520648664227885
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 3,
+        "slot": "E",
+        "cooldown": 3.449999999999974,
+        "healthDelta": 72,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 3,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -10,
+              0.6709194691819622,
+              34.3443521875
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 3,
+        "slot": "R",
+        "cooldown": 6.449999999999964,
+        "healthDelta": 72,
+        "hitBeats": [
+          {
+            "weight": "heavy",
+            "element": 3,
+            "source": [
+              "R",
+              null
+            ],
+            "point": [
+              -10,
+              0.6709194691819622,
+              34.3443521875
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 3,
+        "slot": "Q",
+        "cooldown": 13.449999999999964,
+        "healthDelta": 255,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 3,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.6709194691819622,
+              34.3443521875
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 3,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -10.027007816003435,
+              0.6750334374233837,
+              34.56695746489649
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 3,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -10.28902763836889,
+              0.6784727380025418,
+              34.48909889441706
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 3,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -10.128187906694555,
+              0.6807863035967433,
+              34.33113524811647
+            ]
+          },
+          {
+            "weight": "heavy",
+            "element": 3,
+            "source": [
+              "Q",
+              "finish"
+            ],
+            "point": [
+              -10,
+              0.6827602685273231,
+              34.40868096564184
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 4,
+        "slot": "E",
+        "cooldown": 4.449999999999964,
+        "healthDelta": 66,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 4,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -10,
+              0.6797438065749903,
+              34.24453721255819
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 4,
+        "slot": "R",
+        "cooldown": 7.449999999999964,
+        "healthDelta": 81,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 4,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.6727296019855492,
+              33.86285234982786
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 4,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.67354881409336,
+              33.90743058488355
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 4,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.67354881409336,
+              33.90743058488355
+            ]
+          },
+          {
+            "weight": "heavy",
+            "element": 4,
+            "source": [
+              "R",
+              "finish"
+            ],
+            "point": [
+              -10,
+              0.6793477859692897,
+              34.22298736059739
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 4,
+        "slot": "Q",
+        "cooldown": 14.450000000000035,
+        "healthDelta": 114,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 4,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.6779898883296464,
+              34.14909602087666
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 4,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.6825471249498655,
+              34.39708254759367
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 4,
+            "source": [
+              "Q",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.6841091014077229,
+              34.482079037545326
+            ]
+          },
+          {
+            "weight": "heavy",
+            "element": 4,
+            "source": [
+              "Q",
+              "finish"
+            ],
+            "point": [
+              -10,
+              0.6844417022212645,
+              34.500177838947806
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 5,
+        "slot": "E",
+        "cooldown": 3.449999999999974,
+        "healthDelta": 84,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 5,
+            "source": [
+              "E",
+              null
+            ],
+            "point": [
+              -10,
+              0.67354881409336,
+              33.90743058488355
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 5,
+        "slot": "R",
+        "cooldown": 6.449999999999964,
+        "healthDelta": 114,
+        "hitBeats": [
+          {
+            "weight": "contact",
+            "element": 5,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.6718544279692324,
+              34.39522889231054
+            ]
+          },
+          {
+            "weight": "contact",
+            "element": 5,
+            "source": [
+              "R",
+              "pulse"
+            ],
+            "point": [
+              -10,
+              0.6718544279692324,
+              33.81522889231054
+            ]
+          }
+        ],
+        "travel": 0
+      },
+      {
+        "element": 5,
+        "slot": "Q",
+        "cooldown": 13.449999999999964,
+        "healthDelta": 198,
+        "hitBeats": [
+          {
+            "weight": "heavy",
+            "element": 5,
+            "source": [
+              "Q",
+              null
+            ],
+            "point": [
+              -10,
+              0.6709194691819622,
+              34.3443521875
+            ]
+          }
+        ],
+        "travel": 0
+      }
+    ]
+  },
+  "errors": []
+}

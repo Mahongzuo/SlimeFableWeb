@@ -1,0 +1,48 @@
+{
+  "before": {
+    "source": "home-BuZ8rYFJ.js",
+    "fps": 30,
+    "castFrames": [
+      96,
+      338
+    ],
+    "maximumOpponentRootDriftMeters": 7.691969133790403,
+    "maximumOpponentPelvisDriftMeters": 7.675373641818119,
+    "lastCastFrameCasterRigPelvisGapMeters": 0.272478123114159,
+    "lastCastFrameCasterFootHeightGapMeters": 0.10379844666842619,
+    "release": {
+      "frame": 339,
+      "cameraMeters": 2.0029405505455253,
+      "cameraDegrees": 21.018623707170526,
+      "opponentRootMeters": 0.04167862563625667
+    },
+    "settlement": {
+      "frame": 369,
+      "opponentRootMeters": 10.655610903234006,
+      "opponentPelvisMeters": 10.695225292192163
+    }
+  },
+  "after": {
+    "source": "development at port 5839",
+    "fps": 30,
+    "castFrames": [
+      96,
+      337
+    ],
+    "maximumOpponentRootDriftMeters": 0.0,
+    "maximumOpponentPelvisDriftMeters": 0.0,
+    "lastCastFrameCasterRigPelvisGapMeters": 0.0,
+    "lastCastFrameCasterFootHeightGapMeters": 0.0,
+    "release": {
+      "frame": 338,
+      "cameraMeters": 0.023393530962009957,
+      "cameraDegrees": 0.2454064560051861,
+      "opponentRootMeters": 0.0
+    },
+    "settlement": {
+      "frame": 430,
+      "opponentRootMeters": 0.0,
+      "opponentPelvisMeters": 0.0
+    }
+  }
+}

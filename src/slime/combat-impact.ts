@@ -5,29 +5,34 @@ import type {ReactionKind} from './skills';
 import type {Vec} from './types';
 import type {CollisionWorld} from './world';
 
-export type ImpactWeight = 'cast'|'contact'|'heavy'|'reaction'|'break'|'execute';
+export type ImpactWeight = 'cast'|'contact'|'block'|'heavy'|'reaction'|'break'|'execute';
 export type CombatCue = {weight:ImpactWeight; element:number; source?:AttackSource; reaction?:ReactionKind};
 const weights:Record<ImpactWeight,{priority:number;kick:number;hold:number;radius:number}> = {
   cast:{priority:0,kick:.023,hold:0,radius:0},
   contact:{priority:1,kick:.063,hold:0,radius:.28},
-  heavy:{priority:2,kick:.126,hold:.035,radius:.47},
+  block:{priority:1,kick:.078,hold:0,radius:.38},
+  heavy:{priority:2,kick:.155,hold:.045,radius:.58},
   reaction:{priority:3,kick:.155,hold:.035,radius:.57},
-  break:{priority:4,kick:.204,hold:.06,radius:.75},
-  execute:{priority:5,kick:.235,hold:.06,radius:.92},
+  break:{priority:4,kick:.215,hold:.065,radius:.82},
+  execute:{priority:5,kick:.235,hold:.065,radius:.92},
 };
 
 export const impactWeight = (source?:AttackSource):ImpactWeight =>
-  source?.kind==='basic'&&source.step===3||source?.kind==='skill'&&source.slot!=='E'?'heavy':'contact';
+  source?.kind==='basic'&&source.step===3||source?.kind==='skill'&&source.slot!=='E'&&source.beat!=='pulse'?'heavy':'contact';
 
-interface Burst {object:T.Group; rays:T.Mesh[]; material:T.MeshBasicMaterial; age:number; hold:number; radius:number; target?:number}
+interface Burst {object:T.Group; rays:T.Mesh[]; material:T.MeshBasicMaterial; age:number; hold:number; radius:number; priority:number; target?:number; batch?:number; surface?:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>}
 
 export class CombatImpact {
   private readonly reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
   private readonly touch=typeof matchMedia==='function'?matchMedia('(any-pointer: coarse)'):{matches:false};
   private readonly geometry=new T.OctahedronGeometry(1,0);
+  private readonly ring=new T.RingGeometry(.80,1,32);
+  private readonly glint=new T.ShapeGeometry(new T.Shape([
+    new T.Vector2(0,.78),new T.Vector2(.14,.15),new T.Vector2(.64,0),new T.Vector2(.14,-.15),
+    new T.Vector2(0,-.78),new T.Vector2(-.14,-.15),new T.Vector2(-.64,0),new T.Vector2(-.14,.15),
+  ]));
   private readonly bursts:Burst[]=[];
   private readonly beats=new Map<number,{time:number;priority:number}>();
-  private readonly firstSkillHit=new Map<number,number>();
   private readonly position=new T.Vector3();
   private readonly orientation=new T.Quaternion();
   private readonly offset=new T.Vector3();
@@ -36,6 +41,7 @@ export class CombatImpact {
   private kick=0;
   private kickTime=-10;
   private kickPoint?:Vec;
+  private kickDirection?:Vec;
   private sign=1;
   private lastSound=-10;
   private pending?:CombatCue;
@@ -47,40 +53,75 @@ export class CombatImpact {
     this.accent(this.pendingCast);
   }
 
-  hit(weight:ImpactWeight, element:number, point:Vec, source?:AttackSource, target?:number, reaction?:ReactionKind) {
-    if (source?.kind==='skill' && source.slot!=='E') {
-      const first=this.firstSkillHit.get(source.batch);
-      if (first===undefined) this.firstSkillHit.set(source.batch,this.time);
-      else if (weight==='heavy' && first<this.time) weight='contact';
-    }
+  scenery(point:Vec,element:number,strong:boolean,direction:Vec){
+    // A cluster of probes or overlapping pulses should read as one tap.
+    if(this.bursts.some(b=>b.surface?.visible&&b.age<.12&&
+      Math.hypot(b.object.position.x-point[0],b.object.position.y-point[1],b.object.position.z-point[2])<.68))return false;
+    this.emit('contact',element,point,{direction,surface:strong?'large':'small'});
+    return true;
+  }
+
+  hit(weight:ImpactWeight, element:number, point:Vec, source?:AttackSource, target?:number, reaction?:ReactionKind, direction?:Vec) {
+    // Interactive props can confirm the very same projectile contact after the sweep.
+    if(!source&&target===undefined&&(weight==='contact'||weight==='heavy')&&this.bursts.some(b=>
+      b.age===0&&b.surface?.visible&&Math.hypot(b.object.position.x-point[0],b.object.position.y-point[1],b.object.position.z-point[2])<.12))return weight;
+    return this.emit(weight,element,point,{source,target,reaction,direction});
+  }
+
+  private emit(weight:ImpactWeight,element:number,point:Vec,
+    {source,target,reaction,direction,surface}:{source?:AttackSource;target?:number;reaction?:ReactionKind;direction?:Vec;surface?:'small'|'large'}) {
     const spec=weights[weight];
+    const finishing=source?.kind==='skill'&&source.beat==='finish';
     let burst=target===undefined?undefined:this.bursts.find(b=>b.age===0&&b.target===target);
+    if(burst&&burst.priority>spec.priority)return weight;
     burst??=this.bursts.find(b=>b.age>=.23);
     if (!burst && this.bursts.length<12) burst=this.makeBurst();
     if (burst) {
-      burst.age=0;burst.target=target;burst.radius=spec.radius;
-      burst.hold=this.reduced.matches?0:spec.hold;
+      burst.age=0;burst.target=target;burst.radius=spec.radius;burst.batch=source?.batch;burst.priority=spec.priority;
+      const hold=weight==='reaction'&&impactWeight(source)==='heavy'?weights.heavy.hold:spec.hold;
+      burst.hold=this.reduced.matches?0:hold;
       burst.object.visible=true;burst.object.position.fromArray(point);
-      burst.object.rotation.set(.26,((source?.batch??0)%13)*.47,.21);
-      burst.material.color.set(weight==='break'||weight==='execute'?'#ffe3a3':element===4?'#d1a3ff':elements[element].rim);
+      burst.object.rotation.set(.26,direction?Math.atan2(direction[0],direction[2]):((source?.batch??0)%13)*.47,.21);
+      burst.material.color.set(weight==='block'?'#ffd779':weight==='break'||weight==='execute'?'#ffe3a3':element===4?'#d1a3ff':elements[element].rim);
+      if(surface){
+        // Use the contact sound and light camera impulse even for a large flash.
+        // Scenery has no target, damage, hit stop or energy reward.
+        burst.radius=surface==='large'?.62:.44;
+        burst.material.color.multiplyScalar(2.6);
+        if(!burst.surface){
+          const ring=new T.Mesh(this.ring,new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false}));
+          const glint=new T.Mesh(this.glint,burst.material);
+          glint.layers.set(1);glint.rotation.z=.19;ring.add(glint);
+          ring.name='scenery-contact';ring.layers.set(1);burst.object.add(ring);burst.surface=ring;
+        }
+        burst.surface.visible=true;
+        burst.surface.material.color.set(elements[element].color).multiplyScalar(.58);
+      }else if(burst.surface)burst.surface.visible=false;
       this.pose(burst);
     }
     // Later pulses retain damage and impact cues. A stronger event can still take over this beat.
     if (source && weight!=='break' && weight!=='execute') {
       const previous=this.beats.get(source.batch);
-      if (previous && this.time-previous.time<.35 && previous.priority>=spec.priority) return weight;
+      if (previous && this.time-previous.time<.35 && previous.priority>=spec.priority && !finishing) return weight;
       this.beats.set(source.batch,{time:this.time,priority:spec.priority});
     }
-    this.accent({weight,element,source,reaction},point);
+    this.accent({weight,element,source,reaction},point,direction);
     return weight;
   }
 
   holding(target:number) { return !this.reduced.matches && this.bursts.some(b=>b.target===target&&b.age<b.hold); }
+  attackHoldRemaining(source?:AttackSource) {
+    if(this.reduced.matches)return 0;
+    let remaining=0;
+    for(const burst of this.bursts){
+      if(!source||burst.batch===source.batch)remaining=Math.max(remaining,burst.hold-burst.age);
+    }
+    return remaining;
+  }
 
   step(dt:number) {
     this.time+=dt;
     for (const [batch,seen] of this.beats) if (this.time-seen.time>1) this.beats.delete(batch);
-    for (const [batch,first] of this.firstSkillHit) if (this.time-first>10) this.firstSkillHit.delete(batch);
     for (const b of this.bursts) {
       if (b.age>=.23) continue;
       b.age+=dt;
@@ -91,12 +132,15 @@ export class CombatImpact {
   }
 
   render(camera:T.Camera, world:CollisionWorld, draw:()=>void, steady=false) {
+    // Keep the flash legible at grazing angles. The normal scene depth test
+    // still occludes it when solid scenery lies between the camera and contact.
+    for(const b of this.bursts)if(b.object.visible&&b.surface?.visible)b.object.quaternion.copy(camera.quaternion);
     const cue=this.pending;
     this.pending=undefined;
     const cast=this.pendingCast;
     this.pendingCast=undefined;
     if(cast)this.sound?.(cast);
-    if (cue && cue.weight!=='cast' && (this.time-this.lastSound>=.065 || weights[cue.weight].priority>=4)) {
+    if (cue && cue.weight!=='cast' && (this.time-this.lastSound>=.065 || weights[cue.weight].priority>=2)) {
       this.sound?.(cue);
       this.lastSound=this.time;
     }
@@ -107,7 +151,8 @@ export class CombatImpact {
     this.position.copy(camera.position);this.orientation.copy(camera.quaternion);
     if (this.kickPoint) {
       this.side.set(1,0,0).applyQuaternion(camera.quaternion);
-      this.offset.fromArray(this.kickPoint).sub(camera.position);
+      if(this.kickDirection)this.offset.fromArray(this.kickDirection);
+      else this.offset.fromArray(this.kickPoint).sub(camera.position);
       const side=this.side.dot(this.offset);
       if (Math.abs(side)>.035) this.sign=side>0?-1:1;
     }
@@ -123,22 +168,22 @@ export class CombatImpact {
   }
 
   clear() {
-    this.kick=0;this.pending=undefined;this.pendingCast=undefined;this.lastSound=-10;this.beats.clear();
+    this.kick=0;this.kickTime=-10;this.pending=undefined;this.pendingCast=undefined;this.lastSound=-10;this.beats.clear();
     for (const b of this.bursts) {b.age=1;b.object.visible=false;}
   }
 
   dispose() {
-    for (const b of this.bursts) {b.object.removeFromParent();b.material.dispose();}
-    this.geometry.dispose();
+    for (const b of this.bursts) {b.object.removeFromParent();b.material.dispose();b.surface?.material.dispose();}
+    this.geometry.dispose();this.ring.dispose();this.glint.dispose();
   }
 
-  private accent(cue:CombatCue,point?:Vec) {
+  private accent(cue:CombatCue,point?:Vec,direction?:Vec) {
     const spec=weights[cue.weight];
     if (this.pending && weights[this.pending.weight].priority>spec.priority) return;
     this.pending=cue;
     const kick=cue.weight==='cast'&&cue.source?.kind==='skill'?(cue.source.slot==='Q'?.055:.034):spec.kick;
     if (!this.reduced.matches && (this.time-this.kickTime>.10 || this.kick<kick)) {
-      this.kick=kick;this.kickTime=this.time;this.kickPoint=point;
+      this.kick=kick;this.kickTime=this.time;this.kickPoint=point;this.kickDirection=direction;
       this.sign=(cue.source?.batch??0)%2?1:-1;
     }
   }
@@ -149,13 +194,17 @@ export class CombatImpact {
     const rays=Array.from({length:5},()=>{
       const ray=new T.Mesh(this.geometry,material);ray.layers.set(1);object.add(ray);return ray;
     });
-    const burst={object,rays,material,age:1,hold:0,radius:0};
+    const burst={object,rays,material,age:1,hold:0,radius:0,priority:0};
     this.scene.add(object);this.bursts.push(burst);return burst;
   }
 
   private pose(b:Burst) {
     const age=Math.max(0,b.age-b.hold),progress=age/(.23-b.hold);
     b.material.opacity=(this.reduced.matches?.72:.96)*(1-progress);
+    if(b.surface?.visible){
+      b.surface.scale.setScalar(b.radius*(this.reduced.matches?.47:.29+.66*progress));
+      b.surface.material.opacity=1-progress*progress;
+    }
     for (const [i,ray] of b.rays.entries()) {
       const angle=i*Math.PI*2/b.rays.length;
       const radius=b.radius*(this.reduced.matches?.42:.34+.9*progress);

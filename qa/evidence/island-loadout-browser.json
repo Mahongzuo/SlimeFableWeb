@@ -1,0 +1,62 @@
+[
+  {
+    "width": 1280,
+    "height": 800,
+    "kits": {
+      "slime-1": {
+        "revision": 1,
+        "kit": {
+          "R": "guardian.cage"
+        }
+      },
+      "guardian": {
+        "revision": 1,
+        "kit": {
+          "Q": "guardian.crown"
+        }
+      }
+    },
+    "hp": 726,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kits": {
+      "slime-1": {
+        "revision": 1,
+        "kit": {
+          "R": "guardian.cage"
+        }
+      },
+      "guardian": {
+        "revision": 1,
+        "kit": {
+          "Q": "guardian.crown"
+        }
+      }
+    },
+    "hp": 726,
+    "errors": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kits": {
+      "slime-1": {
+        "revision": 1,
+        "kit": {
+          "R": "guardian.cage"
+        }
+      },
+      "guardian": {
+        "revision": 1,
+        "kit": {
+          "Q": "guardian.crown"
+        }
+      }
+    },
+    "hp": 726,
+    "errors": []
+  }
+]

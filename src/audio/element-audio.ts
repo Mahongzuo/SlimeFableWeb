@@ -10,6 +10,7 @@ export function elementClip(cue:CombatCue){
   const element=elements[cue.element];
   if(!element)return;
   const {weight,source}=cue;
+  if(weight==='block'||weight==='break'||weight==='execute')return;
   let name:string;
   if(weight==='cast'){
     if(source?.kind==='skill')name=source.slot;
@@ -39,7 +40,7 @@ export function playElementSound(ctx:AudioContext,out:AudioNode,cue:CombatCue){
   if(!mixer){mixer={voices:new Set(),lastContact:-Infinity};mixers.set(out,mixer);}
   const cast=cue.weight==='cast',now=ctx.currentTime;
   if(!cast){
-    if(now-mixer.lastContact<.095)return true;
+    if(cue.weight==='contact'&&now-mixer.lastContact<.095)return true;
     mixer.lastContact=now;
   }
   const {voices}=mixer,requested=performance.now();

@@ -172,7 +172,9 @@ export class DuelOpponent {
     this.skills.step(dt);
     this.actor.inputLock=this.frozenUntil>this.clock;
     let pose='idle';
-    if(!this.actor.magicFrozen(t)&&this.player.health>0&&t.health>0){
+    const holding=this.actor.combatImpact?.holding(t.id);
+    if(holding)pose='hit';
+    else if(!this.actor.magicFrozen(t)&&this.player.health>0&&t.health>0){
       this.combat.update(dt,t.position,this.clock,()=>{this.actor.setMood('Surprised',.2,70);});
       this.cooldown-=dt;
       if(t.hits!==this.seenHits){this.seenHits=t.hits;if(t.hits%3===0&&!this.cast)this.dodge=.32;}
@@ -192,12 +194,17 @@ export class DuelOpponent {
         const travel=Math.min(dist-1.1,dt*2.3);this.moved(fwd[0]*travel,fwd[2]*travel);pose='walk';
       }
       if(this.burst||this.combat.active||this.clock<this.castUntil)pose='cast';
-      if(t.hitFlash>.67||this.actor.combatImpact?.holding(t.id))pose='hit';
+      if(t.hitFlash>.67)pose='hit';
     }
     this.model.group.position.fromArray(t.position);
     this.shadow.position.set(t.position[0],.016,t.position[2]);
     if(!this.cast&&!this.burst)this.model.group.rotation.y=Math.atan2(fwd[0],fwd[2]);
     this.model.pose(pose,this.clock);
+    const recoil=t.recoil,tilt=(recoil?.strength??0)*t.hitFlash*.31;
+    const yaw=this.model.group.rotation.y,x=recoil?.direction[0]??0,z=recoil?.direction[2]??0;
+    this.model.group.rotation.order='YXZ';
+    this.model.group.rotation.x=tilt*(z*Math.cos(yaw)+x*Math.sin(yaw));
+    this.model.group.rotation.z=-tilt*(x*Math.cos(yaw)-z*Math.sin(yaw));
   }
   dispose(){
     this.stage.opponentSpellLight.intensity=0;

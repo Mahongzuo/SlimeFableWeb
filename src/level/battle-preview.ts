@@ -784,6 +784,7 @@ function startDodge(){
  // Allow reduced cooldown under Gale relic by shifting started check cleanly
  if(cdScale<1&&clock-dodge.started<dodgeTiming.cooldown)dodge.started=-Infinity;
  if(!dodge.begin(clock,dodgeDirection(actor.keys,actor.yaw,actor.forward)))return;
+ if(!ship)actor.dodgeMotion=[0,0,0]; // Let a click between Alt and the next simulation tick buffer its follow-up.
  audio.playAction('dodge');actor.dodgePose(0);echoIndex=0;
 }
 
@@ -922,7 +923,8 @@ function frame(){
   if(!ship)style.step(realDt);
   for(const enemy of enemies){
    if(phase==='play'){
-    enemy.rig.setHitHold(actor.combatImpact?.holding(enemy.target.id)??false);
+    const recoil=enemy.target.recoil;
+    enemy.rig.setHitHold(actor.combatImpact?.holding(enemy.target.id)??false,recoil?.strength?recoil.strength*1.8:1);
     if(!actor.magicFrozen(enemy.target))enemy.tick(sceneDt,dt,clock,before,contact);
     enemy.drawTelegraph(telegraphs);
    }

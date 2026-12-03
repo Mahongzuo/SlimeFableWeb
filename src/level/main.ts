@@ -1,5 +1,6 @@
 import {modeById} from '../../content/daily-modes';
 import {bindDesktopShortcuts} from '../ui/desktop-window';
+import '../ui/desktop-window.css';
 import {levels} from '../../content/levels/registry';
 import {isWorkshop} from '../../content/turning-season';
 import {isDecemberChapter} from '../templates/december-chapters';

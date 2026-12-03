@@ -20,6 +20,7 @@ import {SportsSession} from '../home/sports-session';
 import {HistoryVisitors} from '../home/people/visitors';
 import {HistoryMap,type MapMarker} from '../home/people/map';
 import {HistoryDuel} from '../home/people/duel';
+import {IslandForms} from '../home/forms/island';
 import {beginPractice,finishPractice} from '../life/people';
 import {bindSportSite} from '../world/expansion';
 import {BiomePreserves} from '../home/biome-preserves';
@@ -80,6 +81,7 @@ export class Game {
   readonly people:HistoryVisitors;
   readonly historyMap:HistoryMap;
   readonly duel:HistoryDuel;
+  readonly forms:IslandForms;
   readonly preserves:BiomePreserves;
   readonly companions:CompanionPanel;
   private guideFromCompanions=false;
@@ -208,7 +210,7 @@ export class Game {
     this.slime.oceanWaveSampler=(x,z,t)=>this.sampleOceanWave(x,z,t);
     this.ui.bindCharacter(this.slime);
     ctx.reflectActor=(renderer:any,camera:any,target:any)=>{
-      if(this.slime.running)this.slime.renderer.renderReflection(renderer,camera,target);
+      if(this.slime.running&&!this.slime.humanoid)this.slime.renderer.renderReflection(renderer,camera,target);
     };
     ctx.rainSurface=(x:number,z:number)=>{
       const world=this.slime.world;
@@ -356,6 +358,19 @@ export class Game {
     ctx.historyDuelActive=()=>this.duel.active;
     this.people=new HistoryVisitors({scene:ctx.scene,slime:this.slime,life,ocean:this.oceanAdventure,swing:ctx.companionSwing,
       low:()=>this.graphics.preset==='low',save:changed,toast:text=>this.ui.toast(text,2600),lock:makeLock('people'),duel:(p,el)=>this.duel.open(p.id,el)});
+    this.forms=new IslandForms({slime:this.slime,scene:ctx.scene,camera:ctx.camera,renderer:ctx.renderer,
+      life:()=>this.save.data.life,seed:()=>String(this.save.data.meta?.createdAt??0),
+      save:()=>{this.save.write();this.life.refresh(this.save.data.life);},sync:()=>{this.save.syncFromStorage();},
+      toast:t=>this.ui.toast(t,3000),
+      available:()=>this.state==='play' && this.slime.mode==='play' && !this.life.dexOpen && !this.ui.quickMenuOpen &&
+        !this.historyMap?.open && !this.people.panel.open && !this.companions.visible && !this.slime.inputLock,
+      special:()=>this.state==='build'||this.sports.active||this.duel.active||this.oceanAdventure.mode!=='idle'||
+        !!this.oceanAdventure.flight.motion||!!this.oceanAdventure.companionDeck||this.oceanAdventure.angling.active||
+        !!ctx.companionSwing?.rider||!!this.slime.ridePlane||this.orchard.state.mode!=='idle',
+      occupied:(x,z)=>this.sportsPark.courts.some(c=>Math.abs(c.x-x)<c.w/2+5&&Math.abs(c.z-z)<c.d/2+5)||
+        this.portals.some(p=>Math.hypot(p.slot.position[0]-x,p.slot.position[2]-z)<12)||
+        this.builderBoxes.some(b=>x>=b.min[0]-3&&x<=b.max[0]+3&&z>=b.min[2]-3&&z<=b.max[2]+3),
+    });
     this.historyMap=new HistoryMap({scene:ctx.scene,world:this.slime.world,player:()=>this.slime.position,
       heading:()=>this.oceanAdventure.companionDeck?this.oceanAdventure.shipHeading+Math.PI:Math.atan2(-this.slime.forward[0],-this.slime.forward[2]),
       homeBerth:()=>{const {x,z}=this.oceanAdventure.berth();return [x,SEA_LEVEL,z];},
@@ -417,7 +432,7 @@ export class Game {
     this.slime.keys.clear();
   }
   private canToggleWorldOverlay() {
-    return !this.duel?.active && !this.sports?.active && !this.oceanAdventure?.angling.active &&
+    return !this.forms?.busy && !this.duel?.active && !this.sports?.active && !this.oceanAdventure?.angling.active &&
       !this.oceanAdventure?.flight.motion && !this.people?.panel.open && !this.historyMap?.open &&
       !this.companions?.visible && !this.app.ctx.companionSwing?.rider;
   }
@@ -508,11 +523,12 @@ export class Game {
   }
 
   private orchardPlaying() {
-    return !this.sports?.active && !this.historyMap?.open && !this.people?.panel.open && !this.duel?.active && !this.app.ctx.companionSwing?.rider && this.state === 'play' && !this.life.dexOpen && !this.ui.quickMenuOpen &&
+    return !this.forms?.busy && !this.sports?.active && !this.historyMap?.open && !this.people?.panel.open && !this.duel?.active && !this.app.ctx.companionSwing?.rider && this.state === 'play' && !this.life.dexOpen && !this.ui.quickMenuOpen &&
       this.oceanAdventure?.mode === 'idle' && !this.oceanAdventure.angling.active;
   }
 
   private useFocusedSpot() {
+    if(this.forms?.busy)return;
     if (!this.orchardPlaying() || this.orchard.action() || !this.focus) return;
     if (this.focus.kind === 'lectern') this.openBook();
     else if (this.focus.kind === 'spot') this.focus.spot.act();
@@ -686,6 +702,7 @@ export class Game {
     this.ui.book({todayId: this.showing.today, shownId: this.showing.shown.day, souvenirs: this.save.data.souvenirs, visited: this.save.data.visited, completed: this.save.data.completed, imprintOrder: this.save.data.life.records['0101-trial-daily-imprint']});
   }
   private openGuide(section?: string) {
+    if(this.forms?.busy||this.slime.humanoid&&this.state==='play'&&this.canToggleWorldOverlay()){this.forms.controls.openHelp();return;}
     if(this.duel?.active){this.duel.toggleHelp();return;}
     if(this.people?.panel.open){this.people.panel.toggleHelp();return;}
     if(this.app.ctx.companionSwing?.rider){this.people.toggleSwingHelp();return;}
@@ -968,23 +985,27 @@ export class Game {
   private update(t: number, dt: number) {
     this.updateSound(dt);
     const s = this.slime;
+    const playerDt=this.forms.prepare(dt);
     const flight=this.oceanAdventure?.flight;
     if(flight?.motion && this.state==='play'){
+      this.forms.update(0);
       this.focus=null;this.ui.prompt(null);this.historyMap.update(dt);
       this.orchard.update(dt,false);
       this.oceanAdventure.prepareFlight(t,dt);s.update(t,dt);flight.camera(dt);
       this.oceanAdventure.islands.update(t,this.app.ctx.U?.uGrassDensity?.value??1);
       this.followSun();return;
     }
-    if(this.duel.active){this.historyMap.update(dt);this.people.update(t,dt,false);this.duel.update(dt);this.ui.prompt(null);return;}
+    if(this.duel.active){this.forms.update(0);this.historyMap.update(dt);this.people.update(t,dt,false);this.duel.update(dt);this.ui.prompt(null);return;}
     if(this.sports.active && this.state==='play'){
+      this.forms.update(0);
       this.historyMap.update(dt);this.people.update(t,dt,false);
       s.update(t,dt);this.sports.update(dt);this.followSun();this.fx.update(dt,s);
       this.ui.prompt(null);this.ui.setCrosshair(false,true,false);return;
     }
     this.oceanAdventure?.prepareHull(t, dt);
     this.orchard.update(dt, this.orchardPlaying());
-    s.update(t, dt);
+    if(playerDt>0)s.update(t, playerDt);
+    this.forms.update(playerDt);
     if(this.waterImpact){
       const wSample=this.sampleOceanWave(s.position[0],s.position[2],t);
       const splashY=wSample?wSample.seaLevel+wSample.height:(s.world.fluid(s.position[0],s.position[2])??undefined);
@@ -1026,7 +1047,7 @@ export class Game {
     this.ui.updateCharacterHud();
     if (s.swimming && this.save.add('seenHints', 'swim')) this.ui.toast('漂起来了！水属性游得最快 · 沿浅滩或廊桥旁的石岸可以上岸', 4200);
     if(this.oceanAdventure?.angling.active){this.ui.prompt(null);this.oceanAdventure.angling.update(t,dt);return;}
-    if(this.companions.visible||this.people.panel.open||this.historyMap.open||this.app.ctx.companionSwing?.rider){this.ui.prompt(null);return;}
+    if(this.forms.busy||this.companions.visible||this.people.panel.open||this.historyMap.open||this.app.ctx.companionSwing?.rider){this.focus=null;this.ui.prompt(null);return;}
     if (this.orchard.state.mode === 'idle') this.interact();
     else { this.focus = null; this.ui.prompt(null); }
     this.hudTimer -= dt; if (this.hudTimer <= 0) { this.hudTimer = .2; this.refreshHud(); }
@@ -1045,6 +1066,7 @@ export class Game {
     let spotPrompt: {title: string; sub: string} | null = null;
     if (!best) {
       const allSpots = [
+        ...this.forms.spots(),
         ...this.oceanAdventure.gates.spots,
         ...this.oceanAdventure.dockSpots,
         ...this.oceanAdventure.flight.spots,
@@ -1092,7 +1114,7 @@ export class Game {
   private player!: PlayerHandle;
   private canViewMap(){
     if(this.historyMap?.open)return true;
-    if(this.state!=='play'||this.sports.active||this.duel.active||this.people.panel.open||this.life.dexOpen||
+    if(this.state!=='play'||this.forms?.busy||this.sports.active||this.duel.active||this.people.panel.open||this.life.dexOpen||
       this.ui.immersive||this.ui.quickMenuOpen||this.companions.visible||this.oceanAdventure.angling.active||
       this.app.ctx.companionSwing.rider||this.orchard.state.mode!=='idle')return false;
     return !this.slime.inputLock||!!this.oceanAdventure.companionDeck;
@@ -1101,7 +1123,7 @@ export class Game {
     const activity=(s:Interactable,kind:MapMarker['kind'],label?:string):MapMarker=>({id:s.id,kind,label:label??s.prompt()?.title??s.id,position:s.position,island:'home',radius:s.radius});
     const boatPos=this.oceanAdventure?.activeRunPosition;
     const boatMarker:MapMarker[]=boatPos?[{id:'active-slime-boat',label:'史莱姆号（停泊点）',position:boatPos,kind:'travel',detail:'你的海舟停泊在此处水面，靠近舷侧绳梯即可登船。'}]:[];
-    return [...boatMarker,...this.people.markers(),...this.sportsPark.spots.map(s=>activity(s,'activity',s.prompt()?.title.split(' · ')[0])),
+    return [...boatMarker,...this.forms.markers(),...this.people.markers(),...this.sportsPark.spots.map(s=>activity(s,'activity',s.prompt()?.title.split(' · ')[0])),
       ...this.zones.interactables.filter(s=>/fish|angl|park-rings|cook-stove|request-board|forest-treehouse/i.test(s.id)).map(s=>{
         const marker=activity(s,'activity');
         if(s.id==='forest-treehouse'){

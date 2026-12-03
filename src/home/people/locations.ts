@@ -9,7 +9,7 @@ import bakedSlots from './map-slots.json';
 export type OuterId='cangque'|'atlantis'|'four-harbors';
 export type MapRegion=OuterId|'home'|'sea';
 export type MarkerKind='unknown'|'known'|'companion'|'animal'|'activity'|'travel'|'landmark';
-export interface MapMarker {id:string;label:string;position:Vec;kind:MarkerKind;island?:MapRegion;detail?:string;radius?:number}
+export interface MapMarker {id:string;label:string;position:Vec;kind:MarkerKind;island?:MapRegion;detail?:string;radius?:number;portrait?:string;searchArea?:{radius:number;destination:Vec}}
 export const islandSlots=bakedSlots as Record<OuterId,Vec[]>;
 const districtNames:Record<OuterId,string[]>={
   cangque:['南港候船台','照潮门','海门石道','南城大街','护城河南岸','南门内街','殿前西庭','殿前东庭'],

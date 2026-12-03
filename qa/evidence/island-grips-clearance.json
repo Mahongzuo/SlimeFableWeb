@@ -1,0 +1,37 @@
+{
+  "MixamoIdle": {
+    "frames": 96,
+    "hitFrames": 0,
+    "peak": 0
+  },
+  "MixamoWalk": {
+    "frames": 96,
+    "hitFrames": 0,
+    "peak": 0
+  },
+  "MixamoRun": {
+    "frames": 96,
+    "hitFrames": 0,
+    "peak": 0
+  },
+  "MixamoForward": {
+    "frames": 96,
+    "hitFrames": 0,
+    "peak": 0
+  },
+  "MixamoJump": {
+    "frames": 96,
+    "hitFrames": 0,
+    "peak": 0
+  },
+  "MixamoVault": {
+    "frames": 96,
+    "hitFrames": 0,
+    "peak": 0
+  },
+  "MixamoDodge": {
+    "frames": 96,
+    "hitFrames": 0,
+    "peak": 0
+  }
+}

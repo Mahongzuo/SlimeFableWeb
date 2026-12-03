@@ -1,0 +1,148 @@
+{
+  "fixture": "Isolated save with Phoebe already won once and selected. Travel shortened; keyboard, combat, swimming and worker mesh are live.",
+  "date": "2026-12-03",
+  "homeBundle": "http://127.0.0.1:5278/assets/home-CN_regpo.js",
+  "history": {
+    "title": "印匣里的一尾虾",
+    "rest": {
+      "count": 6108,
+      "extent": [
+        0.6548433303833008,
+        0.4225485995411873,
+        0.6504442691802979
+      ],
+      "position": [
+        -4.55,
+        0.13500000536441803,
+        2.72
+      ],
+      "received": 2
+    },
+    "jump": {
+      "count": 6156,
+      "extent": [
+        0.6788229942321777,
+        0.4034586250782013,
+        0.6764519214630127
+      ],
+      "position": [
+        -4.55,
+        0.39774207636443243,
+        2.72
+      ],
+      "received": 3
+    },
+    "returnDistance": 2.3000000000000007,
+    "returnedForm": "phoebe",
+    "returnedSkinnedMeshes": 2
+  },
+  "challenges": {
+    "exit": {
+      "start": [
+        -20,
+        0.7484860226339249,
+        142.25
+      ],
+      "end": [
+        -20,
+        0.4946972112655655,
+        147.2
+      ],
+      "center": [
+        -20,
+        0.4946972112655655,
+        132
+      ],
+      "outside": [
+        -20,
+        0.5295224968378389,
+        144.08915066000048
+      ],
+      "retryDistance": 3.718779344819298
+    },
+    "water": {
+      "position": [
+        -13.999999999999998,
+        -0.31,
+        121.60769515458674
+      ],
+      "fluid": -0.45,
+      "solid": -0.8296961804926237,
+      "landed": {
+        "position": [
+          -20,
+          0.4946972112655655,
+          132
+        ],
+        "swimming": false,
+        "returnDistance": 0,
+        "hasRing": false,
+        "targets": 0
+      }
+    },
+    "saveAfterLoss": {
+      "wins": {
+        "phoebe": 1
+      },
+      "wallet": 0
+    }
+  },
+  "activities": {
+    "badminton": {
+      "lobby": {
+        "form": "slime",
+        "humanoid": false,
+        "softBody": true,
+        "mesh": 6420,
+        "saved": "phoebe"
+      },
+      "playing": {
+        "form": "slime",
+        "humanoid": false,
+        "softBody": true,
+        "mesh": 6564,
+        "saved": "phoebe"
+      },
+      "touches": 1,
+      "exit": {
+        "form": "phoebe",
+        "humanoid": true,
+        "softBody": false,
+        "mesh": 6768,
+        "saved": "phoebe"
+      }
+    },
+    "voyage": {
+      "launch": {
+        "form": "slime",
+        "humanoid": false,
+        "softBody": true,
+        "mesh": 4656,
+        "saved": "phoebe"
+      },
+      "deck": {
+        "form": "slime",
+        "humanoid": false,
+        "softBody": true,
+        "mesh": 4668,
+        "saved": "phoebe"
+      },
+      "helm": {
+        "form": "slime",
+        "humanoid": false,
+        "softBody": true,
+        "mesh": 4668,
+        "saved": "phoebe"
+      },
+      "speed": 0.384657024,
+      "land": {
+        "form": "phoebe",
+        "humanoid": true,
+        "softBody": false,
+        "mesh": 6468,
+        "saved": "phoebe"
+      }
+    }
+  },
+  "errors": []
+}

@@ -7,6 +7,7 @@
  */
 
 import {disciplines,sportsNames,sportHelp} from '../life/sports';
+import {islandFormsGuide} from '../home/forms/controls-guide';
 
 export interface GuideKeybind {
   keys: string[];
@@ -34,6 +35,7 @@ export interface GuideSection {
 }
 
 export const BUILTIN_GUIDE_SECTIONS: GuideSection[] = [
+  islandFormsGuide,
   {id:'history-people',order:8,icon:'🧭',title:'历史人物与四岛地图',subtitle:'从问号找到一个人，再邀对方一起出游。',cards:[
     {icon:'🗺',title:'跟着地图找到访客',summary:'按 M 或点小地图，选择岛上的问号，点「追踪」。地面光点通向真实入口。跨岛时先去航图或驾船进港；从追踪栏或大地图取消。每天北京时间零点，从还没交谈过的人里重新随机抽取，再随机落到岛上一百个避开建筑和树的空地。这些空地铺在大约一公里见方的地面上。'},
     {icon:'📖',title:'初识与同行',summary:'走近按 F 或点提示，对话立即获得 3 贝壳。展开话题查看作品和史料。按 B 打开手账中的历史人物，可重读、搜索、换人或结束同行。'},
@@ -72,6 +74,7 @@ export const BUILTIN_GUIDE_SECTIONS: GuideSection[] = [
       {keys: ['E', 'R', 'Q'], label: '属性战技 / 连携 / 元素爆发'},
       {keys: ['1–6'], label: '切换六种元素'},
       {keys: ['F'], label: '互动 / 种植 / 进门'},
+      {keys: ['长按 Tab'], label: '打开幻形轮盘，松开切换'},
       {keys: ['G', '左键'], label: '过肩瞄准发射分身'},
       {keys: ['X'], label: '按住收回分身'},
       {keys: ['C'], label: '摊开钻缝 / 水下下潜'},
@@ -95,7 +98,7 @@ export const BUILTIN_GUIDE_SECTIONS: GuideSection[] = [
         icon: '⚔️',
         title: '元素战斗与分身操作',
         tag: '战斗 / 机关',
-        summary: '水、火、暗可隔开距离出招，风、雷、物的普攻贴近命中。分身可用于投射和压板解谜。',
+        summary: '水、火、暗可站在中距离施法。风、雷、物在约三米内轻点普攻会弹向敌人，连点可追上后撤的对手。分身可用于投射和压板解谜。',
         bullets: [
           '数字键 1–6 切换风、火、水、雷、物、暗；轻点左键连击，在凝露港按住约 0.28 秒触发野外能力。触屏按住攻击键也可施法。',
           'E 释放属性战技，R 释放连携控场技，能量满后按 Q 施放元素爆发。',
@@ -251,7 +254,7 @@ export const BUILTIN_GUIDE_SECTIONS: GuideSection[] = [
         ],
       },
     ],
-    tip: '到风车公园边缘的木靶，轻点左键或触屏攻击钮出招。水、火、暗朝角色正前方出招，射程内有无遮挡目标时会自动选中。定点段一旦出手，落点就固定。先挂水再切火练蒸发，切雷练感电。',
+    tip: '到风车公园边缘的木靶，轻点左键或触屏攻击钮出招。水、火、暗朝角色正前方出招，前方射程内有无遮挡目标时会自动选中，连段优先续打同一目标。定点段一旦出手，落点就固定。先挂水再切火练蒸发，切雷练感电。',
   },
   {
     id: 'farming',

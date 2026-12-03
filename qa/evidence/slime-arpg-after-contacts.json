@@ -1,0 +1,876 @@
+[
+ {
+  "element": 0,
+  "step": 0,
+  "landed": 1,
+  "damage": 10,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 0,
+    "point": [
+     0,
+     0.52,
+     4.52
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 1,
+     "step": 0
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 0,
+  "step": 1,
+  "landed": 1,
+  "damage": 11,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 0,
+    "point": [
+     0,
+     0.65,
+     4.29
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 2,
+     "step": 1
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 0,
+  "step": 2,
+  "landed": 1,
+  "damage": 12,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 0,
+    "point": [
+     0,
+     0.65,
+     4.29
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 3,
+     "step": 2
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 0,
+  "step": 3,
+  "landed": 1,
+  "damage": 23,
+  "events": [
+   {
+    "weight": "heavy",
+    "element": 0,
+    "point": [
+     0,
+     0.65,
+     4.29
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 4,
+     "step": 3
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 0,
+  "slot": "E",
+  "archetype": "projectile",
+  "landed": 1,
+  "damage": 20,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": null
+   }
+  ]
+ },
+ {
+  "element": 0,
+  "slot": "R",
+  "archetype": "ring",
+  "landed": 1,
+  "damage": 28,
+  "events": [
+   {
+    "weight": "heavy",
+    "beat": null
+   }
+  ]
+ },
+ {
+  "element": 0,
+  "slot": "Q",
+  "archetype": "time_stop",
+  "landed": 1,
+  "damage": 54,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   }
+  ]
+ },
+ {
+  "element": 1,
+  "step": 0,
+  "landed": 1,
+  "damage": 8,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 1,
+    "point": [
+     -4.907998127153891e-18,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 8,
+     "step": 0
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 1,
+  "step": 1,
+  "landed": 1,
+  "damage": 9,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 1,
+    "point": [
+     -4.907998127153887e-18,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 9,
+     "step": 1
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 1,
+  "step": 2,
+  "landed": 1,
+  "damage": 10,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 1,
+    "point": [
+     -4.907998127153888e-18,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 10,
+     "step": 2
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 1,
+  "step": 3,
+  "landed": 1,
+  "damage": 18,
+  "events": [
+   {
+    "weight": "heavy",
+    "element": 1,
+    "point": [
+     -4.907998127153882e-18,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 11,
+     "step": 3
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 1,
+  "slot": "E",
+  "archetype": "dash",
+  "landed": 1,
+  "damage": 53,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": null
+   }
+  ]
+ },
+ {
+  "element": 1,
+  "slot": "R",
+  "archetype": "boomerang",
+  "landed": 3,
+  "damage": 24,
+  "events": [
+   {
+    "weight": "heavy",
+    "beat": "finish"
+   },
+   {
+    "weight": "heavy",
+    "beat": "finish"
+   },
+   {
+    "weight": "heavy",
+    "beat": "finish"
+   }
+  ]
+ },
+ {
+  "element": 1,
+  "slot": "Q",
+  "archetype": "twister",
+  "landed": 3,
+  "damage": 62,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "heavy",
+    "beat": "finish"
+   }
+  ]
+ },
+ {
+  "element": 2,
+  "step": 0,
+  "landed": 1,
+  "damage": 14,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 2,
+    "point": [
+     0,
+     0.52,
+     4.52
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 15,
+     "step": 0
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 2,
+  "step": 1,
+  "landed": 1,
+  "damage": 15,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 2,
+    "point": [
+     0,
+     0.52,
+     4.52
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 16,
+     "step": 1
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 2,
+  "step": 2,
+  "landed": 1,
+  "damage": 16,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 2,
+    "point": [
+     0,
+     0.65,
+     4.29
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 17,
+     "step": 2
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 2,
+  "step": 3,
+  "landed": 1,
+  "damage": 33,
+  "events": [
+   {
+    "weight": "heavy",
+    "element": 2,
+    "point": [
+     0,
+     0.65,
+     4.29
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 18,
+     "step": 3
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 2,
+  "slot": "E",
+  "archetype": "projectile",
+  "landed": 1,
+  "damage": 30,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": null
+   }
+  ]
+ },
+ {
+  "element": 2,
+  "slot": "R",
+  "archetype": "eruption",
+  "landed": 2,
+  "damage": 32,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   }
+  ]
+ },
+ {
+  "element": 2,
+  "slot": "Q",
+  "archetype": "blast",
+  "landed": 1,
+  "damage": 75,
+  "events": [
+   {
+    "weight": "heavy",
+    "beat": null
+   }
+  ]
+ },
+ {
+  "element": 3,
+  "step": 0,
+  "landed": 1,
+  "damage": 14,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 3,
+    "point": [
+     0,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 22,
+     "step": 0
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 3,
+  "step": 1,
+  "landed": 1,
+  "damage": 15,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 3,
+    "point": [
+     0,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 23,
+     "step": 1
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 3,
+  "step": 2,
+  "landed": 1,
+  "damage": 16,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 3,
+    "point": [
+     0,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 24,
+     "step": 2
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 3,
+  "step": 3,
+  "landed": 1,
+  "damage": 29,
+  "events": [
+   {
+    "weight": "heavy",
+    "element": 3,
+    "point": [
+     0,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 25,
+     "step": 3
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 3,
+  "slot": "E",
+  "archetype": "bolt",
+  "landed": 1,
+  "damage": 30,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": null
+   }
+  ]
+ },
+ {
+  "element": 3,
+  "slot": "R",
+  "archetype": "chain",
+  "landed": 1,
+  "damage": 30,
+  "events": [
+   {
+    "weight": "heavy",
+    "beat": null
+   }
+  ]
+ },
+ {
+  "element": 3,
+  "slot": "Q",
+  "archetype": "storm",
+  "landed": 5,
+  "damage": 105,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "heavy",
+    "beat": "finish"
+   }
+  ]
+ },
+ {
+  "element": 4,
+  "step": 0,
+  "landed": 1,
+  "damage": 15,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 4,
+    "point": [
+     0,
+     0.65,
+     4.29
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 29,
+     "step": 0
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 4,
+  "step": 1,
+  "landed": 1,
+  "damage": 16,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 4,
+    "point": [
+     0,
+     0.65,
+     4.29
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 30,
+     "step": 1
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 4,
+  "step": 2,
+  "landed": 1,
+  "damage": 18,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 4,
+    "point": [
+     0,
+     0.65,
+     4.29
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 31,
+     "step": 2
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 4,
+  "step": 3,
+  "landed": 1,
+  "damage": 33,
+  "events": [
+   {
+    "weight": "heavy",
+    "element": 4,
+    "point": [
+     0,
+     0.65,
+     4.29
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 32,
+     "step": 3
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 4,
+  "slot": "E",
+  "archetype": "creep",
+  "landed": 1,
+  "damage": 28,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": null
+   }
+  ]
+ },
+ {
+  "element": 4,
+  "slot": "R",
+  "archetype": "rend",
+  "landed": 4,
+  "damage": 35,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "heavy",
+    "beat": "finish"
+   }
+  ]
+ },
+ {
+  "element": 4,
+  "slot": "Q",
+  "archetype": "singularity",
+  "landed": 4,
+  "damage": 47,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "heavy",
+    "beat": "finish"
+   }
+  ]
+ },
+ {
+  "element": 5,
+  "step": 0,
+  "landed": 1,
+  "damage": 18,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 5,
+    "point": [
+     0,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 36,
+     "step": 0
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 5,
+  "step": 1,
+  "landed": 1,
+  "damage": 19,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 5,
+    "point": [
+     0,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 37,
+     "step": 1
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 5,
+  "step": 2,
+  "landed": 1,
+  "damage": 20,
+  "events": [
+   {
+    "weight": "contact",
+    "element": 5,
+    "point": [
+     0,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 38,
+     "step": 2
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 5,
+  "step": 3,
+  "landed": 1,
+  "damage": 39,
+  "events": [
+   {
+    "weight": "heavy",
+    "element": 5,
+    "point": [
+     0,
+     0.65,
+     6.64
+    ],
+    "source": {
+     "kind": "basic",
+     "batch": 39,
+     "step": 3
+    },
+    "target": 0,
+    "reaction": null
+   }
+  ]
+ },
+ {
+  "element": 5,
+  "slot": "E",
+  "archetype": "fist",
+  "landed": 1,
+  "damage": 35,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": null
+   }
+  ]
+ },
+ {
+  "element": 5,
+  "slot": "R",
+  "archetype": "fissure",
+  "landed": 2,
+  "damage": 48,
+  "events": [
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   },
+   {
+    "weight": "contact",
+    "beat": "pulse"
+   }
+  ]
+ },
+ {
+  "element": 5,
+  "slot": "Q",
+  "archetype": "cleave",
+  "landed": 1,
+  "damage": 83,
+  "events": [
+   {
+    "weight": "heavy",
+    "beat": null
+   }
+  ]
+ }
+]

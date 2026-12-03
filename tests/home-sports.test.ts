@@ -181,3 +181,69 @@ test('tennis first serve fault replays, second fault scores; badminton uses one 
     assert.deepEqual(m.score,[0,1]);
   }
 });
+test('badminton differentiates clear, drive, drop, jump smash and dive save without 1.6s rally clamp',()=>{
+  const setupIncoming=(x:number,y:number,age=.3,dur=1.2)=>{
+    const m=fixture('badminton',()=>.5);m.waiting=0;m.owner=-1;m.ball={x,y,z:0};
+    m.flight={from:{x:4,z:0},to:{x,z:0},height:1.5,startY:1.8,endY:0,duration:dur,age,kind:'rally',hitter:1,serve:false};
+    return m;
+  };
+  // Clear (back court tap F) vs Drive (charged F)
+  const mc=setupIncoming(-4.5,1.4);mc.players[0].x=-4.5;mc.players[0].z=0;
+  mc.action(.05,false,rest);
+  const clearF=mc.flight!;assert.equal(clearF.shotKind,'clear');assert.ok(clearF.duration>1.1&&clearF.height>2.8);
+
+  const md=setupIncoming(-3.0,1.4);md.players[0].x=-3.0;md.players[0].z=0;
+  md.action(.6,false,{dx:1,dz:.3,held:false});
+  const driveF=md.flight!;assert.equal(driveF.shotKind,'drive');assert.ok(driveF.duration<1.0&&driveF.height<clearF.height);
+
+  // Drop (at net press Space)
+  const mdrop=setupIncoming(-1.5,1.0);mdrop.players[0].x=-1.5;mdrop.players[0].z=0;
+  mdrop.action(0,true,{dx:0,dz:.5,held:false});
+  const dropF=mdrop.flight!;assert.equal(dropF.shotKind,'drop');assert.ok(dropF.to.x<2.6&&dropF.duration<1.0);
+
+  // Jump smash (mid/back court press Space)
+  const ms=setupIncoming(-3.5,1.7);ms.players[0].x=-3.5;ms.players[0].z=0;
+  ms.action(0,true,{dx:1,dz:-.6,held:false});
+  const smashF=ms.flight!;assert.equal(smashF.shotKind,'smash');
+  assert.ok(ms.players[0].lift>0&&smashF.duration<.65&&smashF.to.x>clearF.to.x*.4);
+
+  // Dive save when ball is late and outside regular reach
+  const mdive=setupIncoming(-4.8,.75,.82,1.1);mdive.players[0].x=-2.1;mdive.players[0].z=0;
+  mdive.action(0,true,rest);
+  assert.equal(mdive.flight?.shotKind,'dive');assert.ok(mdive.players[0].dive>0);
+});
+test('badminton opponent can be beaten cleanly by jump smash or drop when out of position',()=>{
+  const m=fixture('badminton',()=>.5);m.waiting=0;m.owner=-1;
+  // Opponent starts deep back-right; player hits a front-left drop shot.
+  m.players[1].x=6.1;m.players[1].z=2.1;
+  m.players[0].x=-1.4;m.players[0].z=0;m.ball={x:-1.4,y:1.05,z:0};
+  m.flight={from:{x:6.1,z:2.1},to:{x:-1.4,z:0},height:2.4,startY:1.2,endY:0,duration:1.4,age:.9,kind:'rally',hitter:1,serve:false};
+  m.action(0,true,{dx:-1,dz:-.9,held:false});
+  assert.equal(m.flight?.shotKind,'drop');
+  for(let i=0;i<180&&m.flight;i++)m.update(1/60,rest);
+  assert.deepEqual(m.score,[1,0]);assert.equal(m.winners,1);
+});
+test('tennis rally shots vary bounce height and duration by shot kind',()=>{
+  const m=fixture('tennis',()=>.5);m.waiting=0;m.owner=-1;
+  m.players[0].x=-3.0;m.players[0].z=0;m.ball={x:-3.0,y:1.0,z:0};
+  m.flight={from:{x:8,z:0},to:{x:-3.0,z:0},height:1.4,startY:1.1,endY:0,duration:1.1,age:.9,kind:'rally',hitter:1,serve:false};
+  m.action(0,true,rest);
+  assert.equal(m.flight?.shotKind,'drop');assert.ok(m.flight!.duration<1.1);
+  while(m.flight?.kind==='rally')m.update(1/60,rest);
+  assert.equal(m.flight?.kind,'bounce');assert.ok(m.flight!.duration<.75&&m.flight!.height<.7);
+});
+test('basketball and football support active steal/tackle and grounded dribble sprint',()=>{
+  const mb=fixture('basketball',()=>.5);mb.waiting=0;mb.players[0].cool=0;
+  // Holding ball + Space boosts without floating jump
+  mb.action(0,true,rest);
+  assert.ok(mb.players[0].boost>0);assert.equal(mb.players[0].lift,0);
+  // Opponent holds ball nearby + player presses F -> immediate steal
+  mb.owner=3;mb.players[0].cool=0;mb.players[3].x=4.5;mb.players[3].z=0;mb.players[0].x=3.7;mb.players[0].z=0;
+  mb.action(.05,false,{dx:1,dz:0,held:false});
+  assert.equal(mb.owner,0);
+
+  const mf=fixture('football',()=>.5);mf.waiting=0;
+  mf.owner=5;mf.players[0].cool=0;mf.players[5].x=2;mf.players[5].z=0;mf.players[0].x=1.0;mf.players[0].z=0;
+  mf.action(.05,false,{dx:1,dz:0,held:false});
+  assert.equal(mf.owner,0);
+});

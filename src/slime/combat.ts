@@ -1,10 +1,16 @@
 import {combos,DEFAULT_ELEMENT} from './elements';
-import {resolveElementReaction, type ReactionResult, type SkillDef} from './skills';
+import {resolveElementReaction, type ReactionResult, type SkillDef, type SkillSlot} from './skills';
 import {Pose,Vec,clamp,idlePose,smooth} from './types';
-export interface CombatTarget {id:number;name?:string;position:Vec;health:number;maxHealth:number;hitFlash:number;hits:number;respawnAt:number;lastElement:number;aura:number|null;auraUntil:number}
+type DamageKind='primary'|SkillSlot|'clone';
+export interface CombatTarget {
+ /** Optional encounter tuning. Use the element that launched the hit, even after switching. */
+ damageByElement?:readonly Record<Exclude<DamageKind,'clone'>,number>[];
+ id:number;name?:string;position:Vec;health:number;maxHealth:number;hitFlash:number;hits:number;respawnAt:number;lastElement:number;aura:number|null;auraUntil:number;recoil?:{direction:Vec;strength:number}}
 export interface SwingStartEvent {element:number;comboIndex:number;forward:Vec;duration:number;name:string;isFinisher:boolean}
 export interface SwingAreaEvent {element:number;comboIndex:number;origin:Vec;forward:Vec;range:number;radius:number;shape:string;exec:string;isFinisher:boolean;contact?:boolean}
-export type TargetHitCallback=(t:CombatTarget,damage:number,element:number,reaction:ReactionResult|null)=>void;
+export interface HitVerdict {kind:'hit'|'block'|'break';damage:number}
+export interface ResolvedContact extends HitVerdict {direction:Vec}
+export type TargetHitCallback=(t:CombatTarget,damage:number,element:number,reaction:ReactionResult|null,result:ResolvedContact)=>void;
 export function isSelfSkill(def: SkillDef) {
  return def.range===0||def.archetype==='sweep'||def.archetype==='dome'||def.archetype==='vortex';
 }
@@ -26,6 +32,9 @@ export class Combat {
  index=-1;age=0;active=false;private queued?:{element:number;forward:Vec};idle=0;element=DEFAULT_ELEMENT;direction:Vec=[0,0,-1];hitTargets=new Set<number>();areaDispatched=false;totalHits=0;lastName='';
  targets:CombatTarget[];
  nextHitMultiplier?:(target:CombatTarget)=>number;
+ attackOrigin?:()=>Vec;
+ swingHold=0;
+ resolveDefense?:(target:CombatTarget,damage:number,unreacted:number,direction:Vec)=>HitVerdict|false|undefined;
  nextSwingDirection?:(element:number)=>Vec|undefined;
  onSwingStart?:(ev:SwingStartEvent)=>void;
  onSwingArea?:(ev:SwingAreaEvent,damage:number)=>void;
@@ -34,31 +43,41 @@ export class Combat {
 
  reset(){this.active=false;this.clearQueuedAttack();this.index=-1;this.age=0;this.idle=0;this.areaDispatched=false;for(const t of this.targets){t.health=t.maxHealth;t.hitFlash=0;t.respawnAt=0;t.hits=0;t.aura=null;t.auraUntil=0}this.totalHits=0}
  /** Applies damage + elemental aura + 11 UE elemental reactions to a single target. */
- applyHitToTarget(t:CombatTarget,baseDamage:number,element:number,time:number,onHit:TargetHitCallback){
-  if(t.health<=0)return;
+ applyHitToTarget(t:CombatTarget,baseDamage:number,element:number,time:number,onHit:TargetHitCallback,from?:Vec,kind:DamageKind='primary'){
+  if(t.health<=0)return false;
+  if(kind!=='clone')baseDamage*=t.damageByElement?.[element]?.[kind]??1;
   const curAura=t.aura!==null&&time<=t.auraUntil?t.aura:null;
-  const reaction=resolveElementReaction(curAura,element);
+  let reaction=resolveElementReaction(curAura,element);
   const reacted=reaction?baseDamage*reaction.multiplier+reaction.extraDamage:baseDamage;
-  const totalDmg=Math.round(reacted*(this.nextHitMultiplier?.(t)??1));
-  if(reaction&&reaction.consumeAura){t.aura=null;t.auraUntil=0;}
+  const multiplier=this.nextHitMultiplier?.(t)??1;
+  const totalDmg=Math.round(reacted*multiplier);
+  let origin=from;
+  if(!origin||Math.hypot(origin[0]-t.position[0],origin[2]-t.position[2])<.02)origin=this.attackOrigin?.();
+  const dx=t.position[0]-(origin?.[0]??t.position[0]),dz=t.position[2]-(origin?.[2]??t.position[2]);
+  const len=Math.hypot(dx,dz)||1,direction:Vec=[dx/len,0,dz/len];
+  const verdict=this.resolveDefense?.(t,totalDmg,Math.round(baseDamage*multiplier),direction);
+  if(verdict===false)return false;
+  const result:ResolvedContact={kind:'hit',damage:totalDmg,...verdict,direction};
+  if(result.kind==='block')reaction=null;
+  else if(reaction&&reaction.consumeAura){t.aura=null;t.auraUntil=0;}
   else if(element!==5){t.aura=element;t.auraUntil=time+8;}
-  t.health=Math.max(0,t.health-totalDmg);
+  t.health=Math.max(0,t.health-result.damage);
   t.hits++;
   t.lastElement=element;
   t.hitFlash=1;
   if(t.health<=0)t.respawnAt=time+3;
   this.totalHits++;
-  onHit(t,totalDmg,element,reaction);
+  onHit(t,result.damage,element,reaction,result);
+  return true;
  }
  /** Hits all living targets within a spherical radius (used by E / R / Q ARPG skills). */
- hitTargetsInRadius(center:Vec,radius:number,element:number,damage:number,time:number,onHit:TargetHitCallback,respectCover=false):number{
+ hitTargetsInRadius(center:Vec,radius:number,element:number,damage:number,time:number,onHit:TargetHitCallback,respectCover=false,kind:DamageKind='primary'):number{
   let count=0;
   for(const t of this.targets){
    if(t.health<=0)continue;
    const d=Math.hypot(t.position[0]-center[0],t.position[2]-center[2]);
    if(d<=radius+.45&&Math.abs(t.position[1]-center[1])<2.4&&(!respectCover||!this.blocked(center,t.position))){
-    this.applyHitToTarget(t,damage,element,time,onHit);
-    count++;
+    if(this.applyHitToTarget(t,damage,element,time,onHit,center,kind))count++;
    }
   }
   return count;
@@ -90,6 +109,7 @@ export class Combat {
    if(this.respawn&&t.health<=0&&time>=t.respawnAt){t.health=t.maxHealth;t.aura=null;t.auraUntil=0;}
   }
   if(!this.active){this.idle+=dt;return {pose:idlePose(),lunge:0}}
+  dt=Math.max(0,dt-this.swingHold);
   this.age+=dt;
   const c=combos[this.element][this.index];
   const pose=idlePose();pose.active=true;pose.forward=[...this.direction];
@@ -112,7 +132,7 @@ export class Combat {
     const hit=c.shape==='Cone'?along>-.1&&along<c.range+.3&&side<Math.max(.3,along*1.3):c.exec==='AoE'?Math.hypot(dx,dz)<=c.radius+.3:along>-.25&&along<c.range+.3&&side<c.radius+.28;
     if(hit&&Math.abs(dy)<1&&!this.blocked(position,t.position)){
      this.hitTargets.add(t.id);
-     this.applyHitToTarget(t,c.damage,this.element,time,onHit);
+     this.applyHitToTarget(t,c.damage,this.element,time,onHit,position);
     }
    }
   }

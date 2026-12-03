@@ -55,6 +55,7 @@ export interface SkillDef {
   knockback?: number;
   desc: string;
   feedbackBatch?: number;
+  feedbackBeat?: 'pulse'|'finish';
 }
 
 export const ELEMENT_SWITCH_COOLDOWN = 1.0;

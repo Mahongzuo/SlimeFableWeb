@@ -23,6 +23,8 @@ export class SportsSession {
   private help=false;private helpView=document.createElement('section');private intro=0;private id=0;private wave=0;
   private result:ReturnType<typeof settleSport>=null;private origin:[number,number,number]=[0,0,0];
   private eye=new T.Vector3();private look=new T.Vector3();private resultText='';private previousText='';
+  private cameraMode:'chase'|'side'='chase';private camBtn?:HTMLButtonElement;
+  private lastHitSeq=0;private camShake=0;private camPunch=0;private prevPlayerY=0;
   private gear=new T.Group();private rackets:T.Group[]=[];
   private shotTrail=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({
     color:0xf4ac52,transparent:true,opacity:.70,depthWrite:false,side:T.DoubleSide
@@ -147,15 +149,23 @@ export class SportsSession {
       const strings=new T.Mesh(new T.CircleGeometry(.211,12),new T.MeshBasicMaterial({color:0xece4bb,wireframe:true}));
       strings.position.copy(head.position);strings.scale.y=1.3;racket.add(head,grip,strings);this.rackets.push(racket);this.group.add(racket);
     }
-    this.intro=2;this.wave=0;this.panel.className='sports-panel playing'+(c.sport==='basketball'?' basketball':'');this.title(sportsNames[c.sport]);
+    this.intro=2;this.wave=0;this.lastHitSeq=0;this.camShake=0;this.camPunch=0;this.cameraMode=this.match.net?'chase':'side';
+    this.prevPlayerY=c.y;this.gear.quaternion.identity();
+    this.panel.className='sports-panel playing'+(c.sport==='basketball'?' basketball':'');this.title(sportsNames[c.sport]);
     this.board=this.paragraph('选手正在入场');this.status=this.paragraph('');
     this.meter=document.createElement('progress');this.meter.max=1;this.panel.append(this.meter);
-    const labels={football:['传球 / 蓄力射门','冲刺'],basketball:['传球 / 蓄力投篮','抢板 / 封盖'],tennis:['发球 / 挥拍','高吊'],badminton:['发球 / 挥拍','轻吊 / 扣杀'],swim:['划水','跃入 / 蹬壁']}[c.sport];
+    const labels={football:['传球 / 蓄力射门','冲刺'],basketball:['传球 / 蓄力投篮','突破 / 封盖'],tennis:['发球 / 挥拍','短球 / 高吊'],badminton:['发球 / 挥拍','轻吊 / 扣杀'],swim:['划水','跃入 / 蹬壁']}[c.sport];
     const primary=btn(labels[0],()=>{}),alt=btn(labels[1],()=>this.act(0,true));
     primary.onpointerdown=e=>{e.preventDefault();primary.setPointerCapture(e.pointerId);this.press();};
     primary.onpointerup=()=>this.release();primary.onpointercancel=()=>this.resetInputs();
     primary.onclick=e=>{if(!e.detail&&!this.held)this.act(.1,false);};
-    this.controls(primary,alt,btn('F1 帮助',()=>this.toggleHelp()),btn('退出比赛',()=>this.stop()));
+    const controls:HTMLElement[]=[primary,alt];
+    if(c.sport!=='swim'){
+      const camBtn=btn(this.cameraLabel(),()=>this.toggleCamera());
+      this.camBtn=camBtn;controls.push(camBtn);
+    }else this.camBtn=undefined;
+    controls.push(btn('F1 帮助',()=>this.toggleHelp()),btn('退出比赛',()=>this.stop()));
+    this.controls(...controls);
     if(c.sport!=='swim'){
       const pad=document.createElement('div');pad.className='sport-stick';pad.setAttribute('aria-label','移动摇杆');
       const thumb=document.createElement('i');pad.append(thumb);
@@ -166,8 +176,17 @@ export class SportsSession {
     const p=this.match.players[0];this.host.slime.teleport([c.x+p.x,c.y,c.z+p.z]);
     this.eye.copy(this.host.ctx.camera.position);this.look.set(c.x+p.x,c.y,c.z+p.z);this.render(1);
   }
+  private cameraLabel(){return this.cameraMode==='chase'?'视角: 追尾 (V)':'视角: 侧视 (V)';}
+  private toggleCamera(){
+    if(!this.match||this.court?.sport==='swim')return;
+    this.cameraMode=this.cameraMode==='chase'?'side':'chase';
+    if(this.camBtn)this.camBtn.textContent=this.cameraLabel();
+  }
   private input():SportInput{
-    const dx=this.stick[0]+Number(this.keys.has('KeyD'))-Number(this.keys.has('KeyA')),dz=this.stick[1]+Number(this.keys.has('KeyS'))-Number(this.keys.has('KeyW'));
+    const sx=this.stick[0]+Number(this.keys.has('KeyD'))-Number(this.keys.has('KeyA'));
+    const sy=this.stick[1]+Number(this.keys.has('KeyS'))-Number(this.keys.has('KeyW'));
+    const chase=this.court?.sport!=='swim'&&this.cameraMode==='chase';
+    const dx=chase?-sy:sx,dz=chase?sx:sy;
     const k=Math.max(1,Math.hypot(dx,dz));return {dx:dx/k,dz:dz/k,held:this.held};
   }
   private act(charge:number,alt:boolean){if(!this.help&&this.intro<=0)this.match?.action(charge,alt,this.input());}
@@ -182,6 +201,7 @@ export class SportsSession {
     if(e.code==='F1'&&down&&!e.repeat){this.toggleHelp();return;}
     if(e.code==='Escape'&&down&&!e.repeat){if(this.help)this.toggleHelp();else this.stop();return;}
     if(this.help||!this.match||this.result)return;
+    if(e.code==='KeyV'&&down&&!e.repeat){this.toggleCamera();return;}
     if(down)this.keys.add(e.code);else this.keys.delete(e.code);
     if(e.code==='KeyF'){if(down&&!e.repeat)this.press();if(!down)this.release();}
     if(e.code==='Space'&&down&&!e.repeat)this.act(0,true);
@@ -203,16 +223,36 @@ export class SportsSession {
     const c=this.court!,m=this.match!,s=this.host.slime,swim=c.sport==='swim';
     const t=m.time,phase=1-this.intro/2;
     this.wave-=dt;
+    this.camShake=Math.max(0,this.camShake-dt*1.1);
+    this.camPunch=Math.max(0,this.camPunch-dt*1.8);
+    if(m.hitSeq!==this.lastHitSeq){
+      this.lastHitSeq=m.hitSeq;
+      const sk=m.flight?.shotKind;
+      if(sk==='smash'){
+        this.camShake=.22;this.camPunch=.34;
+        if(m.flight?.hitter===0){s.fishingCastPose(.20);s.setMood('Happy',.45);}
+      }else if(sk==='dive'){
+        this.camShake=.14;this.camPunch=.18;
+        if(m.flight?.hitter===0){s.dodgePose(.45);s.setMood('Surprised',.45);}
+      }else if(m.flight?.hitter===0&&m.net){
+        s.fishingCastPose(.24);
+      }
+    }
     m.players.forEach((p,i)=>{
       const dive=swim&&p.wet?Math.min(1,p.distance/1.1):0;
       const x=c.x+p.x-(swim&&p.wet?.55*(1-dive):0),z=c.z+p.z,wet=swim&&p.wet&&dive>=1;
       const draft=i?.24:.17;
       const swimY=wet?-draft+.033*Math.sin(t*6+i):.84-(.84+draft)*dive+.55*Math.sin(Math.PI*dive);
-      const y=c.y+(swim?swimY:Math.sin(Math.PI*Math.min(1,p.lift/.55))*.85);
+      const liftArc=p.lift>0?Math.sin(Math.PI*Math.min(1,p.lift/.52))*p.liftPeak:0;
+      const diveDrop=p.dive>0?-.14*Math.sin(Math.PI*Math.min(1,p.dive/.52)):0;
+      const y=c.y+(swim?swimY:Math.max(0,liftArc+diveDrop));
       if(i===0){
-        const vx=(x-s.position[0])/Math.max(.008,dt),vz=(z-s.position[2])/Math.max(.008,dt);
-        s.attachDeck([x,y,z],[0,1,0]);s.velocity=[vx,0,vz];const len=Math.hypot(vx,vz);
+        const dtSafe=Math.max(.008,dt);
+        const vx=(x-s.position[0])/dtSafe,vy=(y-this.prevPlayerY)/dtSafe,vz=(z-s.position[2])/dtSafe;
+        this.prevPlayerY=y;
+        s.attachDeck([x,y,z],[0,1,0]);s.velocity=[vx,vy,vz];const len=Math.hypot(vx,vz);
         if(len>.12)s.forward=[vx/len,0,vz/len];
+        else if(m.net)s.forward=[1,0,0];
         if(swim){
           const r=s.latest?.radii[0]??[.25,.18,.23];
           this.swimCap.scale.set(r[0]*1.01,r[1]*1.06,r[2]*1.01);this.swimCap.position.set(x,y+r[1]+.013,z);
@@ -223,6 +263,7 @@ export class SportsSession {
         const wz=this.intro?T.MathUtils.lerp(c.z+c.d*.43,z,phase):z;
         const dx=wx-g.position.x,dz=wz-g.position.z,moving=Math.hypot(dx,dz)>.001;
         if(moving)g.rotation.y=Math.atan2(dx,dz);
+        else if(m.net)g.rotation.y=-Math.PI/2;
         g.position.set(wx,y,wz);g.userData.sportRing.visible=!wet;
         model.setPose?.(wet?(p.finish?'float':'swim'):moving?'run':'idle');
         const human=this.peopleModels.get(i);
@@ -243,28 +284,55 @@ export class SportsSession {
       if(racket){
         const human=this.peopleModels.get(i);
         if(human){if(racket.parent!==human.hand)human.hand.add(racket);racket.position.set(0,0,0);racket.rotation.x=Math.PI*.45;}
-        else{racket.position.set(x+.32,y+.28,z+.16);racket.rotation.z=(p.team?1:-1)*(.52+(m.lastHit===i&&m.flight?Math.max(0,.32-m.flight.age)*4:0));}
+        else{
+          const swinging=m.lastHit===i&&m.flight&&m.flight.age<.34;
+          const smashSwing=swinging&&m.flight?.shotKind==='smash'?1.75:1;
+          const cockBack=i===0&&this.held?-.55*Math.min(1,this.charge):0;
+          racket.position.set(x+(p.team?-.26:.26),y+.34,z+.24);
+          racket.rotation.x=swinging?-.45*smashSwing:.1;
+          racket.rotation.z=(p.team?1:-1)*(.45+cockBack+(swinging?Math.max(0,.34-m.flight!.age)*5.2*smashSwing:0));
+        }
       }
     });
     if(this.wave<=0)this.wave=.42;
     for(const i of m.splash.splice(0)){const p=m.players[i];this.host.splash(c.x+p.x,c.z+p.z,c.y-.152);}
     this.ball.position.set(c.x+m.ball.x,c.y+m.ball.y,c.z+m.ball.z);
-    const shot=c.sport==='basketball'&&m.flight?.kind==='shot'?m.flight:null;
+    const shot=(c.sport==='basketball'&&m.flight?.kind==='shot')||(m.net&&m.flight&&m.flight.kind!=='bounce')?m.flight:null;
     this.shotTrail.visible=!!shot;
     if(shot){
+      const trailMat=this.shotTrail.material as T.MeshBasicMaterial;
+      const sk=shot.shotKind;
+      trailMat.color.setHex(sk==='smash'?0xff7b24:sk==='drive'?0x9ce9ff:c.sport==='basketball'?0xf4ac52:0xfff5d6);
+      trailMat.opacity=sk==='smash'?.86:sk==='drive'?.64:.48;
+      const trailSpan=m.net?(sk==='smash'?.26:.38):.62;
+      const trailW=sk==='smash'?.095:m.net?.052:.075;
       this.shotTrail.position.set(c.x,c.y,c.z);
       const points=this.shotTrail.geometry.getAttribute('position');
       for(let i=0;i<=8;i++){
-        const fraction=i/8,pt=flightPosition(shot,shot.age-.62*(1-fraction)),width=.075*fraction;
+        const fraction=i/8,pt=flightPosition(shot,Math.max(0,shot.age-trailSpan*(1-fraction))),width=trailW*fraction;
         points.setXYZ(i*2,pt.x,pt.y+width,pt.z);points.setXYZ(i*2+1,pt.x,pt.y-width,pt.z);
       }
       points.needsUpdate=true;
     }
-    this.gear.position.copy(this.ball.position);if(c.sport==='badminton')this.gear.position.y+=.10;
+    this.gear.position.copy(this.ball.position);
+    if(c.sport==='badminton'){
+      if(m.flight){
+        const p0=flightPosition(m.flight,Math.max(0,m.flight.age-.018)),p1=flightPosition(m.flight,m.flight.age+.018);
+        const dir=new T.Vector3(p1.x-p0.x,p1.y-p0.y,p1.z-p0.z);
+        if(dir.lengthSq()>1e-6){
+          dir.normalize();
+          this.gear.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.clone().negate());
+          this.gear.position.addScaledVector(dir,-.09);
+        }
+      }else{this.gear.quaternion.identity();this.gear.position.y+=.10;}
+    }
     if(c.sport==='basketball'||c.sport==='football')this.gear.rotation.z=-m.ball.x*2;
     const landing=m.net&&m.flight||m.flight?.kind==='rebound';
     const target=landing&&m.flight?m.flight.to:m.ball;
-    this.shadow.scale.setScalar(landing?3.1:1);
+    const dangerSmash=m.net&&m.flight&&m.flight.hitter!==0&&m.flight.shotKind==='smash';
+    (this.shadow.material as T.MeshBasicMaterial).color.setHex(dangerSmash?0xe03e2d:0x674722);
+    const uFlight=m.flight?Math.min(1,m.flight.age/m.flight.duration):0;
+    this.shadow.scale.setScalar(dangerSmash?3.4-.9*uFlight:landing?3.1:1);
     this.shadow.position.set(c.x+target.x,c.y+.055,c.z+target.z);
     if(this.board)this.board.textContent=swim?'已游 '+m.players[0].distance.toFixed(1)+' / 50 米　'+t.toFixed(1)+' 秒':'我方 '+m.score[0]+'　—　'+m.score[1]+' 对方'+(c.sport==='football'?'　'+Math.max(0,180-Math.floor(t))+' 秒':'');
     if(this.status)this.status.textContent=this.intro?'选手正在入场…':m.playerCue;
@@ -272,18 +340,48 @@ export class SportsSession {
     this.camera(dt);
   }
   private camera(dt:number){
-    const c=this.court!,m=this.match!,p=m.players[0],wide=c.sport==='football',net=m.net,swim=c.sport==='swim';
-    const target=new T.Vector3(c.x+(net?p.x*.24:(swim?p.x:p.x*.72+m.ball.x*.28)),c.y+.65,c.z+(swim?0:net?p.z*.25:p.z*.7+m.ball.z*.3));
-    const basketball=c.sport==='basketball';
-    if(basketball){
-      target.x=c.x+(Math.min(p.x,m.ball.x,12.425)+Math.max(p.x,m.ball.x,12.425))*.5;
-      target.y=c.y+1.7+.20*m.ball.y;
-    }
+    const c=this.court!,m=this.match!,p=m.players[0],wide=c.sport==='football',net=m.net,swim=c.sport==='swim',basketball=c.sport==='basketball';
     const aspect=Math.max(.4,this.host.ctx.camera.aspect);
-    const radius=wide?14:swim?11:c.sport==='tennis'?Math.max(18,13/aspect):net?Math.max(11,8/aspect):Math.max(13,15/aspect);
-    this.look.lerp(target,1-Math.exp(-dt*8));target.y+=radius*(basketball?.46:.77);target.z+=radius;
-    this.eye.lerp(target,1-Math.exp(-dt*7));const ctx=this.host.ctx;
-    ctx.camera.position.copy(this.eye);ctx.controls.target.copy(this.look);ctx.camera.lookAt(this.look);ctx.camera.updateMatrixWorld();
+    const target=new T.Vector3(),desiredEye=new T.Vector3();
+    if(!swim&&this.cameraMode==='chase'){
+      if(net){
+        const bad=c.sport==='badminton';
+        const pull=bad?(aspect<1?5.6/Math.max(.52,aspect*1.12):4.6):(aspect<1?8.2/Math.max(.52,aspect*1.12):6.4);
+        const minX=bad?-m.length-1.4:-m.length-2.2;
+        const eyeH=(bad?(aspect<1?4.35:3.35):(aspect<1?5.9:4.35))+Math.max(0,m.ball.y-2.1)*.32+(p.lift>0?.32:0);
+        target.set(c.x+(bad?1.35:2.2)+m.ball.x*.28,c.y+.92+m.ball.y*.22,c.z+p.z*.28+m.ball.z*.28);
+        desiredEye.set(c.x+Math.min(p.x-pull,minX),c.y+eyeH,c.z+p.z*.52);
+      }else if(basketball){
+        const pull=aspect<1?7.8/Math.max(.55,aspect*1.1):6.2;
+        target.set(c.x+Math.max(p.x+3,12.425)*.85,c.y+1.65+m.ball.y*.25,c.z+m.ball.z*.35);
+        desiredEye.set(c.x+Math.min(p.x-pull,3.2),c.y+(aspect<1?5.2:4.1),c.z+p.z*.55);
+      }else{
+        const pull=aspect<1?14:11;
+        target.set(c.x+p.x*.55+m.ball.x*.45+4,c.y+1.1,c.z+p.z*.45+m.ball.z*.55);
+        desiredEye.set(c.x+p.x-pull,c.y+6.8,c.z+p.z*.7+m.ball.z*.3);
+      }
+    }else{
+      const leadX=wide&&m.flight?.kind==='shot'?m.flight.to.x*.12:0;
+      target.set(c.x+(net?p.x*.24:(swim?p.x:p.x*.72+m.ball.x*.28+leadX)),c.y+.65,c.z+(swim?0:net?p.z*.25:p.z*.7+m.ball.z*.3));
+      if(basketball){
+        target.x=c.x+(Math.min(p.x,m.ball.x,12.425)+Math.max(p.x,m.ball.x,12.425))*.5;
+        target.y=c.y+1.7+.20*m.ball.y;
+      }
+      const radius=wide?14:swim?11:c.sport==='tennis'?Math.max(18,13/aspect):net?Math.max(11,8/aspect):Math.max(13,15/aspect);
+      desiredEye.copy(target);desiredEye.y+=radius*(basketball?.46:.77);desiredEye.z+=radius;
+    }
+    this.look.lerp(target,1-Math.exp(-dt*9));
+    this.eye.lerp(desiredEye,1-Math.exp(-dt*8));
+    const ctx=this.host.ctx,finalEye=this.eye.clone();
+    if(this.camPunch>0){
+      const dir=this.look.clone().sub(finalEye).normalize();
+      finalEye.addScaledVector(dir,this.camPunch*1.1);
+    }
+    if(this.camShake>0){
+      finalEye.x+=Math.sin(m.time*58)*this.camShake*.35;
+      finalEye.y+=Math.cos(m.time*71)*this.camShake*.45;
+    }
+    ctx.camera.position.copy(finalEye);ctx.controls.target.copy(this.look);ctx.camera.lookAt(this.look);ctx.camera.updateMatrixWorld();
   }
   private finish(){
     const m=this.match!,sport=this.court!.sport;

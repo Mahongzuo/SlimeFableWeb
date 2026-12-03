@@ -2,14 +2,14 @@
   "wide": {
     "football": {
       "score": [
-        10,
+        9,
         0
       ],
       "rank": 1,
       "time": 180.0150000000354,
-      "touches": 46,
+      "touches": 43,
       "athletes": 10,
-      "passes": 3,
+      "passes": 2,
       "made": [
         0,
         0
@@ -29,8 +29,8 @@
         2
       ],
       "rank": 1,
-      "time": 118.49666666666121,
-      "touches": 53,
+      "time": 120.4466666666611,
+      "touches": 55,
       "athletes": 6,
       "passes": 0,
       "made": [
@@ -52,8 +52,8 @@
         0
       ],
       "rank": 1,
-      "time": 118.92999999999454,
-      "touches": 61,
+      "time": 126.86333333332742,
+      "touches": 131,
       "athletes": 2,
       "passes": 0,
       "made": [
@@ -75,8 +75,8 @@
         0
       ],
       "rank": 1,
-      "time": 297.6133333333914,
-      "touches": 227,
+      "time": 192.03000000004496,
+      "touches": 231,
       "athletes": 4,
       "passes": 0,
       "made": [
@@ -101,7 +101,7 @@
       ],
       "rank": 1,
       "time": 180.0150000000354,
-      "touches": 39,
+      "touches": 43,
       "athletes": 10,
       "passes": 3,
       "made": [
@@ -119,20 +119,20 @@
     },
     "basketball": {
       "score": [
-        12,
-        6
+        13,
+        0
       ],
       "rank": 1,
-      "time": 113.02999999999486,
-      "touches": 52,
+      "time": 82.51333333332992,
+      "touches": 44,
       "athletes": 6,
       "passes": 0,
       "made": [
         6,
-        3
+        0
       ],
       "attempts": [
-        37,
+        30,
         13
       ],
       "abilityBefore": 51,
@@ -146,8 +146,8 @@
         0
       ],
       "rank": 1,
-      "time": 243.11333333341895,
-      "touches": 137,
+      "time": 117.26333333332796,
+      "touches": 117,
       "athletes": 2,
       "passes": 0,
       "made": [
@@ -169,8 +169,8 @@
         0
       ],
       "rank": 1,
-      "time": 309.83000000004694,
-      "touches": 243,
+      "time": 126.19666666666079,
+      "touches": 159,
       "athletes": 2,
       "passes": 0,
       "made": [

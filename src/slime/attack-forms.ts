@@ -34,6 +34,7 @@ export interface FormParticle {
 type Step = (age: number, dt: number) => void;
 
 interface FormInstance {
+  tracking?:Vec;
   anchor: any;
   age: number;
   life: number;
@@ -87,7 +88,7 @@ export class AttackFormSystem {
   }
 
   /** Plays the element's form for one combo step. Returns false for elements that use ribbons. */
-  play(element: number, comboIndex: number, origin: Vec, forward: Vec, duration: number, mode?:{flight?:ElementFlight; fixed?:boolean; mirrorSweep?:boolean}): boolean {
+  play(element: number, comboIndex: number, origin: Vec, forward: Vec, duration: number, mode?:{flight?:ElementFlight; fixed?:boolean; mirrorSweep?:boolean; tracking?:Vec}): boolean {
     if (element === 1 || element === 3 || element < 0 || element > 5) return false;
     const fl = Math.hypot(forward[0], forward[2]) || 1;
     const yaw = Math.atan2(forward[0] / fl, forward[2] / fl);
@@ -95,6 +96,7 @@ export class AttackFormSystem {
     anchor.position.set(origin[0], origin[1], origin[2]);
     anchor.rotation.y = yaw;
     const inst: FormInstance = {anchor, age: 0, life: duration + 0.45, follow: duration, steps: [], cy: Math.cos(yaw), sy: Math.sin(yaw)};
+    inst.tracking=mode?.tracking;
     const combo = ((comboIndex % 4) + 4) % 4;
     const front=flightFronts[element]?.[combo];
     if(mode?.flight&&front){
@@ -134,7 +136,13 @@ export class AttackFormSystem {
         continue;
       }
       if(inst.flight)this.placeFlight(inst);
-      else if (followOrigin && inst.age <= inst.follow) inst.anchor.position.set(followOrigin[0], followOrigin[1], followOrigin[2]);
+      else if (followOrigin && inst.age <= inst.follow){
+        inst.anchor.position.set(followOrigin[0], followOrigin[1], followOrigin[2]);
+        if(inst.tracking){
+          inst.sy=inst.tracking[0];inst.cy=inst.tracking[2];
+          inst.anchor.rotation.y=Math.atan2(inst.sy,inst.cy);
+        }
+      }
       for (const step of inst.steps) step(inst.age, inst.age-previous);
     }
   }

@@ -72,7 +72,7 @@ export class HistoryDuel {
       this.actor.arm=4.6;this.actor.pitch=.22;
       this.foe=new DuelOpponent(this.stage,this.actor,person,element);
       this.foe.target.health=this.foe.target.maxHealth=duelHealth;this.foe.target.name=person.name;
-      this.actor.battleAim={target:this.foe.target,hard:false,denied:s=>this.toast(s)};
+      this.actor.battleAim={target:this.foe.target,hard:false,duel:true,denied:s=>this.toast(s)};
       this.stage.camera.position.set(2.1,2.2,5.6);this.stage.camera.lookAt(0,.85,-1.1);
       this.hud=mountSlimeHud(this.actor,{elements:true,skills:true,health:true},root);
       this.bindings=new AbortController();
@@ -97,7 +97,7 @@ export class HistoryDuel {
     const foe=this.foe!;
     foe.target.position=[0,0,-2.5];
     foe.target.health=foe.target.maxHealth=duelHealth;foe.target.name=person.name;
-    this.actor.battleAim={target:foe.target,hard:false,denied:s=>this.toast(s)};
+    this.actor.battleAim={target:foe.target,hard:false,duel:true,denied:s=>this.toast(s)};
     this.seq=this.host.beginMatch(this.id);this.phase='fight';this.notice='';this.clearInput();this.paintPanel();
   }
   private settle(won:boolean){
@@ -126,7 +126,7 @@ export class HistoryDuel {
     const title=document.createElement('h2'),sub=document.createElement('p');card.append(title,sub);
     if(this.help){
       title.textContent='切磋帮助';
-      sub.textContent='点击场地或「普攻」打四段连击。水、火、暗可隔开距离发射，敌人进入射程时会自动转向。风、雷、物用 WASD 或左下摇杆接近后出手。数字 1–6 或元素按钮切换属性，下次普攻从新属性第一段起手。E、R 蓄能，Q 满能量时施放。按住 G 并点击场地可发射分身，X 收回。';
+      sub.textContent='点击场地或「普攻」打四段连击。水、火、暗可留在中距离瞄准对手，定点招式出手后敌人可以躲开。风、雷、物用 WASD 或左摇杆接近到约三米，再连续点按扑向对手。数字 1–6 或元素按钮切换属性，下次普攻从新属性第一段起手。E、R 蓄能，Q 满能量时施放。按住 G 并点击场地可发射分身，X 收回。';
       const tip=document.createElement('p');tip.textContent='看见对方的起手或地面提示圈，先侧移，再趁空当反击。水 Q 可在前方区域短暂停住对手，物 Q 用鼠标或手指划线。任一方生命归零结束；每个胜局获得 8 贝壳，退出后回到邀约地点。';
       card.append(tip,button('回到现场',()=>this.toggleHelp()));return;
     }

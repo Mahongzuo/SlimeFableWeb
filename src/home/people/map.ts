@@ -21,6 +21,21 @@ const distanceText=(n:number)=>n>=1000?(n/1000).toFixed(1)+' 公里':Math.round(
 function button(label:string,action:()=>void){const el=document.createElement('button');el.type='button';el.textContent=label;el.onclick=action;return el;}
 function appendOption(select:HTMLSelectElement,text:string,value:string){const option=document.createElement('option');option.textContent=text;option.value=value;select.append(option);}
 const dummy=new T.Object3D();
+// One textured surface keeps the luminous fill, keyline and halo together on sloping terrain.
+function routeChevron(){
+  const tile=document.createElement('canvas');tile.width=tile.height=128;
+  const g=tile.getContext('2d')!;
+  g.lineJoin='round';
+  g.beginPath();g.moveTo(64,10);g.lineTo(116,73);g.lineTo(116,108);
+  g.lineTo(64,65);g.lineTo(12,108);g.lineTo(12,73);g.closePath();
+  g.shadowColor='#59fff0';g.shadowBlur=7;g.strokeStyle='#103b44';g.lineWidth=11;g.stroke();
+  g.shadowBlur=0;
+  const fill=g.createLinearGradient(0,15,0,109);
+  fill.addColorStop(0,'#ffffe9');fill.addColorStop(.44,'#fff677');fill.addColorStop(1,'#ffbd37');
+  g.fillStyle=fill;g.fill();g.strokeStyle='#8bfff1';g.lineWidth=2;g.stroke();
+  const texture=new T.CanvasTexture(tile);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
+  return texture;
+}
 export class HistoryMap {
   readonly hud=document.createElement('aside');
   readonly dialog=document.createElement('dialog');
@@ -36,11 +51,14 @@ export class HistoryMap {
   private region:MapRegion='home';
   private enabled=new Set(Object.values(groupOf));
   private selected='';private tracked='';private spots:MapMarker[]=[];
-  private dotMaterial=new T.MeshBasicMaterial({color:0xffe7a0,depthWrite:false});
-  private dotGeometry=new T.OctahedronGeometry(.18,0);
-  private dots=new T.InstancedMesh(this.dotGeometry,this.dotMaterial,36);
-  private arrowGeometry=new T.ConeGeometry(.20,.53,4);
-  private arrows=new T.InstancedMesh(this.arrowGeometry,this.dotMaterial,12);
+  private dotMaterial=new T.MeshBasicMaterial({color:0x83fff0,toneMapped:false,fog:false,depthWrite:false});
+  private dotGeometry=new T.OctahedronGeometry(1,0);
+  private dots=new T.InstancedMesh(this.dotGeometry,this.dotMaterial,32);
+  private arrowTexture=routeChevron();
+  private arrowMaterial=new T.MeshBasicMaterial({map:this.arrowTexture,transparent:true,alphaTest:.035,
+    toneMapped:false,fog:false,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});
+  private arrowGeometry=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+  private arrows=new T.InstancedMesh(this.arrowGeometry,this.arrowMaterial,32);
   private homeRoads?:Promise<HomeRoads>;
   private bakes=new Map<OuterId,BakedGround>();
   private loading=new Map<OuterId,Promise<BakedGround>>();
@@ -83,7 +101,7 @@ export class HistoryMap {
     this.list.setAttribute('aria-label','选择地图标记');this.list.onchange=()=>this.select(this.list.value,true);filters.append(this.list);
     this.pinCard.className='hm-card';this.pinCard.setAttribute('aria-live','polite');
     const help=document.createElement('section');help.className='hm-help';help.hidden=true;
-    help.innerHTML='<h3>地图与路线</h3><p>用 M 或点击小地图展开。在岛名间切换，拖动地图，使用滚轮或 ＋、− 放大缩小。点选标记或使用地点列表，再点「追踪」。</p><p>问号是当天尚未结识的访客，带勾图标是旧识。沿光点经过桥和台阶，抵达后按 F 或点交互提示。跨岛时先前往航门，驾船时跟随航线。在追踪栏或地图中都可取消。</p>';
+    help.innerHTML='<h3>地图与路线</h3><p>用 M 或点击小地图展开。在岛名间切换，拖动地图，使用滚轮或 ＋、− 放大缩小。点选标记或使用地点列表，再点「追踪」。</p><p>三位挑战者的「今日线索」会标出搜寻圈。沿亮黄色箭头走进空地，走近看见本人后，问号会换成头像。继续走到她身边，按 F 或点交互提示邀战。</p><p>其他访客用问号标出，带勾图标是旧识。跨岛时先前往航门，驾船时跟随航线。在追踪栏或地图中都可取消。</p>';
     help.append(button('返回地图',()=>this.toggleHelp()));
     this.dialog.append(header,this.tabs,surface,filters,this.pinCard,help);
     this.dialog.addEventListener('cancel',e=>{e.preventDefault();if(this.help)this.toggleHelp();else this.close();});
@@ -102,6 +120,7 @@ export class HistoryMap {
     });
     this.chart.addEventListener('wheel',e=>{e.preventDefault();const r=this.chart.getBoundingClientRect();this.zoom(e.deltaY>0?.8:1.25,e.clientX-r.left,e.clientY-r.top);},{passive:false});
     this.dots.name='历史人物·路线光点';this.arrows.name='历史人物·路线箭头';
+    this.arrows.renderOrder=5;
     for(const o of [this.dots,this.arrows]){o.layers.set(1);o.count=0;o.frustumCulled=false;o.visible=false;this.host.scene.add(o);}
     this.resize=new ResizeObserver(()=>{this.sizeRevision++;if(this.open)this.drawFull();});this.resize.observe(this.mini);this.resize.observe(this.chart);
     document.body.append(this.hud,this.dialog);window.addEventListener('keydown',this.boundKey,true);
@@ -154,6 +173,7 @@ export class HistoryMap {
     const list=[...merged.values()];
     const prev=this.spots;this.spots=list;
     if(this.tracked&&!merged.has(this.tracked)){this.cancel();this.host.notify('目标已离场，追踪结束');}
+    else if(this.tracked&&prev.find(m=>m.id===this.tracked)?.kind!==merged.get(this.tracked)?.kind)void this.navigate();
     if(this.open&&(prev.length!==list.length||list.some((m,i)=>prev[i]?.kind!==m.kind||prev[i]?.id!==m.id)))this.redraw();
   }
   track(id:string){
@@ -184,7 +204,7 @@ export class HistoryMap {
   private async navigate(){
     const target=this.spots.find(m=>m.id===this.tracked);if(!target)return;
     const token=++this.version,p=[...this.host.player()] as Vec,area=this.current(),goal=target.island??'home';
-    this.segments=[];this.cursor=0;this.job=undefined;this.solving=true;this.retry=this.elapsed+4;this.area=area;this.probedCursor=-1;this.targetAnchor=[...target.position];
+    this.segments=[];this.cursor=0;this.job=undefined;this.solving=true;this.retry=this.elapsed+4;this.area=area;this.probedCursor=-1;this.targetAnchor=[...(target.searchArea?.destination??target.position)];
     if(area==='sea'){
       this.solving=false;
       if(goal!=='sea'){this.leg='航行至'+regionNames[goal]+'，靠岸后继续';this.solving=true;this.job=sailRoute(p,goal,this.host.homeBerth?.(),this.host.canSail);}
@@ -192,26 +212,31 @@ export class HistoryMap {
       return;
     }
     const transfer=area!==goal?transferMarker(area,goal):undefined;
-    const leg=transfer??target;this.leg=transfer?(area==='home'?'前往'+transfer.label:'先返回凝露港'):target.label;
-    if(horizontal(p,leg.position)<(leg.radius??2)&&Math.abs(p[1]-leg.position[1])<1.8){this.solving=false;this.arrive(!!transfer);return;}
+    const leg=transfer??target, destination=leg.searchArea?.destination??leg.position;
+    this.leg=transfer?(area==='home'?'前往'+transfer.label:'先返回凝露港'):target.label;
+    if(horizontal(p,destination)<(leg.radius??2)&&Math.abs(p[1]-destination[1])<1.8){this.solving=false;this.arrive(!!transfer);return;}
     this.statusText.textContent=this.leg+' · 寻找路线…';
     try{
       const radius=leg.radius??2;
-      const job=area==='home'?homeRoute(p,leg.position,radius,this.host.world,await this.homeGround()):walkRoute(p,leg.position,Math.min(radius,2.2),this.host.world,await this.ground(area));
+      const job=area==='home'?homeRoute(p,destination,radius,this.host.world,await this.homeGround()):walkRoute(p,destination,Math.min(radius,2.2),this.host.world,await this.ground(area));
       if(token===this.version&&!this.dead)this.job=job;
     }catch{if(token===this.version){this.solving=false;this.statusText.textContent='航图暂未载入 · 稍后重试';}}
   }
   private arrive(transfer:boolean){
     this.dots.count=this.arrows.count=0;this.dots.visible=this.arrows.visible=false;
     if(transfer){this.statusText.textContent=this.leg+' · 按 F 或点提示';this.retry=this.elapsed+1;}
-    else{const name=this.spots.find(m=>m.id===this.tracked)?.label;this.cancel();this.host.notify('已到达 · '+name);}
+    else{
+      const target=this.spots.find(m=>m.id===this.tracked);
+      if(target?.searchArea){this.statusText.textContent=target.label+' · 已进入搜寻范围';return;}
+      this.cancel();this.host.notify('已到达 · '+target?.label);
+    }
   }
   private routeFrame(){
     const target=this.spots.find(m=>m.id===this.tracked);if(!target)return;
     const p=this.host.player(),area=this.current(),transfer=area!==target.island&&area!=='sea'?transferMarker(area,target.island??'home'):undefined;
-    if(area!==this.area||!this.solving&&this.elapsed>=this.retry&&this.targetAnchor&&horizontal(target.position,this.targetAnchor)>2.3){void this.navigate();return;}
-    const leg=transfer??target;
-    if(area!=='sea'&&horizontal(p,leg.position)<(leg.radius??2)&&Math.abs(p[1]-leg.position[1])<1.8){this.arrive(!!transfer);return;}
+    if(area!==this.area||!this.solving&&this.elapsed>=this.retry&&this.targetAnchor&&horizontal(target.searchArea?.destination??target.position,this.targetAnchor)>2.3){void this.navigate();return;}
+    const leg=transfer??target,destination=leg.searchArea?.destination??leg.position;
+    if(area!=='sea'&&horizontal(p,destination)<(leg.radius??2)&&Math.abs(p[1]-destination[1])<1.8){this.arrive(!!transfer);return;}
     if(this.solving){this.statusText.textContent=this.leg+' · 寻找路线…';return;}
     if(!this.segments.length){this.statusText.textContent=this.leg+' · 暂未找到可走路线';if(this.elapsed>=this.retry)void this.navigate();return;}
     let nearest=this.cursor,best=Infinity;
@@ -231,21 +256,35 @@ export class HistoryMap {
       if(!valid||Math.abs(valid[1]-next[1])>.4){void this.navigate();return;}
     }
     const remaining=[p,...this.segments.slice(this.cursor)];
-    this.statusText.textContent=this.leg+' · '+distanceText(routeLength(remaining));
-    let count=0,arrows=0,next=area==='sea'?6:.85;
-    const step=area==='sea'?6:1.15;
-    for(let i=1;i<remaining.length&&count<36;i++){
+    const distance=routeLength(remaining),atSea=area==='sea';
+    this.statusText.textContent=this.leg+' · '+distanceText(distance);
+    const step=atSea?3.8:.92;
+    // Space from the destination so the paint stays on the road as the player walks through it.
+    let next=distance%(2*step);
+    let chevron=true,count=0,arrows=0;
+    while(next<(atSea?3.5:1.7)){next+=step;chevron=!chevron;}
+    for(let i=1;i<remaining.length&&arrows<32&&count<32;i++){
       const a=remaining[i-1],b=remaining[i],length=length3(a,b);
       if(length<.001)continue;
-      while(next<=length&&count<36){
+      const dx=b[0]-a[0],dz=b[2]-a[2],span=Math.hypot(dx,dz);
+      while(next<=length&&arrows<32&&count<32){
         const point=towards(a,b,next/length);
-        if(area!=='sea'){
+        if(!atSea){
           const real=this.host.world.support(point[0],point[2],point[1]+.3,true);
           if(real!==null&&Math.abs(real-point[1])<1.1)point[1]=real;
         }
-        dummy.position.set(point[0],point[1]+.16,point[2]);dummy.rotation.set(0,0,0);dummy.scale.set(.70,.42,.70);
-        dummy.updateMatrix();this.dots.setMatrixAt(count++,dummy.matrix);
-        if(count%5===0&&arrows<12){dummy.rotation.set(Math.PI/2,0,-Math.atan2(b[0]-a[0],b[2]-a[2]));dummy.position.y+=.03;dummy.scale.set(1,1,1);dummy.updateMatrix();this.arrows.setMatrixAt(arrows++,dummy.matrix);}
+        const grade=Math.atan2(b[1]-a[1],span);
+        dummy.position.set(point[0],point[1]+(atSea?1.45:chevron?.68:.46),point[2]);
+        // Lift the tip toward the traveller's low, behind-the-slime camera.
+        dummy.rotation.set(grade+(chevron?.55:0),Math.atan2(-dx,-dz),0,'YXZ');
+        if(chevron){
+          dummy.scale.set(atSea?3.6:1.18,1,atSea?3.8:1.32);
+          dummy.updateMatrix();this.arrows.setMatrixAt(arrows++,dummy.matrix);
+        }else{
+          dummy.scale.set(atSea?.31:.10,atSea?.15:.065,atSea?.85:.23);
+          dummy.updateMatrix();this.dots.setMatrixAt(count++,dummy.matrix);
+        }
+        chevron=!chevron;
         next+=step;
       }
       next-=length;
@@ -277,7 +316,7 @@ export class HistoryMap {
   }
   dispose(){
     this.dead=true;this.resize.disconnect();this.cancel();this.close();window.removeEventListener('keydown',this.boundKey,true);this.hud.remove();this.dialog.remove();
-    this.dots.removeFromParent();this.arrows.removeFromParent();this.dots.dispose();this.arrows.dispose();this.dotGeometry.dispose();this.arrowGeometry.dispose();this.dotMaterial.dispose();this.bakes.clear();
+    this.dots.removeFromParent();this.arrows.removeFromParent();this.dots.dispose();this.arrows.dispose();this.dotGeometry.dispose();this.arrowGeometry.dispose();this.dotMaterial.dispose();this.arrowMaterial.dispose();this.arrowTexture.dispose();this.bakes.clear();
   }
 }
 

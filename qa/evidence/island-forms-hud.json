@@ -1,0 +1,306 @@
+{
+  "desktop": {
+    "bundle": "http://127.0.0.1:5278/assets/home-BuZ8rYFJ.js",
+    "slime": {
+      "size": [
+        1280,
+        720
+      ],
+      "touch": false,
+      "form": "slime",
+      "player": [
+        512,
+        672,
+        256,
+        26
+      ],
+      "enemy": [
+        722.7109375,
+        129.96875,
+        102.390625,
+        42.25
+      ],
+      "projected": [
+        773.9064359635556,
+        172.22379307665926
+      ],
+      "bone": "mixamorigHeadTop_End",
+      "shield": true,
+      "enemies": 1,
+      "players": 1,
+      "duplicates": 0,
+      "overlaps": [],
+      "drift": 0.00504650419946515,
+      "hp": 1000,
+      "enemyHp": 1000
+    },
+    "aim": {
+      "size": [
+        1280,
+        720
+      ],
+      "touch": false,
+      "form": "slime",
+      "player": [
+        512,
+        672,
+        256,
+        26
+      ],
+      "enemy": [
+        553.4296875,
+        136.125,
+        102.390625,
+        42.25
+      ],
+      "projected": [
+        604.6306206305568,
+        178.37880629956737
+      ],
+      "bone": "mixamorigHeadTop_End",
+      "shield": true,
+      "enemies": 1,
+      "players": 1,
+      "duplicates": 0,
+      "overlaps": [],
+      "drift": 0.006788181218302594,
+      "hp": 1000,
+      "enemyHp": 1000
+    },
+    "offscreenAndBehindHidden": true,
+    "human": {
+      "size": [
+        1280,
+        720
+      ],
+      "touch": false,
+      "form": "phoebe",
+      "player": [
+        512,
+        672,
+        256,
+        26
+      ],
+      "enemy": [
+        674.3671875,
+        140.3125,
+        102.390625,
+        42.25
+      ],
+      "projected": [
+        725.5636923611135,
+        182.56805303000547
+      ],
+      "bone": "mixamorigHeadTop_End",
+      "shield": true,
+      "enemies": 1,
+      "players": 1,
+      "duplicates": 0,
+      "overlaps": [],
+      "drift": 0.00567960097775856,
+      "hp": 934,
+      "enemyHp": 1000
+    },
+    "phoebe": {
+      "size": [
+        1280,
+        720
+      ],
+      "touch": false,
+      "form": "phoebe",
+      "player": [
+        512,
+        672,
+        256,
+        26
+      ],
+      "enemy": [
+        711.5078125,
+        223.796875,
+        102.390625,
+        21.75
+      ],
+      "projected": [
+        762.7090944554523,
+        245.5576170220273
+      ],
+      "bone": "mixamorigHeadTop_End",
+      "shield": false,
+      "enemies": 1,
+      "players": 1,
+      "duplicates": 0,
+      "overlaps": [],
+      "drift": 0.012289240645033209,
+      "hp": 1000,
+      "enemyHp": 1000
+    },
+    "florolo": {
+      "size": [
+        1280,
+        720
+      ],
+      "touch": false,
+      "form": "phoebe",
+      "player": [
+        512,
+        672,
+        256,
+        26
+      ],
+      "enemy": [
+        717.6640625,
+        229.640625,
+        102.390625,
+        21.75
+      ],
+      "projected": [
+        768.8695109020404,
+        251.39854960021438
+      ],
+      "bone": "mixamorigHeadTop_End",
+      "shield": false,
+      "enemies": 1,
+      "players": 1,
+      "duplicates": 0,
+      "overlaps": [],
+      "drift": 0.012866071612172292,
+      "hp": 1000,
+      "enemyHp": 1000
+    }
+  },
+  "mobile": {
+    "bundle": "http://127.0.0.1:5278/assets/home-BuZ8rYFJ.js",
+    "slime": {
+      "size": [
+        390,
+        844
+      ],
+      "touch": true,
+      "form": "slime",
+      "player": [
+        111.15625,
+        812,
+        167.6875,
+        26
+      ],
+      "enemy": [
+        303.828125,
+        168.53125,
+        98,
+        42.25
+      ],
+      "projected": [
+        352.828441456815,
+        210.78644204404807
+      ],
+      "bone": "mixamorigHeadTop_End",
+      "shield": true,
+      "enemies": 1,
+      "players": 1,
+      "duplicates": 0,
+      "overlaps": [],
+      "drift": 0.005201679182043652,
+      "hp": 1000,
+      "enemyHp": 1000
+    },
+    "human": {
+      "size": [
+        390,
+        844
+      ],
+      "touch": true,
+      "form": "phoebe",
+      "player": [
+        111.15625,
+        812,
+        167.6875,
+        26
+      ],
+      "enemy": [
+        249.359375,
+        169.859375,
+        98,
+        42.25
+      ],
+      "projected": [
+        298.36571317367117,
+        212.12262402983472
+      ],
+      "bone": "mixamorigHeadTop_End",
+      "shield": true,
+      "enemies": 1,
+      "players": 1,
+      "duplicates": 0,
+      "overlaps": [],
+      "drift": 0.014687043168974314,
+      "hp": 1000,
+      "enemyHp": 1000
+    },
+    "landscape": {
+      "size": [
+        844,
+        390
+      ],
+      "touch": true,
+      "form": "phoebe",
+      "player": [
+        300,
+        358,
+        244,
+        26
+      ],
+      "enemy": [
+        420.046875,
+        56.3125,
+        98,
+        42.25
+      ],
+      "projected": [
+        469.05562499323037,
+        98.56376765232595
+      ],
+      "bone": "mixamorigHeadTop_End",
+      "shield": true,
+      "enemies": 1,
+      "players": 1,
+      "duplicates": 0,
+      "overlaps": [],
+      "drift": 0.008841341750603134,
+      "hp": 1000,
+      "enemyHp": 1000
+    },
+    "landscapeSlime": {
+      "size": [
+        844,
+        390
+      ],
+      "touch": true,
+      "form": "slime",
+      "player": [
+        300,
+        358,
+        244,
+        26
+      ],
+      "enemy": [
+        416.4375,
+        30.140625,
+        98,
+        42.25
+      ],
+      "projected": [
+        465.4395048148882,
+        72.3981101504728
+      ],
+      "bone": "mixamorigHeadTop_End",
+      "shield": true,
+      "enemies": 1,
+      "players": 1,
+      "duplicates": 0,
+      "overlaps": [],
+      "drift": 0.007748984471302757,
+      "hp": 934,
+      "enemyHp": 1000
+    }
+  }
+}

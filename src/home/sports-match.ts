@@ -3,20 +3,33 @@ import {trainingFactors,type Athlete,type Sport} from '../life/sports';
 
 type Team=0|1;
 type Point={x:number;z:number};
+export type ShotKind='serve'|'clear'|'drive'|'drop'|'smash'|'dive'|'lob';
 export interface SportInput {dx:number;dz:number;held:boolean}
 export interface Competitor extends Point {
-  athlete:Athlete;team:Team;slot:number;energy:number;boost:number;cool:number;lift:number;
+  athlete:Athlete;team:Team;slot:number;energy:number;boost:number;cool:number;lift:number;liftPeak:number;dive:number;
   distance:number;split:number;finish:number;wet:boolean;moving:boolean;blocking:number;
 }
-interface Flight {from:Point;to:Point;height:number;endY:number;startY:number;duration:number;age:number;kind:'pass'|'shot'|'rally'|'bounce'|'netDrop'|'rebound';hitter:number;serve:boolean;points?:number}
+export interface Flight {
+  from:Point;to:Point;height:number;endY:number;startY:number;duration:number;age:number;
+  kind:'pass'|'shot'|'rally'|'bounce'|'netDrop'|'rebound';hitter:number;serve:boolean;
+  points?:number;drag?:number;shotKind?:ShotKind;perfect?:boolean;
+}
 const clamp=(v:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,v));
 const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 const opp=(t:Team):Team=>t===0?1:0;
 const side=(t:Team)=>t===0?1:-1;
 export function flightPosition(f:Flight,age:number){
-  const u=clamp(age/f.duration,0,1);
-  return {x:f.from.x+(f.to.x-f.from.x)*u,z:f.from.z+(f.to.z-f.from.z)*u,
+  const u=clamp(age/f.duration,0,1),d=f.drag??0,uh=d?u+d*u*(1-u):u;
+  return {x:f.from.x+(f.to.x-f.from.x)*uh,z:f.from.z+(f.to.z-f.from.z)*uh,
     y:f.startY*(1-u)+f.endY*u+4*f.height*u*(1-u)};
+}
+function netClearanceHeight(fromX:number,toX:number,startY:number,endY:number,netHeight:number,margin:number,drag:number){
+  const total=Math.abs(fromX)+Math.abs(toX);
+  if(total<.05||fromX*toX>=0)return 0;
+  const target=Math.abs(fromX)/total;
+  const uNet=drag>0?((1+drag)-Math.sqrt(Math.max(0,(1+drag)**2-4*drag*target)))/(2*drag):target;
+  const yBase=startY*(1-uNet)+endY*uNet;
+  return Math.max(.06,(netHeight+margin-yBase)/Math.max(.08,4*uNet*(1-uNet)));
 }
 const hoop={x:12.425,z:0};
 // The 5 cm stripe belongs to the two-point area. Near the baseline it runs straight.
@@ -26,15 +39,15 @@ export class SportsMatch {
   players:Competitor[];score:[number,number]=[0,0];ball={x:0,y:.35,z:0};owner=0;
   time=0;message='准备开球';rank=0;passes=0;winners=0;touches=0;rallyHits=0;longestRally=0;
   flight:Flight|null=null;waiting=.65;server:Team=0;fault=false;cleared=true;
-  swimStarted=false;stroke=0;splash:number[]=[];lastAim={x:1,z:0};lastHit=0;
+  swimStarted=false;stroke=0;splash:number[]=[];lastAim={x:1,z:0};lastHit=0;hitSeq=0;
   attempts:[number,number]=[0,0];made:[number,number]=[0,0];
   private possessionTime=0;
-  private prepared:{alt:boolean;aim:number;charge:number}|null=null;
+  private prepared:{alt:boolean;aimX:number;aimZ:number;charge:number;time:number;jumped:boolean}|null=null;
   private missedSwing=new Set<number>();
-  private decision=0;private passed=-1;private serveFlight=false;
+  private decision=0;private passed=-1;private serveFlight=false;private aiReact=0;
   readonly net:boolean;readonly length:number;readonly width:number;
   constructor(readonly sport:Sport,team:Athlete[],others:Athlete[],private random= Math.random){
-    this.players=[...team,...others].map((athlete,i)=>({athlete,team:i<team.length?0:1,slot:i<team.length?i:i-team.length,x:0,z:0,energy:1,boost:0,cool:0,lift:0,distance:0,split:0,finish:0,wet:false,moving:false,blocking:0}));
+    this.players=[...team,...others].map((athlete,i)=>({athlete,team:i<team.length?0:1,slot:i<team.length?i:i-team.length,x:0,z:0,energy:1,boost:0,cool:0,lift:0,liftPeak:.85,dive:0,distance:0,split:0,finish:0,wet:false,moving:false,blocking:0}));
     this.net=sport==='tennis'||sport==='badminton';
     this.length=sport==='tennis'?11.885:sport==='badminton'?6.7:sport==='football'?52.5:14;
     this.width=sport==='tennis'?4.115:sport==='badminton'?(team.length>1?3.05:2.59):sport==='football'?34:7.5;
@@ -65,14 +78,20 @@ export class SportsMatch {
     p.x=clamp(p.x,this.sport==='basketball'?-.6:-this.length-1,this.length+1);
     p.z=clamp(p.z,-this.width-.8,this.width+.8);
   }
-  private launch(i:number,to:Point,kind:Flight['kind'],duration:number,height:number,endY=0,serve=false){
+  private launch(i:number,to:Point,kind:Flight['kind'],duration:number,height:number,endY=0,serve=false,drag=0,shotKind?:ShotKind,perfect=false){
     const p=this.players[i];
     if(this.sport!=='swim')playCue(this.sport);
-    this.owner=-1;this.lastHit=i;this.passed=kind==='pass'?i:-1;
-    this.flight={from:{x:p.x,z:p.z},to:{...to},kind,duration,height,startY:this.net?1.05:kind==='shot'&&this.sport==='basketball'?1.55:.31,endY,age:0,hitter:i,serve};
-    this.ball={x:p.x,y:this.flight.startY,z:p.z};p.cool=.32;this.touches++;
+    this.owner=-1;this.lastHit=i;this.passed=kind==='pass'?i:-1;this.hitSeq++;
+    this.flight={from:{x:p.x,z:p.z},to:{...to},kind,duration,height,startY:this.net?1.05:kind==='shot'&&this.sport==='basketball'?1.55:.31,endY,age:0,hitter:i,serve,drag,shotKind,perfect};
+    this.ball={x:p.x,y:this.flight.startY,z:p.z};p.cool=shotKind==='dive'?.52:.26;this.touches++;
     if(kind==='rally'){
       this.missedSwing.clear();this.longestRally=Math.max(this.longestRally,++this.rallyHits);
+      if(p.team===0){
+        const oppAi=this.players.find(q=>q.team===1);
+        const traitReact=oppAi?oppAi.athlete.traits[3]:3,rating=oppAi?oppAi.athlete.rating:60;
+        const base=clamp(.30-.032*traitReact-(rating-50)*.002,.09,.28);
+        this.aiReact=base+(shotKind==='smash'?.065:shotKind==='drop'?.055:shotKind==='drive'?.03:0);
+      }
     }
   }
   private take(i:number){
@@ -84,7 +103,7 @@ export class SportsMatch {
     this.message=(i===0?'你':p.athlete.name)+'持球';
   }
   private prepareServe(){
-    this.rallyHits=0;this.prepared=null;
+    this.rallyHits=0;this.prepared=null;this.aiReact=0;
     const doubles=this.sport==='badminton'&&this.players.length===4;
     const turn=this.sport==='tennis'?this.score[0]+this.score[1]:this.score[this.server];
     const sign=side(this.server),zsign=turn%2?-sign:sign;
@@ -99,7 +118,7 @@ export class SportsMatch {
     this.message=(this.server===0?'我方':'对方')+'发球 · 对角发入发球区';this.decision=1.55;this.trackOwner();
   }
   private point(team:Team,value=1){
-    this.score[team]+=value;this.flight=null;this.passed=-1;
+    this.score[team]+=value;this.flight=null;this.passed=-1;this.prepared=null;
     const [a,b]=this.score,hi=Math.max(a,b);
     const won=this.sport==='football'?this.time>=180&&a!==b:this.sport==='basketball'?hi>=11:
       this.sport==='tennis'?hi>=7&&Math.abs(a-b)>=2:hi===15||hi>=11&&Math.abs(a-b)>=2;
@@ -119,31 +138,109 @@ export class SportsMatch {
       this.fault=true;this.prepareServe();this.message='一发失误 · 再发一次';this.waiting=.5;
     }else this.point(opp(this.players[f.hitter].team));
   }
-  private racket(i:number,alt:boolean,aim:number,charge=.38){
+  private racket(i:number,alt:boolean,aimZ:number,charge=.38,aimX=0,timingHit=false,jumped=false,diveHit=false){
     const p=this.players[i],f=this.flight,serving=this.serveFlight&&this.owner===i;
     if(!serving&&f?.serve&&this.sport==='tennis')return;
-    if(!serving && (!f||p.team===this.players[f.hitter].team||dist(p,this.ball)>(i===0?2.05:1.55)*trainingFactors(p.athlete.rating).window||this.ball.y>3.15))return;
-    if(!serving&&(this.missedSwing.has(i)||p.cool>0||this.ball.x*side(p.team)>0))return;
+    const acf=trainingFactors(p.athlete.rating);
+    const reachLimit=(i===0?(p.lift>0?2.30:2.10):(p.lift>0?1.56:1.44))*acf.window;
+    const maxY=p.lift>0?3.55:3.15;
+    if(!serving&&!diveHit&&(!f||p.team===this.players[f.hitter].team||dist(p,this.ball)>reachLimit||this.ball.y>maxY))return;
+    if(!serving&&(this.missedSwing.has(i)||p.cool>0||this.ball.x*side(p.team)>0.42))return;
     const contact={...this.ball};
     const reach=serving?0:dist(p,this.ball);
     // One swing commits the racket. A stretched or tired animal may swing late.
-    if(i&&!serving&&this.random()<.02+(1-p.energy)*.12+reach*.055+(90-p.athlete.rating)*.0013){
-      this.missedSwing.add(i);p.cool=.85;p.lift=.18;return;
+    if(i&&!serving&&this.random()<.015+(1-p.energy)*.10+reach*.045+(90-p.athlete.rating)*.001){
+      this.missedSwing.add(i);p.cool=.85;p.lift=.18;p.liftPeak=.32;return;
     }
-    const sign=side(p.team),acf=trainingFactors(p.athlete.rating);
-    const miss=(this.random()-.5)*(i===0?.75:1.5)*(1.3-p.athlete.traits[4]*.11)/acf.window;
-    const short=alt&&!serving&&this.sport==='badminton'&&Math.abs(p.x)<2.8;
-    const targetX=serving?(this.sport==='tennis'?4.5:4.4):short?1.25:this.length*(alt?.82:.72);
-    const targetZ=serving?-Math.sign(p.z)*this.width*.50+aim*this.width*.30:aim*this.width*.99+miss;
-    const to={x:sign*(targetX+miss),z:targetZ};
-    const duration=dist(contact,to)/(this.sport==='tennis'?7.4:5.6)*(alt&&this.sport==='tennis'?1.25:1);
-    const speed=1+.14*clamp(charge,0,1)+(alt&&!short&&this.sport==='badminton'?.14:0);
-    this.launch(i,to,'rally',Math.max(1.6,duration/speed/(acf.power**.3)),this.sport==='badminton'?(short?1.9:alt?2.15:3.1):(alt?3.6:1.65),0,serving);
+    const sign=side(p.team),bad=this.sport==='badminton',netH=bad?1.53:.92;
+    const perfect=timingHit&&!serving&&!diveHit;
+    const missScale=diveHit?1.3:(i===0?(perfect?.16:.34):1.15)*(1.22-p.athlete.traits[4]*.10)/acf.window;
+    const miss=(this.random()-.5)*missScale;
+    const airborne=p.lift>.05||jumped;
+    let shotKind:ShotKind='clear',targetX=this.length*.72,height=bad?3.1:1.65,duration=1.4,drag=bad?.38:0;
+    const speedMod=(1+.18*clamp(charge,0,1)+(perfect?.10:0))*(acf.power**.3);
+    if(serving){
+      shotKind='serve';
+      if(bad){
+        targetX=alt?5.5:4.4;height=alt?3.25:2.55;drag=.35;
+      }else{
+        targetX=alt?5.4:4.5;height=alt?.95:1.45;
+      }
+    }else if(diveHit){
+      shotKind='dive';
+      targetX=bad?4.2:8.2;height=bad?2.85:2.65;drag=bad?.40:0;
+    }else if(bad){
+      const atNet=Math.abs(p.x)<2.45;
+      if(alt){
+        if((atNet&&!airborne)||(contact.y<1.22&&!airborne)){
+          shotKind='drop';
+          targetX=clamp(1.38+aimX*.55,1.05,2.25);drag=.48;
+          height=netClearanceHeight(contact.x,sign*targetX,contact.y,0,netH,.09,drag);
+        }else{
+          shotKind='smash';
+          contact.y=Math.max(contact.y,p.lift>.05?2.05+.35*Math.sin(Math.PI*clamp(p.lift/.52,0,1)):1.76);
+          targetX=clamp(4.25+aimX*1.15,2.8,this.length*.88);drag=.30;
+          height=Math.max(.08,netClearanceHeight(contact.x,sign*targetX,contact.y,0,netH,.10,drag));
+        }
+      }else if(charge>=.22||(Math.abs(p.x)<3.4&&aimX>.25)){
+        shotKind='drive';
+        targetX=clamp(4.7+aimX*1.35,3.1,this.length*.90);drag=.28;
+        height=Math.max(.42,netClearanceHeight(contact.x,sign*targetX,contact.y,0,netH,.18,drag));
+      }else{
+        shotKind='clear';
+        targetX=clamp(5.45-aimX*.85,4.3,this.length*.93);drag=.42;
+        height=3.15+.45*clamp(charge,0,1);
+      }
+    }else{
+      if(alt){
+        if(Math.abs(p.x)<4.8&&!airborne&&contact.y<1.35){
+          shotKind='drop';
+          targetX=clamp(3.3+aimX*1.0,2.4,4.8);
+          height=Math.max(.45,netClearanceHeight(contact.x,sign*targetX,contact.y,0,netH,.12,0));
+        }else{
+          shotKind='lob';
+          targetX=clamp(9.6-aimX*1.2,7.6,this.length*.92);
+          height=3.45;
+        }
+      }else if(airborne&&contact.y>1.45){
+        shotKind='smash';
+        contact.y=Math.max(contact.y,2.15);
+        targetX=clamp(8.5+aimX*1.8,6.0,this.length*.90);
+        height=Math.max(.12,netClearanceHeight(contact.x,sign*targetX,contact.y,0,netH,.14,0));
+      }else{
+        shotKind='drive';
+        targetX=clamp(8.8+aimX*2.1,6.2,this.length*.93);
+        height=Math.max(.68-.22*clamp(charge,0,1),netClearanceHeight(contact.x,sign*targetX,contact.y,0,netH,.18,0));
+      }
+    }
+    let targetZ=serving?-Math.sign(p.z)*this.width*.50+aimZ*this.width*.30:aimZ*this.width*.94+miss;
+    if(i===0&&!serving&&!diveHit)targetZ=clamp(targetZ,-this.width*.96,this.width*.96);
+    const to={x:sign*clamp(targetX+(i===0?miss*.25:miss),1.0,this.length*(i===0?.96:1.02)),z:targetZ};
+    const d=dist(contact,to);
+    if(serving)duration=Math.max(1.62,d/(bad?5.3:7.2));
+    else if(bad){
+      if(shotKind==='smash')duration=clamp(d/(p.lift>.05?15.8:12.6),.38,.58)/speedMod;
+      else if(shotKind==='drop')duration=clamp(d/6.8,.62,.88)/speedMod;
+      else if(shotKind==='drive')duration=clamp(d/10.2,.62,.94)/speedMod;
+      else if(shotKind==='dive')duration=clamp(d/5.4,1.24,1.48);
+      else duration=clamp(d/6.2,1.18,1.54)/speedMod;
+    }else{
+      if(shotKind==='smash')duration=clamp(d/16.5,.50,.72)/speedMod;
+      else if(shotKind==='drop')duration=clamp(d/9.2,.72,.94)/speedMod;
+      else if(shotKind==='lob')duration=clamp(d/7.8,1.28,1.55)/speedMod;
+      else duration=clamp(d/12.2,.76,1.12)/speedMod;
+    }
+    this.launch(i,to,'rally',duration,height,0,serving,drag,shotKind,perfect);
     if(!serving){
       this.flight!.from={x:contact.x,z:contact.z};this.flight!.startY=contact.y;
       this.ball={...this.flight!.from,y:this.flight!.startY};
     }
-    this.serveFlight=false;this.prepared=null;this.message=p.team===1?'看落点圆环移动，可提前按一下 F 备拍':'回球过网';
+    this.serveFlight=false;this.prepared=null;
+    const cues:Record<ShotKind,string>={
+      serve:'发球过网',clear:perfect?'精准高远球！':'高远球压底线',drive:perfect?'快速平抽！':'平抽球过网',
+      drop:perfect?'贴网轻吊！':'轻吊网前',smash:p.lift>.05?'跳起扣杀！！':'重杀过网！',dive:'鱼跃救球！高挑过渡',lob:'挑高球！'
+    };
+    this.message=p.team===1?(shotKind==='smash'?'注意！对手扣杀 · 移到红圈可按空格救球':'看落点圆环移动 · F 平抽高远 / 空格轻吊扣杀'):cues[shotKind];
   }
   private restart(i:number,x:number,z:number,label:string){
     this.players[i].x=x;this.players[i].z=z;this.take(i);this.waiting=1.1;this.message=label;
@@ -180,7 +277,9 @@ export class SportsMatch {
     const off=(.9-Math.min(.9,charge))*3;
     const error=(this.random()-.5)*1.6/(factor.window*(.75+.085*p.athlete.traits[4]));
     const to={x:p.x+(target.x-p.x)*ratio,z:p.z+(target.z-p.z)*ratio+error+off};
-    this.launch(i,to,'shot',Math.max(.75,dist(p,to)/18),.9,.22);
+    const driven=charge>=.72;
+    this.launch(i,to,'shot',Math.max(driven?.58:.75,dist(p,to)/(driven?23:18)),driven?.55:.9,.22);
+    if(i===0&&driven)this.message='大力低平重炮！';
   }
   private defenderDistance(p:Competitor){
     let gap=Infinity;
@@ -202,7 +301,7 @@ export class SportsMatch {
     const angle=this.random()*Math.PI*2,offset=good?.035:.23;
     const to={x:hoop.x+Math.cos(angle)*offset,z:hoop.z+Math.sin(angle)*offset};
     this.launch(i,to,'shot',1.25+Math.min(distance,12)*.065,1.25+Math.min(distance,12)*.19,3.05);
-    p.lift=.55;this.attempts[p.team]++;
+    p.lift=.55;p.liftPeak=.85;this.attempts[p.team]++;
     this.message=(p.team?'对方':'我方')+(basketValue(p)===3?'三分出手':'两分出手');
   }
   action(charge:number,alt:boolean,input:SportInput){
@@ -215,13 +314,41 @@ export class SportsMatch {
         if(p.distance>=25){p.split=this.time;this.splash.push(0);this.message='已蹬壁 · 游回出发端触壁';}
       }else if(!alt&&this.swimStarted){this.stroke=Math.min(1,this.stroke+.38);p.energy=Math.max(.18,p.energy-.025*trainingFactors(p.athlete.rating).fatigue);}
     }else if(this.net){
-      if(this.owner===0)this.racket(0,alt,input.dz,charge);
+      if(this.owner===0)this.racket(0,alt,input.dz,charge,input.dx,false,false,false);
       else if(this.flight&&this.players[this.flight.hitter].team===1){
-        this.prepared={alt,aim:input.dz,charge};this.message='已备拍 · 移到落点附近就会回击';
+        const f=this.flight,reach=2.10*trainingFactors(p.athlete.rating).window,dBall=dist(p,this.ball);
+        const diveRange=this.sport==='tennis'?4.2:3.45,lateBall=f.age/f.duration>.54||this.ball.y<1.15;
+        if(alt&&p.cool<=0&&p.dive<=0&&dBall>reach&&dBall<=diveRange&&lateBall&&this.ball.x<.4){
+          const step=Math.min(dBall*.72,1.65),dx=this.ball.x-p.x,dz=this.ball.z-p.z,len=Math.max(.01,Math.hypot(dx,dz));
+          p.x=clamp(p.x+dx/len*step,-this.length-1,-.28);p.z=clamp(p.z+dz/len*step,-this.width-.8,this.width+.8);
+          p.dive=.52;p.lift=0;p.energy=Math.max(.15,p.energy-.09);
+          this.racket(0,false,input.dz,0,input.dx,false,false,true);
+          if(this.flight?.hitter===0)return;
+        }
+        const wantJump=alt&&p.lift<=0&&p.dive<=0&&p.cool<=0&&
+          (Math.abs(p.x)>=(this.sport==='tennis'?4.2:2.15)||this.ball.y>1.35);
+        if(wantJump){p.lift=.52;p.liftPeak=this.sport==='tennis'?.95:1.08;p.energy=Math.max(.15,p.energy-.04);}
+        const jumped=wantJump||p.lift>.06;
+        this.prepared={alt,aimX:input.dx,aimZ:input.dz,charge,time:this.time,jumped};
+        this.racket(0,alt,input.dz,charge,input.dx,true,jumped,false);
+        if(this.prepared)this.message=wantJump?'起跳蓄势扣杀！':alt?'已备拍 · 网前轻吊 / 后场扣杀':'已备拍 · 移到落点附近就会回击';
       }
     }
-    else if(alt&&p.cool<=0){p.boost=.7;p.cool=1.3;p.lift=this.sport==='basketball'?.55:0;p.blocking=p.lift;}
-    else if(!alt&&this.owner===0)this.ballAction(0,charge,input.dz||this.lastAim.z,input.dx||this.lastAim.x);
+    else if(alt&&p.cool<=0){
+      const jump=this.sport==='basketball'&&this.owner!==0;
+      p.boost=jump?.45:.7;p.cool=jump?1.05:1.25;p.lift=jump?.55:0;p.liftPeak=.85;p.blocking=p.lift;
+    }else if(!alt&&this.owner===0)this.ballAction(0,charge,input.dz||this.lastAim.z,input.dx||this.lastAim.x);
+    else if(!alt&&this.owner!==0&&p.cool<=0){
+      const aimX=input.dx||this.lastAim.x,aimZ=input.dz||this.lastAim.z,len=Math.max(.01,Math.hypot(aimX,aimZ));
+      const lunge=this.sport==='football'?1.2:.75;
+      p.x=clamp(p.x+aimX/len*lunge,this.sport==='basketball'?-.6:-this.length-1,this.length+1);
+      p.z=clamp(p.z+aimZ/len*lunge,-this.width-.8,this.width+.8);
+      p.boost=.28;p.cool=this.sport==='football'?.78:.92;
+      const holder=this.owner>=0?this.players[this.owner]:null,reach=this.sport==='football'?1.35:1.22;
+      if(holder&&holder.team!==0&&dist(p,holder)<=reach){
+        this.take(0);this.message=this.sport==='football'?'抢断成功！':'抄截成功！';
+      }else this.message=this.sport==='football'?'上抢未果':'伸手掏球未中';
+    }
   }
   private swim(dt:number,input:SportInput){
     const p0=this.players[0];
@@ -258,7 +385,11 @@ export class SportsMatch {
         Math.abs(this.ball.x)<1.98||this.players.length===4&&Math.abs(this.ball.x)>5.94));
       if(f.kind!=='bounce'&&(outside||wrongServe)){this.failedRally(f);return;}
       if(this.sport==='tennis'&&f.kind!=='bounce'){
-        this.flight={...f,kind:'bounce',serve:false,age:0,startY:0,endY:0,duration:1.28,height:1.15,from:{...this.ball},to:{x:this.ball.x+side(p.team)*2,z:this.ball.z}};
+        const sk=f.shotKind;
+        const bDur=sk==='smash'?.70:sk==='drop'?.62:sk==='lob'?1.35:sk==='drive'?.92:1.22;
+        const bHt=sk==='smash'?.82:sk==='drop'?.52:sk==='lob'?1.42:sk==='drive'?.88:1.12;
+        const bLen=sk==='drop'?.95:sk==='lob'?1.45:2.25;
+        this.flight={...f,kind:'bounce',serve:false,age:0,startY:0,endY:0,duration:bDur,height:bHt,drag:0,from:{...this.ball},to:{x:clamp(this.ball.x+side(p.team)*bLen,-this.length-.8,this.length+.8),z:this.ball.z}};
       }else{
         if(p.team===0)this.winners++;
         this.point(p.team);
@@ -305,28 +436,37 @@ export class SportsMatch {
     if(this.rank)return;
     if(this.waiting>0){this.waiting-=dt;return;}
     this.time+=dt;
-    this.players.forEach(p=>{p.moving=false;p.cool=Math.max(0,p.cool-(this.sport==='swim'?0:dt));p.boost=Math.max(0,p.boost-dt);p.lift=Math.max(0,p.lift-dt);p.blocking=Math.max(0,p.blocking-dt);});
+    this.players.forEach(p=>{p.moving=false;p.cool=Math.max(0,p.cool-(this.sport==='swim'?0:dt));p.boost=Math.max(0,p.boost-dt);p.lift=Math.max(0,p.lift-dt);p.dive=Math.max(0,p.dive-dt);p.blocking=Math.max(0,p.blocking-dt);});
     if(this.sport==='swim'){this.swim(dt,input);return;}
     const me=this.players[0],goal=this.sport==='football';
     if(this.net&&this.owner===0){this.trackOwner();return;}
-    if(input.dx||input.dz){
+    if((input.dx||input.dz)&&me.dive<=0){
       this.lastAim={x:input.dx,z:input.dz};
-      this.move(me,{x:me.x+input.dx,z:me.z+input.dz},(goal?8.6:5.1)*(me.boost>0?1.75:1),dt);
+      const baseSpeed=goal?8.6:this.net?5.45:5.1;
+      this.move(me,{x:me.x+input.dx,z:me.z+input.dz},baseSpeed*(me.boost>0?1.75:1),dt);
     }
+    if(this.aiReact>0)this.aiReact=Math.max(0,this.aiReact-dt);
     const holder=this.players[this.owner],target=this.flight?.to??this.ball;
     this.decision-=dt;this.possessionTime+=dt;
     const nearest=[0,1].map(t=>this.players.reduce((best,p,i)=>p.team!==t||goal&&p.slot===4?best:best<0||dist(p,target)<dist(this.players[best],target)?i:best,-1));
     for(let i=1;i<this.players.length;i++){
       const p=this.players[i],sign=side(p.team);
       if(this.net){
-        if(this.owner===i){if(this.decision<=0)this.racket(i,false,(this.random()-.5)*1.35);continue;}
+        if(this.owner===i){if(this.decision<=0)this.racket(i,this.random()<.2,(this.random()-.5)*1.35);continue;}
         if(this.owner>=0)continue;
         let dest:Point={x:-sign*this.length*.67,z:p.slot===0?-.4*this.width:.4*this.width};
         const receiving=this.flight&&this.players[this.flight.hitter].team!==p.team;
-        if(receiving&&nearest[p.team]===i)dest=target;
-        this.move(p,dest,4.3+.22*p.athlete.traits[3],dt);
-        if(receiving&&this.ball.x*sign<0&&this.ball.y<2.15&&Math.abs(p.x-this.ball.x)<1.3&&(!this.flight!.serve||this.sport!=='tennis'))
-          this.racket(i,this.random()<.17,(this.random()-.5)*2);
+        if(receiving&&nearest[p.team]===i&&(p.team===0||this.aiReact<=0))dest=target;
+        const netSpeed=this.sport==='tennis'?4.35:3.20;
+        this.move(p,dest,netSpeed+.19*p.athlete.traits[3],dt);
+        if(receiving&&this.ball.x*sign<0&&this.ball.y<2.65&&dist(p,this.ball)<1.48*trainingFactors(p.athlete.rating).window&&(!this.flight!.serve||this.sport!=='tennis')){
+          const reach=dist(p,this.ball);
+          const stretched=reach>1.05||p.energy<.42;
+          const aiAlt=!stretched&&(Math.abs(p.x)<2.5?this.random()<.34:(this.ball.y>1.72&&p.energy>.55&&this.random()<.26+.003*(p.athlete.rating-50)));
+          if(aiAlt&&Math.abs(p.x)>=2.5){p.lift=.46;p.liftPeak=.92;}
+          const aimZ=stretched?(this.random()-.5)*1.1:(this.random()-.5)*1.9;
+          this.racket(i,aiAlt,aimZ,stretched?.1:.45,stretched?-.5:(this.random()-.5)*1.2);
+        }
         continue;
       }
 
@@ -347,15 +487,15 @@ export class SportsMatch {
       this.move(p,dest,goal?6.1:this.owner===i?2.7:3.3,dt);
       if(!goal&&p.cool===0&&p.team!==this.players[this.lastHit].team&&this.flight?.kind==='shot'&&this.flight.age>.055&&dist(p,this.ball)<1.45){
         p.cool=1.4;
-        if(this.random()<.16+.055*p.athlete.traits[3])p.blocking=p.lift=.35;
+        if(this.random()<.16+.055*p.athlete.traits[3]){p.blocking=p.lift=.35;p.liftPeak=.85;}
       }
     }
     for(const p of this.players){
-      const cost=p.boost>0?.24:p.moving?.016:0;
+      const cost=p.boost>0?.24:p.moving?(this.net&&p.team===1?.042:.016):0;
       p.energy=clamp(p.energy+dt*(cost?-cost*trainingFactors(p.athlete.rating).fatigue*(1.3-.1*p.athlete.traits[1]):.085),.15,1);
     }
     if(this.net){
-      if(this.prepared)this.racket(0,this.prepared.alt,this.prepared.aim,this.prepared.charge);
+      if(this.prepared)this.racket(0,this.prepared.alt,this.prepared.aimZ,this.prepared.charge,this.prepared.aimX,this.time-this.prepared.time<.24,this.prepared.jumped&&me.lift>.05,false);
       this.advanceFlight(dt);return;
     }
     if(this.owner>=0){

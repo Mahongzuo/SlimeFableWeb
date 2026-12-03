@@ -1,0 +1,66 @@
+[
+ {
+  "mode": "front",
+  "damage": 5,
+  "guard": 90.1,
+  "aura": 0,
+  "events": [
+   "block"
+  ],
+  "labels": [
+   "30"
+  ],
+  "sounds": [
+   "cast",
+   "contact"
+  ]
+ },
+ {
+  "mode": "rear",
+  "damage": 30,
+  "guard": 100,
+  "aura": 0,
+  "events": [
+   "hit"
+  ],
+  "labels": [
+   "30"
+  ],
+  "sounds": [
+   "cast",
+   "contact"
+  ]
+ },
+ {
+  "mode": "break",
+  "damage": 30,
+  "guard": 0,
+  "aura": 0,
+  "events": [
+   "break"
+  ],
+  "labels": [
+   "30"
+  ],
+  "sounds": [
+   "cast",
+   "contact"
+  ]
+ },
+ {
+  "mode": "dodge",
+  "damage": 0,
+  "guard": 100,
+  "aura": 0,
+  "events": [
+   "perfect"
+  ],
+  "labels": [
+   "30"
+  ],
+  "sounds": [
+   "cast",
+   "contact"
+  ]
+ }
+]

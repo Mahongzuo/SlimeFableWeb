@@ -1,0 +1,4 @@
+html.desktop-camera-look,
+html.desktop-camera-look * {
+  cursor: none !important;
+}

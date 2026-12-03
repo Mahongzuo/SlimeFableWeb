@@ -30,6 +30,7 @@ export class MagicRuntime {
   private age = 0;
   private pulse = 0;
   private pulseCount = 0;
+  private collapseDamage = 0;
   private held = false;
   private released = false;
   private channelTime = 0;
@@ -128,7 +129,7 @@ export class MagicRuntime {
     }
     this.cancel();
     this.ult = def;
-    this.age = this.pulseCount = 0;
+    this.age = this.pulseCount = this.collapseDamage = 0;
     this.center.copy(this.point);
     if (def.element === 0 && !def.range) this.center.fromArray(this.actor.position);
     this.released = false;
@@ -139,7 +140,7 @@ export class MagicRuntime {
     if (def.element === 0) {
       this.skipTimeUp = true;
       this.setTime('frozen');
-      this.actor.magicHit(asVec(this.center), def);
+      this.actor.magicHit(asVec(this.center), {...def, feedbackBeat:'pulse'});
     }
     return def.element !== 3;
   }
@@ -197,6 +198,21 @@ export class MagicRuntime {
       const along = (screen.x-this.cutStart.x)*camera.aspect*axis.x + (screen.y-this.cutStart.y)*axis.y;
       return along >= -margin && along <= length+margin;
     };
+    // Follow the visible stroke. Ignore bare ground and anything beyond the spell.
+    if(this.actor.scenery){
+      const sample=new THREE.Vector2(),far=new THREE.Vector3(),point=new THREE.Vector3();
+      const eye=asVec(camera.position),limit=camera.position.distanceTo(this.tip)+reach;
+      let previous:THREE.Vector3|undefined;
+      for(let i=0;i<=16;i++){
+        ray.setFromCamera(sample.lerpVectors(this.cutStart,end,i/16),camera);
+        const hit=this.actor.scenery.trace(eye,asVec(ray.ray.at(limit,far)),.01);
+        if(!hit||point.fromArray(hit.point).distanceTo(this.tip)>reach)continue;
+        if(point.y<=(this.actor.world.terrain(point.x,point.z)??-Infinity)+.1||previous&&previous.distanceTo(point)<.85)continue;
+        this.actor.scenery.contact(hit.point,hit.direction,this.ult.element,true);
+        if(previous)break;
+        previous=point.clone();
+      }
+    }
     this.environment?.cut(plane,this.tip,reach,withinStroke);
     this.actor.magicCutHit(plane,this.ult,asVec(this.tip),reach,withinStroke);
     this.cutDragging = this.cutting = false;
@@ -215,6 +231,7 @@ export class MagicRuntime {
     if (phase === 'release') {
       if (element === 5) {
         const power = Math.min(1,this.channelTime / 1.15);
+        this.actor.scenery?.area(asVec(this.point),1.15+power,element,true);
         this.environment?.apply('smash',this.point,1.15+power, .35+.65*power,this.direction);
         this.actor.slashVfx.spawnBurst(asVec(this.point),5,22,2.2);
       }
@@ -226,6 +243,13 @@ export class MagicRuntime {
     this.channelPulse -= dt;
     const width = 1 + Math.min(.6,this.channelTime * .32);
     if (element !== 3 || this.channelPulse <= 0) fx.channel(element,this.tip,this.point,dt);
+    if(element<4&&this.channelPulse<=0&&this.actor.scenery){
+      const end=this.point.clone().addScaledVector(this.direction,.14);
+      const hit=this.actor.scenery.trace(asVec(this.tip),asVec(end),.025);
+      if(hit&&hit.point[1]>(this.actor.world.terrain(hit.point[0],hit.point[2])??-Infinity)+.09)
+        this.actor.scenery.contact(hit.point,hit.direction,element);
+      if(element!==3)this.channelPulse=.28;
+    }
     if (element === 3 && this.channelPulse <= 0) {
       this.environment?.apply('volt',this.point,1.6,1,this.direction);
       this.channelPulse = .38;
@@ -274,8 +298,12 @@ export class MagicRuntime {
     if (def.element === 3) { if (this.age > 2) this.ult = undefined; return; }
     const wind = def.element === 1;
     if (this.released) {
-      if (this.age >= this.pulse) {
-        if (!wind) this.environment?.apply('burst',this.center,4,1);
+      if (wind ? this.age >= this.pulse : this.fx.hole.phase==='burst') {
+        if (!wind) {
+          this.environment?.apply('burst',this.center,4,1);
+          if (this.collapseDamage>0)
+            this.actor.magicHit(asVec(this.center),{...def, damage:this.collapseDamage, feedbackBeat:'finish'});
+        }
         this.ult = undefined;
       }
       return;
@@ -292,7 +320,11 @@ export class MagicRuntime {
       if (this.pulse <= 0 && this.pulseCount < (def.multiHits ?? 3)) {
         const hits = def.multiHits ?? 3;
         const damage = Math.round(def.damage * (this.pulseCount+1) / hits) - Math.round(def.damage * this.pulseCount / hits);
-        this.actor.magicHit(asVec(this.center),{...def, damage});
+        // Set aside part of each earned black-hole tick for the visible collapse, including early releases.
+        const reserve=wind?0:Math.floor(damage*.35);
+        this.collapseDamage+=reserve;
+        this.actor.magicHit(asVec(this.center),{...def, damage:damage-reserve,
+          feedbackBeat:wind&&this.pulseCount+1===hits?'finish':'pulse'});
         this.pulseCount++; this.pulse = .5;
       }
     }

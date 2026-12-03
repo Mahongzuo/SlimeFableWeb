@@ -926,6 +926,7 @@ interface SlashSlot {
   element: number;
   origin: Vec;
   forward: Vec;
+  tracking?: Vec;
   traj: SwingTrajectory;
   duration: number;
   elapsed: number;
@@ -1274,10 +1275,10 @@ export class SlashVfxSystem {
     pair.coreMat.uniforms.uFade.value = 1;
   }
 
-  playSwing(element: number, comboIndex: number, origin: Vec, forward: Vec, durationSeconds: number) {
+  playSwing(element: number, comboIndex: number, origin: Vec, forward: Vec, durationSeconds: number, tracking?:Vec) {
     const el = clamp(Math.floor(element), 0, ELEMENT_SLASH_STYLES.length - 1);
     if (FORM_ONLY[el]) {
-      this.forms.play(el, comboIndex, origin, forward, clamp(durationSeconds, 0.16, 0.42));
+      this.forms.play(el, comboIndex, origin, forward, clamp(durationSeconds, 0.16, 0.42),{tracking});
       return;
     }
     const style = ELEMENT_SLASH_STYLES[el];
@@ -1291,6 +1292,7 @@ export class SlashVfxSystem {
     slot.element = el;
     slot.origin = [...origin];
     slot.forward = [forward[0] / fl, 0, forward[2] / fl];
+    slot.tracking = tracking;
     slot.traj = traj;
     slot.duration = clamp(durationSeconds, 0.16, 0.42);
     slot.elapsed = 0;
@@ -1447,6 +1449,13 @@ export class SlashVfxSystem {
       s.elapsed += dt;
 
       if (followOrigin && s.elapsed <= s.duration) {
+        if(s.tracking){
+          s.forward=s.tracking;
+          const glintR=(SLASH_CONFIG.hiltRadius+SLASH_CONFIG.bladeLength*.78)*s.traj.scale;
+          s.glintMesh.position.set(followOrigin[0]+s.forward[0]*glintR,followOrigin[1]+SLASH_CONFIG.heightOffset+(s.traj.isFinisher?.34:.16),followOrigin[2]+s.forward[2]*glintR);
+          s.glintMesh.rotation.y=Math.atan2(s.forward[0],s.forward[2]);
+          s.ringMesh.position.set(followOrigin[0],followOrigin[1]+.08,followOrigin[2]);
+        }
         s.origin[0] = followOrigin[0];
         s.origin[1] = followOrigin[1];
         s.origin[2] = followOrigin[2];

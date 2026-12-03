@@ -1,0 +1,444 @@
+{
+  "liveBuild": "home-B6gNs8de.js",
+  "fixture": "Seeded unlocked forms and shortened travel. Normal invite, Q and pause. Real combat clock. Central alpha sampled every 4 pixels.",
+  "runs": [
+    {
+      "form": "phoebe",
+      "bundle": "http://127.0.0.1:5278/assets/home-B6gNs8de.js",
+      "release": [
+        true,
+        1,
+        1
+      ],
+      "view": [
+        1280,
+        720
+      ],
+      "reducedMotion": false,
+      "probes": [
+        {
+          "form": "phoebe",
+          "cast": {
+            "form": "phoebe",
+            "elapsed": 0.65,
+            "duration": 8.1
+          },
+          "canvas": [
+            1280,
+            720
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 27540,
+          "checksum": 861873747
+        },
+        {
+          "form": "phoebe",
+          "cast": {
+            "form": "phoebe",
+            "elapsed": 3.4300000000000006,
+            "duration": 8.1
+          },
+          "canvas": [
+            1280,
+            720
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 27547,
+          "checksum": 1154305900
+        },
+        {
+          "form": "phoebe",
+          "cast": {
+            "form": "phoebe",
+            "elapsed": 5.379999999999999,
+            "duration": 8.1
+          },
+          "canvas": [
+            1280,
+            720
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 27576,
+          "checksum": 1136242936,
+          "pausePreservedAllPixels": true
+        },
+        {
+          "form": "phoebe",
+          "cast": {
+            "form": "phoebe",
+            "elapsed": 7.9,
+            "duration": 8.1
+          },
+          "canvas": [
+            1280,
+            720
+          ],
+          "center": 0,
+          "edge": 136,
+          "coverage": 27540,
+          "checksum": 1611320702
+        }
+      ]
+    },
+    {
+      "form": "guardian",
+      "bundle": "http://127.0.0.1:5278/assets/home-B6gNs8de.js",
+      "release": [
+        true,
+        1,
+        1
+      ],
+      "view": [
+        844,
+        390
+      ],
+      "reducedMotion": false,
+      "probes": [
+        {
+          "form": "guardian",
+          "cast": {
+            "form": "guardian",
+            "elapsed": 0.77,
+            "duration": 3.54
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 251,
+          "coverage": 9898,
+          "checksum": 1144782271
+        },
+        {
+          "form": "guardian",
+          "cast": {
+            "form": "guardian",
+            "elapsed": 1.66,
+            "duration": 3.54
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9898,
+          "checksum": 1200250976
+        },
+        {
+          "form": "guardian",
+          "cast": {
+            "form": "guardian",
+            "elapsed": 1.98,
+            "duration": 3.54
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9898,
+          "checksum": 1217249519
+        },
+        {
+          "form": "guardian",
+          "cast": {
+            "form": "guardian",
+            "elapsed": 2.38,
+            "duration": 3.54
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9898,
+          "checksum": 1211029835,
+          "pausePreservedAllPixels": true
+        },
+        {
+          "form": "guardian",
+          "cast": {
+            "form": "guardian",
+            "elapsed": 3.3999999999999995,
+            "duration": 3.54
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 96,
+          "coverage": 9800,
+          "checksum": 422876289
+        }
+      ]
+    },
+    {
+      "form": "florolo",
+      "bundle": "http://127.0.0.1:5278/assets/home-B6gNs8de.js",
+      "release": [
+        true,
+        1,
+        1
+      ],
+      "view": [
+        390,
+        844
+      ],
+      "reducedMotion": false,
+      "probes": [
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 0.73,
+            "duration": 3.9
+          },
+          "canvas": [
+            390,
+            844
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9952,
+          "checksum": 1072237352
+        },
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 1.17,
+            "duration": 3.9
+          },
+          "canvas": [
+            390,
+            844
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9952,
+          "checksum": 1073819883
+        },
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 1.6599999999999997,
+            "duration": 3.9
+          },
+          "canvas": [
+            390,
+            844
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9964,
+          "checksum": 1078863350
+        },
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 2.1,
+            "duration": 3.9
+          },
+          "canvas": [
+            390,
+            844
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9964,
+          "checksum": 1079734163
+        },
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 2.79,
+            "duration": 3.9
+          },
+          "canvas": [
+            390,
+            844
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9968,
+          "checksum": 1079656527,
+          "pausePreservedAllPixels": true
+        },
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 3.75,
+            "duration": 3.9
+          },
+          "canvas": [
+            390,
+            844
+          ],
+          "center": 0,
+          "edge": 116,
+          "coverage": 9758,
+          "checksum": 437947991
+        }
+      ]
+    },
+    {
+      "form": "florolo",
+      "bundle": "http://127.0.0.1:5278/assets/home-B6gNs8de.js",
+      "release": [
+        true,
+        1,
+        1
+      ],
+      "view": [
+        844,
+        390
+      ],
+      "reducedMotion": true,
+      "probes": [
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 0.73,
+            "duration": 3.9
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9906,
+          "checksum": 1078175031
+        },
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 1.17,
+            "duration": 3.9
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9906,
+          "checksum": 1079475598
+        },
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 1.6599999999999997,
+            "duration": 3.9
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9910,
+          "checksum": 1086801787
+        },
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 2.1,
+            "duration": 3.9
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9910,
+          "checksum": 1086137535
+        },
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 2.79,
+            "duration": 3.9
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 255,
+          "coverage": 9910,
+          "checksum": 1085335724
+        },
+        {
+          "form": "florolo",
+          "cast": {
+            "form": "florolo",
+            "elapsed": 3.75,
+            "duration": 3.9
+          },
+          "canvas": [
+            844,
+            390
+          ],
+          "center": 0,
+          "edge": 116,
+          "coverage": 9814,
+          "checksum": 445765743
+        }
+      ]
+    }
+  ],
+  "isolatedCanvasCpu": {
+    "samples": [
+      {
+        "form": "phoebe",
+        "frames": 242,
+        "screenPixels": 1040400,
+        "afterClearPixels": 1,
+        "samePixels": true,
+        "p50Ms": 0.10000000009313226,
+        "p95Ms": 0.20000000018626451,
+        "hidden": true
+      },
+      {
+        "form": "guardian",
+        "frames": 106,
+        "screenPixels": 1040400,
+        "afterClearPixels": 1,
+        "samePixels": true,
+        "p50Ms": 0,
+        "p95Ms": 0.10000000009313226,
+        "hidden": true
+      },
+      {
+        "form": "florolo",
+        "frames": 116,
+        "screenPixels": 1040400,
+        "afterClearPixels": 1,
+        "samePixels": true,
+        "p50Ms": 0,
+        "p95Ms": 0.19999999972060323,
+        "hidden": true
+      }
+    ],
+    "remaining": 0
+  }
+}

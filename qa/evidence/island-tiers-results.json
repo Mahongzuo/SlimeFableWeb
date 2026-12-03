@@ -1,0 +1,182 @@
+[
+  {
+    "size": [
+      1280,
+      720
+    ],
+    "id": "guardian",
+    "tier": "nightmare",
+    "moves": [
+      "cage",
+      "crown",
+      "fault",
+      "fin",
+      "flake",
+      "shard",
+      "wall"
+    ],
+    "hp": [
+      865,
+      950,
+      0,
+      900,
+      700,
+      1500
+    ]
+  },
+  {
+    "size": [
+      1280,
+      720
+    ],
+    "id": "guardian",
+    "tier": "medium",
+    "moves": [
+      "bell",
+      "needle",
+      "ridge"
+    ],
+    "hp": [
+      1150,
+      950,
+      424,
+      900,
+      700,
+      1500
+    ]
+  },
+  {
+    "size": [
+      1280,
+      720
+    ],
+    "id": "phoebe",
+    "tier": "nightmare",
+    "moves": [
+      "comet",
+      "cross",
+      "prism",
+      "saber",
+      "star",
+      "sun",
+      "wheel"
+    ],
+    "hp": [
+      343,
+      950,
+      0,
+      900,
+      700,
+      1500
+    ]
+  },
+  {
+    "size": [
+      1280,
+      720
+    ],
+    "id": "phoebe",
+    "tier": "medium",
+    "moves": [
+      "blade",
+      "lance",
+      "mirror"
+    ],
+    "hp": [
+      1150,
+      950,
+      468,
+      900,
+      700,
+      1500
+    ]
+  },
+  {
+    "size": [
+      1280,
+      720
+    ],
+    "id": "florolo",
+    "tier": "nightmare",
+    "moves": [
+      "bud",
+      "current",
+      "eclipse",
+      "feather",
+      "lotus",
+      "moth",
+      "string"
+    ],
+    "hp": [
+      744,
+      950,
+      0,
+      900,
+      700,
+      1500
+    ]
+  },
+  {
+    "size": [
+      1280,
+      720
+    ],
+    "id": "florolo",
+    "tier": "medium",
+    "moves": [
+      "crescent",
+      "lily",
+      "thorn"
+    ],
+    "hp": [
+      1150,
+      950,
+      489,
+      900,
+      700,
+      1500
+    ]
+  },
+  {
+    "size": [
+      390,
+      844
+    ],
+    "id": "guardian",
+    "tier": "hard",
+    "moves": [
+      "bell",
+      "needle",
+      "ridge"
+    ],
+    "hp": [
+      1150,
+      950,
+      376,
+      900,
+      700,
+      1500
+    ]
+  },
+  {
+    "size": [
+      852,
+      393
+    ],
+    "id": "phoebe",
+    "tier": "medium",
+    "moves": [
+      "blade",
+      "lance",
+      "mirror"
+    ],
+    "hp": [
+      1150,
+      950,
+      468,
+      900,
+      700,
+      1500
+    ]
+  }
+]

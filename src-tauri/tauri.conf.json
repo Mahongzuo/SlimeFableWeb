@@ -22,7 +22,7 @@
     "resources": { "notices/": "notices/" },
     "windows": {
       "webviewInstallMode": { "type": "offlineInstaller" },
-      "nsis": { "installMode": "currentUser", "languages": ["SimpChinese", "English"] }
+      "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico", "languages": ["SimpChinese", "English"] }
     },
     "macOS": { "minimumSystemVersion": "14.0", "signingIdentity": "-" }
   }

@@ -1,0 +1,63 @@
+{
+  "fixture": "Isolated save with Phoebe already won once and selected. Travel shortened; keyboard, combat, swimming and worker mesh are live.",
+  "date": "2026-12-03",
+  "homeBundle": "http://127.0.0.1:5278/assets/home-CidzCDuS.js",
+  "activities": {
+    "badminton": {
+      "lobby": {
+        "form": "slime",
+        "humanoid": false,
+        "softBody": true,
+        "mesh": 5676,
+        "saved": "phoebe"
+      },
+      "playing": {
+        "form": "slime",
+        "humanoid": false,
+        "softBody": true,
+        "mesh": 6600,
+        "saved": "phoebe"
+      },
+      "touches": 1,
+      "exit": {
+        "form": "phoebe",
+        "humanoid": true,
+        "softBody": false,
+        "mesh": 6888,
+        "saved": "phoebe"
+      }
+    },
+    "voyage": {
+      "launch": {
+        "form": "slime",
+        "humanoid": false,
+        "softBody": true,
+        "mesh": 4752,
+        "saved": "phoebe"
+      },
+      "deck": {
+        "form": "slime",
+        "humanoid": false,
+        "softBody": true,
+        "mesh": 4788,
+        "saved": "phoebe"
+      },
+      "helm": {
+        "form": "slime",
+        "humanoid": false,
+        "softBody": true,
+        "mesh": 4776,
+        "saved": "phoebe"
+      },
+      "speed": 0.39842968831973496,
+      "land": {
+        "form": "phoebe",
+        "humanoid": true,
+        "softBody": false,
+        "mesh": 6528,
+        "saved": "phoebe"
+      }
+    }
+  },
+  "errors": []
+}

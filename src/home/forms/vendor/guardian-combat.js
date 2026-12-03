@@ -1,0 +1,40 @@
+export const spells = {
+  // Player taps chain on recovery. The visitor still casts the original light spell.
+  slash1: { title:"点星", wind:.18, recover:.19, cd:0, damage:48, speed:9 },
+  slash2: { title:"横弦", wind:.21, recover:.19, cd:0, damage:53, speed:9.6 },
+  slash3: { title:"挑月", wind:.26, recover:.21, cd:0, damage:62, speed:10 },
+  slash4: { title:"坠霜", wind:.38, recover:.32, cd:0, damage:101, speed:11 },
+  light: {
+    title: "鸣金",
+    wind: 0.38,
+    cd: 0.8,
+    damage: 66,
+    speed: 9,
+    recover: 0.23,
+  },
+  heavy: {
+    title: "分光铃",
+    wind: 0.67,
+    cd: 2.7,
+    damage: 103,
+    speed: 8.6,
+    recover: 0.42,
+  },
+  skill: {
+    title: "落钟印",
+    wind: 0.52,
+    cd: 4.8,
+    damage: 155,
+    radius: 1.85,
+    recover: 0.55,
+  },
+  technique: { title:"双环回震", wind:.42, cd:7, damage:88, speed:5.6, recover:.4 },
+  ultimate: {
+    title: "三叠钟鸣",
+    wind: 0.96,
+    cd: 11,
+    damage: 148,
+    radius: 2.27,
+    recover: 0.83,
+  },
+};

@@ -9,6 +9,8 @@ import {VfxKit} from './vfx-kit';
 export interface SkillEffectCallbacks {
   getTargetPositions: () => Vec[];
   castWall?: (from: Vec, to: Vec) => Vec | undefined;
+  onWall?: (point:Vec,direction:Vec,def:SkillDef)=>void;
+  onBreath?: (origin:Vec,direction:Vec,length:number,radius:number,element:number)=>void;
   sweepProjectile?: (from:Vec,to:Vec)=>{point:Vec;wall:boolean}|undefined;
   blocked?: (from: Vec, to: Vec) => boolean;
   sampleTerrain: (x: number, z: number) => number | null;
@@ -900,6 +902,7 @@ export class SkillVfxSystem {
           const muzzle: Vec = [origin[0] + fx * .65, origin[1] + .52, origin[2] + fz * .65];
           const wall = cb.castWall([origin[0], origin[1] + .52, origin[2]], muzzle);
           if (wall) {
+            cb.onWall?.(wall,fwd,def);
             this.emitRadialBurst(wall, def.element, 28, 0.4, 3.2);
             cb.onSpawnBurst(wall, def.element, 12, 1.8);
             return;
@@ -1183,6 +1186,7 @@ export class SkillVfxSystem {
         if (used.has(i) || cb.blocked?.(cur, targets[i])) continue;
         const d = Math.hypot(targets[i][0] - cur[0], targets[i][2] - cur[2]);
         if (k === 0 && aimPoint && targets[i].every((v, j) => v === aimPoint[j]) && d <= def.range) { bestIdx = i; break; }
+        if(k===0&&def.feedbackBatch!==undefined&&aimPoint)continue;
         if (d < bestDist) { bestDist = d; bestIdx = i; }
       }
       if (bestIdx < 0) break;
@@ -1196,11 +1200,13 @@ export class SkillVfxSystem {
     }
 
     if (chainPts.length === 1) {
-      const end: Vec = [origin[0] + forward[0] * 5.2, origin[1] + 0.45, origin[2] + forward[2] * 5.2];
+      const far: Vec = [origin[0] + forward[0] * 5.2, origin[1] + 0.45, origin[2] + forward[2] * 5.2];
+      const wall=cb.castWall?.(chainPts[0],far),end=wall??far;
+      if(wall)cb.onWall?.(wall,forward,def);
       chainPts.push(end);
       this.emitRadialBurst(end, def.element, 55, 0.45, 5.2, 1.2, 3);
       cb.onSpawnBurst(end, def.element, 16, 2.6);
-      if (!cb.blocked?.(origin, end)) cb.onSkillHitArea(end, {...def, radius: 2.2}, false);
+      if (!wall&&!cb.blocked?.(origin, end)) cb.onSkillHitArea(end, {...def, radius: 2.2}, false);
     }
 
     const g = new T.Group();
@@ -1280,13 +1286,15 @@ export class SkillVfxSystem {
     this.root.add(cage);
 
     const totalStrikes = def.multiHits ?? 4;
+    const duration = def.duration ?? 1.55;
+    const strikeInterval = Math.min(.30,duration/totalStrikes);
     let struck = 0;
     let ambientAcc = 0;
     let lastSpot: Vec | null = null;
 
     this.fxList.push({
       age: 0,
-      life: def.duration ?? 1.55,
+      life: duration,
       update: (t, dt) => {
         const fade = t > 0.78 ? (1 - t) / 0.22 : Math.min(1, t / 0.10);
         rune.material.uniforms.uProgress.value = fade * 0.94;
@@ -1326,11 +1334,11 @@ export class SkillVfxSystem {
           });
         }
 
-        const want = Math.floor(t * totalStrikes) + 1;
+        const want = Math.floor(t * duration / strikeInterval) + 1;
         if (struck < Math.min(totalStrikes, want)) {
           const idx = struck++;
           const ang = (idx / totalStrikes) * Math.PI * 2 + 0.4;
-          const dist = idx === 0 ? 0 : R * 0.54;
+          const dist = idx === 0 || struck === totalStrikes ? 0 : R * 0.54;
           const sx = center[0] + Math.cos(ang) * dist;
           const sz = center[2] + Math.sin(ang) * dist;
           const sy = cb.sampleTerrain(sx, sz) ?? center[1];
@@ -1353,7 +1361,7 @@ export class SkillVfxSystem {
           this.spawnShockRing(spot, 0.35, 2.6, def.element, 0.32);
           this.emitRadialBurst(spot, def.element, 58, 0.45, 5.0, 2.6);
           cb.onSpawnBurst(spot, def.element, 18, 3.6);
-          cb.onSkillHitArea(spot, {...def, radius: R * 0.62, damage: Math.round(def.damage / totalStrikes * 1.4)}, idx === 0);
+          cb.onSkillHitArea(spot, {...def, feedbackBeat:struck===totalStrikes?'finish':'pulse', radius: R * 0.62, damage: Math.round(def.damage / totalStrikes * 1.4)}, idx === 0);
         }
       },
       dispose: () => {
@@ -1444,7 +1452,7 @@ export class SkillVfxSystem {
           ticks++;
           this.spawnShockRing(center, 0.25, def.radius * 0.98, 4, 0.42);
           cb.onSpawnBurst(center, def.element, 10, 2.5);
-          cb.onSkillHitArea(center, def, false);
+          cb.onSkillHitArea(center, {...def, feedbackBeat:ticks===totalTicks?'finish':'pulse'}, false);
         }
       },
       dispose: () => this.disposeGroup(g),
@@ -1592,7 +1600,8 @@ export class SkillVfxSystem {
           this.emitRadialBurst(p.pos, p.def.element, 64, 0.48, 4.6, 1.8);
         }
         cb.onSpawnBurst(p.pos, p.def.element, 20, 3.2);
-        if (!wall) cb.onSkillHitArea(p.pos, p.def, false);
+        if (wall) cb.onWall?.(p.pos,p.vel,p.def);
+        else cb.onSkillHitArea(p.pos, p.def, false);
         this.disposeGroup(p.mesh);
         this.projectiles.splice(i, 1);
       }

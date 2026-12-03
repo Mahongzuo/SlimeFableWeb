@@ -1,0 +1,28 @@
+{
+  "held": 0,
+  "heldPelvis": 0,
+  "release": {
+    "action": "dodge",
+    "broken": 2.45,
+    "damage": 282
+  },
+  "firstQuarter": 2.9352455829364956,
+  "peak": 2.9514386138442994,
+  "vertical": 0.0921406060930896,
+  "remainingBroken": 0.4500000000000038,
+  "clock": {
+    "season": 3,
+    "date": "2026-12-02",
+    "minute": 470,
+    "snow": 1,
+    "bundle": "http://127.0.0.1:5278/assets/home-CN_regpo.js"
+  },
+  "dodge": {
+    "time": 0,
+    "position": [
+      -17.90411791901044,
+      0.6403791732204333,
+      83.09300502630327
+    ]
+  }
+}

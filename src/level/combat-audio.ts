@@ -312,6 +312,7 @@ export class CombatAudio {
     if(!ctx||!this.master||playElementSound(ctx,this.master,cue))return;
     switch(cue.weight){
       case 'cast': this.playAction('combatCast',cue.source?.kind==='basic'&&cue.source.step===3?1.1:.92);break;
+      case 'block': this.tone(1180,810,.095,'triangle',.13);this.tone(1730,1380,.13,'sine',.065,.009);break;
       case 'break': this.playPoiseBreak();break;
       case 'execute': this.playExecuteSlam();break;
       case 'reaction': this.playReaction(cue.reaction);break;

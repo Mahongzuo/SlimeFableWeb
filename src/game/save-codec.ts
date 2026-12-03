@@ -1,5 +1,6 @@
 import type {WeatherMode} from '../home/climate';
 import {beijingDay} from '../life/clock';
+import {mergeForms, readJournal} from '../home/forms/journal';
 import {initializeCare} from '../life/companion-care';
 import {ensureLedger} from '../life/shell-wallet';
 import {ensureHome, freshLife, LEGACY_CRITTER_ALIAS, RANCH_TO_CRITTER_DEX, type LifeData} from '../life/state';
@@ -134,6 +135,7 @@ export function migrateAndSanitizeSave(raw: unknown, now = Date.now()): {data: S
 
   // Sanitize coins, bag, dex, plots, records
   const life = data.life;
+  if(life.forms)life.forms=readJournal(life.forms);
   if (typeof life.coins !== 'number' || !Number.isFinite(life.coins) || life.coins < 0) life.coins = 0;
   else life.coins = Math.floor(life.coins);
 
@@ -231,6 +233,7 @@ export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
   }
 
   // Merge records
+  if(incoming.life.forms)mergeForms(merged.life,incoming.life.forms);
   for (const [k, v] of Object.entries(incoming.life.records ?? {})) {
     if (typeof v !== 'number' || !Number.isFinite(v)) continue;
     const cur = merged.life.records[k];

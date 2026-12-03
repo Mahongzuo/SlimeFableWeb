@@ -476,7 +476,7 @@ export function windTornado(h: SkillHost, origin: Vec, def: SkillDef, cb: SkillE
       hits++;
       h.shockRing(origin, R * 1.08, 1, 0.34);
       cb.onSpawnBurst(origin, def.element, 12, 3.0);
-      cb.onSkillHitArea(origin, def, false);
+      cb.onSkillHitArea(origin, {...def, feedbackBeat:hits===total?'finish':'pulse'}, false);
     }
   }, () => h.kit.release(g));
 }
@@ -549,7 +549,7 @@ export function windBoomerang(h: SkillHost, origin: Vec, fwd: Vec, def: SkillDef
         next++;
         const p: Vec = [px, ground ?? origin[1], pz];
         cb.onSpawnBurst(p, def.element, 8, 2.2);
-        cb.onSkillHitArea(p, perHit, false);
+        cb.onSkillHitArea(p, {...perHit, feedbackBeat:next===marks.length?'finish':'pulse'}, false);
       }
     }, () => h.kit.release(holder));
   }
@@ -644,19 +644,20 @@ export function fireBreath(h: SkillHost, origin: Vec, fwd: Vec, def: SkillDef, c
       }
     }
     while (fired < ticks && age >= dur * (0.12 + 0.76 * fired / Math.max(1, ticks - 1))) {
+      cb.onBreath?.(origin,fwd,len,rad,def.element);
       let any = false;
       for (const tp of cb.getTargetPositions()) {
         const tx = tp[0] - origin[0], tz = tp[2] - origin[2];
         const along = tx * fwd[0] + tz * fwd[2], lateral = Math.abs(tx * fwd[2] - tz * fwd[0]);
         if (along < 0.2 || along > len + 0.5 || lateral > 0.55 + rad * along / len || cb.blocked?.(origin, tp)) continue;
         any = true;
-        cb.onSkillHitArea([...tp], per, false);
+        cb.onSkillHitArea([...tp], {...per, feedbackBeat:fired===ticks-1?'finish':'pulse'}, false);
       }
       // With nobody in the cone the first tick still scorches the ground so crops and props react.
       if (!any && fired === 0) {
         for (const f of [0.35, 0.75]) {
           const px = origin[0] + fwd[0] * len * f, pz = origin[2] + fwd[2] * len * f;
-          cb.onSkillHitArea([px, groundY(cb, px, pz, origin[1]), pz], {...per, radius: rad * (0.4 + 0.5 * f)}, false);
+          cb.onSkillHitArea([px, groundY(cb, px, pz, origin[1]), pz], {...per, feedbackBeat:'pulse', radius: rad * (0.4 + 0.5 * f)}, false);
         }
       }
       fired++;
@@ -698,11 +699,12 @@ export function fireEruption(h: SkillHost, center: Vec, def: SkillDef, cb: Skill
       h.shockRing(center, R * 0.9, 2, 0.5);
       h.burst(center, 2, 110, 0.6, 6.4, 3.4);
       cb.onSpawnBurst(center, def.element, 30, 4.6);
-      cb.onSkillHitArea(center, {...def, radius: R * 0.5, damage: Math.round(def.damage * 0.55)}, true);
+      cb.onSkillHitArea(center, {...def, feedbackBeat:'pulse', radius: R * 0.5, damage: Math.round(def.damage * 0.55)}, true);
     }
   }, () => h.kit.release(g));
 
   const bombDef = {...def, radius: R * 0.42, damage: Math.round(def.damage * 0.3)};
+  let landedBombs=0;
   for (let k = 0; k < bombs; k++) {
     const a = (k / bombs) * TAU + 0.5 + (rand() - 0.5) * 0.4;
     const d = R * (0.52 + rand() * 0.34);
@@ -740,7 +742,8 @@ export function fireEruption(h: SkillHost, center: Vec, def: SkillDef, cb: Skill
         decal(h, 1, land, 1.35, EMBER, CHAR, 1.2);
         h.burst(land, 2, 36, 0.4, 4.4, 2.2);
         cb.onSpawnBurst(land, def.element, 12, 3);
-        cb.onSkillHitArea(land, bombDef, false);
+        landedBombs++;
+        cb.onSkillHitArea(land, {...bombDef, feedbackBeat:landedBombs===bombs?'finish':'pulse'}, false);
       }
     }, () => h.kit.release(bg), 0.16 + k * 0.045);
   }
@@ -853,7 +856,7 @@ export function darkRend(h: SkillHost, center: Vec, def: SkillDef, cb: SkillEffe
     pool.material.uniforms.uTime.value = h.now();
   }, () => h.kit.release(pool));
 
-  const chip = {...def, radius: R * 0.7, damage: Math.max(1, Math.round(def.damage * 0.08))};
+  const chip:SkillDef = {...def, feedbackBeat:'pulse', radius: R * 0.7, damage: Math.max(1, Math.round(def.damage * 0.08))};
   for (let k = 0; k < cuts; k++) {
     const yaw = rand() * Math.PI, roll = (rand() - 0.5) * 2.2;
     const len = R * (1.6 + rand() * 0.6);
@@ -934,7 +937,7 @@ export function darkRend(h: SkillHost, center: Vec, def: SkillDef, cb: SkillEffe
       h.shockRing(center, R * 1.38, 4, 0.6);
       h.burst(center, 4, 140, R * 0.65, 6.8, 2.8);
       cb.onSpawnBurst(center, def.element, 36, 5.2);
-      cb.onSkillHitArea(center, {...def, damage: Math.round(def.damage * 0.76)}, true);
+      cb.onSkillHitArea(center, {...def, feedbackBeat:'finish', damage: Math.round(def.damage * 0.76)}, true);
     }
   }, () => h.kit.release(g), shatter);
 }
@@ -1012,12 +1015,14 @@ export function rockFissure(h: SkillHost, origin: Vec, fwd: Vec, def: SkillDef, 
   const stride = (def.range - first) / Math.max(1, count - 1);
   const yaw = Math.atan2(fwd[0], fwd[2]);
   const nodes: Vec[] = [];
+  let wall:Vec|undefined;
   let prev = origin;
   for (let k = 0; k < count; k++) {
     const d = first + k * stride;
     const x = origin[0] + fwd[0] * d, z = origin[2] + fwd[2] * d;
     const p: Vec = [x, groundY(cb, x, z, origin[1]), z];
-    if (cb.castWall?.([prev[0], prev[1] + 0.4, prev[2]], [p[0], p[1] + 0.4, p[2]]) || cb.blocked?.(origin, p)) break;
+    wall=cb.castWall?.([prev[0], prev[1] + 0.4, prev[2]], [p[0], p[1] + 0.4, p[2]])??undefined;
+    if (wall || cb.blocked?.(origin, p)) break;
     nodes.push(p);
     prev = p;
   }
@@ -1048,7 +1053,8 @@ export function rockFissure(h: SkillHost, origin: Vec, fwd: Vec, def: SkillDef, 
         dust(h, [p[0], p[1] + 0.2, p[2]], 0.34, 0.5);
         h.burst(p, 5, 16, 0.3, 3.6, 2.6);
         cb.onSpawnBurst(p, def.element, 8, 2.2);
-        cb.onSkillHitArea(p, per, false);
+        if(wall&&k===nodes.length-1)cb.onWall?.(wall,fwd,def);
+        cb.onSkillHitArea(p, {...per, feedbackBeat:k===nodes.length-1?'finish':'pulse'}, false);
       }
     }, () => h.kit.release(g), 0.05 + k * 0.055);
   });

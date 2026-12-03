@@ -14,7 +14,11 @@ const glyph={unknown:'?',known:'✓',companion:'♥',animal:'♧',activity:'★'
 function symbol(g:CanvasRenderingContext2D,m:MapMarker,x:number,y:number,size:number){
   g.save();g.translate(x,y);g.scale(size,size);g.lineWidth=1.45;g.lineCap='round';g.lineJoin='round';
   g.strokeStyle=g.fillStyle='#fff6dc';g.beginPath();
-  if(m.kind==='animal'){
+  if(m.portrait && picture(m.portrait,m.portrait).naturalWidth){
+    const image=picture(m.portrait,m.portrait),side=Math.min(image.naturalWidth,image.naturalHeight);
+    g.arc(0,0,7,0,Math.PI*2);g.clip();
+    g.drawImage(image,(image.naturalWidth-side)/2,0,side,side,-7,-7,14,14);
+  }else if(m.kind==='animal'){
     g.ellipse(0,2.4,3,2.2,0,0,Math.PI*2);
     for(const [a,b] of [[-3,-.7],[0,-2.8],[3,-.7]]){g.moveTo(a+1.25,b);g.arc(a,b,1.25,0,Math.PI*2);}g.fill();
   }else if(m.id==='park-swing'){
@@ -102,13 +106,18 @@ export function drawMap(canvas:HTMLCanvasElement,opt:DrawOptions):MapHit[]{
     if(region==='sea'&&!['travel','companion'].includes(m.kind)||region!=='sea'&&m.island!==region)continue;
     const [u,v]=at(m.position[0],m.position[2]);if(u< -12||v< -12||u>w+12||v>h+12)continue;
     const selected=opt.selected===m.id||opt.tracked===m.id;
+    const r=mini?(selected?6:4.5):(selected?12:9.5);
+    if(m.searchArea&&selected){
+      g.save();g.beginPath();g.arc(u,v,Math.max(r+5,m.searchArea.radius*c.scale),0,2*Math.PI);
+      g.fillStyle='rgba(255,210,92,.24)';g.fill();
+      g.strokeStyle='#a37322';g.lineWidth=1.5;g.setLineDash([4,3]);g.stroke();g.restore();
+    }
     let x=u,y=v;
     // Nearby entrance pins share a street. Spread ties with a small leader on the full map.
     if(!mini)for(let i=0;i<16&&hits.some(p=>Math.hypot(p.x-x,p.y-y)<19);i++){
       x=u+Math.cos(i*2.39)*(8+2*i);y=v+Math.sin(i*2.39)*(8+2*i);
     }
     if(x!==u||y!==v){g.beginPath();g.moveTo(u,v);g.lineTo(x,y);g.lineWidth=1.4;g.strokeStyle='#6f7662';g.stroke();}
-    const r=mini?(selected?6:4.5):(selected?12:9.5);
     g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=ink[m.kind];g.fill();g.lineWidth=selected?3:1.4;g.strokeStyle=selected?'#ffdf77':'#f8efda';g.stroke();
     if(!mini||selected||m.kind==='unknown'||m.kind==='known'){
       symbol(g,m,x,y,mini?.62:1);

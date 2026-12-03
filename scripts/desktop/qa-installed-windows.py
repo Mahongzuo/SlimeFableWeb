@@ -30,13 +30,12 @@ defense_progress = '1116-defense-arecibo-transmission'
 ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
 
 @contextlib.contextmanager
-def isolated_app(pw, profile):
-    desk_name = 'SlimeFableQA' + uuid.uuid4().hex
-    desk = win32service.CreateDesktop(desk_name, 0, win32con.GENERIC_ALL, None)
+def isolated_app(pw, profile, desk_name, desk):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     env = os.environ.copy()
+    env['SLIMEFABLE_QA_NO_CURSOR_WARP'] = '1'
     env['WEBVIEW2_USER_DATA_FOLDER'] = str(profile)
     env['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = (
         f'--remote-debugging-port={port} --remote-debugging-address=127.0.0.1 --mute-audio '
@@ -61,6 +60,7 @@ def isolated_app(pw, profile):
         ctx = browser.contexts[0]
         ctx.add_init_script(pointer_guard)
         page = ctx.pages[0]
+        ctx.new_cdp_session(page).send('Emulation.setFocusEmulationEnabled', {'enabled': True})
         page.set_default_timeout(45000)
         page.wait_for_url('**/tauri.localhost/**', wait_until='domcontentloaded')
         page.evaluate(pointer_guard)
@@ -88,7 +88,6 @@ def isolated_app(pw, profile):
             win32process.TerminateProcess(proc, 1)
         proc.Close()
         thread.Close()
-        desk.CloseDesktop()
 
 def ready(page):
     page.wait_for_function("window.__slime?.ready && __game.state === 'play'", timeout=180000)
@@ -102,13 +101,14 @@ def run(page, check_display):
     print('WebView', page.url, flush=True)
     ready(page)
     assert page.evaluate("location.hostname === 'tauri.localhost'")
+    assert page.evaluate("window.__TAURI_INTERNALS__.invoke('center_game_cursor')") is False
     check_display(True)
     page.keyboard.press('F11')
     check_display(False)
-    page.locator('[data-act="quick-menu"]').click()
+    page.keyboard.press('F2')
     page.locator('[data-act="desktop-fullscreen"]').click()
     check_display(True)
-    page.locator('[data-act="quick-menu"]').click()
+    page.keyboard.press('F2')
     page.locator('[data-act="save-mgr"]').click()
     with page.expect_navigation(wait_until='domcontentloaded', timeout=60000):
         page.locator('[data-save-file]').set_input_files(args.backup)
@@ -122,18 +122,28 @@ def run(page, check_display):
         }
         throw Error('No unobstructed canvas point');
     }""")
-    page.mouse.click(x,y)
-    page.mouse.click(x,y)
-    yaw = page.evaluate('__slime.yaw')
-    page.mouse.down(button='middle')
-    page.mouse.move(x+48,y)
-    page.mouse.up(button='middle')
-    page.wait_for_function('v => Math.abs(__slime.yaw-v) > .02', arg=yaw)
-    yaw = page.evaluate('__slime.yaw')
-    page.keyboard.down('Control')
+    hidden_cursor = "getComputedStyle(__app.renderer.domElement).cursor === 'none'"
+    page.wait_for_function(hidden_cursor)
     page.mouse.move(x,y)
-    page.keyboard.up('Control')
+    yaw = page.evaluate('__slime.yaw')
+    page.mouse.move(x+48,y)
     page.wait_for_function('v => Math.abs(__slime.yaw-v) > .02', arg=yaw)
+    pitch = page.evaluate('__slime.pitch')
+    page.mouse.move(x+48,y+32)
+    page.wait_for_function('v => Math.abs(__slime.pitch-v) > .02', arg=pitch)
+    for key in ('Alt', 'F2'):
+        if key == 'Alt': page.keyboard.down('Alt')
+        else: page.keyboard.press('F2')
+        page.wait_for_function('!(' + hidden_cursor + ')')
+        yaw = page.evaluate('__slime.yaw')
+        page.mouse.move(x,y)
+        assert abs(page.evaluate('__slime.yaw')-yaw) < .001
+        if key == 'Alt': page.keyboard.up('Alt')
+        else: page.keyboard.press('F2')
+        page.wait_for_function(hidden_cursor)
+        page.mouse.move(x+48,y)
+        page.wait_for_function('v => Math.abs(__slime.yaw-v) > .02', arg=yaw)
+    page.mouse.click(x,y)
     pos = page.evaluate('[...__slime.position]')
     page.keyboard.down('w')
     try:
@@ -142,10 +152,12 @@ def run(page, check_display):
         page.keyboard.up('w')
     page.keyboard.press('F1')
     page.wait_for_function("__game.state === 'guide'")
+    page.wait_for_function('!(' + hidden_cursor + ')')
     page.keyboard.press('Escape')
     page.wait_for_function("__game.state === 'play' && __game.sound.ctx?.state === 'running'")
     assert page.evaluate('window.lockRequests === 0 && document.pointerLockElement === null')
-    print('Desktop attacks, mouse drag, trackpad look and help: zero pointer-lock requests', flush=True)
+    page.wait_for_function(hidden_cursor)
+    print('No-button yaw and pitch, hidden play cursor, Alt/F2/F1 release and resume; zero browser locks', flush=True)
     print('Audio', page.evaluate('__game.sound.ctx.sampleRate'), flush=True)
     page.wait_for_function('__game.sound.media?.currentTime > 0 && !__game.sound.media.paused', timeout=30000)
     print('Island soundtrack', page.evaluate('decodeURI(__game.sound.media.currentSrc)'), flush=True)
@@ -170,6 +182,7 @@ def run(page, check_display):
     }""")
     page.wait_for_url('**/level.html?id=1116-defense*', timeout=90000)
     page.wait_for_function("window.__level?.phase === 'wave' || window.__level?.phase === 'build'", timeout=90000)
+    assert page.evaluate("!document.documentElement.classList.contains('desktop-camera-look')")
     page.keyboard.press('Alt+Enter')
     check_display(False)
     page.keyboard.press('F11')
@@ -184,10 +197,15 @@ def run(page, check_display):
 
 with tempfile.TemporaryDirectory(prefix='SlimeFable-WebView-QA-', ignore_cleanup_errors=True) as temp, sync_playwright() as pw:
     profile = Path(temp)
-    with isolated_app(pw, profile) as (page, check_display):
-        run(page, check_display)
-    with isolated_app(pw, profile) as (page, check_display):
-        check_display(True)
-        ready(page)
-        assert page.evaluate("id => __game.save.data.life.coins === 123 && __game.save.data.visited.includes(id)", defense_progress)
-        print('Relaunch preserved the browser backup and new desktop progress', flush=True)
+    desk_name = 'SlimeFableQA' + uuid.uuid4().hex
+    desk = win32service.CreateDesktop(desk_name, 0, win32con.GENERIC_ALL, None)
+    try:
+        with isolated_app(pw, profile, desk_name, desk) as (page, check_display):
+            run(page, check_display)
+        with isolated_app(pw, profile, desk_name, desk) as (page, check_display):
+            ready(page)
+            check_display(True)
+            assert page.evaluate("id => __game.save.data.life.coins === 123 && __game.save.data.visited.includes(id)", defense_progress)
+            print('Relaunch preserved the browser backup and new desktop progress', flush=True)
+    finally:
+        desk.CloseDesktop()

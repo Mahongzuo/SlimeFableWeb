@@ -1,0 +1,160 @@
+{
+  "day": "2026-12-02",
+  "saveSeed": 1777777777700,
+  "phoebe": {
+    "frames": 85,
+    "hits": 16,
+    "won": true,
+    "detail": "永久解锁湫比幻形 · 贝壳 +15 · 用时 3.4 秒 · 最佳 3.4 秒"
+  },
+  "guardian": {
+    "frames": 241,
+    "hits": 32,
+    "won": true,
+    "detail": "永久解锁妮儿幻形 · 贝壳 +15 · 用时 9.6 秒 · 最佳 9.6 秒"
+  },
+  "florolo": {
+    "frames": 157,
+    "hits": 18,
+    "won": true,
+    "detail": "永久解锁糯糯幻形 · 贝壳 +15 · 用时 6.3 秒 · 最佳 6.3 秒"
+  },
+  "cinematicFrameMs": [
+    443,
+    364,
+    96,
+    180,
+    24,
+    114,
+    21,
+    30
+  ],
+  "buildRestored": true,
+  "outerIslands": [
+    {
+      "id": "cangque",
+      "walk": {
+        "from": [
+          -1,
+          9.739999999999998,
+          -1797.0030000000002
+        ],
+        "meters": 0.7272000000002663,
+        "rise": 0.36623999999999945
+      },
+      "heavy": true
+    },
+    {
+      "id": "atlantis",
+      "walk": {
+        "from": [
+          832.9672890631667,
+          0.9800000000000001,
+          864.0799874353747
+        ],
+        "meters": 0.7550351513917929,
+        "rise": 0.36624
+      },
+      "heavy": true
+    },
+    {
+      "id": "four-harbors",
+      "walk": {
+        "from": [
+          -2341.883,
+          1.37,
+          -4.3
+        ],
+        "meters": 0.7271999999979926,
+        "rise": 0.3662400000000001
+      },
+      "heavy": true
+    }
+  ],
+  "discovery": {
+    "phoebe": {
+      "district": "park",
+      "index": 1,
+      "found": true
+    },
+    "guardian": {
+      "district": "lake",
+      "index": 4,
+      "found": true
+    },
+    "florolo": {
+      "district": "forest",
+      "index": 17,
+      "found": true
+    }
+  },
+  "wallet": 85,
+  "models": [
+    {
+      "asset": "Phoebe.glb",
+      "loadMs": 131,
+      "transferBytes": 3942576
+    },
+    {
+      "asset": "Florolo.glb",
+      "loadMs": 3752,
+      "transferBytes": 4370816
+    },
+    {
+      "asset": "bellfall.glb",
+      "loadMs": 6,
+      "transferBytes": 1501172
+    },
+    {
+      "asset": "Qgirl.glb",
+      "loadMs": 316,
+      "transferBytes": 5330248
+    }
+  ],
+  "errors": [],
+  "reloadRestored": true,
+  "nextDay": {
+    "selected": "phoebe",
+    "wins": {
+      "phoebe": 1,
+      "guardian": 1,
+      "florolo": 1
+    },
+    "claims": {
+      "2026-12-02": 7
+    },
+    "visits": {
+      "phoebe": {
+        "district": "park",
+        "index": 1,
+        "found": false
+      },
+      "guardian": {
+        "district": "forest",
+        "index": 30,
+        "found": false
+      },
+      "florolo": {
+        "district": "lake",
+        "index": 17,
+        "found": false
+      }
+    }
+  },
+  "mobile": {
+    "portrait": {
+      "touchWheel": true,
+      "touchInvite": true,
+      "helpReturned": true,
+      "selected": "florolo",
+      "skill": true
+    },
+    "landscape": {
+      "touchWheel": true,
+      "touchInvite": true,
+      "helpReturned": true,
+      "selected": "florolo",
+      "skill": true
+    }
+  }
+}
