@@ -1,0 +1,413 @@
+body.st-active > :not(canvas):not(#star-trip):not(script):not(style) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#star-trip[hidden],
+#star-trip [hidden] {
+  display: none !important;
+}
+#star-trip {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  isolation: isolate;
+  color: #fff9dd;
+  font:
+    15px/1.55 system-ui,
+    'Microsoft YaHei',
+    sans-serif;
+  user-select: none;
+  cursor: default;
+}
+#star-trip .st-gestures,
+.st-veil,
+.st-hud,
+.st-panel {
+  position: absolute;
+  inset: 0;
+}
+.st-gestures {
+  touch-action: none;
+  cursor: grab;
+}
+.st-veil,
+.st-hud {
+  pointer-events: none;
+  overflow: hidden;
+}
+#star-trip button {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  font: inherit;
+  color: #fff6d7;
+  background: #123249eb;
+  border: 1px solid #ffe3a970;
+  border-radius: 22px;
+  padding: 9px 16px;
+  min-height: 42px;
+  box-shadow: 0 3px 14px #04162a35;
+  margin: 3px;
+}
+#star-trip button:hover,
+#star-trip button:active,
+#star-trip [data-star='go'],
+#star-trip [data-star='land'] {
+  background: #ffdf90;
+  color: #18394a;
+}
+.st-top,
+.st-bottom,
+.st-zoom {
+  position: absolute;
+  display: flex;
+  align-items: center;
+}
+.st-top {
+  top: max(12px, env(safe-area-inset-top));
+  left: 3%;
+  right: 3%;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.st-top nav {
+  display: flex;
+  flex-shrink: 0;
+}
+.st-title {
+  background: #0a273dcc;
+  border-radius: 16px;
+  padding: 10px 17px;
+  letter-spacing: 1px;
+}
+.st-title b {
+  font-size: 19px;
+}
+.st-title small {
+  display: block;
+  color: #c2f4e7;
+}
+.st-bottom {
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.st-clusters {
+  position: absolute;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 94vw;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  padding: 2px 4px;
+}
+.st-clusters::-webkit-scrollbar {
+  display: none;
+}
+#star-trip .st-clusters button {
+  padding: 5px 12px;
+  min-height: 32px;
+  font-size: 13px;
+  background: #0d2b40cc;
+  border-color: #a8e4f548;
+  color: #dff6fb;
+}
+#star-trip .st-clusters button.is-active,
+#star-trip .st-clusters button:hover {
+  background: #ffdf90;
+  border-color: #fff2c2;
+  color: #163648;
+  font-weight: 600;
+}
+.st-zoom {
+  right: 3%;
+  top: 36%;
+  flex-direction: column;
+}
+.st-pin,
+.st-names button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.st-names button {
+  padding: 5px 12px;
+  min-height: 32px;
+  font-size: 13px;
+  opacity: 0.86;
+}
+.st-names button.st-selected {
+  opacity: 1;
+  background: #ffdf90;
+  color: #18394a;
+  font-weight: 700;
+  z-index: 2;
+}
+.st-index-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+@media (max-width: 660px) {
+  .st-index-grid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  }
+}
+#star-trip .st-planet-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 7px 11px;
+  margin: 0;
+  border-radius: 14px;
+  line-height: 1.3;
+}
+#star-trip .st-planet-btn b {
+  font-size: 14px;
+}
+#star-trip .st-planet-btn small {
+  font-size: 11px;
+  opacity: 0.84;
+}
+#star-trip .st-planet-btn.is-current {
+  background: #ffdf90;
+  color: #18394a;
+}
+.st-pin {
+  padding: 3px 9px;
+  background: #0f3548cc;
+  border-radius: 12px;
+}
+.st-panel {
+  display: grid;
+  place-items: center;
+  background: #05182966;
+  pointer-events: none;
+}
+.st-panel section {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: min(760px, 94vw);
+  max-height: 84dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(17px, 4vw, 34px);
+  border: 1px solid #f9dc9377;
+  border-radius: 25px;
+  background: linear-gradient(150deg, #18465a, #101e38);
+  box-shadow: 0 22px 85px #07112599;
+}
+.st-panel h2 {
+  font-size: 23px;
+  margin: 12px 0;
+}
+.st-panel h3 {
+  font-size: 16px;
+  color: #ffdd8a;
+  margin: 17px 0 5px;
+}
+.st-panel p {
+  color: #d2eae9;
+}
+.st-panel span {
+  display: inline-block;
+  padding: 6px;
+  color: #9eb6c4;
+}
+.st-reading .st-hud {
+  visibility: hidden;
+}
+.st-reading .st-gestures {
+  pointer-events: none;
+}
+.st-veil.warp:before,
+.st-veil.warp:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+}
+.st-veil.warp:before {
+  width: 155vmax;
+  height: 155vmax;
+  transform: translate(-50%, -50%) scale(calc(0.92 + 0.35 * var(--warp)));
+  background: repeating-conic-gradient(
+    rgba(198, 245, 255, 0.28) 0 0.22deg,
+    rgba(255, 238, 178, 0.22) 0.22deg 0.42deg,
+    transparent 0.48deg 6.2deg
+  );
+  mask: radial-gradient(transparent 24%, rgba(0, 0, 0, 0.72) 52%, transparent 78%);
+  opacity: calc(0.18 + 0.78 * var(--warp));
+  animation: st-spin 6s linear infinite;
+}
+.st-veil.warp:after {
+  width: 72vmin;
+  height: 72vmin;
+  transform: translate(-50%, -50%) scale(calc(0.55 + 1.85 * var(--warp)));
+  border-radius: 50%;
+  border: 2px solid rgba(255, 244, 206, 0.52);
+  box-shadow:
+    0 0 64px rgba(146, 232, 255, 0.48),
+    inset 0 0 42px rgba(255, 238, 186, 0.35);
+  opacity: calc(1 - 0.65 * var(--warp));
+}
+@keyframes st-spin {
+  to {
+    rotate: 8deg;
+  }
+}
+@media (max-width: 740px), (max-height: 460px) {
+  #star-trip {
+    font-size: 13px;
+  }
+  #star-trip button {
+    padding: 7px 10px;
+    margin: 2px;
+  }
+  .st-title {
+    padding: 7px 10px;
+    letter-spacing: 0;
+  }
+  .st-title b {
+    font-size: 15px;
+  }
+  .st-title small {
+    font-size: 11px;
+  }
+  .st-panel section {
+    max-height: 89dvh;
+  }
+  .st-zoom {
+    top: 31%;
+  }
+  .st-clusters {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 48px);
+  }
+  #star-trip .st-clusters button {
+    padding: 4px 9px;
+    min-height: 28px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 530px) {
+  .st-names button {
+    font-size: 12px !important;
+    padding: 5px !important;
+  }
+  .st-top nav {
+    flex-direction: column;
+  }
+}
+/* On the surface the existing harbor HUD owns input, menus, journal and touch controls. */
+body:not(.planet-walk) .planet-action {
+  display: none !important;
+}
+body.planet-walk #star-trip {
+  z-index: 1;
+}
+body.planet-walk #star-trip.st-reading {
+  z-index: 2147483000;
+}
+body.planet-walk #game-ui {
+  z-index: 16;
+}
+body.planet-walk #life-ui {
+  z-index: 32;
+}
+body.planet-walk
+  > :not(canvas):not(#star-trip):not(#game-ui):not(#life-ui):not(.form-controls):not(.history-map-hud):not(dialog):not(
+    style
+  ):not(script) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.planet-walk
+  :is(
+    .form-launch,
+    .form-equip,
+    .form-dock,
+    .hm-status,
+    .slime-hud,
+    .hud-day .shards,
+    .quick-menu > :not(.planet-action):not([data-act='dex']):not([data-act='desktop-fullscreen'])
+  ) {
+  display: none !important;
+}
+body.planet-walk .form-controls .planet-flatten {
+  right: 106px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+}
+body.planet-walk .st-panel section {
+  background: #faf4e8;
+  color: #342e29;
+  border-color: #998568;
+  font-family: var(--sans);
+}
+body.planet-walk .st-panel :is(p, h3) {
+  color: #325d58;
+}
+body.planet-walk .st-pin {
+  background: #fff8e5;
+  color: #342e29;
+  border: 1px solid #ad9974;
+}
+body.planet-walk.ui-immersive .st-hud {
+  display: none;
+}
+body.planet-walk .history-map-hud {
+  z-index: 13;
+}
+body.planet-walk #star-trip .st-gestures {
+  cursor: default;
+}
+body.planet-walk.planet-map-open #star-trip .st-gestures {
+  cursor: grab;
+}
+body.planet-walk.planet-map-open #star-trip .st-gestures:active {
+  cursor: grabbing;
+}
+html.planet-camera-look,
+html.planet-camera-look * {
+  cursor: none !important;
+}
+
+@media (max-width: 1100px), (any-pointer: coarse) {
+  body.planet-walk .form-controls .form-stick:not([hidden]) {
+    display: block !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+  body.planet-walk .form-controls .form-jump:not([hidden]) {
+    bottom: calc(22px + env(safe-area-inset-bottom)) !important;
+    right: calc(14px + env(safe-area-inset-right)) !important;
+    width: 58px;
+    min-width: 0;
+    padding: 4px;
+  }
+  body.planet-walk .form-controls .form-jump.form-dash {
+    right: calc(144px + env(safe-area-inset-right)) !important;
+  }
+  body.planet-walk .form-controls .form-jump.planet-flatten {
+    right: calc(79px + env(safe-area-inset-right)) !important;
+  }
+}
+
+body.planet-walk:has(.guide-modal) #game-ui {
+  z-index: 60;
+}
+
+@media (any-pointer: coarse) {
+  body.planet-walk #game-ui .keys {
+    display: none;
+  }
+}

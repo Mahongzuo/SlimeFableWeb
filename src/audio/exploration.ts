@@ -24,6 +24,12 @@ export function weatherLevels(scene:Soundscape){
 }
 
 export class ExplorationAudio {
+  private away=false;
+  travel(on:boolean){
+    this.away=on;
+    if(on){this.media?.pause();void this.ctx?.suspend().catch(()=>{})}
+    else if(!document.hidden){void this.ctx?.resume().catch(()=>{});this.selectTrack()}
+  }
   private ctx?:AudioContext;
   private scene={...quiet};
   private environment?:RecordingLoops;
@@ -40,7 +46,7 @@ export class ExplorationAudio {
 
   constructor(){
     const unlock=()=>{
-      if(document.hidden)return;
+      if(document.hidden||this.away)return;
       let ctx=this.ctx;
       if(!ctx){
         if(typeof AudioContext==='undefined')return;
@@ -52,7 +58,7 @@ export class ExplorationAudio {
     for(const event of ['pointerup','keydown','click'])window.addEventListener(event,unlock,{capture:true,passive:true});
     const suspend=()=>{this.media?.pause();void this.ctx?.suspend().catch(()=>{});};
     const resume=()=>{
-      if(!this.ctx||document.hidden)return;
+      if(!this.ctx||document.hidden||this.away)return;
       void this.ctx.resume().catch(()=>{});
       if(this.switchTimer===undefined)this.selectTrack();
     };
@@ -73,7 +79,7 @@ export class ExplorationAudio {
   }
   private selectTrack(){
     const media=this.media,ctx=this.ctx,island=this.scene.island;
-    if(!media||!ctx)return;
+    if(!media||!ctx||this.away)return;
     if(!island){media.pause();this.current=null;return;}
     if(document.hidden)return;
     if(this.current!==island){

@@ -25,7 +25,9 @@ export interface SaveMeta {
   schema: 2;
 }
 
+import {travelSave,type TravelSave} from '../star/world';
 export interface SaveData {
+  starTravel?:TravelSave;
   homeWeather?: WeatherMode;
   homeClockMinute?: number | null;
   homeDaily?: HomeDaily;
@@ -57,7 +59,7 @@ export function freshSave(now = Date.now()): SaveData {
     v: 2,
     meta: {createdAt: now, updatedAt: now, revision: 0, schema: 2},
     codexClaims: [],
-    selectedDay: null,
+    starTravel:travelSave(),selectedDay: null,
     shards: [],
     souvenirs: [],
     visited: [],
@@ -110,6 +112,7 @@ export function migrateAndSanitizeSave(raw: unknown, now = Date.now()): {data: S
     ...base,
     ...(loaded ?? {}),
     v: 2,
+    starTravel:travelSave(loaded?.starTravel),
     selectedDay: typeof loaded?.selectedDay === 'string' ? loaded.selectedDay : null,
     shards: uniqueStrings(loaded?.shards),
     souvenirs: uniqueStrings(loaded?.souvenirs),
@@ -194,6 +197,10 @@ function isMinRecordKey(key: string) {
  */
 export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
   const merged = structuredClone(local);
+  const stars=merged.starTravel=travelSave(local.starTravel),other=travelSave(incoming.starTravel);
+  stars.launched ||= other.launched;
+  stars.last ??= other.last;
+  for(const [id,v] of Object.entries(other.visits))if(v.visits>(stars.visits[id]?.visits??0))stars.visits[id]=v;
   const unionInto = (target: string[], extra: string[]) => {
     const set = new Set(target);
     for (const id of extra) if (!set.has(id)) { set.add(id); target.push(id); }

@@ -63,6 +63,9 @@ import {Showing, resolveShowing} from './schedule';
 import {DayId, dayLabel, realToday} from './calendar';
 import {days} from '../../content/registry';
 
+import {StarTravel} from '../star/travel';
+import {arrival,padBoxes} from '../star/pad';
+
 type State = 'loading' | 'title' | 'play' | 'pause' | 'book' | 'guide' | 'door' | 'build' | 'shop' | 'sky' | 'save';
 const TITLE_CAM = {pos: [-12, 10, 33] as Vec, target: [8, 1.25, 15] as Vec};
 
@@ -70,6 +73,7 @@ const localDayKey = () => beijingDay();
 
 /** Home = 凝露港. Owns the state machine; the slime, harbour, home builder and UI only talk through here. */
 export class Game {
+  readonly stars:StarTravel;
   state: State = 'loading'; private panelFrom: State = 'play'; private ui: GameUI; readonly slime: SlimeCharacter; private save = new Save();
   private showing!: Showing; private portals: TimePortal[]; private portalParticles!: PortalParticleField; private lectern: Lectern; private shards: Shards; private fx: SeaFX;
   private zones!: BuiltZones; private graphics!: Graphics; private life: LifeUI; private buildUI!: BuildUI; readonly builder!: HomeBuilder; readonly farmRegistry!: FarmRegistry;
@@ -306,7 +310,16 @@ export class Game {
     ctx.anglingHour=()=>this.app.director.minute===null ? new Date(Date.now()+8*3600000).getUTCHours() : Math.floor(this.app.director.minute/60);
     ctx.anglingSupport=(x:number,z:number)=>this.slime.world.support(x,z,Infinity,true);
     this.player = this.makePlayer();
+    this.stars=new StarTravel(ctx,this.slime,this.save,on=>{this.sound.travel(on);this.forms?.setTravelling(on)},{
+      ui:this.ui,map:()=>this.historyMap,controls:()=>this.forms.controls,
+      journal:tab=>this.openDexTab(tab),reading:()=>this.life.dexOpen,close:()=>this.closeDex(false),refresh:()=>this.refreshHud(),
+    });
+    this.syncHomeBoxes(false);
     this.oceanAdventure = new OceanAdventure({
+      stars:direct=>{
+        if(direct){this.slime.teleport([...arrival]);this.slime.yaw=0;this.ui.toast('摘星发射台 · 靠近星芽号按 F 登舱',3000)}
+        else{this.historyMap.track('star-pad');this.ui.toast('跟随地面光点前往摘星发射台',3000)}
+      },
       ctx,
       slime: this.slime,
       life: this.save.data.life,
@@ -391,7 +404,7 @@ export class Game {
     const query = new URLSearchParams(location.search);
     const linkedDay = query.get('date') ?? query.get('from')?.split('-')[0];
     this.applyShowing(linkedDay && days[linkedDay] ? linkedDay : this.save.data.selectedDay);
-    ctx.onUpdate((t: number, dt: number) => this.update(t, dt)); ctx.renderSlime = (pass: any) => this.slime.render(pass);
+    ctx.onUpdate((t: number, dt: number) => this.update(t, dt)); ctx.renderSlime = (pass: any) => {if(this.stars.phase!=='launch')this.slime.render(pass)};
     ctx.renderCombat=(draw:()=>void)=>this.slime.renderCombat(draw);
     this.save.onQuotaWarn = bytes => this.ui.toast(`⚠️ 存档已占用 ${(bytes / 1024).toFixed(0)} KB，建议在暂停菜单导出备份`, 4800);
     this.save.onWriteError = err => this.ui.toast(`❌ ${err}`, 4800);
@@ -513,7 +526,7 @@ export class Game {
     this.islandBoxes=this.oceanAdventure?.islands.boxes;
     this.coastalReefBoxes=this.app.ctx.islandCoast?.reefBoxes;
     this.seabedReefBoxes=this.oceanAdventure?.reefBoxes;
-    this.slime.setDynamicBoxes([...this.builderBoxes,...this.orchardBoxes,...this.cottage.furnitureBoxes,...this.preserves.boxes,
+    this.slime.setDynamicBoxes([...padBoxes,...this.builderBoxes,...this.orchardBoxes,...this.cottage.furnitureBoxes,...this.preserves.boxes,
       ...(this.islandBoxes??[]),...(this.coastalReefBoxes??[]),...(this.seabedReefBoxes??[])]);
     if(layoutChanged)this.shardLayoutDirty=true;
   }
@@ -983,6 +996,8 @@ export class Game {
     else if(sandy)this.sound.surface('sand');
   }
   private update(t: number, dt: number) {
+    this.stars.pad.flag.rotation.y=.18*Math.sin(t*2.4);
+    if(this.stars.active)return;
     this.updateSound(dt);
     const s = this.slime;
     const playerDt=this.forms.prepare(dt);
@@ -1067,7 +1082,7 @@ export class Game {
     if (!best) {
       const allSpots = [
         ...this.forms.spots(),
-        ...this.oceanAdventure.gates.spots,
+        this.stars.spot,...this.oceanAdventure.gates.spots,
         ...this.oceanAdventure.dockSpots,
         ...this.oceanAdventure.flight.spots,
         ...this.people.spots(),
@@ -1123,7 +1138,7 @@ export class Game {
     const activity=(s:Interactable,kind:MapMarker['kind'],label?:string):MapMarker=>({id:s.id,kind,label:label??s.prompt()?.title??s.id,position:s.position,island:'home',radius:s.radius});
     const boatPos=this.oceanAdventure?.activeRunPosition;
     const boatMarker:MapMarker[]=boatPos?[{id:'active-slime-boat',label:'史莱姆号（停泊点）',position:boatPos,kind:'travel',detail:'你的海舟停泊在此处水面，靠近舷侧绳梯即可登船。'}]:[];
-    return [...boatMarker,...this.forms.markers(),...this.people.markers(),...this.sportsPark.spots.map(s=>activity(s,'activity',s.prompt()?.title.split(' · ')[0])),
+    return [activity(this.stars.spot,'travel','摘星发射台'),...boatMarker,...this.forms.markers(),...this.people.markers(),...this.sportsPark.spots.map(s=>activity(s,'activity',s.prompt()?.title.split(' · ')[0])),
       ...this.zones.interactables.filter(s=>/fish|angl|park-rings|cook-stove|request-board|forest-treehouse/i.test(s.id)).map(s=>{
         const marker=activity(s,'activity');
         if(s.id==='forest-treehouse'){

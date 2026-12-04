@@ -325,7 +325,7 @@ function preserveFlower(kind:'oat'|'iris'|'gentian'){
   return finalizeFlowerGeo(b);
 }
 let sharedFlowerGeos: Record<FlowerSpecies, THREE.BufferGeometry> | null = null;
-function getFlowerGeometries(): Record<FlowerSpecies, THREE.BufferGeometry> {
+export function getFlowerGeometries(): Record<FlowerSpecies, THREE.BufferGeometry> {
   if (!sharedFlowerGeos) {
     sharedFlowerGeos = {
       daisy: buildDaisyGeometry(),

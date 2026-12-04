@@ -61,6 +61,7 @@ export interface OceanAdventureDeps {
   isPlaying: () => boolean;
   setOceanSurfaceBuoyancy: (enabled: boolean) => void;
   openMap?: () => void;
+  stars?:(direct:boolean)=>void;
   trackDock?: () => void;
   getTrackedIsland?: () => string | null;
 }
@@ -207,7 +208,7 @@ export class OceanAdventure {
       ()=>this.mode==='idle' && !this.gateDeadline && !this.deps.slime.inputLock,
       active=>this.deps.slime.setMenuPointer('gate',active),
       ()=>{this.controls.hide();this.keys.clear();this.flight.board(0);recordRoutineAction(this.deps.life,'voyage_sail');this.deps.save();this.deps.lifeUI.refresh(this.deps.life);},
-      {trackDock:()=>this.deps.trackDock?.(), hasBoatOut:()=>!!this.run},
+      {stars:this.deps.stars,trackDock:()=>this.deps.trackDock?.(), hasBoatOut:()=>!!this.run},
     );
     const bollardY = deps.slime.world.support(DOCK_BOLLARD.x, DOCK_BOLLARD.z, Infinity, true) ?? 0.35;
     this.dockSpots.push({

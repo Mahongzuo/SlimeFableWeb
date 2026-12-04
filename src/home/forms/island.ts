@@ -154,6 +154,9 @@ export class IslandForms {
     if(this.headOccluded)this.controls.positionOpponent();
     else this.controls.positionOpponent(50*(1+ndc.x),50*(1-ndc.y));
   }
+  setTravelling(away:boolean){
+    for(const [id,slot] of this.bodies)if(slot.actor)slot.actor.root.visible=!away&&id===this.combat.form;
+  }
   get busy(){return !!this.match || this.controls.modalOpen;}
   private available(){return !this.dead && this.host.available() && !this.host.special() && !this.host.slime.swimming;}
   private graphics(){

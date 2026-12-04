@@ -1,0 +1,26 @@
+{
+  "memoryAfterReturn": [
+    {
+      "geometries": 1671,
+      "textures": 254
+    },
+    {
+      "geometries": 1614,
+      "textures": 217
+    },
+    {
+      "geometries": 1615,
+      "textures": 218
+    },
+    {
+      "geometries": 1630,
+      "textures": 218
+    }
+  ],
+  "errors": [],
+  "restored": [
+    0.06183164826748187,
+    0.9959502378022256,
+    0.06526845405107089
+  ]
+}

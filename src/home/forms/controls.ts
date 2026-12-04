@@ -73,7 +73,7 @@ export class FormControls {
   private readonly cast=node('strong','form-cast');
   private readonly party=node('div','form-party');
   private readonly members=ELEMENT_ORDER.map((id,i)=>{
-    const b=button('',()=>this.host.element(id));
+    const b=button('',()=>this.destination?this.destination.element(id):this.host.element(id));
     b.dataset.member=String(id);b.style.setProperty('--tint',elements[id].rim);
     b.title=(i+1)+' · '+elements[id].name+'系 · '+profiles[id].role;
     const face=node('span','form-member-face'),key=node('kbd','',String(i+1));
@@ -244,7 +244,7 @@ export class FormControls {
     },opt);
     window.addEventListener('pointercancel',e=>{if(e.pointerId===this.press?.id)this.cancelPress();if(e.pointerId===this.touched?.id)this.finishWheel(false);},opt);
     this.pad.onpointerdown=e=>{
-      if(this.stick!==null||this.modalOpen||!this.host.enabled())return;
+      if(this.stick!==null||this.modalOpen||(!this.destination&&!this.host.enabled()))return;
       e.preventDefault();this.stick=e.pointerId;this.pad.setPointerCapture(e.pointerId);this.dragStick(e);
     };
     this.pad.onpointermove=e=>{if(e.pointerId===this.stick)this.dragStick(e);};
@@ -327,16 +327,28 @@ export class FormControls {
       if(confirm&&id&&this.host.enabled()&&(id==='slime'||this.host.unlocked(id)))this.host.choose(id);
     }
   }
+  private destination?:{walk:(x:number,z:number)=>void;element:(id:number)=>void};
+  private flatten=button('摊开 / 潜',()=>{});
+  travel(host:typeof this.destination|null){
+    this.endStick();this.destination=host??undefined;this.displayState=-1;
+    this.flatten.remove();
+    if(!host)return;
+    this.root.hidden=this.party.hidden=this.pad.hidden=this.jump.hidden=this.dash.hidden=false;
+    this.dock.hidden=true;this.flatten.className='form-jump planet-flatten';this.flatten.dataset.travelHold='KeyC';this.root.append(this.flatten);
+  }
+  travelElement(id:number){
+    this.members.forEach(({b},i)=>{b.disabled=false;b.setAttribute('aria-pressed',String(ELEMENT_ORDER[i]===id))});
+  }
   private dragStick(e:PointerEvent){
     const r=this.pad.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.42),y=(e.clientY-r.top-r.height/2)/(r.height*.42);
     const scale=Math.max(1,Math.hypot(x,y));
     this.thumb.style.transform='translate('+Math.round(x/scale*19)+'px,'+Math.round(y/scale*19)+'px)';
-    this.host.walk(x/scale,-y/scale);
+    (this.destination??this.host).walk(x/scale,-y/scale);
   }
   private endStick(){
     if(this.stick===null)return;
     const id=this.stick;this.stick=null;if(this.pad.hasPointerCapture(id))this.pad.releasePointerCapture(id);
-    this.thumb.style.transform='';this.host.walk(0,0);
+    this.thumb.style.transform='';(this.destination??this.host).walk(0,0);
   }
   /** Coordinates are in the full-screen game viewport. A missing projection hides the nameplate. */
   positionOpponent(x?:number,y?:number){

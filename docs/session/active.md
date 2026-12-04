@@ -1,5 +1,49 @@
 # 会话检查点
 
+## 2026-12-04 · 星旅版本提交检查
+
+已整理 30 颗星球的源码、模型和验收证据，同步[试玩目录](../progress.md)。本次重新执行类型检查、全量测试（2,324 项全部通过）、生产构建和关卡目录校验，生成目录无差异。独立宣传片素材留在本机。
+
+本次沿用下方同一构建的无头浏览器记录。下一步由玩家确认星图、升空演出与漫游手感，手机真机性能仍待验证。
+
+## 2026-12-04 · 银河星图排布、星球史莱姆圆顶形态、发射台/飞船穿模与火箭升空特效升级
+
+- **做到哪**：
+  1. **银河星图排布与 6 星群快捷浏览**（[catalog.ts](../../src/star/catalog.ts)、[world.ts](../../src/star/world.ts)、[travel.ts](../../src/star/travel.ts)、[travel.css](../../src/star/travel.css)、[guide-catalog.ts](../../src/ui/guide-catalog.ts)）：重构 `chartPlacement()` 将 30 座星球按 6 大星群沿倾斜银河带（`MILKY_WAY_TILT_Z = 0.34`）错落排布，并加入 160 轮确定性球面排斥求解器，数学保证任意两星及星环之间零重叠（最小角距 `≥ 21°`，含星环安全净空）；星图新增倾斜银河星尘粒子带（2,200 颗星尘 + 星云光带着色器）、柔和的 6 星群星座丝线、屏幕空间 2D 标签防重叠筛选、底部 6 大星群一键跳转栏，并将左下角星芽号微缩船体避开底栏按钮；同步更新 F1 帮助文案。
+  2. **修复外星球史莱姆形态与凝露岛不一致**（[body.ts](../../src/star/body.ts)）：定位根因并非重力，而是 `PlanetBody` 传给 PBF 求解器的隔离腔体 `world` 缺少静态地面碰撞盒，导致 `surface.ts` 的 `onPlane()` 恒返回 `false` 从而跳过了凝露岛标志性的 `applyBellFlare()` UE 水滴圆顶裙边；在 `PlanetBody` 腔体中补入平坦地面盒（`[-8,-1,-8]..[8,0,8]`）并显式传递 `shapeBlend: 1` 与坡度门控 `ridePlane`，外星球史莱姆水滴裙边轮廓与凝露岛完全一致。未改动 `src/slime/` 与 `src/game/game.ts`。
+  3. **修复发射台牌子与星芽号飞船穿模，重构火箭升空粒子与跃迁动画**（[pad.ts](../../src/star/pad.ts)、[art.ts](../../src/star/art.ts)、[travel.ts](../../src/star/travel.ts)、[travel.css](../../src/star/travel.css)、[star-assets.py](../../scripts/star-assets.py)）：重排「摘星发射台」双木柱至铭牌正后方并远离角落灯柱，补金色上下包边彻底消除穿模；修补 `starbud.glb` 经 Three.js `GLTFLoader` 加载后的无点号节点（`piece022` 舷窗玻璃缩回金框内并补 `PortholeCollar` 侧壁套筒、`piece003`/`piece004`/`piece005`/`piece007` 腹部与鼻锥薄荷环外扩消除与奶油船体的锯齿穿模）；新建高对比双层着色器体积尾焰（外层浓橙红湍流火焰 + 内层白金马赫激波菱形等离子芯 + 喷口热晕 + 动态点光源）、64 朵受火焰照亮的发射台滚涌烟云、28 朵持续拉升的尾迹烟柱、72 颗高速溅射火花、起飞冲击波环、避开前景竹林的发射跟踪机位与震动，以及太空爬升段的三维星光跃迁针线与极光星雾转场。
+- **验收与证据**：生产构建 `home-BQyZYip0.js`；`npm run check`、`npm run catalog:check`、`npm test`（2,324/2,324 通过，含新增 30 星全对角距与星环零重叠断言）全部通过；独立无头 Chrome 触屏/全流程回归与 `--desktop` 桌面往返回归均 0 报错通过（向阳/翡翠/极光 **60.0 FPS**，4 次往返凝露岛显存几何 `1671 -> 1614 -> 1615 -> 1630` 无泄漏），已逐张复核 `qa/evidence/star-desktop-chart.jpg`、`star-slime-dome.jpg`、`star-board.jpg`、`star-pad-sign.jpg`、`star-liftoff.jpg`、`star-ascent.jpg`、`star-ring.jpg`。
+- **下一步**：待用户本机试玩确认银河星图手感、星球史莱姆形态、发射台与火箭外观及升空演出效果。
+
+## 2026-12-04 · 凝露星旅扩展至 30 座特色星球（太阳系 × 中西文化 × 多样水系植被）
+
+- **做到哪**：
+  1. **30 座独立星球全开放（6 大星群 × 5 星）**（[catalog.ts](../../src/star/catalog.ts)、[travel.ts](../../src/star/travel.ts)、[travel.css](../../src/star/travel.css)、[home-hud.ts](../../src/star/home-hud.ts)、[guide-catalog.ts](../../src/ui/guide-catalog.ts)）：保留 `sun`/`jade`/`ice` 存档与位置兼容，扩展至「田园花野」「东方山水」「沧海丝路」「极境幻梦」「炽焰岩星（太阳系内环）」「星环深空（太阳系外环与幻梦）」共 30 座风格迥异的星球，涵盖太阳系九大行星特征（水银/启明/地球文化系/荧惑/岁星/镇星/青穹/海皇/冥霜）与中西各国风貌（徽州烟雨江南、桂林喀斯特竹海、和风樱花鸟居温泉、金秋朱塔银杏、英伦花房、托斯卡纳麦浪、哥特玫瑰窗古堡、普罗旺斯薰衣草、圣托里尼白墙蓝顶、埃及金字塔尼罗绿洲、钙华梯池、玫瑰盐湖、北欧峡湾、荧光星菇、月见紫藤、蓝泪鲸歌、虹环梦露星）。升级星露海 30 星三维星图、5 列分群「星名索引 · 30」、底部 `◀ / ▶` 快捷切星、防误触悬停保护、随星球水陆配色联动的实时小地图及 F1 帮助。
+  2. **8 种河湖水系 × 10 种地形起伏 × 专属水体与天空光学**（[world.ts](../../src/star/world.ts)、[optics.ts](../../src/star/optics.ts)、[art.ts](../../src/star/art.ts)）：实现蜿蜒溪湖、水乡环形运河、珊瑚环礁浅泻湖、贯球大峡谷长河、钙华/温泉阶梯叠池、星陨环形山绿洲、冰川峡湾、曲水荷塘湿地 8 类水系；水体着色器按星定制浅深色带、折射吸收、冰镜光泽与发光脉纹（清透碧海、玫瑰盐湖、发光蓝泪海、炽热橙金熔岩河、琥珀甲烷湖、奶蓝矿泉、氮冰镜湖）；天空穹顶、云层、雾色、IBL 与飘落樱瓣/落雪/火星余烬/萤火孢子/孔明灯/彩蝶均按星定制。
+  3. **10 种植被树种与复用/新建高精度地标**（[ecology.ts](../../src/star/ecology.ts)、[landmarks.ts](../../src/star/landmarks.ts)）：实现绿野阔叶、雪冠松、多层竹叶青竹林、粉樱/紫藤柔光花冠、金秋银杏红枫、折扇热带棕榈、地中海细柏、发光巨型蘑菇林、星晶棱镜柱阵、绿洲沙漠植物 10 类植被，并支持沙漠/火星「仅河岸绿洲长草」与无草晶原；复用项目内 `public/models/architecture/` 与 `dreamworld/` 全部高精度中式/西式/自然 GLB，并新建高精度行星多带光环着色器（含卡西尼缝与星球本影，星图与地面抬头可见）及 10 座专属程序化地标（朱红鸟居、埃及金字塔与双尖碑、圣托里尼白墙蓝顶教堂、希腊罗马大理石柱廊、巨型发光蘑菇、星晶棱镜柱阵、黑曜石熔岩拱、行星浑天仪信标、粉橙珊瑚珍珠拱、冰晶雪宫）。未改动 `src/slime/` 与 `src/game/game.ts`。
+- **验收与证据**：生产构建 `home-CJGEPpPL.js`；`npm run check`、`npm run catalog:check`、`npm test`（2,324/2,324 通过，含 30 星全量地形确定性/停靠点/入水/水系植被覆盖单测）全部通过；独立无头 Chrome 三套回归 `scripts/qa-star-travel.py`（`--showcase` 30 星图+10 座新星双机位实拍、`--desktop` 往返与地图上下拖转、全量触屏/性能回归）全部 0 报错通过，60 FPS，往返显存无泄漏（`qa/evidence/star-30-*.jpg`、`qa/evidence/star-30-showcase.json`）。
+- **下一步**：待用户本机试玩体验 30 座星球的地貌、湖河水系、植被与建筑地标风格，确认后续是否需要为特定星球增加专属互动或动物生态。
+
+## 2026-12-04 · 凝露星旅画质与球面交互升级 + 视角/UI/星球地图全向旋转修复
+
+- **做到哪**：
+  1. **光照、IBL、远景星球与后处理全面对齐凝露岛**（[art.ts](../../src/star/art.ts)、[optics.ts](../../src/star/optics.ts)、[body.ts](../../src/star/body.ts)、[travel.ts](../../src/star/travel.ts)）：补齐每星专属 PMREM 环境贴图（`bakePlanetIBL`）+ 三点光照（主太阳、天海反向补光、半球光）+ 建筑/树木水彩柔光；`PlanetOptics` 覆盖 `chart`/`cruise`/`landing`/`walk` 全阶段（MSAA + 不透明捕获 `opaqueCopy` + Multi-Bounce GTAO + 软膝双遍高斯 Bloom + 凝露岛同款 `watercolor`/`classic` 双画风后处理）；整球远景与星图开启自适应柔和方向投影，新增双层外大气光晕壳、绘本草坪远景微花纹、立体草皮翻边投影、蓬松云团远树/圆润雪松、奶油环星云与清爽青蓝星海背景；修正 `PlanetBody` 史莱姆光源同步至球面太阳并使用色调映射后的 `resolvedTarget` 折射。
+  2. **全星静态球面草地与野花重构**（[ecology.ts](../../src/star/ecology.ts)）：移除旧版每走 3 米 CPU 销毁重建 20m 格子的硬切逻辑，改为降落一次性预烘焙的静态球面分块（32 B/实例紧凑属性，11 叶弧形丰满草簇）+ 仅做球面地平线背面与视锥剔除 + 连续按序 GPU 距离稀释与草宽补偿，草地与野花平滑铺满可见坡面直达天际线；同步实时太阳方向至树叶着色器，精细树切换距离提升至 105 m。
+  3. **球面三大史莱姆交互**（[fx.ts](../../src/star/fx.ts)）：新增 `PlanetMeadowMotion`（球面切向拨草、摊开加宽、冲刺与滞留回弹轨迹）、`PlanetTrail`（球面六元素贴地液膜/微气泡/物理裂纹/雪辙 + 火苗 + 贴坡雷弧）、`PlanetWaterFX`（入水皇冠水花、星球真实重力水珠、12 槽球面接触涟漪尾波、水下气泡与火系蒸汽）与 `PlanetSlimeShadow`（真实方向投影与元素接触光圈）；球面水面升级为背景折射、Beer-Lambert 深度吸收、双层柔和岸沫与水下仰望斯涅尔窗口。
+  4. **鼠标视角、HUD 菜单与星球地图全向旋转对齐凝露岛**（[travel.ts](../../src/star/travel.ts)、[home-hud.ts](../../src/star/home-hud.ts)、[travel.css](../../src/star/travel.css)、[world.ts](../../src/star/world.ts)、[guide-catalog.ts](../../src/ui/guide-catalog.ts)）：落地漫游接入与凝露岛一致的自由鼠标转视角（浏览器 Pointer Lock + 桌面 Tauri `setDesktopLook` 隐藏光标并跟手旋转、按住 `Alt` 临时显示光标、打开 F1/F2/B 菜单或 `M` 星球地图自动释放光标、关闭后自动恢复）；修复 `M` 星球地图仰角被 `1.02` 锁死导致只能左右转的问题，按缩放平滑放开俯仰区间至 `[-1.42, 1.42]` 支持南北半球全向拖转；F2 快捷菜单新增「切换画风」，同步更新操作提示条与横竖屏 F1 帮助，修复点击 F1 遮罩关闭时 `help` 状态残留。未改动 `src/slime/` 与 `src/game/game.ts`。
+- **验收与证据**：生产构建 `home-vTZRiyq1.js`；`npm run check`、`npm run catalog:check`、`npm test`（2,326/2,326 通过，含星旅 17 项专项单测）全部通过；独立无头 Chrome 桌面与触屏生产回归 `scripts/qa-star-travel.py` 0 报错通过，实测验证 `M` 星球地图南北半球上下拖转、F2 画风切换、`Alt` 键、F1 遮罩关闭及横竖屏帮助，三颗星 60 FPS，3 次往返凝露岛几何与纹理计数稳定无泄漏（`qa/evidence/star-*.jpg`、`qa/evidence/star-desktop-map-south.jpg`、`qa/evidence/star-results.json`、`qa/evidence/star-desktop.json`）。
+- **下一步**：待用户本机试玩确认星球漫游鼠标手感、F2 菜单与 `M` 星球地图上下左右环视体验，确认后再推进其余星球扩展。
+
+## 2026-12-04 · 凝露星旅三颗样板
+
+[进度与试玩](../progress.md) · [任务卡](../../tasks/cards/star-travel.md) · [验收记录](../../tasks/reports/star-travel.md)
+
+玩家反馈落地体验和凝露岛割裂。已将落地 HUD、F1 教程、F2 菜单、手账图鉴、头像和触屏操作接回原组件。球面使用凝露岛水面函数、地表纹理、树木花卉、鱼类和林栖建筑，星图拉开前后距离。星旅场景由 `src/star/travel.ts` 管理，地表采样和运动在 `world.ts`，界面接入在 `home-hud.ts`。
+
+生产构建 `home-Bw_QDnFe.js` 已通过类型检查、2321 项测试、构建、目录校验、无头触屏和桌面往返。实测含模型加载失败恢复与刷新续玩。
+
+下一步请玩家从外海航图体验三颗样板，重点确认与岛上的视觉连续性、球面镜头、低重力和操作。等待确认期间不扩展另外 27 颗。经营、完整战斗和移动真机性能仍待后续。证据在本机 `qa/evidence/star-*`。
+
 ## 2026-12-03 · 凝露小院雪地三人招式录像
 
 - 最终完整版（本地视频 `island-forms-winter-0740-snow.mp4`）采用冬季落雪、北京时间 07:40、单画面无小窗。此前晴天绿草版本保留，后续以文件名含 `snow` 的版本为准。[预览](../../qa/evidence/island-forms-winter-0740-snow.jpg) · [复录说明](../../tasks/reports/island-forms.md)

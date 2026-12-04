@@ -78,7 +78,7 @@ export function buildTaperedLimbGeometry(): THREE.BufferGeometry {
 }
 
 /** Organic tapered trunk with 4 fluted root buttresses and top cap solidly penetrating into canopy core (y = 3.05). */
-function buildGnarledTrunkGeometry(): THREE.BufferGeometry {
+export function buildGnarledTrunkGeometry(): THREE.BufferGeometry {
   const geo = new THREE.CylinderGeometry(0.13, 0.28, 3.05, 12, 7, false);
   geo.translate(0, 3.05 * 0.5, 0);
   const pos = geo.attributes.position;

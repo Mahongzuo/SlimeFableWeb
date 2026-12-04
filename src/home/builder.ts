@@ -1226,7 +1226,10 @@ export class HomeBuilder {
 
   syncGrassExclusionMask() {
     const home = ensureHome(this.host.life);
-    const exclusions: GrassExcludeBox[] = [];
+    const exclusions: GrassExcludeBox[] = [
+      {x:22,z:-23,hx:4.15,hz:4.15,yaw:0},{x:22,z:-17.9,hx:1.23,hz:1.25,yaw:0},
+      {x:27,z:-26,hx:2.4,hz:2.5,yaw:0},
+    ];
     const cottage=this.host.nativeFootprints?.find(p=>p.id==='native-personal-cottage');
     if(cottage?.nativeFootprint)exclusions.push({x:cottage.x,z:cottage.z,hx:cottage.nativeFootprint.width/2,hz:cottage.nativeFootprint.depth/2,yaw:0});
     // 1. Highest priority: ALL farm beds (wood/stone/large) so crops never compete with wild meadow grass

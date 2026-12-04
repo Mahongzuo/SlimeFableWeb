@@ -59,7 +59,7 @@ const HOME_DASH = {duration: 0.18, speed: 17.5, cooldown: 0.50};
 export const CAMERA_ARM_MIN = 1.2;
 export const CAMERA_ARM_MAX = 26.0;
 export type MenuPointerId =
-  | 'alt' | 'voyage' | 'quickMenu' | 'angling' | 'orchard' | 'help'
+  | 'star' | 'alt' | 'voyage' | 'quickMenu' | 'angling' | 'orchard' | 'help'
   | 'dex' | 'companions' | 'people' | 'map' | 'sports' | 'duel' | 'flight' | 'gate' | 'forms';
 
 function createUI(mount?:HTMLElement){

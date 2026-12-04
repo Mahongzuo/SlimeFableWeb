@@ -13,6 +13,7 @@ export const gateArrivals={home:[6.7,0,12.4] as Vec,island:[-1,quay,placement.z+
 
 // The island return portals share their frame and ripple geometry.
 export interface IslandGateHooks {
+  stars?:(direct:boolean)=>void;
   trackDock?: () => void;
   hasBoatOut?: () => boolean;
 }
@@ -101,6 +102,11 @@ export function islandGates(
     button(flyGroup,'驾驶潮燕号 · 水上飞机','空格起飞 · 选目的港按 L 自动降落 · F/Enter 上岸',()=>{panel.close();fly();});
   }
 
+  if(hooks?.stars){
+    const space=section('✦ 凝露星旅 · 星芽号');
+    button(space,'前往摘星发射台','直达茶坡旁的观星平台，登舱后确认升空',()=>{panel.close();hooks.stars?.(true)});
+    button(space,'导航到发射台','跟随地面光点步行前往',()=>{panel.close();hooks.stars?.(false)});
+  }
   const boatGroup=section('⛵ 史莱姆号海舟（柳岸钓台出海）');
   button(
     boatGroup,
@@ -113,7 +119,7 @@ export function islandGates(
   button(foot,'收起航图','',()=>panel.close());
   panel.append(foot);
   panel.onclose=()=>menu(false);document.body.append(panel);
-  spots.push({id:'outer-chart',position:homeGate,radius:2.45,prompt:()=>available()?{title:'查看外海航图',sub:'按 F 或点按 · 传往三岛 / 飞潮燕号 / 导引码头'}:null,
+  spots.push({id:'outer-chart',position:homeGate,radius:2.45,prompt:()=>available()?{title:'查看外海航图',sub:'按 F 或点按 · 星球旅行 / 三岛 / 飞机 / 海舟'}:null,
     act:()=>{if(!available()||panel.open)return;menu(true);panel.showModal();}});
   const returns=maps.map(m=>{
     const [x,y,z]=m.arrival,position=toWorld(m,x+(m.id==='atlantis'?3:0),y,z+(m.id==='atlantis'?0:3));

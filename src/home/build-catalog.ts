@@ -382,6 +382,7 @@ export interface PlacementCheck {
 }
 
 export function isInPlazaNoBuild(x: number, z: number, radius: number, protectLane=true): boolean {
+  if(x+radius>17.8&&x-radius<29.5&&z+radius> -28.5&&z-radius< -16.6)return true;
   if (Math.hypot(x-homeGate[0],z-homeGate[2]) < radius+1.6) return true;
   if (portalSlots.some(p => Math.hypot(x-p.position[0],z-p.position[2]) < radius+2.25)) return true;
   if (Math.hypot(x-plazaCenter[0],z-plazaCenter[2]) < radius+8.25) return true;

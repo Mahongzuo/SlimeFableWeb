@@ -99,7 +99,7 @@ export function buildCoastalBambooISM(z: ZoneContext): THREE.Group {
   // Curated coastal cliff groves (avoiding portals, paths, lake pier & south harbor boat channel)
   const groveCenters: [number, number, number, number][] = [
     [-24, -22, 7.5, 42],  // Harbor southwest headland (iconic sunset silhouette!)
-    [25, -20, 6.5, 36],   // Harbor southeast bamboo cliff
+    [28.3, -16, 2.25, 36],   // Harbor southeast bamboo cliff
     [26, 46, 6.5, 34],    // East park cliff grove
     [25, 118, 7.0, 38],   // East lake promontory
     [-18, 137, 8.0, 42],  // North lake cliff
