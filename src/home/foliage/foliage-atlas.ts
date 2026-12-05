@@ -150,14 +150,14 @@ export function getFoliageAtlas(): FoliageAtlasBundle {
   ctx.quadraticCurveTo(H * 0.45, H * 0.28, H * 0.88, H * 0.62);
   ctx.stroke();
   for (let cluster = 0; cluster < 9; cluster++) {
-    const t = 0.14 + (cluster / 8) * 0.76;
-    const cx = H * (0.08 + t * 0.80);
-    const cy = H * (0.25 + t * t * 0.36);
-    const leavesInFan = 5 + Math.floor(rand() * 3);
+    const t = 0.08 + (cluster / 8) * 0.79;
+    const cx = H * (0.08 + t * .74 + .06*t*t);
+    const cy = H * (0.25 + .06*t + .31*t*t);
+    const leavesInFan = 3 + Math.floor(rand() * 2);
     for (let k = 0; k < leavesInFan; k++) {
-      const fanAng = 0.45 + (k / (leavesInFan - 1) - 0.5) * 1.25 + (rand() - 0.5) * 0.18;
-      const len = 77 + rand() * 52;
-      const wid = 14 + rand() * 7;
+      const fanAng = .36 + .36*t + (cluster%2 ? -.43 : .45) + (k/(leavesInFan-1)-.5)*1.03 + (rand()-.5)*.23;
+      const len = (81 + rand() * 62)*(1-.32*t);
+      const wid = 9 + rand() * 6;
       const sh = 0.76 + (1 - Math.abs(k / leavesInFan - 0.5)) * 0.28 + (rand() - 0.5) * 0.12;
       drawLeaf(
         cx,
@@ -184,10 +184,10 @@ export function getFoliageAtlas(): FoliageAtlasBundle {
     const start = H * (.16 + .17 * strand);
     const top = [86,44,18,58,103][strand];
     const end = H * [.61, .84, .68, .87, .55][strand] - top;
-    const sweep = (strand - 2) * 14;
-    const at = (t: number) => start + sweep * t + 14 * Math.sin(t * 4 + strand);
+    const sweep = (strand - 2) * 18;
+    const at = (t: number) => start + sweep * t + 21 * Math.sin(t * 5 + strand);
     ctx.strokeStyle = '#537460';
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 3.8;
     ctx.beginPath();
     ctx.moveTo(at(0), top);
     for (let i = 1; i <= 20; i++) ctx.lineTo(at(i / 20), top + end * i / 20);
@@ -197,12 +197,13 @@ export function getFoliageAtlas(): FoliageAtlasBundle {
       const breadth = 1 - t * .76;
       const light = .84 + .13 * Math.cos(strand * 2.4 + t * 5) + .09 * rand();
       for (const side of [-1, 1]) {
-        const angle = Math.PI / 2 - side * (.16 + breadth * (.28 + rand() * .42));
+        if(t>.48 && rand()<.15)continue;
+        const angle = Math.PI / 2 - side * (.26 + breadth * (.38 + rand() * .48));
         const len = (68 + rand() * 45) * (.44 + .56 * breadth);
         const tone = light + (side > 0 ? .04 : -.04);
         const rgb = (r: number, g: number, b: number) =>
           'rgb(' + [r,g,b].map(v => Math.round(v * tone)).join(',') + ')';
-        drawLeaf(at(t), y + rand() * 9, len, 8 + 16 * breadth, angle,
+        drawLeaf(at(t), y + rand() * 9, len, 5 + 11 * breadth, angle,
           rgb(119 + 26*t, 163 + 18*t, 112), rgb(142 + 22*t, 181 + 15*t, 120));
       }
     }

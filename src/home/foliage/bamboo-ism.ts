@@ -57,19 +57,16 @@ function buildBambooFrondGeometry(): THREE.BufferGeometry {
     const hw = size * 0.55;
     const hh = size * 0.45;
     const u0 = 0.01, v0 = 0.01, u1 = 0.49, v1 = 0.49;
-    const pts = [
-      [0, -hh, 0, u0, v0],
-      [hw * 2, -hh, 0, u1, v0],
-      [hw * 2, hh, 0, u1, v1],
-      [0, hh, 0, u0, v1],
-    ].map(([lx, ly, lz, uu, vv]) => {
-      // The painted twig starts at (8%, 25%) in canvas space.
-      const v = new THREE.Vector3(lx-.13*hw,ly-.52*hh,lz).applyQuaternion(q);
-      v.x += cx;
-      v.y += cy;
-      v.z += cz;
-      return {v, uu, vv};
-    });
+    // Fold each spray along its painted twig. A second, shorter fan
+    // emerges at an angle so the crown also reads from the side.
+    const point = (t:number,side:number,secondary:boolean) => {
+      const bend=secondary ? -.72 : .45;
+      const x=(t-.064)*2*hw*(secondary ? .77:1);
+      const y=(side-.52)*hh*(secondary ? .82:1)+x*(secondary ? .47:.29)-.31*x*x;
+      const v=new THREE.Vector3(x,y,x*bend+side*hh*(secondary ? .45:-.26)+.15*x*x).applyQuaternion(q);
+      v.x+=cx;v.y+=cy;v.z+=cz;
+      return {v,uu:u0+t*(u1-u0),vv:side<0?v0:v1};
+    };
 
     const emit = (pt: {v: THREE.Vector3; uu: number; vv: number}) => {
       pos.push(pt.v.x, pt.v.y, pt.v.z);
@@ -79,8 +76,13 @@ function buildBambooFrondGeometry(): THREE.BufferGeometry {
       const ao = 0.62 + 0.38 * ((pt.v.y - 2.8) / 3.8);
       col.push(ao, ao, ao);
     };
-    emit(pts[0]); emit(pts[1]); emit(pts[2]);
-    emit(pts[0]); emit(pts[2]); emit(pts[3]);
+    for(const secondary of [false,true]){
+      for(let i=0;i<3;i++){
+        const a=point(i/3,-1,secondary),b=point((i+1)/3,-1,secondary);
+        const c=point((i+1)/3,1,secondary),d=point(i/3,1,secondary);
+        emit(a);emit(b);emit(c);emit(a);emit(c);emit(d);
+      }
+    }
   }
 
   const geo = new THREE.BufferGeometry();

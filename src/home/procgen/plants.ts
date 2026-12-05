@@ -118,14 +118,33 @@ export function homeWillow(seed: number): {wood: BuiltMesh; leaves: BuiltMesh} {
   for (let i = 0; i <= 6; i++) { const y = -0.25 + (forkY + 0.4) * i / 6, p = trunkAt(Math.max(0, y)); trunk.push([p[0], y, p[2], 0.27 - 0.13 * i / 6 + 0.07 * Math.pow(1 - i / 6, 4)]); }
   wood.mat = PLANT_MAT.BARK; wood.ao = 0.9; wood.tube(trunk, 8, true);
 
-  // One withe: a card hung from `top`, trailing slightly outward, shaded with the crown's outward normal.
+  // Each hanging spray follows a bent, twisting strip. Its shoulder bows
+  // out from the branch, then gravity pulls the narrower ends down.
   const withe = (top: Vec3, length: number, outer: number) => {
-    const out = vnorm([top[0] - ctr[0], 0, top[2] - ctr[2]]), yaw = rs() * TAU, hw = 0.36 + 0.10 * rs(), drift = 0.14 + 0.16 * rs();
-    const N = vnorm([out[0], 0.55, out[2]]), up: Vec3 = [-out[0] * drift, length / 2, -out[2] * drift];
-    const c: Vec3 = [top[0] - up[0], top[1] - up[1] + 0.06, top[2] - up[2]];
-    leaf.mat = PLANT_MAT.WITHE; leaf.ec = (rs() * 255) | 0;
-    leaf.card(c, [Math.cos(yaw) * hw, 0, Math.sin(yaw) * hw], up, N, clamp(0.5 + 0.5 * outer, 0, 1));
-    if (rs() < 0.5) leaf.card(c, [-Math.sin(yaw) * hw, 0, Math.cos(yaw) * hw], up, N, clamp(0.45 + 0.5 * outer, 0, 1));
+    const out = vnorm([top[0]-ctr[0],0,top[2]-ctr[2]]);
+    const yaw=rs()*TAU, width=.32+.13*rs(), reach=.18+.32*rs();
+    leaf.mat=PLANT_MAT.WITHE;
+    leaf.ec=Math.floor(rs()*255);
+    const strips=rs()<.5 ? 2 : 1;
+    for(let k=0;k<strips;k++){
+      const phase=yaw+k*1.68;
+      for(let j=0;j<=5;j++){
+        const t=j/5, bow=reach*(1-Math.exp(-4*t))+.07*Math.sin(phase+5*t)*t;
+        const drift=.19*t*t*Math.cos(phase)+.065*Math.sin(t*5+phase)*t;
+        const angle=phase+.66*t*Math.sin(phase+1);
+        const span=width*(.65+.44*Math.sin(Math.PI*t)-.21*t);
+        const y=top[1]+.06-length*(k ? .82:1)*t;
+        for(const side of [-1,1]){
+          leaf.ea=side<0?0:255;leaf.eb=Math.round(255*t);
+          leaf.v(top[0]+out[0]*bow-out[2]*drift+side*span*Math.cos(angle),
+            y+side*.065*Math.sin(phase+3*t),
+            top[2]+out[2]*bow+out[0]*drift+side*span*Math.sin(angle),
+            out[0]+side*.27*Math.cos(angle),.64-.39*t,out[2]+side*.27*Math.sin(angle),
+            clamp(.46+.43*outer+.10*t,0,1));
+        }
+        if(j){const n=leaf.nv-4;leaf.tri(n,n+2,n+1);leaf.tri(n+1,n+2,n+3);}
+      }
+    }
   };
   // A limb that rises, arches over at 62% of its length and droops; withes hang from its outer part.
   const limb = (from: Vec3, angle: number, reach: number, rise: number, rad: number, sides: number, withes: number, twigs: number) => {

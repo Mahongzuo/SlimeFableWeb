@@ -1,5 +1,6 @@
 import {magicTexture,magicFieldShader} from '../magic/environment-surfaces';
 import {climateMaterial} from '../home/climate-material';
+import {borderShade} from '../home/garden-borders';
 import {meadowPalette} from '../home/foliage/meadow-palette';
 import {approachWear} from '../home/preserve-trails';
 import {gardenRoads} from '../home/garden-regions';
@@ -108,6 +109,7 @@ export function meadowGroundMaterial(ctx:any) {
         outgoingLight = mix(outgoingLight, vec3(.54,.76,.84), wild.g * .85);
         #include <opaque_fragment>`);
     if (!splat) return;
+    shader.uniforms.uGardenShade={value:borderShade()};
     shader.uniforms.uLawnSun = ctx.U?.uSunDir ?? {value:new T.Vector3(0,1,0)};
     shader.uniforms.stoneGrain = {value: stoneGrain()};
     shader.uniforms.uTurfMap = {value: splat.turfAlbedo};
@@ -123,7 +125,7 @@ export function meadowGroundMaterial(ctx:any) {
     shader.uniforms.uGroundCover = groundCover.uniform;
     shader.uniforms.uGroundCoverRect = {value: groundCover.rect};
     shader.uniforms.uLakeTime = ctx.U?.uTime ?? {value: 0};
-    shader.fragmentShader = meadowPalette + 'uniform vec3 uLawnSun;\n' + surfaceRelief + '\n' + groundCoverShader + groundDetailShader + '\n' + 'uniform sampler2D uTurfMap, uTurfNorm, uFlagMap, uFlagNorm, uSandMap, uSandNorm;\nuniform vec4 uLakeShape;\nuniform float uLakeLevel, uLakeTime;\nvarying vec3 vTurfWorld;\nvarying vec2 vSplat;\n' +
+    shader.fragmentShader = meadowPalette + 'uniform vec3 uLawnSun;uniform sampler2D uGardenShade;\n' + surfaceRelief + '\n' + groundCoverShader + groundDetailShader + '\n' + 'uniform sampler2D uTurfMap, uTurfNorm, uFlagMap, uFlagNorm, uSandMap, uSandNorm;\nuniform vec4 uLakeShape;\nuniform float uLakeLevel, uLakeTime;\nvarying vec3 vTurfWorld;\nvarying vec2 vSplat;\n' +
       shader.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 turfUV = vTurfWorld.xz * 0.28;
@@ -231,6 +233,12 @@ export function meadowGroundMaterial(ctx:any) {
       vec3 undergrowth=turfWash*mix(vec3(.38,.50,.65),vec3(.94,1.,.97),openSun);
       undergrowth*=mix(.45,1.,cover.r)*(.81+.19*patchN+.12*brushDab)*(1.-.22*surfaceWet);
       outgoingLight=mix(outgoingLight,undergrowth,.94*lawn);
+      // Soft contact and moss under planted borders, integrated into the
+      // same surface as the path. Snow and fresh excavation cover the wash.
+      float bed=texture2D(uGardenShade,(lawnXZ-vec2(-32.,2.))/64.).r;
+      bed*=1.-max(snowCover,smoothstep(.01,.30,wild.a));
+      outgoingLight*=mix(vec3(1.),vec3(.43,.51,.57),bed*(.86+.14*brushDab));
+      outgoingLight=mix(outgoingLight,outgoingLight.g*vec3(.91,.84,.52),bed*grassW*.38);
       `)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
       roughnessFactor=mix(roughnessFactor,stoneFinish,finishWeight);
@@ -254,7 +262,7 @@ export function meadowGroundMaterial(ctx:any) {
       reflectedLight.indirectDiffuse *= skyOpen;
       reflectedLight.directDiffuse *= mix(1., mix(.56, 1., cover.r), smoothstep(48., 96., groundDist));`);
   };
-  mat.customProgramCacheKey = () => prevKey + '-pbr-splat-wild-v8';
+  mat.customProgramCacheKey = () => prevKey + '-pbr-splat-wild-v9';
   mat.needsUpdate = true;
   meadowGroundMaterials.set(ctx,mat);
   return mat;

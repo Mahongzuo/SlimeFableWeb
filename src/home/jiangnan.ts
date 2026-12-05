@@ -9,6 +9,8 @@ import type {GroundFinish} from '../life/state';
 
 import {quayPavilion} from './layout';
 import {courtInlay} from './court-inlay';
+import {planters,screens} from './garden-borders';
+import {gardenPlanting,planterTop,screenCoping} from './garden-planting';
 const finishMaps = new Map<GroundFinish, any>();
 
 /** Tile joints and moss are painted into one surface, including the stone margins. */
@@ -151,58 +153,63 @@ export function buildQuay(ctx:any) {
   });
   // Limewashed garden walls frame the skyline behind the doors. The circular
   // openings go through the full wall thickness, with a single continuous coping.
-  // Exact 3D OBB colliders match the curb, pierced piers around the moon hole, lintel & top coping
-  // (skipped from 2.5D heightfield bake so the opening never drops the coping height!).
-  const lime=homeSurfaceMaterial('plaster',0xe3dfce,{mapping:'face'}),tile=homeSurfaceMaterial('clay',0x506760);
+  // Keep the existing solid wall colliders and exclude decorative trim
+  // from the height bake.
+  const lime=homeSurfaceMaterial('plaster',0xe3dfce,{mapping:'face',vertexColors:true});
+  const tile=homeSurfaceMaterial('clay',0x405b60,{mapping:'box',vertexColors:true});
+  const trim=homeSurfaceMaterial('stone',0x52696b,{mapping:'face'});
+  const lip=homeSurfaceMaterial('stone',0xa0ada0,{mapping:'face'});
   const wall=(x:number,z:number,yaw:number,length:number,wallIdx:number)=>{
     const frame=new T.Group();frame.position.set(x,0,z);frame.rotation.y=yaw;frame.userData.skipHeightBake=true;root.add(frame);
     const outline=new T.Shape();outline.moveTo(-length/2,.18);outline.lineTo(length/2,.18);
     outline.lineTo(length/2,1.84);outline.lineTo(-length/2,1.84);outline.closePath();
-    const opening=new T.Path();opening.absarc(0,1.15,.48,0,Math.PI*2,true);outline.holes.push(opening);
+    const opening=new T.Path();opening.absarc(0,1.15,.512,0,Math.PI*2,true);outline.holes.push(opening);
     const slab=new T.Mesh(new T.ExtrudeGeometry(outline,{depth:.24,bevelEnabled:false}),lime);
-    slab.position.z=-.12;frame.add(slab);
-    for(const [w,h,d,y,mat] of [[length+.12,.19,.37,.095,stone],[length+.24,.14,.43,1.91,tile]] as const){
-      const rail=new T.Mesh(new T.BoxGeometry(w,h,d),mat);rail.position.y=y;frame.add(rail);
+    // Vertical wash on the original plaster, shaded under the coping and
+    // at the footing. The moulding passes through the cutout in one piece.
+    const pos=slab.geometry.getAttribute('position'),wash:number[]=[];
+    for(let i=0;i<pos.count;i++){
+      const y=pos.getY(i),x=pos.getX(i);
+      const shade=.13*Math.exp(-Math.abs(y-1.84)*5)+.25*Math.exp(-Math.abs(y-.18)*4);
+      const value=1-shade+.018*Math.sin(3*x);
+      wash.push(value,value+.025*shade,value+.23*shade);
     }
+    slab.geometry.setAttribute('color',new T.Float32BufferAttribute(wash,3));
+    slab.position.z=-.12;frame.add(slab);
+    const rim=new T.Shape(),hole=new T.Path();
+    rim.absarc(0,0,.573,0,Math.PI*2,false);hole.absarc(0,0,.472,0,Math.PI*2,true);
+    rim.holes.push(hole);
+    const ring=new T.Mesh(new T.ExtrudeGeometry(rim,{depth:.296,curveSegments:32,
+      bevelEnabled:true,bevelThickness:.009,bevelSize:.008,bevelSegments:2}),trim);
+    ring.position.set(0,1.15,-.148);frame.add(ring);
+    for(const side of [-1,1]){
+      const bead=new T.Mesh(new T.TorusGeometry(.536,.013,7,64),lip);
+      bead.position.set(0,1.15,side*.162);frame.add(bead);
+    }
+    const cap=new T.Mesh(screenCoping(length+.24),tile);
+    frame.add(cap);
+    const foot=new T.Mesh(new T.BoxGeometry(length+.12,.19,.37),stone);
+    foot.position.y=.095;frame.add(foot);
     frame.traverse((n:any)=>{if(n.isMesh)n.receiveShadow=n.castShadow=true;});
     // Single clean oriented solid collider per garden wall: avoids multi-layer pier/coping ledge traps
     // that previously caused heavy fluid draping and high particle-mesh rebuild cost.
     const w = length + .16, d = .36;
     treeBoxes.push({name:`quay-wall-${wallIdx}`,min:[x-w/2,0,z-d/2],max:[x+w/2,1.98,z+d/2],yaw,camera:true});
   };
-  wall(20.6,12.2,-1.13,3.75,0);wall(21.45,17.3,-Math.PI/2,4.35,1);wall(20.45,22.6,-1.99,3.6,2);
+  screens.forEach(([x,z,yaw,w],i)=>wall(x,z,yaw,w,i));
   let gardenIdx=0;
   function garden(x:number,z:number,width:number,depth:number){
     const idx=gardenIdx++;
     const gGroup=new T.Group();gGroup.userData.skipHeightBake=true;root.add(gGroup);
-    const addPlanter=(mat:any,px:number,py:number,pz:number,w:number,h:number,d:number)=>{
-      const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(px,py,pz);m.receiveShadow=m.castShadow=true;gGroup.add(m);
-    };
-    addPlanter(stone,x,.18,z,width,.36,depth);
-    addPlanter(ctx.mats.toon(0x708768),x,.41,z,width-.12,.10,depth-.12);
+    const base=new T.Mesh(new T.BoxGeometry(width,.36,depth),stone);
+    base.position.set(x,.18,z);base.receiveShadow=base.castShadow=true;
+    const top=planterTop(width,depth,trim);top.position.set(x,0,z);
+    gGroup.add(base,top);
     treeBoxes.push({name:`quay-planter-${idx}-curb`,min:[x-width/2,0,z-depth/2],max:[x+width/2,.36,z+depth/2],camera:false});
     treeBoxes.push({name:`quay-planter-${idx}-soil`,min:[x-(width-.12)/2,.36,z-(depth-.12)/2],max:[x+(width-.12)/2,.46,z+(depth-.12)/2],camera:false});
-    const shrub=new T.IcosahedronGeometry(1,2);
-    const points=shrub.getAttribute('position'), colors:number[]=[];
-    for(let j=0;j<points.count;j++){
-      const u=points.getX(j),v=points.getY(j),w=points.getZ(j);
-      const lobe=.5+.5*Math.sin(8*u+2*w)*Math.cos(7*w-3*v);
-      const size=.89+.18*lobe;
-      points.setXYZ(j,u*size,v*size,w*size);
-      const light=.46+.37*v+.25*lobe;
-      colors.push(light,light,light*(1-.21*v));
-    }
-    shrub.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-    const leaves=[0x57866f,0x679870,0x90ac68].map(color=>ctx.mats.toon(color,{vertexColors:true}));
-    for(let i=0;i<5;i++){
-      const bush=new T.Mesh(shrub,leaves[(i+idx)%3]);
-      bush.position.set(x+(i-2)*width*.15,.56+Math.sin(i)*.06,z+Math.sin(i*2)*depth*.15);
-      bush.scale.set(width*.18,.26+i%2*.15,depth*.37);bush.rotation.y=i;bush.castShadow=true;
-      bush.receiveShadow=true;bush.userData.walkThrough=true;gGroup.add(bush);
-    }
   }
-  garden(2.2,11.3,3.45,1.5);garden(2.2,23.6,2.7,1.1);
-  garden(22.7,12.8,2.3,1.1);garden(22.4,29.5,2.5,1.1);
+  for(const [x,z,w,d] of planters)garden(x,z,w,d);
+  root.add(gardenPlanting(inland,ctx.U?.uSlimePos));
   const pavilion=spawnPackModel(T,'pack-pavilion',quayPavilion.width,{castShadow:true,outline:false});
   pavilion.group.position.set(quayPavilion.x,0,quayPavilion.z);root.add(pavilion.group);
   const pavDef=BUILD_ITEMS['pack-pavilion'];

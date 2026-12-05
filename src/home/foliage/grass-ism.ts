@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {plantSightline} from './plant-sightline';
 import {meadowPalette} from './meadow-palette';
 import {groundCover, groundCoverShader} from '../procgen/ground-cover';
 import type {ZoneContext} from '../../zones/types';
@@ -365,6 +366,7 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
     shader.uniforms.uFieldRect = {value:new THREE.Vector4(...surface.area.min,...surface.area.max)};
     shader.vertexShader =
       `${MEADOW_WIND_GLSL}
+       ${plantSightline}
        uniform vec4 uSlimePos;uniform float uFlowerQuality;
        ${FIELD_GLSL}
        ${magicFieldShader}
@@ -387,6 +389,7 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
         } else {
           vec4 env=magicField(fInst.xz);transformed *= fade*(1.-env.r*.98)*(1.-.995*smoothstep(.06,.35,env.a));
           transformed.y-=env.a*1.5/max(.01,length(instanceMatrix[1].xyz));
+          transformed *= visiblePlantScale(fInst,uSlimePos,.42,1.05);
           float bend = vFlowerTip * vFlowerTip;
           // Limit wind travel relative to this stem's height, including its instance scale.
           float sw = meadowWave(fInst.xz) * (.17 * uMeadowWind) * max(0.,transformed.y) * bend;
@@ -426,7 +429,7 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
         reflectedLight.directDiffuse += diffuseColor.rgb * (0.14 + 0.48 * back) * smoothstep(0.45, 0.95, vFlowerTip) * uSunColor * sunVis;`,
       );
   };
-  mat.customProgramCacheKey = () => 'meadow-wildflower-3d-v2';
+  mat.customProgramCacheKey = () => 'meadow-wildflower-3d-v3';
   climateMaterial(mat, 'terrain');
   return mat;
 }
@@ -518,6 +521,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
       ${FIELD_GLSL}
       ${groundCoverShader}
       ${meadowPalette}
+      ${plantSightline}
       ${island?islandMagicFieldShader:magicFieldShader}
       ${MEADOW_WIND_GLSL}
       #include <shadowmap_pars_vertex>
@@ -551,6 +555,9 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         float bank=meadowBank(root);
         float home=${island?'0.':'1.'}*(1.-smoothstep(120.,155.,root.y));
         h*=mix(1.,mix(.38,1.04,smoothstep(.18,.82,bank)),home);
+        // Leave a short, uneven carpet even at the centre of the sightline.
+        float clearView=visiblePlantScale(vec3(root.x,field.x,root.y),uSlimePos,.04,h);
+        h*=mix(.24+.17*seed,1.,clearView);
         float pressure=0., totalWeight=0.;
         vec2 awaySum=vec2(0.);
         for(int j=0;j<5;j++){
