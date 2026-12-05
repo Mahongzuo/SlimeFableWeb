@@ -52,6 +52,16 @@ export class PlanetBody {
     };
   }
 
+  warm() {
+    const r = this.renderer, target = r.getRenderTarget();
+    try {
+      r.setRenderTarget(this.optics.target);
+      r.compile(this.actor.scene, this.camera);
+    } finally {
+      r.setRenderTarget(target);
+    }
+  }
+
   get primaryRadii(): readonly [number, number, number] | undefined {
     return this.frame?.radii[0];
   }
@@ -60,6 +70,14 @@ export class PlanetBody {
     return this.frame?.centers[0]?.[1] ?? 0.24;
   }
 
+  pose = idlePose();
+  recalling = false;
+  commands: FrameInput['commands'] = [];
+  split(w: Walker, yaw: number) {
+    if ((this.frame?.shots.length ?? 0) + this.commands.length >= 5) return;
+    this.commands.push({ type: 'launch', target: [-Math.sin(yaw) * 6, 0.18, -Math.cos(yaw) * 6] });
+    this.face.pulse('Spit', 0.38, 55);
+  }
   step(w: Walker, dt: number, quality: Quality = 'balanced') {
     this.elapsed += dt;
     if (this.busy || this.error) return;
@@ -90,12 +108,12 @@ export class PlanetBody {
       forward: this.forward,
       spread,
       grounded,
-      recalling: false,
+      recalling: this.recalling,
       impact,
-      pose: idlePose(),
+      pose: this.pose,
       dt: d,
       quality,
-      commands: [],
+      commands: this.commands.splice(0),
       generation: 1,
       shapeBlend: 1,
       glideAmount: w.umbrella.openAmount,

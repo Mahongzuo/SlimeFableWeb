@@ -1,6 +1,6 @@
 import {drawOutfit,type Editor} from './outfit';
 import {nativeNames,rewards,type Kit,type Profile,type Slot} from './loadout';
-import type {FormJournal} from './journal';
+import {formBonus,tierBonus,type FormJournal} from './journal';
 import {profiles} from './element-profiles';
 import {ELEMENT_ORDER,elements} from '../../slime/elements';
 import {deckFor,tiers,type Tier} from './repertoire';
@@ -8,6 +8,12 @@ import {handIcon} from '../../ui/hand-icons';
 import {islandFormsGuide} from './controls-guide';
 import {UltimateScreen,type UltimateCast} from './ultimate-screen';
 import './controls.css';
+
+function showZh(el: HTMLElement, zh: string) {
+  if (el.dataset.zh === zh) return;
+  el.dataset.zh = zh;
+  el.textContent = zh;
+}
 
 export type FighterId='phoebe'|'guardian'|'florolo';
 export type FormId='slime'|FighterId;
@@ -23,7 +29,7 @@ interface ControlHost {
   book():FormJournal;profile():Profile;nativeName:(el:number,slot:Slot)=>string;
   save:(kits:Partial<Record<Profile,Kit>>)=>boolean;quick():void;dash():void;
   canvas:HTMLCanvasElement;
-  enabled():boolean;form():FormId;unlocked(id:FighterId):boolean;clue(id:FighterId):string;
+  enabled():boolean;form():FormId;
   choose(id:FormId):void;action(action:FormAction):void;pointerMenu(on:boolean):void;
   clearMovement():void;look():void;jump():void;walk(x:number,forward:number):void;
   element(id:number):void;preview(id:FighterId):void;start(id:FighterId,tier:Tier):void;yield():void;retry(id:FighterId):void;dismiss():void;
@@ -251,6 +257,11 @@ export class FormControls {
     this.pad.onpointerup=this.pad.onpointercancel=this.pad.onlostpointercapture=e=>{if(e.pointerId===this.stick)this.endStick();};
     this.modal.oncancel=e=>{e.preventDefault();this.back();};
   }
+  planetKey(e:KeyboardEvent,on:boolean){
+    if(on)this.key(e);
+    else if(e.code==='Tab'&&this.tabHeld){const quick=!this.wheelOpen;this.finishWheel(true);if(quick&&this.host.enabled())this.host.quick()}
+  }
+  hideForTrip(on:boolean){this.root.style.display=on?'none':'';this.displayState=-1}
   private key(e:KeyboardEvent){
     if(e.ctrlKey||e.altKey||e.metaKey)return;
     if(this.wheelOpen){
@@ -296,9 +307,8 @@ export class FormControls {
     this.root.hidden=false;
     for(const [id,petal] of this.petals){
       if(!petal.querySelector('.form-medallion')!.childElementCount)petal.firstElementChild!.append(portrait(id));
-      const locked=id!=='slime'&&!this.host.unlocked(id);
-      petal.dataset.locked=String(locked);petal.setAttribute('aria-disabled',String(locked));
-      petal.querySelector('.form-state')!.textContent=locked?'未解锁':this.host.form()===id?'当前形态':'';
+      const bonus=id==='slime'?0:formBonus(this.host.book(),id);
+      petal.querySelector('.form-state')!.textContent=this.host.form()===id?'当前形态':bonus?'生命与伤害 +'+bonus+'%':'';
     }
     this.equip.hidden=this.hud.fighting;this.equip.textContent=this.tabHeld?'技能装配 · E':'技能装配';
     this.wheel.hidden=false;this.wheel.classList.toggle('touch-drag',!!this.touched);
@@ -315,7 +325,8 @@ export class FormControls {
     this.wheelLabel.textContent=id?names[id]:'选择形态';
     if(!id){this.wheelHint.textContent=this.touched?'朝头像拖动，回到起点可取消':'指向头像或按方向键，回到中心可取消';return;}
     if(id==='slime'){this.wheelHint.textContent='史莱姆本体 · 六属性与凝露术';return;}
-    this.wheelHint.textContent=titles[id]+' · '+skills[id].R+(this.host.unlocked(id)?'':'　'+this.host.clue(id));
+    const bonus=formBonus(this.host.book(),id);
+    this.wheelHint.textContent=titles[id]+' · '+(bonus?'生命与伤害 +'+bonus+'%':skills[id].R);
   }
   private finishWheel(confirm:boolean){
     clearTimeout(this.hold);this.hold=0;this.tabHeld=false;
@@ -324,7 +335,7 @@ export class FormControls {
     if(pointerId!==undefined&&this.launcher.hasPointerCapture(pointerId))this.launcher.releasePointerCapture(pointerId);
     if(wasOpen){
       this.pointer();
-      if(confirm&&id&&this.host.enabled()&&(id==='slime'||this.host.unlocked(id)))this.host.choose(id);
+      if(confirm&&id&&this.host.enabled())this.host.choose(id);
     }
   }
   private destination?:{walk:(x:number,z:number)=>void;element:(id:number)=>void};
@@ -381,10 +392,10 @@ export class FormControls {
     this.lastForm=form;this.lastHudPaint=now;
     if(human){
       const summary=names[form]+(state.resource?'　'+state.resource:'');
-      if(this.resource.textContent!==summary)this.resource.textContent=summary;
+      showZh(this.resource,summary);
       for(const [action,{b,name,cd}] of this.buttons){
         const label=state.labels?.[action]??skills[form][action];
-        if(name.textContent!==label){name.textContent=label;b.setAttribute('aria-label',label+'（'+keys[action]+'）'+(action==='light'?'，长按重击':''));}
+        if(name.dataset.zh!==label){name.dataset.zh=label;name.textContent=label;b.setAttribute('aria-label',label+'（'+keys[action]+'）'+(action==='light'?'，长按重击':''));}
         const seconds=state.cooldowns?.[action]??0;
         const cool=seconds>.05?seconds.toFixed(1)+'s':'';
         if(cd.textContent!==cool)cd.textContent=cool;
@@ -411,7 +422,7 @@ export class FormControls {
     if(state.fighting){
       this.vital(this.playerName,this.playerBar,elements[id].name+'系 · '+(form==='slime'?profiles[id].role:names[form]),state.health,state.maxHealth);
       const cue=tiers[state.tier??'normal'].label+(state.cast?' · '+state.cast:'');
-      if(this.cast.textContent!==cue)this.cast.textContent=cue;
+      showZh(this.cast,cue);
       this.vital(this.enemyName,this.enemyBar,state.opponent?names[state.opponent]:'对手',state.foeHealth,state.foeMaxHealth);
       const shield=state.opponent==='guardian'&&state.foeGuard!==undefined;
       if(this.guardRow.hidden===shield)this.guardRow.hidden=!shield;
@@ -419,14 +430,14 @@ export class FormControls {
         const broken=state.foeBroken??0,guard=Math.max(0,Math.ceil(state.foeGuard!));
         this.guardRow.classList.toggle('broken',broken>0);
         const label=broken>0?'破盾 · 可追击 '+broken.toFixed(1)+'s':'钟盾 '+guard;
-        if(this.guardName.textContent!==label)this.guardName.textContent=label;
+        showZh(this.guardName,label);
         this.guardBar.value=guard;
       }
     }
   }
   private vital(label:HTMLElement,bar:HTMLProgressElement,name:string,hp?:number,max?:number){
     const caption=name+'　'+Math.ceil(Math.max(0,hp??0))+' / '+Math.ceil(max??0);
-    if(label.textContent!==caption)label.textContent=caption;
+    showZh(label,caption);
     const limit=Math.max(1,max??1),value=Math.max(0,hp??0);
     if(bar.max!==limit)bar.max=limit;if(bar.value!==value)bar.value=value;
   }
@@ -469,15 +480,16 @@ export class FormControls {
           summary.textContent=tiers[tier].hp+' 生命 · '+(moves.length?moves.length+' 招轮换'+(tier==='hard'?'，穿插原招追击':''):titles[p.id]);
           hint.textContent=moves.length?moves.map(m=>m.name).join('、'):read[p.id];
           const gain=rewards(this.host.book(),p.id,tier);
-          grant.textContent=gain.length?'获胜习得 '+gain.map(a=>a.name).join('、'):tier==='normal'?'普通难度可解锁幻形和原招。':'已习得本档及之前的全部招式。';
+          const current=formBonus(this.host.book(),p.id),next=tierBonus(tier);
+          grant.textContent=names[p.id]+'幻形生命与伤害 '+(next>current?'+'+current+'% → +'+next+'%':'已达 +'+current+'%，重打不叠加')+
+            (gain.length?'。获胜习得 '+gain.map(a=>a.name).join('、'):'。');
           if(moves.length)this.host.preview(p.id);
         };
         for(const tier of Object.keys(tiers) as Tier[]){
           const b=button(tiers[tier].label,()=>select(tier));b.dataset.tier=tier;choices.append(b);
         }
         select(this.tier);body.append(choices,summary,hint,grant,node('p','','六系各有专长和独立生命。按 1–6 或点左侧头像换系，倒下后自动接力。F1 可查看各系打法。'));
-        const award=this.host.unlocked(p.id)?'':('首次获胜解锁'+names[p.id]+'幻形。');
-        body.append(node('p','form-reward',award+(p.reward?'今日首胜可得 15 贝壳。':'今日首胜奖励已领取。')));
+        body.append(node('p','form-reward',(p.reward?'今日首胜可得 15 贝壳。':'今日首胜奖励已领取。')));
         foot.append(button('开始挑战',()=>{this.close();this.host.start(p.id,this.tier);}),button('技能装配',()=>this.edit()),button('稍后再来',()=>this.back()));
       }else{
         body.append(node('p','',p.message));

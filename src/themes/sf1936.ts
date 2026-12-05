@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {trackCanvasText} from '../i18n/canvas-text';
 import type {RunnerKit} from './beiping';
 import type {Piece} from '../templates/runner';
 const SANS = '"Helvetica Neue","Arial","PingFang SC","Microsoft YaHei",sans-serif';
@@ -55,8 +56,9 @@ export const sfKit: RunnerKit = {
     // the bay far below the deck, and hills on the far shore
     const water = new THREE.Mesh(new THREE.PlaneGeometry(layout.bounds.max[0] + 400, 600), stage.toon(C.water)); water.rotation.x = -Math.PI / 2; water.position.set(layout.bounds.max[0] / 2, -22, 0); water.name = 'bay-water'; root.add(water);
     for (let i = 0; i < 9; i++) { const hill = new THREE.Mesh(new THREE.SphereGeometry(30 + i * 3, 12, 8), stage.toon(i % 2 ? '#8fa77a' : '#a3b386')); hill.scale.y = .35; hill.position.set(i * 45 - 40, -22, i % 2 ? 160 : -170); hill.name = 'far-hill-fx'; root.add(hill); }
-    const sign = document.createElement('canvas'); sign.width = 512; sign.height = 128; const g = sign.getContext('2d')!; g.fillStyle = '#1f3f5a'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#f2e8c8'; g.font = `800 50px ${SANS}`; g.textAlign = 'center'; g.fillText('SAN FRANCISCO', 256, 60); g.font = `700 30px ${SANS}`; g.fillText('旧金山 · 海湾大桥', 256, 104);
-    const tex = new THREE.CanvasTexture(sign); tex.colorSpace = THREE.SRGBColorSpace; const arr = layout.segments.find(q => q.kind === 'arrival');
+    const sign = document.createElement('canvas'); sign.width = 512; sign.height = 128; const g = sign.getContext('2d')!;
+    const tex = new THREE.CanvasTexture(sign); tex.colorSpace = THREE.SRGBColorSpace;
+    trackCanvasText(tex, '旧金山 · 海湾大桥', shown => { g.fillStyle = '#1f3f5a'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#f2e8c8'; g.font = `800 50px ${SANS}`; g.textAlign = 'center'; g.fillText('SAN FRANCISCO', 256, 60); g.font = `700 30px ${SANS}`; g.fillText(shown, 256, 104); }); const arr = layout.segments.find(q => q.kind === 'arrival');
     if (arr) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), stage.toon('#ffffff', {map: tex})); m.position.set(arr.x0 + 18, 4.2, 0); m.rotation.y = -Math.PI / 2; m.name = 'sign'; root.add(m);
       for (const z of [-2.2, 2.2]) mesh(new THREE.BoxGeometry(.2, 4.6, .2), '#3b3f42', arr.x0 + 18.05, 2.3, z, 'sign-post'); }
   },

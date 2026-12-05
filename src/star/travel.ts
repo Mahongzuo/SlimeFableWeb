@@ -1,3 +1,5 @@
+import {meadowFrame} from '../meadow/panel';
+import { warpTrails } from './streaks';
 import * as T from 'three';
 import type { Interactable } from '../zones/types';
 import type { SlimeCharacter } from '../slime/character';
@@ -20,7 +22,6 @@ import {
 } from './world';
 import {
   globe,
-  createPlanetLights,
   bakePlanetIBL,
   planetPalette,
   syncPlanetMaterialStyle,
@@ -51,7 +52,33 @@ const help =
   starGuide.tip +
   '</p>';
 
+import { AtlasUI } from './atlas-ui';
+import { Field } from './field';
+import { makeStage, Preparation } from './preparation';
+import { grading, gradeStamp } from './grading';
+import { landmarks, type Site } from './settlement';
+import type { PreparedGrade } from './bake';
+
+type Globe = Awaited<ReturnType<typeof globe>>;
+type Destination = {
+  g: PlanetSurface;
+  m: Globe;
+  meadowMotion: PlanetMeadowMotion;
+  ripples: PlanetWaterRipples;
+  base: Site[];
+  grade?: PreparedGrade;
+};
+type Chart = { worlds: Globe[]; ship: T.Object3D };
+
 export class StarTravel {
+  atlasUI = new AtlasUI(this);
+  field?: Field;
+  private landingField?: Field;
+  private chartShadowAt = -Infinity;
+  private shadowPlanet = -1;
+  private chartJob?: Preparation<Chart>;
+  private destinationJob?: Preparation<Destination>;
+  recallUntil = 0;
   native: HomeHud;
   pad: Pad;
   spot: Interactable;
@@ -77,7 +104,7 @@ export class StarTravel {
   chart: any[] = [];
   craft: any;
   spacePlume?: RocketPlume;
-  warpStreaks?: T.Group;
+  warpStreaks?: ReturnType<typeof warpTrails>;
   constellationLines: T.Line[] = [];
   selected = 0;
   yaw = 0;
@@ -146,7 +173,7 @@ export class StarTravel {
     this.panel.className = 'st-panel';
     this.ui.append(this.veil, this.hud, this.panel);
     document.body.append(this.ui);
-    ctx.starFrame = (dt: number) => this.frame(dt);
+    ctx.starFrame = (dt: number) => {const rendered=this.frame(dt);if(rendered)ctx.updateCropBoost?.();return rendered};
     window.addEventListener('keydown', (e) => this.key(e, true), true);
     window.addEventListener('keyup', (e) => this.key(e, false), true);
     window.addEventListener('blur', () => {
@@ -176,7 +203,8 @@ export class StarTravel {
       }
     });
     document.addEventListener(desktopGame ? 'pointermove' : 'mousemove', (e: any) => {
-      if (this.phase !== 'walk' || !this.native.active || this.native.paused || this.altKeys.size || this.inMapView) return;
+      if (this.phase !== 'walk' || !this.native.active || this.native.paused || this.altKeys.size || this.inMapView)
+        return;
       if (desktopGame && e.pointerType !== 'mouse') return;
       const locked = desktopGame ? desktopLookActive() : document.pointerLockElement === this.gesturesEl;
       if (!locked) return;
@@ -191,7 +219,7 @@ export class StarTravel {
     window.addEventListener(
       'wheel',
       (e) => {
-        if (!this.active) return;
+        if (!this.active||document.getElementById('meal')) return;
         if (!this.panel.hidden || (this.native.active && this.native.paused)) return;
         e.preventDefault();
         this.scale(Math.exp(clamp(e.deltaY, -150, 150) * 0.002));
@@ -203,11 +231,20 @@ export class StarTravel {
       if (this.native.active && this.native.paused) return;
       if (e.button === 1) e.preventDefault();
       if (this.native.active && e.button === 2) {
-        this.walker?.dash();
+        if (this.field?.fight.human) this.field.fight.forms.combat.command('dodge');
+        else this.walker?.dash();
         return;
       }
       if (e.target !== this.gesturesEl || !this.panel.hidden) return;
-      if (this.phase === 'walk' && e.pointerType === 'mouse' && e.button === 0 && !this.altKeys.size && !this.inMapView) {
+      if (
+        this.phase === 'walk' &&
+        e.pointerType === 'mouse' &&
+        e.button === 0 &&
+        !this.altKeys.size &&
+        !this.inMapView
+      ) {
+        if (this.down('KeyG') && !this.field?.fight.human) this.body?.split(this.walker!, this.yaw);
+        else this.field?.fight.attack();
         this.wantAutoLock = true;
         this.requestPlanetLook();
       }
@@ -218,13 +255,22 @@ export class StarTravel {
     this.ui.onpointermove = (e) => {
       const a = this.pointers.get(e.pointerId);
       if (!a) {
-        if (this.phase === 'chart' && e.pointerType === 'mouse' && this.panel.hidden && !this.bearing && e.target === this.gesturesEl) {
+        if (
+          this.phase === 'chart' &&
+          e.pointerType === 'mouse' &&
+          this.panel.hidden &&
+          !this.bearing &&
+          e.target === this.gesturesEl
+        ) {
           const i = this.hit(e);
           if (i >= 0) this.select(i);
         }
         return;
       }
-      if (e.pointerType === 'mouse' && (document.pointerLockElement === this.gesturesEl || (desktopGame && desktopLookActive()))) {
+      if (
+        e.pointerType === 'mouse' &&
+        (document.pointerLockElement === this.gesturesEl || (desktopGame && desktopLookActive()))
+      ) {
         a.x = e.clientX;
         a.y = e.clientY;
         return;
@@ -276,10 +322,18 @@ export class StarTravel {
     this.syncPlanetLook();
   }
   private wantsPlanetLook() {
-    return this.phase === 'walk' && this.native.active && !this.native.paused && !this.altKeys.size && !this.inMapView && !document.hidden;
+    return (
+      this.phase === 'walk' && !document.getElementById('meal') && !document.getElementById('orchard-preview') &&
+      this.native.active &&
+      !this.native.paused &&
+      !this.altKeys.size &&
+      !this.inMapView &&
+      !document.hidden
+    );
   }
   private updateLookCursor() {
-    const active = this.wantsPlanetLook() && (desktopGame ? desktopLookActive() : document.pointerLockElement === this.gesturesEl);
+    const active =
+      this.wantsPlanetLook() && (desktopGame ? desktopLookActive() : document.pointerLockElement === this.gesturesEl);
     document.documentElement.classList.toggle('planet-camera-look', active);
   }
   requestPlanetLook() {
@@ -329,7 +383,58 @@ export class StarTravel {
     return this.native.down(k) || this.keys.has(k);
   }
   key(e: KeyboardEvent, on: boolean) {
+    if(document.getElementById('meal'))return;
+    if (this.field?.builder.key(e, on)) return;
+    if (this.atlasUI.dialog.open) {
+      e.stopImmediatePropagation();
+      if (
+        on &&
+        !e.repeat &&
+        (['Escape', 'F1'].includes(e.code) || (e.code === 'KeyM' && !(e.target instanceof HTMLInputElement)))
+      ) {
+        e.preventDefault();
+        this.atlasUI.action(e.code === 'F1' ? 'help' : 'close');
+      }
+      return;
+    }
     if (!this.active) return;
+    const field = this.field;
+    if (field?.ui.d.open) {
+      e.stopImmediatePropagation();
+      if (e.code === 'F1' || e.code === 'Escape' || e.code === 'KeyV') {
+        e.preventDefault();
+        if (on && !e.repeat) e.code === 'F1' ? field.ui.help() : field.ui.close();
+      }
+      if (field.ui.fish && ['Space', 'KeyF'].includes(e.code)) {
+        e.preventDefault();
+        field.ui.held = on;
+        if (on) field.ui.fish.hook();
+      }
+      return;
+    }
+    if (field && !this.help && !this.native.host.reading() && !this.native.host.ui.quickMenuOpen) {
+      const fight = field.fight,
+        controls = fight.forms.controls;
+      if (
+        controls.modalOpen ||
+        e.code === 'Tab' ||
+        (fight.human && ['KeyK', 'KeyE', 'KeyR', 'KeyQ'].includes(e.code)) ||
+        (fight.forms.combat.active && ['Escape', 'F1', 'KeyM', 'KeyV', 'KeyB', 'KeyF', 'KeyT', 'F2'].includes(e.code))
+      ) {
+        e.stopImmediatePropagation();
+        if (e.code === 'Tab') e.preventDefault();
+        controls.planetKey(e, on);
+        return;
+      }
+      if (on && !e.repeat && ['KeyF', 'KeyV', 'KeyE', 'KeyR', 'KeyQ'].includes(e.code)) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        if (e.code === 'KeyF') field.interact();
+        else if (e.code === 'KeyV') field.builder.open();
+        else fight.attack(e.code.slice(-1) as 'E' | 'R' | 'Q');
+        return;
+      }
+    }
     if (e.code === 'AltLeft' || e.code === 'AltRight') {
       if (on) {
         this.altKeys.add(e.code);
@@ -367,7 +472,12 @@ export class StarTravel {
     else if (this.panel.hidden) {
       this.keys.add(e.code);
       if (e.code === 'Space') this.jumpQueued = true;
-      if (this.wantAutoLock && this.wantsPlanetLook() && !desktopGame && document.pointerLockElement !== this.gesturesEl) {
+      if (
+        this.wantAutoLock &&
+        this.wantsPlanetLook() &&
+        !desktopGame &&
+        document.pointerLockElement !== this.gesturesEl
+      ) {
         this.requestPlanetLook();
       }
     }
@@ -407,7 +517,20 @@ export class StarTravel {
     if (!this.optics) this.optics = new PlanetOptics(this.ctx.renderer);
     return this.optics;
   }
-  disposeScene() {
+  disposeScene(keep?: Preparation<Chart> | Preparation<Destination>) {
+    if (this.chartJob !== keep) {
+      this.chartJob?.cancel();
+      this.chartJob = undefined;
+    }
+    if (this.destinationJob !== keep) {
+      this.destinationJob?.cancel();
+      this.destinationJob = undefined;
+    }
+    this.landingField?.dispose();
+    this.landingField = undefined;
+    this.field?.dispose();
+    this.field = undefined;
+    this.atlasUI.tracked = '';
     this.token++;
     this.body?.dispose();
     this.body = undefined;
@@ -466,6 +589,8 @@ export class StarTravel {
       } else {
         ui.panel(null);
         ui.showHud(true);
+        // Restore touch controls immediately even when the animation clock is paused.
+        this.field?.fight.forms.update(0);
         this.wantAutoLock = true;
         this.syncPlanetLook();
       }
@@ -493,6 +618,11 @@ export class StarTravel {
         if (p) return this.land(p, true);
       }
       this.phaseTo('launch');
+      try {
+        this.prepareChart();
+      } catch (e) {
+        this.fail(e);
+      }
       return;
     }
     if (id === 'chart') return this.showChart();
@@ -685,12 +815,7 @@ export class StarTravel {
     }
   }
   setup(planetId = 'sun') {
-    this.scene = new T.Scene();
-    this.rig = createPlanetLights(this.scene, planetId === 'chart' ? 'sun' : planetId);
-    this.sun = this.rig.sun;
-    this.ibl = bakePlanetIBL(this.ctx.renderer, planetId);
-    this.scene.environment = this.ibl.texture;
-    this.sky = sky(this.scene, planetId);
+    Object.assign(this, makeStage(this.ctx.renderer, planetId));
   }
   private buildMilkyWayBackdrop(scene: T.Scene) {
     const galaxy = new T.Group();
@@ -843,38 +968,39 @@ export class StarTravel {
       this.constellationLines.push(line);
     }
   }
-  private buildHyperspaceStreaks(scene: T.Scene) {
-    const group = new T.Group();
-    const streakGeo = new T.CylinderGeometry(0.007, 0.024, 1, 5);
-    const palette = [0xfff6d2, 0xa8eeff, 0xffd27a, 0xffffff, 0x7ddcff];
-    let seed = 42421;
-    const rand = () => {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-    for (let i = 0; i < 140; i++) {
-      const mat = new T.MeshBasicMaterial({
-        color: palette[i % palette.length],
-        transparent: true,
-        opacity: 0.6,
-        depthWrite: false,
-        blending: T.AdditiveBlending,
-      });
-      const m = new T.Mesh(streakGeo, mat);
-      const angle = rand() * Math.PI * 2;
-      // Keep an open cylindrical corridor around the rocket so streaks frame it without slicing across its face
-      const rad = 4.6 + rand() * 14.0;
-      m.userData = {
-        x: Math.cos(angle) * rad,
-        z: Math.sin(angle) * rad - 4,
-        phase: rand(),
-        speed: 0.8 + rand() * 1.15,
-        len: 0.9 + rand() * 2.2,
-      };
-      group.add(m);
-    }
-    scene.add(group);
-    return group;
+  private prepareChart() {
+    const optics = this.ensureOptics(),
+      renderer = this.ctx.renderer;
+    return (this.chartJob ??= new Preparation<Chart>(renderer, 'chart', async (job) => {
+      const scene = job.stage.scene,
+        worlds: Globe[] = [];
+      this.buildMilkyWayBackdrop(scene);
+      for (const [i, p] of planets.entries()) {
+        // Spread the 30 uploads and shader submissions over ascent. When
+        // skipping the movie or switching worlds, yield without extra delay.
+        const delay = this.phase === 'launch' && this.elapsed < 6 ? 120 : 0;
+        await new Promise<void>((resolve) => setTimeout(resolve, delay));
+        job.check();
+        const g = new PlanetSurface(p);
+        const baked = await job.baker.run(g);
+        job.check();
+        const m = await globe(g, true, this.ctx.pipeline.water, undefined, { baked, waterOpaque: optics.waterOpaque });
+        job.check(m.root);
+        const { dir, distance, radius } = chartPlacement(i);
+        m.root.scale.setScalar(radius / p.radius);
+        m.root.userData.radius = radius;
+        m.root.position.set(dir[0], dir[1], dir[2]).normalize().multiplyScalar(distance);
+        scene.add(m.root);
+        worlds.push(m);
+        optics.warm(renderer, scene, this.camera, m.root);
+      }
+      const ship = await model('starbud');
+      job.check(ship);
+      scene.add(ship);
+      ship.scale.setScalar(0.064);
+      optics.warm(renderer, scene, this.camera);
+      return { worlds, ship };
+    }));
   }
   async showChart() {
     if (this.phase === 'launch') {
@@ -882,76 +1008,91 @@ export class StarTravel {
       this.save.write();
     }
     this.persist();
-    this.disposeScene();
+    this.disposeScene(this.chartJob);
     this.pad.reset();
     this.phaseTo('loading');
     const ticket = this.token;
     try {
-      const optics = this.ensureOptics();
-      this.setup('chart');
-      this.buildMilkyWayBackdrop(this.scene!);
-      for (const [i, p] of planets.entries()) {
-        const m = await globe(new PlanetSurface(p), true, this.ctx.pipeline.water, undefined, {
-          waterOpaque: optics.waterOpaque,
-        });
-        if (ticket !== this.token) {
-          release(m.root);
-          return;
-        }
-        const { dir, distance, radius } = chartPlacement(i);
-        m.root.scale.setScalar(radius / p.radius);
-        m.root.userData.radius = radius;
-        m.root.position.set(dir[0], dir[1], dir[2]).normalize().multiplyScalar(distance);
-        this.scene!.add(m.root);
-        this.chart.push(m);
-      }
-      this.buildConstellationLines(this.scene!);
-      const ship = await model('starbud');
+      const job = this.prepareChart();
+      const { worlds, ship } = await job.ready;
       if (ticket !== this.token) return;
+      this.chartJob = undefined;
+      Object.assign(this, job.stage);
+      this.chartShadowAt = -Infinity;
+      this.chart = worlds;
       this.craft = ship;
-      this.scene!.add(ship);
-      ship.scale.setScalar(0.064);
+      this.buildConstellationLines(this.scene!);
       this.yaw = 0;
       this.pitch = 0;
       this.zoom = 8;
       this.selected = 0;
       this.bearing = undefined;
       this.phaseTo('chart');
+      const goal = planets.findIndex((p) => p.id === this.atlasUI.destination);
+      if (goal >= 0) {
+        this.selected = goal;
+        this.bearing = this.chart[goal].root.position.clone().normalize();
+        this.atlasUI.destination = '';
+        this.paint();
+      }
     } catch (e) {
       if (ticket === this.token) this.fail(e);
     }
   }
-  async land(p: PlanetPreset, resume = false) {
-    this.persist();
-    this.disposeScene();
-    const ticket = this.token;
-    this.selected = planets.indexOf(p);
-    this.phaseTo('loading');
-    try {
-      const optics = this.ensureOptics();
-      const g = new PlanetSurface(p);
-      const meadowMotion = new PlanetMeadowMotion();
-      const ripples = new PlanetWaterRipples();
+  private prepareDestination(p: PlanetPreset) {
+    if (this.destinationJob?.id === p.id) return this.destinationJob;
+    this.destinationJob?.cancel();
+    const optics = this.ensureOptics(),
+      renderer = this.ctx.renderer;
+    return (this.destinationJob = new Preparation<Destination>(renderer, p.id, async (job) => {
+      const g = new PlanetSurface(p),
+        base = landmarks(g);
+      const sites = [...base.filter((b) => b.kind === '农田'), ...(this.save.data.life.stars?.[p.id]?.built ?? [])];
+      const baked = await job.baker.run(g, { stamp: gradeStamp(sites), pads: grading(g, sites).pads });
+      job.check();
+      const meadowMotion = new PlanetMeadowMotion(),
+        ripples = new PlanetWaterRipples();
       const m = await globe(g, false, this.ctx.pipeline.water, this.ctx.islandCoast?.marineModels, {
+        baked,
         ripples,
         waterOpaque: optics.waterOpaque,
         meadowMotion,
       });
-      if (ticket !== this.token) {
-        release(m.root);
-        return;
-      }
+      job.check(m.root);
+      // Keep the fog shader variant stable through touchdown. Zero density
+      // gives a clear orbital view without recompiling every lit material.
+      job.stage.scene.fog = new T.FogExp2(p.atmo.fogColor, 0);
+      job.stage.scene.add(m.root);
+      optics.warm(renderer, job.stage.scene, this.camera);
+      return { g, m, meadowMotion, ripples, base, grade: baked.grade };
+    }));
+  }
+  async land(p: PlanetPreset, resume = false) {
+    this.persist();
+    this.disposeScene(this.destinationJob);
+    const ticket = this.token;
+    this.selected = planets.indexOf(p);
+    this.phaseTo('loading');
+    try {
+      const job = this.prepareDestination(p);
+      const { g, m, meadowMotion, ripples, base, grade } = await job.ready;
+      if (ticket !== this.token) return;
+      this.destinationJob = undefined;
+      Object.assign(this, job.stage);
       this.camera.fov = 48;
-      this.setup(p.id);
       this.globe = m;
-      this.scene!.add(m.root);
       this.walker = new Walker(g);
       this.fx = new PlanetFX(this.scene!, g, m.light, meadowMotion, ripples);
-      this.body = new PlanetBody(this.ctx.renderer, optics);
+      this.body = new PlanetBody(this.ctx.renderer, this.optics!);
       this.yaw = p.id === 'sun' ? 0.76 : -0.68;
       this.pitch = 0.41;
       this.zoom = 8.7;
       this.pendingResume = resume;
+      // Build the settlement while descending. Keep input and visit accounting
+      // gated on arrival, including when the player cancels mid-flight.
+      this.landingField = new Field(this, base, grade);
+      this.optics!.warm(this.ctx.renderer, this.scene!, this.camera);
+      this.body.warm();
       this.phaseTo('landing');
     } catch (e) {
       if (ticket === this.token) this.fail(e);
@@ -971,6 +1112,8 @@ export class StarTravel {
     };
     this.save.write();
     this.phaseTo('walk');
+    this.field = this.landingField;
+    this.landingField = undefined;
     this.native.enter();
     this.lastPaused = false;
     this.lastMapView = false;
@@ -1010,6 +1153,11 @@ export class StarTravel {
       ship: this.craft.position.clone(),
     };
     this.phaseTo('cruise');
+    try {
+      this.prepareDestination(planets[i]);
+    } catch (e) {
+      this.fail(e);
+    }
   }
   chartFrame(dt: number) {
     const c = this.camera,
@@ -1057,17 +1205,35 @@ export class StarTravel {
     const heroR = target.userData.radius;
     const rig = this.rig!;
     rig.sun.castShadow = true;
+    // The chart light tracks selection, not the camera. Only the slow spin
+    // and clouds move between selections. Keep surface shadows full-rate.
+    rig.sun.shadow.autoUpdate = false;
+    if (this.shadowPlanet !== this.selected || this.time - this.chartShadowAt >= 1 / 20) {
+      rig.sun.shadow.needsUpdate = true;
+      this.shadowPlanet = this.selected;
+      this.chartShadowAt = this.time;
+    }
     rig.sun.target.position.copy(target.position);
     rig.sun.position.copy(target.position).addScaledVector(sunDir, heroR * 4.5);
     rig.sun.color.set(0xfff0cc);
     rig.sun.intensity = 2.35;
     const span = heroR * 1.48;
-    Object.assign(rig.sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 0.5, far: heroR * 12 });
+    Object.assign(rig.sun.shadow.camera, {
+      left: -span,
+      right: span,
+      top: span,
+      bottom: -span,
+      near: 0.5,
+      far: heroR * 12,
+    });
     rig.sun.shadow.camera.updateProjectionMatrix();
     rig.sun.shadow.radius = 3.2;
     rig.sun.shadow.normalBias = 0.045;
     rig.bounce.target.position.copy(target.position);
-    rig.bounce.position.copy(target.position).addScaledVector(sunDir, -heroR * 3).add(new V(0, -heroR, 0));
+    rig.bounce.position
+      .copy(target.position)
+      .addScaledVector(sunDir, -heroR * 3)
+      .add(new V(0, -heroR, 0));
     rig.bounce.color.set(0x7ac4d6);
     rig.bounce.intensity = 0.62;
 
@@ -1080,9 +1246,21 @@ export class StarTravel {
       mat.opacity = flight ? 0.03 : active ? 0.18 + 0.04 * Math.sin(this.time * 2.2) : 0.05;
     });
 
-    // Update all 30 mini planets and collect candidate 2D screen labels for overlap-free display
+    // Cull whole hierarchies, including their shadow and water passes. Allow
+    // room for rings, clouds and monuments beyond the solid sphere.
+    const frustum = new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse),
+    );
+    const bounds = new T.Sphere();
     const labelCandidates: { i: number; el: HTMLElement; sx: number; sy: number; dist: number; prio: number }[] = [];
     this.chart.forEach((m, i) => {
+      m.root.visible =
+        i === this.selected || frustum.intersectsSphere(bounds.set(m.root.position, m.root.userData.radius * 3.5));
+      if (!m.root.visible) {
+        const label = this.hud.querySelector<HTMLElement>('[data-star=world' + i + ']');
+        if (label) label.hidden = true;
+        return;
+      }
       m.root.rotation.set(
         i === 0 ? 0.48 : 0.35 + (i % 5) * 0.12,
         this.time * 0.029 + i * 0.63 + (i === 0 ? -0.53 : 0),
@@ -1177,7 +1355,7 @@ export class StarTravel {
       b = +this.down('KeyS') - +this.down('KeyW') + this.native.stick[1],
       co = Math.cos(this.yaw),
       si = Math.sin(this.yaw);
-    if (!landing && dt > 0)
+    if (!landing && dt > 0 && !this.field?.fight.forms.combat.frozen)
       w.step(
         dt,
         a * co + b * si,
@@ -1188,6 +1366,7 @@ export class StarTravel {
         this.down('KeyC') && !w.wet,
       );
     if (dt > 0) this.jumpQueued = false;
+    this.body!.recalling = this.down('KeyX') || this.time < this.recallUntil;
     if (dt) this.body!.step(w, dt, slimeQuality);
     if (this.body!.error) throw Error(this.body!.error);
 
@@ -1198,9 +1377,7 @@ export class StarTravel {
     // Allow full vertical orbit (south to north hemisphere) on planet map & globe zoom instead of locking pitch.
     const [pitchMin, pitchMax] = this.pitchBounds();
     this.pitch = clamp(this.pitch, pitchMin, pitchMax);
-    const arm = new V()
-      .setFromSphericalCoords(this.zoom, Math.PI / 2 - this.pitch, this.yaw)
-      .applyQuaternion(w.q);
+    const arm = new V().setFromSphericalCoords(this.zoom, Math.PI / 2 - this.pitch, this.yaw).applyQuaternion(w.q);
     c.position.copy(target).add(arm);
     c.up.copy(w.n);
     document.body.classList.toggle('planet-map-open', this.inMapView);
@@ -1242,9 +1419,6 @@ export class StarTravel {
         underwater = 1;
         underwaterDepth = g.r - camLen;
       }
-      this.scene!.fog = underwater
-        ? new T.FogExp2(g.p.water.deep, 0.085)
-        : new T.FogExp2(g.p.atmo.fogColor, g.p.atmo.fogDensity * (1 - k));
       this.veil.style.background = '';
 
       if (this.time - this.lastSave > 12) {
@@ -1252,7 +1426,11 @@ export class StarTravel {
         this.persist();
       }
     }
+    const fog = this.scene!.fog as T.FogExp2;
+    fog.color.set(underwater ? g.p.water.deep : g.p.atmo.fogColor);
+    fog.density = underwater ? 0.085 : g.p.atmo.fogDensity * (1 - k) * (landing ? ease((this.elapsed - 4) / 2) : 1);
     c.lookAt(target);
+    this.field?.builder.camera(c);
     c.updateMatrixWorld();
 
     // Globe zoom factor (0 = walking on surface, 1 = orbiting miniature globe view)
@@ -1305,6 +1483,7 @@ export class StarTravel {
     m.update(this.time, c, foot);
 
     if (!landing) {
+      this.field?.update(dt);
       this.native.update();
       const me = this.hud.querySelector<HTMLElement>('.st-me')!,
         dock = this.hud.querySelector<HTMLElement>('.st-dock')!;
@@ -1329,6 +1508,7 @@ export class StarTravel {
     this.opticsState.gtaoEnabled = this.ctx.pipeline?.gtaoEnabled ?? true;
     this.opticsState.painterlyTier = this.ctx.pipeline?.painterlyTier ?? 2;
   }
+  private watchingMeal=false;
   frame(dt: number) {
     if (!this.active) return false;
     const paused = !this.panel.hidden || (this.native.active && this.native.paused) || document.hidden;
@@ -1371,8 +1551,8 @@ export class StarTravel {
         void this.showChart();
         return true;
       }
-      if (t < 7.35) return false;
-      if (!this.scene) {
+      // Submit the space shaders during ascent, after passengers have boarded.
+      if (t >= 3 && !this.scene) {
         this.ensureOptics();
         this.setup('dream');
         this.buildMilkyWayBackdrop(this.scene!);
@@ -1388,8 +1568,12 @@ export class StarTravel {
         this.spacePlume.root.position.set(0, 0.36, 0);
         this.craft.add(this.spacePlume.root);
         this.scene!.add(this.craft);
-        this.warpStreaks = this.buildHyperspaceStreaks(this.scene!);
+        this.warpStreaks = warpTrails(this.scene!);
+        this.rig!.sun.castShadow = false;
+        this.spacePlume.update(t, 1);
+        this.optics!.warm(this.ctx.renderer, this.scene!, this.camera);
       }
+      if (t < 7.35) return false;
       const spaceT = clamp((t - 7.35) / 2.65, 0, 1);
       const surge = ease(spaceT);
       // Animate volumetric Mach-diamond plasma plume & engine vibration
@@ -1399,20 +1583,7 @@ export class StarTravel {
       this.craft.rotation.set(0.14 * surge, 0.18 + spaceT * 0.32, -0.32 * ease(spaceT * 1.1));
       this.spacePlume?.update(t, 1.05 + 0.32 * surge);
 
-      // Animate 160 3D radial hyperspace starlight streaks streaming past the climbing rocket
-      if (this.warpStreaks) {
-        this.warpStreaks.rotation.z = this.craft.rotation.z;
-        const speedMult = 18 + 64 * surge * surge;
-        this.warpStreaks.children.forEach((o) => {
-          const d = o.userData;
-          const cycle = (d.phase + (t - 7.35) * d.speed * (0.45 + 1.9 * surge)) % 1;
-          const y = 24 - cycle * 48;
-          o.position.set(d.x, y, d.z);
-          o.scale.set(1, d.len * (0.65 + (speedMult / 24) * 1.35), 1);
-          const fade = Math.sin(cycle * Math.PI);
-          ((o as T.Mesh).material as T.MeshBasicMaterial).opacity = fade * (0.28 + 0.65 * surge);
-        });
-      }
+      this.warpStreaks?.(t - 7.35, surge, this.craft.rotation.z);
 
       // Dynamic wide-angle tracking camera with hyperspace FOV surge
       const c = this.camera,
@@ -1446,7 +1617,7 @@ export class StarTravel {
       this.opticsState.gtaoEnabled = false;
       this.opticsState.painterlyTier = this.ctx.pipeline?.painterlyTier ?? 2;
       r.setRenderTarget(null);
-      if (this.optics) this.optics.draw(r, this.scene!, c, this.opticsState);
+      if (this.optics) this.optics.draw(r, this.scene!, c, this.opticsState, false);
       else r.render(this.scene!, c);
       return true;
     }
@@ -1469,9 +1640,11 @@ export class StarTravel {
         this.chartFrame(dt);
         if (!this.scene) return true;
       } else this.surfaceFrame(dt);
+      if(this.phase==='walk'&&this.field&&document.getElementById('meal')&&this.watchingMeal!==true){this.watchingMeal=true;this.clear();this.syncPlanetLook()}else if(this.watchingMeal&&!document.getElementById('meal')){this.watchingMeal=false;this.syncPlanetLook()}
+      if(this.phase==='walk'&&this.field)meadowFrame(this.scene,c,this.save.data.life,()=>this.field?.save(),this.slime,this.field.fight.forms.cookingActor,this.walker);
       const atmo = this.walker ? 1 - ease((c.position.length() / this.walker.ground.r - 1.18) / 0.95) : 0;
       this.sky?.(this.time, c, atmo, this.opticsState.sunDir);
-      if (this.phase === 'walk' && this.body) {
+      if (this.phase === 'walk' && this.body && !this.field?.fight.human && !this.field?.builder.active) {
         this.body.draw(
           this.scene!,
           c,

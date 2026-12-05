@@ -37,6 +37,7 @@ export interface FormPose {
   recoil?:{direction:Vec;amount:number};
 }
 interface Host{
+  bonus?:(form:FormId)=>number;
   event:(side:Side,form:FormChoice,event:FormEvent)=>void;
   finish:(won:boolean,seconds:number)=>void;
 }
@@ -80,6 +81,9 @@ export class FormCombat {
   tier:Tier='normal';
   repertoire?:Repertoire;
   get element(){return this.slime.element??DEFAULT_ELEMENT;}
+  // Store base HP per element. A form changes the displayed pool and the
+  // cost of incoming hits proportionally, without healing on repeated swaps.
+  private multiplier(form:FormChoice){return form==='slime'?1:1+(this.host.bonus?.(form)??0)/100;}
   get healthByElement():readonly number[]{return this.lives;}
   private opponent:Fighter|null=null;
   private proxy:CombatTarget|null=null;
@@ -100,9 +104,9 @@ export class FormCombat {
   constructor(private slime:SlimeCharacter,private host:Host){
     const game=this;
     this.player={...fighter('player','slime',slime.position),
-      get maxHp(){return maxLives[game.element];},
-      get hp(){return game.lives[game.element];},
-      set hp(value:number){game.lives[game.element]=value;},
+      get maxHp(){return Math.round(maxLives[game.element]*game.multiplier(this.form));},
+      get hp(){return game.lives[game.element]*this.maxHp/maxLives[game.element];},
+      set hp(value:number){game.lives[game.element]=value*maxLives[game.element]/this.maxHp;},
     };
     this.previous=[...slime.position];
   }
@@ -429,6 +433,7 @@ export class FormCombat {
     if(target===this.player&&this.grace>0)return false;
     if(actor.hp<=0||!target||(isActor(target)?target.hp:target.health)<=0||Math.abs(target.position[1]-actor.position[1])>3||
        !native&&this.slime.combat.blocked(actor.position,target.position))return false;
+    if(actor.side==='player'&&form!=='slime')damage=Math.round(damage*this.multiplier(form));
     let kind:HitVerdict['kind']='hit';
     const direction=native?.direction;
     const incoming=direction&&(direction[0]||direction[2])?Math.atan2(-direction[0],-direction[2]):face(target.position,actor.position);
@@ -477,7 +482,7 @@ export class FormCombat {
     else this.emit(actor,kind,feedback,form);
     if(form!=='slime'){
       const tint=kind==='block'?'#eac679':actor.side==='foe'?'#ff997e':'#b4f6ff';
-      this.slime.spawnFloatingText(target.position,String(damage),tint,1.65);
+      this.slime.spawnFloatingText(target.position,String(Math.ceil(damage)),tint,1.65);
     }
     return {kind,damage};
   }

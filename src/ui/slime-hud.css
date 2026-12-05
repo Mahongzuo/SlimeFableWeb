@@ -172,8 +172,8 @@
 }
 .slime-hud .sk-btn {
   position: relative;
-  width: 58px;
-  height: 58px;
+  width: 76px;
+  height: 70px;
   border-radius: 50%;
   border: 2px solid var(--ink);
   background: radial-gradient(circle at 35% 26%, #fffdf7 10%, #f4e7cd 72%, #e6d4b3 100%);
@@ -210,9 +210,11 @@
   z-index: 2;
 }
 .slime-hud .sk-btn .sk-name {
-  font: 800 10.5px/1 var(--serif);
+  font: 800 11px/1.15 var(--serif);
   color: var(--ink);
   z-index: 2;
+  max-width: 68px;
+  text-align: center;
 }
 .slime-hud .sk-btn .sk-cd {
   position: absolute;
@@ -242,7 +244,7 @@
 .slime-hud .sk-btn.cooling .sk-cd { opacity: 1; }
 .slime-hud .sk-btn.cooling { opacity: 0.86; }
 .slime-hud .sk-btn.ready { border-color: color-mix(in srgb, var(--accent) 65%, var(--ink)); }
-.slime-hud .sk-btn.sk-ult { width: 68px; height: 68px; border-width: 2.5px; }
+.slime-hud .sk-btn.sk-ult { width: 84px; height: 78px; border-width: 2.5px; }
 .slime-hud .sk-btn.sk-ult .sk-ring {
   position: absolute;
   inset: -6px;
@@ -268,8 +270,9 @@
   .slime-hud .sk-role { font-size: 9px; }
   .slime-hud .skills-dock { padding: 5px 8px 7px; gap: 6px; border-radius: 12px; }
   .slime-hud .sk-row { gap: 5px; }
-  .slime-hud .sk-btn { width: 36px; height: 36px; }
-  .slime-hud .sk-btn.sk-ult { width: 40px; height: 40px; }
+  .slime-hud .sk-btn { width: 52px; height: 48px; }
+  .slime-hud .sk-btn.sk-ult { width: 58px; height: 54px; }
+  .slime-hud .sk-btn .sk-name { max-width: 48px; }
   .slime-hud .sk-btn .sk-ico .hi { width: 15px; height: 15px; }
   .slime-hud .sk-btn .sk-key { font-size: 8px; min-width: 12px; height: 12px; line-height: 12px; padding: 0 2px; right: -2px; top: -4px; }
   .slime-hud .sk-btn .sk-name { font-size: 9px; }

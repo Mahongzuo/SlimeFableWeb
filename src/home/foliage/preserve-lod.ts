@@ -1,3 +1,4 @@
+import {prepareStream} from '../render/stream-warmup';
 import * as T from 'three';
 import atlasEntries from '../../../public/models/companions/preserve-impostors.json';
 import {spawnPackModel,type SpawnedPackModel} from '../model-pack';
@@ -95,6 +96,7 @@ type Tier='near'|'far';
 interface Rig {tier:Tier;model:SpawnedPackModel;range:{value:T.Vector2};materials:T.Material[];ready:boolean}
 export class WildlifeLod{
   readonly group=new T.Group();
+  private spare?:Rig;private idle=0;private spareAge=0;
   private current?:Rig;private incoming?:Rig;private blend=0;private coverage=0;private retry=0;
   constructor(readonly sprite:Impostor,private phase:number,private hasFar:boolean){sprite.owner=this.group;}
   private load(tier:Tier){
@@ -105,7 +107,8 @@ export class WildlifeLod{
         const copies=new Map<T.Material,T.Material>();
         const clone=(m:T.Material)=>{let copy=copies.get(m);if(!copy){copy=detailMaterial(m,range);copies.set(m,copy);materials.push(copy);}return copy;};
         root.traverse(o=>{if(o instanceof T.Mesh)o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});
-        rig.ready=true;
+        root.visible=false;
+        prepareStream(root,()=>{rig.ready=true;});
       },onError:()=>{if(this.incoming===rig){this.drop(rig);this.incoming=undefined;this.retry=3;}}
     });
     const rig:Rig={tier,model,range,materials,ready:false};
@@ -115,19 +118,36 @@ export class WildlifeLod{
   update(d:number,dt:number,pose:RanchPose){
     this.retry=Math.max(0,this.retry-dt);
     const tier:Tier=this.hasFar && d>(this.current?.tier==='near'?29:23)?'far':'near';
-    if(d<69&&!this.incoming&&this.current?.tier!==tier&&!this.retry){this.incoming=this.load(tier);this.blend=0;}
+    if(this.spare&&(this.spareAge+=dt)>12){this.drop(this.spare);this.spare=undefined;}
+    this.idle=d>105?this.idle+dt:0;
+    if(d<105&&!this.incoming&&this.current?.tier!==tier&&!this.retry){
+      if(this.spare?.tier===tier){this.incoming=this.spare;this.spare=undefined;}
+      else this.incoming=this.load(tier);
+      this.blend=0;
+    }
     if(this.incoming?.ready&&!this.current){this.current=this.incoming;this.incoming=undefined;}
     const target=this.current?detailAt(d,43,64):0;
     this.coverage=T.MathUtils.clamp(target,this.coverage-2.4*dt,this.coverage+2.4*dt);
     if(this.incoming?.ready){
       this.blend=Math.min(1,this.blend+dt*2.2);
       this.incoming.range.value.set(0,this.coverage*this.blend);
-      if(this.blend===1){this.drop(this.current);this.current=this.incoming;this.incoming=undefined;this.blend=0;}
+      if(this.blend===1){
+        this.drop(this.spare);this.spare=this.current;this.spareAge=0;
+        if(this.spare){this.spare.model.group.visible=false;this.spare.model.group.removeFromParent();this.spare.model.setAnimating?.(false);}
+        this.current=this.incoming;this.incoming=undefined;this.blend=0;}
     }
     this.current?.range.value.set(this.coverage*this.blend,this.coverage);
-    for(const rig of [this.current,this.incoming])if(rig){rig.model.setPose?.(pose);rig.model.group.visible=rig.ready&&rig.range.value.y>rig.range.value.x;}
+    for(const rig of [this.current,this.incoming])if(rig){
+      const group=rig.model.group,visible=rig.ready&&rig.range.value.y>rig.range.value.x;
+      if(visible){
+        if(!group.parent)this.group.add(group);
+        rig.model.setPose?.(pose);
+      }else if(rig.ready)group.removeFromParent();
+      group.visible=visible;
+      rig.model.setAnimating?.(visible);
+    }
     this.sprite.weight=1-this.coverage;
-    if(d>77&&this.coverage===0){this.drop(this.current);this.drop(this.incoming);this.current=this.incoming=undefined;this.blend=0;}
+    if((d>135||this.idle>12)&&this.coverage===0){this.drop(this.spare);this.spare=undefined;this.drop(this.current);this.drop(this.incoming);this.current=this.incoming=undefined;this.blend=0;}
   }
-  dispose(){this.drop(this.current);this.drop(this.incoming);this.group.removeFromParent();this.sprite.weight=0;}
+  dispose(){this.drop(this.spare);this.drop(this.current);this.drop(this.incoming);this.group.removeFromParent();this.sprite.weight=0;}
 }

@@ -749,6 +749,23 @@ function makeField(z:ZoneContext, count:number, area:MeadowArea,
   const bloom=withFlowers?scatterFlowers(z,surface,count,theme,group,rect,flowerSites):null;
   const visible=BAND_END.map(()=>[] as THREE.Vector3[]);
   const sphere=new THREE.Sphere(new THREE.Vector3(),7.2);
+  // On narrow banks only a corner of an 8 m cell may grow grass. Bound the
+  // occupied samples, including interpolation, wind and the tallest blade.
+  const banks=new Map<THREE.Vector3,THREE.Box3>();
+  if(rect){
+    const point=new THREE.Vector3();
+    for(const c of surface.cells){
+      const box=new THREE.Box3();
+      const ix=Math.max(0,Math.floor((c.x-4.6-area.min[0])*2)),iz=Math.max(0,Math.floor((c.z-4.6-area.min[1])*2));
+      for(let j=iz;j<surface.height&&area.min[1]+j*.5<=c.z+4.6;j++){
+        for(let i=ix;i<surface.width&&area.min[0]+i*.5<=c.x+4.6;i++){
+          const k=4*(j*surface.width+i);
+          if(surface.data[k+1]>.001)box.expandByPoint(point.set(area.min[0]+i*.5,surface.data[k],area.min[1]+j*.5));
+        }
+      }
+      if(!box.isEmpty())banks.set(c,box.expandByScalar(2));
+    }
+  }
   group.userData.theme=theme;group.userData.candidatesPerSquareMetre=CANDIDATES_PER_METRE;
   group.userData.flowerCount=bloom?.total??0;group.userData.cells=surface.cells.length;
   return {group,surface,count:bloom?.total??0,
@@ -763,7 +780,8 @@ function makeField(z:ZoneContext, count:number, area:MeadowArea,
       for(const list of visible)list.length=0;
       for(const c of surface.cells){
         sphere.center.copy(c);
-        if(!frustum.intersectsSphere(sphere))continue;
+        const bank=banks.get(c);
+        if(bank?!frustum.intersectsBox(bank):!frustum.intersectsSphere(sphere))continue;
         const dist=Math.min(Math.hypot(c.x-cam.x,c.z-cam.z),Math.hypot(c.x-actor.x,c.z-actor.z));
         if(dist>limit+3)continue;
         const band=BAND_END.findIndex(v=>dist<v);

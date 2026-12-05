@@ -47,7 +47,7 @@ export function fruitReady(tree: OrchardTree, now: number): boolean {
 
 export function allOrchardTrees(life: LifeData): OrchardTree[] {
   const home = life.home ?? ensureHome(life);
-  return [...NATIVE_ORCHARD.map(tree => ({...tree, harvestedAt: home.nativeTreeHarvests?.[tree.id]})), ...(home.trees ?? [])];
+  return [...NATIVE_ORCHARD.map(tree => ({...tree, harvestedAt: home.nativeTreeHarvests?.[tree.id]})), ...(home.trees ?? []).filter(t=>!t.tileId?.startsWith("planet/"))];
 }
 
 export function buySapling(life: LifeData, species: TreeSpecies, count: number): boolean {

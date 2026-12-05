@@ -1,4 +1,5 @@
 import type {WeatherMode} from '../home/climate';
+import {mergeStars,readStars} from '../star/settlement';
 import {beijingDay} from '../life/clock';
 import {mergeForms, readJournal} from '../home/forms/journal';
 import {initializeCare} from '../life/companion-care';
@@ -8,8 +9,9 @@ import type {DayId} from './calendar';
 import type {QualitySetting} from './graphics';
 import {GATE_SHELLS, type HomeDaily} from './home-rewards';
 
-export const SAVE_KEY = 'slimefable.web.save.v1';
-export const BACKUP_KEY = 'slimefable.web.save.backup';
+const sample=typeof location!=='undefined'&&['island','sun','gallery'].includes(new URLSearchParams(location.search).get('meadow')??'')?'.meadow-preview-'+new URLSearchParams(location.search).get('meadow'):'';
+export const SAVE_KEY = 'slimefable.web.save.v1'+sample;
+export const BACKUP_KEY = 'slimefable.web.save.backup'+sample;
 export const SAVE_QUOTA_BYTES = 5 * 1024 * 1024;
 export const SAVE_WARN_BYTES = Math.round(SAVE_QUOTA_BYTES * 0.7);
 export const AUDIO_PREF_KEYS = [
@@ -138,6 +140,11 @@ export function migrateAndSanitizeSave(raw: unknown, now = Date.now()): {data: S
 
   // Sanitize coins, bag, dex, plots, records
   const life = data.life;
+  const quota=life.dailyCropBoost;
+  if(quota&&typeof quota.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(quota.day))life.dailyCropBoost={day:quota.day,used:Math.min(5,Math.max(0,Math.floor(quota.used)||0))};
+  else delete life.dailyCropBoost;
+  if(!Number.isSafeInteger(life.cropRevision)||(life.cropRevision??0)<0)delete life.cropRevision;
+  readStars(life);
   if(life.forms)life.forms=readJournal(life.forms);
   if (typeof life.coins !== 'number' || !Number.isFinite(life.coins) || life.coins < 0) life.coins = 0;
   else life.coins = Math.floor(life.coins);
@@ -261,6 +268,33 @@ export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
     }
   }
 
+  mergeStars(merged.life,incoming.life);
+  // A kitchen reservation and its ingredients, or a shipped bird and its meat,
+  // must travel together. Never union live animals or pending jobs across revisions.
+  if((incoming.life.meadow?.revision??0)>(local.life.meadow?.revision??0) && (incoming.meta?.revision??0)>(local.meta?.revision??0)){
+    const newer=structuredClone(incoming.life);
+    merged.life.meadow=newer.meadow;
+    merged.life.bag=newer.bag;
+    merged.life.plots=newer.plots;
+    if(merged.life.home&&newer.home)merged.life.home.activeBuffs=newer.home.activeBuffs;
+  }
+  // Merge the allowance even when the older tab has a newer unrelated save.
+  const a=local.life.dailyCropBoost,b=incoming.life.dailyCropBoost;
+  if(b&&(!a||b.day>a.day||(b.day===a.day&&b.used>a.used)))merged.life.dailyCropBoost={...b};
+  if((incoming.life.cropRevision??0)>(local.life.cropRevision??0)){
+    merged.life.cropRevision=incoming.life.cropRevision;
+    // Only replace plots touched since the last local transaction. Ripening
+    // consumes no inventory, so a quota sync must not undo unrelated purchases.
+    for(const [id,rev] of Object.entries(incoming.life.cropChanges??{})){
+      if(!Number.isSafeInteger(rev)||rev<=(local.life.cropRevision??0)||!Object.hasOwn(incoming.life.plots,id))continue;
+      (merged.life.cropChanges??={})[id]=rev;
+      merged.life.plots[id]=structuredClone(incoming.life.plots[id]);
+    }
+    if((incoming.life.cropHarvestRevision??0)>(local.life.cropHarvestRevision??0)){
+      merged.life.cropHarvestRevision=incoming.life.cropHarvestRevision;
+      merged.life.bag=structuredClone(incoming.life.bag);
+    }
+  }
   // Merge dex entries
   for (const [k, entry] of Object.entries(incoming.life.dex ?? {})) {
     const cur = merged.life.dex[k];

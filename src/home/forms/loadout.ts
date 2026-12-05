@@ -35,7 +35,7 @@ export const arts:Art[]=(Object.keys(nativeNames) as FormId[]).flatMap(owner=>{
   return [...original,...learned.sort((a,b)=>a.rank-b.rank)];
 });
 const byId=new Map(arts.map(a=>[a.id,a]));
-export const known=(book:FormJournal,a:Art)=>!!book.wins[a.owner]&&(book.mastery[a.owner]??0)>=a.rank;
+export const known=(book:FormJournal,a:Art)=>a.rank===0||!!book.wins[a.owner]&&(book.mastery[a.owner]??0)>=a.rank;
 export const rewards=(book:FormJournal,id:FormId,tier:Tier)=>arts.filter(a=>a.owner===id&&a.rank>0&&a.rank<=ranks.indexOf(tier)&&!known(book,a));
 export function equipped(profile:Profile,kit:Kit,slot:Slot){
   return byId.get(kit[slot]??profile+'.'+slot);
@@ -45,7 +45,7 @@ export function eligible(profile:Profile,slot:Slot,a:Art){
 }
 export function validKit(book:FormJournal,p:Profile,k:Kit){
   const seen=new Set<string>();let borrowed=0;
-  if(!profiles.includes(p)||(!p.startsWith('slime-')&&!book.wins[p as FormId]))return false;
+  if(!profiles.includes(p))return false;
   for(const slot of slots){
     const a=equipped(p,k,slot);
     if(!a){if(k[slot]!==undefined)return false;continue;}

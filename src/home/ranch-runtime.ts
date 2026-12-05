@@ -1,3 +1,4 @@
+import {prepareStream} from './render/stream-warmup';
 import {importedAnimals} from '../life/companion-catalog';
 import {growth,petAsset} from '../life/companion-care';
 import {HOUSE,houseRoom} from './ninglu-layout';
@@ -203,6 +204,12 @@ export class RanchRuntime {
       if (!sp) continue;
       const model = spawnPackModel(this.T, sp.asset, sp.size, {
         outline: false, phaseOffset: Math.random(),
+        onLoaded:group=>{
+          const body=group.children.find((o:any)=>o.isGroup);
+          if(!body)return;
+          body.visible=false;
+          prepareStream(body,()=>{body.visible=true;});
+        },
       });
       const y = this.host.ground(spot.x, spot.z) ?? 0;
       model.group.position.set(spot.x, y, spot.z);

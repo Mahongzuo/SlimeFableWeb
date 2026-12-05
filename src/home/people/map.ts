@@ -125,6 +125,8 @@ export class HistoryMap {
     this.resize=new ResizeObserver(()=>{this.sizeRevision++;if(this.open)this.drawFull();});this.resize.observe(this.mini);this.resize.observe(this.chart);
     document.body.append(this.hud,this.dialog);window.addEventListener('keydown',this.boundKey,true);
   }
+  lockAtlas(on:boolean){this.host.menu(on)}
+  addStars(open:()=>void){const b=button('星球',()=>{this.close();open()});b.dataset.region='stars';this.tabs.append(b)}
   get open(){return this.dialog.open;}
   get trackedRegion():MapRegion|null{return this.tracked?(this.spots.find(s=>s.id===this.tracked)?.island??null):null;}
   show(){

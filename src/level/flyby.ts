@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {tx} from '../i18n/locale';
 import {Stage} from './stage';
 import {levels} from '../../content/levels/registry';
 import type {FlybySpec} from '../../content/levels/types';
@@ -38,7 +39,7 @@ const gallery=document.createElement('div');gallery.style.cssText='position:abso
 const frames=spec.photos.map(p=>{
   const box=document.createElement('div');box.className='card';box.style.cssText='padding:4px;background:#121a2c;color:#cbd8e3;font-size:10px';
   const canvas=document.createElement('canvas');canvas.width=160;canvas.height=100;canvas.style.cssText='width:100%;display:block;image-rendering:pixelated';
-  const c=canvas.getContext('2d')!;c.fillStyle='#1d2639';c.fillRect(0,0,160,100);c.fillStyle='#637187';c.font='12px sans-serif';c.textAlign='center';c.fillText('等待快门',80,55);
+  const c=canvas.getContext('2d')!;c.fillStyle='#1d2639';c.fillRect(0,0,160,100);c.fillStyle='#637187';c.font='12px sans-serif';c.textAlign='center';c.fillText(tx('等待快门'),80,55);
   const label=document.createElement('div');label.textContent=p.name;box.append(canvas,label);gallery.appendChild(box);return {canvas,c,box};
 });
 // Actual procedural scene photographs, rendered through a target-facing instrument camera.

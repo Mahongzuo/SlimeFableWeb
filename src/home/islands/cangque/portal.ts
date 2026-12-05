@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {trackCanvasText} from '../../../i18n/canvas-text';
 import type {Interactable} from '../../../zones/types';
 import type {Vec} from '../../../slime/types';
 import {SEA_LEVEL,homeGate,outerChartYaw} from '../../layout';
@@ -41,9 +42,12 @@ export function islandGates(
     beam(0,2.24,2.78,.32,.42,stone);
     const rim=new T.Mesh(ring,bronze),water=new T.Mesh(disc,veil);rim.position.y=water.position.y=1.08;group.add(rim,water);
     const canvas=document.createElement('canvas');canvas.width=384;canvas.height=88;
-    const g=canvas.getContext('2d')!;g.fillStyle='#283832';g.fillRect(0,0,384,88);g.strokeStyle='#c6a971';g.lineWidth=4;g.strokeRect(4,4,376,80);
-    g.textAlign='center';g.textBaseline='middle';g.font='bold 56px "Microsoft YaHei",sans-serif';g.fillStyle='#ffe9aa';g.fillText(label,192,45);
+    const g=canvas.getContext('2d')!;
     const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+    trackCanvasText(texture, label, shown => {
+      g.clearRect(0,0,384,88);g.fillStyle='#283832';g.fillRect(0,0,384,88);g.strokeStyle='#c6a971';g.lineWidth=4;g.strokeRect(4,4,376,80);
+      g.textAlign='center';g.textBaseline='middle';g.font='bold 56px "Microsoft YaHei",sans-serif';g.fillStyle='#ffe9aa';g.fillText(shown,192,45);
+    });
     const mat=new T.SpriteMaterial({map:texture,depthWrite:false});owned.push(mat,texture);
     const sign=new T.Sprite(mat);sign.position.y=2.61;sign.scale.set(1.87,.43,1);group.add(sign);
     group.traverse(o=>o.layers.set(1));scene.add(group);return group;

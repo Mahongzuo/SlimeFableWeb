@@ -1,3 +1,4 @@
+import {tx} from '../i18n/locale';
 import {climateMaterial} from '../home/climate-material';
 import {homeSurfaceMaterial} from '../home/architecture-surfaces';
 import {SERIF, paperCard, tagTexture} from '../home/paper';
@@ -44,10 +45,11 @@ export function signpost(z: ZoneContext, x: number, zz: number, yaw: number, tit
     const tex=tagTexture(T,(c,w,h)=>{
       paperCard(c,w,h);c.textAlign='center';c.textBaseline='middle';
       function line(text:string,y:number,size:number,weight:number,ink:string) {
+        const shown=tx(text);
         c.font=`${weight} ${size}px ${SERIF}`;
-        const fit=Math.min(1,(w-70)/Math.max(1,c.measureText(text).width));
+        const fit=Math.min(1,(w-70)/Math.max(1,c.measureText(shown).width));
         c.font=`${weight} ${Math.floor(size*fit)}px ${SERIF}`;
-        c.fillStyle=ink;c.fillText(text,w/2,y);
+        c.fillStyle=ink;c.fillText(shown,w/2,y);
       }
       line(label,sub?h*.43:h*.50,72,700,'#2f2a24');
       if(sub)line(sub,h*.68,34,500,'#6b5f50');

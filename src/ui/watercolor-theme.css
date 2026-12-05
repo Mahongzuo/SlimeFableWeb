@@ -579,7 +579,7 @@ html.wc-theme .icon-btn {
 html.wc-theme .cal button:hover { background: var(--ochre-wash); }
 html.wc-theme .cal button.today { border-color: var(--sea); background: var(--sea-wash); }
 html.wc-theme #game-ui .cal button.sel { background: var(--stamp); color: #fffaf0; border-color: var(--stamp-deep); }
-.day-summary .chip { white-space: nowrap; flex-shrink: 0; }
+.day-summary .chip { white-space: normal; flex-shrink: 0; max-width: 11rem; line-height: 1.25; text-align: center; }
 
 .chapter .yr { color: var(--stamp-deep); }
 .souvenir { border: 1.6px dashed rgba(91, 74, 58, 0.38); background: rgba(255, 251, 242, 0.48); }

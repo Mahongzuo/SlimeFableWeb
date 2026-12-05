@@ -1,6 +1,7 @@
 import type {Vec} from '../../slime/types';
 import {PATHS} from '../../world/map';
 import bounds from './map-bounds.json';
+import {tx} from '../../i18n/locale';
 import {centres,regionNames,type MapRegion,type MapMarker} from './locations';
 
 type Camera={x:number;z:number;scale:number};
@@ -94,7 +95,7 @@ export function drawMap(canvas:HTMLCanvasElement,opt:DrawOptions):MapHit[]{
     for(const [id,center] of Object.entries(centres)){
   
       const [u,v]=at(...center);g.font='bold '+(mini?8:14)+'px system-ui';g.textAlign='center';g.fillStyle='#314e48';
-      g.fillText(regionNames[id as MapRegion],u,v+18);
+      g.fillText(tx(regionNames[id as MapRegion]),u,v+18);
     }
   }
   if(opt.route.length>1){

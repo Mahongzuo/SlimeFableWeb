@@ -1,7 +1,8 @@
 import {extraFish, waterNames} from './fish-species';
 import {TREE_SPECIES} from './orchard';
 /** Every item the Home's casual loops hand out. Prices are in 贝壳 (shells). */
-export type ItemKind = 'seed' | 'crop' | 'fish' | 'critter' | 'food' | 'bait' | 'artisan' | 'animal_product' | 'relic' | 'blueprint';
+import {minerals} from '../star/species';
+export type ItemKind = 'space' | 'seed' | 'crop' | 'fish' | 'critter' | 'food' | 'bait' | 'artisan' | 'animal_product' | 'relic' | 'blueprint';
 export interface ItemDef {id: string; name: string; kind: ItemKind; price: number; icon: string; desc: string}
 const list: ItemDef[] = [];
 const add = (kind: ItemKind, id: string, name: string, price: number, icon: string, desc: string) => list.push({id, name, kind, price, icon, desc});
@@ -250,6 +251,10 @@ for (const [id, name, icon, price, desc] of [
   ['autumn-mooncake', '桂月银杏月饼', '🥮', 68, '融合金叶银杏与莲蜜的节气限定茶点。'],
 ] as const) add('food', `food-${id}`, name, price, icon, desc);
 
+add('animal_product','prod-chicken','鸡肉',12,'🍗','成年家鸡出栏获得，可与玉米炖汤。');
+add('artisan','art-grain','混合谷粮',3,'🌾','在鸡舍用玉米或小麦制备。');
+for(const [id,name,icon,price] of [['tomato-egg','番茄炒蛋','🍳',26],['chicken-corn','玉米鸡汤','🍲',32],['garden-soup','田园杂烩汤','🥣',5],['garden-fry','农家小炒','🍛',5]] as const)
+  add('food','food-'+id,name,price,icon,'凝露小厨制作，可食用获得生活增益。');
 /** Baits & Tackle */
 add('bait', 'bait-worm', '蚯蚓饵', 1, '🪱', '普通鱼饵，略微缩短等咬钩时间。');
 add('bait', 'bait-glow', '发光饵', 6, '💡', '稀有鱼与夜行鱼更容易上钩。');
@@ -257,6 +262,7 @@ add('bait', 'bait-element', '元素香饵', 8, '✨', '吸引宝箱与高价值�
 add('bait', 'bait-chronicle', '岁月年轮饵', 12, '📜', '历史日专用珍稀饵，大幅提升史书鱼与古代遗物宝箱概率。');
 
 for (const s of extraFish) add('fish',s.id,s.name,s.rarity==='common'?12:28,'🐟',waterNames[s.water]+'垂钓收藏');
+for(const e of minerals)list.push({id:e.id,name:e.name,kind:'space',price:0,icon:'✦',desc:e.desc});
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(list.map(i => [i.id, i]));
 
 /**
@@ -289,5 +295,7 @@ export const RECIPES: {id: string; needs: Record<string, number>}[] = [
   {id: 'food-rose-jam-bun', needs: {'crop-rose': 2, 'art-flour': 1, 'art-wild-honey': 1}},
   {id: 'food-starlight-pudding', needs: {'crop-starlight': 1, 'prod-milk': 1, 'art-star-honey': 1}},
   {id: 'food-caviar-canape', needs: {'art-caviar': 1, 'art-sourdough': 1}},
+  {id:'food-tomato-egg',needs:{'crop-tomato':1,'prod-egg':1}},
+  {id:'food-chicken-corn',needs:{'crop-corn':1,'prod-chicken':1}},
   {id: 'food-autumn-mooncake', needs: {'crop-ginkgo': 1, 'art-lotus-honey': 1, 'art-flour': 1}},
 ];

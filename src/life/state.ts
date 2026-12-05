@@ -5,6 +5,8 @@
  */
 /** `watered`: when the soil dries again; `wetFrom`: start of the current wet spell; `grown`: growth ms banked before it. */
 export interface PlotState {
+  dailyRipe?:boolean;
+  round?:number; giantKg?:number;
   crop: string;
   planted: number;
   watered: number;
@@ -323,6 +325,12 @@ export interface HomeBuildState {
 }
 
 export interface LifeData {
+  dailyCropBoost?:import('../meadow/boost').DailyCropBoost;
+  cropRevision?:number;
+  cropChanges?:Record<string,number>;
+  cropHarvestRevision?:number;
+  meadow?:import('../meadow/life').Meadow;
+  stars?:Record<string,import('../star/settlement').Settlement>;
   forms?:import('../home/forms/journal').FormJournal;
   people?: import('./people').PeopleJournal;
   sports?: import('./sports').SportsLog;
@@ -453,7 +461,11 @@ export const LEGACY_CRITTER_ALIAS: Record<string, string> = {
 };
 
 export const freshLife = (): LifeData => ({coins: 0, bag: {}, dex: {}, plots: {}, requests: null, records: {}, home: freshHome()});
-export function addItem(life: LifeData, id: string, n = 1) { life.bag[id] = (life.bag[id] ?? 0) + n; if (life.bag[id] <= 0) delete life.bag[id]; }
+export function addItem(life: LifeData, id: string, n = 1) { life.bag[id] = (life.bag[id] ?? 0) + n; if (life.bag[id] <= 0) delete life.bag[id];
+  // Sales, requests and transfers cannot leave premium portions in an empty stack.
+  const fine=life.meadow?.fine;
+  if(n<0&&fine?.[id])fine[id]=Math.min(fine[id],life.bag[id]??0);
+}
 export function takeItem(life: LifeData, id: string, n = 1) { if ((life.bag[id] ?? 0) < n) return false; addItem(life, id, -n); return true; }
 export function observeFish(life:LifeData,id:string){
   if(life.dex[id])return false;

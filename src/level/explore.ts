@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {trackCanvasText} from '../i18n/canvas-text';
 import {Stage} from './stage';
 import {levels} from '../../content/levels/registry';
 import type {LevelSpec} from '../../content/levels/types';
@@ -23,7 +24,7 @@ const [day, year] = id.split('-');
 type State = 'intro' | 'play' | 'pause' | 'done';
 let state: State = 'intro';
 // ---- actors and items (owned by the level, not the theme)
-const tag = (text: string) => { const c = document.createElement('canvas'); c.width = 256; c.height = 72; const g = c.getContext('2d')!; g.fillStyle = 'rgba(247,241,227,.95)'; g.strokeStyle = '#2f2a24'; g.lineWidth = 5; g.beginPath(); g.roundRect(4, 4, 248, 64, 20); g.fill(); g.stroke(); g.fillStyle = '#2f2a24'; g.font = `800 34px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 38); const s = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true})); s.scale.set(1.3, .37, 1); s.layers.set(1); return s; };
+const tag = (text: string) => { const c = document.createElement('canvas'); c.width = 256; c.height = 72; const g = c.getContext('2d')!; const map = new THREE.CanvasTexture(c); const s = new THREE.Sprite(new THREE.SpriteMaterial({map, depthWrite: false, transparent: true})); s.scale.set(1.3, .37, 1); s.layers.set(1); trackCanvasText(map, text, shown => { g.clearRect?.(0, 0, 256, 72); g.fillStyle = 'rgba(247,241,227,.95)'; g.strokeStyle = '#2f2a24'; g.lineWidth = 5; g.beginPath(); g.roundRect(4, 4, 248, 64, 20); g.fill(); g.stroke(); g.fillStyle = '#2f2a24'; g.font = `800 34px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(shown, 128, 38); }); return s; };
 const coats = ['#3f5f7a', '#7a5a3f', '#5d7a4a', '#6b4f6b', '#8a6f4a'];
 interface Actor {id: string; name: string; group: any; mark: any; spot: Vec; line: number; head: any}
 const actors: Actor[] = Object.entries(spec.actors).map(([aid, a], i) => {

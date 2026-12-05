@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {trackCanvasText} from '../i18n/canvas-text';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type {Stage, StageLook} from '../level/stage';
 import type {LanderSpec} from '../../content/levels/types';
@@ -276,8 +277,12 @@ export function createPhilaeShell(stage: Stage) {
 }
 function label(stage: Stage, text: string, x: number, y: number, z: number) {
   const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 96;
-  const c = canvas.getContext('2d')!; c.fillStyle = '#122d4c'; c.fillRect(0, 0, 512, 96); c.strokeStyle = '#c8d9e4'; c.strokeRect(5, 5, 502, 86); c.fillStyle = '#f1e8d1'; c.font = '600 36px "Microsoft YaHei",sans-serif'; c.textAlign = 'center'; c.fillText(text, 256, 60);
+  const c = canvas.getContext('2d')!;
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
+  trackCanvasText(texture, text, shown => {
+    c.clearRect?.(0, 0, 512, 96);
+    c.fillStyle = '#122d4c'; c.fillRect(0, 0, 512, 96); c.strokeStyle = '#c8d9e4'; c.strokeRect(5, 5, 502, 86); c.fillStyle = '#f1e8d1'; c.font = '600 36px "Microsoft YaHei",sans-serif'; c.textAlign = 'center'; c.fillText(shown, 256, 60);
+  });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .42), stage.toon('#ffffff', {map: texture, side: THREE.DoubleSide})); m.position.set(x, y, z); m.name = 'site-label-fx'; stage.scene.add(m);
   const post = part(stage,stage.scene,new THREE.CylinderGeometry(.035,.045,y,6),'#80909a',x,y/2,z); post.name='site-post-fx';
   return m;

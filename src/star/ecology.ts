@@ -1,3 +1,4 @@
+import { scatterMeadow, type MeadowData, type MeadowLayer } from './bake';
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
@@ -396,39 +397,26 @@ interface MeadowPatch {
 function makeInstancedLayer(
   baseGeo: T.BufferGeometry,
   mat: T.Material,
-  items: { pos: T.Vector3; scale: number; yaw: number; seed: number; ao: number; rank: number }[],
+  { rootArr, metaArr }: MeadowLayer,
   name: string,
   isFlower: boolean,
 ): PatchLayer | null {
-  if (!items.length) return null;
-  items.sort((a, b) => a.rank - b.rank);
+  const total = rootArr.length / 4;
+  if (!total) return null;
   const geo = new T.InstancedBufferGeometry();
   geo.index = baseGeo.index;
   for (const [k, attr] of Object.entries(baseGeo.attributes)) geo.setAttribute(k, attr);
 
-  const rootArr = new Float32Array(items.length * 4);
-  const metaArr = new Float32Array(items.length * 4);
-  for (let i = 0; i < items.length; i++) {
-    const it = items[i];
-    rootArr[i * 4] = it.pos.x;
-    rootArr[i * 4 + 1] = it.pos.y;
-    rootArr[i * 4 + 2] = it.pos.z;
-    rootArr[i * 4 + 3] = it.scale;
-    metaArr[i * 4] = it.yaw;
-    metaArr[i * 4 + 1] = it.seed;
-    metaArr[i * 4 + 2] = it.ao;
-    metaArr[i * 4 + 3] = it.rank;
-  }
   geo.setAttribute('aRoot', new T.InstancedBufferAttribute(rootArr, 4));
   geo.setAttribute('aMeta', new T.InstancedBufferAttribute(metaArr, 4));
-  geo.instanceCount = items.length;
+  geo.instanceCount = total;
 
   const mesh = new T.Mesh(geo, mat);
   mesh.name = name;
   mesh.frustumCulled = false;
   mesh.castShadow = false;
   mesh.receiveShadow = true;
-  return { mesh, geo, total: items.length, isFlower };
+  return { mesh, geo, total, isFlower };
 }
 
 /**
@@ -437,7 +425,7 @@ function makeInstancedLayer(
  * - Only culls patches behind the spherical horizon or outside the camera frustum
  * - Continuous rank-ordered GPU density thinning + blade width compensation eliminates hard 20m cutoffs
  */
-export function meadows(root: T.Group, g: PlanetSurface, light: PlanetLightUniforms, motion?: PlanetMeadowMotion) {
+export function meadows(root: T.Group, g: PlanetSurface, light: PlanetLightUniforms, motion?: PlanetMeadowMotion, baked?: MeadowData) {
   if (g.p.flora.grassDensity <= 0.01) {
     return {
       patchCount: 0,
@@ -446,9 +434,7 @@ export function meadows(root: T.Group, g: PlanetSurface, light: PlanetLightUnifo
       dispose() {},
     };
   }
-  const snow = g.p.terrain.frost >= 0.7;
   const small = g.r <= 44;
-  const grid = small ? 3 : g.r <= 82 ? 5 : 6;
   const grassGeo = curvedGrassClump();
   const flowers = getFlowerGeometries();
   const flowerGeos = [
@@ -463,116 +449,23 @@ export function meadows(root: T.Group, g: PlanetSurface, light: PlanetLightUnifo
   const flowerMat = createSphericalFlowerMaterial(light, motion);
   const floorMin = small ? 0.22 : 0.14;
 
-  // Spatial lookup for pre-baking soft canopy AO onto grass blades
-  const shadeCells = new Map<string, any[]>();
-  for (const tree of [...g.trees, ...g.features.filter((f) => f.block && f.kind !== 'rocket')]) {
-    const [x, y, z] = tree.n
-      .clone()
-      .multiplyScalar(g.r / 12)
-      .toArray()
-      .map(Math.floor);
-    for (let a = x - 1; a <= x + 1; a++)
-      for (let b = y - 1; b <= y + 1; b++)
-        for (let d = z - 1; d <= z + 1; d++) {
-          const key = [a, b, d].join();
-          if (!shadeCells.has(key)) shadeCells.set(key, []);
-          shadeCells.get(key)!.push(tree);
-        }
-  }
-
-  const baseSamples = snow ? 160 : small ? 2900 : 1950;
-  const samplesPerPatch = Math.max(120, Math.round(baseSamples * g.p.flora.grassDensity));
-  const patches: MeadowPatch[] = [];
   const group = new T.Group();
   group.name = '星旅 · 全星静态草甸';
   root.add(group);
-  const oasisOnly = !!g.p.terrain.oasisGrassOnly;
-  const hasFlowers = g.p.flora.flowerColors.length > 0;
-
-  for (let axis = 0; axis < 3; axis++) {
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < grid; i++) {
-        for (let j = 0; j < grid; j++) {
-          const rng = random(g.p.seed + axis * 73013 + side * 701 + i * 117 + j * 15671);
-          const grassItems: { pos: T.Vector3; scale: number; yaw: number; seed: number; ao: number; rank: number }[] = [];
-          const flowerBuckets: (typeof grassItems)[] = flowerGeos.map(() => []);
-
-          const centerA = ((i + 0.5) / grid) * 2 - 1;
-          const centerB = ((j + 0.5) / grid) * 2 - 1;
-          const patchNormal = new V(
-            ...(axis === 0 ? [side, centerA, centerB] : axis === 1 ? [centerA, side, centerB] : [centerA, centerB, side]),
-          ).normalize();
-
-          const minV = new V(Infinity, Infinity, Infinity);
-          const maxV = new V(-Infinity, -Infinity, -Infinity);
-
-          for (let k = 0; k < samplesPerPatch; k++) {
-            const a = ((i + rng()) / grid) * 2 - 1;
-            const b = ((j + rng()) / grid) * 2 - 1;
-            const n = new V(...(axis === 0 ? [side, a, b] : axis === 1 ? [a, side, b] : [a, b, side])).normalize();
-            const h = g.height(n);
-            if (g.p.id === 'jade' && n.y > 0 && Math.abs(n.z * g.r) < 1.65 && Math.abs(n.x * g.r - 11.8) < 7.2) continue;
-            if (h < 0.96 || n.distanceTo(Y) * g.r < 2.35) continue;
-            if (oasisOnly && h > 2.25) continue;
-
-            const x = n.x * g.r,
-              z = n.z * g.r;
-            if (n.y > 0 && Math.abs(x - 0.7 * Math.sin(z)) < 1.14 && Math.abs(z) < 10) continue;
-
-            const patchWave = 0.5 + 0.25 * Math.sin(x * 0.55 + Math.sin(z * 0.65)) + 0.25 * Math.cos(z * 0.72 + x * 0.35);
-            if (snow && patchWave < 0.68) continue;
-
-            const pos = g.point(n, h - 0.03);
-            minV.min(pos);
-            maxV.max(pos);
-
-            let ao = 1;
-            const cellKey = n
-              .clone()
-              .multiplyScalar(g.r / 12)
-              .toArray()
-              .map(Math.floor)
-              .join();
-            for (const tree of shadeCells.get(cellKey) ?? []) {
-              const d = (n.distanceTo(tree.n) * g.r) / tree.size;
-              ao = Math.min(ao, 0.44 + 0.56 * ease(d / 0.55));
-            }
-
-            const isFlower = hasFlowers && (snow ? rng() < 0.68 : rng() < patchWave * 0.20);
-            const rank = rng();
-            if (isFlower) {
-              const kind = snow ? 4 : [0, 0, 0, 1, 2, 3][Math.floor(rng() * 6)];
-              const sc = (0.78 + rng() * 0.74) * (snow ? 1.05 : 1.18);
-              flowerBuckets[kind].push({ pos, scale: sc, yaw: rng() * 6.283, seed: rng(), ao, rank });
-            } else {
-              const sc = (0.76 + rng() * 0.80) * (0.72 + patchWave * 0.48);
-              grassItems.push({ pos, scale: sc, yaw: rng() * 6.283, seed: rng(), ao, rank });
-            }
-          }
-
-          if (!grassItems.length && flowerBuckets.every((b) => !b.length)) continue;
-
-          const layers: PatchLayer[] = [];
-          const gLayer = makeInstancedLayer(grassGeo, grassMat, grassItems, 'meadow-grass', false);
-          if (gLayer) {
-            group.add(gLayer.mesh);
-            layers.push(gLayer);
-          }
-          flowerBuckets.forEach((items, fi) => {
-            const fLayer = makeInstancedLayer(flowerGeos[fi], flowerMat, items, 'meadow-flower-' + fi, true);
-            if (fLayer) {
-              group.add(fLayer.mesh);
-              layers.push(fLayer);
-            }
-          });
-
-          const center = minV.clone().add(maxV).multiplyScalar(0.5);
-          const radius = Math.max(4, minV.distanceTo(maxV) * 0.5 + 0.8);
-          patches.push({ center, normal: patchNormal, sphere: new T.Sphere(center, radius), layers });
-        }
+  const patches: MeadowPatch[] = (baked ?? scatterMeadow(g)).map(patch => {
+    const layers: PatchLayer[] = [];
+    patch.layers.forEach((data, i) => {
+      const layer = i === 0
+        ? makeInstancedLayer(grassGeo, grassMat, data, 'meadow-grass', false)
+        : makeInstancedLayer(flowerGeos[i-1], flowerMat, data, 'meadow-flower-' + (i-1), true);
+      if (layer) {
+        group.add(layer.mesh);
+        layers.push(layer);
       }
-    }
-  }
+    });
+    const center = new V().fromArray(patch.center);
+    return { center, normal: new V().fromArray(patch.normal), sphere: new T.Sphere(center, patch.radius), layers };
+  });
 
   const frustum = new T.Frustum();
   const vp = new T.Matrix4();
@@ -756,10 +649,10 @@ function smoothstepNum(edge0: number, edge1: number, x: number) {
   return t * t * (3 - 2 * t);
 }
 
-export function forest(root: T.Group, g: PlanetSurface, light: PlanetLightUniforms, mini: boolean) {
+export async function forest(root: T.Group, g: PlanetSurface, light: PlanetLightUniforms, mini: boolean) {
   flowerDrifts(root, g, mini);
   const arch = g.p.flora.archetype;
-  const detailed = !mini || g.p.id === 'sun';
+  const detailed = !mini;
   const snow = arch === 'snow-pine';
   const rng = random(g.p.seed);
   const palette = g.p.flora.canopyColors;
@@ -780,7 +673,7 @@ export function forest(root: T.Group, g: PlanetSurface, light: PlanetLightUnifor
   };
   // Standard green broadleaf leaf-card trees for green broadleaf & snow-pine; sakura/autumn use plush tinted blossom crowns so pink/gold/crimson stay vivid up close!
   const useStandardTrees = arch === 'broadleaf' || snow;
-  const leaf = useStandardTrees ? createLeafCardMaterial(ctx, 0.046, snow) : null;
+  const leaf = detailed && useStandardTrees ? createLeafCardMaterial(ctx, 0.046, snow) : null;
   const wood = new T.MeshStandardMaterial({ color: g.p.flora.trunkColor, roughness: 0.94, vertexColors: true });
   applyPlanetSoftWrap(wood);
   if (leaf) {
@@ -793,9 +686,9 @@ export function forest(root: T.Group, g: PlanetSurface, light: PlanetLightUnifor
     };
   }
 
-  const trunk = useStandardTrees ? buildGnarledTrunkGeometry() : null;
-  const bough = useStandardTrees ? (snow ? buildPineBoughGeometry() : buildBroadleafCanopyGeometry()) : null;
-  const limbs = useStandardTrees && !snow ? buildBroadleafBranchGeometry() : null;
+  const trunk = detailed && useStandardTrees ? buildGnarledTrunkGeometry() : null;
+  const bough = detailed && useStandardTrees ? (snow ? buildPineBoughGeometry() : buildBroadleafCanopyGeometry()) : null;
+  const limbs = detailed && useStandardTrees && !snow ? buildBroadleafBranchGeometry() : null;
   const bark = new T.MeshStandardMaterial({ color: g.p.flora.trunkColor, roughness: 0.92 });
   applyPlanetSoftWrap(bark);
 
@@ -841,11 +734,11 @@ export function forest(root: T.Group, g: PlanetSurface, light: PlanetLightUnifor
   const patches = new Map<string, any[]>();
   const groups: { node: T.Group; far: T.Group; center: T.Vector3 }[] = [];
   // Cap mini-globe tree count cleanly so 30 planets on Star Chart render at 60 FPS
-  const miniStep = mini && g.p.id !== 'sun' ? Math.max(1, Math.ceil(g.trees.length / 46)) : 1;
+  const miniStep = mini ? Math.max(1, Math.ceil(g.trees.length / 46)) : 1;
   const activeTrees = miniStep > 1 ? g.trees.filter((_, idx) => idx % miniStep === 0) : g.trees;
 
   for (const tree of activeTrees) {
-    const key = tree.n
+    const key = mini ? 'chart' : tree.n
       .clone()
       .multiplyScalar(g.r / 25)
       .toArray()
@@ -855,7 +748,13 @@ export function forest(root: T.Group, g: PlanetSurface, light: PlanetLightUnifor
     patches.get(key)!.push(tree);
   }
 
+  let sliceStart = performance.now();
   for (const trees of patches.values()) {
+    // Snow pines alone can generate tens of thousands of branch transforms.
+    if (!mini && performance.now() - sliceStart > 6) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      sliceStart = performance.now();
+    }
     const node = new T.Group();
     root.add(node);
 
@@ -1228,6 +1127,7 @@ async function loadLandscapeGlb(rawId: string): Promise<T.Object3D> {
 
 export async function village(root: T.Group, g: PlanetSurface, mini: boolean) {
   const instances: any[] = [];
+  const lamps: T.Vector3[] = [];
   try {
     for (const f of g.features.filter((f) => f.kind.startsWith('studio/'))) {
       const id = f.kind.slice(7);
@@ -1281,18 +1181,33 @@ export async function village(root: T.Group, g: PlanetSurface, mini: boolean) {
         node.add(base);
       }
       if (!mini && g.p.warmLights && f.block >= 1.8) {
-        const light = new T.PointLight(0xffb454, 28, 10, 1.5);
-        light.position.set(0, 1.85, f.block + 0.7);
-        node.add(light);
+        lamps.push(new V(0, 1.85, f.block + 0.7).applyQuaternion(node.quaternion).add(node.position));
       }
     }
   } catch (e) {
     instances.forEach((x) => x.visual.dispose());
     throw e;
   }
+  // Three evaluates every point light in every lit fragment, even across the
+  // planet. Keep a fixed program variant and fade at the nearest-light cutoff.
+  const lights = lamps.slice(0, 4).map((position) => {
+    const light = new T.PointLight(0xffb454, 28, 10, 1.5);
+    light.position.copy(position);
+    root.add(light);
+    return light;
+  });
   let last = 0;
   return {
-    update(t: number) {
+    update(t: number, camera?: T.Camera) {
+      if (camera && lamps.length > lights.length) {
+        const eye = camera.position;
+        lamps.sort((a, b) => a.distanceToSquared(eye) - b.distanceToSquared(eye));
+        const cutoff = lamps[lights.length].distanceTo(eye);
+        for (const [i, light] of lights.entries()) {
+          light.position.copy(lamps[i]);
+          light.intensity = 28 * ease((cutoff - lamps[i].distanceTo(eye)) / 2);
+        }
+      }
       const dt = Math.min(0.08, t - last);
       last = t;
       for (const { visual, prop } of instances)

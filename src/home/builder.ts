@@ -1,8 +1,12 @@
-import {scorchCropMaterial} from '../magic/scorch-material';
+import {Station,stationKind} from '../meadow/stations';
+import {openStation} from '../meadow/panel';
+import {busy} from '../meadow/life';
+
 import {changeShells} from '../life/shell-wallet';
 import {bindStudioPointer} from './studio/pointer';
 import {connectedSelection,landQuote,lockedLayoutItems,toggleParcel} from './studio/land';
 import {createStudioLayout,STUDIO_LAYOUTS} from './studio/layouts';
+import {editModel} from './studio/model-catalog';
 import {createStudioVisual,updateStudioVisual,studioItemId,studioCapabilities,studioDimensionLimits,propDimensions} from './studio/models';
 import {makeStroke,moveFencePoint,studioStrokeAt,STUDIO_BRUSHES,type StudioStroke,type BrushPoint} from './studio/terrain';
 import {BuildHistory} from './build-history';
@@ -484,21 +488,7 @@ export class HomeBuilder {
         const before=this.history.begin(this.host.life);this.removeProp(live.data);this.clearSelection();this.finishEdit(before);return;
       }
     }else if(action==='edit' && live && value){
-      const p={...live.data},cap=studioCapabilities(p.itemId);
-      const limits=studioDimensionLimits(BUILD_ITEMS[p.itemId],p);
-      for(const key of ['width','depth','ridgeRise','yaw','scale'] as const){
-        if(!Number.isFinite(value[key]))continue;
-        if((key==='width'||key==='depth')&&!cap?.dimensions || key==='ridgeRise'&&!cap?.ridge)continue;
-        if(key==='yaw')p.yaw=value.yaw;
-        else if(key==='width')p.width=Math.max(limits.minWidth,Math.min(limits.maxWidth,value.width));
-        else if(key==='depth')p.depth=Math.max(limits.minDepth,Math.min(limits.maxDepth,value.depth));
-        else p[key]=Math.max(key==='scale'?.2:.35,Math.min(4,value[key]));
-      }
-      if(cap?.cabin){
-        if(['cedar','dark','pale'].includes(value.wood))p.wood=value.wood;
-        if(typeof value.deck==='boolean')p.deck=value.deck;
-        if(typeof value.chimney==='boolean')p.chimney=value.chimney;
-      }
+      const p=editModel(BUILD_ITEMS[live.data.itemId],live.data,value);
       this.commitProp(p);return;
     }else if(action==='strokeEdit'&&stroke&&value){
       const base=this.host.ground(...stroke.p[0])??0;
@@ -512,6 +502,7 @@ export class HomeBuilder {
     this.host.onChange?.();
   }
   private removeProp(p:PlacedProp){
+    if(busy(this.host.life,'home/'+p.id)){this.host.toast('请先安置鸡群或等待料理完成',2400);return}
     const home=this.host.life.home!;
     this.unmount(p.id);home.placed.splice(home.placed.findIndex(q=>q.id===p.id),1);
     delete home.souvenirSlots[p.id];delete this.host.life.plots['home-plot-'+p.id];
@@ -887,6 +878,7 @@ export class HomeBuilder {
   }
 
   private createVisual(def: BuildItemDef, phase = 0, prop?:PlacedProp): SpawnedPackModel {
+    const kind=stationKind(def.id);if(kind)return new Station(kind,this.host.life,prop?.id?"home/"+prop.id:"");
     const studio=createStudioVisual(def,prop,this.host.ground,this.host.fluid);
     if(studio)return studio;
     if (def.asset.startsWith('procedural-')) return buildProceduralFacility(this.T, def.asset);
@@ -1186,19 +1178,7 @@ export class HomeBuilder {
     this.root.add(model.group);
     let disposeFarmPlot: (() => void) | undefined;
     if (def.farmBed && this.host.farmRegistry) {
-      const soil=model.group.getObjectByName('raised-bed-soil');
-      if(soil)scorchCropMaterial(soil.material,this.host.ctx);
-      const innerPad = def.id === 'farm-bed-stone' ? 0.34 : 0.26;
-      disposeFarmPlot = this.host.farmRegistry.registerPlot({
-        id: `home-plot-${prop.id}`,
-        x: prop.x, y: prop.y, z: prop.z, yaw: prop.yaw,
-        width: Math.max(1.1, (def.width - innerPad) * prop.scale),
-        depth: Math.max(0.9, (def.depth - innerPad) * prop.scale),
-        rows: def.farmBed.rows, cols: def.farmBed.cols,
-        hasOwnSoil:!!soil, ownSoilMaterial:soil?.material,
-        soilOffsetY: def.farmBed.soilOffsetY * prop.scale,
-        noWeeds: def.farmBed.noWeeds, extraYield: def.farmBed.extraYield,
-      });
+      disposeFarmPlot=this.host.farmRegistry.registerBed(def,model.group,{id:'home-plot-'+prop.id,x:prop.x,y:prop.y,z:prop.z,yaw:prop.yaw},prop.scale);
     }
     const boxes=propCollisionParts(prop,this.host.ground,this.host.fluid);
     this.props.set(prop.id, {data: prop, model, boxes, disposeFarmPlot});
@@ -1393,6 +1373,8 @@ export class HomeBuilder {
     const waystones = home.placed.filter(p => p.itemId === 'poi-waystone');
 
     for (const prop of home.placed) {
+      const kind=stationKind(prop.itemId);
+      if(kind)out.push({id:'meadow-'+prop.id,position:[prop.x,prop.y,prop.z],radius:Math.max(2.8,3.3*prop.scale),prompt:()=>({title:kind==='poultry'?'照料田园鸡舍':'凝露小厨',sub:'按 F 或点按 · '+(kind==='poultry'?'饲养、孵蛋与收获':'选菜、配料与烹饪')}),act:()=>openStation(this.host.life,'home/'+prop.id,()=>{this.host.save();this.host.onChange?.()})});
       const machineKind = PROP_TO_MACHINE[prop.itemId];
       if (machineKind) {
         const meta = MACHINE_NAMES[machineKind];

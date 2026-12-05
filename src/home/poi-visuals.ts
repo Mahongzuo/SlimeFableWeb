@@ -9,8 +9,17 @@ import {homeSurfaceMaterial} from './architecture-surfaces';
 export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel {
   const group = new T.Group();
   group.name = `home-${kind}`;
+  // Only the geometry and locally created materials belong to this instance.
+  // Timber, stone and other cached surfaces can still be in use on another island.
+  const owned = new Set<{dispose(): void}>();
+  const dispose = () => {
+    group.removeFromParent();
+    for (const resource of owned) resource.dispose();
+    owned.clear();
+  };
   const mat = (color: number, roughness = 0.82, extra: Record<string, any> = {}, climate = true) => {
     const m = new T.MeshStandardMaterial({color, roughness, ...extra});
+    owned.add(m);
     if (climate && !extra.transparent && !extra.emissive) climateMaterial(m, 'structure');
     return m;
   };
@@ -25,6 +34,7 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
   const gold = mat(0xe6b85c, 0.35, {metalness: 0.35, emissive: 0x5a3e0d, emissiveIntensity: 0.25}, false);
 
   const add = (geo: any, m: any, x: number, y: number, z: number, name?: string) => {
+    owned.add(geo);
     const mesh = new T.Mesh(geo, m);
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
@@ -56,7 +66,7 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
     const baseSoil = add(new T.BoxGeometry(w - t * 2 - 0.02, Math.max(0.08, h - 0.08), d - t * 2 - 0.02), mat(0x5c4430, 0.96), 0, (h - 0.08) * 0.5 - 0.02, 0);
     baseSoil.name = 'raised-bed-soil';
     baseSoil.castShadow = false;
-    return {group, dispose: () => group.removeFromParent()};
+    return {group, dispose};
   }
 
   if (kind === 'procedural-fountain') {
@@ -182,5 +192,5 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
       add(new T.DodecahedronGeometry(0.11, 0), mat(colors[i % colors.length], 0.5), fx, 0.70, fz);
     }
   }
-  return {group, dispose: () => group.removeFromParent()};
+  return {group, dispose};
 }

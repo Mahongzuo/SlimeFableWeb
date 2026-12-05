@@ -100,6 +100,13 @@ export class Save {
     if (migrated || this.recoveredFromBackup) this.write();
   }
 
+  // Scene registries retain the LifeData object for the lifetime of the island.
+  private mergeDisk(disk:SaveData){
+    const next=mergeSaveData(this.data,disk);
+    next.life=Object.assign(this.data.life,next.life);
+    this.data=next;
+  }
+
   /** Syncs newer changes written by another tab/page (e.g. level.html) into memory. */
   syncFromStorage(): boolean {
     const raw = safeGet(SAVE_KEY);
@@ -108,7 +115,7 @@ export class Save {
     const {data: disk} = migrateAndSanitizeSave(parsed);
     const diskRev = disk.meta?.revision ?? 0;
     if (diskRev <= this.knownRevision) return false;
-    this.data = mergeSaveData(this.data, disk);
+    this.mergeDisk(disk);
     this.knownRevision = diskRev;
     if (raw) this.lastBytes = estimateSaveBytes(raw);
     return true;
@@ -124,7 +131,7 @@ export class Save {
         const {data: disk} = migrateAndSanitizeSave(prevParsed);
         diskRev = disk.meta?.revision ?? 0;
         if (!skipMerge && diskRev > this.knownRevision) {
-          this.data = mergeSaveData(this.data, disk);
+          this.mergeDisk(disk);
           this.knownRevision = diskRev;
         }
       }

@@ -1,3 +1,4 @@
+import {StreamWarmup} from './stream-warmup';
 import {activeMagicScreen} from '../../magic/contracts';
 import * as THREE from 'three';
 import {ISLAND_FILMIC} from './filmic';
@@ -158,6 +159,7 @@ const SEA_LEVEL = -0.38;
 export class HomeRenderPipeline {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene: THREE.Scene;
+  private readonly stream: StreamWarmup;
   readonly camera: THREE.PerspectiveCamera;
   readonly sun: THREE.DirectionalLight;
   readonly bounceLight: THREE.DirectionalLight;
@@ -244,6 +246,7 @@ export class HomeRenderPipeline {
     const scene = (this.scene = new THREE.Scene());
     // World matrices are refreshed once per frame in render(), not once per pass
     scene.matrixWorldAutoUpdate = false;
+    this.stream = new StreamWarmup(scene);
     this.perf = new PerfHud(r, scene);
     (globalThis as any).__perf = this.perf;
     this.batcher = new StaticBatcher(scene);
@@ -646,24 +649,18 @@ export class HomeRenderPipeline {
     }
   }
 
-  /**
-   * Streamed-in zones bring new materials. When the mesh count grows their programs are created up front;
-   * with KHR_parallel_shader_compile the driver links them in the background, so the first frame that
-   * sees them does not stall. (compileAsync is avoided: it polls programs of materials disposed meanwhile.)
-   */
   private warmupTick(dt: number) {
-    if ((this.warmupIn -= dt) > 0) return;
-    this.prepareScenePrograms();
+    this.stream.tick(this.renderer,this.camera,this.reflCam,this.hdrTarget,this.reflRT);
+    if ((this.warmupIn -= dt) <= 0) this.refreshCullLists();
   }
 
-  prepareScenePrograms() {
+  private refreshCullLists() {
     this.warmupIn = 2;
-    let meshes = 0;
     this.mirrorSkip.length = 0;
     this.detail.length = 0;
     this.scene.traverse(o => {
       if (!(o as THREE.Mesh).isMesh) return;
-      meshes++;
+      this.stream.observe(o as THREE.Mesh);
       this.scanMirrorSkip(o as THREE.Mesh);
       this.scanDetail(o as THREE.Mesh);
     });
@@ -671,8 +668,11 @@ export class HomeRenderPipeline {
       this.detailHidden = new Uint8Array(this.detail.length * 2);
       this.detailPx = new Float32Array(this.detail.length * 2);
     } else this.detailHidden.fill(0);
-    if (meshes === this.warmedMeshes) return;
-    this.warmedMeshes = meshes;
+  }
+
+  // Explicit boot/loading-screen preparation only. Streaming never recompiles the world.
+  prepareScenePrograms() {
+    this.refreshCullLists();
     // The world is rendered to linear HDR. Compiling against the default framebuffer
     // creates a separate set of sRGB programs whenever a skill changes the mesh count.
     const previous = this.renderer.getRenderTarget();
@@ -684,7 +684,6 @@ export class HomeRenderPipeline {
     }
   }
   private warmupIn = 0.5;
-  private warmedMeshes = 0;
 
   /**
    * Layer 1 is the shared no-outline layer, so it also carries seabed life, the submerged shelf and pebble
@@ -774,12 +773,14 @@ export class HomeRenderPipeline {
     this.projView.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     this.frustum.setFromProjectionMatrix(this.projView);
     let best: number | null = null;
+    // Keep the current plane when projected areas are nearly equal.
+    const preference=(level:number)=>this.reflValid&&Math.abs(this.water.uReflPlaneY.value-level)<.001?1.12:1;
     let bestScore = 0;
     this.mirrorCadence=this.reflEvery;
     const ocean = this.oceanHook?.mesh;
     if (ocean && ocean.visible && cam.position.y > SEA_LEVEL + 0.02) {
       best = SEA_LEVEL;
-      bestScore = 0.5;
+      bestScore = 0.5 * preference(SEA_LEVEL);
     }
     for (const e of this.waters) {
       if(e.mesh.userData.levelAt||e.mesh.userData.mirrorEnabled?.()===false)continue;
@@ -789,7 +790,7 @@ export class HomeRenderPipeline {
       const sphere = this.tmpSphere.copy(g.boundingSphere!).applyMatrix4(e.mesh.matrixWorld);
       if (!this.frustum.intersectsSphere(sphere)) continue;
       const d = Math.max(1, sphere.center.distanceTo(cam.position) - sphere.radius * 0.5);
-      const score = sphere.radius / d;
+      const score = sphere.radius / d * preference(e.level);
       if (score > bestScore) {
         bestScore = score;
         best = e.level;
@@ -799,7 +800,25 @@ export class HomeRenderPipeline {
     return best;
   }
 
+  prepareGroves?:(camera:THREE.PerspectiveCamera,view:THREE.Frustum,level:number|null,dt:number)=>boolean;
   private mirrorCadence=1;
+  private mirrorEye=new THREE.Vector3();
+  private mirrorRotation=new THREE.Quaternion();
+  private mirrorFov=0;
+  private mirrorTime=0;
+
+  // Reuse only the projected reflection, never the animated water surface. A turn,
+  // zoom, fast movement or change of water plane invalidates the saved projection.
+  private mirrorDue(inPreserves:boolean){
+    const cam=this.camera,travel=cam.position.distanceToSquared(this.mirrorEye);
+    const turn=1-Math.abs(cam.quaternion.dot(this.mirrorRotation));
+    const frames=this.frameId-this.reflFrame;
+    if(frames<this.mirrorCadence)return false;
+    if(!inPreserves)return true;
+    if(travel>.025||turn>0.00001||Math.abs(cam.fov-this.mirrorFov)>.05)return true;
+    if(this.time-this.mirrorTime>=.05)return true;
+    return frames>=(travel<.0004&&turn<.000001?3:2);
+  }
 
   private renderMirror(level: number, reflectActor: ((renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, target: THREE.WebGLRenderTarget) => void) | null | undefined) {
     const r = this.renderer;
@@ -984,14 +1003,19 @@ export class HomeRenderPipeline {
     // 2. One shared mirror for the most prominent water plane
     this.cullDetail();
     const level = this.pickMirrorLevel();
+    const inPreserves=this.prepareGroves?.(this.camera,this.frustum,level,dt)??false;
     if (level === null) {
       w.uUsePlanar.value = 0;
       this.reflValid = false;
     } else {
-      const due = this.frameId - this.reflFrame >= this.mirrorCadence;
+      const due = this.mirrorDue(inPreserves);
       const moved = !this.reflValid || Math.abs(w.uReflPlaneY.value - level) > 1e-3;
       if (due || moved) {
         this.reflFrame = this.frameId;
+        this.mirrorEye.copy(this.camera.position);
+        this.mirrorRotation.copy(this.camera.quaternion);
+        this.mirrorFov=this.camera.fov;
+        this.mirrorTime=this.time;
         this.renderMirror(level, reflectActor);
       }
       w.uUsePlanar.value = 1;
@@ -1088,6 +1112,7 @@ export class HomeRenderPipeline {
   }
 
   dispose() {
+    this.stream.dispose();
     this.atmosphere.dispose();
     this.ibl.dispose();
     this.oceanHook?.dispose?.();

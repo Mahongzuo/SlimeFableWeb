@@ -328,7 +328,9 @@ export class PlanetSurface {
   }
 
   // Continuous 3D fields have no longitude seam. Supports 10 terrain reliefs × 8 hydrological shapes.
-  height(n: any) {
+  grade?: (n:any,raw:number)=>number;
+  height(n:any){const raw=this.naturalHeight(n);return this.grade?.(n,raw)??raw}
+  naturalHeight(n: any) {
     const r = this.r,
       x = n.x * r,
       y = n.y * r,
@@ -501,10 +503,15 @@ export class PlanetSurface {
     if (Math.abs(n.z * radius) > 1.275 || Math.abs((n.x * b.y - n.y * b.x) * radius) > 6.62) return -Infinity;
     return radius - this.r;
   }
+  extraFloor?: (n: any) => number;
   floor(n: any) {
-    return Math.max(this.bridgeHeight(n), this.height(n));
+    return Math.max(this.bridgeHeight(n), this.height(n), this.extraFloor?.(n) ?? -Infinity);
   }
+  extraBlock?: (n: any) => boolean;
   blocked(n: any) {
+    return !!this.extraBlock?.(n) || this.naturalObstacle(n);
+  }
+  naturalObstacle(n: any) {
     return (
       this.features.some((f) => f.block && n.distanceToSquared(f.n) * this.r ** 2 < (f.block + 0.34) ** 2) ||
       this.trees.some((f) => n.distanceToSquared(f.n) * this.r ** 2 < (f.block + 0.34) ** 2)
@@ -557,13 +564,15 @@ export class Walker {
     const tangent = new V(dx, 0, dz).normalize().applyQuaternion(this.q);
     const rot = new T.Quaternion().setFromAxisAngle(this.n.clone().cross(tangent).normalize(), d / this.ground.r);
     const next = this.n.clone().applyQuaternion(rot).normalize();
-    if (collide && this.ground.blocked(next)) {
+    const blocked = (n: any) =>
+      this.ground.blocked(n) || (this.ground.extraFloor?.(n) ?? -Infinity) > this.alt + 0.32;
+    if (collide && blocked(next)) {
       // Slide around trunks instead of trapping diagonal input against a round obstacle.
       for (const sign of [1, -1]) {
         const slide = tangent.clone().applyAxisAngle(this.n, sign * 0.86),
           q = new T.Quaternion().setFromAxisAngle(this.n.clone().cross(slide).normalize(), (d * 0.58) / this.ground.r);
         const side = this.n.clone().applyQuaternion(q).normalize();
-        if (!this.ground.blocked(side)) {
+        if (!blocked(side)) {
           this.q.premultiply(q).normalize();
           this.n.copy(side);
           break;

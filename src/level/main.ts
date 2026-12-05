@@ -1,3 +1,6 @@
+import '../i18n/phrases';
+import {initLocale} from '../i18n/locale';
+import {mountI18n} from '../i18n/apply';
 import {modeById} from '../../content/daily-modes';
 import {bindDesktopShortcuts} from '../ui/desktop-window';
 import '../ui/desktop-window.css';
@@ -10,6 +13,9 @@ import {isYearendChapter} from '../templates/yearend-chapters';
 import {isMidwinterChapter} from '../templates/midwinter-chapters';
 import {isWinterChapter} from '../templates/winter-chapters';
 import {isSecond} from '../templates/season-second';
+document.documentElement.dataset.page = 'level';
+initLocale();
+mountI18n();
 bindDesktopShortcuts();
 /** level.html?id=MMDD-YYYY → the chapter's template decides which runtime loads. */
 const id = new URLSearchParams(location.search).get('id') ?? '';

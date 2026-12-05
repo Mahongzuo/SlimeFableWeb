@@ -1,7 +1,13 @@
+import './i18n/phrases';
+import {initLocale} from './i18n/locale';
+import {mountI18n} from './i18n/apply';
 import {Game} from './game/game';
 import {bindDesktopShortcuts} from './ui/desktop-window';
 import './ui/desktop-window.css';
 import {createGardenStage} from './home/garden-stage';
+document.documentElement.dataset.page = 'home';
+initLocale();
+mountI18n();
 bindDesktopShortcuts();
 const app=createGardenStage();
 (window as any).__app=app;

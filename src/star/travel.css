@@ -1,4 +1,4 @@
-body.st-active > :not(canvas):not(#star-trip):not(script):not(style) {
+body.st-active > :not(canvas):not(#star-trip):not(#meal):not(#orchard-preview):not(script):not(style) {
   visibility: hidden !important;
   pointer-events: none !important;
 }
@@ -324,7 +324,7 @@ body.planet-walk #life-ui {
   z-index: 32;
 }
 body.planet-walk
-  > :not(canvas):not(#star-trip):not(#game-ui):not(#life-ui):not(.form-controls):not(.history-map-hud):not(dialog):not(
+  > :not(canvas):not(#star-trip):not(#meal):not(#orchard-preview):not(#game-ui):not(#life-ui):not(.planet-tools):not(.form-controls):not(.history-map-hud):not(dialog):not(
     style
   ):not(script) {
   visibility: hidden !important;
@@ -332,11 +332,7 @@ body.planet-walk
 }
 body.planet-walk
   :is(
-    .form-launch,
-    .form-equip,
-    .form-dock,
     .hm-status,
-    .slime-hud,
     .hud-day .shards,
     .quick-menu > :not(.planet-action):not([data-act='dex']):not([data-act='desktop-fullscreen'])
   ) {
@@ -402,6 +398,9 @@ html.planet-camera-look * {
   }
 }
 
+body.planet-walk:has(.guide-modal) :is(.form-controls, .history-map-hud) {
+  display: none !important;
+}
 body.planet-walk:has(.guide-modal) #game-ui {
   z-index: 60;
 }
@@ -411,3 +410,239 @@ body.planet-walk:has(.guide-modal) #game-ui {
     display: none;
   }
 }
+/* The same paper, ink and brush frame as the archipelago map. */
+#star-trip :is(.st-panel section, .st-title, .st-pin),
+dialog.star-station {
+  color: var(--ink, #382f25);
+  background: var(--wc-paper-grain, none) 0 0/180px var(--paper, #f8f1e1);
+  border: 2px solid #695442;
+  border-radius: 14px;
+  box-shadow: 0 14px 40px #271c153d;
+  font-family: var(--sans, system-ui);
+}
+html.wc-theme #star-trip .st-panel section,
+html.wc-theme dialog.star-station {
+  border-image: var(--wc-frame-card) 22 / 13px stretch;
+}
+#star-trip .st-panel {
+  background: #2b231d63;
+}
+#star-trip .st-panel h2,
+.star-station h2,
+.star-book h3 {
+  font-family: var(--serif, 'Songti SC', SimSun, serif);
+  font-size: clamp(21px, 3vw, 30px);
+  letter-spacing: 0.04em;
+}
+#star-trip .st-panel :is(h3, span, p),
+#star-trip .st-title small {
+  color: #465c52;
+}
+#star-trip button,
+#star-trip .st-clusters button,
+.star-station :is(button, select),
+.star-book :is(button, select),
+.orbit-map :is(input, select) {
+  color: #392f25;
+  background: linear-gradient(#fffcf5, #f1e4c9);
+  border: 1px solid #a99479;
+  border-radius: 9px;
+  box-shadow: 0 2px 0 #59412518;
+  font: inherit;
+  letter-spacing: normal;
+  min-height: 36px;
+  padding: 6px 12px;
+  cursor: pointer;
+  max-width: 100%;
+}
+#star-trip .st-names button,
+#star-trip .st-clusters button {
+  font-size: 13px;
+  min-height: 30px;
+  padding: 4px 10px;
+}
+#star-trip button:is(:hover, .is-current, .st-selected, [data-star='go'], [data-star='land']),
+#star-trip .st-clusters button:is(.is-active, :hover),
+.star-station button:hover,
+.star-book button:hover {
+  background: linear-gradient(#428982, #28665e);
+  border-color: #205650;
+  color: #fff9e8;
+}
+#star-trip .st-panel section > small {
+  color: #28665e;
+}
+dialog.star-station {
+  width: min(570px, 88vw);
+  max-height: 82dvh;
+  padding: 20px;
+  overflow: auto;
+}
+.star-station::backdrop,
+.orbit-map::backdrop {
+  background: #2c241e70;
+  backdrop-filter: blur(4px);
+}
+.star-station header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.star-station h2 {
+  margin: 0 auto 0 0;
+}
+.star-station :is(button, select) {
+  margin: 4px;
+  touch-action: none;
+}
+.star-station p {
+  line-height: 1.7;
+}
+.star-station > p {
+  color: #22695c;
+}
+.history-map-dialog.orbit-map[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.orbit-map nav,
+.orbit-map footer {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.orbit-map .orbit-sheet {
+  position: relative;
+  flex: 1;
+  min-height: 175px;
+  background: radial-gradient(ellipse at center, #628686, #375967 72%, #294655);
+}
+.orbit-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.orbit-map aside {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: grid;
+  gap: 5px;
+}
+.star-book {
+  overflow: auto;
+  min-height: 0;
+  padding: 14px;
+  max-height: 67dvh;
+}
+.star-book article {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-bottom: 1px dashed #bca788;
+}
+.star-book article canvas {
+  width: 120px !important;
+  height: 120px !important;
+  max-width: 36%;
+}
+.sb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(114px, 1fr));
+  gap: 8px;
+  padding: 10px 0;
+}
+.sb-grid button {
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+}
+.sb-grid img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+}
+.sb-grid .unknown img {
+  filter: brightness(0) opacity(0.38);
+}
+.sb-filters {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+body.planet-walk.island-form-active .slime-hud {
+  display: none !important;
+}
+body.planet-walk .form-controls .planet-flatten {
+  bottom: calc(106px + env(safe-area-inset-bottom));
+}
+@media (max-width: 600px) {
+  .orbit-map nav {
+    padding: 4px;
+  }
+  .orbit-map header h2 {
+    font-size: 19px;
+  }
+  .orbit-map :is(select, input) {
+    max-width: 46%;
+    min-width: 0;
+  }
+  .star-station header {
+    flex-wrap: wrap;
+  }
+  .star-book {
+    padding: 6px;
+  }
+}
+@media (min-width: 850px) {
+  dialog.star-station.placing {
+    width: 320px;
+    margin: auto 2vw auto auto;
+  }
+  dialog.star-station.placing::backdrop {
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+@media (max-width: 849px) {
+  dialog.star-station.placing {
+    max-height: 40dvh;
+    margin: auto auto 1vh;
+  }
+  dialog.star-station.placing::backdrop {
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+dialog.star-station.casting {
+  margin: auto auto 3vh;
+  max-height: 44dvh;
+  padding: 12px 18px;
+}
+dialog.star-station.casting::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+dialog.star-station.casting header h2 {
+  font-size: 19px;
+}
+dialog.star-station.casting p {
+  margin: 5px 0;
+}
+body.planet-walk #build-ui.planet-tools {z-index:80;visibility:visible!important}
+.planet-build-view {position:fixed;inset:0;pointer-events:auto;touch-action:none;cursor:crosshair}
+.planet-build-view[hidden]{display:none}
+body.planet-building :is(#game-ui,.form-controls,.history-map-hud){display:none!important}
+.planet-tools .vx-bp-row{display:none!important}
+.planet-tools .planet-extras{margin:6px 0}
+.planet-tools .planet-extras summary{cursor:pointer;color:var(--sea-deep);font-weight:bold}
+.planet-tools .planet-extras button{margin:3px}
+.planet-tools .build-dock{pointer-events:auto;position:fixed;z-index:2}
+.planet-tools .seed-shop-wrap{position:fixed;inset:0;z-index:4;pointer-events:auto}

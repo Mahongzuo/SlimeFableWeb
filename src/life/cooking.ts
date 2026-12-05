@@ -11,6 +11,10 @@ export interface FoodBuffSpec {
 }
 
 export const FOOD_BUFFS: Record<string, FoodBuffSpec> = {
+  'food-tomato-egg':{effect:'move_speed',label:'田园活力'},
+  'food-chicken-corn':{effect:'harvest_luck',label:'金穗丰收'},
+  'food-garden-soup':{effect:'harvest_luck',label:'暖汤丰收'},
+  'food-garden-fry':{effect:'move_speed',label:'小炒活力'},
   'food-corn-roast': {effect: 'move_speed', label: '热腾腾提速'},
   'food-fish-soup': {effect: 'fishing_bar', label: '垂钓稳线'},
   'food-pumpkin-pie': {effect: 'harvest_luck', label: '丰收好运'},
@@ -58,15 +62,18 @@ export function eatFood(life: LifeData, foodId: string, now = Date.now()): {ok: 
   const def = ITEMS[foodId];
   const spec = FOOD_BUFFS[foodId];
   if (!def || def.kind !== 'food' || !spec) return {ok: false};
+  const fine=life.meadow?.fine, count=fine?.[foodId]??0;
   if (!takeItem(life, foodId, 1)) return {ok: false};
   const home = ensureHome(life);
   const list = (home.activeBuffs ?? []).filter(b => b.until > now && b.effect !== spec.effect);
+  const premium=count>0;
+  if(premium)fine![foodId]=count-1;
   const buff: ActiveBuff = {
     id: `${spec.effect}-${now}`,
     foodId,
     effect: spec.effect,
     label: `${def.icon} ${spec.label}`,
-    until: now + (spec.durationMs ?? BUFF_DURATION_MS),
+    until: now + (premium ? 1200000 : spec.durationMs ?? BUFF_DURATION_MS),
   };
   list.push(buff);
   home.activeBuffs = list;

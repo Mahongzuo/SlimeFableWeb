@@ -59,6 +59,8 @@ export interface PresetBlueprint {
 const thumb = (asset: string) => landscapeAssetUrl(asset, 'png');
 
 export const BUILD_CATALOG: BuildItemDef[] = [
+  {id:'meadow-coop',name:'田园鸡舍',category:'facility',asset:'meadow-coop',thumb:'',icon:'🐥',width:4.32,depth:3.16,height:1.94,price:0,unlockLevel:1,solid:true,tags:['farm','鸡舍','养殖'],desc:'住六只鸡。首次互动领取幼鸡、种子和谷粮，可磨粮、孵蛋、出栏。'},
+  {id:'meadow-kitchen',name:'凝露小厨',category:'facility',asset:'meadow-kitchen',thumb:'',icon:'🍲',width:2.46,depth:1,height:1.64,price:25,unlockLevel:1,solid:true,tags:['farm','厨房','灶台'],desc:'自由配菜、控火与装盘。靠近按 F 或点提示。'},
   // ---- Placeable Farm Beds (UE RaisedBed / Planter style) ----
   {
     id: 'farm-bed-wood', name: '木框高架农田', category: 'farm', asset: 'procedural-farm-wood', thumb: '', icon: '🌱',

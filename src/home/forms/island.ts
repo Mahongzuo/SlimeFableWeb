@@ -1,3 +1,4 @@
+import {prepareStream} from '../render/stream-warmup';
 import * as T from 'three';
 import type {SlimeCharacter} from '../../slime/character';
 import type {Vec} from '../../slime/types';
@@ -11,15 +12,17 @@ import {tiers} from './repertoire';
 import {FormCamera} from './camera';
 import {FormControls, type FormAction} from './controls';
 import type {FormActor, FormVisuals} from './visual';
-import {claimed,clue,districts,fighters,finishVictory,formJournal,names,schedule,visitPoint,type Body,type Fighter} from './journal';
+import {claimed,clue,districts,fighters,finishVictory,formBonus,formJournal,names,schedule,visitPoint,type Body,type Fighter} from './journal';
 
 interface Host {
+  spherical?:boolean;
+  surfaceUp?:(position:T.Vector3)=>T.Vector3;
   slime:SlimeCharacter;scene:T.Scene;camera:T.PerspectiveCamera;renderer:T.WebGLRenderer;
   life:()=>LifeData;seed:()=>string;save:()=>void;sync:()=>void;toast:(text:string)=>void;
   available:()=>boolean;special:()=>boolean;occupied:(x:number,z:number)=>boolean;
 }
 const commands={light:'light',heavy:'heavy',dodge:'dodge',E:'skill',R:'technique',Q:'ultimate'} as const;
-type ActorSlot={actor?:FormActor;pending?:Promise<FormActor|undefined>;retry:number;returning?:boolean};
+type ActorSlot={preparing?:boolean;actor?:FormActor;pending?:Promise<FormActor|undefined>;retry:number;returning?:boolean};
 interface Match {id:Fighter;day:string;center:Vec;kits:Partial<Record<Profile,SavedKit>>}
 
 export class IslandForms {
@@ -29,6 +32,7 @@ export class IslandForms {
   private visual?:FormVisuals;
   private initializing?:Promise<FormVisuals>;
   private npcs=new Map<Fighter,ActorSlot>();
+  get cookingActor(){return this.combat.form==='slime'?undefined:this.bodies.get(this.combat.form)?.actor?.root}
   private bodies=new Map<Fighter,ActorSlot>();
   private echoes=new Map<Fighter,ActorSlot>();
   private previous:Body='slime';
@@ -75,6 +79,7 @@ export class IslandForms {
     const s=host.slime;
     this.shots=new FormCamera(host.camera,s.world);
     this.combat=new FormCombat(s,{
+      bonus:id=>formBonus(this.book,id),
       event:(side,id,event)=>{
         this.shots.impact(side,id,event);
         if(id==='slime')return;
@@ -110,7 +115,6 @@ export class IslandForms {
         this.host.save();this.warmProfile();this.host.toast('技能搭配已保存');return true;
       },
       canvas:host.renderer.domElement,enabled:()=>this.available(),form:()=>this.combat.form,
-      unlocked:id=>!!this.book.wins[id],clue:id=>clue(this.book,id),
       choose:id=>{void this.choose(id);},
       action:a=>{
         if(this.changing||this.controls.modalOpen)return;
@@ -133,7 +137,7 @@ export class IslandForms {
     };
     scene.onBeforeRender=beforeRender;
     this.restoreRender=()=>{if(scene.onBeforeRender===beforeRender)scene.onBeforeRender=previous;};
-    window.addEventListener('pagehide',e=>{if(!e.persisted)this.dispose();});
+    if(!host.spherical)window.addEventListener('pagehide',e=>{if(!e.persisted)this.dispose();});
   }
   private get book(){return formJournal(this.host.life());}
   private projectOpponent(){
@@ -154,6 +158,10 @@ export class IslandForms {
     if(this.headOccluded)this.controls.positionOpponent();
     else this.controls.positionOpponent(50*(1+ndc.x),50*(1-ndc.y));
   }
+  private faceSurface(root:T.Object3D,yaw:number){
+    root.rotation.set(0,yaw,0);
+    if(this.host.surfaceUp)root.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),this.host.surfaceUp(root.position)));
+  }
   setTravelling(away:boolean){
     for(const [id,slot] of this.bodies)if(slot.actor)slot.actor.root.visible=!away&&id===this.combat.form;
   }
@@ -167,14 +175,19 @@ export class IslandForms {
     return this.initializing;
   }
   private load(id:Fighter,slots:Map<Fighter,ActorSlot>){
-    const slot=slots.get(id)??{retry:0};slots.set(id,slot);
+    const slot:ActorSlot=slots.get(id)??{retry:0};slots.set(id,slot);
     if(slot.actor)return Promise.resolve(slot.actor);
     if(slot.pending)return slot.pending;
     if(performance.now()<slot.retry)return Promise.resolve(undefined);
     slot.pending=this.graphics().then(v=>v.actor(id)).then(a=>{
       if(this.dead||slots.get(id)!==slot){a.dispose();return;}
       if(slots===this.echoes)a.makeEcho();
-      a.root.visible=false;return slot.actor=a;
+      a.root.visible=false;
+      if(slots===this.npcs&&!this.host.spherical){
+        slot.preparing=true;
+        prepareStream(a.root,()=>{slot.preparing=false;});
+      }
+      return slot.actor=a;
     }).catch(err=>{
       slot.retry=performance.now()+5000;
       console.warn('幻形资源读取失败',id,err);
@@ -186,7 +199,6 @@ export class IslandForms {
   private async choose(id:Body,restore=false){
     if(!this.available()||this.changing||this.loadingChoice||id===this.combat.form)return;
     if(!this.combat.canSwitch){if(!restore)this.host.toast('收招或受击硬直结束后可以换形');return;}
-    if(id!=='slime'&&!this.book.wins[id])return;
     this.loadingChoice=id;
     const ready=id==='slime'||await this.load(id,this.bodies);
     if(this.loadingChoice!==id)return;
@@ -215,7 +227,12 @@ export class IslandForms {
     }
     return true;
   };
+  async planetInvite(id:Fighter,point:Vec){
+    const actor=await this.load(id,this.npcs);if(!actor||this.dead)return;
+    this.locations.clear();this.locations.set(id,point);this.controls.invite(id,!claimed(this.book,beijingDay(),id))
+  }
   private refresh(){
+    if(this.host.spherical)return;
     const book=this.book,world=this.host.slime.world;
     const changed=schedule(book,beijingDay(),this.host.seed(),this.clearing);
     const previous=new Map(this.locations);
@@ -262,7 +279,7 @@ export class IslandForms {
     return slot?.returning&&slot.actor?slot.actor.root.position.toArray() as Vec:home;
   }
   private start(id:Fighter,retry=false,tier=this.combat.tier){
-    if(beijingDay()!==this.book.date){
+    if(!this.host.spherical&&beijingDay()!==this.book.date){
       this.controls.close();this.refresh();this.host.toast('新一天的来客已换位置，可在地图查看线索');return;
     }
     const p=this.locations.get(id),s=this.host.slime;
@@ -276,7 +293,7 @@ export class IslandForms {
       const spot=s.world.moveCapsule(feet,offset,.32,1.65).position;
       spot[1]=s.world.support(spot[0],spot[2],feet[1]+.5,true)??feet[1];s.teleport(spot);
     }
-    this.controls.close();this.match={id,day:this.book.date,center:[...p],kits:structuredClone(this.book.kits)};
+    this.controls.close();this.match={id,day:this.host.spherical?beijingDay():this.book.date,center:[...p],kits:structuredClone(this.book.kits)};
     this.combat.start(id,[...feet],p,tier);this.createBoundary(p);
     const slot=this.npcs.get(id);if(slot)slot.returning=false;
   }
@@ -288,9 +305,10 @@ export class IslandForms {
     let message='调整站位或换一套招式，再来一场。';
     if(won){
       this.host.sync();
-      const gained=rewards(this.book,match.id,this.combat.tier);
+      const before=formBonus(this.book,match.id),gained=rewards(this.book,match.id,this.combat.tier);
       const life=this.host.life(),paid=finishVictory(life,match.day,match.id,Math.max(.01,time),this.combat.tier);this.host.save();
-      message=[paid.unlock?'永久解锁'+names[match.id]+'幻形':'挑战成功',
+      const after=formBonus(this.book,match.id);
+      message=[names[match.id]+'幻形生命与伤害 '+(after>before?'提升至':'维持')+' +'+after+'%',
         paid.shells?'贝壳 +'+paid.shells:'今日首胜已领取',
         '用时 '+time.toFixed(1)+' 秒','历史最快 '+this.book.fastest[match.id]!.toFixed(1)+' 秒'].join(' · ');
       if(gained.length)message+='。新习得 '+gained.map(a=>a.name).join('、')+'。在技能装配中选择招式。';
@@ -310,7 +328,7 @@ export class IslandForms {
     }
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);
     this.ring=new T.Mesh(g,new T.MeshBasicMaterial({color:0x83eaca,transparent:true,opacity:.58,side:T.DoubleSide,depthWrite:false}));
-    this.ring.layers.set(3);this.host.scene.add(this.ring);
+    this.ring.layers.set(this.host.spherical?0:3);this.host.scene.add(this.ring);
   }
   private removeBoundary(){
     if(!this.ring)return;
@@ -384,6 +402,7 @@ export class IslandForms {
         if(this.changing.time>=.6)this.changing=undefined;
       }
     }
+    if(this.host.spherical&&!this.match&&!this.controls.modalOpen)this.locations.clear();
     const opponent=c.foe,ultimate=c.playerUltimate;
     this.controls.updateUltimate(ultimate);
     if(step>0)this.shots.update(step,{form:c.form,position:s.position,pose:c.playerPose},opponent??undefined,s.arm,ultimate);
@@ -395,15 +414,15 @@ export class IslandForms {
       const actor=this.npcs.get(id)?.actor;
       if(actor){
         if(distance>52){actor.dispose();this.npcs.delete(id);continue;}
-        actor.root.visible=!!at&&!this.suspended;
         const slot=this.npcs.get(id)!;
+        actor.root.visible=!!at&&!this.suspended&&!slot.preparing;
         if(at&&slot.returning&&!foe){
           this.returnToClearing(slot,actor,at,this.controls.paused?0:step);
         }else if(at){
-          actor.root.position.fromArray(at);actor.root.rotation.y=foe?.yaw??Math.atan2(s.position[0]-at[0],s.position[2]-at[2]);
+          actor.root.position.fromArray(at);this.faceSurface(actor.root,foe?.yaw??Math.atan2(s.position[0]-at[0],s.position[2]-at[2]));
           if(step&&!(foe&&(priorUltimate||c.frozen)))actor.pose(step,foe?.pose?.speed??0,foe?.pose);
           const v=this.book.visits[id];
-          if(v&&!v.found&&enabled&&distance<10&&Math.abs(s.position[1]-at[1])<4 &&
+          if(!this.host.spherical&&v&&!v.found&&enabled&&distance<10&&Math.abs(s.position[1]-at[1])<4 &&
             !s.world.cast([s.position[0],s.position[1]+1,s.position[2]],[at[0],at[1]+1,at[2]],.04)){
             v.found=true;this.host.save();this.host.toast('发现'+names[id]+' · 已在地图标记，靠近按 F 邀战');
           }
@@ -413,7 +432,7 @@ export class IslandForms {
     const body=c.form==='slime'?undefined:this.bodies.get(c.form)?.actor;
     if(body){
       body.root.visible=!this.suspended;
-      body.root.position.fromArray(s.position);body.root.rotation.y=c.playerYaw;
+      body.root.position.fromArray(s.position);this.faceSurface(body.root,c.playerYaw);
       if(step){
         const [vx,vy,vz]=s.velocity,speed=Math.hypot(vx,vz);
         const launching=!s.grounded&&s.jumps===1&&vy>1&&speed>1&&
@@ -430,7 +449,7 @@ export class IslandForms {
         const actor=slot.actor,echo=c.assistant(id);
         if(!actor)continue;
         if(!echo){if(actor.root.visible)actor.suspend();continue;}
-        actor.root.visible=true;actor.root.position.fromArray(echo.position);actor.root.rotation.y=echo.yaw;
+        actor.root.visible=true;actor.root.position.fromArray(echo.position);this.faceSurface(actor.root,echo.yaw);
         actor.pose(step,0,echo.pose);
         actor.echo(.64*Math.max(0,1-echo.tail/.36));
       }

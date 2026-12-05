@@ -1,3 +1,4 @@
+import {safeLayout} from '../meadow/life';
 import {changeShells,initializeWallet} from '../life/shell-wallet';
 import {ensureHome, type LifeData} from '../life/state';
 
@@ -24,7 +25,7 @@ export class BuildHistory {
     if(!change)return false;
     const target=redo?change.after:change.before,other=redo?change.before:change.after;
     const {plots,ponds,coins,earned,...home}=structuredClone(target);
-    if (!changeShells(life, coins-other.coins, 'refund')) { (redo?this.forward:this.back).push(change); return false; }
+    if (!safeLayout(life,home.placed)||!changeShells(life, coins-other.coins, 'refund')) { (redo?this.forward:this.back).push(change); return false; }
     life.earnedShells=Math.max(0,(life.earnedShells??0)+earned-other.earned);
     Object.assign(ensureHome(life),home);
     const livePonds=life.home?.fishing?.ponds;

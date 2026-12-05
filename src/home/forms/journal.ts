@@ -35,7 +35,7 @@ export function readJournal(raw:Partial<FormJournal>):FormJournal {
     if(time && Number.isFinite(time) && time>0)out.fastest[id]=time;
     const rank=raw.mastery?.[id];
     if(out.wins[id]&&rank&&Number.isInteger(rank)&&rank>0&&rank<ranks.length)out.mastery[id]=rank;
-    if(out.wins[id] && raw.selected===id)out.selected=id;
+    if(raw.selected===id)out.selected=id;
     if(visit && Object.hasOwn(sites,visit.district) && Number.isInteger(visit.index) && sites[visit.district][visit.index]){
       out.visits[id]={district:visit.district,index:visit.index,found:visit.found===true};
     }
@@ -46,12 +46,16 @@ export function readJournal(raw:Partial<FormJournal>):FormJournal {
   mergeKits(out,raw.kits);
   return out;
 }
+// A legacy victory without a recorded tier counts as normal. Derive bonuses
+// from the highest clear so retries, imports and tab merges cannot stack them.
+export const tierBonus=(tier:Tier)=>5*(1+ranks.indexOf(tier));
+export const formBonus=(book:FormJournal,id:Fighter)=>book.wins[id]?tierBonus(ranks[book.mastery[id]??0]):0;
 export const reward=15;
 export function claimed(book:FormJournal,date:string,id:Fighter){
   return !!((book.claims[date]??0) & (1<<fighters.indexOf(id)));
 }
 export function finishVictory(life:LifeData,date:string,id:Fighter,seconds:number,tier:Tier='normal'){
-  const book=formJournal(life),unlock=!book.wins[id],shells=claimed(book,date,id)?0:reward;
+  const book=formJournal(life),firstWin=!book.wins[id],shells=claimed(book,date,id)?0:reward;
   const rank=ranks.indexOf(tier);
   if(rank>(book.mastery[id]??0))book.mastery[id]=rank;
   if(shells){
@@ -60,7 +64,7 @@ export function finishVictory(life:LifeData,date:string,id:Fighter,seconds:numbe
   }
   book.wins[id]=(book.wins[id]??0)+1;
   book.fastest[id]=Math.min(seconds,book.fastest[id]??Infinity);
-  return {unlock,shells};
+  return {firstWin,shells};
 }
 /** Claims are unioned by day and fighter so two tabs cannot pay the same victory twice. */
 export function mergeForms(life:LifeData,incoming:FormJournal){

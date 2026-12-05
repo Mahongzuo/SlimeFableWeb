@@ -5,7 +5,7 @@ import { forest, meadows, pond, village, lakeBed } from './ecology';
 import { OCEAN_CAUSTICS_GLSL } from '../home/render/ocean-light';
 import { getRenderStyle } from '../home/render/style-pref';
 import { getTerrainSplatTextures } from '../home/render/terrain-splat';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { buildTerrain, unpackGeometry, type BakedPlanet } from './bake';
 import { planetWater, type PlanetWaterOpaque } from './optics';
 import { createPlanetRings, createCustomMonument, createMiniChartAccent } from './landmarks';
 import type { PlanetLightUniforms, PlanetMeadowMotion, PlanetWaterRipples } from './fx';
@@ -109,6 +109,9 @@ export function ring(p: any, c: any, r: number, y: number, w = 0.03) {
 }
 
 const cache = new Map<string, Promise<any>>();
+// Library meshes survive scene disposal. Share the added collar just like the cached hull.
+const portholeGeometry = new T.CylinderGeometry(0.64, 0.64, 0.34, 32, 1, true);
+const portholeGold = new T.MeshStandardMaterial({ color: 0xf5b049, roughness: 0.42, metalness: 0.45 });
 export async function model(id: string) {
   const url = id === 'watermill' ? assetPaths['watermill.glb'] : '/models/star/' + id + '.glb';
   if (!cache.has(id))
@@ -146,8 +149,7 @@ export async function model(id: string) {
       }
     });
     // Add a clean recessed gold porthole collar sleeve sealing bezel to curved hull from all side angles
-    const collarMat = goldMat ?? new T.MeshStandardMaterial({ color: 0xf5b049, roughness: 0.42, metalness: 0.45 });
-    const collar = new T.Mesh(new T.CylinderGeometry(0.64, 0.64, 0.34, 32, 1, true), collarMat);
+    const collar = new T.Mesh(portholeGeometry, goldMat ?? portholeGold);
     collar.rotation.x = Math.PI / 2;
     collar.position.set(0, 3.05, 1.17);
     collar.name = 'PortholeCollar';
@@ -596,97 +598,11 @@ function plushClouds(root: T.Group, g: PlanetSurface, light: PlanetLightUniforms
  * - Sculptural turf-lip contact shadow + layered shore & clay stratification
  * - Procedural storybook clover/star blossom motif visible from orbit
  */
-function land(g: PlanetSurface, mini: boolean, time: { value: number }, shared: any, light: PlanetLightUniforms) {
+function land(geo: T.BufferGeometry, g: PlanetSurface, mini: boolean, time: { value: number }, shared: any, light: PlanetLightUniforms) {
   const ts = g.p.terrain;
-  const snow = ts.frost >= 0.7;
+
   const r = g.r;
   const pal = planetPalette(g.p.id);
-  // Keep Star Chart silky fast for 30 planets (26 segments = ~4K verts/globe), full detail on landing
-  const segments = mini ? 26 : r <= 44 ? 132 : r <= 82 ? 172 : 208;
-  const cube = new T.BoxGeometry(2, 2, 2, segments, segments, segments);
-  cube.deleteAttribute('normal');
-  cube.deleteAttribute('uv');
-  const geo = mergeVertices(cube, 1e-6);
-  cube.dispose();
-
-  // Compress the grid around the axes, keeping all twelve cube edges welded.
-  const density = snow && !mini ? 2.35 : 1.6;
-  const warp = (v: number) => Math.sinh(v * density) / Math.sinh(density);
-  const raw = geo.attributes.position;
-  for (let i = 0; i < raw.count; i++) raw.setXYZ(i, warp(raw.getX(i)), warp(raw.getY(i)), warp(raw.getZ(i)));
-
-  const pos = geo.attributes.position;
-  const colors: number[] = [];
-  const n = new V();
-  const c = new T.Color();
-  const darkCol = new T.Color(ts.grassDark);
-  const lightCol = new T.Color(ts.grassLight);
-  const peakCol = ts.peakColor != null ? new T.Color(ts.peakColor) : null;
-  const bandCol = ts.bandColor != null ? new T.Color(ts.bandColor) : null;
-  const oasisCol = new T.Color(g.p.flora.grassTip);
-
-  // Bake soft canopy & building contact AO directly into terrain vertices
-  const cells = new Map<string, any[]>();
-  for (const tree of [...g.trees, ...g.features.filter((f) => f.block && f.kind !== 'rocket')]) {
-    const [x, y, z] = tree.n
-      .clone()
-      .multiplyScalar(r / 12)
-      .toArray()
-      .map(Math.floor);
-    for (let a = x - 1; a <= x + 1; a++)
-      for (let b = y - 1; b <= y + 1; b++)
-        for (let d = z - 1; d <= z + 1; d++) {
-          const key = [a, b, d].join();
-          if (!cells.has(key)) cells.set(key, []);
-          cells.get(key)!.push(tree);
-        }
-  }
-
-  for (let i = 0; i < pos.count; i++) {
-    n.fromBufferAttribute(pos, i).normalize();
-    const h = g.height(n);
-    const x = n.x * r,
-      z = n.z * r;
-    const tint = clamp(
-      0.54 +
-        0.34 * g.noise.noise3d(x * 0.083, n.y * r * 0.083, z * 0.083) +
-        0.12 * g.noise.noise3d(x * 0.41, n.y * r * 0.41, z * 0.41),
-    );
-    c.copy(darkCol).lerp(lightCol, tint);
-
-    // Latitudinal gas-giant or sandstone strata bands
-    if (ts.bandContrast > 0.01 && bandCol) {
-      const bandWave = 0.5 + 0.5 * Math.sin(n.y * 18.0 + g.noise.noise3d(n.x * 2.4, n.y * 2.4, n.z * 2.4) * 1.6);
-      c.lerp(bandCol, bandWave * ts.bandContrast);
-    }
-
-    // Lush oasis green strip hugging waterways on desert / Martian worlds
-    if (ts.oasisGrassOnly && h > 0.2 && h < 2.25) {
-      const oasisW = 1 - ease((h - 0.85) / 1.35);
-      c.lerp(oasisCol, oasisW * 0.72);
-    }
-
-    let shade = 1;
-    for (const tree of cells.get(
-      n
-        .clone()
-        .multiplyScalar(r / 12)
-        .toArray()
-        .map(Math.floor)
-        .join(),
-    ) ?? []) {
-      const d = (n.distanceTo(tree.n) * r) / tree.size;
-      shade = Math.min(shade, 0.46 + 0.54 * ease(d / 0.56));
-    }
-    c.multiplyScalar(shade);
-    if (peakCol && h > 6.5) c.lerp(peakCol, clamp((h - 6.5) / 5.5) * 0.55);
-    colors.push(c.r, c.g, c.b);
-    n.multiplyScalar(r + h);
-    pos.setXYZ(i, n.x, n.y, n.z);
-  }
-  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
-
   const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.85 });
   const globeZoom = { value: mini ? 1 : 0 };
   mat.userData.globeZoom = globeZoom;
@@ -818,6 +734,7 @@ export async function globe(
   shared: any,
   marine?: Parameters<typeof lakeBed>[2],
   opts?: {
+    baked?: BakedPlanet;
     ripples?: PlanetWaterRipples;
     waterOpaque?: PlanetWaterOpaque;
     meadowMotion?: PlanetMeadowMotion;
@@ -836,7 +753,7 @@ export async function globe(
   };
 
   const motions: ((t: number) => void)[] = [];
-  const { geo, mat, globeZoom } = land(g, mini, time, shared, light);
+  const { geo, mat, globeZoom } = land(opts?.baked ? unpackGeometry(opts.baked.land) : buildTerrain(g, mini), g, mini, time, shared, light);
   const landMesh = mesh(root, geo, mat);
   landMesh.name = '星球地表';
 
@@ -851,8 +768,8 @@ export async function globe(
     root.add(createPlanetRings(g.r, g.p.rings, light, mini));
   }
 
-  const trees = forest(root, g, light, mini);
-  const grass = mini ? null : meadows(root, g, light, opts?.meadowMotion);
+  const trees = await forest(root, g, light, mini);
+  const grass = mini ? null : meadows(root, g, light, opts?.meadowMotion, opts?.baked?.meadow);
   const fish = mini || !g.p.water.swimmableFish ? null : pond(root, g);
 
   let homes: Awaited<ReturnType<typeof village>> | undefined;
@@ -1062,7 +979,7 @@ export async function globe(
     },
     update(t: number, camera?: T.Camera, slimePos?: T.Vector3) {
       fish?.update(t);
-      homes?.update(t);
+      homes?.update(t, camera);
       if (camera) {
         trees(camera);
         grass?.update(camera, slimePos);

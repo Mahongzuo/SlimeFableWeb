@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {onLocale, tx} from '../i18n/locale';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {spawnPackModel, type SpawnedPackModel} from './model-pack';
 import {voyageNoise} from '../life/voyage';
@@ -75,9 +76,12 @@ function painted(width: number, height: number, draw: (c: CanvasRenderingContext
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  draw(canvas.getContext('2d')!);
+  const g = canvas.getContext('2d')!;
+  const paint = () => { g.clearRect(0, 0, width, height); draw(g); };
+  paint();
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
+  onLocale(() => { paint(); texture.needsUpdate = true; });
   return texture;
 }
 
@@ -370,7 +374,7 @@ export class VoyageShip {
         c.fillStyle = '#ffe3a4';
         c.font = 'bold 60px serif';
         c.textAlign = 'center';
-        c.fillText('史莱姆号', 192, 70);
+        c.fillText(tx('史莱姆号'), 192, 70);
       });
       const m = material(0xffffff);
       m.map = name;

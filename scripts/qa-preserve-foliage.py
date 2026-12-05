@@ -90,11 +90,11 @@ def traverse(browser, base):
         p.evaluate("d=>approach(d)",distance)
         state=p.evaluate("mask()");history.append(state)
         assert abs(state["weight"]-1)<.002 and state["canopy"]==start["canopy"],state
-    p.wait_for_function("bear.model.current?.tier==='far' || bear.model.incoming?.ready")
+    p.wait_for_function("()=>{step();return bear.model.current?.tier==='far' || bear.model.incoming?.ready}")
     p.evaluate("step(20)")
     p.screenshot(path=game.OUT/"preserve-foliage-approach-delayed.jpg",quality=90)
     held.pop("redwood-tree.glb").continue_()
-    p.wait_for_function("g.preserves.chunks.get('redwoods').getObjectByName('grove-redwood-tree')")
+    p.wait_for_function("()=>{step();return mask().crossed>0}")
     p.evaluate("step(6)")
     assert p.evaluate("mask().crossed>0")
     p.screenshot(path=game.OUT/"preserve-foliage-approach-canopy-fade.jpg",quality=90)
@@ -114,11 +114,11 @@ def traverse(browser, base):
     p.screenshot(path=game.OUT/"preserve-foliage-approach-held-bear.jpg",quality=90)
     p.unroute("**/companions/bear.glb",hold)
     held.pop("bear.glb").continue_()
-    p.wait_for_function("bear.model.incoming?.ready")
+    p.wait_for_function("()=>{step();return bear.model.incoming?.ready}")
     samples=p.evaluate("""()=>Array.from({length:22},()=>{step();return mask()})""")
     assert any(v["tier"]=="far" and v["incoming"]=="near" for v in samples)
     assert all(abs(v["weight"]-1)<.002 for v in samples) and samples[-1]["tier"]=="near",samples
-    for distance in range(13,115,2):
+    for distance in range(13,151,2):
         p.evaluate("d=>approach(d)",distance)
         history.append(p.evaluate("mask()"))
     end=p.evaluate("mask()")

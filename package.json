@@ -1,6 +1,6 @@
 {
   "name": "slimefable-web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,6 +10,7 @@
     "test": "tsx --test tests/*.test.ts",
     "catalog": "tsx scripts/level-catalog.ts",
     "catalog:check": "tsx scripts/level-catalog.ts --check",
+    "i18n:check": "tsx scripts/i18n-check.ts",
     "serve:5190": "node scripts/serve.mjs --port=5190",
     "serve": "node scripts/serve.mjs --open",
     "desktop:prepare": "node scripts/desktop/prepare.mjs",

@@ -8,6 +8,7 @@ import { V, Y, clamp } from './world';
 
 export interface HomeTools {
   ui: GameUI;
+  build:import('../ui/build-ui').BuildUI;
   map: () => HistoryMap;
   controls: () => FormControls;
   journal: (tab?: 'fish' | 'home') => void;
@@ -16,7 +17,11 @@ export interface HomeTools {
   refresh: () => void;
 }
 const actions = [
-  ['map', 'M', '星球地图', '拉远自由上下左右环视整球'],
+  ['map', 'M', '星球地图', '查找设施、采集物和栖息地'],
+  ['split', 'G', '发射分身', '朝视线前方发射一团'],
+  ['recall', 'X', '回收分身', '召回已发出的分身'],
+  ['orbit', '', '环视整球', '拉远自由旋转'],
+  ['build', 'V', '建造家园', '设施、果树、牧场和布局快照'],
   ['dock', 'T', '回停靠点', '回到星芽号旁'],
   ['fish', '', '鱼类图鉴', '查看凝露岛手账中的鱼类'],
   ['style', '', '切换画风', '水彩绘本 / 清透原版'],
@@ -103,7 +108,7 @@ export class HomeHud {
             : b.matches('.hm-mini')
               ? 'map'
               : b.matches('[data-act=interact]')
-                ? 'chart'
+                ? 'interact'
                 : b.matches('[data-act=guide]')
                   ? 'help'
                   : '';
@@ -137,7 +142,16 @@ export class HomeHud {
     window.addEventListener('blur', () => this.held.clear());
   }
   get paused() {
-    return this.trip.help || this.host.reading() || this.host.ui.quickMenuOpen || !this.trip.panel.hidden;
+    return (
+      !!this.trip.field?.builder.busy ||
+      this.trip.atlasUI.dialog.open ||
+      !!this.trip.field?.ui.d.open ||
+      !!this.trip.field?.fight.forms.controls.modalOpen ||
+      this.trip.help ||
+      this.host.reading() ||
+      this.host.ui.quickMenuOpen ||
+      !this.trip.panel.hidden
+    );
   }
   get mapOpen() {
     return this.lastZoom > 0;
@@ -180,8 +194,8 @@ export class HomeHud {
       hint(['鼠标'], '自由转视野 · 按住 Alt 显示光标 · 滚轮缩放') +
       hint(['空格'], '两段跳 · 空中再按化伞 · 水中上浮') +
       hint(['C'], '摊开 · 水中下潜 · 1–6 切换属性') +
-      hint(['F', 'T'], '登舱 / 回停靠点') +
-      hint(['M', 'B'], '星球地图（上下左右拖转）/ 家园手账') +
+      hint(['F', 'T'], '互动 / 回停靠点') +
+      hint(['M', 'B'], '星球地图 / 家园手账 · Tab 幻形 · V 建造') +
       hint(['F1', 'F2', 'F3'], '帮助教程 / 快捷菜单 / 隐藏UI');
     h.ui.resetKeysHint();
     h.ui.showHud(true);
@@ -246,7 +260,18 @@ export class HomeHud {
     h.ui.setQuickMenu(false, false);
     t.clear();
     this.held.clear();
-    if (id === 'map') {
+    if (id === 'interact') return t.field?.interact();
+    if (id === 'split') {
+      t.body?.split(t.walker!, t.yaw);
+      return;
+    }
+    if (id === 'recall') {
+      t.recallUntil = t.time + 3;
+      return;
+    }
+    if (id === 'build') return t.field?.builder.open();
+    if (id === 'map') return t.atlasUI.open();
+    if (id === 'orbit') {
       if (this.lastZoom) {
         t.zoom = this.lastZoom;
         t.pitch = clamp(this.lastPitch, -0.28, 1.35);
@@ -294,7 +319,7 @@ export class HomeHud {
       return true;
     }
     if (id !== undefined) {
-      this.element(id);
+      this.trip.field?.fight.actor.setElement(id);
       return true;
     }
     const action = ({ KeyB: 'journal', KeyM: 'map', KeyT: 'dock', F1: 'help' } as Record<string, string>)[e.code];
@@ -320,7 +345,7 @@ export class HomeHud {
     label('stamp-day', '✦');
     label('hud-day', g.p.name + ' · ' + g.p.gravity + ' g');
     label('hud-sub', g.p.bio);
-    label(
+    if(!t.field?.sites.some(s=>s.id===t.atlasUI.tracked))label(
       'hud-objective',
       arrow +
         ' 星芽号 ' +
@@ -329,7 +354,8 @@ export class HomeHud {
         (w.wet ? '空格上浮，C / Shift 下潜' : '自由探索 · F2 旅行菜单'),
     );
     const ship = g.point(Y, g.height(Y) + 3.2).project(t.camera);
-    h.ui.prompt(
+    const nearby=t.field?.prompt();
+    h.ui.prompt(this.paused||t.field?.fight.forms.busy?null:nearby??(
       !this.paused && t.globe?.ship.visible && dist < 6 && t.zoom < 20 && ship.z < 1 && Math.abs(ship.x) < 1.15
         ? {
             x: clamp((1 + ship.x) * innerWidth * 0.5, 115, innerWidth - 115),
@@ -337,7 +363,7 @@ export class HomeHud {
             title: '登上星芽号',
             sub: '返回星露海，选择目的地',
           }
-        : null,
+        : null)
     );
     if (t.time - this.mapAt < 0.17 && this.mapAt >= 0) return;
     this.mapAt = t.time;
@@ -377,6 +403,35 @@ export class HomeHud {
       ctx.beginPath();
       ctx.arc(x, z, f.block ? 2.6 : 1, 0, 7);
       ctx.fill();
+    }
+    for (const site of t.field?.sites ?? []) {
+      if (site.id === 'dock') continue;
+      n.fromArray(site.n).applyQuaternion(inv);
+      const tracked = site.id === t.atlasUI.tracked;
+      if (!tracked && n.y < 0.01) continue;
+      const dx = n.x * co - n.z * si,
+        dz = n.z * co + n.x * si;
+      const length = Math.hypot(dx, dz) || 0.001;
+      const scale = Math.min(52 / length, (64 * g.r) / (range * Math.max(0.001, n.y)));
+      if (!tracked && scale * length >= 52) continue;
+      const x = 64 + dx * scale,
+        z = 64 + dz * scale;
+      if (tracked) {
+        ctx.strokeStyle = '#ffe093';
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(64, 64);
+        ctx.lineTo(x, z);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = tracked ? '#b95726' : site.item ? '#68477e' : '#28665e';
+      ctx.strokeStyle = '#fff2cc';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(x, z, tracked ? 6 : 4, 0, 7);
+      ctx.fill();
+      ctx.stroke();
     }
     const r = clamp(dist / range) * 49;
     ctx.fillStyle = '#743723';

@@ -202,8 +202,11 @@ with sync_playwright() as pw:
         p.mouse.click(12, 12)
         p.wait_for_timeout(150)
         assert p.evaluate("!v.help")
-        # Verify Planet Map (M) rotates vertically to BOTH southern and northern hemispheres
+        # M opens the paper map. The original orbit view remains in the travel menu.
         p.keyboard.press("m")
+        assert p.evaluate("v.atlasUI.dialog.open")
+        p.keyboard.press("m")
+        p.evaluate("v.native.act('orbit')")
         p.wait_for_timeout(300)
         assert p.evaluate("v.zoom>90&&document.body.classList.contains('planet-map-open')")
         y_before = p.evaluate("v.camera.position.y")
@@ -222,7 +225,7 @@ with sync_playwright() as pw:
         p.wait_for_timeout(350)
         north = p.evaluate("({pitch:v.pitch,y:v.camera.position.y})")
         assert north["pitch"] > 0.5 and north["y"] > 40, north
-        p.keyboard.press("m")
+        p.evaluate("v.native.act('orbit')")
         p.wait_for_timeout(250)
         assert p.evaluate("!document.body.classList.contains('planet-map-open')&&v.zoom<20&&v.pitch>=-0.28&&v.pitch<=1.35")
         memory = [go_home()]
@@ -430,6 +433,9 @@ with sync_playwright() as pw:
             check("g.ui.immersive")
             p.keyboard.press("F3")
             p.keyboard.press("m")
+            check("v.atlasUI.dialog.open")
+            p.keyboard.press("m")
+            e("v.native.act('orbit')")
             check("v.zoom>90")
             e("draw(2)")
             p.mouse.move(576, 360)
@@ -438,7 +444,7 @@ with sync_playwright() as pw:
             p.mouse.up()
             e("draw(2)")
             check("v.pitch<-0.4&&v.camera.position.y<-20")
-            p.keyboard.press("m")
+            e("v.native.act('orbit')")
             p.keyboard.press("b")
             check("g.life.dexOpen")
             p.keyboard.press("b")

@@ -127,6 +127,7 @@ export function loadPackAsset(T: any, id: string): Promise<CachedAsset | null> {
 }
 
 export interface SpawnedPackModel {
+  setAnimating?:(active:boolean)=>void;
   group: any;
   dispose: () => void;
   setMotion?: (walking: boolean) => void;
@@ -168,6 +169,10 @@ export function spawnPackModel(
       }
       group.removeFromParent();
       if(animal){const left=(animalUsers.get(assetId)??1)-1;if(left)animalUsers.set(assetId,left);else{animalUsers.delete(assetId);releaseAnimalAsset(assetId);}}
+    },
+    setAnimating: (active:boolean) => {
+      if(!mixerEntry)return;
+      if(active)activeMixers.add(mixerEntry);else activeMixers.delete(mixerEntry);
     },
     setPose: (next: RanchPose) => { pose = next; mixerEntry?.animator?.setPose(next); },
     setMotion: (walking: boolean) => {

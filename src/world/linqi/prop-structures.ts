@@ -156,6 +156,12 @@ export const propStructures:Record<string,Structure>={
   'poi-glider-tower':{span:2.6,parts:[[0,0,2.48,2.48,0,.28,'floor'],[0,0,2.04,2.04,1.70,3.74,'balloon']]},
   'poi-waystone':{span:1.2,parts:[[0,0,.92,.92,0,.24,'base'],[0,0,.36,.36,.24,2.24,'pillar']]},
   'poi-museum-altar':{span:2.6,parts:museum},
+  'meadow-coop':{span:4.32,parts:[
+    [0,0,4.32,3.16,0,.173,'floor'],[0,-.77,2.08,1.15,.17,1.46,'house'],[0,-.77,2.34,1.65,1.42,1.94,'roof'],
+    [-2,0,.12,2.91,.17,.79,'rail'],[2,0,.12,2.91,.17,.79,'rail'],[0,-1.43,4,.12,.17,.68,'rail'],
+    [-1.32,1.43,1.36,.12,.17,.68,'rail'],[1.32,1.43,1.36,.12,.17,.68,'rail'],
+    [-1.51,.76,.67,.36,.17,.36,'feed'],[1.51,.76,.67,.36,.17,.36,'water']]},
+  'meadow-kitchen':{span:2.46,parts:[[0,0,1.6,.86,0,.89,'cart'],[0,0,2.46,.98,.85,.95,'counter'],[0,0,.97,.76,.95,1.63,'pot']]},
   'poi-coop':{span:3.2,parts:[[0,0,2.90,2.30,0,.20,'floor'],[0,0,2.50,1.95,.20,1.45,'walls'],[0,0,2.90,2.40,1.45,1.88,'roof'],[0,0,2.90,1.20,1.86,2.25,'roof-top']]},
   'poi-barn':{span:4.4,parts:barn},
   'poi-fishpond':{span:3.8,parts:fishpond},

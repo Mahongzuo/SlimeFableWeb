@@ -45,6 +45,7 @@ export interface BuildUIHandlers {
 }
 
 export interface BuildUIState {
+  planet?:{items:[string,string][];plans:{id:string;name:string}[];editing?:string;snap:boolean;hint:string};
   studio?:StudioUIState;
   selectedId: string;
   demolish: boolean;
@@ -116,6 +117,14 @@ export class BuildUI {
     selectedSlotId: null,
     selectedTheme: 'farmland',
   };
+
+  /** Use the same dock and shop, restoring the island controller and filters on departure. */
+  bindPlanet(actions:Partial<BuildUIHandlers>){
+    const old=this.h,state=this.state,category=this.libraryCategory,search=this.search,tab=this.tab;
+    this.h={...old,...actions};this.libraryCategory='farm';this.search='';
+    this.root.classList.add('planet-tools');
+    return ()=>{this.closeSeedShop();this.show(false);this.root.classList.remove('planet-tools');this.h=old;this.state=state;this.libraryCategory=category;this.search=search;this.tab=tab;this.shopEl.onclick=null;};
+  }
 
   constructor(private h: BuildUIHandlers) {
     this.root = document.createElement('div');
@@ -262,7 +271,8 @@ export class BuildUI {
     const dockScroll=this.dock.scrollTop;
 
     const home = ensureHome(life);
-    const tabs = CATS.map(([k, label]) =>
+    const planet=this.state.planet;
+    const tabs = CATS.filter(([k])=>!planet||['library','preset','voxel','snapshots'].includes(k)).map(([k, label]) =>
       `<button class="b-tab ${this.tab === k ? 'on' : ''}" data-cat="${k}">${label}</button>`,
     ).join('');
 
@@ -305,6 +315,8 @@ export class BuildUI {
           ${bpsHtml}
           <button class="btn small" data-act="save-vbp" title="把镜头中心6米内的自建积木存为蓝图">${handIcon('save', {size: 14})} 存为蓝图</button>
         </div>`;
+    } else if(this.tab==='snapshots'&&planet){
+      bodyHtml='<div class="snap-create"><input data-snap-name maxlength="18" placeholder="本星布局名称"><button class="btn" data-act="snap-save">保存当前布局 ('+planet.plans.length+'/3)</button></div>'+planet.plans.map(p=>'<div class="b-actions">'+escapeStudioText(p.name)+' <button class="btn" data-snap-restore="'+escapeStudioText(p.id)+'">恢复</button><button class="btn" data-snap-del="'+escapeStudioText(p.id)+'">删除</button></div>').join('');
     } else if (this.tab === 'snapshots') {
       const assets = buildAssetSummary(life);
       const snaps = home.snapshots ?? [];
@@ -352,6 +364,9 @@ export class BuildUI {
         '<div class="b-strip studio-results">'+this.libraryCards()+'</div>';
     }
 
+    if(planet&&this.tab==='library'){
+      bodyHtml='<details class="planet-extras"><summary>生活设施与果树</summary>'+planet.items.map(([id,name])=>'<button class="btn small" data-item="'+id+'">'+escapeStudioText(name)+'</button>').join('')+'</details>'+bodyHtml;
+    }
     const activePreset = HOME_PRESETS.find(p => p.id === this.state.presetId);
     const footText = this.tab === 'voxel'
       ? '左键贴面堆叠搭建 · <b>Shift+左键</b> 直线拉墙 · <b>Alt+左键</b> 吸取积木 · <b>Q/E</b> 旋转瓦坡阶梯 · 木栅栏围成圈自动成为牧场！'
@@ -372,6 +387,7 @@ export class BuildUI {
         </div>
         <div class="b-tabs" aria-label="建造分类">${tabs}</div>
         <div class="b-actions">
+          ${planet?'<button class="btn small" data-studio="seeds">种子商店</button><button class="btn small" data-studio="snap">'+(planet.snap?'吸附 ✓':'自由放置')+'</button><button class="btn small" data-studio="center">定位</button>':''}
           ${this.tab !== 'expand' && this.tab !== 'voxel' ? '<button class="btn small" data-studio="selectTool">选择编辑</button>' : ''}
           ${this.tab !== 'expand' ? '<button class="btn small" data-act="rotate">旋转</button>' : ''}
           ${this.tab === 'library'&&!hasSelection ? '<button class="btn small" data-act="scale">缩放</button>' : ''}
@@ -384,7 +400,7 @@ export class BuildUI {
       </div>
       ${this.tab!=='expand' && hasSelection?inspector(studio):''}
       ${bodyHtml}
-      <div class="b-foot">${footText}</div><output class="b-status"></output>
+      <div class="b-foot">${planet?escapeStudioText(planet.hint):footText}</div><output class="b-status"></output>
     `;
     const preview=this.dock.querySelector<HTMLCanvasElement>('[data-preview-layout]');
     if(preview)paintLayoutPreview(preview);
@@ -467,7 +483,7 @@ export class BuildUI {
     };
   }
 
-  openSeedPicker(life: LifeData, onPick: (seedId: string) => void, onClose: () => void) {
+  openSeedPicker(life: LifeData, onPick: (seedId: string) => void, onClose: () => void,shop?:()=>void) {
     this.shopOpen = true;
     this.shopEl.classList.remove('hidden');
     const home = ensureHome(life);
@@ -478,8 +494,9 @@ export class BuildUI {
 
     this.shopEl.innerHTML = `<div class="overlay"><div class="seed-shop seed-picker card grain">
       <header>
-        <div><h2>${handIcon('sprout', {size: 22})} 选择要种下的作物</h2><small>点击任意种子直接种下并浇水 · 记住每种作物的喜元素与怕涝特性</small></div>
+        <div><h2>${handIcon('sprout', {size: 22})} 选择要种下的作物</h2><small>开局每种种子各送 5 份，点选即播种浇水。补种可去梯田入口或星球种子商店。</small></div>
         <div class="row">
+          ${shop?'<button class="btn small" data-shop>种子商店</button>':''}
           ${lastSeed ? `<button class="btn small primary" data-pick="${lastSeed}">${handIcon('sparkle', {size: 14})} 再种${ITEMS[lastSeed].name}</button>` : ''}
           <button class="btn small" data-sclose>取消</button>
         </div>
@@ -505,6 +522,7 @@ export class BuildUI {
 
     this.shopEl.onclick = (e: Event) => {
       if ((e.target as HTMLElement).classList.contains('overlay')) { this.closeSeedShop(); onClose(); return; }
+      if(shop&&(e.target as HTMLElement).closest('[data-shop]')){this.closeSeedShop();shop();return;}
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-pick],[data-sclose]');
       if (!t) return;
       if (t.dataset.sclose !== undefined) { this.closeSeedShop(); onClose(); return; }

@@ -1,3 +1,5 @@
+import {trackCanvasText} from '../i18n/canvas-text';
+import { Streaks } from './streaks';
 import * as T from 'three';
 import type { Box, Vec } from '../slime/types';
 import { output } from '../audio/mix';
@@ -146,7 +148,7 @@ export class Pad {
   plume?: RocketPlume;
   smoke: T.Group;
   trailSmoke: T.Group;
-  sparks: T.Group;
+  sparks: Streaks;
   shockwave: T.Mesh;
   padLamps: T.Mesh[] = [];
   flag: any;
@@ -203,11 +205,14 @@ export class Pad {
     canvas.width = 384;
     canvas.height = 140;
     const c = canvas.getContext('2d')!;
-    c.fillStyle = '#fff2bf';
-    c.font = 'bold 49px Microsoft YaHei';
-    c.textAlign = 'center';
-    c.fillText('✦ 摘星发射台', 192, 90);
     const map = new T.CanvasTexture(canvas);
+    trackCanvasText(map, '✦ 摘星发射台', shown => {
+      c.clearRect?.(0, 0, 384, 140);
+      c.fillStyle = '#fff2bf';
+      c.font = 'bold 49px Microsoft YaHei';
+      c.textAlign = 'center';
+      c.fillText(shown, 192, 90);
+    });
     map.colorSpace = T.SRGBColorSpace;
     mesh(p, new T.PlaneGeometry(1.69, 0.63), new T.MeshBasicMaterial({ map, transparent: true }), signX, 1.48, signZ + 0.062);
 
@@ -261,24 +266,10 @@ export class Pad {
     this.trailSmoke.visible = false;
 
     // 3. Radial high-speed orange-gold ignition sparks blasting across the deck (72 sparks)
-    this.sparks = group(p);
-    const sparkGeo = new T.BoxGeometry(0.055, 0.055, 0.32);
-    for (let i = 0; i < 72; i++) {
-      const m = new T.Mesh(
-        sparkGeo,
-        new T.MeshBasicMaterial({
-          color: i % 3 === 0 ? 0xfff4b0 : i % 2 === 0 ? 0xffa634 : 0xff6b24,
-          transparent: true,
-          opacity: 0,
-          blending: T.AdditiveBlending,
-          depthWrite: false,
-        }),
-      );
-      m.castShadow = m.receiveShadow = false;
-      m.renderOrder = 6;
-      this.sparks.add(m);
-    }
-    this.sparks.visible = false;
+    this.sparks = new Streaks(new T.BoxGeometry(0.055, 0.055, 0.32), 72);
+    this.sparks.mesh.renderOrder = 6;
+    p.add(this.sparks.mesh);
+    this.sparks.mesh.visible = false;
 
     // 4. Expanding golden ignition shockwave ring sweeping the launchpad deck
     this.shockwave = new T.Mesh(
@@ -309,7 +300,9 @@ export class Pad {
     this.ship = ship;
     this.root.add(ship, obs);
     obs.position.set(5, -0.03, -3);
-    this.plume = createRocketPlume(1, true);
+    // A transient point light changes the shader variant of every lit island
+    // material at ignition. Keep the self-lit flame and heated smoke local.
+    this.plume = createRocketPlume(1, false);
     this.plume.root.position.set(0, 0.42, 0);
     ship.add(this.plume.root);
     this.root.traverse((o) => o.layers.set(1));
@@ -325,7 +318,7 @@ export class Pad {
     this.ship.position.set(0, 0.19, 0);
     this.ship.rotation.set(0, 0, 0);
     this.plume?.update(0, 0);
-    this.smoke.visible = this.trailSmoke.visible = this.sparks.visible = this.shockwave.visible = false;
+    this.smoke.visible = this.trailSmoke.visible = this.sparks.mesh.visible = this.shockwave.visible = false;
     this.padLamps.forEach((m) => (m.material as T.MeshBasicMaterial).color.setHex(0xffe585));
     this.passenger(false);
   }
@@ -425,11 +418,11 @@ export class Pad {
     }
 
     // 72 high-velocity golden ignition sparks blasting outward & arcing upward
-    this.sparks.visible = t > 1.35 && t < 5.6;
-    if (this.sparks.visible) {
-      this.sparks.children.forEach((obj, i) => {
-        const m = obj as T.Mesh;
-        const mat = m.material as T.MeshBasicMaterial;
+    this.sparks.mesh.visible = t > 1.35 && t < 5.6;
+    if (this.sparks.mesh.visible) {
+      this.sparks.mesh.count = 0;
+      const m = this.sparks.pose;
+      for (let i = 0; i < 72; i++) {
         const age = (t - 1.35 + (i % 17) * 0.11) % 1.45;
         const f = clamp(age / 1.35, 0, 1);
         const fadeLaunch = 1 - ease((t - 3.6) / 1.8);
@@ -437,15 +430,12 @@ export class Pad {
         const speed = 5.5 + (i % 7) * 1.4;
         const dist = 0.8 + speed * f;
         const sy = 0.35 + (2.4 + (i % 5) * 0.9) * f - 2.2 * f * f;
-        if (sy < 0.15 || fadeLaunch <= 0.01) {
-          m.visible = false;
-          return;
-        }
-        m.visible = true;
+        if (sy < 0.15 || fadeLaunch <= 0.01 || f >= 1) continue;
         m.position.set(Math.sin(a) * dist, sy, Math.cos(a) * dist);
         m.rotation.set(-0.35 + f * 0.7, a, 0);
-        mat.opacity = (1 - f) * fadeLaunch;
-      });
+        this.sparks.put(i % 3 === 0 ? 0xfff4b0 : i % 2 === 0 ? 0xffa634 : 0xff6b24, (1 - f) * fadeLaunch);
+      }
+      this.sparks.upload();
     }
 
     // Unobstructed low-angle cinematic tracking camera from the open front-left plaza (clear of bamboo grove)

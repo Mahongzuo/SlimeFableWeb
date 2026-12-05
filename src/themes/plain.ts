@@ -1,13 +1,18 @@
 import * as THREE from 'three';
+import {trackCanvasText} from '../i18n/canvas-text';
 import type {KitHandles, Palette, ThemeKit} from './kit';
 import type {Stage, StageLook} from '../level/stage';
 import type {Layout, Lot, Prop} from '../templates/types';
 const SERIF = '"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif';
 function signTexture(text: string, paper: string, ink: string) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 160; const g = c.getContext('2d')!;
-  g.fillStyle = paper; g.fillRect(0, 0, 512, 160); g.strokeStyle = ink; g.lineWidth = 10; g.strokeRect(8, 8, 496, 144);
-  g.fillStyle = ink; g.font = `900 92px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 86);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  trackCanvasText(t, text, shown => {
+    g.clearRect?.(0, 0, 512, 160);
+    g.fillStyle = paper; g.fillRect(0, 0, 512, 160); g.strokeStyle = ink; g.lineWidth = 10; g.strokeRect(8, 8, 496, 144);
+    g.fillStyle = ink; g.font = `900 92px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(shown, 256, 86);
+  });
+  return t;
 }
 /** Gable roof prism along X, footprint w × d, overhang o. */
 function gable(w: number, d: number, h: number, o: number) {

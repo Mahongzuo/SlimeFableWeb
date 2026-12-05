@@ -80,6 +80,12 @@ export function mountSlimeHud(
     nextRefresh = 0;
   });
   let nextRefresh = 0;
+  function paintLabel(el: Element, zh: string) {
+    const node = el as HTMLElement;
+    if (node.dataset.zh === zh) return;
+    node.dataset.zh = zh;
+    node.textContent = zh;
+  }
   function update(visible: boolean, hp?: {current:number; max:number}) {
     root.hidden = !visible;
     if (!visible) { nextRefresh = 0; return; }
@@ -101,21 +107,24 @@ export function mountSlimeHud(
       button.setAttribute('aria-pressed',String(active));
       button.classList.toggle('cooling',cooling);
       mask.style.setProperty('--cd-pct', cooling ? Math.round(100*state.switchCd/state.switchMax)+'%' : '0%');
-      mask.textContent = cooling ? state.switchCd.toFixed(1) : '';
+      const switchText = cooling ? state.switchCd.toFixed(1) : '';
+      if (mask.textContent !== switchText) mask.textContent = switchText;
     });
-    if(channelName)channelName.textContent=CHANNEL_NAMES[state.element];
+    if(channelName) paintLabel(channelName, CHANNEL_NAMES[state.element]);
     if (role) {
       const roleKey = `${state.element}:${state.role}`;
       if (role.getAttribute('data-role-key') !== roleKey) {
         role.setAttribute('data-role-key', roleKey);
-        role.innerHTML = `${elementHandIcon(state.element, {size: 14})} ${element.name} · ${state.role}`;
+        role.innerHTML = `${elementHandIcon(state.element, {size: 14})}<span></span>`;
+        paintLabel(role.querySelector('span')!, `${element.name} · ${state.role}`);
       }
     }
     for (const {button,icon,name,mask} of skillButtons) {
       const slot = button.dataset.skill as SkillSlot;
       const skill = state.skills.find(s => s.slot === slot)!;
       const cooling = skill.cd > 0.05;
-      button.title = skill.name+'（'+skill.slot+'） · 冷却 '+skill.maxCd+' 秒'+(skill.energyCost?' · 能量 '+skill.energyCost:'');
+      const tip = skill.name+'（'+skill.slot+'） · 冷却 '+skill.maxCd+' 秒'+(skill.energyCost?' · 能量 '+skill.energyCost:'');
+      if (button.dataset.tip !== tip) { button.dataset.tip = tip; button.title = tip; }
       const iconKey = `${state.element}:${slot}`;
       if (icon.getAttribute('data-icon-key') !== iconKey) {
         icon.setAttribute('data-icon-key', iconKey);
@@ -125,13 +134,14 @@ export function mountSlimeHud(
             ? elementHandIcon(state.element, {size: 20})
             : handIcon('skill-r', {size: 20});
       }
-      name.textContent = skill.shortName;
+      paintLabel(name, skill.shortName);
       button.classList.toggle('cooling',cooling);
       button.classList.toggle('ready',skill.ready);
       button.classList.toggle('ult-full',skill.slot === 'Q' && skill.ready);
       if (skill.slot === 'Q') button.style.setProperty('--energy', Math.round(100*state.energy/state.maxEnergy)+'%');
       mask.style.setProperty('--cd-pct', cooling ? Math.round(100*skill.cd/skill.maxCd)+'%' : '0%');
-      mask.textContent = cooling ? (skill.cd >= 10 ? String(Math.ceil(skill.cd)) : skill.cd.toFixed(1)) : '';
+      const cdText = cooling ? (skill.cd >= 10 ? String(Math.ceil(skill.cd)) : skill.cd.toFixed(1)) : '';
+      if (mask.textContent !== cdText) mask.textContent = cdText;
     }
   }
   return {update, dispose: () => root.remove()};

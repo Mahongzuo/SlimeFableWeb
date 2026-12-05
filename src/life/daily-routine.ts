@@ -37,7 +37,7 @@ export const ROUTINE_TASK_POOL: readonly TaskTemplate[] = [
   {track: 'farm', kind: 'orchard_action', title: '栽种 1 株树苗或采摘 1 次果园鲜果', hint: '在西侧果园采苹果，或在 F2 → 种树栽下新树苗', target: 1, rewardCoins: 14, rewardXp: 22, activity: 20},
   // Fishing, Cooking & Artisan
   {track: 'craft', kind: 'fish_catch', title: '垂钓上鱼 2 条', hint: '前往柳岸钓台、南溪浅湾、镜湖或史莱姆号甲板钓鱼', target: 2, rewardCoins: 14, rewardXp: 22, activity: 20},
-  {track: 'craft', kind: 'cook_dish', title: '在凝露小厨烹饪 1 道料理', hint: '公园门口灶台切火属性（2）按 F 烹饪', target: 1, rewardCoins: 14, rewardXp: 22, activity: 20},
+  {track: 'craft', kind: 'cook_dish', title: '在凝露小厨烹饪 1 道料理', hint: '靠近凝露小厨按 F 或点提示，选菜引火', target: 1, rewardCoins: 14, rewardXp: 22, activity: 20},
   {track: 'craft', kind: 'artisan_work', title: '工坊加工、元素加速或收获制品 1 次', hint: '使用水磨坊/茶坊/酿造桶/窑炉/蜂箱/腌渍缸/织布机', target: 1, rewardCoins: 14, rewardXp: 22, activity: 20},
   // Companions & Habitat
   {track: 'companion', kind: 'pet_care', title: '轻抚、喂食或照料 1 位伙伴', hint: '靠近牧场或寒露小院的宠物按 F 互动，或打开伙伴面板', target: 1, rewardCoins: 14, rewardXp: 22, activity: 20},

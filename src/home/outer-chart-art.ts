@@ -1,7 +1,8 @@
 import * as T from 'three';
+import {tx} from '../i18n/locale';
 import {homeSurfaceMaterial} from './architecture-surfaces';
 import {landmarkBronze,landmarkSlate} from './plaza-art';
-import {SERIF,tagTexture} from './paper';
+import {fitFont,SERIF,tagTexture} from './paper';
 
 function nauticalChart(){
   return tagTexture(T,(g,w,h)=>{
@@ -47,7 +48,7 @@ function nauticalChart(){
       g.strokeStyle='#e8ce96';g.lineWidth=2;g.stroke();
       g.fillStyle='#fff2c8';g.beginPath();g.arc(cx,cy,4,0,Math.PI*2);g.fill();
       g.font=`700 22px ${SERIF}`;g.textAlign='center';
-      g.shadowColor='#123542';g.shadowBlur=5;g.fillText(label,cx,cy+47);g.shadowBlur=0;
+      g.shadowColor='#123542';g.shadowBlur=5;g.fillText(tx(label),cx,cy+47);g.shadowBlur=0;
     }
     g.fillStyle='#f9d58c';g.beginPath();
     for(let i=0;i<8;i++){
@@ -55,7 +56,7 @@ function nauticalChart(){
       g.lineTo(w*.259+Math.cos(a)*d,h*.309+Math.sin(a)*d);
     }
     g.closePath();g.fill();
-    g.font=`700 25px ${SERIF}`;g.fillText('北',w*.26,h*.219);
+    g.font=`700 25px ${SERIF}`;g.fillText(tx('北'),w*.26,h*.219);
   },512,512);
 }
 
@@ -113,7 +114,9 @@ export function buildOuterChart(){
     g.fillStyle='#233f3a';g.fillRect(0,0,w,h);
     g.strokeStyle='#ccab71';g.lineWidth=4;g.strokeRect(6,6,w-12,h-12);
     g.fillStyle='#f2d69a';g.textAlign='center';g.textBaseline='middle';
-    g.font=`700 63px ${SERIF}`;g.fillText('外海航图',w/2,h*.54);
+    const title=tx('外海航图');
+    fitFont(g,title,63,700,SERIF,w-56);
+    g.fillText(title,w/2,h*.54);
   },384,112);
   textures.push(label);
   const title=new T.MeshStandardMaterial({map:label,roughness:.62});

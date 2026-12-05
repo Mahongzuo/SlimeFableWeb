@@ -1,3 +1,4 @@
+import {prepareStream} from './render/stream-warmup';
 import type {MarineModels} from './marine-models';
 import * as THREE from 'three';
 import {SEA_LEVEL} from './layout';
@@ -397,7 +398,13 @@ export class OceanLifeSystem {
         layer: 1,
         groundOnFeet: false,
         onReady: () => {
-          for (const ch of fallbackChildren) ch.visible = false;
+          const detail=simpond?.group;
+          if(!detail)return;
+          detail.visible=false;
+          prepareStream(detail,()=>{
+            for(const ch of fallbackChildren)ch.visible=false;
+            detail.visible=true;
+          });
         },
       });
       built.group.add(simpond.group);

@@ -14,9 +14,9 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'qa/evidence'
 KEY='slimefable.web.save.v1'
 # Far residents use the baked atlas and intentionally own no animation rig.
-PRESERVE_READY="""g.preserves.horizon?.mesh.material.uniforms.map.value.image?.width>0 &&
+PRESERVE_READY="""()=>{step();return g.preserves.horizon?.mesh.material.uniforms.map.value.image?.width>0 &&
     g.preserves.wildlife.every(w=>w.model.incoming ? w.model.incoming.ready :
-      w.model.current?.ready || w.model.sprite.weight===1)"""
+      w.model.current?.ready || w.model.sprite.weight===1)&&!a.pipeline.stream?.jobs.length && [...g.preserves.chunks.values()].every(c=>!c.userData.stream?.builds?.length)}"""
 def shot(p,name):
     p.screenshot(path=OUT/('home-companions-'+name+'.jpg'),type='jpeg',quality=89)
     print(name,flush=True)

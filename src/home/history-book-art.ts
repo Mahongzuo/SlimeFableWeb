@@ -1,7 +1,8 @@
 import * as T from 'three';
+import {tx} from '../i18n/locale';
 import {homeSurfaceMaterial} from './architecture-surfaces';
 import {landmarkBronze,landmarkSlate} from './plaza-art';
-import {SERIF,tagTexture} from './paper';
+import {SERIF,fitFont,tagTexture} from './paper';
 
 function illuminatedPages(){
   return tagTexture(T,(g,w,h)=>{
@@ -20,9 +21,13 @@ function illuminatedPages(){
         g.save();g.translate(u,v);g.rotate(Math.PI/4);g.fillRect(-4,-4,8,8);g.restore();
       }
     }
-    g.textAlign='center';g.textBaseline='middle';g.fillStyle=vermilion;
-    g.font=`700 58px ${SERIF}`;g.fillText('史莱姆史书',w*.25,123);
-    g.fillStyle=ink;g.font=`600 29px ${SERIF}`;g.fillText('历史上的今天',w*.25,199);
+    g.textAlign='center';g.textBaseline='middle';
+    const lineWidth=w/2-84;
+    const pageLine=(text:string,x:number,y:number,size:number,weight:number,ink:string)=>{
+      g.fillStyle=ink;fitFont(g,text,size,weight,SERIF,lineWidth);g.fillText(text,x,y);
+    };
+    pageLine(tx('史莱姆史书'),w*.25,123,58,700,vermilion);
+    pageLine(tx('历史上的今天'),w*.25,199,29,600,ink);
     const centerX=w*.25,centerY=h*.55;
     g.strokeStyle=gold;g.lineWidth=2;g.beginPath();
     g.moveTo(centerX-87,centerY);g.lineTo(centerX+87,centerY);g.stroke();
@@ -51,7 +56,7 @@ function illuminatedPages(){
       g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);
     }
     g.closePath();g.fill();
-    g.font=`600 26px ${SERIF}`;g.fillStyle=vermilion;g.fillText('每日史事',x,h*.85);
+    pageLine(tx('每日史事'),x,h*.85,26,600,vermilion);
   },768,512);
 }
 

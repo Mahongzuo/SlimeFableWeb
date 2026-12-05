@@ -1,3 +1,5 @@
+import {ripeningFx,garden,animateBed,clearBed,burst,special} from '../meadow/garden';
+import {stage,stages,estimate,decideGiant} from '../life/farming';
 import {playCue} from '../audio/effects';
 import {scorchCropMaterial} from '../magic/scorch-material';
 import {CROP_META, CROPS, ITEMS, type PlantStyle} from '../life/catalog';
@@ -8,7 +10,7 @@ import {
   pollinatePlot,
   type ElementAttackOutcome,
 } from '../life/cultivation';
-import {burnWeeds, growth, phase, plant, water} from '../life/farming';
+import {giftStarterSeeds, burnWeeds, growth, phase, plant, water} from '../life/farming';
 import {addItem, ensureHome, type LifeData} from '../life/state';
 import {addHomeXp} from '../life/unlocks';
 import {recordRoutineAction} from '../life/daily-routine';
@@ -129,7 +131,7 @@ export class FarmRegistry {
   private plots = new Map<string, LivePlotVisual>();
   private cropMaterial:any;
   private weedMaterial:any;
-  private player: PlayerHandle | null = null;
+  private player: Pick<PlayerHandle,'element'|'mood'|'toast'> | null = null;
   private acc = 0;
   private m4: any;
   private q: any;
@@ -152,6 +154,21 @@ export class FarmRegistry {
     this.col = new T.Color();
     this.vPos = new T.Vector3();
     this.vScale = new T.Vector3();
+  }
+
+  showRipening(id:string,from:number){
+    const v=this.plots.get(id),p=this.host.life.plots[id];if(!v||!p)return;
+    v.key='';this.draw(v);ripeningFx(v,!!p.giantKg,from);this.host.onSaveChange?.()
+  }
+
+  interaction(id:string){return this.plots.get(id)?.interactable}
+
+  registerBed(def:import('../home/build-catalog').BuildItemDef, model:any, location:Pick<FarmPlotSpec,'id'|'x'|'y'|'z'|'yaw'|'parent'>,scale=1){
+    const bed=def.farmBed!;
+    const soil=model.getObjectByName('raised-bed-soil');
+    if(soil)scorchCropMaterial(soil.material,this.host.magicContext);
+    const pad=def.id==='farm-bed-stone'?0.34:0.26;
+    return this.registerPlot({...location,...bed,width:Math.max(1.1,(def.width-pad)*scale),depth:Math.max(.9,(def.depth-pad)*scale),soilOffsetY:bed.soilOffsetY*scale,hasOwnSoil:!!soil,ownSoilMaterial:soil?.material});
   }
 
   getInteractables(): Interactable[] {
@@ -186,7 +203,7 @@ export class FarmRegistry {
     }
     this.host.save();
     live.key = '';
-    this.draw(live);
+    this.draw(live);if(special(seedId))burst(live,false);
     this.player?.mood('Happy');
     const item = ITEMS[CROPS[seedId]?.crop ?? seedId];
     this.player?.toast(`🌱 种下了 ${item?.icon ?? ''} ${item?.name ?? seedId}`, 2200);
@@ -254,11 +271,12 @@ export class FarmRegistry {
   unregisterPlot(id: string) {
     const live = this.plots.get(id);
     if (!live) return;
-    live.group.removeFromParent();
+    clearBed(live);live.group.removeFromParent();
     if (live.soilMesh) {
       live.soilMesh.geometry?.dispose?.();
       live.soilMesh.material?.dispose?.();
     }
+    for(const mesh of [live.bodyMesh,live.accentMesh,live.weedMesh])mesh.dispose?.();
     this.plots.delete(id);
   }
 
@@ -282,6 +300,7 @@ export class FarmRegistry {
     now: number,
     onReaction?: (plotPos: Vec, outcome: ElementAttackOutcome) => void,
     blocked?: (from:Vec,to:Vec)=>boolean,
+    onlyPlot?:string,
   ): number {
     let hitCount = 0;
     const fLen = Math.hypot(ev.forward[0], ev.forward[2]) || 1;
@@ -290,6 +309,7 @@ export class FarmRegistry {
 
     for (const live of this.plots.values()) {
       const s = live.spec;
+      if(onlyPlot&&s.id!==onlyPlot)continue;
       if (Math.abs(s.y - ev.origin[1]) > 2.2) continue;
       // Check closest point on the rotated plot rectangle to the slime
       const dx = ev.origin[0] - s.x, dz = ev.origin[2] - s.z;
@@ -337,8 +357,9 @@ export class FarmRegistry {
     for (const live of this.plots.values()) live.key = '';
   }
 
-  update(dt: number, player: PlayerHandle) {
+  update(dt: number, player: Pick<PlayerHandle,'element'|'mood'|'toast'>) {
     this.player = player;
+    for(const v of this.plots.values())animateBed(v,dt);
     this.acc -= dt;
     if (this.acc > 0) return;
     this.acc = 0.35;
@@ -352,15 +373,9 @@ export class FarmRegistry {
   }
 
   private giftStarterSeeds() {
-    if (this.host.life.records['gift-seeds']) return;
-    this.host.life.records['gift-seeds'] = 1;
-    addItem(this.host.life, 'seed-radish', 3);
-    addItem(this.host.life, 'seed-tomato', 2);
-    addItem(this.host.life, 'seed-chili', 2);
-    addItem(this.host.life, 'seed-mint', 2);
-    addItem(this.host.life, 'seed-lotus', 1);
+    if(!giftStarterSeeds(this.host.life))return;
     this.host.save();
-    this.player?.toast('农场送你萝卜、番茄、火辣椒、薄荷与青莲种子 🌱', 3800);
+    this.player?.toast('每种作物的种子各送 5 份，已放入背包 🌱', 3800);
   }
 
   private buildPrompt(spec: FarmPlotSpec): {title: string; sub: string} {
@@ -377,7 +392,7 @@ export class FarmRegistry {
       if (!list.length) {
         return {
           title: this.host.life.records['gift-seeds'] ? '没有种子了' : '领取新手种子',
-          sub: this.host.life.records['gift-seeds'] ? '去农场入口的种子铺挑选 32 种 UE 作物种子' : '第一次来，农场送你 5 种入门种子',
+          sub: this.host.life.records['gift-seeds'] ? '去梯田农场入口的种子铺用贝壳补货' : '每种作物的种子各送 5 份',
         };
       }
       if (this.host.openSeedPicker) {
@@ -392,11 +407,12 @@ export class FarmRegistry {
       };
     }
     if (ph === 'ripe') {
+      if(s!.dailyRipe)return {title:'收获'+(s!.giantKg?'巨型 ':'')+name,sub:'已催熟 · 按 F 或点按收获'};
       if (!s!.pollinated && this.player?.element === 1) {
         return {title: `风属性授粉 · ${name}`, sub: '吹拂花穗，有概率催生金色变异果实（售价大幅提升）'};
       }
       return {
-        title: `收获${s!.variant === 'rare' ? '✨ 金色' : ''}${name}`,
+        title: `收获${s!.giantKg?`巨型 ${s!.giantKg} kg `:""}${s!.variant === 'rare' ? '✨ 金色' : ''}${name}`,
         sub: s!.variant === 'rare'
           ? '稀有变异丰收！额外产量 + 贝壳奖励'
           : `${affinityTag} · 熟透了！（提示：左键火/水挥砍会烧毁或冲毁非喜属性作物）`,
@@ -420,9 +436,9 @@ export class FarmRegistry {
       s!.weeds ? '🌿有杂草' : '',
     ].filter(Boolean).join(' · ');
     return {
-      title: wet ? `${name} · ${pct}%` : `给${name}浇水`,
+      title: wet ? `${name} · ${stages[stage(s!,t)]} ${pct}%${s!.round?` · 第${s!.round}茬，互动可拔除`:""}` : `给${name}浇水`,
       sub: wet
-        ? `土还湿着 · ${tags}`
+        ? `湿润 · 持续供水约 ${Math.ceil(estimate(s!,t)/60)} 分钟成熟 · ${tags}`
         : `${affinityTag} · ${this.player?.element === 0 ? '水属性浇水湿润翻倍' : '只有土是湿的时候作物才会长'}`,
     };
   }
@@ -448,15 +464,20 @@ export class FarmRegistry {
       return;
     }
 
-    if (ph === 'ripe' && !s!.pollinated && this.player?.element === 1) {
+    if (ph === 'ripe' && !s!.dailyRipe && !s!.pollinated && this.player?.element === 1) {
       const res = pollinatePlot(this.host.life, spec.id, t, Math.random);
       recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast(res.rare ? '🍃✨ 风属性授粉成功！催生出金色稀有变异植株！' : '🍃 风拂过花田完成了授粉，下次再试试变异吧', 3000);
       if (res.rare) this.player?.mood('Happy', 1.2);
     } else if (ph === 'ripe' || ph === 'withered') {
       const r = harvestEnhanced(this.host.life, spec.id, t, Math.random, spec.extraYield ?? 0);
+      if(r&&s?.dailyRipe){
+        const l=this.host.life;
+        l.cropHarvestRevision=l.cropRevision=(l.cropRevision??0)+1;
+        (l.cropChanges??={})[spec.id]=l.cropRevision;
+      }
       if (r && r.n) {
-        playCue('harvest');
+        if(special(s?.crop))burst(live,true);playCue('harvest');
         addHomeXp(this.host.life, r.rare ? 16 : 8);
         const ev = recordRoutineAction(this.host.life, 'farm_harvest', 1, this.host.dayKey());
         this.player?.toast(
@@ -475,10 +496,15 @@ export class FarmRegistry {
       recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast(res.rare ? '🍃✨ 授粉成功！植株泛起金色星光（变异）！' : '🍃 已用微风授粉', 2800);
     } else if (t >= s!.watered) {
-      water(this.host.life, spec.id, t, this.player?.element ?? 1, spec.noWeeds ? () => 1 : Math.random);
+      if(special(s?.crop))burst(live,false);water(this.host.life, spec.id, t, this.player?.element ?? 1, spec.noWeeds ? () => 1 : Math.random);
       recordRoutineAction(this.host.life, 'farm_water', 1, this.host.dayKey());
       if (this.player?.element === 0) recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast(this.player?.element === 0 ? '💧 水属性浇透了（湿润翻倍）' : '💧 浇好水了');
+    } else if(s?.round&&typeof document!=='undefined'){
+      const dialog=document.createElement('dialog');dialog.style.cssText='padding:22px;border:0;border-radius:18px;background:#fff6db;color:#453922';
+      dialog.innerHTML='<form method="dialog">提前拔除番茄？剩余收成会失去。<p><button value="keep">继续生长</button> <button value="remove">拔除</button></p></form>';
+      dialog.onclose=()=>{if(dialog.returnValue==='remove'&&this.host.life.plots[spec.id]===s){this.host.life.plots[spec.id]=null;this.host.save();this.draw(live)}dialog.remove()};
+      document.body.append(dialog);dialog.showModal();
     }
     this.host.save();
     live.key = '';
@@ -493,7 +519,8 @@ export class FarmRegistry {
     const g = s ? growth(s, t) : 0;
     const wet = !!s && t < s.watered;
     const steam = !!s?.steamUntil && t < s.steamUntil;
-    const key = `${ph}|${s?.crop}|${Math.round(g * 20)}|${wet}|${s?.weeds}|${s?.warmBoost}|${steam}|${s?.variant}`;
+    if(s&&decideGiant(this.host.life,s,t))this.host.save();
+    const key = `${s?stage(s,t):0}|${s?.giantKg}|${ph}|${s?.crop}|${Math.round(g * 20)}|${wet}|${s?.weeds}|${s?.warmBoost}|${steam}|${s?.variant}`;
     if (key === v.key) return;
     v.key = key;
 
@@ -501,6 +528,7 @@ export class FarmRegistry {
     soilMaterial?.color.setHex(wet ? SOIL_WET : SOIL_DRY);
 
     v.bodyMesh.count = v.accentMesh.count = v.weedMesh.count = 0;
+    if(!s)clearBed(v);
     if (!s) return;
 
     const meta = CROP_META[s.crop];
@@ -565,6 +593,7 @@ export class FarmRegistry {
       }
     }
 
+    garden(v,s,t);
     for (const m of [v.bodyMesh, v.accentMesh, v.weedMesh]) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
@@ -574,12 +603,8 @@ export class FarmRegistry {
   dispose() {
     this.root.removeFromParent();
     this.cropMaterial.dispose?.();this.weedMaterial.dispose?.();
-    for (const live of this.plots.values()) {
-      if (live.soilMesh) {
-        live.soilMesh.geometry?.dispose?.();
-        live.soilMesh.material?.dispose?.();
-      }
-    }
+    for(const id of this.plots.keys())this.unregisterPlot(id);
+    for(const geo of new Set(Object.values(this.geos)))geo.dispose?.();
     this.plots.clear();
   }
 }

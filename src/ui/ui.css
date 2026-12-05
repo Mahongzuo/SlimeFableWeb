@@ -56,7 +56,9 @@ body>canvas{display:block}
 .year-chip i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink)}
 .title-actions{display:flex;gap:14px;flex-wrap:wrap}
 .title-foot{margin-top:24px;display:flex;align-items:center;gap:14px;font-size:12px;color:var(--ink-3)}
-.title-foot select{pointer-events:auto;font:700 12px var(--sans);color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:5px 10px}
+.title-foot select,.home-locale select{pointer-events:auto;font:700 12px var(--sans);color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:5px 10px}
+.home-locale{pointer-events:auto;display:inline-flex;align-items:center;gap:8px}
+.qm-locale{padding:8px 12px 2px}
 /* ---------- hud ---------- */
 .hud{position:absolute;inset:0;z-index:28;animation:fade .4s ease both}
 .hud-day{position:absolute;left:20px;top:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
@@ -153,8 +155,10 @@ body.ui-immersive .immersive-peek:focus-visible{opacity:.94}
 .cal button.today{border-color:var(--sea)}
 #game-ui .cal button.sel{background:var(--ink);color:var(--paper)}
 .day-summary{margin-top:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.day-summary>div{flex:1 1 10rem;min-width:0}
 .day-summary strong{display:block;font:900 26px/1.1 var(--serif)}
-.day-summary small{display:block;margin-top:4px;color:var(--ink-2);font:600 13px/1.4 var(--sans)}
+.day-summary small{display:block;margin-top:4px;color:var(--ink-2);font:600 13px/1.4 var(--sans);overflow-wrap:anywhere}
+.day-summary>.btn,.day-summary>.chip{flex:none;max-width:11rem;white-space:normal;line-height:1.25;text-align:center}
 .chapter{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:14px 0;border-bottom:1.5px dashed rgba(47,42,36,.25)}
 .chapter:last-child{border-bottom:none}
 .chapter .yr{font:900 30px/1 var(--serif);padding-top:2px}
@@ -189,11 +193,12 @@ body.ui-immersive .immersive-peek:focus-visible{opacity:.94}
 @media (max-height:760px){.postmark{top:-14px;right:-6px;width:96px;height:96px}.postmark b{font-size:24px}.postmark small{font-size:9px}.book{height:92vh}.title-col h1{font-size:60px}.tagline{margin-bottom:18px}.today-card{margin-bottom:18px}}
 /* ---------- level ---------- */
 .quest{position:absolute;left:20px;top:18px;width:min(360px,80vw);padding:14px 16px 12px}
-.quest .kicker{margin-bottom:8px}
+.quest .kicker{margin-bottom:8px;letter-spacing:.08em;line-height:1.45}
 .quest h3{margin:0 0 8px;font:900 19px/1.3 var(--serif);display:flex;gap:8px;align-items:baseline}
 .quest h3 span{color:var(--stamp);font-size:13px}
-.quest .branch{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--paper-2);font:800 14px/1.3 var(--sans)}
-.quest .branch b{font:900 15px/1 var(--serif)}
+.quest .branch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:10px;background:var(--paper-2);font:800 14px/1.3 var(--sans)}
+.quest .branch span{flex:1;min-width:0}
+.quest .branch b{flex:none;font:900 15px/1 var(--serif)}
 .quest .side{margin-top:8px;font:700 12.5px/1.4 var(--sans);color:var(--ink-2)}
 .quest .side.done{color:var(--sea-deep)}
 .quest .steps{display:flex;gap:4px;margin-top:10px}

@@ -1,4 +1,5 @@
-import {SANS, tagTexture} from '../home/paper';
+import {tx} from '../i18n/locale';
+import {SANS, fitFont, tagTexture} from '../home/paper';
 import {recordRoutineAction} from '../life/daily-routine';
 import {homeSurfaceMaterial, nativeBuildingMaterial} from '../home/architecture-surfaces';
 import {gardenRoads, getNativeTreeSpots} from '../home/garden-regions';
@@ -472,7 +473,10 @@ export const park: ZoneBuilder = z => {
   const label = (text: string, x: number, y: number, zz: number, width: number) => {
     const map = tagTexture(T, (c, w, h) => {
       c.fillStyle = '#ead9b4'; c.fillRect(0, 0, w, h); c.strokeStyle = '#916c48'; c.lineWidth = 14; c.strokeRect(8, 8, w - 16, h - 16);
-      c.fillStyle = '#633d2b'; c.font = `700 64px ${SANS}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w / 2, h / 2);
+      const shown = tx(text);
+      c.fillStyle = '#633d2b'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      fitFont(c, shown, 64, 700, SANS, w - 80);
+      c.fillText(shown, w / 2, h / 2);
     });
     const board = mesh('park-stall-sign-fx', new T.BoxGeometry(width, .5, .08), 0xffffff, x, y, zz);
     board.material = z.toon(0xffffff, {map}); board.rotation.y = Math.PI;

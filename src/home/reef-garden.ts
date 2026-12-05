@@ -1,3 +1,4 @@
+import {prepareStream} from './render/stream-warmup';
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {voyageNoise} from '../life/voyage';
@@ -132,6 +133,8 @@ export class ReefGarden {
     const coralMat = new T.MeshStandardMaterial({vertexColors: true, roughness: .94});
     this.resources.add(coralMat);
     for (let i = 0; i < 3; i++) this.add('coral-' + i, coralGeometry(i), coralMat, 128);
+    this.root.visible=false;
+    prepareStream(this.root,()=>{this.root.visible=true;});
     this.invalidate();
   }
   invalidate() { this.key = ''; }

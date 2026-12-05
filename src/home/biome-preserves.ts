@@ -1,3 +1,4 @@
+import {prepareStream} from './render/stream-warmup';
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {preserveLayout,preserveHeight,preserveRects,type PreserveRect} from '../world/expansion';
@@ -7,6 +8,7 @@ import {meadowGroundMaterial,sampleInlandGrassColor} from '../world/terrain-mesh
 import {animalWaterHeight,waterBirdAnchor} from './preserve-water';
 import {disturbAnimalWater} from './water-waves';
 import {valleyWater} from '../zones/lake-water';
+import {trackCanvasText} from '../i18n/canvas-text';
 import {signPostFoot} from '../zones/kit';
 import {climateMaterial} from './climate-material';
 import {detailAt,detailMaterial,PreserveImpostors,WildlifeLod,type Impostor,type PlantPose} from './foliage/preserve-lod';
@@ -29,8 +31,8 @@ import type {FluidVolume,GroundSurface} from '../slime/world';
 export const plantChoices=[['nature-fern','林下蕨'],['nature-bamboo','青竹'],['nature-wisteria','紫藤']] as const;
 const canopy=new Set(['redwood-tree','nature-bamboo','nature-willow']);
 type GrovePlan={asset:string;poses:PlantPose[];sprites?:Impostor[]};
-type GroveUpdate=(camera:T.Vector3,dt:number)=>void;
-interface GroveStreaming {updates:GroveUpdate[];materials:Set<T.Material>}
+type GroveUpdate=(camera:T.Vector3,dt:number,view:T.Frustum,level:number|null,turned:boolean)=>void;
+interface GroveStreaming {builds:(()=>void)[];updates:GroveUpdate[];materials:Set<T.Material>}
 function retirePlants(group:T.Group){
   group.userData.retired=true;
   const materials=new Set<T.Material>(),textures=new Set<T.Texture>();
@@ -67,10 +69,17 @@ async function grove(root:T.Group,id:string,poses:PlantPose[],stream?:GroveStrea
   let scene:T.Group;
   try{scene=await p;}catch(error){if(plants.get(id)===p)plants.delete(id);console.warn('Preserve plant unavailable',id,error);return;}
   if(root.userData.retired||!poses.length)return;
+  const build=()=>installGrove(scene,root,id,poses,stream,sprites);
+  if(stream)stream.builds.push(build);else build();
+}
+function installGrove(scene:T.Group,root:T.Group,id:string,poses:PlantPose[],stream?:GroveStreaming,sprites?:Impostor[]){
   scene.updateMatrixWorld(true);
   const box=new T.Box3().setFromObject(scene),center=box.getCenter(new T.Vector3()),h=Math.max(.01,box.max.y-box.min.y);
   const pose=new T.Object3D(),centered=new T.Matrix4().makeTranslation(-center.x,-box.min.y,-center.z),matrix=new T.Matrix4();
-  const batches:{mesh:T.InstancedMesh;matrices:T.Matrix4[];cones:boolean}[]=[];
+  const batches:{mesh:T.InstancedMesh;matrices:T.Matrix4[];cones:boolean;order:Int32Array}[]=[];
+  const size=box.getSize(new T.Vector3()),sphere=new T.Sphere();
+  // Include the tips of wind-blown leaves and the small movement tolerated between updates.
+  const radius=.5*size.length()/h+.16;
   const copies=new Map<T.Material,T.Material>(),interval={value:new T.Vector2(0,1)};
   const copy=(m:T.Material)=>{
     if(!stream)return m;
@@ -84,37 +93,67 @@ async function grove(root:T.Group,id:string,poses:PlantPose[],stream?:GroveStrea
       climateMaterial(mat,'leaves');
       if(['grass-tuft','tall-grass','meadow-patch','reeds','cattails','nature-bamboo'].includes(id))sway(mat);
     }
-    const batch=new T.InstancedMesh(m.geometry,Array.isArray(m.material)?m.material.map(copy):copy(m.material),poses.length);
+    const material=Array.isArray(m.material)?m.material.map(copy):copy(m.material);
+    const batch=new T.InstancedMesh(m.geometry,material,poses.length);
     batch.name='grove-'+id;batch.userData.cachedPlant=true;
     const matrices:T.Matrix4[]=[];
     poses.forEach((v,i)=>{
       pose.position.set(v.x,v.y,v.z);pose.scale.setScalar(v.height/h);pose.rotation.y=v.yaw;pose.updateMatrix();
       matrix.copy(pose.matrix).multiply(centered).multiply(m.matrixWorld);batch.setMatrixAt(i,matrix);if(stream)matrices.push(matrix.clone());
     });
-    batch.receiveShadow=true;batch.computeBoundingSphere();root.add(batch);
-    if(stream){batch.count=0;batch.visible=false;batches.push({mesh:batch,matrices,cones:id==='redwood-tree'&&m.name==='Cones'});}
+    batch.receiveShadow=true;batch.computeBoundingSphere();batch.computeBoundingBox();root.add(batch);
+    if(!stream && root.userData.stream){
+      batch.visible=false;
+      prepareStream(batch,()=>{batch.visible=true;});
+    }
+    if(stream){
+      // The presence of instanceColor changes the shader key even before the first fade.
+      batch.setColorAt(0,new T.Color());batch.count=0;batch.visible=false;
+      batches.push({mesh:batch,matrices,cones:id==='redwood-tree'&&m.name==='Cones',order:new Int32Array(poses.length).fill(-1)});
+    }
   });
   if(!stream)return;
   const near=sprites?27:14,far=sprites?55:36,color=new T.Color();
-  let age=0,lastX=Infinity,lastZ=Infinity,lastMagic=0;
-  stream.updates.push((cam,dt)=>{
+  const weights=new Float32Array(poses.length),distances=new Float32Array(poses.length);
+  let ready=false,age=0,lastX=Infinity,lastZ=Infinity,lastMagic=0;
+  prepareStream(root,()=>{ready=true;},batches.map(b=>b.mesh));
+  stream.updates.push((cam,dt,view,level,turned)=>{
+    if(!ready)return;
     const signature=poses.reduce((n,p,i)=>n+(i+1)*((p.magic?.burn??0)+2*(p.magic?.frost??0)+(p.magic?.broken?4:0)),0);
-    if(age===1&&signature===lastMagic&&Math.hypot(cam.x-lastX,cam.z-lastZ)<.32)return;
+    if(!turned&&age===1&&signature===lastMagic&&Math.hypot(cam.x-lastX,cam.z-lastZ)<.32)return;
     lastMagic=signature;
     lastX=cam.x;lastZ=cam.z;age=Math.min(1,age+dt*1.65);
-    for(const {mesh} of batches)mesh.count=0;
     for(let i=0;i<poses.length;i++){
-      const p=poses[i],distance=Math.hypot(cam.x-p.x,cam.z-p.z),weight=age*detailAt(distance,near,far);
+      const p=poses[i],distance=distances[i]=Math.hypot(cam.x-p.x,cam.z-p.z);
+      const weight=weights[i]=p.magic?.broken?0:age*detailAt(distance,near,far);
       if(sprites)sprites[i].weight=1-weight;
-      if(p.magic?.broken||weight<=.001)continue;
-      for(const {mesh,matrices,cones} of batches){
-        const coverage=cones?weight*detailAt(distance,9,16):weight;
-        if(coverage<=.001)continue;
-        color.setRGB(coverage,1-(p.magic?.burn??0),1-(p.magic?.frost??0));
-        mesh.setMatrixAt(mesh.count,matrices[i]);mesh.setColorAt(mesh.count++,color);
+      if(weight<=.001)continue;
+      sphere.center.set(p.x,p.y+p.height*.5,p.z);sphere.radius=p.height*radius+.5;
+      if(view.intersectsSphere(sphere))continue;
+      // Reflect the bound about the active water plane to test the mirror with the same frustum.
+      if(level!==null){
+        sphere.center.y=2*level-sphere.center.y;
+        if(view.intersectsSphere(sphere))continue;
       }
+      weights[i]=0;
     }
-    for(const {mesh} of batches){mesh.visible=mesh.count>0;if(mesh.visible){mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor!.needsUpdate=true;}}
+    for(const {mesh,matrices,cones,order} of batches){
+      let moved=false,tinted=false,count=0;
+      const colors=mesh.instanceColor!;
+      for(let i=0;i<poses.length;i++){
+        const p=poses[i],coverage=weights[i]*(cones?detailAt(distances[i],9,16):1);
+        if(coverage<=.001)continue;
+        if(order[count]!==i){mesh.setMatrixAt(count,matrices[i]);order[count]=i;moved=true;}
+        color.setRGB(Math.fround(coverage),Math.fround(1-(p.magic?.burn??0)),Math.fround(1-(p.magic?.frost??0)));
+        if(colors.getX(count)!==color.r||colors.getY(count)!==color.g||colors.getZ(count)!==color.b){
+          mesh.setColorAt(count,color);tinted=true;
+        }
+        count++;
+      }
+      mesh.count=count;mesh.visible=count>0;
+      if(moved)mesh.instanceMatrix.needsUpdate=true;
+      if(tinted)colors.needsUpdate=true;
+    }
   });
 }
 type Live={id:string;key:string;model:WildlifeLod;r:PreserveRect;motes:ReturnType<typeof makeEncounterMotes>;x:number;z:number;baseX:number;baseZ:number;phase:number;contact:number;step:number;flying:boolean};
@@ -134,7 +173,34 @@ export class BiomePreserves {
  private fields:(()=>void)[]=[];
  private plotSites:{r:PreserveRect;i:number;name:string;x:number;z:number}[]=[];
  private mote=makeMoteTexture();private time=0;
- constructor(private ctx:any,private life:LifeData,private save:()=>void,private toast:(s:string)=>void){ctx.scene.add(this.root);this.sync();}
+ private viewMatrix=new T.Matrix4();private lastView=new T.Matrix4();private lastPlane:number|null=null;
+ private drawGroves=(camera:T.PerspectiveCamera,view:T.Frustum,level:number|null,dt:number)=>{
+   const matrix=this.viewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+   const changed=!matrix.equals(this.lastView)||level!==this.lastPlane;
+   this.lastView.copy(matrix);this.lastPlane=level;
+   const cam=camera.position;
+   for(const r of this.rects){
+     if(r.biome==='trail')continue;
+     const d=Math.hypot(cam.x-T.MathUtils.clamp(cam.x,r.minX,r.maxX),cam.z-T.MathUtils.clamp(cam.z,r.minZ,r.maxZ));
+     if(d<105&&!this.chunks.has(r.biome))this.load(r);
+     const chunk=this.chunks.get(r.biome);
+     if(chunk){
+       chunk.visible=!!chunk.userData.fixturesReady&&d<(chunk.visible?78:62);
+       chunk.userData.away=d>105?(chunk.userData.away??0)+dt:0;
+       if(d>135||chunk.userData.away>12)this.unload(r.biome);
+     }
+   }
+   const deadline=performance.now()+.65;
+   for(const group of this.chunks.values()){
+     const stream:GroveStreaming=group.userData.stream;
+     if(stream.builds.length&&performance.now()<deadline)stream.builds.shift()!();
+     if(!group.userData.fixturesReady)continue;
+     for(const update of stream.updates)update(camera.position,dt,view,level,changed);
+   }
+   this.horizon?.update();
+   return this.chunks.size>0;
+ };
+ constructor(private ctx:any,private life:LifeData,private save:()=>void,private toast:(s:string)=>void){ctx.scene.add(this.root);ctx.pipeline.prepareGroves=this.drawGroves;this.sync();}
  sync(){
    const tiles=this.life.home?.expansions??[],sig=tiles.map(t=>t.id).join(',');
    if(sig===this.signature)return;this.signature=sig;
@@ -239,9 +305,9 @@ export class BiomePreserves {
    this.layouts.set(r.biome,plans);
  }
  private load(r:PreserveRect){
-   const group=new T.Group();this.chunks.set(r.biome,group);this.root.add(group);
+   const group=new T.Group();group.visible=false;this.chunks.set(r.biome,group);this.root.add(group);
    const cx=(r.minX+r.maxX)/2,cz=(r.minZ+r.maxZ)/2;
-   const stream:GroveStreaming={updates:[],materials:new Set()};group.userData.stream=stream;
+   const stream:GroveStreaming={builds:[],updates:[],materials:new Set()};group.userData.stream=stream;
    for(const plan of this.layouts.get(r.biome)??[])void grove(group,plan.asset,plan.poses,stream,plan.sprites);
    if(r.biome==='redwoods'){
      const bark=homeSurfaceMaterial('bark',0x896a4e);
@@ -261,6 +327,7 @@ export class BiomePreserves {
      group.add(stones);
      this.sign(group,r,plot.name,plot.x-2.8,plot.z-2.9);
    }
+   prepareStream(group,()=>{group.userData.fixturesReady=true;});
  }
  private herd(r:PreserveRect,animals:readonly string[],silhouettes:Impostor[]){
    const cx=(r.minX+r.maxX)/2,cz=(r.minZ+r.maxZ)/2,rand=rng('herd-'+r.biome);
@@ -279,8 +346,12 @@ export class BiomePreserves {
    const y = ground(x,z), top = y + .88;
    const foot = signPostFoot(ground,x,z,0,.045,.055);
    const c=document.createElement('canvas');c.width=384;c.height=94;const g=c.getContext('2d')!;
-   g.fillStyle='#546b58';g.fillRect(0,0,384,94);g.strokeStyle='#d3bd89';g.lineWidth=3;g.strokeRect(6,6,372,82);g.font='36px SimSun,serif';g.textAlign='center';g.fillStyle='#fff2d5';g.fillText(label,192,60);
    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+   const stopTracking=trackCanvasText(t, label, shown => {
+     g.clearRect(0,0,384,94);g.fillStyle='#546b58';g.fillRect(0,0,384,94);g.strokeStyle='#d3bd89';g.lineWidth=3;g.strokeRect(6,6,372,82);
+     g.font='36px SimSun,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff2d5';g.fillText(shown,192,47);
+   });
+   t.addEventListener('dispose',stopTracking);
    const timber=homeSurfaceMaterial('timber',0x896948),lettering=new T.MeshBasicMaterial({map:t});
    const post=new T.Mesh(new T.BoxGeometry(.09,top-foot,.11),timber);
    post.position.set(x,(top+foot)/2,z);post.name='preserve-sign-support';
@@ -291,19 +362,12 @@ export class BiomePreserves {
    const group=this.chunks.get(id);if(!group)return;
    for(const plan of this.layouts.get(id)??[])for(const p of plan.sprites??[])p.weight=1;
    const stream:GroveStreaming=group.userData.stream;
-   stream.materials.forEach(m=>m.dispose());stream.updates.length=0;
+   stream.materials.forEach(m=>m.dispose());stream.updates.length=0;stream.builds.length=0;
    retirePlants(group);this.chunks.delete(id);
  }
  update(pos:readonly number[],dt:number){
    this.time+=dt;breeze.value=this.time;wind.value=this.ctx.weather.wind;
    const cam:T.Vector3=this.ctx.camera.position;
-   for(const r of this.rects){
-     if(r.biome==='trail')continue;
-     const d=Math.hypot(cam.x-T.MathUtils.clamp(cam.x,r.minX,r.maxX),cam.z-T.MathUtils.clamp(cam.z,r.minZ,r.maxZ));
-     if(d<62&&!this.chunks.has(r.biome))this.load(r);else if(d>78)this.unload(r.biome);
-     const stream:GroveStreaming|undefined=this.chunks.get(r.biome)?.userData.stream;
-     stream?.updates.forEach(update=>update(cam,dt));
-   }
    for(const a of this.wildlife){const r=a.r;
      const d=Math.hypot(pos[0]-a.x,pos[2]-a.z);
      if(d>3)a.phase+=dt*.22;
@@ -326,7 +390,6 @@ export class BiomePreserves {
      a.model.update(viewDistance,dt,d<=3?'notice':fly?'fly':water.swim?'swim':'walk');
      if(viewDistance<36)a.motes.update(this.time,dt,d);else a.motes.points.visible=false;
    }
-   this.horizon?.update();
  }
  spots():Interactable[]{
    return this.wildlife.map(a=>({id:a.key,position:[a.x,a.model.group.position.y,a.z],radius:3,prompt:()=>({title:RANCH_SPECIES_MAP[a.id].name,sub:'赠送'+ITEMS[RANCH_SPECIES_MAP[a.id].favoriteItem].name+'结识'}),act:()=>{

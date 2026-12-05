@@ -1,3 +1,4 @@
+import {prepareStream} from '../render/stream-warmup';
 import * as T from 'three';
 import type {Box,Vec} from '../../slime/types';
 import {record, type LifeData} from '../../life/state';
@@ -30,6 +31,7 @@ interface EcologyHost {
 type Station = {species:EcologySpecies; point:EcologyPoint; phase:number};
 type Anchor = {x:number;y:number;z:number};
 interface Sighting {
+  previous?:Sighting;
   station:Station; anchor:Anchor; models:EcologyModel[]; group:T.Group;
   far:boolean; pending:boolean; elapsed:number; visibleFor:number;
 }
@@ -127,13 +129,17 @@ export class ArchipelagoEcology {
     const sighting=this.active.get(id);
     if(!sighting)return;
     this.active.delete(id);
+    this.release(sighting);
+  }
+  private release(sighting:Sighting){
+    if(sighting.previous)this.release(sighting.previous);
     sighting.group.removeFromParent();
     for(const model of sighting.models)model.dispose();
   }
   private begin(station:Station,anchor:Anchor,far:boolean,time:number,schoolSize:number) {
     const {species}=station, generation=this.generation,group=new T.Group();
     group.name='ecology-'+species.id;group.userData.species=species.id;
-    const sighting={station,anchor,far,group,models:[],pending:true,elapsed:0,visibleFor:0};
+    const sighting:Sighting={station,anchor,far,group,models:[],pending:true,elapsed:0,visibleFor:0,previous:this.active.get(species.id)};
     this.active.set(species.id,sighting);
     Promise.allSettled(Array.from({length:species.motion==='school'?schoolSize:1},
       (_,i)=>this.modelPool.create(species,far,station.phase+i*.77))).then(results=>{
@@ -145,9 +151,10 @@ export class ArchipelagoEcology {
         }
         return;
       }
-      Object.assign(sighting,{models,pending:false});
+      Object.assign(sighting,{models});
       for(const model of models){model.root.visible=false;group.add(model.root);}
       this.root.add(group);
+      prepareStream(group,()=>{sighting.pending=false;});
     });
   }
   private scan(t:number,pos:Vec,quality:number) {
@@ -184,7 +191,7 @@ export class ArchipelagoEcology {
       if(old?.pending){pending++;continue;}
       if(old&&old.far===far)continue;
       if(pending>=3)continue;
-      if(old)this.remove(s.id);
+      // Keep the previous animal visible while its replacement links.
       pending++;
       this.begin(station,anchor,far,t,quality<.5?2:3);
     }
@@ -330,8 +337,12 @@ export class ArchipelagoEcology {
     camera.getWorldPosition(this.lastCamera);camera.getWorldDirection(this.look);
     let discovery:EcologySpecies|undefined,seenDistance=Infinity;
     for(const sighting of this.active.values()){
-      if(sighting.pending)continue;
+      if(sighting.pending){
+        if(sighting.previous)this.pose(sighting.previous,dt,t,pos);
+        continue;
+      }
       const distance=this.pose(sighting,dt,t,pos);
+      if(sighting.previous){this.release(sighting.previous);sighting.previous=undefined;}
       const model=sighting.models.find(model=>model.root.visible),s=sighting.station.species;
       if(!watch||!model?.detailed||ecologySeen(this.host.life,s))continue;
       const target=model.root.position;
@@ -358,7 +369,8 @@ export class ArchipelagoEcology {
   }
   get snapshot() {
     return this.stations.map(({species,point})=>{
-      const a=this.active.get(species.id);
+      const current=this.active.get(species.id);
+      const a=current?.previous??current;
       const actors=a?.models.filter(model=>model.root.visible).length??0;
       return {id:species.id,point,active:actors>0,anchor:a?.anchor,far:a?.far,actors};
     });

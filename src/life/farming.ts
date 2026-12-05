@@ -5,6 +5,13 @@ import {addItem, record, takeItem, type LifeData, type PlotState} from './state'
  * WATER_MS (water element: twice as long). Weeds may sprout when watered and halve growth until burnt (fire).
  * `watered` is when the soil dries; `grown` is growth banked up to the last watering.
  */
+export function giftStarterSeeds(life:LifeData){
+ // Version 1 only covered five crops. Keep old inventory and grant the full pack once.
+ if(life.records['gift-seeds']>=2)return false;
+ for(const seed of Object.keys(CROPS))addItem(life,seed,5);
+ life.records['gift-seeds']=2;
+ return true
+}
 export const WATER_MS = 10 * 60_000, WITHER_MS = 24 * 3600_000, WEED_CHANCE = .15;
 export const PLOT_IDS = [1, 2, 3].flatMap(t => [0, 1, 2].map(r => `farm-${t}-${r}`));
 export type PlotPhase = 'empty' | 'sprout' | 'growing' | 'ripe' | 'withered';
@@ -45,6 +52,26 @@ export function burnWeeds(life: LifeData, plot: string, now: number) {
 export function harvest(life: LifeData, plot: string, now: number, rand: () => number): {item: string; n: number} | null {
   const p = life.plots[plot], ph = phase(p, now); if (!p || (ph !== 'ripe' && ph !== 'withered')) return null;
   life.plots[plot] = null; if (ph === 'withered') return {item: 'withered', n: 0};
-  const s = spec(p), n = s.yield[0] + Math.floor(rand() * (s.yield[1] - s.yield[0] + 1));
+  decideGiant(life,p,now,rand);life.plots[plot]=afterPicking(p,now);
+  const s = spec(p), n = (s.yield[0] + Math.floor(rand() * (s.yield[1] - s.yield[0] + 1)))*(p.giantKg?3:1);
   addItem(life, s.crop, n); record(life, s.crop, n); return {item: s.crop, n};
+}
+
+export const stages=['播种','萌芽','幼苗','生长','孕育','成熟','枯萎'];
+export function stage(p:PlotState,t:number){
+ if(phase(p,t)==='withered')return 6;
+ const g=growth(p,t);return [0.05,.2,.4,.65,1].filter(x=>g>=x).length;
+}
+export function estimate(p:PlotState,t:number){
+ return Math.ceil((1-growth(p,t))*CROPS[p.crop].growMs/rateOf(p,t)/1000);
+}
+export function decideGiant(l:LifeData,p:PlotState,t:number,rand=Math.random){
+ if(!['seed-corn','seed-cabbage'].includes(p.crop)||p.giantKg!==undefined||phase(p,t)!=='ripe')return false;
+ p.giantKg=(p.fertility??0)>=.5&&p.pollinated&&rand()<(p.variant==='rare'?.25:.1)?Math.round(100+rand()*240)/10:0;
+ if(p.giantKg){const id='giant-'+p.crop;l.records[id]=Math.max(l.records[id]??0,p.giantKg);l.records[id+'-first']??=t}
+ return true;
+}
+export function afterPicking(p:PlotState,t:number):PlotState|null{
+ if(p.crop!=='seed-tomato'||(p.round??1)>=3)return null;
+ return {crop:p.crop,planted:t,grown:CROPS[p.crop].growMs*.6,round:(p.round??1)+1,wetFrom:t,watered:Math.max(t,p.watered),fertility:p.fertility};
 }

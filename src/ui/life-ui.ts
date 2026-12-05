@@ -30,7 +30,8 @@ import {ecologyById, ecologyCatalog, ecologyKinds, ecologySeen, ecologyZones, tr
 import '../home/ecology/ecology.css';
 import {handIcon, iconFromLegacy} from './hand-icons';
 
-export type JournalTab = 'home' | 'museum' | 'ranch' | 'artisan' | 'dex' | 'fish' | 'ecology';
+import {starJournal} from '../star/journal';
+export type JournalTab = 'space' | 'aliens' | 'home' | 'museum' | 'ranch' | 'artisan' | 'dex' | 'fish' | 'ecology';
 type DexFilter = 'all' | 'found' | 'missing';
 
 export interface LifeUIContext {
@@ -310,11 +311,13 @@ export class LifeUI {
         <button class="d-tab ${this.dexTab === 'artisan' ? 'on' : ''}" data-swatch="terra" data-dextab="artisan">${handIcon('artisan', {size: 15})} 工坊集市</button>
         <button class="d-tab ${this.dexTab === 'fish' ? 'on' : ''}" data-swatch="teal" data-dextab="fish">${handIcon('fish', {size: 15})} 凝露鱼谱</button>
         <button class="d-tab ${this.dexTab === 'ecology' ? 'on' : ''}" data-swatch="sage" data-dextab="ecology">${handIcon('ecology', {size: 15})} 生态观察</button>
+        <button class="d-tab ${this.dexTab==='space'?'on':''}" data-dextab="space">✦ 星球采集物</button><button class="d-tab ${this.dexTab==='aliens'?'on':''}" data-dextab="aliens">✧ 星球生物</button>
         <button class="d-tab ${this.dexTab === 'dex' ? 'on' : ''}" data-swatch="terra" data-dextab="dex">${handIcon('codex', {size: 15})} 全图鉴</button>
       </div>
       <div class="dex-meta"><span>Lv.${home.level} · ${shellSm} ${life.coins} · <span class="key">B</span> 合上</span><button type="button" class="close dex-close" data-dex-close aria-label="合上手账">✕</button></div>
     </header>`;
 
+    if(this.dexTab==='space'||this.dexTab==='aliens'){el.innerHTML=header;starJournal(el,life,this.dexTab==='aliens');return}
     if (this.dexTab === 'ecology') {
       const tracked = trackedEcology(), count = ecologyCatalog.filter(s => ecologySeen(life, s)).length;
       const groups = Object.entries(ecologyKinds).map(([kind, label]) => {
@@ -562,7 +565,7 @@ export class LifeUI {
 
     const overviewHtml = this.dexTab === 'dex' ? (() => {
       const ov = codexOverview(saveData);
-      const catsHtml = ov.categories.map(c => `<div class="codex-cat">
+      const catsHtml = ov.categories.map(c => `<div class="codex-cat">${c.id==='space'||c.id==='aliens'?'<button data-dextab="'+c.id+'">查看图鉴</button>':''}
         <div class="cc-top"><span>${iconFromLegacy(c.icon, {size: 15})} ${c.name}</span><b>${c.found}/${c.total}</b></div>
         <div class="bar-track"><i style="width:${c.percent}%"></i></div>
       </div>`).join('');
@@ -574,7 +577,7 @@ export class LifeUI {
       ].join('');
       return `<section class="codex-overview">
         <div class="lv-bar">
-          <div><strong>全图鉴总收集度 · ${ov.totalFound} / ${ov.totalItems}（${ov.totalPercent}%）</strong><small>涵盖史书、历史人物、生态、鱼谱、深海、作物、食谱、工坊、牧场与遗物</small></div>
+          <div><strong>全图鉴总收集度 · ${ov.totalFound} / ${ov.totalItems}（${ov.totalPercent}%）</strong><small>涵盖史书、历史人物、生态、鱼谱、深海、作物、食谱、工坊、牧场、遗物和星球图鉴</small></div>
           <div class="bar-track wc-ribbon-bar"><i style="width:${ov.totalPercent}%"></i></div>
         </div>
         <div class="codex-cats">${catsHtml}</div>
@@ -592,7 +595,7 @@ export class LifeUI {
 
     const sections: [ItemKind, string, string][] = [
       ['crop', '收成与稀缺花卉', '梯田、果园与自建农田培育（支持元素刀光反应）'],
-      ['food', '凝露食谱料理', '公园门口凝露小厨切火属性（2）烹饪 · 食用获 15 分钟生活 Buff'],
+      ['food', '凝露食谱料理', '靠近凝露小厨选菜引火 · 食用增益 15 分钟，精制 20 分钟'],
       ['artisan', '手工工坊制品', '水磨坊 / 茶坊 / 酿造桶 / 窑炉 / 蜂箱 / 腌渍缸 / 织布机'],
       ['animal_product', '牧场与鱼塘产出', '收养动物每日馈赠与生态鱼塘鱼籽'],
       ['fish', '凝露鱼谱', '六类水域 · 共 64 项'],
@@ -616,9 +619,11 @@ export class LifeUI {
           return `<div class="cell ${e ? '' : 'unknown'}" data-dex-cell data-dex-found="${e ? '1' : '0'}" data-dex-text="${esc(i.name + ' ' + clue)}" title="${esc(clue)}">${image}<span>${e ? i.name : '？？？'}</span><small>${clue}</small>${e ? `<small>${e.n} 次 · 最大 ${e.best ?? '—'} cm ${(e.best ?? 0) >= trophySize(i.id) ? '♛ 皇冠' : ''}${e.starlight ? ' ✧星光' : ''}</small><small>初获 ${new Date(e.first).toLocaleDateString('zh-CN')}</small>` : ''}</div>`;
         }
         const buff = k === 'food' ? FOOD_BUFFS[i.id]?.label : undefined;
+        const giantKey='giant-'+i.id.replace(/^crop-/,'seed-');
+        const giant=k==='crop'&&life.records[giantKey]?`<small>巨型纪录 ${Number(life.records[giantKey])} kg · ${new Date(life.records[giantKey+'-first']).toLocaleDateString('zh-CN')}</small>`:'';
         const metaText = buff ? `${i.name} ${buff} ${i.desc}` : `${i.name} ${i.desc}`;
         return e
-          ? `<div class="cell" data-dex-cell data-dex-found="1" data-dex-text="${esc(metaText)}" title="${esc(i.desc)}"><b>${i.icon}</b><span>${i.name}</span><small>×${e.n}${n ? ` · 背包 ${n}` : ''}${buff ? ` · ${buff}` : ''}</small></div>`
+          ? `<div class="cell" data-dex-cell data-dex-found="1" data-dex-text="${esc(metaText)}" title="${esc(i.desc)}"><b>${i.icon}</b><span>${i.name}</span><small>×${e.n}${n ? ` · 背包 ${n}` : ''}${buff ? ` · ${buff}` : ''}</small>${giant}</div>`
           : `<div class="cell unknown" data-dex-cell data-dex-found="0" data-dex-text="${esc(metaText)}" title="${esc(i.desc)}"><b>？</b><span>？？？</span><small>${buff ? esc(buff) : '&nbsp;'}</small></div>`;
       }).join('')}</div></section>`,
     ).join('');

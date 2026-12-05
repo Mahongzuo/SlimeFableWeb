@@ -28,8 +28,8 @@ test('old saves, midnight victory, concurrent first rewards and export/import pr
   const date=beijingDay(Date.parse('2026-12-02T15:59:59Z')),after=beijingDay(Date.parse('2026-12-02T16:00:01Z'));
   const initial=original.life.coins;
   assert.equal(formJournal(original.life).selected,'slime');
-  assert.deepEqual(finishVictory(original.life,date,'phoebe',13),{unlock:true,shells:15});
-  assert.deepEqual(finishVictory(original.life,date,'phoebe',11),{unlock:false,shells:0});
+  assert.deepEqual(finishVictory(original.life,date,'phoebe',13),{firstWin:true,shells:15});
+  assert.deepEqual(finishVictory(original.life,date,'phoebe',11),{firstWin:false,shells:0});
   finishVictory(other.life,date,'phoebe',12);
   finishVictory(other.life,date,'guardian',9);
   let merged=mergeSaveData(original,other);
@@ -38,11 +38,11 @@ test('old saves, midnight victory, concurrent first rewards and export/import pr
   const book=formJournal(merged.life);
   assert.equal(book.wins.phoebe,2);assert.equal(book.fastest.phoebe,11);
   assert.equal(claimed(book,after,'phoebe'),false);
-  assert.deepEqual(finishVictory(merged.life,after,'phoebe',16),{unlock:false,shells:15});
+  assert.deepEqual(finishVictory(merged.life,after,'phoebe',16),{firstWin:false,shells:15});
   book.selected='guardian';
   const restored=migrateAndSanitizeSave(JSON.parse(JSON.stringify(merged))).data;
   assert.deepEqual(restored.life.forms,book);
-  assert.equal(readJournal({selected:'guardian',visits:{guardian:{district:'constructor',index:0,found:true}}} as any).selected,'slime');
+  assert.equal(readJournal({selected:'guardian',visits:{guardian:{district:'constructor',index:0,found:true}}} as any).selected,'guardian');
 });
 
 import {arts,rewards,saveKit,equipped,validKit,profiles} from '../src/home/forms/loadout';

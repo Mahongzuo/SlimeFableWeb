@@ -1,3 +1,5 @@
+import {onLocale, tx} from '../i18n/locale';
+
 const compassArrows = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'] as const;
 
 export function formatCompassBearing(
@@ -68,6 +70,8 @@ export class VoyageControls {
     this.el.hidden = true;
     this.el.setAttribute('aria-label', '史莱姆号航海');
     this.info.className = 'voyage-readout';
+    this.info.setAttribute('data-i18n-skip', '');
+    onLocale(() => { if (this.info.dataset.zh) this.info.textContent = tx(this.info.dataset.zh); });
     this.row.className = 'voyage-actions';
     this.el.append(this.info, this.row, this.guide);
     document.body.append(this.el);
@@ -148,7 +152,7 @@ export class VoyageControls {
     labels?: Partial<Record<'land' | 'recall', string>>,
   ) {
     this.el.hidden = false;
-    if (this.info.textContent !== info) this.info.textContent = info;
+    if (this.info.dataset.zh !== info) { this.info.dataset.zh = info; this.info.textContent = tx(info); }
     for (const [id, b] of this.buttons) b.hidden = id !== 'help' && !ids.includes(id);
     const walking = mode === 'deck';
     for (const [id, name] of [
@@ -156,15 +160,15 @@ export class VoyageControls {
       ['KeyS', walking ? '后退' : '倒航'], ['helm', walking ? '掌舵 F' : '松舵 F'],
     ]) {
       const btn = this.buttons.get(id)!;
-      if (btn.textContent !== name) btn.textContent = name;
+      if (btn.dataset.zh !== name) { btn.dataset.zh = name; btn.textContent = name; }
     }
     const landBtn = this.buttons.get('land')!;
     const landText = labels?.land ?? '靠港结算 H';
-    if (landBtn.textContent !== landText) landBtn.textContent = landText;
+    if (landBtn.dataset.zh !== landText) { landBtn.dataset.zh = landText; landBtn.textContent = landText; }
     landBtn.classList.toggle('ready', ids.includes('land'));
     const recallBtn = this.buttons.get('recall')!;
     const recallText = labels?.recall ?? '召回结算 H';
-    if (recallBtn.textContent !== recallText) recallBtn.textContent = recallText;
+    if (recallBtn.dataset.zh !== recallText) { recallBtn.dataset.zh = recallText; recallBtn.textContent = recallText; }
     recallBtn.classList.toggle('ready', ids.includes('recall'));
     for (const [id, txt] of [
       ['port', port],
@@ -172,7 +176,7 @@ export class VoyageControls {
     ])
       if (txt) {
         const b = this.buttons.get(id)!;
-        b.textContent = txt;
+        if (b.dataset.zh !== txt) { b.dataset.zh = txt; b.textContent = txt; }
         b.classList.toggle('ready', txt.includes('可命中'));
       }
   }

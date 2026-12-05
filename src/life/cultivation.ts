@@ -1,6 +1,6 @@
 import {changeShells} from './shell-wallet';
 import {CROP_LIST, CROP_META, CROPS, ITEMS, type CropCategory} from './catalog';
-import {growth, phase, water, WATER_MS} from './farming';
+import {decideGiant, afterPicking, growth, phase, water, WATER_MS} from './farming';
 import {addItem, ensureHome, record, type LifeData, type PlotState} from './state';
 
 export const SPRINKLER_CHARGE_MS = 12 * 3600_000;
@@ -309,7 +309,9 @@ export function harvestEnhanced(
   const s = CROPS[p.crop];
   if (!s) return null;
   const baseN = s.yield[0] + Math.floor(rand() * (s.yield[1] - s.yield[0] + 1));
-  const n = baseN + (rare ? 1 : 0) + fertileBonus + Math.max(0, extraYield);
+  decideGiant(life,p,now,rand);
+  life.plots[plotId]=afterPicking(p,now);
+  const n = (baseN + (rare ? 1 : 0) + fertileBonus + Math.max(0, extraYield))*(p.giantKg?3:1);
   addItem(life, s.crop, n);
   record(life, s.crop, n);
   const bonusCoins = rare ? Math.round((ITEMS[s.crop]?.price ?? 6) * 1.5) : 0;

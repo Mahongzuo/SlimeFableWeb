@@ -28,6 +28,26 @@ export function studioCapabilities(itemId:string) {
     cabin:['cedar','alpine','shed'].includes(o.id),ridge:o.id==='cedar',animal:o.category==='animal'};
 }
 
+/** Apply the shared inspector's metre, rotation and cabin controls in either world. */
+export function editModel(def:BuildItemDef, current:PlacedProp, value:Record<string,unknown>):PlacedProp {
+  const p={...current},cap=studioCapabilities(p.itemId),limits=studioDimensionLimits(def,p);
+  for(const key of ['width','depth','ridgeRise','yaw','scale'] as const){
+    const n=value[key];
+    if(typeof n!=='number'||!Number.isFinite(n))continue;
+    if((key==='width'||key==='depth')&&!cap?.dimensions || key==='ridgeRise'&&!cap?.ridge)continue;
+    if(key==='yaw')p.yaw=n;
+    else if(key==='width')p.width=Math.max(limits.minWidth,Math.min(limits.maxWidth,n));
+    else if(key==='depth')p.depth=Math.max(limits.minDepth,Math.min(limits.maxDepth,n));
+    else p[key]=Math.max(key==='scale'?.2:.35,Math.min(4,n));
+  }
+  if(cap?.cabin){
+    if(value.wood==='cedar'||value.wood==='dark'||value.wood==='pale')p.wood=value.wood;
+    if(typeof value.deck==='boolean')p.deck=value.deck;
+    if(typeof value.chimney==='boolean')p.chimney=value.chimney;
+  }
+  return p;
+}
+
 export function studioDimensionLimits(def:BuildItemDef, prop?:Partial<ModelProp>){
   const dims=propDimensions(def,prop);
   // Legacy gates and existing customised buildings keep their actual metres in the inspector.

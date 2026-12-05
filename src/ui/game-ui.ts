@@ -17,6 +17,8 @@ import {elements} from '../slime/elements';
 import type {SlimeCharacter} from '../slime/character';
 import {mountSlimeHud} from './slime-hud';
 import {getGuideSections} from './guide-catalog';
+import {languageField} from '../i18n/ui';
+import {locale, onLocale, setLocale, type Locale} from '../i18n/locale';
 export interface SaveManagerSummary {
   version: number;
   bytes: number;
@@ -134,6 +136,7 @@ export class GameUI {
             <button class="qm-item" role="menuitem" data-act="dex"><span class="key">B</span><span class="qm-text"><b>${handIcon('journal', {size: 15})} 家园手账</b><small>日常 · 图鉴 · 账本</small></span></button>
             <button class="qm-item" role="menuitem" data-act="save-mgr"><span class="key">${handIcon('save', {size: 14})}</span><span class="qm-text"><b>存档管理</b><small>备份 · 导出 · 导入</small></span></button>
             <div class="qm-sep" role="separator"></div>
+            <div class="qm-locale">${languageField()}</div>
             ${desktopGame ? '<button class="qm-item" role="menuitem" data-act="desktop-fullscreen"><span class="key">F11</span><span class="qm-text"><b>切换全屏</b><small>全屏 / 窗口</small></span></button>' : ''}
             <button class="qm-item" role="menuitem" data-act="pause"><span class="key">Esc</span><span class="qm-text"><b>${handIcon('gear', {size: 15})} 暂停菜单</b><small>画质 · 复位 · 标题</small></span></button>
           </div>
@@ -149,6 +152,7 @@ export class GameUI {
       <button class="icon-btn immersive-peek" data-act="immersive" title="恢复显示界面 (F3)"><span class="key">F3</span>显示UI</button>
       <button type="button" data-act="interact" class="prompt card hidden"></button><div class="toast card"></div><div class="layer-panel"></div>`;
     document.body.appendChild(root);
+    onLocale(() => this.root.querySelectorAll<HTMLSelectElement>('[data-locale]').forEach(el => { el.value = locale(); }));
     this.hudEl = this.$('.hud'); this.promptEl = this.$('.prompt'); this.keysEl = this.$('.keys');
     this.helpBtnEl = this.$('.hud-buttons [data-act="guide"]');
     this.quickMenuBtnEl = this.$('.hud-buttons [data-act="quick-menu"]');
@@ -238,7 +242,9 @@ export class GameUI {
         });
         return;
       }
-      const t = target as HTMLSelectElement; if(t.hasAttribute('data-clock')){
+      const t = target as HTMLSelectElement;
+      if (t.dataset.locale !== undefined) { setLocale(t.value as Locale); return; }
+      if(t.hasAttribute('data-clock')){
         const hour=this.root.querySelector<HTMLSelectElement>('[data-clock="hour"]')!;
         const minute=this.root.querySelector<HTMLSelectElement>('[data-clock="minute"]')!;
         this.h.setTime(Number(hour.value)*60+Number(minute.value));
@@ -268,7 +274,7 @@ export class GameUI {
       <h1>${slimeMark}史莱姆寓言</h1><p class="tagline">一小团果冻，穿过每一个“今天”。</p>
       <div class="today-card card grain"><i class="wc-tape t-tr t-ochre" aria-hidden="true"></i><h3>今天的档案</h3><p>${line}</p><div class="years">${chapters.map(c => `<span class="year-chip"><i style="background:${c.palette[0]}"></i>${c.year}</span>`).join('')}</div></div>
       <div class="title-actions"><button class="btn primary wax" data-act="start" ${info.ready ? '' : 'disabled'}>${info.ready ? '进入家园' : '史莱姆正在醒来…'}<span class="key">Enter</span></button><button class="btn" data-act="guide">${handIcon('book', {size: 17})}玩法教程</button><button class="btn" data-act="book">${handIcon('journal', {size: 17})}打开史书<span class="key">J</span></button><button class="btn" data-act="save-mgr">${handIcon('save', {size: 17})}存档管理</button></div>
-      <div class="title-foot"><label>画质 <select data-quality>${(['auto', 'low', 'medium', 'high', 'ultra'] as QualitySetting[]).map(q => `<option value="${q}" ${info.quality === q ? 'selected' : ''}>${PRESET_NAMES[q]}</option>`).join('')}</select></label>${this.styleSelect()}${this.weatherSelect()}<span data-sky-status>${this.skyStatus}</span></div>
+      <div class="title-foot"><label>画质 <select data-quality>${(['auto', 'low', 'medium', 'high', 'ultra'] as QualitySetting[]).map(q => `<option value="${q}" ${info.quality === q ? 'selected' : ''}>${PRESET_NAMES[q]}</option>`).join('')}</select></label>${languageField()}${this.styleSelect()}${this.weatherSelect()}<span data-sky-status>${this.skyStatus}</span></div>
       ${this.audioSettings()}
     </div></section>`;
   }
@@ -336,8 +342,14 @@ export class GameUI {
       this.prompt(null);
     }
   }
+  private paintHud(sel: string, text: string) {
+    const el = this.$(sel);
+    if (el.dataset.zh === text) return;
+    el.dataset.zh = text;
+    el.textContent = text;
+  }
   hud(s: HudInfo) {
-    this.$('#hud-day').textContent = s.day; this.$('#hud-sub').textContent = s.sub; this.$('#hud-objective').textContent = s.objective;
+    this.paintHud('#hud-day', s.day); this.paintHud('#hud-sub', s.sub); this.paintHud('#hud-objective', s.objective);
     this.$('#hud-shards').textContent = String(s.shards); this.$('#hud-total').textContent = ' / ' + s.total;
     this.root.style.setProperty('--accent', elements[s.element].color);
     this.setCrosshair(s.aiming, s.aimReady !== false, !!s.aimRecoil);
@@ -384,6 +396,7 @@ export class GameUI {
       <button class="btn" data-act="save-mgr">${handIcon('save', {size: 17})}存档管理与备份</button>
       <button class="btn" data-act="respawn">${handIcon('compass', {size: 17})}回到广场</button>
       <div class="row" style="margin:4px 0">画质 <select data-quality class="wc-select">${(['auto', 'low', 'medium', 'high', 'ultra'] as QualitySetting[]).map(q => `<option value="${q}" ${quality === q ? 'selected' : ''}>${PRESET_NAMES[q]}</option>`).join('')}</select>${preset ? `<small style="margin-left:8px;color:var(--ink-3)">当前 ${preset}</small>` : ''}</div>
+      <div class="row" style="margin:2px 0">${languageField()}</div>
       <div class="row" style="margin:2px 0;flex-wrap:wrap">${this.styleSelect()}${this.weatherSelect()}</div>
       ${this.audioSettings()}
       <button class="btn ghost small" data-act="title">返回标题</button></div></div></div>`);

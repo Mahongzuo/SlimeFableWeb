@@ -28,7 +28,7 @@ export function drawOutfit(body:HTMLElement,foot:HTMLElement,editor:Editor,book:
   const select=el('select');select.setAttribute('aria-label','装配形态');
   for(const id of ELEMENT_ORDER)select.add(new Option(elements[id].name+'系史莱姆','slime-'+id));
   for(const id of fighters){
-    const opt=new Option(names[id]+(book.wins[id]?'':' · 未解锁'),id);opt.disabled=!book.wins[id];select.add(opt);
+    select.add(new Option(names[id],id));
   }
   select.value=p;select.onchange=()=>{editor.profile=select.value as Profile;editor.source=undefined;redraw();};
   const top=el('div','','outfit-profile'),reset=button('恢复本套默认',()=>{editor.draft[p]={};redraw();});
@@ -65,7 +65,7 @@ export function drawOutfit(body:HTMLElement,foot:HTMLElement,editor:Editor,book:
     b.setAttribute('aria-pressed',String(!current));body.append(b);
     if(slot==='Q'){footer();return;}
   }
-  const source=slot==='Q'?p as typeof fighters[number]:editor.source??current?.owner??fighters.find(id=>book.wins[id])??'phoebe';
+  const source=slot==='Q'?p as typeof fighters[number]:editor.source??current?.owner??'phoebe';
   if(slot!=='Q'){
     const tabs=el('div','','outfit-sources');
     for(const id of fighters){

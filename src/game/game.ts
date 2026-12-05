@@ -1,3 +1,6 @@
+import {giftStarterSeeds} from '../life/farming';
+import {createBoostControl} from '../meadow/boost';
+import {meadowFrame} from '../meadow/panel';
 import {riverDistance} from '../home/waterway';
 import {ExplorationAudio} from '../audio/exploration';
 import {playCombatCue,playCue} from '../audio/effects';
@@ -113,6 +116,7 @@ export class Game {
   private hudTimer = 0; private doorLatch = new Set<number>(); private T: any;
 
   constructor(private app: any) {
+    if(giftStarterSeeds(this.save.data.life))this.save.write();
     const ctx = app.ctx; this.T = ctx.THREE;
     const climate=app.director;
     climate.mode=weatherMode(this.save.data.homeWeather);
@@ -262,6 +266,9 @@ export class Game {
       exit: () => this.toggleBuildMode(false),
     });
 
+    // The farm sign has two posts across the old sample ramp. Reserve its actual
+    // footprint, using the gate category for the builder's solid exclusion.
+    home.footprints.push({id:'native-terrace-sign',itemId:'build-moon-gate',x:-33,y:0,z:8,yaw:-Math.PI/2,scale:.6,nativeFootprint:{width:2,depth:.24,name:'梯田农场路牌'}});
     this.builder = new HomeBuilder({
       ctx,
       life: this.save.data.life,
@@ -311,7 +318,7 @@ export class Game {
     ctx.anglingSupport=(x:number,z:number)=>this.slime.world.support(x,z,Infinity,true);
     this.player = this.makePlayer();
     this.stars=new StarTravel(ctx,this.slime,this.save,on=>{this.sound.travel(on);this.forms?.setTravelling(on)},{
-      ui:this.ui,map:()=>this.historyMap,controls:()=>this.forms.controls,
+      ui:this.ui,build:this.buildUI,map:()=>this.historyMap,controls:()=>this.forms.controls,
       journal:tab=>this.openDexTab(tab),reading:()=>this.life.dexOpen,close:()=>this.closeDex(false),refresh:()=>this.refreshHud(),
     });
     this.syncHomeBoxes(false);
@@ -390,6 +397,7 @@ export class Game {
       canSail:(x,z)=>this.oceanAdventure.hullClear(x,z),
       sailing:()=>!!this.oceanAdventure.companionDeck,available:()=>this.canViewMap(),
       menu:makeLock('map'),markers:()=>this.mapMarkers(),notify:text=>this.ui.toast(text,2400)});
+    this.historyMap.addStars(()=>this.stars.atlasUI.open(''));
     window.addEventListener('history-journal',()=>{if(this.state==='play'&&!this.duel.active&&!this.sports.active){this.closeDex(false);this.people.panel.list();}});
     this.graphics.onAutoChange = p => this.ui.toast(`画面有点吃力，已自动调到「${PRESET_NAMES[p]}」画质 · 暂停菜单里可以改`, 3600);
     (window as any).__graphics = this.graphics;
@@ -404,7 +412,18 @@ export class Game {
     const query = new URLSearchParams(location.search);
     const linkedDay = query.get('date') ?? query.get('from')?.split('-')[0];
     this.applyShowing(linkedDay && days[linkedDay] ? linkedDay : this.save.data.selectedDay);
-    ctx.onUpdate((t: number, dt: number) => this.update(t, dt)); ctx.renderSlime = (pass: any) => {if(this.stars.phase!=='launch')this.slime.render(pass)};
+    const boost=createBoostControl(this.save,()=>{
+      const trip=this.stars,f=trip.field;
+      if(trip.active){
+        const site=f?.nearest;
+        if(trip.phase==='walk'&&trip.panel.hidden&&!(trip.native.active&&trip.native.paused)&&!trip.inMapView&&f&&!f.fight.forms.busy&&site?.kind==='农田')return {registry:f.farms,id:f.key(site)};
+      }else if(this.orchardPlaying()&&!this.companions.visible&&this.orchard.state.mode==='idle'&&this.focus?.kind==='spot'){
+        const spot=this.focus.spot;
+        if(this.farmRegistry.interaction(spot.id)===spot)return {registry:this.farmRegistry,id:spot.id};
+      }
+    },s=>this.stars.active?this.stars.field?.say(s):this.ui.toast(s,2400));
+    ctx.updateCropBoost=boost;
+    ctx.onUpdate((t: number, dt: number) => {this.update(t,dt);boost();if(!this.stars.active)meadowFrame(ctx.scene,ctx.camera,this.save.data.life,()=>this.save.write(),this.slime,this.forms.cookingActor,undefined,boxes=>{this.kitchenStep=boxes;this.syncHomeBoxes(false)})}); ctx.renderSlime = (pass: any) => {if(this.stars.phase!=='launch')this.slime.render(pass)};
     ctx.renderCombat=(draw:()=>void)=>this.slime.renderCombat(draw);
     this.save.onQuotaWarn = bytes => this.ui.toast(`⚠️ 存档已占用 ${(bytes / 1024).toFixed(0)} KB，建议在暂停菜单导出备份`, 4800);
     this.save.onWriteError = err => this.ui.toast(`❌ ${err}`, 4800);
@@ -522,11 +541,12 @@ export class Game {
     if(this.oceanAdventure?.islands.siteAt(x,z)?.inlandLevel(x,z)!==undefined)return null;
     return ocean?.isOceanAt?.(x,z)?ocean.sampleWave(x,z,time):null;
   }
+  private kitchenStep:Box[]=[];
   private syncHomeBoxes(layoutChanged=true) {
     this.islandBoxes=this.oceanAdventure?.islands.boxes;
     this.coastalReefBoxes=this.app.ctx.islandCoast?.reefBoxes;
     this.seabedReefBoxes=this.oceanAdventure?.reefBoxes;
-    this.slime.setDynamicBoxes([...padBoxes,...this.builderBoxes,...this.orchardBoxes,...this.cottage.furnitureBoxes,...this.preserves.boxes,
+    this.slime.setDynamicBoxes([...this.kitchenStep,...padBoxes,...this.builderBoxes,...this.orchardBoxes,...this.cottage.furnitureBoxes,...this.preserves.boxes,
       ...(this.islandBoxes??[]),...(this.coastalReefBoxes??[]),...(this.seabedReefBoxes??[])]);
     if(layoutChanged)this.shardLayoutDirty=true;
   }
@@ -681,6 +701,8 @@ export class Game {
     if (this.save.recoveredFromBackup) {
       setTimeout(() => this.ui.toast('⚠️ 检测到主存档曾异常中断，已自动从上次备份恢复进度', 5200), 900);
     }
+    const preview=new URLSearchParams(location.search).get('meadow');
+    if(preview&&['island','sun','gallery'].includes(preview)){void import('../meadow/sample').then(m=>m.sample(this,preview));return}
     if(!this.save.data.life.home?.ranch?.starter && !this.save.data.life.sailing?.run)this.companions.open('starter');
     else if (this.save.add('seenHints', 'start')) setTimeout(() => this.ui.toast('临水书埠 · 西南柳岸钓台可乘史莱姆号出海，一号门旁「外海航图」可直达外岛或驾驶潮燕号。', 5200), 600);
   }

@@ -10,7 +10,8 @@ import {changeShells} from './shell-wallet';
 import {ensureHome} from './state';
 import {addHomeXp} from './unlocks';
 
-export type CodexCategoryId =
+import {minerals,animals} from '../star/species';
+export type CodexCategoryId = 'space'|'aliens'
   | 'souvenirs'
   | 'people'
   | 'ecology'
@@ -108,6 +109,7 @@ export function codexOverview(save: SaveData) {
   const relicFound = relicItems.filter(i => !!life.dex[i.id]).length;
 
   const categories: CodexCategorySummary[] = [
+    ...([['space','星球采集物',minerals],['aliens','星球生物',animals]] as const).map(([id,name,list])=>{const found=list.filter(e=>life.dex[e.id]).length;return {id,name,icon:'✦',found,total:list.length,percent:pct(found,list.length)}}),
     {id: 'souvenirs', name: '史书纪念品', icon: '📜', found: souvenirFound, total: souvenirTotal, percent: pct(souvenirFound, souvenirTotal)},
     {id: 'people', name: '历史人物', icon: '🧭', found: peopleFound, total: peopleTotal, percent: pct(peopleFound, peopleTotal)},
     {id: 'ecology', name: '群岛生态', icon: '🌿', found: ecologyFound, total: ecologyTotal, percent: pct(ecologyFound, ecologyTotal)},

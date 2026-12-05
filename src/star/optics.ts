@@ -55,8 +55,9 @@ export function planetWater(
   ripples?: PlanetWaterRipples,
   opaque?: PlanetWaterOpaque,
 ) {
-  const geo = terrain.clone();
-  const a = geo.attributes.position;
+  const geo = new T.BufferGeometry();
+  const a = terrain.attributes.position.clone();
+  geo.setAttribute('position', a);
   const h = new Float32Array(a.count);
   const n = new V();
   for (let i = 0; i < a.count; i++) {
@@ -65,6 +66,21 @@ export function planetWater(
     n.setLength(g.r);
     a.setXYZ(i, n.x, n.y, n.z);
   }
+  // The fragment shader discards bed <= 0.001. Interpolated depth cannot
+  // exceed all three endpoints, so retain every shoreline triangle exactly.
+  const source = terrain.index!.array,
+    wet = source.slice();
+  let count = 0;
+  for (let i = 0; i < source.length; i += 3) {
+    const x = source[i],
+      y = source[i + 1],
+      z = source[i + 2];
+    if (Math.max(h[x], h[y], h[z]) <= 0.001) continue;
+    wet[count++] = x;
+    wet[count++] = y;
+    wet[count++] = z;
+  }
+  geo.setIndex(new T.BufferAttribute(wet.subarray(0, count), 1));
   geo.setAttribute('depthMetres', new T.BufferAttribute(h, 1));
   geo.computeBoundingSphere();
 
@@ -610,7 +626,9 @@ export class PlanetOptics {
       magFilter: T.LinearFilter,
     };
     const gl = renderer.getContext() as WebGL2RenderingContext;
-    const samples: number[] = Array.from(gl.getInternalformatParameter?.(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) ?? []);
+    const samples: number[] = Array.from(
+      gl.getInternalformatParameter?.(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) ?? [],
+    );
     const cap = navigator.maxTouchPoints > 1 ? 2 : 4;
     const msaa = Math.max(0, ...samples.filter((n) => n <= cap));
 
@@ -698,6 +716,49 @@ export class PlanetOptics {
     this.quadMesh = new T.Mesh(new T.PlaneGeometry(2, 2), this.blitMat);
     this.quadMesh.frustumCulled = false;
     this.quadScene.add(this.quadMesh);
+    const previous = renderer.getRenderTarget();
+    try {
+      renderer.setRenderTarget(this.target);
+      for (const mat of [this.bloomExtractMat, this.gaussMat, this.gradeMat, this.watercolorMat]) {
+        this.quadMesh.material = mat;
+        renderer.compile(this.quadScene, this.quadCam);
+      }
+      renderer.setRenderTarget(null);
+      this.quadMesh.material = this.blitMat;
+      renderer.compile(this.quadScene, this.quadCam);
+    } finally {
+      renderer.setRenderTarget(previous);
+    }
+  }
+
+  // Submit programs early with the actual HDR target and light counts. Do
+  // not poll compileAsync after cancellation has disposed the materials.
+  warm(r: T.WebGLRenderer, scene: T.Scene, camera: T.Camera, root: T.Object3D = scene) {
+    const target = r.getRenderTarget(),
+      shadows = r.shadowMap.enabled,
+      mask = camera.layers.mask;
+    try {
+      r.shadowMap.enabled = true;
+      r.setRenderTarget(this.target);
+      // Temporary flat lists borrow renderables without reparenting them.
+      // Lights come from the target scene exactly once, filtered by the camera.
+      const opaque = new T.Group(),
+        water = new T.Group();
+      root.traverse((o) => {
+        if (!(o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Points || o instanceof T.Sprite)) return;
+        (o.layers.isEnabled(WATER_LAYER) ? water : opaque).children.push(o);
+      });
+      camera.layers.disable(WATER_LAYER);
+      r.compile(opaque, camera, scene);
+      if (water.children.length) {
+        camera.layers.set(WATER_LAYER);
+        r.compile(water, camera, scene);
+      }
+    } finally {
+      camera.layers.mask = mask;
+      r.shadowMap.enabled = shadows;
+      r.setRenderTarget(target);
+    }
   }
 
   private ensureSizes(r: T.WebGLRenderer) {
@@ -752,7 +813,7 @@ export class PlanetOptics {
    * Renders opaque scene -> captures opaqueCopy -> renders spherical water -> GTAO -> Gaussian Bloom ->
    * Filmic/Watercolor tonemap into resolvedTarget, then blits resolvedTarget to the screen.
    */
-  draw(r: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera, state: PlanetOpticsState) {
+  draw(r: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera, state: PlanetOpticsState, hasWater = true) {
     this.ensureSizes(r);
     this.waterOpaque.uNear.value = camera.near;
     this.waterOpaque.uFar.value = camera.far;
@@ -766,17 +827,21 @@ export class PlanetOptics {
     r.setRenderTarget(this.target);
     r.render(scene, camera);
 
-    // Resolve opaque colour & depth for water refraction/absorption
-    this.captureOpaque(r);
-
-    // Pass 2: Spherical water layer on top of opaque pass
-    const prevShadowAuto = r.shadowMap.autoUpdate;
-    r.shadowMap.autoUpdate = false;
-    camera.layers.set(WATER_LAYER);
-    r.autoClear = false;
-    r.setRenderTarget(this.target);
-    r.render(scene, camera);
-    r.shadowMap.autoUpdate = prevShadowAuto;
+    if (hasWater) {
+      const prevShadowAuto = r.shadowMap.autoUpdate;
+      try {
+        this.captureOpaque(r);
+        r.shadowMap.autoUpdate = false;
+        camera.layers.set(WATER_LAYER);
+        r.autoClear = false;
+        r.setRenderTarget(this.target);
+        r.render(scene, camera);
+      } finally {
+        r.shadowMap.autoUpdate = prevShadowAuto;
+        camera.layers.mask = prevMask;
+        r.autoClear = prevAuto;
+      }
+    }
     camera.layers.mask = prevMask;
     r.autoClear = true;
 

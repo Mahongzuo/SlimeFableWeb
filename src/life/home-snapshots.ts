@@ -1,3 +1,4 @@
+import {safeLayout} from '../meadow/life';
 import {BUILD_ITEMS} from '../home/build-catalog';
 import {cottageData} from '../home/homestead';
 import {VOXEL_ITEMS} from '../home/voxel-catalog';
@@ -82,6 +83,7 @@ export function restoreLayoutSnapshot(
   const target = id === 'auto-backup' ? home.autoBackup : home.snapshots?.find(s => s.id === id);
   if (!target) return {ok: false, netShells: 0, reason: '未找到该布局快照'};
 
+  if(!safeLayout(life,target.placed))return {ok:false,netShells:0,reason:'请先安置鸡群或等待料理完成'};
   const currentPaid = layoutPaidShells({placed: home.placed, voxels: home.voxels ?? []});
   const targetPaid = layoutPaidShells(target);
   const netCost = home.creative ? 0 : targetPaid - currentPaid;

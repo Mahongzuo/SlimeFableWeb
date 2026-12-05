@@ -7,7 +7,7 @@ import {createWorld} from '../src/slime/world';
 import type {SlimeCharacter} from '../src/slime/character';
 import type {Vec} from '../src/slime/types';
 
-function setup(position:Vec=[0,0,3]){
+function setup(position:Vec=[0,0,3],bonus?:(id:FormId)=>number){
   const events:({form:FormChoice;side:string}&FormEvent)[]=[],results:{won:boolean;seconds:number}[]=[];
   let frozen=false;
   const world=createWorld({boxes:[],surfaces:[{min:[-100,-100],max:[100,100],height:0}]});
@@ -16,7 +16,7 @@ function setup(position:Vec=[0,0,3]){
     position:[...position] as Vec,velocity:[0,0,0] as Vec,forward:[0,0,-1] as Vec,world,combat:new Combat([]),isDashing:false,
     elapsed:0,grounded:true,magicFrozen:()=>frozen,spawnFloatingText(){},setMood(){},toast(){}};
   const game=new FormCombat(actor as unknown as SlimeCharacter,{
-    event(side,form,e){events.push({...e,side,form});},finish(won,seconds){results.push({won,seconds});},
+    bonus,event(side,form,e){events.push({...e,side,form});},finish(won,seconds){results.push({won,seconds});},
   });
   function tick(seconds:number){
     const n=Math.ceil(seconds*60);for(let i=0;i<n;i++){actor.elapsed+=seconds/n;game.update(seconds/n);}
@@ -479,4 +479,28 @@ test('连击前摇中提前点按只缓存下一段，不丢输入也不自动�
     game.command('light');tick(.04);game.command('light');game.command('light');tick(1.5);
     assert.deepEqual(events.filter(e=>['move','bellCharge'].includes(e.type)).map(e=>e.name),['slash1','slash2']);
   }
+});
+
+test('幻形强化按角色提高生命与实战伤害，换形不回血，对手不享受加成',()=>{
+  function hit(boost:number){
+    const {game,tick}=setup([0,0,1.6],id=>id==='phoebe'?boost:0);
+    game.setForm('phoebe');game.start('florolo',[0,0,0]);
+    assert.equal(game.maxHp,Math.round(950*(1+boost/100)));
+    assert.equal(game.hp,game.maxHp);
+    const before=game.foeHp;
+    assert.ok(game.command('light'));tick(.45);
+    const damage=before-game.foeHp;
+    assert.ok(damage>0);
+    tick(5);assert.ok(game.hp>0&&game.hp<game.maxHp);
+    const hp=game.hp,ratio=hp/game.maxHp;
+    for(let i=0;i<20;i++){
+      game.setForm('guardian',true);assert.equal(game.maxHp,950);
+      assert.ok(Math.abs(game.hp/game.maxHp-ratio)<1e-8);
+      game.setForm('phoebe',true);assert.equal(game.hp,hp);
+    }
+    return {damage,lost:game.maxHp-hp};
+  }
+  const base=hit(0),trained=hit(20);
+  assert.equal(trained.damage,Math.round(base.damage*1.2));
+  assert.ok(Math.abs(trained.lost-base.lost)<1e-8);
 });
