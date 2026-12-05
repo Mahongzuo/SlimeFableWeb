@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js';
+import {refineRidges,shadeRidges} from './ridge-wash';
 import baked from './horizon.generated.json';
 import albedo from './horizon-albedo.generated.json';
 import {SEA_LEVEL} from '../layout';
@@ -44,17 +45,29 @@ export function horizonGeometry(id:HorizonId){
   return mesh;
 }
 
+// Offshore streaming sleeps while the player is on land. Keep quality
+// changes independent of that update so the first harbour view uses its preset.
+const skylines=new WeakMap<T.Scene,Set<IslandHorizon>>();
+export function setHorizonQuality(scene:T.Scene,quality:number){
+  skylines.get(scene)?.forEach(h=>h.setQuality(quality));
+}
+
 /** Two complementary screen-door masks leave one depth-writing surface per pixel. */
 export class IslandHorizon {
   readonly mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;
   readonly coverage={value:0};
+  private coarse:T.BufferGeometry;
+  private fine?:T.BufferGeometry;
   private lastTime=0;
   private bound=new WeakSet<T.Material>();
-  constructor(scene:T.Scene,id:HorizonId,x:number,z:number,yaw=0){
+  constructor(private scene:T.Scene,id:HorizonId,x:number,z:number,yaw=0){
     const material=new T.MeshStandardMaterial({map:diffuseMap(id),roughness:.85,fog:false,envMapIntensity:id==='cangque'?.55:1});
     material.color.setScalar(diffuseVisibility[id]);
-    this.mesh=new T.Mesh(horizonGeometry(id),material);
+    this.coarse=horizonGeometry(id);
+    this.mesh=new T.Mesh(this.coarse,material);
     this.mesh.name=id+' · 常驻远景';this.mesh.position.set(x,SEA_LEVEL,z);this.mesh.rotation.y=yaw;
+    if(!skylines.has(scene))skylines.set(scene,new Set());
+    skylines.get(scene)!.add(this);
     this.mesh.layers.set(1);this.bind(material,true);scene.add(this.mesh);
   }
   bind(material:T.Material,proxy=false){
@@ -64,6 +77,7 @@ export class IslandHorizon {
     material.customProgramCacheKey=()=>cache+(proxy?'/horizon':'/island-detail');
     material.onBeforeCompile=(shader,renderer)=>{
       compile.call(material,shader,renderer);
+      if(proxy)shadeRidges(shader,this.coverage);
       shader.uniforms.islandDetail=this.coverage;
       const mask=proxy?'if(islandCoverageGrain < islandDetail) discard;':'if(islandCoverageGrain >= islandDetail) discard;';
       shader.fragmentShader='uniform float islandDetail;\n'+shader.fragmentShader.replace(/void\s+main\s*\(\s*(?:void)?\s*\)\s*\{/,entry=>entry+`
@@ -71,6 +85,9 @@ export class IslandHorizon {
         ${mask}
       `);
     };
+  }
+  setQuality(quality:number){
+    this.mesh.geometry=quality>=.5 ? (this.fine??=refineRidges(this.coarse)) : this.coarse;
   }
   update(inset:number,ready:boolean,now:number){
     const target=ready?T.MathUtils.smoothstep(inset,35,290):0;
@@ -80,5 +97,5 @@ export class IslandHorizon {
     this.mesh.visible=this.coverage.value<1;
   }
   reset(){this.coverage.value=0;this.lastTime=0;this.mesh.visible=true;}
-  dispose(){this.mesh.removeFromParent();this.mesh.geometry.dispose();this.mesh.material.map?.dispose();this.mesh.material.dispose();}
+  dispose(){skylines.get(this.scene)?.delete(this);this.mesh.removeFromParent();this.coarse.dispose();this.fine?.dispose();this.mesh.material.map?.dispose();this.mesh.material.dispose();}
 }

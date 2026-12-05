@@ -1,3 +1,4 @@
+import {lamplight} from './lantern-light';
 import * as T from 'three';
 import {tx} from '../i18n/locale';
 import {homeSurfaceMaterial} from './architecture-surfaces';
@@ -118,8 +119,10 @@ export function buildHistoryLectern(){
   const pulse={value:.065};
   const pageMaterial=new T.MeshStandardMaterial({map:illuminatedPages(),roughness:.82,side:T.DoubleSide});
   pageMaterial.onBeforeCompile=shader=>{
+    shader.uniforms.uPageLamp=lamplight;
     shader.uniforms.uHistoryBookPulse=pulse;
-    shader.fragmentShader='uniform float uHistoryBookPulse;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    shader.fragmentShader='uniform float uPageLamp,uHistoryBookPulse;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      totalEmissiveRadiance+=diffuseColor.rgb*vec3(.94,.65,.27)*uPageLamp;
       vec2 bookUv=vMapUv;
       vec2 edge = min(fract(vec2(bookUv.x*2.,bookUv.y)),1.-fract(vec2(bookUv.x*2.,bookUv.y)));
       float gild = 1.-smoothstep(.004,.027,abs(min(edge.x,edge.y)-.061));

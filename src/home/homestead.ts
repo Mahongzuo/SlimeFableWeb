@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type {Box} from '../slime/types';
 import type {LifeData} from '../life/state';
 import {changeShells} from '../life/shell-wallet';
+import {lamplight,lightSurface} from './lantern-light';
 import {applyHomeSurface,homeSurfaceMaterial} from './architecture-surfaces';
 import type {HomeSurface} from './home-surface-maps';
 import {createWindowGlass,takeCottagePanes} from './window-glass';
@@ -145,6 +146,14 @@ function addRoomFill(material:T.MeshStandardMaterial, amount:{value:number}) {
   const before=material.onBeforeCompile,key=material.customProgramCacheKey();
   material.onBeforeCompile=function(shader,renderer){
     before.call(this,shader,renderer);
+    shader.uniforms.uPaperLight=lamplight;
+    // Palette cells 36–38 are the red silk, shadow folds and gold tassels.
+    shader.vertexShader='varying float vPaper,vSwatch;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      float swatch=dot(floor(uv*8.),vec2(1.,8.));
+      vSwatch=swatch;
+      vPaper=swatch==36. ? 1. : (swatch==37. ? .54 : (swatch==38. ? .32 : 0.));`);
+    shader.fragmentShader='varying float vPaper,vSwatch;uniform float uPaperLight;\n'+shader.fragmentShader;
     shader.uniforms.uCottageFill=amount;
     shader.uniforms.uCottageOrigin={value:new T.Vector3(HOUSE.x,HOUSE.y,HOUSE.z)};
     shader.vertexShader='varying vec3 vCottageWorld;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',
@@ -152,7 +161,21 @@ function addRoomFill(material:T.MeshStandardMaterial, amount:{value:number}) {
     shader.fragmentShader='varying vec3 vCottageWorld;\nuniform vec3 uCottageOrigin;\nuniform float uCottageFill;\n'+
       shader.fragmentShader.replace('#include <emissivemap_fragment>',`
         #include <emissivemap_fragment>
+        totalEmissiveRadiance+=vec3(3.8,.69,.076)*vPaper*uPaperLight;
         vec3 room = (vCottageWorld - uCottageOrigin) / ${HOUSE.scale};
+        // The model uses a palette atlas. Keep blue tile, lime and timber
+        // distinct even where the entire wall shares one material slot.
+        if(vSwatch>=50.&&vSwatch<56.){
+          float course=fract(room.y*6.2+.07*sin(room.x*1.7+room.z));
+          float lip=smoothstep(.01,.12,course)*(1.-smoothstep(.72,1.,course));
+          diffuseColor.rgb*=mix(vec3(.56,.66,.73),vec3(1.02,1.,.97),lip);
+        }
+        if(vSwatch>=56.&&vSwatch<=57.){
+          float eave=room.z>8.?3.35:(room.z>0.?2.89:(room.y>3.3?6.5:3.2));
+          float shade=smoothstep(eave-.9,eave,room.y);
+          float foot=1.-smoothstep(.12,.98,room.y+.06*sin(4.*room.x+room.z*3.));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.61,.73,.78),max(shade,foot));
+        }
         float side = abs(room.x);
         float main = (1.0 - smoothstep(9.65, 10.05, side))
           * smoothstep(-9.15, -8.68, room.z) * (1.0 - smoothstep(-4.0, -2.58, room.z))
@@ -176,6 +199,7 @@ export class Homestead {
   private roomFill={value:.047};
   private opacity:Record<Cutaway,number>={mainRoof:1,upperStorey:1,petRoof:1,teaRoof:1};
   private cutaways:{mesh:T.Mesh;solid:T.MeshStandardMaterial;fade:T.MeshStandardMaterial;section:Cutaway}[]=[];
+  private lowerGlass=createWindowGlass();
   private upperGlass=createWindowGlass();
   private viewBlend=0;
   private roomView=new T.PerspectiveCamera();
@@ -189,7 +213,7 @@ export class Homestead {
       scene.name='凝露小院原作';scene.scale.setScalar(HOUSE.scale);
       const painted=new Map<T.MeshStandardMaterial,Map<HomeSurface|undefined,T.MeshStandardMaterial>>();
       const fading=new Map<Cutaway,Map<T.MeshStandardMaterial,T.MeshStandardMaterial>>();
-      const lowerGlass=createWindowGlass();
+      const lowerGlass=this.lowerGlass;
       scene.traverse(node=>{
         if(node.name.startsWith('SM_'))this.parts.push(node);
         if(!(node instanceof T.Mesh))return;
@@ -202,6 +226,7 @@ export class Homestead {
         if(!solid){
           solid=node.material.clone();
           if(surface)applyHomeSurface(solid,surface,'face');
+          if(!surface)lightSurface(solid);
           addRoomFill(solid,this.roomFill);
           finishes.set(surface,solid);
         }
@@ -222,6 +247,7 @@ export class Homestead {
         if(!fade){
           fade=solid.clone();
           if(surface)applyHomeSurface(fade,surface,'face');
+          if(!surface)lightSurface(fade);
           addRoomFill(fade,this.roomFill);
           // Alpha hashing affects the colour pass. The original solid roof still casts its shade.
           fade.alphaHash=true;
@@ -309,6 +335,10 @@ export class Homestead {
     const visible:Record<Cutaway,boolean>={mainRoof:!main,upperStorey:zone!=='lower',petRoof:zone!=='pet',teaRoof:zone!=='tea'};
     for(const section of Object.keys(visible) as Cutaway[]){
       this.opacity[section]=T.MathUtils.damp(this.opacity[section],visible[section]?1:0,14,dt);
+    }
+    for(const glass of [this.lowerGlass,this.upperGlass]){
+      glass.emissive.setRGB(1.32,.48,.105).multiplyScalar(lamplight.value);
+      glass.envMapIntensity=1.45-.98*lamplight.value;
     }
     this.upperGlass.opacity=.43*this.opacity.upperStorey;
     for(const {mesh,solid,fade,section} of this.cutaways){

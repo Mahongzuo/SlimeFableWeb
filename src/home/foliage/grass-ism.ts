@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {lampUniforms,lampShader} from '../lantern-light';
 import {plantSightline} from './plant-sightline';
 import {meadowPalette} from './meadow-palette';
 import {groundCover, groundCoverShader} from '../procgen/ground-cover';
@@ -508,6 +509,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
     uSlimePos:U.uSlimePos??{value:new THREE.Vector4(0,-999,0,0)},
     uTrail:U.uMeadowTrail??{value:Array.from({length:4},()=>new THREE.Vector4(0,-999,0,0))},
     uSunDir:U.uSunDir??{value:new THREE.Vector3(.4,.8,.2)},uSunColor:U.uSunColor??{value:new THREE.Color(0xfff1cd)},
+    ...lampUniforms(),
     uBudget:{value:1},uQuality:U.uGrassDensity??{value:1},uTint:{value:tint},uEntranceTint:{value:approachTint??tint},
     ...(island?islandMagicUniforms(z.ctx):{uWildMagic:{value:magicTexture(z.ctx)}}),
     uBlade:{value:new THREE.Vector2(...blade)},
@@ -520,6 +522,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
     vertexShader:`
       ${FIELD_GLSL}
       ${groundCoverShader}
+      ${lampShader}
       ${meadowPalette}
       ${plantSightline}
       ${island?islandMagicFieldShader:magicFieldShader}
@@ -611,7 +614,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         col=mix(col,sage,home*.92);
         float day=smoothstep(-.06,.40,uSunDir.y);
         vec3 nightGrass=vec3(.052,.088,.135)*(0.82+0.35*t);
-        col*=mix(nightGrass,vec3(.75,.89,.83)+uSunColor*.18,day);
+        col*=mix(nightGrass,vec3(.75,.89,.83)+uSunColor*.18,day)+lanternIrradiance(wp)*.8;
         col+=col*vec3(.51,.44,.14)*t*t*gust*day*(1.-.63*home);
         if(uSeason>1.5)col*=uSeason>2.5?vec3(.84,.95,1.01):vec3(1.12,1.04,.78);
         col=mix(col,vec3(.70,.80,.85),uSnow*(.2+.55*t));

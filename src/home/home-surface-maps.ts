@@ -24,6 +24,18 @@ function mineralNoise(u: number, v: number, period: number, salt: number) {
 }
 
 function relief(family: TextureFamily, u: number, v: number) {
+  if(family==='bark'){
+    // Periodic, interrupted fissures. Broad plates split into short finer
+    // fibres instead of uniform grooves running the length of the trunk.
+    const bend=.072*(mineralNoise(u,v,4,3)-.5)+.021*(mineralNoise(u,v,9,9)-.5);
+    const x=u+bend+.004*wave(13*v+3*u);
+    const seam=Math.abs(wave(4*x+.20*wave(2*u+v)));
+    const split=Math.abs(wave(9*x+.19*wave(u-2*v)));
+    const plate=mineralNoise(u,v,8,12),grain=mineralNoise(u,v,37,19);
+    const cut=(1-T.MathUtils.smoothstep(seam,.02,.40))*(.45+.55*plate);
+    const hair=(1-T.MathUtils.smoothstep(split,.01,.22))*T.MathUtils.smoothstep(grain+.32*plate,.31,.75);
+    return clamp(.54+.27*plate+.12*grain+.038*wave(34*x+2*v)-.52*cut-.29*hair,.03,1);
+  }
   if (family === 'plaster') {
     return .27 + .29 * mineralNoise(u, v, 6, 3) + .21 * mineralNoise(u, v, 23, 11)
       + .16 * mineralNoise(u, v, 41, 5);
@@ -44,13 +56,12 @@ function relief(family: TextureFamily, u: number, v: number) {
     const overlap = T.MathUtils.smoothstep(fract(v * 4 + .025), .04, .21);
     return .30 + .31 * rib + .24 * overlap + .045 * wave(13 * u + 17 * v);
   }
-  const bark = family === 'bark';
   const knotX = wave(u - .31), knotY = wave(v - .38);
   const knot = Math.exp(-knotX * knotX * 15 - knotY * knotY * 19);
   const fiber = u + .021 * wave(v + 2 * u) + .014 * wave(3 * v - 2 * u) + knot * knotY * .16;
-  const rings = .5 + .5 * wave(fiber * (bark ? 12 : 19) + .16 * wave(7 * u - v));
+  const rings = .5 + .5 * wave(fiber * 19 + .16 * wave(7 * u - v));
   const fibers = .5 + .5 * wave(fiber * 35 + .22 * wave(3 * u + 2 * v));
-  return .29 + .18 * wave(fiber * 5) + (bark ? .48 : .22) * rings ** (bark ? .35 : .72)
+  return .29 + .18 * wave(fiber * 5) + .22 * rings ** .72
     + .13 * fibers - knot * .15;
 }
 
@@ -84,11 +95,11 @@ export function homeSurfaceMaps(surface: HomeSurface): SurfaceMaps {
       normal[i] = 128 + 127 * dx / length;
       normal[i + 1] = 128 + 127 * dy / length;
       normal[i + 2] = 255 / length;
-      const brightness = clamp((bark ? 135 : timber ? 168 : family === 'plaster' ? 223 : 188)
-        + h * (bark ? 102 : family === 'plaster' ? 37 : 84), 0, 255);
+      const brightness = clamp((bark ? 65 : timber ? 168 : family === 'plaster' ? 223 : 188)
+        + h * (bark ? 218 : family === 'plaster' ? 37 : 84), 0, 255);
       color[i] = brightness;
-      color[i + 1] = brightness * (bark ? .95 : .985);
-      color[i + 2] = brightness * (bark ? .86 : .96);
+      color[i + 1] = brightness * (bark ? .91+.10*h : .985);
+      color[i + 2] = brightness * (bark ? .85+.13*h : .96);
       const r = clamp((clay ? 226 : 254) - (clay ? 80 : 40) * h, 0, 255);
       roughness[i] = roughness[i + 1] = roughness[i + 2] = r;
       color[i + 3] = normal[i + 3] = roughness[i + 3] = 255;

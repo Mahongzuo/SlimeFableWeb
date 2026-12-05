@@ -1,3 +1,4 @@
+import {parkPosts} from '../home/lantern-light';
 import {tx} from '../i18n/locale';
 import {SANS, fitFont, tagTexture} from '../home/paper';
 import {recordRoutineAction} from '../life/daily-routine';
@@ -332,7 +333,7 @@ export const park: ZoneBuilder = z => {
     swingSeatBox,
   );
 
-  const benchParts: Part[] = [], lampParts: Part[] = [], lights: Part[] = [];
+  const benchParts: Part[] = [], lampParts: Part[] = [];
   for (const [x, zz] of [[17, 38], [9, 55], [-3, 70], [7, 76]]) {
     const y = z.ground(x, zz);
     benchParts.push([x, y + .55, zz, 2.4, .18, .7], [x, y + 1.05, zz + .3, 2.4, .65, .12]);
@@ -340,11 +341,13 @@ export const park: ZoneBuilder = z => {
       [x + dx, y + .83, zz, .15, .15, .8], [x + dx, y + .7, zz - .22, .15, .3, .15]);
   }
   batch('park-benches', box, 0xb88b64, benchParts);
-  for (const [x, zz] of [[7, 35], [17, 41], [11, 49], [-1, 56], [7, 65], [-3, 77]]) {
-    const y = z.ground(x, zz); lampParts.push([x, y + 1.7, zz, .1, 3.4, .1]); lights.push([x, y + 3.45, zz, .3, .4, .3]);
+  for (const [x, zz] of parkPosts) {
+    const y = z.ground(x, zz); lampParts.push([x, y + 1.7, zz, .1, 3.4, .1]);
   }
   batch('park-lampposts', new T.CylinderGeometry(1, 1.3, 1, 6), 0x667d78, lampParts);
-  batch('park-lanterns-fx', new T.IcosahedronGeometry(1, 0), 0xffdc8d, lights);
+  // The lit heads share one batch with the courtyard lanterns. Preserve
+  // the seeded sequence used by the remaining park props.
+  for(let i=0;i<parkPosts.length;i++)z.rand();
   const bricks: Part[] = [], flowers: Part[] = [];
   for (const [x, zz] of [[-3, 38], [13, 72]]) {
     for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, bx = x + Math.cos(a) * 1.7, bz = zz + Math.sin(a) * 1.7; bricks.push([bx, z.ground(bx, bz) + .18, bz, .45, .36, .45]); }

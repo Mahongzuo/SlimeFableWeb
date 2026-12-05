@@ -1,3 +1,4 @@
+import {silk} from './lantern-light';
 import {buildTimePortalFrame, landmarkBronze} from './plaza-art';
 import type {MeshStandardMaterial} from 'three';
 import {gatePalette, type Gate} from '../game/mode-gates';
@@ -47,9 +48,7 @@ export class TimePortal {
     const frame = buildTimePortalFrame(slot.slot);
     this.inlay = frame.inlay;
     g.add(frame.root);
-    const lampGlass = new T.MeshStandardMaterial({
-      color: 0xffd596, emissive: 0xffab54, emissiveIntensity: 1.1, roughness: .45,
-    });
+    const lampGlass = silk(0xffd596);
     const lantern = new T.CylinderGeometry(.092, .109, .245, 6);
     for (const side of [-1, 1]) {
       const pivot = new T.Group();

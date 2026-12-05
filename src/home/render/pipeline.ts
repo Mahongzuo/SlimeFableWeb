@@ -559,7 +559,10 @@ export class HomeRenderPipeline {
     this.sun.color.b *= 1 - .12 * daylight;
     this.sun.color.g *= 1 - .022 * daylight;
     const dayInt = .94 * THREE.MathUtils.lerp(p.sunIlluminance*elevAtten,16*1.35,islandLook) * (1 - 0.52 * storminess);
-    const nightInt = 0.23 * (1 - 0.45 * storminess);
+    const moon=(1-THREE.MathUtils.smoothstep(daylight,.02,.38))*
+      (1-THREE.MathUtils.smoothstep(Math.hypot(focusPos.x,focusPos.z),145,290));
+    this.sun.color.lerp(this.tmpColor.setHex(0x9cbbef),moon);
+    const nightInt = (0.23+.54*moon) * (1 - 0.45 * storminess);
     this.sun.intensity = nightInt + (dayInt - nightInt) * daylight;
 
     // Broad sand and stone bounce fills sheltered walls throughout the archipelago.
@@ -574,7 +577,8 @@ export class HomeRenderPipeline {
     const skyFill=THREE.MathUtils.smoothstep(daylight,.08,.5);
     this.hemi.color.setHex(0x505777).lerp(this.tmpColor.setHex(0xffefd7),skyFill).lerp(this.tmpColor.setHex(0xffc088), twilight * 0.42);
     this.hemi.groundColor.setHex(0x282736).lerp(this.tmpColor.setHex(0xb29d7f),skyFill);
-    this.hemi.intensity = p.hemiIntensity * (.22 + .70 * daylight) + .062 * dayInt * daylight;
+    this.hemi.color.lerp(this.tmpColor.setHex(0x859ac6),moon);
+    this.hemi.intensity = p.hemiIntensity * (.22+.20*moon + .70 * daylight) + .062 * dayInt * daylight;
 
     this.atmosphere.skyDome.position.copy(this.camera.position);
 

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {lightSurface} from './lantern-light';
 import {climateMaterial} from './climate-material';
 import {homeSurfaceMaps, type HomeSurface} from './home-surface-maps';
 import {createWindowGlass,tuneWindowGlass} from './window-glass';
@@ -24,7 +25,7 @@ export function architectureMap(T: any, finish: Finish) {
 
 const properties: Record<HomeSurface, [roughness: number, normal: number]> = {
   timber: [.92, .62], paint: [.71, .29], bark: [1, .77], clay: [.73, .49], stone: [1, .64],
-  plaster: [1, .31], brick: [1, .72], thatch: [1, .44], glaze: [.48, .14],
+  plaster: [1, .14], brick: [1, .72], thatch: [1, .44], glaze: [.48, .14],
 };
 const materials = new Map<string, T.MeshStandardMaterial>();
 
@@ -40,7 +41,7 @@ export function applyHomeSurface(material: T.MeshStandardMaterial, surface: Home
   material.roughness = roughness;
   material.normalScale.setScalar(relief);
   material.metalness = 0;
-  if (mapping === 'uv' && !mask) return;
+
 
   const masonry = surface === 'stone' || surface === 'plaster' || surface === 'brick' || surface === 'glaze';
   const width = masonry ? 1.25 : 1.65;
@@ -86,6 +87,46 @@ export function applyHomeSurface(material: T.MeshStandardMaterial, surface: Home
         vNormalMapUv = vRoughnessMapUv = finishUv;
         ${mappedColor ? '' : 'vMapUv = finishUv;'}`);
     }
+    // Use metre-scale projections on both sides of a trunk. A single
+    // diagonal projection stretches into stripes on faces parallel to it.
+    if(surface==='bark'&&!mask&&!mappedColor){
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+        vec3 stem=vLampWorld;
+        vec3 faceN=normalize(cross(dFdx(stem),dFdy(stem)));
+        float alongX=smoothstep(.12,.86,abs(faceN.x));
+        vec2 grainA=stem.xy*vec2(1.12,.46),grainB=stem.zy*vec2(1.12,.46)+.37;
+        vec3 barkDye=mix(texture2D(map,grainA).rgb,texture2D(map,grainB).rgb,alongX);
+        float plate=barkDye.r;
+        float mossNoise=texture2D(map,stem.xz*.46+stem.y*.14).g;
+        float rootMoss=(1.-smoothstep(.12,.94,stem.y+.64*(mossNoise-.45)))*smoothstep(.19,.63,mossNoise);
+        diffuseColor.rgb*=barkDye*mix(vec3(.71,.78,.86),vec3(1.06),smoothstep(.03,1.4,stem.y));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.112,.155,.063)*(.55+plate),.67*rootMoss);
+      `).replace('#include <normal_fragment_maps>',`
+        vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+        vec3 rx=cross(dy,normal),ry=cross(normal,dx);
+        float det=dot(dx,rx);
+        vec3 slope=(rx*dFdx(plate)+ry*dFdy(plate))*sign(det)/max(abs(det),1e-8);
+        normal=normalize(normal-.009*slope*(1.-smoothstep(7.,24.,length(vViewPosition))));
+      `);
+    }else if(!mask){
+      // Large cool/warm washes break up repeated white walls and roofs.
+      // On palette-mapped buildings retain the authored colours and use
+      // the projected roughness texture for small-scale grain.
+      const tint=surface==='clay' ? 'vec3(.65,.76,.82)' :
+        surface==='timber'||surface==='paint' ? 'vec3(.71,.59,.52)' : 'vec3(.79,.84,.85)';
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+        #include <map_fragment>
+        vec3 pFinish=vLampWorld;
+        vec2 washUV=vec2(pFinish.x+.73*pFinish.z,pFinish.y+.37*pFinish.z);
+        float wash=texture2D(roughnessMap,washUV*.116).g;
+        float fine=texture2D(roughnessMap,vRoughnessMapUv).g;
+        float pigment=clamp((wash-${surface==='clay'?'.66':'.885'})*5.+.49,.0,1.);
+        float baseShade=1.-smoothstep(.04,.62,pFinish.y+.15*(pigment-.5));
+        diffuseColor.rgb*=mix(vec3(1.045),${tint},pigment);
+        diffuseColor.rgb*=clamp(1.+(${surface==='clay'?'.692':'.91'}-fine)*${surface==='clay'?'1.25':'2.35'},.75,1.16);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.72,.77,.75),baseShade);
+      `);
+    }
     if (mask) {
       shader.vertexShader = 'varying float homeBark;\n' + shader.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
         homeBark = float(${mask});`);
@@ -98,6 +139,7 @@ export function applyHomeSurface(material: T.MeshStandardMaterial, surface: Home
           roughnessFactor = mix(roughness, roughnessFactor, homeBark);`);
     }
   };
+  lightSurface(material);
 }
 
 export function homeSurfaceMaterial(surface: HomeSurface, color: number, options: SurfaceOptions = {}) {

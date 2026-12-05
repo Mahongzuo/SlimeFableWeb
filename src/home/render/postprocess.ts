@@ -147,7 +147,11 @@ void main() {
       float marine=smoothstep(1200.,2300.,dist)*(1.-smoothstep(15.,60.,abs(worldPos.y-uSeaLevel)));
       fogCol=mix(fogCol,seaAirlight(horizonRadiance(rd.xz,tSkyView,tClouds,uUseClouds,uDaylight)),marine);
     }
-    vec3 homeAir=mix(col,fogCol,fogAmount*(1.-seaGrade));
+    // Distant mountain proxies already carry valley mist. Keep their high
+    // faces legible without reducing sea-level or foreground haze.
+    float highRidge=smoothstep(900.,1550.,dist)*smoothstep(52.,170.,worldPos.y)
+      *(1.-smoothstep(145.,310.,length(uCamPos.xz)));
+    vec3 homeAir=mix(col,fogCol,fogAmount*(1.-seaGrade)*(1.-.64*highRidge));
     // A second, low veil separates the park, woods and distant ridges.
     // Limit sky radiance so backlighting cannot bleach the tree line.
     float veil=(.087*smoothstep(28.,94.,dist)+.17*smoothstep(78.,205.,dist))

@@ -1,4 +1,7 @@
 import * as T from 'three';
+import {gardenLanterns} from './lantern-light';
+import {setHorizonQuality} from './islands/horizon';
+import {ridgeSky} from './islands/ridge-wash';
 import {groundCover} from './procgen/ground-cover';
 import {bindFoliageUniforms} from './foliage/tree-ism';
 import {gardenRain, type RainSurface} from './rain-contact';
@@ -265,6 +268,8 @@ export function createGardenStage() {
   const sunDirVec = new T.Vector3();
   const focusPos = new T.Vector3(0, 0, 20);
   let time = 0;
+  const lanterns=gardenLanterns(inland);
+  scene.add(lanterns.root);
   let drift = 0;
 
   function step(dt: number) {
@@ -288,6 +293,9 @@ export function createGardenStage() {
     surfaceClimate.wet.value = weather.wet;
 
     sunDirVec.set(east, up, -north).normalize();
+    setHorizonQuality(scene,U.uGrassDensity.value);
+    lanterns.update(daylight);
+    ridgeSky.day.value=daylight;ridgeSky.sun.value.copy(sunDirVec);ridgeSky.rain.value=overcast;
     U.uSunDir.value.copy(sunDirVec);
     simpondLighting.daylight.value = daylight;
     simpondLighting.sunDir.value.copy(sunDirVec);

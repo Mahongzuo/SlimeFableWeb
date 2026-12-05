@@ -1,5 +1,6 @@
 import {magicTexture,magicFieldShader} from '../magic/environment-surfaces';
 import {climateMaterial} from '../home/climate-material';
+import {lampUniforms,lampShader} from '../home/lantern-light';
 import {borderShade} from '../home/garden-borders';
 import {meadowPalette} from '../home/foliage/meadow-palette';
 import {approachWear} from '../home/preserve-trails';
@@ -109,6 +110,8 @@ export function meadowGroundMaterial(ctx:any) {
         outgoingLight = mix(outgoingLight, vec3(.54,.76,.84), wild.g * .85);
         #include <opaque_fragment>`);
     if (!splat) return;
+    Object.assign(shader.uniforms,lampUniforms());
+    shader.fragmentShader=lampShader+shader.fragmentShader;
     shader.uniforms.uGardenShade={value:borderShade()};
     shader.uniforms.uLawnSun = ctx.U?.uSunDir ?? {value:new T.Vector3(0,1,0)};
     shader.uniforms.stoneGrain = {value: stoneGrain()};
@@ -233,6 +236,7 @@ export function meadowGroundMaterial(ctx:any) {
       vec3 undergrowth=turfWash*mix(vec3(.38,.50,.65),vec3(.94,1.,.97),openSun);
       undergrowth*=mix(.45,1.,cover.r)*(.81+.19*patchN+.12*brushDab)*(1.-.22*surfaceWet);
       outgoingLight=mix(outgoingLight,undergrowth,.94*lawn);
+      outgoingLight+=diffuseColor.rgb*lanternIrradiance(vTurfWorld)*(1.+surfaceWet*.23);
       // Soft contact and moss under planted borders, integrated into the
       // same surface as the path. Snow and fresh excavation cover the wash.
       float bed=texture2D(uGardenShade,(lawnXZ-vec2(-32.,2.))/64.).r;
@@ -262,7 +266,7 @@ export function meadowGroundMaterial(ctx:any) {
       reflectedLight.indirectDiffuse *= skyOpen;
       reflectedLight.directDiffuse *= mix(1., mix(.56, 1., cover.r), smoothstep(48., 96., groundDist));`);
   };
-  mat.customProgramCacheKey = () => prevKey + '-pbr-splat-wild-v9';
+  mat.customProgramCacheKey = () => prevKey + '-pbr-splat-wild-v10';
   mat.needsUpdate = true;
   meadowGroundMaterials.set(ctx,mat);
   return mat;
