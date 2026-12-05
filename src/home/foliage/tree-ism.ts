@@ -173,8 +173,8 @@ export function createLeafCardMaterial(z: ZoneContext, swayAmount = 0.06, evergr
           '#include <color_fragment>',
           `#include <color_fragment>
           // Meadow-inspired vertical crown tint: cool-deep shade underneath, warm sunlit lime-gold dabs at top
-          vec3 underShade = diffuseColor.rgb * vec3(0.76, 0.84, 0.88);
-          vec3 topSunlit = diffuseColor.rgb * vec3(1.12, 1.10, 0.84);
+          vec3 underShade = diffuseColor.rgb * vec3(0.68, 0.81, 1.04);
+          vec3 topSunlit = diffuseColor.rgb * vec3(1.12, 1.06, 0.93);
           diffuseColor.rgb = mix(underShade, topSunlit, smoothstep(0.10, 0.90, vLeafHeight));`,
         )
         .replace(
@@ -187,10 +187,10 @@ export function createLeafCardMaterial(z: ZoneContext, swayAmount = 0.06, evergr
           float back = pow(max(dot(lV, -lL), 0.0), 2.8);
           float rim = pow(1.0 - max(dot(normalize(normal), normalize(vViewPosition)), 0.0), 2.2) * vLeafHeight;
           float trans = back * 0.78 + 0.15 * max(lL.y, 0.0) + rim * 0.32;
-          reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.18, 1.24, 0.62) * uSunColor * trans * mix(.52,.67,step(.45,uFoliageQuality)) * uGrassSssStrength * sunVis;`,
+          reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.05, 1.14, 0.87) * uSunColor * trans * mix(.52,.67,step(.45,uFoliageQuality)) * uGrassSssStrength * sunVis;`,
         );
   };
-  mat.customProgramCacheKey = () => `meadow-vol-leaf-v2-${swayAmount}-${evergreen ? 'ev' : 'dec'}`;
+  mat.customProgramCacheKey = () => `meadow-vol-leaf-v3-${swayAmount}-${evergreen ? 'ev' : 'dec'}`;
   if (!evergreen) climateMaterial(mat, 'leaves');
   else climateMaterial(mat, 'structure');
   return mat;

@@ -82,9 +82,9 @@ export function getFoliageAtlas(): FoliageAtlasBundle {
     const rad = Math.pow(rand(), 0.62) * H * 0.34;
     const lx = H * 0.5 + Math.cos(a) * rad;
     const ly = H * 0.5 + Math.sin(a) * rad;
-    const len = 54 + rand() * 44;
-    const wid = 20 + rand() * 14;
-    const luma = 0.72 + (rad / (H * 0.36)) * 0.34 + (rand() - 0.5) * 0.14;
+    const len = 64 + rand() * 48;
+    const wid = 29 + rand() * 15;
+    const luma = 0.81 + (rad / (H * 0.36)) * 0.23 + (rand() - 0.5) * 0.08;
     const r = Math.min(255, Math.round(138 * luma));
     const g = Math.min(255, Math.round(188 * luma));
     const b = Math.min(255, Math.round(112 * luma));
@@ -156,8 +156,8 @@ export function getFoliageAtlas(): FoliageAtlasBundle {
     const leavesInFan = 5 + Math.floor(rand() * 3);
     for (let k = 0; k < leavesInFan; k++) {
       const fanAng = 0.45 + (k / (leavesInFan - 1) - 0.5) * 1.25 + (rand() - 0.5) * 0.18;
-      const len = 95 + rand() * 68;
-      const wid = 9.5 + rand() * 5.0;
+      const len = 77 + rand() * 52;
+      const wid = 14 + rand() * 7;
       const sh = 0.76 + (1 - Math.abs(k / leavesInFan - 0.5)) * 0.28 + (rand() - 0.5) * 0.12;
       drawLeaf(
         cx,
@@ -165,7 +165,7 @@ export function getFoliageAtlas(): FoliageAtlasBundle {
         len,
         wid,
         fanAng,
-        `rgb(${Math.round(126 * sh)},${Math.round(176 * sh)},${Math.round(98 * sh)})`,
+        `rgb(${Math.round(116 * sh)},${Math.round(157 * sh)},${Math.round(125 * sh)})`,
         `rgba(${Math.round(170 * sh)},${Math.round(212 * sh)},${Math.round(128 * sh)},0.65)`,
       );
     }
@@ -178,24 +178,33 @@ export function getFoliageAtlas(): FoliageAtlasBundle {
   ctx.beginPath();
   ctx.rect(0, 0, H, H);
   ctx.clip();
-  for (let strand = 0; strand < 6; strand++) {
-    const x0 = H * (0.12 + 0.152 * strand) + (rand() - 0.5) * 14;
-    const end = H * (0.72 + 0.26 * rand());
-    const sway = (rand() - 0.5) * 36, wob = 5 + rand() * 6, phase = rand() * 6;
-    const at = (y: number) => x0 + sway * (y / H) * (y / H) + Math.sin(y * 0.021 + phase) * wob;
-    ctx.strokeStyle = '#7d8a4c';
-    ctx.lineWidth = 3.2;
+  // Paint a joined crown with five uneven, tapering sprays. The broad
+  // shoulders survive mip reduction; only the ends resolve into little leaves.
+  for (let strand = 0; strand < 5; strand++) {
+    const start = H * (.16 + .17 * strand);
+    const top = [86,44,18,58,103][strand];
+    const end = H * [.61, .84, .68, .87, .55][strand] - top;
+    const sweep = (strand - 2) * 14;
+    const at = (t: number) => start + sweep * t + 14 * Math.sin(t * 4 + strand);
+    ctx.strokeStyle = '#537460';
+    ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(at(0), 0);
-    for (let y = 12; y <= end; y += 12) ctx.lineTo(at(y), y);
+    ctx.moveTo(at(0), top);
+    for (let i = 1; i <= 20; i++) ctx.lineTo(at(i / 20), top + end * i / 20);
     ctx.stroke();
-    let side = strand % 2 ? 1 : -1;
-    for (let y = 6; y < end; y += 11 + rand() * 5) {
-      side = -side;
-      const sh = 0.80 + 0.30 * rand() + 0.10 * (y / H);
-      drawLeaf(at(y), y, 44 + rand() * 22, 6.5 + rand() * 3, Math.PI * 0.5 - side * (0.16 + rand() * 0.3),
-        `rgb(${Math.round(150 * sh)},${Math.round(190 * sh)},${Math.round(96 * sh)})`,
-        `rgba(${Math.round(196 * sh)},${Math.round(226 * sh)},${Math.round(132 * sh)},0.6)`);
+    for (let i = 0; i < 22; i++) {
+      const t = i / 22, y = top + t * end;
+      const breadth = 1 - t * .76;
+      const light = .84 + .13 * Math.cos(strand * 2.4 + t * 5) + .09 * rand();
+      for (const side of [-1, 1]) {
+        const angle = Math.PI / 2 - side * (.16 + breadth * (.28 + rand() * .42));
+        const len = (68 + rand() * 45) * (.44 + .56 * breadth);
+        const tone = light + (side > 0 ? .04 : -.04);
+        const rgb = (r: number, g: number, b: number) =>
+          'rgb(' + [r,g,b].map(v => Math.round(v * tone)).join(',') + ')';
+        drawLeaf(at(t), y + rand() * 9, len, 8 + 16 * breadth, angle,
+          rgb(119 + 26*t, 163 + 18*t, 112), rgb(142 + 22*t, 181 + 15*t, 120));
+      }
     }
   }
   ctx.restore();

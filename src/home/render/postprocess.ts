@@ -118,7 +118,7 @@ void main() {
   // 3. Clean stylized atmospheric perspective above water (crisp near/mid-ground, airy distant horizon!)
   if (!isSky && uUnderwater < 0.99) {
     float hFall = max(uFogHeightFalloff, 0.008);
-    // The whole island (0..180m) stays crisp; haze only builds towards the sea horizon
+    // Long-range weather extinction is separate from the island canopy haze.
     float effDist = max(0.0, dist - 180.0);
     float y0 = max(uCamPos.y + 4.0, 0.0);
     float dy = rd.y * effDist;
@@ -148,6 +148,12 @@ void main() {
       fogCol=mix(fogCol,seaAirlight(horizonRadiance(rd.xz,tSkyView,tClouds,uUseClouds,uDaylight)),marine);
     }
     vec3 homeAir=mix(col,fogCol,fogAmount*(1.-seaGrade));
+    // A second, low veil separates the park, woods and distant ridges.
+    // Limit sky radiance so backlighting cannot bleach the tree line.
+    float veil=(.087*smoothstep(28.,94.,dist)+.17*smoothstep(78.,205.,dist))
+      *uDaylight*(1.-seaGrade)*(1.-smoothstep(210.,520.,length(worldPos.xz)));
+    vec3 skyWash=fogBase/max(.001,dot(fogBase,vec3(.213,.715,.072)));
+    homeAir=mix(homeAir,mix(skyWash,vec3(.70,.94,1.13),.62)*.48,veil);
     // Cangque's source sh_light.js: 650 m humid scale height and spectral extinction.
     // The harbor keeps its own weather model; blend only over the northern island.
     float islandAir=max(uOuterAir,1.-smoothstep(-1400.,-800.,worldPos.z))*(1.-seaGrade);
@@ -392,7 +398,8 @@ void main() {
   // Gentle shadow lift + light highlight recovery; restrain night shadow lift so UDS moonlit shadows keep depth
   float midLog = log2(max(effTargetKey, 0.06));
   float delta = localLogL - midLog;
-  float effShadowBoost = (uShadowBoost + wc * 0.12) * mix(1.0, 0.22, night);
+  float landGrade = 1.0 - clamp(hdr.a,0.0,1.0);
+  float effShadowBoost = (uShadowBoost + wc * mix(.12,-.09,landGrade)) * mix(1.0, 0.22, night);
   float compressedDelta = delta >= 0.0
     ? delta * (1.0 - uHighlightCompress)
     : delta * (1.0 - effShadowBoost);
@@ -418,7 +425,7 @@ void main() {
 
   // Soft cool-cerulean ambient sky bounce in deep daytime shadows (kills muddy grey-brown shadows)
   float shadowMask = (1.0 - smoothstep(0.03, 0.36, l0)) * (1.0 - night) * wc;
-  col += vec3(0.012, 0.032, 0.044) * shadowMask;
+  col += mix(vec3(.012,.032,.044),vec3(.006,.018,.031),landGrade) * shadowMask;
 
   // Harmonize overly neon chartreuse foliage toward Ghibli emerald-meadow green (cool teal bases, warm tips)
   float greenDom = clamp((col.g - max(col.r, col.b)) * 2.8, 0.0, 1.0) * wc * (1.0 - night);
@@ -433,7 +440,7 @@ void main() {
   float maxC = max(col.r, max(col.g, col.b));
   float minC = min(col.r, min(col.g, col.b));
   float curSat = (maxC - minC) / max(maxC, 1e-4);
-  float effSat = uSaturation + wc * 0.14 * (1.0 - night);
+  float effSat = uSaturation + wc * mix(.14,-.06,landGrade) * (1.0 - night);
   float vib = (effSat - 1.0) * (1.0 - curSat * 0.48);
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(l), col, mix(mix(0.98, 1.05, wc), 0.88, night) + 0.55 * vib);
@@ -663,7 +670,7 @@ void main() {
     // Linear warm sepia ink tinted by underlying surface pigment (matches Direction A UI #3a2e25)
     vec3 sepiaLinear = mix(vec3(0.042, 0.026, 0.018), vec3(0.022, 0.028, 0.048), 1.0 - uDaylight);
     vec3 inkCol = mix(col * 0.34, sepiaLinear, 0.62);
-    float inkAlpha = edgeMask * uInkStrength * uWatercolor * mix(0.78, 0.44, 1.0 - uDaylight);
+    float inkAlpha = edgeMask * mix(.82,.40,smoothstep(9.,48.,dist)) * uInkStrength * uWatercolor * mix(0.78, 0.44, 1.0 - uDaylight);
     col = mix(col, inkCol, inkAlpha);
   }
 

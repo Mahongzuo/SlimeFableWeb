@@ -183,7 +183,12 @@ void main() {
   float rimStrength = (rimTight * 1.15 + rimWisp * 0.80) * (1.05 + 0.60 * uHover);
   // Output > 1.25 linear HDR so HomePostProcess extracts crisp colored RGB bloom without night whiteout
   vec3 rimCol = mix(uMid * 1.60, uRim * 2.15 + vec3(0.24), clamp(rimTight + 0.30 * uHover, 0.0, 1.0));
-  vec3 col = vortexCol + rimCol * rimStrength;
+  // Resting doors read as coloured glass. The focused door recovers
+  // the full spiral and bright edge without changing the opening mask.
+  vec3 glass = mix(uCore*.27, uMid*.34, .24+.52*nebula);
+  glass += uRim*(.095*filament+.55*stars+.23*coreGlow);
+  vec3 col = mix(glass, vortexCol, .12+.88*uHover)
+           + rimCol * rimStrength * mix(.42,1.,uHover);
 
   // Softly compress peak linear radiance so dusk/night auto-exposure preserves vivid color
   col = min(col, vec3(2.65));
@@ -232,7 +237,7 @@ void main() {
   float wisp = smoothstep(0.28, 0.82, n1 * 0.65 + n2 * 0.35) * pow(max(across, 1e-4), 1.35);
   float ends = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);
   vec3 col = mix(uMid, uRim, smoothstep(0.35, 0.9, wisp + 0.25 * uHover)) * (1.8 + 1.1 * uHover);
-  float a = wisp * ends * uOpen * (0.58 + 0.32 * uHover);
+  float a = wisp * ends * uOpen * (0.23 + 0.67 * uHover);
   gl_FragColor = vec4(col, a);
 }`;
 
@@ -264,7 +269,7 @@ void main() {
   float ticks = smoothstep(0.76, 0.94, cos((a + t * 0.22) * 12.0)) * smoothstep(0.50, 0.56, r) * (1.0 - smoothstep(0.72, 0.78, r));
   float glow = (1.0 - smoothstep(0.0, 0.95, r)) * 0.45;
 
-  float energy = (glow + ring * 0.38 * (1.0 - r) + (outerRing + innerRing * 0.75 + ticks * 0.65) * 0.72) * (0.75 + 0.65 * uHover);
+  float energy = (glow + ring * 0.38 * (1.0 - r) + (outerRing + innerRing * 0.75 + ticks * 0.65) * 0.72) * (0.32 + 1.08 * uHover);
   vec3 col = mix(uMid, uRim, clamp(outerRing + ticks * 0.6, 0.0, 1.0)) * (1.4 + 0.9 * uHover);
   gl_FragColor = vec4(col, clamp(energy * uOpen * 0.65, 0.0, 0.9));
 }`;

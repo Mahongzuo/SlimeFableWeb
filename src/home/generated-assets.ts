@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {homeSurfaceMaterial} from './architecture-surfaces';
 import {climateMaterial} from './climate-material';
+import {gardenBambooGeometry} from './foliage/bamboo-ism';
 import {WILLOW_SIZE} from './procgen/plants';
 import {MOON_GATE, circleOutline, hexOutline, moonGateParts} from './procgen/jiangnan';
 import {toGeometry, type BuiltMesh} from './procgen/mesh-builder';
@@ -23,8 +24,25 @@ function willow(): GeneratedAsset {
   trunk.name = 'willow-branch-wood';
   const crown = new THREE.Mesh(leaves, createLeafCardMaterial(foliageContext(), 0.1));
   crown.name = 'willow-foliage';
+  // Celadon foliage stays distinct from the pale walls even in direct sun.
+  crown.material.color.setHex(0x94bc9b);
+  crown.material.roughness=.94;
+  crown.material.envMapIntensity=.45;
   scene.add(trunk, crown);
   return {scene, animations: [], size: [WILLOW_SIZE.width, WILLOW_SIZE.height, WILLOW_SIZE.width], minY: 0};
+}
+
+function bamboo(): GeneratedAsset {
+  const scene=new THREE.Group(), {wood,foliage}=gardenBambooGeometry();
+  const stems=new THREE.Mesh(wood,climateMaterial(new THREE.MeshStandardMaterial({
+    color:0x647959,roughness:.68,
+  }),'structure'));
+  stems.name='bamboo-branch-wood';
+  const leaves=new THREE.Mesh(foliage,createLeafCardMaterial(foliageContext(),.055,true));
+  leaves.material.color.setHex(0xacbfa8);
+  leaves.name='bamboo-foliage';
+  scene.add(stems,leaves);
+  return {scene,animations:[],size:[2.8,3.577,2.8],minY:0};
 }
 
 function moonGate(): GeneratedAsset {
@@ -47,5 +65,6 @@ function moonGate(): GeneratedAsset {
  * so placement widths and the collision boxes in world/linqi/prop-structures.ts stay as they were.
  */
 export function generatedAsset(id: string): GeneratedAsset | null {
+  if (id === 'nature-bamboo') return bamboo();
   return id === 'nature-willow' ? willow() : id === 'build-moon-gate' ? moonGate() : null;
 }

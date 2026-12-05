@@ -8,6 +8,7 @@ import {inland} from '../world/map';
 import type {GroundFinish} from '../life/state';
 
 import {quayPavilion} from './layout';
+import {courtInlay} from './court-inlay';
 const finishMaps = new Map<GroundFinish, any>();
 
 /** Tile joints and moss are painted into one surface, including the stone margins. */
@@ -120,28 +121,32 @@ export function buildQuay(ctx:any) {
     mat.onBeforeCompile=(shader:any,renderer:any)=>{
       original.call(source,shader,renderer);
       shader.uniforms.quayRain=wet;
+      shader.uniforms.uCourtInlay={value:courtInlay()};
       shader.vertexShader='varying vec3 vQuayPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',
         '#include <project_vertex>\n vQuayPoint=(modelMatrix*vec4(transformed,1.)).xyz;');
       const quaySnippet = `
         vec2 q=vQuayPoint.xz-vec2(10.,17.);
         float r=length(q);
         float area=(1.-smoothstep(9.55,9.72,r))*(1.-smoothstep(.03,.08,abs(vQuayPoint.y)));
-        float slab=slabFace(vQuayPoint.xz,vec2(1.42,.56),.038);
-        vec3 stone=mix(vec3(.31,.275,.225),vec3(.60,.535,.435),slab)*(.78+.44*mineral.r);
+        float slab=slabFace(vQuayPoint.xz,vec2(1.52,.78),.027);
+        vec3 pattern=texture2D(uCourtInlay,q*.05+.5).rgb;
+        float laid=dot(pattern,vec3(1.));
+        float mottling=(.84+.32*mineral.r)*(.94+.12*patchN);
+        vec3 stone=mix(vec3(.21,.26,.26),vec3(.42,.425,.388),slab);
+        vec3 inlay=pattern.r*vec3(.055,.144,.155)
+                  +pattern.g*vec3(.78,.465,.128)
+                  +pattern.b*vec3(.60,.552,.426);
+        stone=(stone*(1.-laid)+inlay*mix(.74,1.,slab))*mottling;
         plazaCoverage=area;
-        reliefHeight=mix(reliefHeight,.007*mineral.b+.016*slab,area);
-        stoneFinish=mix(stoneFinish,mix(.94,mineral.g,slab),area);
+        reliefHeight=mix(reliefHeight,.006*mineral.b+.010*slab+.002*pattern.g,area);
+        stoneFinish=mix(stoneFinish,mix(mix(.94,max(.73,mineral.g),slab),.49,pattern.g),area);
         finishWeight=max(finishWeight,area);
-        float trim=max(1.-smoothstep(.06,.085,abs(r-9.48)),1.-smoothstep(.025,.055,abs(r-8.98)));
-        float mid=1.-smoothstep(.035,.06,abs(r-1.5));
-        stone=mix(stone,vec3(.30,.36,.32),trim*.78);
-        stone=mix(stone,vec3(.74,.62,.36),mid);
         diffuseColor.rgb=mix(diffuseColor.rgb,stone*(1.-.12*quayRain),area);`;
       const anchor = '// __TERRAIN_SPLAT_END__';
       if(!shader.fragmentShader.includes(anchor))return;
-      shader.fragmentShader='varying vec3 vQuayPoint; uniform float quayRain;\n'+shader.fragmentShader.replace(anchor, anchor + '\n' + quaySnippet);
+      shader.fragmentShader='varying vec3 vQuayPoint; uniform float quayRain; uniform sampler2D uCourtInlay;\n'+shader.fragmentShader.replace(anchor, anchor + '\n' + quaySnippet);
     };
-    mat.customProgramCacheKey=()=>source.customProgramCacheKey()+'-book-quay-v2';
+    mat.customProgramCacheKey=()=>source.customProgramCacheKey()+'-book-quay-v3';
     mesh.material=mat;
   });
   // Limewashed garden walls frame the skyline behind the doors. The circular
@@ -177,9 +182,20 @@ export function buildQuay(ctx:any) {
     addPlanter(ctx.mats.toon(0x708768),x,.41,z,width-.12,.10,depth-.12);
     treeBoxes.push({name:`quay-planter-${idx}-curb`,min:[x-width/2,0,z-depth/2],max:[x+width/2,.36,z+depth/2],camera:false});
     treeBoxes.push({name:`quay-planter-${idx}-soil`,min:[x-(width-.12)/2,.36,z-(depth-.12)/2],max:[x+(width-.12)/2,.46,z+(depth-.12)/2],camera:false});
-    const shrub=new T.IcosahedronGeometry(1,0), mat=ctx.mats.toon(0x839b74);
+    const shrub=new T.IcosahedronGeometry(1,2);
+    const points=shrub.getAttribute('position'), colors:number[]=[];
+    for(let j=0;j<points.count;j++){
+      const u=points.getX(j),v=points.getY(j),w=points.getZ(j);
+      const lobe=.5+.5*Math.sin(8*u+2*w)*Math.cos(7*w-3*v);
+      const size=.89+.18*lobe;
+      points.setXYZ(j,u*size,v*size,w*size);
+      const light=.46+.37*v+.25*lobe;
+      colors.push(light,light,light*(1-.21*v));
+    }
+    shrub.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    const leaves=[0x57866f,0x679870,0x90ac68].map(color=>ctx.mats.toon(color,{vertexColors:true}));
     for(let i=0;i<5;i++){
-      const bush=new T.Mesh(shrub,mat);
+      const bush=new T.Mesh(shrub,leaves[(i+idx)%3]);
       bush.position.set(x+(i-2)*width*.15,.56+Math.sin(i)*.06,z+Math.sin(i*2)*depth*.15);
       bush.scale.set(width*.18,.26+i%2*.15,depth*.37);bush.rotation.y=i;bush.castShadow=true;
       bush.receiveShadow=true;bush.userData.walkThrough=true;gGroup.add(bush);

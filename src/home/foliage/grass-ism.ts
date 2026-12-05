@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {meadowPalette} from './meadow-palette';
 import {groundCover, groundCoverShader} from '../procgen/ground-cover';
 import type {ZoneContext} from '../../zones/types';
 import {climateMaterial} from '../climate-material';
@@ -215,13 +216,16 @@ function buildPoppyGeometry(): THREE.BufferGeometry {
     const col = layer === 0 ? outerCol : innerCol;
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2 + layer * (Math.PI / 4);
-      const aL = a - 0.54, aR = a + 0.54;
-      const root: [number, number, number] = [cx, cy, cz];
-      const pL: [number, number, number] = [cx + Math.cos(aL) * r, cy + lift, cz + Math.sin(aL) * r];
-      const pM: [number, number, number] = [cx + Math.cos(a) * (r * 1.12), cy + lift * 1.12, cz + Math.sin(a) * (r * 1.12)];
-      const pR: [number, number, number] = [cx + Math.cos(aR) * r, cy + lift, cz + Math.sin(aR) * r];
-      pushTri(b, root, pL, pM, col, h + 0.07);
-      pushTri(b, root, pM, pR, col, h + 0.07);
+      // Scalloped, slightly unequal petals keep the flower from reading as a cone.
+      const rim:Array<[number,number,number]>=[];
+      for(let j=0;j<=5;j++){
+        const t=j/5, angle=a+(t-.5)*1.64;
+        const arc=Math.sin(Math.PI*t);
+        const reach=r*(.59+.54*arc+.045*Math.sin(i*5+j*3));
+        rim.push([cx+Math.cos(angle)*reach,cy+lift*(.71+.4*arc+.11*Math.sin(i+j*2)),cz+Math.sin(angle)*reach]);
+      }
+      const root:[number,number,number]=[cx,cy+layer*.004,cz];
+      for(let j=1;j<rim.length;j++)pushTri(b,root,rim[j],rim[j-1],col,h+.07);
     }
   }
   const apex: [number, number, number] = [cx, cy + 0.028, cz];
@@ -513,6 +517,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
     vertexShader:`
       ${FIELD_GLSL}
       ${groundCoverShader}
+      ${meadowPalette}
       ${island?islandMagicFieldShader:magicFieldShader}
       ${MEADOW_WIND_GLSL}
       #include <shadowmap_pars_vertex>
@@ -541,6 +546,11 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         if(grow<.04){gl_Position=vec4(2.,2.,2.,1.);vColor=vec3(0.);return;}
         float tall=step(1.,p.w), t=position.y;
         float h=mix(mix(.19,.37,fract(p.w)),mix(.42,.73,fract(p.w)),tall)*grow;
+        // Broad, wind-swept banks alternate with short lawns. World coordinates
+        // keep the silhouette stable across cells and distance bands.
+        float bank=meadowBank(root);
+        float home=${island?'0.':'1.'}*(1.-smoothstep(120.,155.,root.y));
+        h*=mix(1.,mix(.38,1.04,smoothstep(.18,.82,bank)),home);
         float pressure=0., totalWeight=0.;
         vec2 awaySum=vec2(0.);
         for(int j=0;j<5;j++){
@@ -564,6 +574,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         float yaw=(seed-.5)*.9;
         right=mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw))*right;
         float width=mix(.011,.020,seed)*min(4.6,pow(1./max(.008,keep),.58));
+        width*=mix(1.,mix(1.30,.82,smoothstep(6.,36.,camD)),home);
         vec3 wp=vec3(root.x,field.x-.018,root.y);
         wp.xz+=lean*h*t*t+right*position.x*width*uBlade.y*pow(1.-t,.72);
         wp.y+=h*t*(1.-.33*dot(lean,lean)*t);
@@ -571,7 +582,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
           vDirectionalShadowCoord[0]=directionalShadowMatrix[0]*vec4(wp+vec3(0.,.055,0.),1.);
         #endif
-        float colorBand=.5+.5*sin(root.x*.17+.8*sin(root.y*.12))*cos(root.y*.15);
+        float colorBand=meadowBand(root);
         vec3 col=mix(uEntranceTint,uTint,smoothstep(142.,157.,root.y))*mix(vec3(.53,.62,.71),vec3(1.06,.93,.70),colorBand);
         col=mix(col,col*vec3(1.45,1.13,.73),step(.85,seed)*.61+tall*.16);
         col*=mix(.42,.85,smoothstep(.05,.36,t))*mix(1.,1.35,smoothstep(.53,.74,t));
@@ -580,10 +591,21 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         vec3 cover=groundCoverAt(root);
         col*=mix(.56,1.,cover.r)*mix(vec3(.84,.95,.90),vec3(1.09,1.04,.84),cover.b);
         col=mix(col,col*vec3(.74,.90,.80),smoothstep(.40,.85,cover.g)*.5);
+        // Keep swathes legible from above. At distance tips converge on the
+        // turf value instead of alternating luminous needles and dark roots.
+        float sunPatch=smoothstep(.13,.9,colorBand*.61+bank*.39);
+        vec3 sage=meadowPigment(sunPatch);
+        float detail=1.-smoothstep(5.,32.,camD);
+        sage*=mix(.85,1.08,seed)*mix(.94,1.04,tall);
+        sage*=mix(.93,mix(.58,1.19,smoothstep(.0,.86,t)),detail);
+        sage+=vec3(.054,.037,.006)*t*t*detail*sunPatch;
+        sage*=mix(vec3(.46,.67,.78),vec3(1.),cover.r);
+        sage*=mix(vec3(1.),vec3(.74,.95,1.15),cover.g);
+        col=mix(col,sage,home*.92);
         float day=smoothstep(-.06,.40,uSunDir.y);
         vec3 nightGrass=vec3(.052,.088,.135)*(0.82+0.35*t);
         col*=mix(nightGrass,vec3(.75,.89,.83)+uSunColor*.18,day);
-        col+=col*vec3(.51,.44,.14)*t*t*gust*day;
+        col+=col*vec3(.51,.44,.14)*t*t*gust*day*(1.-.63*home);
         if(uSeason>1.5)col*=uSeason>2.5?vec3(.84,.95,1.01):vec3(1.12,1.04,.78);
         col=mix(col,vec3(.70,.80,.85),uSnow*(.2+.55*t));
         col=mix(col,vec3(.045,.032,.025),magic.r*.93);col=mix(col,vec3(.42,.72,.89)*(.45+.55*day),magic.g*.84);col+=vec3(.65,.12,.008)*magic.b*t;vColor=col*(1.-uWet*.15)*mix(1.,uAlbedo,.38);
@@ -668,7 +690,7 @@ function scatterFlowers(z:ZoneContext,surface:MeadowSurface,count:number,theme:s
       const ax=Math.cos(a)*radial*length,az=Math.sin(a)*radial*width;
       const x=cx+ax*Math.cos(heading)-az*Math.sin(heading),zz=cz+ax*Math.sin(heading)+az*Math.cos(heading);
       if(!coverage(x,zz))continue;
-      const size=(1.46+seed()*.66)*(habitats[theme]?.flowerScale??(theme==='lake'?.72:1));
+      const size=(rect?1.46+seed()*.66:1.05+seed()*.83)*(habitats[theme]?.flowerScale??(theme==='lake'?.72:1));
       sets[seed()<.77?major:minor].push([x,ground(x,zz)-.012,zz,seed()*Math.PI*2,size]);
     }
   };

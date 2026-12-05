@@ -105,6 +105,7 @@ export function buildHistoryLectern(){
   const reading=new T.Group();
   reading.position.set(0,1.032,0);
   reading.rotation.x=.32;
+  reading.scale.set(1.18,1,1.13);
   group.add(reading);
   add(reading,new T.BoxGeometry(1.083,.084,.782),dark,0,-.043,0);
   add(reading,new T.BoxGeometry(1.049,.039,.729),metal,0,.017,0);
@@ -128,6 +129,27 @@ export function buildHistoryLectern(){
   add(reading,spreadGeometry(),pageMaterial,0,.069,0,'history-book-pages');
   const ribbon=add(reading,new T.BoxGeometry(.055,.012,.211),leather,.071,.107,.267);
   ribbon.rotation.y=-.19;
+  // A suspended dew drop echoes the dial. The centre stays open below
+  // the pendant so the page spread remains readable at walking height.
+  const seal=new T.Group();
+  seal.name='history-dew-seal';
+  seal.userData.walkThrough=true;
+  group.add(seal);
+  const gilt=new T.MeshStandardMaterial({color:0xffce74,metalness:.42,roughness:.31,
+    emissive:0xeaa249,emissiveIntensity:.46});
+  const jade=new T.MeshStandardMaterial({color:0x47d8cc,roughness:.21,metalness:.12,
+    emissive:0x10bfb4,emissiveIntensity:.56});
+  add(seal,new T.TorusGeometry(.39,.018,7,64),gilt,0,0,0);
+  const drop=new T.LatheGeometry([[0,-.21],[.081,-.19],[.135,-.13],[.146,-.058],
+    [.127,.012],[.071,.104],[.027,.192],[0,.269]].map(([x,y])=>new T.Vector2(x,y)),12);
+  add(seal,drop,jade,0,0,0);
+  const spark=new T.OctahedronGeometry(1);
+  for(const side of [-1,1])add(seal,spark,gilt,side*.49,0,0).scale.set(.043,.084,.043);
+  add(seal,spark,gilt,0,.496,0).scale.set(.048,.09,.048);
+  seal.position.y=2.05;
   const reduceMotion=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return {group,update(t:number){pulse.value=reduceMotion ? .065 : .065+.031*Math.sin(t*1.65);}};
+  return {group,update(t:number){
+    seal.position.y=2.05+(reduceMotion ? 0 : .042*Math.sin(t*1.35));
+    pulse.value=reduceMotion ? .065 : .065+.031*Math.sin(t*1.65);
+  }};
 }

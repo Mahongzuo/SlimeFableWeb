@@ -120,7 +120,7 @@ export function homeWillow(seed: number): {wood: BuiltMesh; leaves: BuiltMesh} {
 
   // One withe: a card hung from `top`, trailing slightly outward, shaded with the crown's outward normal.
   const withe = (top: Vec3, length: number, outer: number) => {
-    const out = vnorm([top[0] - ctr[0], 0, top[2] - ctr[2]]), yaw = rs() * TAU, hw = 0.3 + 0.1 * rs(), drift = 0.1 + 0.12 * rs();
+    const out = vnorm([top[0] - ctr[0], 0, top[2] - ctr[2]]), yaw = rs() * TAU, hw = 0.36 + 0.10 * rs(), drift = 0.14 + 0.16 * rs();
     const N = vnorm([out[0], 0.55, out[2]]), up: Vec3 = [-out[0] * drift, length / 2, -out[2] * drift];
     const c: Vec3 = [top[0] - up[0], top[1] - up[1] + 0.06, top[2] - up[2]];
     leaf.mat = PLANT_MAT.WITHE; leaf.ec = (rs() * 255) | 0;
@@ -138,12 +138,24 @@ export function homeWillow(seed: number): {wood: BuiltMesh; leaves: BuiltMesh} {
     const at = (t: number): Vec3 => { const f = t * n, i = Math.min(n - 1, Math.floor(f)), u = f - i, p = pts[i], q = pts[i + 1]; return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u]; };
     for (let w = 0; w < withes; w++) {
       const t = 0.3 + 0.7 * (w + rs() * 0.8) / withes, top = at(Math.min(1, t));
-      withe(top, Math.max(0.5, Math.min(top[1] - 1.25, (1.5 + 1.3 * rs()) * (0.55 + 0.45 * t))), t);
+      withe(top, Math.max(0.5, Math.min(top[1] - 1.25, (1.35 + 1.66 * rs()) * (0.49 + 0.51 * t))), t);
+    }
+    // Round the shoulder of each bough with overlapping broad sprays.
+    // The pendant cards start inside these crowns. Both atlas tiles share
+    // one draw and the original trunk footprint.
+    for (let i = 0; i < 9; i++) {
+      const t = .26 + .57 * ((i * .382) % 1), p = at(t);
+      const a = angle + i * 2.39996, x = Math.cos(a), z = Math.sin(a);
+      const size = (twigs ? .66 : .43) * (1 + .13 * Math.sin(i * 4));
+      const center:Vec3 = [p[0]+x*size*.34,p[1]+size*(.12+.18*Math.cos(i)),p[2]+z*size*.34];
+      const normal = vnorm([x*.65+.32*Math.cos(angle),.82,z*.65+.32*Math.sin(angle)]);
+      leaf.mat = PLANT_MAT.LEAF;
+      leaf.card(center,[-z*size,0,x*size],[-x*size*.4,size*.79,-z*size*.4],normal,.78+.12*Math.sin(i));
     }
     // sprays lying along the limb cover it from above
     for (const t of [0.34, 0.52, 0.7, 0.86]) {
       const p = at(t), q = at(t + 0.1), tan = vnorm([q[0] - p[0], q[1] - p[1], q[2] - p[2]]), side = vnorm(vcross([0, 1, 0], tan)), h = 0.5 + 0.2 * rs();
-      leaf.mat = PLANT_MAT.WITHE; leaf.ec = (rs() * 255) | 0;
+      leaf.mat = PLANT_MAT.LEAF; leaf.ec = (rs() * 255) | 0;
       leaf.card([p[0] + tan[0] * h * 0.6, p[1] + 0.14, p[2] + tan[2] * h * 0.6], [side[0] * 0.42, side[1] * 0.42 + (rs() - 0.5) * 0.2, side[2] * 0.42], [-tan[0] * h, -tan[1] * h + 0.12, -tan[2] * h], [tan[0] * 0.5, 0.86, tan[2] * 0.5], 0.95);
     }
     for (let k = 0; k < twigs; k++) limb(at(0.42 + 0.26 * k), angle + (k % 2 ? 1 : -1) * (0.55 + 0.3 * rs()), reach * 0.5, rise * 0.22, rad * 0.4, 3, 4, 0);

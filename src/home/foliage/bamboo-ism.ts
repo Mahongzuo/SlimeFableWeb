@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type {ZoneContext} from '../../zones/types';
 import {inland, lakeEdge, pathDistance, WORLD} from '../../world/map';
 import {riverDistance} from '../waterway';
@@ -62,7 +63,8 @@ function buildBambooFrondGeometry(): THREE.BufferGeometry {
       [hw * 2, hh, 0, u1, v1],
       [0, hh, 0, u0, v1],
     ].map(([lx, ly, lz, uu, vv]) => {
-      const v = new THREE.Vector3(lx, ly, lz).applyQuaternion(q);
+      // The painted twig starts at (8%, 25%) in canvas space.
+      const v = new THREE.Vector3(lx-.13*hw,ly-.52*hh,lz).applyQuaternion(q);
       v.x += cx;
       v.y += cy;
       v.z += cz;
@@ -87,6 +89,30 @@ function buildBambooFrondGeometry(): THREE.BufferGeometry {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return geo;
+}
+
+/** A garden clump shares the coastal atlas. Merge its seven uneven culms
+ * into two meshes so each planted group still batches by surface. */
+export function gardenBambooGeometry(){
+  const stem=buildBambooCulmGeometry(), spray=buildBambooFrondGeometry();
+  const stems:THREE.BufferGeometry[]=[], leaves:THREE.BufferGeometry[]=[];
+  for(let i=0;i<7;i++){
+    const yaw=i*2.39996, r=i===0?0:.22+.12*(i%3);
+    const scale=[1,.71,.94,.8,.66,.88,.77][i];
+    const matrix=new THREE.Matrix4().compose(
+      new THREE.Vector3(r*Math.cos(yaw),0,-r*Math.sin(yaw)),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,-.018*(i%4),'YXZ')),
+      new THREE.Vector3(.46*scale,.56*scale,.46*scale));
+    stems.push(stem.clone().applyMatrix4(matrix));
+    leaves.push(spray.clone().applyMatrix4(matrix));
+  }
+  const wood=mergeGeometries(stems)!, foliage=mergeGeometries(leaves)!;
+  for(const g of [stem,spray,...stems,...leaves])g.dispose();
+  const box=new THREE.Box3().setFromBufferAttribute(wood.getAttribute('position') as THREE.BufferAttribute);
+  box.union(new THREE.Box3().setFromBufferAttribute(foliage.getAttribute('position') as THREE.BufferAttribute));
+  const radius=Math.max(Math.abs(box.min.x),Math.abs(box.max.x),Math.abs(box.min.z),Math.abs(box.max.z));
+  for(const g of [wood,foliage])g.scale(1.39/radius,3.57/box.max.y,1.39/radius);
+  return {wood,foliage};
 }
 
 /** Seeded coastal bamboo groves with one batch for culms and one for the canopy. */
@@ -128,7 +154,7 @@ export function buildCoastalBambooISM(z: ZoneContext): THREE.Group {
 
   // Culm material with wind sway synced to frond material
   const culmMat = new THREE.MeshStandardMaterial({
-    color: 0x6c8848,
+    color: 0x75876b,
     roughness: 0.56,
     metalness: 0.02,
     envMapIntensity: 0.85,
@@ -176,9 +202,9 @@ export function buildCoastalBambooISM(z: ZoneContext): THREE.Group {
     m.compose(p.set(x, y - 0.08, zz), q, sc.set(s * 0.9, s, s * 0.9));
     culmsMesh.setMatrixAt(i, m);
     frondsMesh.setMatrixAt(i, m);
-    col.setHex(0x52b84a).offsetHSL((rand() - 0.5) * 0.025, 0.06, (rand() - 0.5) * 0.08);
+    col.setHex(0xb1c2b5).offsetHSL((rand() - 0.5) * 0.025, 0.0, (rand() - 0.5) * 0.08);
     frondsMesh.setColorAt(i, col);
-    col.setHex(0x5ea844).offsetHSL(0, 0, (rand() - 0.5) * 0.08);
+    col.setHex(0xa8b9a6).offsetHSL(0, 0, (rand() - 0.5) * 0.08);
     culmsMesh.setColorAt(i, col);
   });
   culmsMesh.count = frondsMesh.count = stalks.length;

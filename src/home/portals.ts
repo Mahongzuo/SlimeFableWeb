@@ -237,6 +237,6 @@ export class TimePortal {
     this.ribbon.visible = vis;
     this.floorAura.visible = vis;
     this.inlay.emissiveIntensity = this.open * (.57 + .72 * this.hover + .10 * Math.sin(t * 1.8 + phaseOff));
-    this.glow.material.opacity = this.open * (.26 + .22 * this.hover);
+    this.glow.material.opacity = this.open * (.085 + .395 * this.hover);
   }
 }
