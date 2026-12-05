@@ -1,11 +1,18 @@
 import * as T from 'three';
 import type { PlanetPreset, RingSpec } from './catalog';
 import type { PlanetLightUniforms } from './fx';
+import { applyHomeSurface } from '../home/architecture-surfaces';
+import { finishSurface } from './illustration';
 import { applyPlanetSoftWrap } from './art';
 
-function stdMat(color: number, roughness = 0.82, metalness = 0.04, extra: Partial<T.MeshStandardMaterialParameters> = {}) {
+function stdMat(color: number, roughness = 0.82, metalness = 0.04, extra: Partial<T.MeshStandardMaterialParameters> = {}, surface?:'stone'|'plaster'|'paint'|'timber') {
   const m = new T.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+  if(surface){
+    applyHomeSurface(m,surface,'face');
+    m.userData.sharedMap=true;
+  }
   applyPlanetSoftWrap(m);
+  finishSurface(m,'building');
   return m;
 }
 
@@ -90,9 +97,10 @@ export function createPlanetRings(
         float env = smoothstep(0.0, 0.08, r) * (1.0 - smoothstep(0.90, 1.0, r));
         // Multi-band concentric structure + Cassini division
         float fine = 0.55 + 0.45 * sin(r * 68.0) * 0.45 + 0.35 * sin(r * 23.0 + 1.1);
-        float cassini = 1.0 - 0.82 * exp(-pow((r - 0.62) / 0.036, 2.0));
-        float encke = 1.0 - 0.55 * exp(-pow((r - 0.84) / 0.018, 2.0));
-        float band = clamp(fine * cassini * encke, 0.08, 1.0);
+        float cassini = 1.0 - 0.82 * exp(-abs(r - .62) * abs(r - .62) / .0008);
+        float encke = 1.0 - 0.55 * exp(-abs(r - .84) * abs(r - .84) / .00022);
+        float silk = sin(r*163.0+sin(r*42.0))*(1.0-smoothstep(.004,.02,fwidth(r)));
+        float band = clamp((.18+fine+.11*silk)*cassini*encke,.018,1.);
         vec3 col = mix(uColorB, uColorA, smoothstep(0.18, 0.82, 0.5 + 0.5 * sin(r * 15.0 + 0.4)));
 
         // Subtle icy dust shimmer
@@ -115,7 +123,7 @@ export function createPlanetRings(
 
   const mesh = new T.Mesh(geo, mat);
   mesh.name = '行星光环';
-  mesh.rotation.set(spec.tiltX, 0, spec.tiltZ);
+  mesh.rotation.set(spec.tiltX, 0, spec.tiltZ,'ZXY');
   mesh.renderOrder = 2;
   return mesh;
 }
@@ -171,8 +179,8 @@ export function createCustomMonument(
   }
 
   if (id === 'pyramid') {
-    const sandA = stdMat(0xdfba78, 0.88);
-    const sandB = stdMat(0xd4a962, 0.9);
+    const sandA = stdMat(0xdfba78,.88,.04,{},'stone');
+    const sandB = stdMat(0xd4a962,.9,.04,{},'stone');
     const gold = stdMat(0xffd666, 0.38, 0.48, { emissive: 0x6b4a10, emissiveIntensity: 0.25 });
     const dark = stdMat(0x4b3524, 0.94);
     // Stepped pyramid body (7 concentric frustum tiers with clean ledges, zero Z-fighting)
@@ -200,8 +208,8 @@ export function createCustomMonument(
   }
 
   if (id === 'santorini-dome') {
-    const white = stdMat(0xf8f6f0, 0.84);
-    const plaster = stdMat(0xeae6dc, 0.88);
+    const white = stdMat(0xf8f6f0,.84,.04,{},'plaster');
+    const plaster = stdMat(0xeae6dc,.88,.04,{},'plaster');
     const cobalt = stdMat(0x1f66c8, 0.52, 0.08);
     const cobaltDark = stdMat(0x184f9e, 0.58);
     const wood = stdMat(0x4a7ea8, 0.72);
@@ -266,6 +274,7 @@ export function createCustomMonument(
       emissiveIntensity: 0.75,
       roughness: 0.55,
     });
+    finishSurface(gillMat,'cap');
     const spotMat = new T.MeshStandardMaterial({
       color: spotCol,
       emissive: spotCol,

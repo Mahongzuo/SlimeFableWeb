@@ -1,3 +1,5 @@
+import { finishSurface } from './illustration';
+import { botanicalDetails, crownSize } from './botany';
 import { scatterMeadow, type MeadowData, type MeadowLayer } from './bake';
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -600,14 +602,14 @@ function buildRoundedSnowTierGeometry(): T.BufferGeometry {
 
 /** Sculpted giant mushroom cap geometry (flattened velvet umbrella dome). */
 function buildMushroomCapGeometry(): T.BufferGeometry {
-  const geo = new T.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.58);
+  const geo = new T.SphereGeometry(1, 24, 12);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i),
       y = pos.getY(i),
       z = pos.getZ(i);
     const flare = 1 + 0.08 * Math.sin(Math.atan2(z, x) * 5.0);
-    pos.setXYZ(i, x * flare, y * 0.62, z * flare);
+    pos.setXYZ(i,x*flare,y>0?y*.62:y*.12,z*flare);
   }
   geo.computeVertexNormals();
   return geo;
@@ -615,7 +617,7 @@ function buildMushroomCapGeometry(): T.BufferGeometry {
 
 /** Faceted crystal spire geometry for alien/salt/Solar-System planets. */
 function buildCrystalSpireGeometry(): T.BufferGeometry {
-  const geo = new T.CylinderGeometry(0.05, 0.32, 1.0, 6);
+  const geo = new T.LatheGeometry([new T.Vector2(.29,-.5),new T.Vector2(.25,.19),new T.Vector2(.015,.49),new T.Vector2(0,.50)],6);
   geo.translate(0, 0.5, 0);
   geo.computeVertexNormals();
   return geo;
@@ -651,6 +653,7 @@ function smoothstepNum(edge0: number, edge1: number, x: number) {
 
 export async function forest(root: T.Group, g: PlanetSurface, light: PlanetLightUniforms, mini: boolean) {
   flowerDrifts(root, g, mini);
+  if(!mini)botanicalDetails(root,g);
   const arch = g.p.flora.archetype;
   const detailed = !mini;
   const snow = arch === 'snow-pine';
@@ -676,6 +679,7 @@ export async function forest(root: T.Group, g: PlanetSurface, light: PlanetLight
   const leaf = detailed && useStandardTrees ? createLeafCardMaterial(ctx, 0.046, snow) : null;
   const wood = new T.MeshStandardMaterial({ color: g.p.flora.trunkColor, roughness: 0.94, vertexColors: true });
   applyPlanetSoftWrap(wood);
+  finishSurface(wood,'bark');
   if (leaf) {
     const compile = leaf.onBeforeCompile;
     leaf.onBeforeCompile = function (shader, renderer) {
@@ -691,6 +695,7 @@ export async function forest(root: T.Group, g: PlanetSurface, light: PlanetLight
   const limbs = detailed && useStandardTrees && !snow ? buildBroadleafBranchGeometry() : null;
   const bark = new T.MeshStandardMaterial({ color: g.p.flora.trunkColor, roughness: 0.92 });
   applyPlanetSoftWrap(bark);
+  finishSurface(bark,arch==='bamboo'?'bamboo':'bark');
 
   // Specialized geometries for bespoke cultural & planetary flora archetypes
   const isNeutralPuff = arch === 'sakura' || arch === 'autumn';
@@ -715,6 +720,7 @@ export async function forest(root: T.Group, g: PlanetSurface, light: PlanetLight
     side: arch === 'palm' || arch === 'desert' ? T.DoubleSide : T.FrontSide,
   });
   applyPlanetSoftWrap(farCanopyMat);
+  if(arch==='mushroom'||arch==='crystal')finishSurface(farCanopyMat,arch==='mushroom'?'cap':'crystal');
 
   const palmFrondGeo = arch === 'palm' || arch === 'desert' || arch === 'bamboo' ? buildPalmFrondGeometry() : null;
   const palmMat =
@@ -764,7 +770,7 @@ export async function forest(root: T.Group, g: PlanetSurface, light: PlanetLight
       const crowns: any[] = [];
       const branches: any[] = [];
       for (const f of trees) {
-        const s = f.size / (snow ? 3.1 : 5.7);
+        const s = crownSize(f) / (snow ? 3.1 : 5.7);
         const m = transform(g, f.n, s, rng() * 6.28, g.height(f.n) - 0.12);
         trunks.push([m]);
         branches.push([m]);
@@ -812,7 +818,7 @@ export async function forest(root: T.Group, g: PlanetSurface, light: PlanetLight
 
     for (const [i, f] of trees.entries()) {
       if (mini && snow && i % 2 === 1) continue;
-      const sizeScale = mini ? f.size * (snow ? 1.55 : 1.2) : f.size;
+      const sizeScale = crownSize(f) * (mini ? (snow ? 1.35 : 1.1) : 1);
       const m = transform(g, f.n, sizeScale, i * 1.7, g.height(f.n) - 0.1);
       const col = palette[i % palette.length];
       const tint = isNeutralPuff ? col : farTints[i % farTints.length];
@@ -850,7 +856,7 @@ export async function forest(root: T.Group, g: PlanetSurface, light: PlanetLight
           const a = b * 1.57 + i * 0.9;
           const bx = Math.cos(a) * 0.13;
           const bz = Math.sin(a) * 0.13;
-          const bh = 0.82 + (b % 3) * 0.16;
+          const bh = .76+(b%3)*.16+.09*Math.sin(i*2+b);
           stems.push([
             m
               .clone()
@@ -908,7 +914,7 @@ export async function forest(root: T.Group, g: PlanetSurface, light: PlanetLight
             .scale(new V(0.05, 0.28, 0.05)),
         ]);
         for (let tier = 0; tier < 3; tier++) {
-          const rad = 0.17 - tier * 0.042;
+          const rad = (.17-tier*.042)*(1+.15*Math.sin(i*3+tier));
           const y = 0.42 + tier * 0.24;
           shapes.push([
             m
@@ -953,6 +959,10 @@ export async function forest(root: T.Group, g: PlanetSurface, light: PlanetLight
         ]);
         for (let j = 0; j < 5; j++) {
           const a = j * 1.257 + i * 0.9;
+          if(!mini){
+            const arm=m.clone().multiply(new T.Matrix4().makeRotationY(-a)).multiply(new T.Matrix4().makeTranslation(.10,.50,0)).multiply(new T.Matrix4().makeRotationZ(-.62));
+            stems.push([arm.scale(new V(.026,.39,.026))]);
+          }
           const w = 0.20 + 0.035 * Math.sin(i + j * 2.1);
           shapes.push([
             m
@@ -1128,12 +1138,14 @@ async function loadLandscapeGlb(rawId: string): Promise<T.Object3D> {
 export async function village(root: T.Group, g: PlanetSurface, mini: boolean) {
   const instances: any[] = [];
   const lamps: T.Vector3[] = [];
+  const beacons:T.Group[]=[];
   try {
     for (const f of g.features.filter((f) => f.kind.startsWith('studio/'))) {
       const id = f.kind.slice(7);
       const def = BUILD_CATALOG.find((d) => d.sourceId === id);
       const node = new T.Group();
       root.add(node);
+      node.userData.solidView=f.block>1;
       node.position.copy(g.point(f.n, g.height(f.n) - 0.07));
       node.quaternion.copy(align(f.n));
       node.rotateY(f.yaw ?? 0);
@@ -1172,6 +1184,35 @@ export async function village(root: T.Group, g: PlanetSurface, mini: boolean) {
         node.add(obj);
       }
 
+      if(f.block>1.4){
+        // The studio and GLB caches also serve the island. Only own the material copies.
+        const copies=new Map<T.Material,T.Material>();
+        const restore:(()=>void)[]=[];
+        const copy=(src:T.Material)=>{
+          if(!(src instanceof T.MeshStandardMaterial))return src;
+          if(!copies.has(src)){
+            const mat=src.clone();
+            mat.onBeforeCompile=src.onBeforeCompile;
+            const key=src.customProgramCacheKey();
+            mat.customProgramCacheKey=()=>key;
+            mat.userData.sharedMap=true;
+            if(id==='build-chapel'&&mat.userData.sharedHomeSurface&&mat.transparent){
+              mat.emissive.set(0x9156cb);
+              mat.emissiveIntensity=.52;
+            }
+            finishSurface(mat,'building');
+            copies.set(src,mat);
+          }
+          return copies.get(src)!;
+        };
+        node.traverse(o=>{
+          if(!(o instanceof T.Mesh))return;
+          const original=o.material;
+          o.material=Array.isArray(original)?original.map(copy):copy(original);
+          restore.push(()=>{o.material=original;});
+        });
+        node.userData.cleanup=()=>{restore.forEach(fn=>fn());copies.forEach(m=>m.dispose());};
+      }
       if (f.block > 1.4) {
         const baseMat = new T.MeshStandardMaterial({ color: g.p.terrain.clay, roughness: 0.9 });
         applyPlanetSoftWrap(baseMat);
@@ -1179,6 +1220,31 @@ export async function village(root: T.Group, g: PlanetSurface, mini: boolean) {
         base.position.y = -0.49;
         base.receiveShadow = true;
         node.add(base);
+      }
+      if(!mini && id==='build-lighthouse'){
+        // The lantern room occupies 74–87% of the tower. Measure it in the local
+        // upright frame so the beam also tracks towers on the far hemisphere.
+        const bounds=new T.Box3(),inverse=node.matrixWorld.clone();
+        node.updateWorldMatrix(true,true);
+        inverse.copy(node.matrixWorld).invert();
+        node.traverse(o=>{
+          if(!(o instanceof T.Mesh))return;
+          o.geometry.computeBoundingBox();
+          bounds.union(o.geometry.boundingBox!.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));
+        });
+        const top=bounds.max.y;
+        if(Number.isFinite(top)&&top>0){
+          const pivot=new T.Group();
+          pivot.position.y=top*.807;
+          const lens=new T.Mesh(new T.SphereGeometry(top*.035,12,8),new T.MeshBasicMaterial({color:0xffedaa}));
+          const beam=new T.Mesh(new T.CylinderGeometry(top*.19,top*.025,top*1.32,24,1,true),new T.ShaderMaterial({
+            transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true,
+            vertexShader:`varying float reach;void main(){reach=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+            fragmentShader:`varying float reach;void main(){gl_FragColor=vec4(1.,.69,.26,.115*pow(1.-clamp(reach,0.,1.),2.));}`
+          }));
+          beam.rotation.z=-Math.PI/2;beam.position.x=top*.66;
+          pivot.add(lens,beam);node.add(pivot);beacons.push(pivot);
+        }
       }
       if (!mini && g.p.warmLights && f.block >= 1.8) {
         lamps.push(new V(0, 1.85, f.block + 0.7).applyQuaternion(node.quaternion).add(node.position));
@@ -1199,6 +1265,7 @@ export async function village(root: T.Group, g: PlanetSurface, mini: boolean) {
   let last = 0;
   return {
     update(t: number, camera?: T.Camera) {
+      for(const beacon of beacons)beacon.rotation.y=t*.42;
       if (camera && lamps.length > lights.length) {
         const eye = camera.position;
         lamps.sort((a, b) => a.distanceToSquared(eye) - b.distanceToSquared(eye));

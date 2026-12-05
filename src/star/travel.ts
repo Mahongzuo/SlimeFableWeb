@@ -1,6 +1,7 @@
 import {meadowFrame} from '../meadow/panel';
 import { warpTrails } from './streaks';
 import * as T from 'three';
+import { dockView, clearBoom } from './illustration';
 import type { Interactable } from '../zones/types';
 import type { SlimeCharacter } from '../slime/character';
 import type { Save } from '../game/save';
@@ -627,10 +628,11 @@ export class StarTravel {
     }
     if (id === 'chart') return this.showChart();
     if (id === 'dock') {
-      this.walker?.reset();
-      this.yaw = this.walker?.ground.p.id === 'sun' ? 0.76 : -0.68;
-      this.pitch = 0.41;
-      this.zoom = 8.7;
+      if(this.walker){
+        const {n,...view}=dockView(this.walker.ground);
+        this.walker.reset(n);
+        Object.assign(this,view);
+      }
     }
     if (id === 'in' || id === 'out') this.scale(id === 'in' ? 0.65 : 1.6);
     if (id === 'land') return this.fly(this.selected);
@@ -1084,13 +1086,14 @@ export class StarTravel {
       this.walker = new Walker(g);
       this.fx = new PlanetFX(this.scene!, g, m.light, meadowMotion, ripples);
       this.body = new PlanetBody(this.ctx.renderer, this.optics!);
-      this.yaw = p.id === 'sun' ? 0.76 : -0.68;
-      this.pitch = 0.41;
-      this.zoom = 8.7;
+
       this.pendingResume = resume;
       // Build the settlement while descending. Keep input and visit accounting
       // gated on arrival, including when the player cancels mid-flight.
       this.landingField = new Field(this, base, grade);
+      const {n,...view}=dockView(g);
+      this.walker.reset(n);
+      Object.assign(this,view);
       this.optics!.warm(this.ctx.renderer, this.scene!, this.camera);
       this.body.warm();
       this.phaseTo('landing');
@@ -1401,6 +1404,7 @@ export class StarTravel {
         ')';
       if (this.elapsed >= 6) this.arrive();
     } else {
+      if(this.zoom < g.r*.45)clearBoom(c.position,target,m.root,this.field?.objects);
       // Keep the near camera above the same radial ground used for contact.
       const n = c.position.clone().normalize(),
         min = g.r + g.height(n) + 0.24;
@@ -1412,7 +1416,7 @@ export class StarTravel {
         this.zoom >= 20 ||
         ![1, 2.4, 3.8, 5].some((y) => {
           const point = base.clone().addScaledVector(Y, y);
-          return sight.closestPointToPoint(point, true, new V()).distanceTo(point) < (y < 2 ? 1.8 : 1.35);
+          return sight.closestPointToPoint(point, true, new V()).distanceTo(point) < (y < 2 ? 2.85 : 2.65);
         });
       const camLen = c.position.length();
       if (camLen < g.r) {
@@ -1429,6 +1433,9 @@ export class StarTravel {
     const fog = this.scene!.fog as T.FogExp2;
     fog.color.set(underwater ? g.p.water.deep : g.p.atmo.fogColor);
     fog.density = underwater ? 0.085 : g.p.atmo.fogDensity * (1 - k) * (landing ? ease((this.elapsed - 4) / 2) : 1);
+    // Give tall landmarks headroom near the dock. Keep feet visible when zooming in.
+    const framing=(1-ease((this.distance()-5)/10))*(1-k)*ease((this.zoom-4)/5)*(landing?ease((this.elapsed-4)/2):1);
+    target.addScaledVector(w.n,framing*Math.min(1.85,c.position.distanceTo(target)*.18));
     c.lookAt(target);
     this.field?.builder.camera(c);
     c.updateMatrixWorld();

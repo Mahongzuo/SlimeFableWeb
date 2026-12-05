@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { finishSurface, soilUniforms, soilFunctions, paintSoil } from './illustration';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { assetPaths } from '../world/linqi/studio/asset-paths.js';
 import { forest, meadows, pond, village, lakeBed } from './ecology';
@@ -57,7 +58,7 @@ export function syncPlanetMaterialStyle() {
 export function applyPlanetSoftWrap(mat: T.Material) {
   if (!(mat instanceof T.MeshStandardMaterial) || mat.userData.softWrapped) return;
   mat.userData.softWrapped = true;
-  mat.roughness = Math.max(mat.roughness, 0.72);
+  if (mat.roughness > .5 && mat.metalness < .25) mat.roughness = Math.max(mat.roughness, .72);
   mat.envMapIntensity = Math.max(mat.envMapIntensity ?? 1, 0.96);
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
@@ -87,7 +88,7 @@ export const group = (parent?: any) => {
 };
 export function mesh(parent: any, geo: any, color: any, x = 0, y = 0, z = 0) {
   const mat = color?.isMaterial ? color : new T.MeshStandardMaterial({ color, roughness: 0.82 });
-  if (!color?.isMaterial) applyPlanetSoftWrap(mat);
+  if (!color?.isMaterial) {applyPlanetSoftWrap(mat);finishSurface(mat,'building');}
   const m = new T.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = true;
@@ -165,6 +166,7 @@ export async function model(id: string) {
           o.material.emissiveIntensity = 1.2;
         }
         applyPlanetSoftWrap(o.material);
+        if(id!=='starbud')finishSurface(o.material,'building');
       }
     }
   });
@@ -339,6 +341,9 @@ export function sky(scene: any, planetOrIce: string | boolean = false) {
         dayWeight,
         up,
         sunDir,
+        uMoon: {value: preset.id==='wisteria'?1:0},
+        uNight: {value: isChart ? 0 : isDeepSpace ? .95 : atmo.preset==='nebula' ? .76 : 0},
+        uCloudDeck: {value: preset.id==='venus' ? 1 : preset.id==='neptune' ? .7 : 0},
         uHor: { value: skyHor },
         uMid: { value: skyMid },
         uZen: { value: skyZen },
@@ -352,7 +357,7 @@ export function sky(scene: any, planetOrIce: string | boolean = false) {
       fragmentShader: `
         precision highp float;
         varying vec3 d;
-        uniform float t, aurora, air, dayWeight;
+        uniform float t, aurora, air, dayWeight, uNight, uCloudDeck, uMoon;
         uniform vec3 up, sunDir, uHor, uMid, uZen, uSunTint, uCloudLit, uCloudShade;
         float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.545); }
         float noise(vec2 p){
@@ -400,13 +405,19 @@ export function sky(scene: any, planetOrIce: string | boolean = false) {
           vec3 cloudCol = mix(uCloudShade, uCloudLit * 1.08, smoothstep(0.49, 0.74, cloudN) + pow(sunCos, 4.0) * 0.25);
           daylight = mix(daylight, cloudCol, cloudMask * 0.78);
 
-          c = mix(c, daylight, air * dayWeight);
+          daylight=mix(daylight,mix(uHor,uZen,cloudN*.9+alt*.22),uCloudDeck*.73);
+          vec3 night=mix(uHor,uZen,smoothstep(-.18,.36,alt))*(.82+.21*wisp);
+          c = mix(c, mix(daylight,night,uNight), air * max(dayWeight,uNight));
 
+          if(uMoon>.5){
+            float md=length(n-normalize(vec3(-.91,.18,-.34)));
+            c+=air*vec3(.94,.79,.54)*(.24*exp(-md*10.)+1.15*(1.-smoothstep(.059,.064,md)));
+          }
           // Polar aurora ribbons (weighted per planet)
           if (aurora > 0.01) {
-            float h = alt - 0.24 - 0.12 * sin(5.5 * u.x + t * 0.19) - 0.07 * sin(11.0 * u.x - t * 0.14);
+            float h = alt - 0.13 - 0.12 * sin(5.5 * u.x + t * 0.19) - 0.07 * sin(11.0 * u.x - t * 0.14);
             vec3 aurCol = mix(vec3(0.08, 0.88, 0.56), vec3(0.48, 0.22, 0.90), smoothstep(0.0, 0.38, h));
-            c += aurora * aurCol * exp(-abs(h) * 6.4) * (0.48 + 0.52 * noise(vec2(72.0 * u.x + t * 0.25, t * 0.18))) * 1.15;
+            c += air * aurora * mix(.32,1.,step(.9,aurora)) * aurCol * exp(-abs(h) * 6.4) * (0.48 + 0.52 * noise(vec2(72.0 * u.x + t * 0.25, t * 0.18))) * 1.15;
           }
 
           gl_FragColor = vec4(c, 1.0);
@@ -617,6 +628,7 @@ function land(geo: T.BufferGeometry, g: PlanetSurface, mini: boolean, time: { va
     const tex = getTerrainSplatTextures()!;
     s.uniforms.tCaustics = shared.tCaustics;
     s.uniforms.starTime = time;
+    Object.assign(s.uniforms, soilUniforms(g.p));
     s.uniforms.turf = { value: tex.turfAlbedo };
     s.uniforms.sand = { value: tex.sandAlbedo };
     s.uniforms.turfN = { value: tex.turfNormal };
@@ -645,6 +657,7 @@ function land(geo: T.BufferGeometry, g: PlanetSurface, mini: boolean, time: { va
        varying vec3 vSoil, vSoilNormalW;
 
        float motifHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+       ${soilFunctions}
        vec3 meadowMotif(vec2 uv) {
          vec2 cell = floor(uv), f = fract(uv) - 0.5;
          float rnd = motifHash(cell);
@@ -666,10 +679,13 @@ function land(geo: T.BufferGeometry, g: PlanetSurface, mini: boolean, time: { va
           vec3 unitQ = normalize(q);
           float h = length(q) - planetR + 0.032 * sin(3.0 * q.x + sin(q.z * 3.0)) + 0.016 * sin(q.y * 9.0 + q.z * 5.0);
 
-          vec3 bank = mix(uShoreSand, uClay, smoothstep(0.22, 0.34, h));
-          float turfLipShadow = smoothstep(0.56, 0.74, h) * (1.0 - smoothstep(0.76, 0.89, h));
-          bank = mix(bank, uClay * 0.58, turfLipShadow * 0.82);
-          float grassMask = smoothstep(0.76, 0.88, h);
+          vec2 sheet=q.xz+q.y*vec2(.41,-.37);
+          float pool=.68*wash(sheet*.16)+.32*wash(sheet*.61);
+          float bankH=h+(pool-.5)*.65;
+          vec3 bank = mix(uShoreSand, uClay, smoothstep(.14,.46,bankH));
+          float turfLipShadow = smoothstep(.42,.73,bankH)*(1.-smoothstep(.73,1.04,bankH));
+          bank = mix(bank, uClay * 0.58, turfLipShadow * 0.50);
+          float grassMask = smoothstep(.57,1.02,bankH);
           vec3 grassCol = diffuseColor.rgb;
           grassCol *= 1.0 + 0.10 * smoothstep(0.78, 0.92, h) * (1.0 - smoothstep(0.92, 1.25, h));
           bank = mix(bank, grassCol, grassMask);
@@ -692,7 +708,8 @@ function land(geo: T.BufferGeometry, g: PlanetSurface, mini: boolean, time: { va
           diffuseColor.rgb = mix(diffuseColor.rgb, uPathCol, path * 0.80);
           diffuseColor.rgb *= 0.88 + 0.26 * sandColor.r;
 
-          float motifWeight = grassMask * (1.0 - path) * uMotifStrength * mix(0.06, 0.94, uGlobeZoom);
+          ${paintSoil}
+          float motifWeight = (relief==0?1.:0.) * grassMask * (1.0 - path) * uMotifStrength * mix(0.06, 0.94, uGlobeZoom);
           if (motifWeight > 0.01) {
             float scaleM = 1.65 / max(1.0, planetR / 32.0);
             vec3 mCol =
@@ -800,6 +817,7 @@ export async function globe(
     for (const f of g.features) {
       if (f.kind.startsWith('studio/') || (mini && f.kind !== 'windmill')) continue;
       const mount = group(root);
+      mount.userData.solidView=f.block>1 && f.kind!=='rocket';
       mount.position.copy(g.point(f.n, g.height(f.n) - 0.08));
       mount.quaternion.copy(align(f.n));
       if (f.yaw) mount.rotateY(f.yaw);

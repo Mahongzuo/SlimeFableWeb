@@ -113,6 +113,7 @@ export function planetWater(
     uWaterGlow: { value: new T.Color(wSpec.glowColor) },
     uGlowStrength: { value: wSpec.glowStrength },
     uIceCrust: { value: wSpec.iceCrust },
+    uWaterStyle: { value: ({salt:1,neptune:2,whale:3,travertine:4,coral:5} as Record<string,number>)[g.p.id] ?? 0 },
     uFlowSpeed: { value: wSpec.flowSpeed },
     uUseCustomWater: { value: g.p.id === 'sun' || g.p.id === 'jade' || g.p.id === 'ice' ? 0 : 1 },
     ice: { value: g.p.terrain.frost },
@@ -142,6 +143,7 @@ export function planetWater(
       varying float bed;
       varying vec3 p, world;
       varying vec4 vClip;
+      uniform int uWaterStyle;
       uniform float ice, uPlanetR, uGlobeZoom, uHasOpaque, uGlowStrength, uIceCrust, uFlowSpeed, uUseCustomWater;
       uniform vec3 uSkyHorizon, uSkyZenith, uWaterShallow, uWaterDeep, uFoamColor, uAbsorb, uWaterGlow;
       uniform vec4 uRippleDir[${MAX_PLANET_RIPPLES}];
@@ -271,6 +273,11 @@ export function planetWater(
         vec3 foamCol = uFoamColor * mix(0.38 + 0.62 * uDaylight, 1.15, clamp(uGlowStrength, 0.0, 1.0));
         color = mix(color, foamCol, shoreFoam * 0.66);
 
+        if(uWaterStyle==1) color=mix(color,skyRefl,.18+.32*fres);
+        if(uWaterStyle==2) color=mix(color,foamCol,.64*smoothstep(.63,.79,wispy));
+        if(uWaterStyle==3) color+=vec3(.10,.78,.86)*smoothstep(.58,.81,wispy)*(.45+.55*shoreFoam);
+        if(uWaterStyle==4) color=mix(color,foamCol,.54*(1.-smoothstep(.04,.24,depth))*(.55+wispy));
+        if(uWaterStyle==5) color=mix(color,uWaterShallow,.32*(1.-smoothstep(.15,1.65,depth)));
         // Contact ripple crest foam
         color = mix(color, foamCol, clamp(rippleCrest * 0.72, 0.0, 0.52));
 
