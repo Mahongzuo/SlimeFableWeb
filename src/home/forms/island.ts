@@ -162,6 +162,20 @@ export class IslandForms {
     root.rotation.set(0,yaw,0);
     if(this.host.surfaceUp)root.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),this.host.surfaceUp(root.position)));
   }
+  private inAtlas=false;
+  atlasMode(on:boolean){
+    if(on===this.inAtlas)return;
+    this.inAtlas=on;this.locations.clear();this.checkIn=0;
+    for(const slot of this.npcs.values())if(slot.actor)slot.actor.root.visible=false;
+  }
+  atlasObjects(){
+    const objects:T.Object3D[]=[];
+    for(const pool of [this.bodies,this.echoes,this.npcs])for(const slot of pool.values())if(slot.actor?.root.visible){
+      const actor=slot.actor as any;objects.push(actor.root,actor.fxRoot,actor.trailsRoot);
+    }
+    if(this.ring)objects.push(this.ring);
+    return objects.filter(Boolean);
+  }
   setTravelling(away:boolean){
     for(const [id,slot] of this.bodies)if(slot.actor)slot.actor.root.visible=!away&&id===this.combat.form;
   }
@@ -183,7 +197,7 @@ export class IslandForms {
       if(this.dead||slots.get(id)!==slot){a.dispose();return;}
       if(slots===this.echoes)a.makeEcho();
       a.root.visible=false;
-      if(slots===this.npcs&&!this.host.spherical){
+      if(slots===this.npcs&&!this.host.spherical&&!this.inAtlas){
         slot.preparing=true;
         prepareStream(a.root,()=>{slot.preparing=false;});
       }
@@ -232,7 +246,7 @@ export class IslandForms {
     this.locations.clear();this.locations.set(id,point);this.controls.invite(id,!claimed(this.book,beijingDay(),id))
   }
   private refresh(){
-    if(this.host.spherical)return;
+    if(this.host.spherical||this.inAtlas)return;
     const book=this.book,world=this.host.slime.world;
     const changed=schedule(book,beijingDay(),this.host.seed(),this.clearing);
     const previous=new Map(this.locations);
@@ -279,7 +293,7 @@ export class IslandForms {
     return slot?.returning&&slot.actor?slot.actor.root.position.toArray() as Vec:home;
   }
   private start(id:Fighter,retry=false,tier=this.combat.tier){
-    if(!this.host.spherical&&beijingDay()!==this.book.date){
+    if(!this.inAtlas&&!this.host.spherical&&beijingDay()!==this.book.date){
       this.controls.close();this.refresh();this.host.toast('新一天的来客已换位置，可在地图查看线索');return;
     }
     const p=this.locations.get(id),s=this.host.slime;
@@ -293,7 +307,7 @@ export class IslandForms {
       const spot=s.world.moveCapsule(feet,offset,.32,1.65).position;
       spot[1]=s.world.support(spot[0],spot[2],feet[1]+.5,true)??feet[1];s.teleport(spot);
     }
-    this.controls.close();this.match={id,day:this.host.spherical?beijingDay():this.book.date,center:[...p],kits:structuredClone(this.book.kits)};
+    this.controls.close();this.match={id,day:(this.host.spherical||this.inAtlas)?beijingDay():this.book.date,center:[...p],kits:structuredClone(this.book.kits)};
     this.combat.start(id,[...feet],p,tier);this.createBoundary(p);
     const slot=this.npcs.get(id);if(slot)slot.returning=false;
   }
@@ -402,7 +416,7 @@ export class IslandForms {
         if(this.changing.time>=.6)this.changing=undefined;
       }
     }
-    if(this.host.spherical&&!this.match&&!this.controls.modalOpen)this.locations.clear();
+    if((this.host.spherical||this.inAtlas)&&!this.match&&!this.controls.modalOpen)this.locations.clear();
     const opponent=c.foe,ultimate=c.playerUltimate;
     this.controls.updateUltimate(ultimate);
     if(step>0)this.shots.update(step,{form:c.form,position:s.position,pose:c.playerPose},opponent??undefined,s.arm,ultimate);
@@ -422,7 +436,7 @@ export class IslandForms {
           actor.root.position.fromArray(at);this.faceSurface(actor.root,foe?.yaw??Math.atan2(s.position[0]-at[0],s.position[2]-at[2]));
           if(step&&!(foe&&(priorUltimate||c.frozen)))actor.pose(step,foe?.pose?.speed??0,foe?.pose);
           const v=this.book.visits[id];
-          if(!this.host.spherical&&v&&!v.found&&enabled&&distance<10&&Math.abs(s.position[1]-at[1])<4 &&
+          if(!this.inAtlas&&!this.host.spherical&&v&&!v.found&&enabled&&distance<10&&Math.abs(s.position[1]-at[1])<4 &&
             !s.world.cast([s.position[0],s.position[1]+1,s.position[2]],[at[0],at[1]+1,at[2]],.04)){
             v.found=true;this.host.save();this.host.toast('发现'+names[id]+' · 已在地图标记，靠近按 F 邀战');
           }

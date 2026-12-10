@@ -1,3 +1,4 @@
+import type { GroundIndex } from './ground-index';
 import * as T from 'three';
 import { ImprovedNoise } from 'three/examples/jsm/math/ImprovedNoise.js';
 import { villageLayouts } from '../world/linqi/regional-layouts.js';
@@ -494,18 +495,29 @@ export class PlanetSurface {
   }
 
   // Intersect the radial ray with the actual plank tops in the bridge's tangent frame.
+  private bridgeAxis?: T.Vector3;
   bridgeHeight(n: any) {
     if (this.p.id !== 'jade') return -Infinity;
-    const b = this.at(12, 0),
+    const b = (this.bridgeAxis ??= this.at(12, 0)),
       d = n.dot(b);
     if (d <= 0) return -Infinity;
     const radius = (this.r + 1.905) / d;
     if (Math.abs(n.z * radius) > 1.275 || Math.abs((n.x * b.y - n.y * b.x) * radius) > 6.62) return -Infinity;
     return radius - this.r;
   }
+  meshGround?: GroundIndex;
+  landHeight(n: T.Vector3) {
+    return this.meshGround?.height(n) ?? this.height(n);
+  }
   extraFloor?: (n: any) => number;
+  // Valid only immediately after floor(). A negative id requires testing
+  // platform edges separately even if the underlying terrain is planar.
+  lastSupportFace = -1;
   floor(n: any) {
-    return Math.max(this.bridgeHeight(n), this.height(n), this.extraFloor?.(n) ?? -Infinity);
+    const land = this.landHeight(n),
+      top = Math.max(this.bridgeHeight(n), this.extraFloor?.(n) ?? -Infinity);
+    this.lastSupportFace = land > top ? (this.meshGround?.triangle ?? -1) : -1;
+    return Math.max(land, top);
   }
   extraBlock?: (n: any) => boolean;
   blocked(n: any) {
@@ -526,6 +538,11 @@ export class Walker {
   alt = 0;
   vy = 0;
   wet = false;
+  floatDepth = 0.155;
+  private diveHeld = false;
+  private diving = false;
+  private readonly downhill = new V();
+  private readonly inverse = new T.Quaternion();
   grounded = true;
   spread = 0;
   speed = 0;
@@ -550,9 +567,14 @@ export class Walker {
     if (this.ground.blocked(n)) n = this.ground.at(0, 4);
     this.q.copy(align(n));
     this.n.copy(n);
-    this.alt = Math.max(-0.25, this.ground.floor(n));
+    const floor = this.ground.floor(n);
+    this.floatDepth = 0.155;
+    this.alt = Math.max(-this.floatDepth, floor);
+    this.wet = floor < -this.floatDepth;
+    this.diving = this.diveHeld = false;
+    this.speed = this.spread = this.impact = 0;
     this.vy = 0;
-    this.grounded = true;
+    this.grounded = !this.wet;
     this.jumps = 0;
     this.pressed = false;
     this.dashTime = 0;
@@ -561,11 +583,21 @@ export class Walker {
   advance(dx: number, dz: number, collide = true) {
     const d = Math.hypot(dx, dz);
     if (!d) return;
+    if (collide && d > 0.14) {
+      const steps = Math.ceil(d / 0.14);
+      for (let i = 0; i < steps; i++) this.advance(dx / steps, dz / steps, true);
+      return;
+    }
     const tangent = new V(dx, 0, dz).normalize().applyQuaternion(this.q);
     const rot = new T.Quaternion().setFromAxisAngle(this.n.clone().cross(tangent).normalize(), d / this.ground.r);
     const next = this.n.clone().applyQuaternion(rot).normalize();
-    const blocked = (n: any) =>
-      this.ground.blocked(n) || (this.ground.extraFloor?.(n) ?? -Infinity) > this.alt + 0.32;
+    const here = Math.max(this.alt, this.ground.floor(this.n));
+    const blocked = (n: T.Vector3) => {
+      if (this.ground.blocked(n) || (this.ground.extraFloor?.(n) ?? -Infinity) > this.alt + 0.32) return true;
+      // Limit rise per metre even at low frame rates. A jumping foot can clear a lip.
+      const rise = this.ground.landHeight(n) - here;
+      return rise > Math.max(0.035, 1.55 * n.distanceTo(this.n) * this.ground.r);
+    };
     if (collide && blocked(next)) {
       // Slide around trunks instead of trapping diagonal input against a round obstacle.
       for (const sign of [1, -1]) {
@@ -600,10 +632,32 @@ export class Walker {
       this.heading = Math.atan2(x, z);
       this.advance((x / mag) * this.speed * dt, (z / mag) * this.speed * dt);
     }
+    // A radial height field also hits nearly vertical canyon walls. Let the
+    // foot slip downhill there instead of treating the wall as a resting pad.
+    // Bridges, floors, ordinary hills and swimming retain their normal controls.
+    if (this.grounded && !this.wet && g.meshGround) {
+      const normal = this.downhill;
+      const land = g.meshGround.height(this.n, normal);
+      const up = normal.dot(this.n);
+      if (land !== undefined && up < 0.52 && Math.abs(g.floor(this.n) - land) < 0.001 && this.alt <= land + 0.04) {
+        normal.applyQuaternion(this.inverse.copy(this.q).invert());
+        const slip = Math.max(0.42, 4.8 * up) * dt;
+        this.advance(normal.x * slip, normal.z * slip);
+      }
+    }
     const floor = g.floor(this.n);
-    this.wet = floor < -0.25 && this.alt < 0.08;
+    const wasWet = this.wet;
+    const canSwim = floor < -this.floatDepth + (wasWet ? 0.025 : -0.015);
+    this.wet = canSwim && (wasWet ? this.alt < 0.12 : this.alt + Math.min(0, this.vy) * dt < 0.04);
+    // A held land flatten must be released before it can start a dive.
+    if (!dive || !this.wet || jump) this.diving = false;
+    else if (!this.diveHeld) this.diving = true;
+    this.diveHeld = dive;
     if (this.wet) {
-      this.vy = dive ? -2.7 : jump ? 3 : clamp((-0.26 - this.alt) * 4, -2, 2.6);
+      if (!wasWet) this.vy = Math.max(-1.6, this.vy);
+      const error = -this.floatDepth - this.alt;
+      const desired = this.diving ? -2.7 : clamp(error * (jump ? 12 : 6), -1.6, jump ? 3.4 : 2.6);
+      this.vy += (desired - this.vy) * (1 - Math.exp(-18 * dt));
     } else if (jump && !this.pressed) {
       if (this.grounded || this.jumps < 2) {
         this.vy = 5.8;
@@ -615,7 +669,9 @@ export class Walker {
     if (!this.wet) this.vy -= 16 * g.p.gravity * dt;
     this.vy = this.umbrella.limitFallVelocity(this.vy, this.clock);
     this.alt += this.vy * dt;
-    this.grounded = this.alt <= floor + 0.015;
+    const followSlope =
+      this.grounded && !this.wet && this.vy <= 0 && this.alt - floor < Math.min(0.22, 0.025 + this.speed * dt);
+    this.grounded = this.alt <= floor + 0.015 || followSlope;
     this.impact *= Math.exp(-8 * dt);
     if (this.grounded || this.wet) this.jumps = 0;
     if (this.grounded) {

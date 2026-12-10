@@ -1,3 +1,4 @@
+import { GroundIndex } from './ground-index';
 import * as T from 'three';
 import { gradeFromPads, gradedMesh, unpackGeometry, type PreparedGrade } from './bake';
 export { gradedMesh } from './bake';
@@ -63,6 +64,7 @@ export class GroundWorks {
     this.prepared = undefined;
     this.land.geometry =
       ready && ready.stamp === stamp ? unpackGeometry(ready.mesh) : gradedMesh(this.original, this.g, grade);
+    this.g.meshGround = new GroundIndex(this.land.geometry, this.g.r);
     const v = new V();
     for (const [attr, raw] of this.grass) {
       let dirty = false;
@@ -88,6 +90,7 @@ export class GroundWorks {
     }
   }
   dispose() {
+    this.g.meshGround = undefined;
     this.g.grade = undefined;
     if (this.land.geometry !== this.original) this.land.geometry.dispose();
     this.land.geometry = this.original;

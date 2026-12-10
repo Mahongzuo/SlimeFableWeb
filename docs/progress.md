@@ -1,4 +1,27 @@
 # SlimeFable Web 项目进度与试玩目录
+## 2026-12-10 · 圆盘湿痕、潜水和传送落点
+
+刷新[本机试玩](http://127.0.0.1:5180/)后按 M 打开世界地图册。日本主锚移到湖边，面向富士山。移动可观察地面湿痕。杭州入水有水花和尾波，按住 C 下潜，松开后上浮，空格加快上浮。镜头穿过水面时切换水下光照。
+
+[逐点落地画面](../qa/evidence/world-atlas/sites/index.html) · [日本调整前](../qa/evidence/world-atlas/sites/japan-before.jpg) · [日本调整后](../qa/evidence/world-atlas/water/japan.jpg) · [北京拖尾](../qa/evidence/world-atlas/water/paving.jpg) · [杭州潜水](../qa/evidence/world-atlas/water/dive.jpg) · [验收记录](world-atlas/verification.md)
+
+## 2026-12-10 · 修复五卷传送后镜头自转
+
+已打开的试玩页按 Ctrl + F5 更新。传送落地时镜头朝向星锚，随后由玩家控制。网页未锁定鼠标时，按住中键拖动可转向，松开即停。切回游戏可继续移动，主动暂停仍需手动继续。见[镜头回归记录](world-atlas/verification.md#传送镜头回归)。
+
+## 2026-12-10 · 云海圆盘五卷开放试玩
+
+凝露群岛按 M → 世界地图册 → 分卷 → 地区 → 传送至此。40 个地区主锚初始开放，120 个支锚落地靠近点亮，另登记 322 个普通地点。B 飞行，V 建造，F1 帮助。地图册可回港。
+
+本轮重做凝露星锚的模型、材质和地域装饰。五卷均可探索，复杂碰撞、生活功能覆盖、性能与玩家视觉验收仍在复核。[开发指南](world-atlas/README.md) · [地区清单](world-atlas/regions.md) · [验收记录](world-atlas/verification.md)
+
+
+## 2026-12-05 · 三十颗星球接地与浮游
+
+[本地试玩](http://127.0.0.1:5180/?date=0925) · [前后对照](../qa/evidence/star-contact/index.html) · [检查记录](../tasks/reports/star-contact.md)
+
+星球上的史莱姆按实际地表贴地，近垂直崖面会滑落。正常游泳约六成身体露出水面。Shift 快游，按住 C 下潜，松开自动浮起，空格加快上浮。触屏把摇杆推满即可快游。完全潜水时停止生成新的水面波纹。已更新 Web 试玩，桌面安装包仍为上一个版本。
+
 ## 2026-12-04 · Windows 0.1.1
 
 [Windows x64 离线安装包](../release/desktop/SlimeFable-0.1.1-Windows-x64-setup.exe) · [验收记录](../tasks/reports/windows-011.md)

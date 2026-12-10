@@ -409,18 +409,19 @@ export function canPlaceProp(
   fluidLevel: number | null,
   expansions: ExpandedTile[] = [],
   yaw = 0,
+  localTerritory = false,
 ): PlacementCheck {
   const c=Math.cos(yaw), s=Math.sin(yaw);
   for (const side of [-.5,.5]) for(const end of [-.5,.5]){
     const dx=item.width*scale*side,dz=item.depth*scale*end;
-    if(!isInsideHomeTerritory(x+dx*c+dz*s,z-dx*s+dz*c,expansions,0))
+    if(!localTerritory&&!isInsideHomeTerritory(x+dx*c+dz*s,z-dx*s+dz*c,expansions,0))
       return {ok:false,reason:'物件超出领土边界'};
   }
   const r = (Math.max(item.width, item.depth) * scale) * 0.45;
-  if (!isInsideHomeTerritory(x, z, expansions, 2.5)) {
+  if (!localTerritory&&!isInsideHomeTerritory(x, z, expansions, 2.5)) {
     return {ok: false, reason: '超出家园领土边界（可在「扩建领土」中开垦新地块）'};
   }
-  if (isInPlazaNoBuild(x, z, r)) {
+  if (!localTerritory&&isInPlazaNoBuild(x, z, r)) {
     return {ok: false, reason: '时光门广场与史书台区域不可建造'};
   }
   if (groundY === null) return {ok: false, reason: '此处无法落脚'};

@@ -28,7 +28,9 @@ export interface SaveMeta {
 }
 
 import {travelSave,type TravelSave} from '../star/world';
+import {atlasSave,mergeAtlas,type AtlasSave} from '../world-atlas/persistence/state';
 export interface SaveData {
+  worldAtlas?:AtlasSave;
   starTravel?:TravelSave;
   homeWeather?: WeatherMode;
   homeClockMinute?: number | null;
@@ -115,6 +117,7 @@ export function migrateAndSanitizeSave(raw: unknown, now = Date.now()): {data: S
     ...(loaded ?? {}),
     v: 2,
     starTravel:travelSave(loaded?.starTravel),
+    ...(loaded?.worldAtlas?{worldAtlas:atlasSave(loaded.worldAtlas)}:{}),
     selectedDay: typeof loaded?.selectedDay === 'string' ? loaded.selectedDay : null,
     shards: uniqueStrings(loaded?.shards),
     souvenirs: uniqueStrings(loaded?.souvenirs),
@@ -204,6 +207,7 @@ function isMinRecordKey(key: string) {
  */
 export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
   const merged = structuredClone(local);
+  if(local.worldAtlas||incoming.worldAtlas)merged.worldAtlas=mergeAtlas(local.worldAtlas,incoming.worldAtlas);
   const stars=merged.starTravel=travelSave(local.starTravel),other=travelSave(incoming.starTravel);
   stars.launched ||= other.launched;
   stars.last ??= other.last;

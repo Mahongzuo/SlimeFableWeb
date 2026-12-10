@@ -128,7 +128,7 @@ export class SurfaceBuilder {
   }
  }
 
- build(solver:SlimeSolver,quality:Quality,buffers?:{positions:Float32Array;normals:Float32Array;slots:Float32Array},attempt=0):MeshFrame {
+ build(solver:SlimeSolver,quality:Quality,buffers?:{positions:Float32Array;normals:Float32Array;slots:Float32Array},attempt=0,submerged=false):MeshFrame {
   const started=performance.now(),positions=buffers?.positions??new Float32Array(this.maxVertices*3),normals=buffers?.normals??new Float32Array(this.maxVertices*3),slots=buffers?.slots??new Float32Array(this.maxVertices);let count=0,overflow=false;
   const centers:Vec[]=[],radii:Vec[]=[],clusterIds:number[]=[];const clusters=new Map<number,Particle[]>();clusters.set(0,[]);const merging=new Set(solver.shots.filter(s=>s.phase==='merging'||s.phase==='separating').map(s=>s.id));
   for(const p of solver.particles){const id=merging.has(p.group)?0:p.group;let list=clusters.get(id);if(!list)clusters.set(id,list=[]);list.push(p)}
@@ -202,7 +202,7 @@ export class SurfaceBuilder {
    // Density-union liquid bridges only appear when shots are right against the body surface.
    if(id===0){for(const shot of solver.shots){if(shot.phase!=='merging'&&shot.phase!=='separating')continue;const a=solver.center,b=shot.center,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l2=dx*dx+dy*dy+dz*dz;if(l2<.005||(shot.phase==='merging'&&l2>.32))continue;const radius=shot.phase==='merging'?.115:.095;for(let z=1;z<nz-1;z++)for(let y=1;y<ny-1;y++)for(let x=1;x<nx-1;x++){const wx=ox+x*cell,wy=oy+y*cellY,wz=oz+z*cell;const t=clamp(((wx-a[0])*dx+(wy-a[1])*dy+(wz-a[2])*dz)/l2,0,1),r=radius*(.8+.2*Math.sin(t*Math.PI)),d2=((wx-a[0]-t*dx)**2+(wy-a[1]-t*dy)**2+(wz-a[2]-t*dz)**2)/(r*r);if(d2<1)field[x+nx*y+stride*z]+=2.4*(1-d2)**2}}}
 
-   const onPlane=(wx:number,wz:number)=>{const g=solver.world.support(wx,wz,solver.foot[1]+.05);return g!==null&&Math.abs(g-solver.foot[1])<=.08};
+   const onPlane=(wx:number,wz:number)=>{const g=solver.world.support(wx,wz,solver.foot[1]+.05,submerged);return g!==null&&Math.abs(g-solver.foot[1])<=.08};
    if(bellReach>.002){
     // Smooth UE Dome Bell Flare: higher onset (0.56), wide fluid sweep (0.185m), curve 2.25, rounded meniscus tip
     this.applyBellFlare(field,nx,ny,nz,stride,origin,cell,cellY,solver.foot[1],iso,.56,bellReach,2.25,.018*domeWeight,onPlane);
@@ -215,11 +215,12 @@ export class SurfaceBuilder {
    }
 
    // UE sheet mode: conserved particle volume accumulates into XZ columns.
-   if(id===0&&solver.spread>.01){const radius=.046*mixScale(solver.spread)*1.6,volume=4/3*Math.PI*.27**3/384,norm=3/(Math.PI*radius*radius);for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const wx=ox+x*cell,wz=oz+z*cell;let weight=0,height=0;for(const {p} of particles){const d2=((p[0]-wx)**2+(p[2]-wz)**2)/(radius*radius);if(d2>=1)continue;const w=(1-d2)**2;weight+=w;height+=p[1]*w;}if(weight<.02)continue;const g=solver.world.support(wx,wz,solver.foot[1]+.05);const base=g!==null&&g>=solver.foot[1]-.08?g:height/weight-.023;const thick=Math.max(cellY*1.8,volume*norm*weight);for(let y=0;y<ny;y++){const wy=oy+y*cellY,inside=Math.min(wy-base,base+thick-wy);const sheet=Math.max(0,1.05+inside*1.05/Math.max(cellY*.40,.003));const j=x+nx*y+stride*z;field[j]=field[j]*(1-solver.spread)+sheet*solver.spread;}}}
+   if(id===0&&solver.spread>.01){const radius=.046*mixScale(solver.spread)*1.6,volume=4/3*Math.PI*.27**3/384,norm=3/(Math.PI*radius*radius);for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const wx=ox+x*cell,wz=oz+z*cell;let weight=0,height=0;for(const {p} of particles){const d2=((p[0]-wx)**2+(p[2]-wz)**2)/(radius*radius);if(d2>=1)continue;const w=(1-d2)**2;weight+=w;height+=p[1]*w;}if(weight<.02)continue;const g=solver.world.support(wx,wz,solver.foot[1]+.05,submerged);const base=g!==null&&g>=solver.foot[1]-.08?g:height/weight-.023;const thick=Math.max(cellY*1.8,volume*norm*weight);for(let y=0;y<ny;y++){const wy=oy+y*cellY,inside=Math.min(wy-base,base+thick-wy);const sheet=Math.max(0,1.05+inside*1.05/Math.max(cellY*.40,.003));const j=x+nx*y+stride*z;field[j]=field[j]*(1-solver.spread)+sheet*solver.spread;}}}
 
    // Per-cell floors retain contact on slopes and permit supported edge sag.
    const shot=solver.shots.find(s=>s.id===id);
-   if(!id||shot?.grounded){for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const g=solver.world.support(ox+x*cell,oz+z*cell,center[1]);if(g===null)continue;for(let y=0;y<ny&&oy+y*cellY<g-.004;y++)field[x+nx*y+stride*z]=0}}
+   // The buoyancy plane is not a solid floor while diving. Keep clipping against the actual bed.
+   if(!id||shot?.grounded){for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const g=solver.world.support(ox+x*cell,oz+z*cell,center[1],!id&&submerged);if(g===null)continue;for(let y=0;y<ny&&oy+y*cellY<g-.004;y++)field[x+nx*y+stride*z]=0}}
    if(!id&&solver.ridePlane){const rp=solver.ridePlane,n=rp.normal,pt=rp.point;for(let z=0;z<nz;z++){const wz=oz+z*cell;for(let x=0;x<nx;x++){const wx=ox+x*cell;for(let y=0;y<ny;y++){const wy=oy+y*cellY;if((wx-pt[0])*n[0]+(wy-pt[1])*n[1]+(wz-pt[2])*n[2]<-.002)field[x+nx*y+stride*z]=0}}}}
 
    // Zero-allocation Marching Cubes extraction with inlined finite-difference gradients
@@ -284,7 +285,7 @@ export class SurfaceBuilder {
    }
    slot++;
   }
-  if(overflow&&attempt<14){this.cellScale*=1.15;this.scales.set(scaleKey,this.cellScale);const result=this.build(solver,quality,{positions,normals,slots},attempt+1);result.meshMs=performance.now()-started;return result;}
+  if(overflow&&attempt<14){this.cellScale*=1.15;this.scales.set(scaleKey,this.cellScale);const result=this.build(solver,quality,{positions,normals,slots},attempt+1,submerged);result.meshMs=performance.now()-started;return result;}
   this.scales.set(scaleKey,this.cellScale);
   return {positions,normals,slots,count,centers,radii,clusterIds,shots:solver.views(),simMs:0,meshMs:performance.now()-started,particleCount:solver.particles.length,generation:0,overflow,grounded:solver.grounded,spread:solver.spread,shapeBlend:solver.shapeBlend};
  }

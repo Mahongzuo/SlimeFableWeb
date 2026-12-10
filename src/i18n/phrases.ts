@@ -30,6 +30,8 @@ import './phrase-people-names';
 import './phrase-goods';
 import './phrase-star';
 import './phrase-hud';
+import './phrase-build';
+import './phrase-prompts';
 import './phrase-menus';
 
 /** English for the Chinese source strings players can see. Logic and save ids stay Chinese. */
@@ -393,4 +395,14 @@ addPhrases({
   '自由观景': 'Free look',
   '点击开始游玩': 'click to start playing',
   '自由观景 · 点击开始游玩': 'Free look · click to start playing',
+});
+
+addPhrases({
+  '移动 · Shift 奔跑或快游 · 右键闪避': 'Move · Shift to run or swim faster · Right-click to dodge',
+  'Shift 快游，C 下潜，空格上浮': 'Shift to swim faster, C to dive, Space to rise',
+  '摇杆推满快游，按住下潜，松开上浮':'Full stick to swim faster. Hold Dive to descend, release to rise.',
+  '下潜':'Dive', '上浮':'Rise', '摊开':'Flatten',
+  '自由探索 · F2 旅行菜单':'Explore · F2 travel menu',
+  '两段跳 · 空中再按化伞 · 水中上浮':'Double jump · Press again to glide · Rise in water',
+  '摊开 · 水中下潜 · 1–6 切换属性':'Flatten · Dive in water · 1–6 switch elements',
 });

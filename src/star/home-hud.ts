@@ -1,3 +1,4 @@
+import {tx,locale} from '../i18n/locale';
 import type { GameUI } from '../ui/game-ui';
 import type { HistoryMap } from '../home/people/map';
 import type { FormControls } from '../home/forms/controls';
@@ -190,7 +191,7 @@ export class HomeHud {
       label +
       '</span>';
     keys.innerHTML =
-      hint(['W', 'A', 'S', 'D'], '移动 · Shift 奔跑 · 右键闪避') +
+      hint(['W', 'A', 'S', 'D'], '移动 · Shift 奔跑或快游 · 右键闪避') +
       hint(['鼠标'], '自由转视野 · 按住 Alt 显示光标 · 滚轮缩放') +
       hint(['空格'], '两段跳 · 空中再按化伞 · 水中上浮') +
       hint(['C'], '摊开 · 水中下潜 · 1–6 切换属性') +
@@ -342,17 +343,22 @@ export class HomeHud {
       const el = h.ui.root.querySelector('#' + id)!;
       if (el.textContent !== text) el.textContent = text;
     };
+    // The orbit combat overlay owns the visible touch controls during exploration.
+    h.controls().travelWater(w.wet);
+    t.field?.fight.forms.controls.travelWater(w.wet);
     label('stamp-day', '✦');
     label('hud-day', g.p.name + ' · ' + g.p.gravity + ' g');
     label('hud-sub', g.p.bio);
-    if(!t.field?.sites.some(s=>s.id===t.atlasUI.tracked))label(
-      'hud-objective',
-      arrow +
-        ' 星芽号 ' +
-        Math.round(dist) +
-        ' 米 · ' +
-        (w.wet ? '空格上浮，C / Shift 下潜' : '自由探索 · F2 旅行菜单'),
-    );
+    if (!t.field?.sites.some((s) => s.id === t.atlasUI.tracked)) {
+      const hint = w.wet
+        ? matchMedia('(any-pointer: coarse)').matches
+          ? '摇杆推满快游，按住下潜，松开上浮'
+          : 'Shift 快游，C 下潜，空格上浮'
+        : '自由探索 · F2 旅行菜单';
+      const distance =
+        locale() === 'en' ? ' Starbud ' + Math.round(dist) + ' m' : ' 星芽号 ' + Math.round(dist) + ' 米';
+      label('hud-objective', arrow + distance + ' · ' + tx(hint));
+    }
     const ship = g.point(Y, g.height(Y) + 3.2).project(t.camera);
     const nearby=t.field?.prompt();
     h.ui.prompt(this.paused||t.field?.fight.forms.busy?null:nearby??(

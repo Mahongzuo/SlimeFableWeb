@@ -126,6 +126,7 @@ export class HistoryMap {
     document.body.append(this.hud,this.dialog);window.addEventListener('keydown',this.boundKey,true);
   }
   lockAtlas(on:boolean){this.host.menu(on)}
+  addAtlas(label:string,open:()=>void){const b=button(label,()=>{this.close();open()});b.dataset.region='world-atlas';this.tabs.append(b);return b}
   addStars(open:()=>void){const b=button('星球',()=>{this.close();open()});b.dataset.region='stars';this.tabs.append(b)}
   get open(){return this.dialog.open;}
   get trackedRegion():MapRegion|null{return this.tracked?(this.spots.find(s=>s.id===this.tracked)?.island??null):null;}

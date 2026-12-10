@@ -26,6 +26,7 @@ export function firstBattleContact(a:Vec,b:Vec,radius:number,targets:readonly Ba
 export interface Command {type:'launch'|'reset'|'attack'; target?:Vec; cannon?:CannonLaunchSpec; combo?:number}
 export interface Pose {active:boolean; forward:Vec; stretch:Vec; flatten:number; pulse:number; lean?:number; lift?:number}
 export interface FrameInput {
+  supportPatch?:import('./support-patch').SupportPatch;
   anchor:Vec; velocity:Vec; forward:Vec; spread:number; grounded:boolean; recalling:boolean; impact:number; pose:Pose; dt:number; quality:Quality; commands:Command[];
   cling?:{point:Vec;normal:Vec}|null; generation:number;
   /** 0 = Ball, 1 = UE Dome (bell shape). Defaults to 1 when omitted. */

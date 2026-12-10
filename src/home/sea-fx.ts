@@ -123,5 +123,12 @@ export class SeaFX {
       mist.material.opacity=.15*Math.sin(Math.min(1,a)*Math.PI);mist.visible=a<1;
     }
   }
+  reset(){
+    this.touchingWater=false;this.wake=this.idleRipple=this.splashCooldown=this.steamClock=0;
+    this.spray.count=0;
+    for(const d of this.drops)d.r=0;
+    for(const c of this.crowns){c.mesh.visible=false;c.age=1;}
+    for(const mist of this.steam)mist.visible=false;
+  }
   static tint(element:number){return elements[element].color;}
 }

@@ -38,7 +38,7 @@ export interface PlanetWaterOpaque {
 
 /** Shared empty ripple defaults used by mini globes on the star chart. */
 const defaultRippleDirs = Array.from({ length: MAX_PLANET_RIPPLES }, () => new T.Vector4(0, 1, 0, 0));
-const defaultRippleMeta = Array.from({ length: MAX_PLANET_RIPPLES }, () => new T.Vector2(-100, 1.45));
+const defaultRippleMeta = Array.from({ length: MAX_PLANET_RIPPLES }, () => new T.Vector3(-100, 1.45,.18));
 
 /**
  * Spherical water shader upgraded to match Dew Island optics + Petit-Planet distant aesthetics:
@@ -104,6 +104,7 @@ export function planetWater(
     uWaterTime: time,
     uPlanetR: { value: g.r },
     uGlobeZoom: { value: 0 },
+    uContact: ripples?.uniforms.uContact ?? {value:new T.Vector4(0,0,0,0)},
     uRippleDir: ripples ? ripples.uniforms.uRippleDir : { value: defaultRippleDirs },
     uRippleMeta: ripples ? ripples.uniforms.uRippleMeta : { value: defaultRippleMeta },
     uWaterShallow: { value: new T.Color(wSpec.shallow) },
@@ -147,7 +148,8 @@ export function planetWater(
       uniform float ice, uPlanetR, uGlobeZoom, uHasOpaque, uGlowStrength, uIceCrust, uFlowSpeed, uUseCustomWater;
       uniform vec3 uSkyHorizon, uSkyZenith, uWaterShallow, uWaterDeep, uFoamColor, uAbsorb, uWaterGlow;
       uniform vec4 uRippleDir[${MAX_PLANET_RIPPLES}];
-      uniform vec2 uRippleMeta[${MAX_PLANET_RIPPLES}];
+      uniform vec4 uContact;
+      uniform vec3 uRippleMeta[${MAX_PLANET_RIPPLES}];
 
       float sphericalRipples(vec3 unitP, vec3 X, vec3 Z, float t, inout vec2 slope) {
         float crest = 0.0;
@@ -157,10 +159,10 @@ export function planetWater(
           float age = t - uRippleMeta[i].x;
           if (age < 0.0 || age > 2.4) continue;
           float cosA = clamp(dot(unitP, rd.xyz), -1.0, 1.0);
-          float arc = acos(cosA) * uPlanetR;
+          float arc = length(unitP-rd.xyz) * uPlanetR;
           if (arc > 6.5) continue;
           float speed = uRippleMeta[i].y;
-          float front = arc - 0.18 - age * speed;
+          float front = arc - uRippleMeta[i].z - age * speed;
           float band = exp(-front * front * 22.0) * exp(-age * 1.45) * rd.w;
           vec3 tangent = unitP - rd.xyz * cosA;
           float tLen = length(tangent);
@@ -186,6 +188,10 @@ export function planetWater(
         vec2 flow = vec2(0.036, -0.058) * uFlowSpeed;
         vec2 s = wDetailSlope(q, flow, uWaterTime * uFlowSpeed) * mix(0.42, 0.24, uGlobeZoom) * (1.0 - uIceCrust * 0.62);
         float rippleCrest = sphericalRipples(nLocal, X, Z, uWaterTime, s);
+        if(uContact.w>0.){
+          float edge=length(nLocal-uContact.xyz)*uPlanetR-uContact.w;
+          rippleCrest=max(rippleCrest,.42*exp(-edge*edge*490.));
+        }
         vec3 N = normalize(up + (X * s.x + Z * s.y));
         vec3 L = normalize(uSunDir);
 

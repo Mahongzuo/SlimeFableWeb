@@ -412,8 +412,10 @@ export class BuildUI {
   }
 
   setStatus(reason: string) {
-    const el = this.dock.querySelector('output');
-    if (el && el.textContent !== reason) el.textContent = reason;
+    const el = this.dock.querySelector<HTMLElement>('output');
+    if (!el || el.dataset.zh === reason) return;
+    el.dataset.zh = reason;
+    el.textContent = reason;
   }
 
   openSeedShop(life: LifeData, dayKey: string, onBought: (msg: string) => void, onClose: () => void) {

@@ -1,13 +1,14 @@
 import {SlimeSolver} from './solver';
 import {SurfaceBuilder} from './surface';
 import {Box,FrameInput,MeshFrame,Vec} from './types';
-import {createWorld,MagicFloor,FluidVolume,GroundSurface,WorldDefinition} from './world';
+import {flatWorld,createWorld,MagicFloor,FluidVolume,GroundSurface,WorldDefinition} from './world';
 let solver=new SlimeSolver();
 let baseBoxCount=0;
 let baseSurfaceCount=0;
 const surface=new SurfaceBuilder();
 let accumulator=0,lastGeneration=-1;
 type WorkerMsg=
+  | {terrainWindow:WorldDefinition}
   | {input:FrameInput;world?:WorldDefinition;recycle?:Pick<MeshFrame,'positions'|'normals'|'slots'>}
   | {magicFloor:MagicFloor}
   | {boxUpdate:{index:number;min:Vec;max:Vec}}
@@ -27,6 +28,13 @@ self.onmessage=(event:MessageEvent<WorkerMsg>)=>{
    for(const b of event.data.dynamicBoxes)solver.world.boxes.push(b);
    solver.world.refreshBoxes();
    return;
+  }
+  if('terrainWindow' in event.data){
+   const w=createWorld(event.data.terrainWindow);
+   // Keep the particle state while the nearby geometry streams in.
+   if(solver.world===flatWorld)solver=new SlimeSolver([0,0,0],w);
+   else Object.assign(solver.world,w);
+   baseBoxCount=w.boxes.length;baseSurfaceCount=w.definition.surfaces.length;return;
   }
   if('dynamicSurfaces' in event.data){
    const {surfaces,bounds,fluids}=event.data.dynamicSurfaces;
@@ -54,7 +62,7 @@ self.onmessage=(event:MessageEvent<WorkerMsg>)=>{
   let steps=0;
   while(accumulator>=1/60&&steps<4){solver.step(1/60,input);accumulator-=1/60;steps++}
   const simMs=performance.now()-start;
-  const frame=surface.build(solver,input.quality,recycle);
+  const frame=surface.build(solver,input.quality,recycle,0,!!input.submerged);
   // The event stream and geometry are delivered together, including when the last shot just disappeared.
   frame.impacts=solver.takeImpacts();
   frame.simMs=simMs;

@@ -66,6 +66,10 @@ import {Showing, resolveShowing} from './schedule';
 import {DayId, dayLabel, realToday} from './calendar';
 import {days} from '../../content/registry';
 
+import {portable,importPortable} from '../world-atlas/persistence/districts';
+import {WorldAtlas} from '../world-atlas/travel/atlas';
+import {onLocale as onAtlasLocale} from '../i18n/locale';
+import {tr as atlasText} from '../world-atlas/core/catalog';
 import {StarTravel} from '../star/travel';
 import {arrival,padBoxes} from '../star/pad';
 
@@ -76,6 +80,7 @@ const localDayKey = () => beijingDay();
 
 /** Home = 凝露港. Owns the state machine; the slime, harbour, home builder and UI only talk through here. */
 export class Game {
+  readonly atlas:WorldAtlas;
   readonly stars:StarTravel;
   state: State = 'loading'; private panelFrom: State = 'play'; private ui: GameUI; readonly slime: SlimeCharacter; private save = new Save();
   private showing!: Showing; private portals: TimePortal[]; private portalParticles!: PortalParticleField; private lectern: Lectern; private shards: Shards; private fx: SeaFX;
@@ -207,7 +212,7 @@ export class Game {
           playCue('land',Math.min(1.2,speed/7));
       },
       onElementAttack: ev => this.handleElementAttack(ev),
-      primarySceneryContact:(from,to,radius,limit)=>this.farmRegistry.primaryContact(from,to,radius,limit),
+      primarySceneryContact:(from,to,radius,limit)=> (this.atlas?.local?.farms??this.farmRegistry).primaryContact(from,to,radius,limit),
     }).attach();
     ctx.pipeline.waterBed=(x:number,z:number)=>this.slime.world.terrain(x,z)??inland(x,z);
     this.slime.arm=4.8;
@@ -398,6 +403,9 @@ export class Game {
       sailing:()=>!!this.oceanAdventure.companionDeck,available:()=>this.canViewMap(),
       menu:makeLock('map'),markers:()=>this.mapMarkers(),notify:text=>this.ui.toast(text,2400)});
     this.historyMap.addStars(()=>this.stars.atlasUI.open(''));
+    this.atlas=new WorldAtlas(ctx,this.slime,this.save,this);
+    const atlasTab=this.historyMap.addAtlas(atlasText('世界地图册','World atlas'),()=>this.atlas.book.open());
+    onAtlasLocale(()=>{atlasTab.textContent=atlasText('世界地图册','World atlas');if(this.atlas.book.dialog.open)this.atlas.book.paint();if(this.atlas.stage)this.atlas.controls()});
     window.addEventListener('history-journal',()=>{if(this.state==='play'&&!this.duel.active&&!this.sports.active){this.closeDex(false);this.people.panel.list();}});
     this.graphics.onAutoChange = p => this.ui.toast(`画面有点吃力，已自动调到「${PRESET_NAMES[p]}」画质 · 暂停菜单里可以改`, 3600);
     (window as any).__graphics = this.graphics;
@@ -413,6 +421,7 @@ export class Game {
     const linkedDay = query.get('date') ?? query.get('from')?.split('-')[0];
     this.applyShowing(linkedDay && days[linkedDay] ? linkedDay : this.save.data.selectedDay);
     const boost=createBoostControl(this.save,()=>{
+      if(this.atlas?.local){const local=this.atlas.local,spot=local.spot;return spot?.id?.startsWith('home-plot-')?{registry:local.farms,id:spot.id}:undefined}
       const trip=this.stars,f=trip.field;
       if(trip.active){
         const site=f?.nearest;
@@ -561,6 +570,7 @@ export class Game {
   }
 
   private useFocusedSpot() {
+    if(this.atlas?.active){this.atlas.localAction("KeyF");return}
     if(this.forms?.busy)return;
     if (!this.orchardPlaying() || this.orchard.action() || !this.focus) return;
     if (this.focus.kind === 'lectern') this.openBook();
@@ -621,7 +631,7 @@ export class Game {
 
   private handleElementAttack(ev: SwingAreaEvent) {
     const blocked=ev.contact?this.slime.combat.blocked:undefined;
-    const plots=this.farmRegistry.hitArea(ev, Date.now(), (pos, outcome) => {
+    const plots=(this.atlas?.local?.farms??this.farmRegistry).hitArea(ev, Date.now(), (pos, outcome) => {
       this.slime.slashVfx.spawnBurst(pos, ev.element, outcome.destroyed ? 24 : 14, outcome.destroyed ? 3.2 : 2.2);
       this.slime.spawnFloatingText(pos, outcome.label, outcome.color, 1.15);
       if (outcome.destroyed) {
@@ -630,11 +640,12 @@ export class Game {
         this.slime.setMood('Happy', 0.9, 60);
       }
     },blocked);
-    const prop=this.builder.handleElementAttack(ev,blocked);
+    const prop=(this.atlas?.local?.builder??this.builder).handleElementAttack(ev,blocked);
     if(ev.contact&&(plots||prop))this.slime.combatImpact?.hit(ev.isFinisher?'heavy':'contact',ev.element,ev.origin);
   }
 
   private toggleBuildMode(force?: boolean) {
+    if(this.atlas?.active){this.atlas.local?.toggle();return}
     const want = force ?? (this.state !== 'build');
     if (want) {
       if ((this.state !== 'play' && this.state !== 'pause') || !this.canToggleWorldOverlay() || this.oceanAdventure?.mode !== 'idle' || this.oceanAdventure?.companionDeck || this.orchard?.state.mode !== 'idle') return;
@@ -785,8 +796,9 @@ export class Game {
     if (this.slime.mode === 'play') this.slime.pause();
     this.ui.savePanel(this.saveSummary());
   }
-  private exportSaveFile() {
-    const env = this.save.exportEnvelope();
+  private async exportSaveFile() {
+    let env;
+    try{env=await portable(this.save)}catch(e){this.ui.toast(atlasText('地图存档导出失败 ','Atlas export failed ')+String(e),4200);return}
     const blob = new Blob([JSON.stringify(env, null, 2)], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -798,8 +810,9 @@ export class Game {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     this.ui.toast('已导出存档备份文件 (.json)', 2600);
   }
-  private importSaveFile(jsonText: string) {
-    const res = this.save.importEnvelope(jsonText);
+  private async importSaveFile(jsonText: string) {
+    let res;
+    try{res=await importPortable(this.save,jsonText)}catch(e){return {ok:false,error:String(e)}}
     if (!res.ok) return res;
     this.ui.toast('存档导入成功，正在重新载入家园…', 2000);
     setTimeout(() => location.reload(), 450);
@@ -843,7 +856,7 @@ export class Game {
     this.resume(byGesture);
   }
   private respawn() { this.slime.reset(); this.slime.yaw = spawnYaw; this.resume(true); }
-  private toTitle() { this.oceanAdventure?.flight.stop(); this.slime.magic?.endExploration(); this.orchard.cancel(); this.closeDex(false); if (this.state === 'build') { this.builder.exit(); this.buildUI.show(false); } this.ui.setQuickMenu(false, false); this.ui.setImmersive(false, false); this.ui.resetKeysHint(); this.state = 'title'; this.ui.panel(null); this.ui.showHud(false); this.life.show(false); this.slime.observe(); this.app.ctx.camera.position.fromArray(TITLE_CAM.pos); this.app.ctx.controls.target.fromArray(TITLE_CAM.target); this.app.ctx.controls.update(); this.titleScreen(); }
+  private toTitle() { if(this.atlas?.active)this.atlas.home(); this.oceanAdventure?.flight.stop(); this.slime.magic?.endExploration(); this.orchard.cancel(); this.closeDex(false); if (this.state === 'build') { this.builder.exit(); this.buildUI.show(false); } this.ui.setQuickMenu(false, false); this.ui.setImmersive(false, false); this.ui.resetKeysHint(); this.state = 'title'; this.ui.panel(null); this.ui.showHud(false); this.life.show(false); this.slime.observe(); this.app.ctx.camera.position.fromArray(TITLE_CAM.pos); this.app.ctx.controls.target.fromArray(TITLE_CAM.target); this.app.ctx.controls.update(); this.titleScreen(); }
   private showDay(id: DayId | null) {
     const today = realToday().id;
     this.save.data.selectedDay = id && id !== today && days[id] ? id : null; this.save.write(); this.applyShowing();
@@ -1150,6 +1163,7 @@ export class Game {
   }
   private player!: PlayerHandle;
   private canViewMap(){
+    if(this.atlas?.active)return false;
     if(this.historyMap?.open)return true;
     if(this.state!=='play'||this.forms?.busy||this.sports.active||this.duel.active||this.people.panel.open||this.life.dexOpen||
       this.ui.immersive||this.ui.quickMenuOpen||this.companions.visible||this.oceanAdventure.angling.active||

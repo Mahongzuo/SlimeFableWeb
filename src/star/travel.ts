@@ -1363,9 +1363,9 @@ export class StarTravel {
         dt,
         a * co + b * si,
         b * co - a * si,
-        this.down('ShiftLeft') || this.down('ShiftRight'),
+        this.down('ShiftLeft') || this.down('ShiftRight') || (w.wet && Math.hypot(...this.native.stick)>.88),
         this.jumpQueued || this.down('Space'),
-        this.down('KeyC') || this.down('ShiftLeft') || this.down('ShiftRight'),
+        this.down('KeyC'),
         this.down('KeyC') && !w.wet,
       );
     if (dt > 0) this.jumpQueued = false;
@@ -1407,7 +1407,7 @@ export class StarTravel {
       if(this.zoom < g.r*.45)clearBoom(c.position,target,m.root,this.field?.objects);
       // Keep the near camera above the same radial ground used for contact.
       const n = c.position.clone().normalize(),
-        min = g.r + g.height(n) + 0.24;
+        min = g.r + g.landHeight(n) + 0.24;
       if (c.position.length() < min) c.position.setLength(min);
       // Cut away the parked ship only while it sits between the eye and the slime.
       const sight = new T.Line3(target, c.position),
@@ -1482,6 +1482,7 @@ export class StarTravel {
         this.body?.primaryRadii,
         this.body?.primaryCenterY ?? 0.24,
         this.zoom < g.r * 1.15,
+        this.body?.contact,
       );
     }
 

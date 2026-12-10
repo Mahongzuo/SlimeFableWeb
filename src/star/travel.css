@@ -394,7 +394,8 @@ html.planet-camera-look * {
     right: calc(144px + env(safe-area-inset-right)) !important;
   }
   body.planet-walk .form-controls .form-jump.planet-flatten {
-    right: calc(79px + env(safe-area-inset-right)) !important;
+    /* The centre slot belongs to the primary action. Keep Dive clear of it. */
+    right: calc(209px + env(safe-area-inset-right)) !important;
   }
 }
 

@@ -1,0 +1,253 @@
+.wa-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: #203c49;
+}
+body.wa-away .history-map-hud {
+  display: none !important;
+}
+.wa-book,
+.wa-hud,
+.wa-loading {
+  font:
+    15px/1.55 system-ui,
+    'Microsoft YaHei',
+    sans-serif;
+  color: #193c40;
+}
+.wa-book {
+  padding: 0;
+  border: 1px solid #d5c6a0;
+  border-radius: 20px;
+  width: min(995px, 95vw);
+  max-height: 92dvh;
+  background: #faf5e7;
+  box-shadow: 0 24px 90px #071d3288;
+}
+.wa-book::backdrop {
+  background: #09233599;
+  backdrop-filter: blur(6px);
+}
+.wa-book header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #133c46;
+  color: #fff6d6;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wa-book header strong {
+  font:
+    600 23px Georgia,
+    serif;
+  letter-spacing: 0.07em;
+  margin-right: auto;
+}
+.wa-book button,
+.wa-hud button,
+.wa-loading button {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 1px solid #b1ae90;
+  border-radius: 10px;
+  background: #fff9e9;
+  color: #204148;
+  padding: 7px 13px;
+}
+.wa-book button:hover,
+.wa-book button.on,
+.wa-hud button:hover {
+  background: #d4efe3;
+  color: #103c39;
+  border-color: #528679;
+}
+.wa-book button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.wa-book main {
+  padding: 20px 24px 26px;
+}
+.wa-book .wa-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.wa-book input {
+  font: inherit;
+  border: 1px solid #baba9e;
+  border-radius: 10px;
+  background: #fffff8;
+  min-width: 115px;
+  padding: 9px;
+  flex: 1;
+}
+.wa-book h2 {
+  margin: 4px 0 12px;
+  font:
+    600 23px/1.5 Georgia,
+    serif;
+}
+.wa-book .wa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(196px, 100%)));
+  gap: 12px;
+}
+.wa-book .wa-card {
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+.wa-card b,
+.wa-card small {
+  padding: 8px 13px 0;
+}
+.wa-card small {
+  padding: 4px 13px 13px;
+  color: #536769;
+}
+.wa-card img {
+  width: 100%;
+  height: 126px;
+  object-fit: cover;
+  background: #25515a;
+}
+.wa-book .wa-split {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 18px;
+}
+.wa-book canvas {
+  width: 100%;
+  border-radius: 14px;
+  background: #174152;
+  cursor: crosshair;
+}
+.wa-book .wa-list {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  max-height: 46dvh;
+  overflow: auto;
+}
+.wa-book .wa-list button {
+  text-align: left;
+}
+.wa-book .wa-go {
+  background: #14685e;
+  color: #fff8de;
+  border-color: #195751;
+}
+.wa-hud {
+  position: fixed;
+  right: 14px;
+  top: 112px;
+  z-index: 23;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  max-width: min(325px, 48vw);
+  pointer-events: none;
+}
+.wa-hud[hidden],
+.wa-loading[hidden] {
+  display: none;
+}
+.wa-hud button,
+.wa-hud canvas,
+.wa-loading button {
+  pointer-events: auto;
+}
+.wa-hud canvas {
+  width: 138px;
+  border: 2px solid #f1d9a0;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 3px 18px #14252e66;
+}
+.wa-hud div {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.wa-hud small {
+  background: #123840df;
+  color: #fff6dd;
+  border-radius: 12px;
+  padding: 5px 10px;
+}
+.wa-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 17px;
+  background: radial-gradient(ellipse at 50% 35%, #35636c, #102333);
+  color: #fff2c8;
+  font-size: 23px;
+}
+.wa-loading progress {
+  width: min(360px, 80vw);
+  accent-color: #71e5cb;
+}
+.wa-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: radial-gradient(circle, #fffce0, #8eeada66, transparent 74%);
+  animation: wa-arrive 0.75s forwards;
+}
+@keyframes wa-arrive {
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@media (max-width: 670px), (max-height: 540px) {
+  .wa-book main,
+  .wa-book header {
+    padding: 11px;
+  }
+  .wa-book .wa-split {
+    grid-template-columns: 1fr;
+  }
+  .wa-book .wa-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .wa-book canvas {
+    max-height: 36dvh;
+    object-fit: contain;
+  }
+  .wa-hud {
+    top: 64px;
+    right: 7px;
+  }
+  .wa-hud canvas {
+    width: 80px;
+  }
+  .wa-hud button {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .wa-card img {
+    height: 80px;
+  }
+}

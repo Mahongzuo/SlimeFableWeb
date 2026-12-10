@@ -2,6 +2,7 @@ import * as T from 'three';
 import { SlimeRenderer } from '../slime/render';
 import { FaceDirector } from '../slime/face';
 import { idlePose, type FrameInput, type MeshFrame, type Quality, type Vec } from '../slime/types';
+import { BodySurface, WaterContact, samplePatch } from './contact';
 import { Walker } from './world';
 import { PlanetOptics, type PlanetOpticsState } from './optics';
 
@@ -19,6 +20,8 @@ export class PlanetBody {
     uSkyZenith: { value: new T.Color(0x317cc4) },
     uDaylight: { value: 1 },
   };
+  readonly contact = new WaterContact();
+  private surface = new BodySurface();
   busy = false;
   elapsed = 0;
   first = true;
@@ -48,12 +51,14 @@ export class PlanetBody {
         return;
       }
       this.frame = e.data;
+      this.surface.capture(e.data.positions, e.data.normals, e.data.count);
       this.actor.receive(e.data);
     };
   }
 
   warm() {
-    const r = this.renderer, target = r.getRenderTarget();
+    const r = this.renderer,
+      target = r.getRenderTarget();
     try {
       r.setRenderTarget(this.optics.target);
       r.compile(this.actor.scene, this.camera);
@@ -80,6 +85,13 @@ export class PlanetBody {
   }
   step(w: Walker, dt: number, quality: Quality = 'balanced') {
     this.elapsed += dt;
+    const patch = samplePatch(w, Math.max(w.spread, this.frame?.spread ?? 0));
+    if (this.frame) {
+      const { position, normal, cluster } = this.actor.geometry.attributes;
+      this.surface.fit(w, patch, position.array, normal.array, cluster.array, this.frame.count, this.frame.spread);
+      position.needsUpdate = normal.needsUpdate = true;
+      this.contact.measure(w, position.array, cluster.array, this.frame.count, dt);
+    }
     if (this.busy || this.error) return;
     const { heading, speed, vy, grounded, spread, impact } = w;
     this.forward = [Math.sin(heading), 0, Math.cos(heading)];
@@ -89,19 +101,6 @@ export class PlanetBody {
     this.face.update(d, velocity, grounded, false, false);
     this.actor.setFace(this.face);
 
-    // Sample the support in chamber coordinates so the original soft surface conforms to hills.
-    const support = (x: number, z: number) => {
-      const ray = new T.Vector3(x, w.ground.r + w.alt, z).normalize().applyQuaternion(w.q);
-      return w.ground.floor(ray);
-    };
-    const normal: Vec = grounded
-      ? (new T.Vector3(support(-0.28, 0) - support(0.28, 0), 0.56, support(0, -0.28) - support(0, 0.28))
-          .normalize()
-          .toArray() as Vec)
-      : [0, 1, 0];
-
-    // Only engage tilted ridePlane on steeper hills; on gentle ground let the flat chamber floor box drive the exact Dew-Island spring & UE Dome bell-flare silhouette.
-    const useTiltPlane = grounded && normal[1] < 0.992;
     const input: FrameInput = {
       anchor: [0, 0, 0],
       velocity,
@@ -119,9 +118,9 @@ export class PlanetBody {
       glideAmount: w.umbrella.openAmount,
       submerged: w.wet,
       jumpStretch: Math.max(0, vy / 6),
-      ridePlane: useTiltPlane ? { point: [0, 0, 0], normal } : null,
+      supportPatch: patch,
     };
-    // Provide a chamber floor at y = 0 so surface.ts's onPlane() triggers the exact same UE Dome bell-flare skirt as Dew Island!
+    // The chamber stores heights above local support. BodySurface maps them back to the current planet.
     const world = this.first
       ? {
           boxes: [{ min: [-8, -1, -8] as Vec, max: [8, 0, 8] as Vec, name: 'planet-chamber-floor' }],
@@ -158,6 +157,9 @@ export class PlanetBody {
     this.chamberU.uSkyZenith.value.copy(opticsState.skyZenith);
     this.chamberU.uDaylight.value = opticsState.daylight;
 
+    const uniforms = this.actor.material.uniforms;
+    uniforms.uPlanetWater.value.set(w.ground.r, w.alt);
+    uniforms.uPlanetTint.value.set(w.ground.p.water.shallow);
     this.camera.copy(camera);
     this.camera.position.sub(w.ground.point(w.n, w.alt)).applyQuaternion(this.invQ);
     this.camera.quaternion.premultiply(this.invQ);

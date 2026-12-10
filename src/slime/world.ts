@@ -83,13 +83,13 @@ function support(x:number,z:number,footY=Infinity,ignoreFluid=false):number|null
   if(b.walkable===false||b.max[1]>footY+.38||x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;
   let lx=x,lz=z;
   if(c.hasYaw){const dx=x-c.cx,dz=z-c.cz;lx=c.cx+dx*c.cos-dz*c.sin;lz=c.cz+dx*c.sin+dz*c.cos;}
-  if(lx>=b.min[0]&&lx<=b.max[0]&&lz>=b.min[2]&&lz<=b.max[2])y=Math.max(y??-100,b.max[1]);
+  if(lx>=b.min[0]&&lx<=b.max[0]&&lz>=b.min[2]&&lz<=b.max[2])y=Math.max(y??-Infinity,b.max[1]);
  }
- const exact=mesh?.height(x,z,footY+.38);if(exact!==null&&exact!==undefined)y=Math.max(y??-100,exact);
- if(hf){const raw=hf.at(x,z);const hh=raw===null?null:raw+offset(x,z);if(hh!==null&&hh<=footY+.38)y=Math.max(y??-100,hh);}
- if(!ignoreFluid)for(const f of definition.fluids??[])if(inFluid(f,x,z))y=Math.max(y??-100,f.level-(f.sink??.14));
+ const exact=mesh?.height(x,z,footY+.38);if(exact!==null&&exact!==undefined)y=Math.max(y??-Infinity,exact);
+ if(hf){const raw=hf.at(x,z);const hh=raw===null?null:raw+offset(x,z);if(hh!==null&&hh<=footY+.38)y=Math.max(y??-Infinity,hh);}
+ if(!ignoreFluid)for(const f of definition.fluids??[])if(inFluid(f,x,z))y=Math.max(y??-Infinity,f.level-(f.sink??.14));
  const ice=definition.magicFloor?.ice[floorKey(Math.round(x),Math.round(z))];
- if(ice!==undefined)y=Math.max(y??-100,ice);
+ if(ice!==undefined)y=Math.max(y??-Infinity,ice);
  return y;
 }
 function projectPoint(p:Vec,r:number,ignoreFluid=false){

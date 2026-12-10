@@ -49,7 +49,7 @@ export interface UIHandlers {
   openOrchard?: () => void;
   interact?: () => void;
   exportSave?: () => void;
-  importSave?: (jsonText: string) => {ok: boolean; error?: string};
+  importSave?: (jsonText: string) => {ok: boolean; error?: string} | Promise<{ok:boolean;error?:string}>;
   restoreBackup?: () => {ok: boolean; error?: string};
   resetSave?: () => void;
 }
@@ -236,8 +236,8 @@ export class GameUI {
         const file = target.files?.[0];
         target.value = '';
         if (!file) return;
-        void file.text().then(text => {
-          const res = this.h.importSave?.(text);
+        void file.text().then(async text => {
+          const res = await this.h.importSave?.(text);
           if (res && !res.ok) this.toast(res.error ?? '导入存档失败', 3600);
         });
         return;

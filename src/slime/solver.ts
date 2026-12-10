@@ -1,4 +1,5 @@
 import {CannonImpact,CannonLaunchSpec,firstBattleContact,FrameInput,ShotView,Vec,cannonPositionAt,clamp,distance,mix,smooth,solveCannonLaunch} from './types';
+import {constrainRim} from './support-patch';
 import {advanceGlideForm,UMBRELLA} from './umbrella';
 import {CollisionWorld,flatWorld} from './world';
 
@@ -355,6 +356,7 @@ export class SlimeSolver {
    if(!s||s.grounded)this.world.projectPoint(p.p,SPACING*.48,ignoreFluid);
    if(!s&&cl)this.clingPlane(p.p,cl);
    if(!s&&rp)this.ridePlaneProject(p.p,rp);
+   if(!s&&input.supportPatch)constrainRim(input.supportPatch,p.p,input.spread);
    for(let k=0;k<3;k++)p.v[k]=clamp((p.p[k]-p.old[k])/dt,-16,16);
   }
   const visc:Vec[]=new Array(ps.length);

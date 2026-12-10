@@ -508,6 +508,22 @@ export class SlimeCharacter {
  }
 
 
+ // Keep the collision facade shared by camera, combat, renderer and solver.
+ private inAtlas=false;
+ atlasSnapshot(){
+  this.inAtlas=true;
+  const wave=this.oceanWaveSampler,rescue=this.options.rescueGroundAt;this.oceanWaveSampler=null;this.options.rescueGroundAt=undefined;
+  const state={world:{...this.world},definition:this.options.world,spawn:this.spawn,safe:this.lastSafe,boxes:this.baseBoxCount,surfaces:this.baseSurfaceCount,pos:[...this.position] as Vec,yaw:this.yaw,pitch:this.pitch,arm:this.arm};
+  return ()=>{this.inAtlas=false;this.oceanWaveSampler=wave;this.options.rescueGroundAt=rescue;this.releaseDeck();Object.assign(this.world,state.world);this.options.world=state.definition;this.spawn=state.spawn;this.lastSafe=state.safe;this.baseBoxCount=state.boxes;this.baseSurfaceCount=state.surfaces;
+   this.worldPending=true;this.pendingDynamicBoxes=this.world.boxes.slice(state.boxes);this.pendingDynamicSurfaces={surfaces:this.world.definition.surfaces.slice(state.surfaces),fluids:this.world.definition.fluids,bounds:this.world.definition.bounds};
+   this.yaw=state.yaw;this.pitch=state.pitch;this.arm=state.arm;this.atlasMove(state.pos);};
+ }
+ atlasWorld(def:WorldDefinition,spawn:Vec){
+  Object.assign(this.world,createWorld(def));this.options.world=def;this.spawn=spawn;this.lastSafe=spawn;
+  this.baseBoxCount=def.boxes.length;this.baseSurfaceCount=def.surfaces.length;this.pendingDynamicBoxes=null;this.pendingDynamicSurfaces=null;this.worldPending=false;
+  this.worker.postMessage({terrainWindow:def});
+ }
+ atlasMove(p:Vec){this.teleport(p);this.submerged=this.swimming=false;this.jumpRequest=false;this.jumpBuffer=0;this.lastRequest=-Infinity;if(this.inAtlas){this.camera(0);return}this.camPos.set(p[0]+Math.sin(this.yaw)*this.arm,p[1]+2,p[2]+Math.cos(this.yaw)*this.arm)}
  teleport(p:Vec){this.castMotion=undefined;this.cancelSwing();this.attackAfterDodge=false;this.elementBolts?.clear();this.combatImpact?.clear();this.cameraHeight.reset();this.currentArm=this.arm;this.frameAnchor=null;this.pendingImpacts.length=0;this.sentLaunches=0;this.commands=[];this.cling=null;this.umbrella.cancel(true);this.position=[...p];this.velocity=[0,0,0];this.generation++;this.decals.reset();}
 
  /** Move an existing platform in the worker without regenerating the body or its clones. */
@@ -590,17 +606,21 @@ export class SlimeCharacter {
    this.restoreAfterMenus();
    if(lost&&!intentional&&this.mode==='play')this.pause();
   });
-  // Preventing the middle button's default autoscroll suppresses compatibility mousemove in WebView2.
-  this.on(document,desktopGame?'pointermove':'mousemove',e=>{
-   if(desktopGame&&e.pointerType!=='mouse')return;
-   if(this.mode!=='play'||this.magic?.cutting||this.pointerMenus.size||this.inputLock)return;
-   const canvas=this.ctx.renderer.domElement;
-   if(desktopGame&&!desktopLookActive())return;
-   if(desktopGame||document.pointerLockElement===canvas||this.dragging){
-    const [dx,dy]=desktopGame?desktopMouseDelta(e):[e.movementX,e.movementY];
-    this.yaw-=dx*.0024;
-    this.pitch=clamp(this.pitch+dy*.0022,-.32,1.18);
-   }
+  // Cancelling middle-button autoscroll suppresses compatibility mousemove.
+  // Use pointer events for dragging and keep mousemove for browser pointer lock.
+  const canLook=()=>this.mode==='play'&&!this.magic?.cutting&&!this.pointerMenus.size&&!this.inputLock;
+  const turn=(dx:number,dy:number)=>{
+   this.yaw-=dx*.0024;
+   this.pitch=clamp(this.pitch+dy*.0022,-.32,1.18);
+  };
+  this.on(document,'pointermove',(e:PointerEvent)=>{
+   if(e.pointerType!=='mouse'||!canLook())return;
+   if(desktopGame){
+    if(desktopLookActive())turn(...desktopMouseDelta(e));
+   }else if(this.dragging&&!document.pointerLockElement)turn(e.movementX,e.movementY);
+  });
+  if(!desktopGame)this.on(document,'mousemove',e=>{
+   if(document.pointerLockElement===this.ctx.renderer.domElement&&canLook())turn(e.movementX,e.movementY);
   });
   // Mouse events also report a second button pressed while the first is held.
   if(this.options.onDodgePress){
@@ -655,7 +675,7 @@ export class SlimeCharacter {
    }
   });
   this.on(window,'pointercancel',e=>{
-   if(desktopGame&&e.pointerType==='mouse')this.dragging=false;
+   if(e.pointerType==='mouse')this.dragging=false;
    this.press.cancel(e.pointerId);
    if(e.pointerId===this.cutPointer){this.magic?.cut('cancel',0,0);this.cutPointer=null;}
    if(e.pointerId===this.lookTouch?.id)this.lookTouch=null;
@@ -1036,7 +1056,7 @@ export class SlimeCharacter {
   const norm=Math.hypot(x,z);if(norm){x/=norm;z/=norm}
   // While locked onto a moving seat (e.g. park swing), hold position cleanly until jump or park.ts dismounts on WASD!
   if(this.ridePlane){
-   if(this.jumpRequest||this.jumpBuffer>0){
+   if(!(this.inAtlas&&this.onDeck)&&(this.jumpRequest||this.jumpBuffer>0)){
     this.ridePlane=null;
    }else{
     if(!this.onDeck)this.velocity=[0,0,0];

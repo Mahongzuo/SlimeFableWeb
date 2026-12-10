@@ -115,6 +115,46 @@ test('language switch, placeholders, and Chinese fallback', t => {
   assert.equal(tx('这一年还在等你。'), 'This year is still waiting for you.');
   assert.equal(tx('抵达主台 · 拉开重返联合国纪念幕'), 'Reach the main stand · Draw the curtain of the return to the United Nations');
   assert.equal(tx('✦ 支线 · 和平橄榄枝 0 / 8'), '✦ Side · Peace olive branch 0 / 8');
+  assert.equal(tx('田园鸡舍'), 'Meadow coop');
+  assert.equal(tx('25 贝壳'), '25 shells');
+  assert.equal(tx('选择编辑'), 'Select');
+  assert.equal(tx('爱吃黄金小麦 · 随身附两份口粮'), 'Loves Wheat · two rations come along');
+  assert.equal(tx('免费领养小鸡'), 'Adopt Chick for free');
+  assert.equal(tx('爱吃南瓜 · 随身附两份口粮'), 'Loves Pumpkin · two rations come along');
+  assert.equal(tx('宠物食槽'), 'Pet trough');
+  assert.equal(tx('选择作物种植'), 'Choose a crop to plant');
+  assert.equal(tx('背包有 32 种种子 · 支持 6 属性刀光交互（火烧/水冲/雷催熟）'), 'Bag holds 32 kinds of seed · six element strikes (scorch / soak / volt-ripen)');
+  const controlsIntro = '鼠标转动镜头（点击画面自动锁定视角，或按住中键拖动）。家园里点右键可向前冲刺突进，10 月 21 日战斗中点右键闪避。';
+  const controlsF1 = '随时打开 / 关闭帮助与主要玩法教程（含完整按键速查）';
+  const controlsChronicle = '打开 / 合上史书';
+  assert.equal(tx(controlsChronicle), 'Open or close the chronicle');
+  for (const line of [controlsIntro, controlsF1, controlsChronicle, '背包有 32 种种子 · 支持 6 属性刀光交互（火烧/水冲/雷催熟）', '宠物食槽', '选择作物种植']) {
+    assert.equal(/[\u4e00-\u9fff]/.test(tx(line)), false, line);
+  }
+  for (const sp of RANCH_SPECIES) {
+    const food = ITEMS[sp.favoriteItem]?.name ?? '';
+    const line = `爱吃${food} · 随身附两份口粮`;
+    assert.equal(/[\u4e00-\u9fff]/.test(tx(line)), false, line);
+  }
+  const catchLine = '捉到瓢虫！轻轻放走了';
+  const catchFirst = '🐞 捉到瓢虫！图鉴新增 · 轻轻放走了';
+  const loadingLines = [
+    '场景已就绪，正在生成史莱姆',
+    '正在生成史莱姆',
+    '正在唤醒果冻…',
+    '身体正在生成，请稍候',
+    '史莱姆正在醒来…',
+    '史莱姆正在凝聚…',
+    '正在准备航程…',
+    '星芽号 · 正在升空',
+  ];
+  assert.equal(tx(catchLine), 'Caught Ladybug! Let go gently');
+  assert.equal(tx(catchFirst), '🐞 Caught Ladybug! New in the journal · Let go gently');
+  for (const line of [catchLine, catchFirst, ...loadingLines]) {
+    assert.equal(/[\u4e00-\u9fff]/.test(tx(line)), false, line);
+  }
+  assert.equal(tx('养成 · Lv.3 ⇄'), 'Nurture · Lv.3 ⇄');
+  assert.equal(tx('田园鸡舍 · 与已摆放的「木框高架农田」重叠'), 'Meadow coop · Overlaps the placed “Wood-frame raised bed”');
   assert.equal(/[\u4e00-\u9fff]/.test(tx('左 · 冰点校零　右 · 沸点稳刻。到对应光环按 F 装备。')), false);
   assert.equal(shownText(' 绒尾小熊猫 ◆稀有'), ' Red panda ◆ Rare');
   assert.equal(shownText(' 磨制精面粉（黄金小麦×2）'), ' Mill the flour (Wheat × 2)');

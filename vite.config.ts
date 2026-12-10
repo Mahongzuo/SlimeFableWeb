@@ -1,5 +1,7 @@
 import {defineConfig} from 'vite';
+import {atlasPlugin} from './scripts/atlas-build.mjs';
 export default defineConfig({
+  plugins:[atlasPlugin()],
   build: {
     rollupOptions: {
       input: {home: 'index.html', level: 'level.html'},

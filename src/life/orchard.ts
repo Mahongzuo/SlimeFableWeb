@@ -66,6 +66,13 @@ export function plantTree(life: LifeData, species: TreeSpecies, tileId: string, 
   const slot = tile && slotForTile(tile);
   if (!slot || x < slot.min[0] || z < slot.min[1] || x >= slot.max[0] || z >= slot.max[1]) return null;
   if (allOrchardTrees(life).some(t => Math.hypot(x - t.x, z - t.z) < spec.crownRadius + TREE_SPECIES[t.species].crownRadius)) return null;
+  return plantOnValidatedGround(life,species,tileId,x,z,now);
+}
+
+/** Shared transaction after the owning map has checked space, slope and access. */
+export function plantOnValidatedGround(life:LifeData,species:TreeSpecies,tileId:string,x:number,z:number,now:number):OrchardTree|null{
+  const home=ensureHome(life),spec=TREE_SPECIES[species];
+  if(!spec||![x,z,now].every(Number.isFinite))return null;
   if (!takeItem(life, spec.saplingId, 1)) return null;
   const tree: OrchardTree = {id: crypto.randomUUID(), species, tileId, x, z, plantedAt: now};
   home.trees.push(tree);

@@ -61,6 +61,7 @@ import type {Interactable, PlayerHandle} from '../zones/types';
 import type {FarmRegistry} from '../zones/farm-registry';
 
 export interface HomeBuilderHost {
+  localPlacement?:(p:PlacedProp,width:number,depth:number)=>string;
   ctx: any;
   life: LifeData;
   nativeFootprints?: PlacedProp[];
@@ -579,10 +580,10 @@ export class HomeBuilder {
     this.lastVoxelCell = null;
     const cam = this.host.ctx.camera;
     this.savedCam = {pos: cam.position.clone(), target: this.host.ctx.controls.target.clone(), fov: cam.fov};
-    const startX = playerPos[0], startZ = Math.max(playerPos[2], 32);
+    const startX = playerPos[0], startZ = this.host.localPlacement?playerPos[2]:Math.max(playerPos[2], 32);
     this.camFocus = [startX, this.host.ground(startX, startZ) ?? 0, startZ];
     this.ghostPos = [...this.camFocus];
-    if (grantStarterHomeFunds(this.host.life)) {
+    if (!this.host.localPlacement&&grantStarterHomeFunds(this.host.life)) {
       this.host.save();
       this.host.toast('欢迎开启家园建造！已发放 40 🐚 开垦启动金', 3800);
     }
@@ -1031,8 +1032,9 @@ export class HomeBuilder {
   private placementProblem(p:PlacedProp,existing:PlacedProp[]){
     const def=BUILD_ITEMS[p.itemId],size=propDimensions(def,p),{x,z,yaw}=p;
     const ground=this.host.ground(x,z),fluid=this.host.fluid(x,z);
-    const check=canPlaceProp({...def,...size},x,z,1,existing,ground,fluid,this.host.life.home!.expansions,yaw);
+    const check=canPlaceProp({...def,...size},x,z,1,existing,ground,fluid,this.host.life.home!.expansions,yaw,!!this.host.localPlacement);
     if(!check.ok)return def.name+' · '+check.reason;
+    if(this.host.localPlacement){const reason=this.host.localPlacement(p,size.width,size.depth);if(reason)return reason}
     if(this.hitsParcelFence(x,z,size.width/2,size.depth/2,yaw))return '地块栅栏占地';
     if(this.hitsOrchard(x,z,size.width/2,size.depth/2,yaw))return '树干占地';
     if(!def.waterAllowed){
@@ -1140,7 +1142,7 @@ export class HomeBuilder {
   private cell() {
     const home = ensureHome(this.host.life), x = Math.round(this.ghostPos[0] / 2) * 2, z = Math.round(this.ghostPos[2] / 2) * 2;
     let reason = '';
-    if (!isInsideHomeTerritory(x, z, home.expansions, 1.1)) reason = '超出领土';
+    if (this.host.localPlacement?!!this.host.localPlacement({id:'tile',itemId:'',x,z,y:0,scale:1,yaw:0},2,2):!isInsideHomeTerritory(x, z, home.expansions, 1.1)) reason = '超出领土';
     if (isInPlazaNoBuild(x, z, 1.42, false) || (x === nativeLane.x && z >= nativeLane.firstZ && z <= nativeLane.lastZ)) reason = '公共石埠与岸路';
     const heights: number[] = [];
     for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) {
@@ -1779,7 +1781,7 @@ export class HomeBuilder {
     const mz = (this.keys.has('KeyW') ? 1 : 0) - (this.keys.has('KeyS') ? 1 : 0);
     if (mx || mz) {
       const home = ensureHome(this.host.life);
-      const b = computeExpandedBounds(home.expansions);
+      const b = this.host.localPlacement?{min:[-4100,0,-4100],max:[4100,0,4100]}:computeExpandedBounds(home.expansions);
       const len = Math.hypot(mx, mz) || 1;
       const fx = -Math.sin(this.camYaw), fz = -Math.cos(this.camYaw);
       const rx = Math.cos(this.camYaw), rz = -Math.sin(this.camYaw);

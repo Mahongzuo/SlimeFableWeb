@@ -1,3 +1,4 @@
+import type {WaterContact} from './contact';
 import * as T from 'three';
 import { elements } from '../slime/elements';
 import { PlanetSurface, Walker, V, Y, align, clamp } from './world';
@@ -113,28 +114,30 @@ export class PlanetMeadowMotion {
  */
 export class PlanetWaterRipples {
   readonly dirs = Array.from({ length: MAX_PLANET_RIPPLES }, () => new T.Vector4(0, 1, 0, 0));
-  readonly meta = Array.from({ length: MAX_PLANET_RIPPLES }, () => new T.Vector2(-100, 1.45));
+  readonly meta = Array.from({ length: MAX_PLANET_RIPPLES }, () => new T.Vector3(-100, 1.45, 0.18));
   readonly uniforms = {
+    uContact: { value: new T.Vector4(0, 0, 0, 0) },
     uRippleDir: { value: this.dirs },
     uRippleMeta: { value: this.meta },
   };
   private cursor = 0;
   count = 0;
 
-  emit(dir: T.Vector3, time: number, strength: number, speed = 1.48) {
+  emit(dir: T.Vector3, time: number, strength: number, speed = 1.48, radius = 0.18) {
     const d = dir.clone().normalize();
     this.dirs[this.cursor].set(d.x, d.y, d.z, clamp(strength, 0.05, 1.2));
-    this.meta[this.cursor].set(time, speed);
+    this.meta[this.cursor].set(time, speed, radius);
     this.cursor = (this.cursor + 1) % MAX_PLANET_RIPPLES;
     this.count++;
   }
 
   reset() {
+    this.uniforms.uContact.value.w = 0;
     this.cursor = 0;
     this.count = 0;
     for (let i = 0; i < MAX_PLANET_RIPPLES; i++) {
       this.dirs[i].set(0, 1, 0, 0);
-      this.meta[i].set(-100, 1.45);
+      this.meta[i].set(-100, 1.45, 0.18);
     }
   }
 }
@@ -733,6 +736,8 @@ export class PlanetWaterFX {
   private dropCursor = 0;
   private swimCursor = 0;
   private touchingWater = false;
+  private wasBelow=false;
+  private lastContact=new V();
   private splashCooldown = 0;
   private wakeAccum = 0;
   private idleRipple = 0;
@@ -876,39 +881,38 @@ export class PlanetWaterFX {
     this.ripples.emit(dir, time, 0.44 + power * 0.18, 1.55);
   }
 
-  update(dt: number, w: Walker, element: number, time: number) {
-    const floor = this.g.height(w.n);
-    const wading = floor < 0.05 && w.alt < 0.14;
-    const inWater = w.wet || wading;
-    this.splashCooldown = Math.max(0, this.splashCooldown - dt);
-    if (inWater) this.wetCarryTimer = 1.8;
+  update(dt: number, w: Walker, element: number, time: number, contact?: WaterContact) {
+    const inWater = !!contact?.touching;
+    const ring = this.ripples.uniforms.uContact.value;
+    ring.w = 0;
+    if (inWater || contact?.submerged) this.wetCarryTimer = 1.8;
     else this.wetCarryTimer = Math.max(0, this.wetCarryTimer - dt);
-
-    if (inWater && !this.touchingWater && !this.splashCooldown) {
-      const entrySpeed = Math.max(1.2, Math.abs(w.vy) * 0.72 + w.speed * 0.5);
-      this.splash(w.n, entrySpeed, time);
-    }
-    this.touchingWater = inWater;
-
-    if (inWater && w.speed > 0.28) {
-      this.wakeAccum += w.speed * dt;
-      if (this.wakeAccum >= 0.42) {
-        this.wakeAccum = 0;
-        const backTangent = new V(-Math.sin(w.heading) * 0.26, 0, -Math.cos(w.heading) * 0.26).applyQuaternion(w.q);
-        const wakeDir = w.n.clone().addScaledVector(backTangent, 1 / this.g.r).normalize();
-        this.ripples.emit(wakeDir, time, w.wet ? 0.26 : 0.18, 1.38);
-        if (w.speed > 4.6) this.emitDroplet(w.n, 0.62, Math.random() * Math.PI * 2);
+    this.splashCooldown = Math.max(0, this.splashCooldown - dt);
+    if (contact?.touching) {
+      const { center, rear, radius } = contact;
+      ring.set(center.x, center.y, center.z, radius);
+      if (!this.touchingWater && (!this.splashCooldown || this.wasBelow))
+        this.splash(center, Math.max(1.2, Math.abs(w.vy) * 0.72 + w.speed * 0.5), time);
+      const distance = this.touchingWater ? center.distanceTo(this.lastContact) * this.g.r : 0;
+      this.lastContact.copy(center);
+      const moving = distance > dt * 0.08 && distance < 2;
+      if (moving) {
+        this.wakeAccum += distance;
+        const spacing = Math.max(0.16, radius * 0.86);
+        if (this.wakeAccum >= spacing) {
+          this.wakeAccum %= spacing;
+          this.ripples.emit(rear, time, w.speed > 4.6 ? 0.23 : w.wet ? 0.17 : 0.12, 1.38, 0.055);
+          if (w.speed > 4.6) this.emitDroplet(rear, 0.62, Math.random() * Math.PI * 2);
+        }
+      } else this.wakeAccum = 0;
+      this.idleRipple = moving ? 0 : this.idleRipple + dt;
+      if (this.idleRipple >= 1.15) {
+        this.idleRipple = 0;
+        this.ripples.emit(center, time, 0.14, 1.18, radius);
       }
-    } else {
-      this.wakeAccum = 0;
-    }
-
-    this.idleRipple = inWater && w.speed <= 0.28 ? this.idleRipple + dt : 0;
-    if (this.idleRipple >= 1.15) {
-      this.idleRipple = 0;
-      this.ripples.emit(w.n, time, 0.14, 1.18);
-    }
-
+    } else this.wakeAccum = this.idleRipple = 0;
+    this.wasBelow = !!contact?.submerged;
+    this.touchingWater = inWater;
     // Update splash droplets under real planet radial gravity
     const gravity = 13.5 * this.g.p.gravity;
     let activeDrops = 0;
@@ -1143,9 +1147,10 @@ export class PlanetFX {
     radii?: readonly [number, number, number],
     centerY = 0.24,
     showShadow = true,
+    contact?:WaterContact,
   ) {
     this.meadow.update(dt, w);
-    this.water.update(dt, w, element, time);
+    this.water.update(dt, w, element, time,contact);
     this.trail.update(w, element, time, this.water.wetCarryTimer > 0);
     this.shadow.update(w, element, radii, centerY, showShadow);
   }

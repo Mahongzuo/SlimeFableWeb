@@ -339,9 +339,14 @@ export class FormControls {
     }
   }
   private destination?:{walk:(x:number,z:number)=>void;element:(id:number)=>void};
-  private flatten=button('摊开 / 潜',()=>{});
+  private flatten=button('摊开',()=>{});
+  travelWater(wet:boolean){
+    showZh(this.flatten,wet?'下潜':'摊开');
+    showZh(this.jump,wet?'上浮':'跳跃');
+  }
   travel(host:typeof this.destination|null){
     this.endStick();this.destination=host??undefined;this.displayState=-1;
+    this.travelWater(false);
     this.flatten.remove();
     if(!host)return;
     this.root.hidden=this.party.hidden=this.pad.hidden=this.jump.hidden=this.dash.hidden=false;

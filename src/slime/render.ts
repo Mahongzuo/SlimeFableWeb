@@ -10,6 +10,7 @@ uniform vec3 uOffset;
 void main(){vWorld=position+(cluster<.5?uOffset:vec3(0.));vNormal=normalize(normal);vCluster=cluster;gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.);}`;
 
 const fragment=`precision highp float;uniform mat4 projectionMatrix;
+uniform vec2 uPlanetWater;uniform vec3 uPlanetTint;
 uniform sampler2D uBackground;uniform sampler2D uDepth;uniform vec2 uResolution;uniform vec3 uCenters[6];uniform vec3 uRadii[6];uniform vec3 uColor;uniform vec3 uRim;uniform vec3 uForward;uniform vec3 uSun;uniform float uDaylight;uniform vec3 uSkyHorizon;uniform vec3 uSkyZenith;uniform vec3 uSunColor;uniform float uTime;uniform float uNear;uniform float uFar;uniform float uReflectionPass;uniform float uXray;uniform float uQuality;uniform float uElement;uniform float uBlink;uniform float uSpread;uniform float uDome;uniform vec4 uFacePose;uniform vec4 uFaceMouth;uniform vec3 uFaceExtra;uniform vec4 uBubbles[64];uniform vec2 uBubbleStates[64];
 varying vec3 vWorld;varying vec3 vNormal;varying float vCluster;
 float linearDepth(float d){return uNear*uFar/(uFar+(uNear-uFar)*d);}
@@ -225,6 +226,18 @@ void main(){
 
   if(uElement>2.5&&uElement<3.5)body+=uColor*.06*(.5+.5*sin(uTime*22.));
 
+  // The transparent globe is already in the background pass. Tint only the
+  // submerged fragment, using the same radial waterline as the contact rings.
+  if(uPlanetWater.x>0.){
+    float radius=uPlanetWater.x;
+    float h=length(vWorld+vec3(0.,radius+uPlanetWater.y,0.))-radius;
+    float wet=1.-smoothstep(-.008,.008,h);
+    vec3 throughWater=mix(body,uPlanetTint,.31+.24*clamp(-h,0.,1.));
+    float eyeHeight=length(cameraPosition+vec3(0.,radius+uPlanetWater.y,0.))-radius;
+    if(eyeHeight>0.)throughWater=mix(throughWater,texture2D(uBackground,uv).rgb,.42);
+    body=mix(body,throughWater,wet);
+    body+=vec3(.13,.20,.21)*(1.-smoothstep(.002,.012,abs(h)));
+  }
   gl_FragColor=vec4(max(body,vec3(0.)),1.);
   #include <colorspace_fragment>
 }`;
@@ -243,7 +256,7 @@ export class SlimeRenderer {
   this.geometry.setAttribute('normal',new T.BufferAttribute(new Float32Array(27000),3).setUsage(T.DynamicDrawUsage));
   this.geometry.setAttribute('cluster',new T.BufferAttribute(new Float32Array(9000),1).setUsage(T.DynamicDrawUsage));
   this.geometry.setDrawRange(0,0);
-  const uniforms={uOffset:{value:new T.Vector3()},uBackground:{value:null},uDepth:{value:null},uResolution:{value:new T.Vector2()},uCenters:{value:Array.from({length:6},()=>new T.Vector3())},uRadii:{value:Array.from({length:6},()=>new T.Vector3(.3,.2,.3))},uColor:{value:new T.Color(elements[DEFAULT_ELEMENT].color)},uRim:{value:new T.Color(elements[DEFAULT_ELEMENT].rim)},uForward:{value:new T.Vector3(0,0,-1)},uSun:{value:ctx.sun.position.clone().normalize()},uDaylight:ctx.U?.uDaylight??{value:1},uSkyHorizon:ctx.U?.uSkyHorizon??{value:new T.Color().setRGB(.24,.40,.48)},uSkyZenith:ctx.U?.uSkyZenith??{value:new T.Color().setRGB(.36,.56,.68)},uSunColor:ctx.U?.uSunColor??{value:new T.Color(0xfff1d5)},uTime:{value:0},uNear:{value:.05},uFar:{value:1500},uReflectionPass:{value:0},uXray:{value:0},uQuality:{value:1},uElement:{value:DEFAULT_ELEMENT},uBlink:{value:0},uSpread:{value:0},uDome:{value:1},uFacePose:{value:new T.Vector4(1,.92,.05,0)},uFaceMouth:{value:new T.Vector4(.115,.04,.085,0)},uFaceExtra:{value:new T.Vector3(.46,0,0)}};
+  const uniforms={uPlanetWater:{value:new T.Vector2()},uPlanetTint:{value:new T.Color()},uOffset:{value:new T.Vector3()},uBackground:{value:null},uDepth:{value:null},uResolution:{value:new T.Vector2()},uCenters:{value:Array.from({length:6},()=>new T.Vector3())},uRadii:{value:Array.from({length:6},()=>new T.Vector3(.3,.2,.3))},uColor:{value:new T.Color(elements[DEFAULT_ELEMENT].color)},uRim:{value:new T.Color(elements[DEFAULT_ELEMENT].rim)},uForward:{value:new T.Vector3(0,0,-1)},uSun:{value:ctx.sun.position.clone().normalize()},uDaylight:ctx.U?.uDaylight??{value:1},uSkyHorizon:ctx.U?.uSkyHorizon??{value:new T.Color().setRGB(.24,.40,.48)},uSkyZenith:ctx.U?.uSkyZenith??{value:new T.Color().setRGB(.36,.56,.68)},uSunColor:ctx.U?.uSunColor??{value:new T.Color(0xfff1d5)},uTime:{value:0},uNear:{value:.05},uFar:{value:1500},uReflectionPass:{value:0},uXray:{value:0},uQuality:{value:1},uElement:{value:DEFAULT_ELEMENT},uBlink:{value:0},uSpread:{value:0},uDome:{value:1},uFacePose:{value:new T.Vector4(1,.92,.05,0)},uFaceMouth:{value:new T.Vector4(.115,.04,.085,0)},uFaceExtra:{value:new T.Vector3(.46,0,0)}};
   this.bubbles=new FizzBubbles(T,this.scene,uniforms);
   this.material=new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,depthTest:true,depthWrite:true});
   if(ctx.U?.uBodyRainHits){
@@ -313,6 +326,10 @@ export class SlimeRenderer {
   {const o=this.offset;u.uOffset.value.set(o[0],o[1],o[2]);for(let i=0;i<6;i++){const c=this.frame.centers[i];if(c){u.uCenters.value[i].fromArray(c);if(!i)u.uCenters.value[i].add(u.uOffset.value);}const sh=this.shadows[i],b=sh.userData.base;if(b)sh.position.set(b[0]+(i?0:o[0]),b[1],b[2]+(i?0:o[2]));sh.material.uniforms.uTint.value.set(element===1?0x22a88c:elements[element].color);}this.proxy.position.set(o[0],o[1],o[2]);}
   u.uBackground.value=pass.color;u.uDepth.value=pass.depth;this.ctx.renderer.getDrawingBufferSize(this.drawingSize);u.uResolution.value.copy(this.drawingSize);u.uForward.value.fromArray(forward);u.uColor.value.set(elements[element].color);u.uRim.value.set(elements[element].rim);u.uTime.value=pass.time;u.uNear.value=this.ctx.camera.near;u.uFar.value=this.ctx.camera.far;u.uQuality.value=quality==='high'?1:0;u.uElement.value=element;u.uSpread.value=this.frame.spread;u.uDome.value=this.frame.shapeBlend??1;if(this.ctx.U?.uSunDir?.value){const s=this.ctx.U.uSunDir.value;const flip=s.y<0?-1:1;u.uSun.value.set(s.x*flip,Math.max(.18,s.y*flip),s.z*flip).normalize();}else if(this.ctx.sun?.position){u.uSun.value.copy(this.ctx.sun.position).normalize();}
   this.bubbles.update(pass.time,this.frame.spread,forward);
+  if(pass.atlas){
+   u.uResolution.value.set(pass.width,pass.height);u.uNear.value=pass.camera.near;u.uFar.value=pass.camera.far;
+   pass.draw(this.scene,this.mesh,this.xray);return;
+  }
   const renderer=this.ctx.renderer,auto=renderer.autoClear,clear=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha();
   if(this.actorTarget.width!==this.drawingSize.x||this.actorTarget.height!==this.drawingSize.y)this.actorTarget.setSize(this.drawingSize.x,this.drawingSize.y);
   renderer.autoClear=true;renderer.setClearColor(0,0);renderer.setRenderTarget(this.actorTarget);renderer.clear();renderer.render(this.scene,this.ctx.camera);

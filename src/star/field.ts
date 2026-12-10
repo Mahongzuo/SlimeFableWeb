@@ -36,6 +36,7 @@ export class Field {
   ui: StationUI;
   builder: PlanetBuilder;
   groundWorks: GroundWorks;
+  private farmSupports: {site:Site,axis:InstanceType<typeof V>}[] = [];
   farms: FarmRegistry;
   unregister: (() => void)[] = [];
   farmPlayer = {
@@ -117,12 +118,10 @@ export class Field {
           .clone()
           .applyQuaternion(b.inverse)
           .multiplyScalar((this.g.r + b.top) / dot);
-        if (Math.max(Math.abs(v.x), Math.abs(v.z)) <= 0.55) h = Math.max(h, v.y - this.g.r);
+        if (Math.max(Math.abs(v.x), Math.abs(v.z)) <= 0.55) h = Math.max(h, (this.g.r + b.top) / dot - this.g.r);
       }
-      for (const b of this.sites) {
-        if (b.kind !== '农田') continue;
-        const axis = new V(...b.n),
-          dot = n.dot(axis);
+      for (const {site:b,axis} of this.farmSupports) {
+        const dot = n.dot(axis);
         if (dot <= 0 || n.distanceToSquared(axis) * this.g.r ** 2 > ((b.r ?? 2) + 1) ** 2) continue;
         const { width, depth } = footprint(b),
           def = BUILD_ITEMS[assetOf(b)!];
@@ -182,6 +181,7 @@ export class Field {
     this.blocks = [];
     this.groundWorks.apply([...this.base.filter((b) => b.kind === '农田'), ...this.s.built]);
     this.sites = contents(this.base, this.g.p, this.l);
+    this.farmSupports = this.sites.filter(b=>b.kind==='农田').map(site=>({site,axis:new V(...site.n)}));
     this.nearest = undefined;
     for (const site of this.sites) {
       if (site.id === 'dock') continue;

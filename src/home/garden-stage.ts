@@ -273,7 +273,7 @@ export function createGardenStage() {
   let drift = 0;
 
   function step(dt: number) {
-    if(ctx.starFrame?.(dt))return;
+    if(ctx.atlasFrame?.(dt)||ctx.starFrame?.(dt))return;
     time += dt;
     director.update(time);
     const {season, daylight, twilight, east, up, north} = director.sky;
