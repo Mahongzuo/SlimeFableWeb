@@ -1,0 +1,882 @@
+[
+ {
+  "id": "roof",
+  "form": "model",
+  "title": [
+   "烫样工作案",
+   "Architect's model bench"
+  ],
+  "steps": [
+   [
+    "揭顶查看柱网",
+    "Lift the roof to see the posts"
+   ],
+   [
+    "滑动屋架，对齐立柱",
+    "Slide the span onto the posts"
+   ],
+   [
+    "合上屋顶",
+    "Lower the roof"
+   ]
+  ]
+ },
+ {
+  "id": "bridge",
+  "form": "bridge",
+  "title": [
+   "桥面合拢工场",
+   "Bridge deck yard"
+  ],
+  "steps": [
+   [
+    "核对两端桥台",
+    "Survey both abutments"
+   ],
+   [
+    "移正悬空桥面",
+    "Slide the deck into line"
+   ],
+   [
+    "放行试验车",
+    "Release the test car"
+   ]
+  ]
+ },
+ {
+  "id": "doll",
+  "form": "mechanism",
+  "title": [
+   "机械人偶铺",
+   "Automaton workshop"
+  ],
+  "steps": [
+   [
+    "揭开侧盖",
+    "Open the gear cover"
+   ],
+   [
+    "转动手轮，设置停点",
+    "Turn the wheel and set the stop"
+   ],
+   [
+    "松手让人偶行礼",
+    "Release the bowing doll"
+   ]
+  ]
+ },
+ {
+  "id": "photo",
+  "form": "camera",
+  "title": [
+   "街景摄影室",
+   "Street photographer's studio"
+  ],
+  "steps": [
+   [
+    "翻开参考构图",
+    "Uncover the street study"
+   ],
+   [
+    "对齐取景框与屋檐",
+    "Frame the roofline"
+   ],
+   [
+    "按下快门留影",
+    "Take the photograph"
+   ]
+  ]
+ },
+ {
+  "id": "fossil",
+  "form": "stone",
+  "title": [
+   "海岸标本桌",
+   "Shore specimen table"
+  ],
+  "steps": [
+   [
+    "辨认螺旋纹",
+    "Trace the spiral"
+   ],
+   [
+    "转动相邻碎片",
+    "Rotate the matching fragment"
+   ],
+   [
+    "用侧光照亮接缝",
+    "Rake light across the join"
+   ]
+  ]
+ },
+ {
+  "id": "garden",
+  "form": "frame",
+  "title": [
+   "借景窗廊",
+   "Borrowed-view gallery"
+  ],
+  "steps": [
+   [
+    "从低处找窗框",
+    "Find the lower window"
+   ],
+   [
+    "登高比对远景",
+    "Compare the hilltop view"
+   ],
+   [
+    "推窗框住远山",
+    "Slide the frame around the ridge"
+   ]
+  ]
+ },
+ {
+  "id": "aquarium",
+  "form": "tank",
+  "title": [
+   "环池观察室",
+   "Pool observation room"
+  ],
+  "steps": [
+   [
+    "移动挡光板",
+    "Move the shade"
+   ],
+   [
+    "从箱侧跟随船蛸",
+    "Follow the argonaut from the side"
+   ],
+   [
+    "选出观察速写",
+    "Choose the matching sketch"
+   ]
+  ]
+ },
+ {
+  "id": "lamps",
+  "form": "lamp",
+  "title": [
+   "雾中导航台",
+   "Fog signal station"
+  ],
+  "steps": [
+   [
+    "辨认两盏灯",
+    "Identify the pair of lights"
+   ],
+   [
+    "从桥侧分开两盏灯影",
+    "Separate the lights from the bridge"
+   ],
+   [
+    "旋转航道，放船入港",
+    "Turn the channel and release the boat"
+   ]
+  ]
+ },
+ {
+  "id": "plan",
+  "form": "model",
+  "title": [
+   "绘图工作案",
+   "Drafting table"
+  ],
+  "steps": [
+   [
+    "展开底图",
+    "Unroll the plan"
+   ],
+   [
+    "移动轮廓线，对准基座",
+    "Match the outline to the footing"
+   ],
+   [
+    "压下定位尺",
+    "Set the tracing rule"
+   ]
+  ]
+ },
+ {
+  "id": "ink",
+  "form": "print",
+  "title": [
+   "写生画案",
+   "Sketching bench"
+  ],
+  "steps": [
+   [
+    "辨认画稿轮廓",
+    "Read the study outline"
+   ],
+   [
+    "对准墨线与底稿",
+    "Register the ink drawing"
+   ],
+   [
+    "揭开画稿",
+    "Lift the finished sheet"
+   ]
+  ]
+ },
+ {
+  "id": "print",
+  "form": "press",
+  "title": [
+   "手印工房",
+   "Print shop"
+  ],
+  "steps": [
+   [
+    "查看反向印模",
+    "Inspect the reversed block"
+   ],
+   [
+    "移动印版对准套印角",
+    "Register the block to the corner"
+   ],
+   [
+    "压印并揭纸",
+    "Press and peel the sheet"
+   ]
+  ]
+ },
+ {
+  "id": "film",
+  "form": "reel",
+  "title": [
+   "剪接工作台",
+   "Editing bench"
+  ],
+  "steps": [
+   [
+    "观察前后画格",
+    "Inspect the two frames"
+   ],
+   [
+    "匹配连续的动作格",
+    "Match the continuous movement"
+   ],
+   [
+    "摇柄试映",
+    "Crank the preview reel"
+   ]
+  ]
+ },
+ {
+  "id": "silk",
+  "form": "loom",
+  "title": [
+   "配色绷架",
+   "Colour frame"
+  ],
+  "steps": [
+   [
+    "翻开花样",
+    "Unfold the pattern"
+   ],
+   [
+    "选择接续的色样",
+    "Match the next colour"
+   ],
+   [
+    "绷紧并展开样片",
+    "Tension and reveal the panel"
+   ]
+  ]
+ },
+ {
+  "id": "loom",
+  "form": "loom",
+  "title": [
+   "花纹织机",
+   "Pattern loom"
+  ],
+  "steps": [
+   [
+    "读提花样格",
+    "Read the threading pattern"
+   ],
+   [
+    "依次提起对应经线",
+    "Lift the matching warp threads"
+   ],
+   [
+    "推梭织出一行",
+    "Send the shuttle through"
+   ]
+  ]
+ },
+ {
+  "id": "gauge",
+  "form": "tank",
+  "title": [
+   "水尺观察站",
+   "Water gauge"
+  ],
+  "steps": [
+   [
+    "观察水痕",
+    "Read the waterline"
+   ],
+   [
+    "升降游标对准水面",
+    "Slide the marker to the surface"
+   ],
+   [
+    "盖下读数章",
+    "Stamp the reading"
+   ]
+  ]
+ },
+ {
+  "id": "shade",
+  "form": "frame",
+  "title": [
+   "透光检查架",
+   "Light inspection frame"
+  ],
+  "steps": [
+   [
+    "展开透光面",
+    "Unfold the inspection panel"
+   ],
+   [
+    "旋转遮片寻找漏光",
+    "Turn the shade to find the gap"
+   ],
+   [
+    "覆片再验光",
+    "Patch and check again"
+   ]
+  ]
+ },
+ {
+  "id": "sight",
+  "form": "frame",
+  "title": [
+   "视线测量台",
+   "Survey sight"
+  ],
+  "steps": [
+   [
+    "透过前方准星",
+    "Look through the foresight"
+   ],
+   [
+    "让远近两标重叠",
+    "Align the near and far marks"
+   ],
+   [
+    "固定照准线",
+    "Clamp the sight"
+   ]
+  ]
+ },
+ {
+  "id": "circuit",
+  "form": "lamp",
+  "title": [
+   "透光线路台",
+   "Circuit tracing table"
+  ],
+  "steps": [
+   [
+    "点亮底板",
+    "Light the tracing surface"
+   ],
+   [
+    "转动铜线接通图形",
+    "Turn the trace to join the pattern"
+   ],
+   [
+    "接通示意灯",
+    "Switch on the display"
+   ]
+  ]
+ },
+ {
+  "id": "glass",
+  "form": "frame",
+  "title": [
+   "彩窗工作架",
+   "Stained-glass rack"
+  ],
+  "steps": [
+   [
+    "查看窗格",
+    "Study the lead lines"
+   ],
+   [
+    "转动彩片填上缺口",
+    "Turn the pane to fill the gap"
+   ],
+   [
+    "迎光观察投影",
+    "Cast the coloured shadow"
+   ]
+  ]
+ },
+ {
+  "id": "signal",
+  "form": "lamp",
+  "title": [
+   "岸边信号台",
+   "Shore signal stand"
+  ],
+  "steps": [
+   [
+    "观察风向板",
+    "Read the vane"
+   ],
+   [
+    "升起对应的信号板",
+    "Raise the matching signal"
+   ],
+   [
+    "从背面检查可见度",
+    "Check the reverse face"
+   ]
+  ]
+ },
+ {
+  "id": "field",
+  "form": "tank",
+  "title": [
+   "野外观察棚",
+   "Field observation blind"
+  ],
+  "steps": [
+   [
+    "打开观察孔",
+    "Open the observation slit"
+   ],
+   [
+    "辨认掠过的轮廓",
+    "Identify the passing silhouette"
+   ],
+   [
+    "压印观察记录",
+    "Stamp the field record"
+   ]
+  ]
+ },
+ {
+  "id": "disc",
+  "form": "reel",
+  "title": [
+   "唱片试听台",
+   "Record listening bench"
+  ],
+  "steps": [
+   [
+    "拨动唱盘",
+    "Spin the disc"
+   ],
+   [
+    "按图谱敲出节拍",
+    "Tap the marked rhythm"
+   ],
+   [
+    "演奏完整小节",
+    "Play the whole bar"
+   ]
+  ]
+ },
+ {
+  "id": "rhythm",
+  "form": "reel",
+  "title": [
+   "节奏练习角",
+   "Rhythm corner"
+  ],
+  "steps": [
+   [
+    "听看第一拍",
+    "Watch the opening beat"
+   ],
+   [
+    "按顺序回应节拍",
+    "Echo the beat sequence"
+   ],
+   [
+    "合奏收尾",
+    "Play the closing bar"
+   ]
+  ]
+ },
+ {
+  "id": "neon",
+  "form": "lamp",
+  "title": [
+   "招牌制作铺",
+   "Sign maker's shop"
+  ],
+  "steps": [
+   [
+    "观察暗掉的灯段",
+    "Inspect the unlit segment"
+   ],
+   [
+    "依次点亮相邻灯管",
+    "Light adjacent tubes in order"
+   ],
+   [
+    "接上整块招牌",
+    "Illuminate the sign"
+   ]
+  ]
+ },
+ {
+  "id": "lens",
+  "form": "camera",
+  "title": [
+   "光学观察桌",
+   "Optics bench"
+  ],
+  "steps": [
+   [
+    "打开取景盖",
+    "Open the viewfinder"
+   ],
+   [
+    "转动镜筒合并轮廓",
+    "Turn the lens to merge the outlines"
+   ],
+   [
+    "固定焦点",
+    "Lock focus"
+   ]
+  ]
+ },
+ {
+  "id": "brake",
+  "form": "bridge",
+  "title": [
+   "坡道试车台",
+   "Incline testing bench"
+  ],
+  "steps": [
+   [
+    "查看停车线",
+    "Find the stopping line"
+   ],
+   [
+    "移动制动块到标线",
+    "Set the brake block to the line"
+   ],
+   [
+    "放车检查停车处",
+    "Release and inspect the stop"
+   ]
+  ]
+ },
+ {
+  "id": "ramp",
+  "form": "bridge",
+  "title": [
+   "渡口跳板台",
+   "Landing ramp"
+  ],
+  "steps": [
+   [
+    "查看水位",
+    "Read the tide gauge"
+   ],
+   [
+    "抬起跳板对齐甲板",
+    "Raise the ramp to deck level"
+   ],
+   [
+    "让小车过桥",
+    "Roll the cart across"
+   ]
+  ]
+ },
+ {
+  "id": "light",
+  "form": "lamp",
+  "title": [
+   "侧光工作桌",
+   "Raking-light table"
+  ],
+  "steps": [
+   [
+    "观察浅浮雕",
+    "Inspect the relief"
+   ],
+   [
+    "转灯让纹理显现",
+    "Turn the lamp to reveal the marks"
+   ],
+   [
+    "留下纹理记录",
+    "Record the relief"
+   ]
+  ]
+ },
+ {
+  "id": "rubbing",
+  "form": "stone",
+  "title": [
+   "拓印石台",
+   "Rubbing stone"
+  ],
+  "steps": [
+   [
+    "摸清石面轮廓",
+    "Examine the raised outline"
+   ],
+   [
+    "对准纸边铺纸",
+    "Register the paper edge"
+   ],
+   [
+    "刷出整幅拓印",
+    "Brush out the rubbing"
+   ]
+  ]
+ },
+ {
+  "id": "mosaic",
+  "form": "press",
+  "title": [
+   "拼花工台",
+   "Mosaic bench"
+  ],
+  "steps": [
+   [
+    "找断开的花纹",
+    "Find the break in the design"
+   ],
+   [
+    "转片接上纹路",
+    "Turn the tile to join the lines"
+   ],
+   [
+    "嵌定花片",
+    "Seat the tile"
+   ]
+  ]
+ },
+ {
+  "id": "terrain",
+  "form": "model",
+  "title": [
+   "地形剖面台",
+   "Relief survey bench"
+  ],
+  "steps": [
+   [
+    "从低处读等高线",
+    "Read the lower contour"
+   ],
+   [
+    "升高切片接上坡面",
+    "Raise the slice to match the slope"
+   ],
+   [
+    "展开剖面",
+    "Reveal the section"
+   ]
+  ]
+ },
+ {
+  "id": "pot",
+  "form": "stone",
+  "title": [
+   "器形修复台",
+   "Form reconstruction bench"
+  ],
+  "steps": [
+   [
+    "检查切口",
+    "Inspect the broken edge"
+   ],
+   [
+    "旋转碎片接续弧线",
+    "Rotate the fragment to match the curve"
+   ],
+   [
+    "合拢模型",
+    "Join the model"
+   ]
+  ]
+ },
+ {
+  "id": "clock",
+  "form": "mechanism",
+  "title": [
+   "时标校准台",
+   "Clock setting bench"
+  ],
+  "steps": [
+   [
+    "找出刻度",
+    "Read the dial"
+   ],
+   [
+    "旋转分针对时",
+    "Set the minute hand"
+   ],
+   [
+    "启动钟盘",
+    "Start the dial"
+   ]
+  ]
+ },
+ {
+  "id": "mask",
+  "form": "frame",
+  "title": [
+   "面具描线架",
+   "Mask tracing frame"
+  ],
+  "steps": [
+   [
+    "查看面具中线",
+    "Find the centreline"
+   ],
+   [
+    "对照两侧给纹样定位",
+    "Line up the symmetrical pattern"
+   ],
+   [
+    "揭开面模",
+    "Reveal the mask"
+   ]
+  ]
+ },
+ {
+  "id": "paper",
+  "form": "press",
+  "title": [
+   "剪纸工作台",
+   "Papercut bench"
+  ],
+  "steps": [
+   [
+    "打开折痕样张",
+    "Open the fold guide"
+   ],
+   [
+    "选择能接成整图的折片",
+    "Match the folded silhouette"
+   ],
+   [
+    "展开剪纸",
+    "Unfold the cut paper"
+   ]
+  ]
+ },
+ {
+  "id": "mirror",
+  "form": "frame",
+  "title": [
+   "水岸倒影架",
+   "Reflection easel"
+  ],
+  "steps": [
+   [
+    "看岸线倒影",
+    "Observe the reflected bank"
+   ],
+   [
+    "翻转画稿对齐水线",
+    "Flip the study to the waterline"
+   ],
+   [
+    "夹住写生稿",
+    "Clip up the study"
+   ]
+  ]
+ },
+ {
+  "id": "wind",
+  "form": "frame",
+  "title": [
+   "院落风向架",
+   "Courtyard breeze frame"
+  ],
+  "steps": [
+   [
+    "观察风带",
+    "Watch the ribbons"
+   ],
+   [
+    "转向让布带同时展开",
+    "Turn until both ribbons stream"
+   ],
+   [
+    "锁住风向标",
+    "Lock the vane"
+   ]
+  ]
+ },
+ {
+  "id": "shadow",
+  "form": "frame",
+  "title": [
+   "皮影戏窗",
+   "Shadow theatre"
+  ],
+  "steps": [
+   [
+    "挑起操纵杆",
+    "Lift the control rod"
+   ],
+   [
+    "转动侧脸投出完整剪影",
+    "Turn the profile into the light"
+   ],
+   [
+    "拉起幕布谢幕",
+    "Raise the curtain"
+   ]
+  ]
+ },
+ {
+  "id": "tracks",
+  "form": "stone",
+  "title": [
+   "足迹记录坪",
+   "Track recording ground"
+  ],
+  "steps": [
+   [
+    "找出脚印朝向",
+    "Find the track direction"
+   ],
+   [
+    "辨认同一串脚印",
+    "Match the trail of prints"
+   ],
+   [
+    "拓下足迹",
+    "Take the impression"
+   ]
+  ]
+ },
+ {
+  "id": "bridgework",
+  "form": "bridge",
+  "title": [
+   "拱桥工作桌",
+   "Bridge model bench"
+  ],
+  "steps": [
+   [
+    "核对桥台高度",
+    "Compare the abutment heights"
+   ],
+   [
+    "对齐拱券两端",
+    "Align the springing points"
+   ],
+   [
+    "放行模型车",
+    "Release the model cart"
+   ]
+  ]
+ }
+]

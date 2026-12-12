@@ -1,9 +1,10 @@
 import {
   darkCreep, darkFieldRifts, darkRend, fireBreath, fireEruption, fireExplosion, fireball, rockFissure, rockFist, rockMeteor,
-  waterDome, waterOrb, waterPrison, waterRing, windBoomerang, windDash, windTornado, type SkillHost,
+  waterDome, waterOrb, waterPrison, waterRing, windBoomerang, windTornado, type SkillHost,
 } from './skill-forms';
 import type {SkillDef} from './skills';
 import type {Vec} from './types';
+import {windDash} from './wind-vfx';
 import {VfxKit} from './vfx-kit';
 
 export interface SkillEffectCallbacks {
@@ -551,7 +552,9 @@ export class SkillVfxSystem {
   private pMat: any;
   private pPoints: any;
 
-  constructor(private ctx: {THREE: any; scene: any; sun?: import('three').DirectionalLight}) {
+  constructor(private ctx: {THREE: any; scene: any; sun?: import('three').DirectionalLight}, balanced=()=>false) {
+    const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+    const detail=()=>reduced?.matches ? .32 : balanced() ? .55 : 1;
     this.T = ctx.THREE;
     this.root = new this.T.Group();
     this.root.name = 'slime-skill-vfx';
@@ -564,6 +567,8 @@ export class SkillVfxSystem {
       kit: this.kit,
       root: this.root,
       now: () => this.time,
+      detail,
+      windStyle: () => ({detail: detail(), flash: reduced?.matches ? .58 : 1}),
       emit: o => this.emit(o),
       burst: (c, el, count, radius, speed, lift, shape) => this.emitRadialBurst(c, el, count, radius, speed, lift, shape),
       fx: (life, update, dispose, delay = 0) => {
@@ -924,8 +929,9 @@ export class SkillVfxSystem {
         const dist = def.dashDist ?? 4.0;
         const end: Vec = dashEnd ?? [origin[0] + fx * dist, origin[1], origin[2] + fz * dist];
         windDash(h, origin, end);
-        cb.onSpawnBurst(origin, def.element, 14, 2.5);
-        cb.onSpawnBurst(end, def.element, 18, 3.0);
+        const {detail}=h.windStyle();
+        cb.onSpawnBurst(origin, def.element, Math.round(9*detail), 1.6);
+        cb.onSpawnBurst(end, def.element, Math.round(14*detail), 2.3);
         cb.onSkillHitArea([(origin[0] + end[0]) * 0.5, origin[1], (origin[2] + end[2]) * 0.5], def, false);
         cb.onSkillHitArea(end, def, false);
         return;
@@ -1554,7 +1560,7 @@ export class SkillVfxSystem {
 
       // Element-distinct projectile trail wake
       const el = p.def.element;
-      p.trailAcc += dt * 140;
+      p.trailAcc += dt * (el===0 ? 96*this.host.detail() : 140);
       while (p.trailAcc >= 1) {
         p.trailAcc -= 1;
         const a = this.time * 18 + Math.random() * Math.PI * 2;
@@ -1594,7 +1600,7 @@ export class SkillVfxSystem {
         if (p.def.element === 2) fireExplosion(this.host, [...p.pos], floor, p.def);
         else if (p.def.element === 0) {
           waterPrison(this.host, [...p.pos], floor, p.def);
-          this.emitRadialBurst(p.pos, 0, 30, 0.4, 3.6, 1.6);
+          this.emitRadialBurst(p.pos, 0, Math.ceil(21*this.host.detail()), 0.4, 3.6, 1.6);
         } else {
           this.spawnShockRing(p.pos, 0.25, p.def.radius, p.def.element, 0.42);
           this.emitRadialBurst(p.pos, p.def.element, 64, 0.48, 4.6, 1.8);

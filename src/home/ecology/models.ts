@@ -1,3 +1,6 @@
+import {batchAnimal} from '../../art/living/batch';
+import {PortraitPool,hasPortrait} from '../../art/living/catalog';
+import {dressAsset,surface,seatPheasantCrest} from '../../art/living/finish';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
@@ -16,7 +19,7 @@ interface RenderAsset {
 }
 export type EcologyModel = {
   root:T.Group; height:number; radius:number; detailed:boolean;
-  navigation:AnimalNavigation; recoverIn:number;
+  navigation:AnimalNavigation; recoverIn:number; substitute?:boolean;
   update:(elapsed:number,time:number,moving:boolean)=>void; dispose:()=>void;
 };
 type Entry={promise:Promise<RenderAsset>; asset?:RenderAsset; leases:number; idle:number};
@@ -33,6 +36,7 @@ function releaseTree(root:T.Object3D) {
   root.traverse(obj=>{
     const mesh=obj as T.Mesh;
     if(!mesh.isMesh)return;
+    if(mesh instanceof T.SkinnedMesh)mesh.skeleton.dispose();
     geometries.add(mesh.geometry);
     for(const material of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
       materials.add(material);
@@ -70,13 +74,19 @@ const deformation:Record<EcologyMotion,string>={
   float:'p.x+=sin(c-p.z*7.)*.045*smoothstep(.03,.43,-p.z);',
 };
 
+function finishFor(s:EcologySpecies){
+  if(s.motion==='fly')return 'plume'
+  if(s.motion==='school'||s.motion==='swim'||s.motion==='snake')return 'scales'
+  if(s.motion==='bottom')return 'chitin'
+  return s.kind==='sea'||s.motion==='float'?'wet':'pelt'
+}
 function animatedMaterials(root:T.Group,body:T.Group,species:EcologySpecies,clock:{value:number},motionWeight:{value:number}) {
   const owned:T.Material[]=[];
   root.updateMatrixWorld(true);
   const inverse=body.matrixWorld.clone().invert();
   body.traverse(obj=>{
     const mesh=obj as T.Mesh;
-    if(!mesh.isMesh)return;
+    if(!mesh.isMesh||!mesh.visible)return;
     const toBody=inverse.clone().multiply(mesh.matrixWorld);
     const toLocal=toBody.clone().invert();
     const bind=(original:T.Material)=>{
@@ -95,6 +105,7 @@ function animatedMaterials(root:T.Group,body:T.Group,species:EcologySpecies,cloc
           transformed=(ecologyToLocal*vec4(mix(rest,p,ecologyMotion),1.)).xyz;`);
       };
       material.customProgramCacheKey=()=>`ecology-deformation-${species.motion}`;
+      surface(material,finishFor(species),1)
       owned.push(material);
       return material;
     };
@@ -104,6 +115,7 @@ function animatedMaterials(root:T.Group,body:T.Group,species:EcologySpecies,cloc
 }
 
 export class EcologyModels {
+  private portraits=new PortraitPool();
   private loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   private entries=new Map<string,Entry>();
   private disposed=false;
@@ -116,6 +128,11 @@ export class EcologyModels {
       const created:Entry={leases:0,idle:performance.now(),promise:this.loader.loadAsync(url).then(gltf=>{
         if(this.disposed){releaseTree(gltf.scene);throw new Error('Ecology models disposed');}
         try {
+          if(!url.includes('-far')){
+            if(species.id==='golden-pheasant')seatPheasantCrest(gltf.scene)
+            batchAnimal(gltf.scene,gltf.animations.length>0)
+            dressAsset(gltf.scene,finishFor(species))
+          }
           return created.asset=readAsset(gltf.scene,gltf.animations,species);
         } catch(error){releaseTree(gltf.scene);throw error;}
       }).catch(error=>{this.entries.delete(url);throw error;})};
@@ -136,9 +153,13 @@ export class EcologyModels {
       dispose:()=>mat.dispose()};
   }
   async create(species:EcologySpecies,far:boolean,phase:number):Promise<EcologyModel> {
+    if(this.disposed)throw new Error('Ecology models disposed')
+    if(hasPortrait(species.id))return {...this.portraits.acquire(species,far,phase),navigation:new AnimalNavigation(),recoverIn:0}
     if(far&&species.motion==='school')return this.proxy(species);
     if(!species.model){
       const original=makeFossilAnimal(species.id);
+      batchAnimal(original.root,true)
+      dressAsset(original.root,'chitin')
       const data=readAsset(original.root,[],species);
       const root=new T.Group();root.add(original.root);
       root.scale.setScalar(species.length/data.measures);
@@ -149,7 +170,10 @@ export class EcologyModels {
         navigation:new AnimalNavigation(),recoverIn:0,update:(elapsed,_time,moving)=>{
           if(moving||species.motion!=='bottom')clock+=elapsed;
           original.update(clock);
-        },dispose:original.dispose};
+        },dispose:()=>{
+          original.root.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.name==='living-batch'){o.skeleton.dispose();o.geometry.dispose();o.material.dispose()}})
+          original.dispose()
+        }};
     }
     const url=far&&species.far?species.far:species.model;
     const entry=this.cache(url,species);
@@ -204,7 +228,11 @@ export class EcologyModels {
         source.traverse(obj=>{const m=obj as T.SkinnedMesh;if(m.isSkinnedMesh)m.skeleton.dispose();});
         this.release(entry);
       }};
-    }catch(error){this.release(entry);throw error;}
+    }catch(error){
+      this.release(entry)
+      if(this.disposed||entry.asset)throw error
+      return {...this.portraits.acquire(species,true,phase,true),substitute:true,navigation:new AnimalNavigation(),recoverIn:0}
+    }
   }
   private release(entry:Entry){entry.leases--;entry.idle=performance.now();}
   trim() {

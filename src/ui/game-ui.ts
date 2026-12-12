@@ -278,6 +278,21 @@ export class GameUI {
       ${this.audioSettings()}
     </div></section>`;
   }
+  travelHeading(city:string,section:string,goal:string){
+    this.paintHud('#hud-day',city);this.paintHud('#hud-sub',section);this.paintHud('#hud-objective',goal);
+  }
+  setTravelActions(actions: {label:string; run:()=>void}[]) {
+    this.quickMenuEl.querySelectorAll('[data-travel]').forEach(el => el.remove());
+    const fragment = document.createDocumentFragment();
+    for (const action of actions) {
+      const button = document.createElement('button');
+      button.className = 'qm-item'; button.dataset.travel = '';
+      button.setAttribute('role', 'menuitem'); button.textContent = action.label;
+      button.onclick = () => { this.setQuickMenu(false, false); action.run(); };
+      fragment.append(button);
+    }
+    this.quickMenuEl.prepend(fragment);
+  }
   setQuickMenu(open: boolean, restore = true) {
     if (open && this._immersive) this.setImmersive(false, false);
     if (this._quickMenuOpen === open) return;
@@ -364,11 +379,16 @@ export class GameUI {
   bindCharacter(actor: SlimeCharacter) { this.characterHud = mountSlimeHud(actor, undefined, this.hudEl); }
   updateCharacterHud() { this.characterHud?.update(true); }
   stampDay(text: string) { this.$('#stamp-day').textContent = text; }
-  prompt(p: {x: number; y: number; title: string; sub: string} | null) {
+  prompt(p: {x: number; y: number; title: string; sub: string; overhead?: boolean} | null) {
     if (!p) { this.promptEl.classList.add('hidden'); this.promptEl.dataset.key = ''; return; }
     const key = p.title + p.sub;
     if (this.promptEl.dataset.key !== key) { this.promptEl.innerHTML = `<span class="key">F</span><span><strong>${esc(p.title)}</strong><small>${esc(p.sub)}</small></span>`; this.promptEl.dataset.key = key; this.promptEl.classList.remove('hidden'); }
-    this.promptEl.style.left = p.x + 'px'; this.promptEl.style.top = (p.y - 14) + 'px';
+    // When the head reaches the top edge, keep the action reachable below the face.
+    const cropped = !!p.overhead && p.y < 74;
+    this.promptEl.classList.toggle('prompt-overhead', !!p.overhead);
+    this.promptEl.classList.toggle('prompt-cropped', cropped);
+    this.promptEl.style.left = p.x + 'px';
+    this.promptEl.style.top = cropped ? '76%' : (p.y - 14) + 'px';
   }
   toast(text: string, ms = 2600) { const el = this.$('.toast'); el.textContent = text; el.classList.add('show'); clearTimeout(this.toastTimer); this.toastTimer = window.setTimeout(() => el.classList.remove('show'), ms); }
   panel(html: string | null) {
@@ -388,7 +408,7 @@ export class GameUI {
         <label><select data-clock="minute" aria-label="分钟">${options(60,display%60)}</select> 分</label></div>
       <span data-clock-mode>${minute===null?'正在跟随北京时间':'已固定家园时刻'}</span>
       <button class="btn" data-act="sync-clock">跟随北京时间</button>
-      <button class="btn primary" data-act="resume">回到家园</button></div></section></div>`);
+      <button class="btn primary" data-act="resume">继续游玩</button></div></section></div>`);
   }
   pause(quality: QualitySetting, preset = '') {
     this.panel(`<div class="overlay"><div class="pause card grain"><i class="wc-tape t-tl" aria-hidden="true"></i><h2>暂停一下</h2><p data-sky-status>${this.skyStatus}</p><div class="stack">

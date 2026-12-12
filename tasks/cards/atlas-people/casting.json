@@ -1,0 +1,1002 @@
+[
+ {
+  "id": "hokusai",
+  "role": "painter",
+  "design": "mETop"
+ },
+ {
+  "id": "hiroshige",
+  "role": "printmaker",
+  "design": "mMCap"
+ },
+ {
+  "id": "higashiyama-kaii",
+  "role": "landscape painter",
+  "design": "mMSuit"
+ },
+ {
+  "id": "kurosawa",
+  "role": "filmmaker",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "tabei",
+  "role": "mountaineer",
+  "design": "fMClimb"
+ },
+ {
+  "id": "umm-kulthum",
+  "role": "singer",
+  "design": "fMGlasses"
+ },
+ {
+  "id": "mahfouz",
+  "role": "novelist",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "huda-sha-arawi",
+  "role": "educator",
+  "design": "fMVeil"
+ },
+ {
+  "id": "mahmoud-mokhtar",
+  "role": "sculptor",
+  "design": "mMSuit"
+ },
+ {
+  "id": "ahmed-zewail",
+  "role": "chemist",
+  "design": "mMSuit"
+ },
+ {
+  "id": "bjork",
+  "role": "singer",
+  "design": "fMWave"
+ },
+ {
+  "id": "halldor-laxness",
+  "role": "novelist",
+  "design": "mESuit"
+ },
+ {
+  "id": "johannes-sveinsson-kjarval",
+  "role": "landscape painter",
+  "design": "mEHat"
+ },
+ {
+  "id": "asgrimur-jonsson",
+  "role": "painter",
+  "design": "mEHat"
+ },
+ {
+  "id": "anna-thorvaldsdottir",
+  "role": "composer",
+  "design": "fMBob"
+ },
+ {
+  "id": "tomie-ohtake",
+  "role": "abstract painter",
+  "design": "fEGlasses"
+ },
+ {
+  "id": "oscar-niemeyer",
+  "role": "architect",
+  "design": "mESuit"
+ },
+ {
+  "id": "antonio-carlos-jobim",
+  "role": "composer",
+  "design": "mMSuit"
+ },
+ {
+  "id": "tarsila-do-amaral",
+  "role": "modernist painter",
+  "design": "fMBob"
+ },
+ {
+  "id": "pixinguinha",
+  "role": "flutist",
+  "design": "mEFlute"
+ },
+ {
+  "id": "john-wesley-powell",
+  "role": "geologist",
+  "design": "mEBeard"
+ },
+ {
+  "id": "mary-colter",
+  "role": "architect",
+  "design": "fMHat"
+ },
+ {
+  "id": "emery-kolb",
+  "role": "photographer",
+  "design": "mMCamera"
+ },
+ {
+  "id": "thomas-moran",
+  "role": "landscape painter",
+  "design": "mEBeard"
+ },
+ {
+  "id": "fred-kabotie",
+  "role": "Hopi artist",
+  "design": "mMPainter"
+ },
+ {
+  "id": "tagore",
+  "role": "poet",
+  "design": "mEBeard"
+ },
+ {
+  "id": "ravi-shankar",
+  "role": "sitar player",
+  "design": "mMSitar"
+ },
+ {
+  "id": "satyajit-ray",
+  "role": "filmmaker",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "rukmini-devi-arundale",
+  "role": "classical dancer",
+  "design": "fMDance"
+ },
+ {
+  "id": "raman",
+  "role": "physicist",
+  "design": "mMTurban"
+ },
+ {
+  "id": "j-rn-utzon",
+  "role": "architect",
+  "design": "mMDesign"
+ },
+ {
+  "id": "joan-sutherland",
+  "role": "opera singer",
+  "design": "fMSing"
+ },
+ {
+  "id": "cathy-freeman",
+  "role": "sprinter",
+  "design": "fYRun"
+ },
+ {
+  "id": "albert-namatjira",
+  "role": "watercolor artist",
+  "design": "mMPainter"
+ },
+ {
+  "id": "oodgeroo-noonuccal",
+  "role": "poet",
+  "design": "fECurls"
+ },
+ {
+  "id": "wangari-maathai",
+  "role": "environmentalist",
+  "design": "fMScarf"
+ },
+ {
+  "id": "eliud-kipchoge",
+  "role": "marathon runner",
+  "design": "mMRun"
+ },
+ {
+  "id": "ngugi-wa-thiong-o",
+  "role": "novelist",
+  "design": "mMSuit"
+ },
+ {
+  "id": "louis-leakey",
+  "role": "paleoanthropologist",
+  "design": "mEHat"
+ },
+ {
+  "id": "tegla-loroupe",
+  "role": "distance runner",
+  "design": "fYRun"
+ },
+ {
+  "id": "zhan-tianyou",
+  "role": "railway engineer",
+  "design": "mEMoustache"
+ },
+ {
+  "id": "luo-zhewen",
+  "role": "conservation architect",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "dong-yaohui",
+  "role": "Great Wall conservationist",
+  "design": "mMHat"
+ },
+ {
+  "id": "shan-jixiang",
+  "role": "museum director",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "cheng-dalin",
+  "role": "Great Wall photographer",
+  "design": "mMCamera"
+ },
+ {
+  "id": "monet",
+  "role": "painter",
+  "design": "mEBeard"
+ },
+ {
+  "id": "morisot",
+  "role": "painter",
+  "design": "fMUp"
+ },
+ {
+  "id": "gustave-eiffel",
+  "role": "civil engineer",
+  "design": "mEBeard"
+ },
+ {
+  "id": "colette",
+  "role": "writer",
+  "design": "fMBob"
+ },
+ {
+  "id": "josephine-baker",
+  "role": "performer",
+  "design": "fMDance"
+ },
+ {
+  "id": "vivaldi",
+  "role": "composer",
+  "design": "mMWig"
+ },
+ {
+  "id": "canaletto",
+  "role": "view painter",
+  "design": "mMWig"
+ },
+ {
+  "id": "rosalba-carriera",
+  "role": "pastel portraitist",
+  "design": "fMWig"
+ },
+ {
+  "id": "peggy-guggenheim",
+  "role": "art collector",
+  "design": "fEGlasses"
+ },
+ {
+  "id": "carlo-scarpa",
+  "role": "architect",
+  "design": "mMDesign"
+ },
+ {
+  "id": "martin-chambi",
+  "role": "photographer",
+  "design": "mMCamera"
+ },
+ {
+  "id": "maria-reiche",
+  "role": "researcher",
+  "design": "fEHat"
+ },
+ {
+  "id": "chabuca-granda",
+  "role": "singer and composer",
+  "design": "fMSing"
+ },
+ {
+  "id": "jose-maria-arguedas",
+  "role": "writer",
+  "design": "mMSuit"
+ },
+ {
+  "id": "susana-baca",
+  "role": "singer",
+  "design": "fESing"
+ },
+ {
+  "id": "johanna-spyri",
+  "role": "novelist",
+  "design": "fEUp"
+ },
+ {
+  "id": "auguste-piccard",
+  "role": "physicist and balloonist",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "sophie-taeuber-arp",
+  "role": "artist and designer",
+  "design": "fMBob"
+ },
+ {
+  "id": "ferdinand-hodler",
+  "role": "painter",
+  "design": "mEBeard"
+ },
+ {
+  "id": "erhard-loretan",
+  "role": "mountaineer",
+  "design": "mMClimb"
+ },
+ {
+  "id": "maria-callas",
+  "role": "opera singer",
+  "design": "fMSing"
+ },
+ {
+  "id": "mikis-theodorakis",
+  "role": "composer",
+  "design": "mECurls"
+ },
+ {
+  "id": "odysseas-elytis",
+  "role": "poet",
+  "design": "mESuit"
+ },
+ {
+  "id": "spyridon-marinatos",
+  "role": "archaeologist",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "nikolaos-gyzis",
+  "role": "painter",
+  "design": "mEMoustache"
+ },
+ {
+  "id": "ara-guler",
+  "role": "photographer",
+  "design": "mEMoustache"
+ },
+ {
+  "id": "sabiha-gokcen",
+  "role": "aviator",
+  "design": "fYFly"
+ },
+ {
+  "id": "orhan-pamuk",
+  "role": "novelist",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "as-k-veysel",
+  "role": "folk musician",
+  "design": "mEInstrument"
+ },
+ {
+  "id": "osman-hamdi-bey",
+  "role": "painter and archaeologist",
+  "design": "mEBeard"
+ },
+ {
+  "id": "frida-kahlo",
+  "role": "painter",
+  "design": "fMBraid"
+ },
+ {
+  "id": "diego-rivera",
+  "role": "muralist",
+  "design": "mMPainter"
+ },
+ {
+  "id": "graciela-iturbide",
+  "role": "photographer",
+  "design": "fECamera"
+ },
+ {
+  "id": "luis-barragan",
+  "role": "architect",
+  "design": "mMDesign"
+ },
+ {
+  "id": "amalia-hernandez",
+  "role": "choreographer",
+  "design": "fMDance"
+ },
+ {
+  "id": "mei-lanfang",
+  "role": "opera performer",
+  "design": "mMRobe"
+ },
+ {
+  "id": "lao-she",
+  "role": "novelist",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "lin-huiyin",
+  "role": "architect",
+  "design": "fMBob"
+ },
+ {
+  "id": "liang-sicheng",
+  "role": "architect",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "shan-shiyuan",
+  "role": "architectural historian",
+  "design": "mERobe"
+ },
+ {
+  "id": "zhang-ailing",
+  "role": "novelist",
+  "design": "fMBob"
+ },
+ {
+  "id": "ruan-lingyu",
+  "role": "film actor",
+  "design": "fYBob"
+ },
+ {
+  "id": "zhou-xuan",
+  "role": "singer and film actor",
+  "design": "fYSing"
+ },
+ {
+  "id": "liu-haisu",
+  "role": "painter",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "zhou-xinfang",
+  "role": "opera performer",
+  "design": "mMRobe"
+ },
+ {
+  "id": "xian-xinghai",
+  "role": "composer",
+  "design": "mMPart"
+ },
+ {
+  "id": "hongxian-nu",
+  "role": "opera performer",
+  "design": "fMUp"
+ },
+ {
+  "id": "gao-jianfu",
+  "role": "painter",
+  "design": "mERobe"
+ },
+ {
+  "id": "gao-qifeng",
+  "role": "painter",
+  "design": "mMPainter"
+ },
+ {
+  "id": "zhong-nanshan",
+  "role": "physician",
+  "design": "mESuit"
+ },
+ {
+  "id": "fu-baoshi",
+  "role": "landscape painter",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "yang-tingbao",
+  "role": "architect",
+  "design": "mMDesign"
+ },
+ {
+  "id": "wu-yifang",
+  "role": "educator",
+  "design": "fMGlasses"
+ },
+ {
+  "id": "tao-xingzhi",
+  "role": "educator",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "lu-yanzhi",
+  "role": "architect",
+  "design": "mMSuit"
+ },
+ {
+  "id": "li-qingzhao",
+  "role": "poet",
+  "design": "fMAncient"
+ },
+ {
+  "id": "xin-qiji",
+  "role": "poet",
+  "design": "mMAncient"
+ },
+ {
+  "id": "ji-xianlin",
+  "role": "linguist",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "wang-jinmei",
+  "role": "organizer",
+  "design": "mYPart"
+ },
+ {
+  "id": "li-kuchan",
+  "role": "painter",
+  "design": "mEPainter"
+ },
+ {
+  "id": "su-shi",
+  "role": "poet",
+  "design": "mEAncient"
+ },
+ {
+  "id": "bai-juyi",
+  "role": "poet",
+  "design": "mEAncient"
+ },
+ {
+  "id": "pan-tianshou",
+  "role": "painter",
+  "design": "mEPainter"
+ },
+ {
+  "id": "lin-fengmian",
+  "role": "painter",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "huang-binhong",
+  "role": "painter",
+  "design": "mEBeard"
+ },
+ {
+  "id": "lu-zuofu",
+  "role": "shipping entrepreneur",
+  "design": "mMSuit"
+ },
+ {
+  "id": "wu-guanzhong",
+  "role": "painter",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "xu-beihong",
+  "role": "painter",
+  "design": "mMPainter"
+ },
+ {
+  "id": "zhang-daqian",
+  "role": "painter",
+  "design": "mEBeard"
+ },
+ {
+  "id": "shi-guangnan",
+  "role": "composer",
+  "design": "mMPart"
+ },
+ {
+  "id": "yuan-geng",
+  "role": "Shekou developer",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "chen-xiangbo",
+  "role": "painter",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "guan-shanyue",
+  "role": "painter",
+  "design": "mEPainter"
+ },
+ {
+  "id": "meng-jianmin",
+  "role": "architect",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "lang-lang",
+  "role": "pianist",
+  "design": "mYPiano"
+ },
+ {
+  "id": "faraday",
+  "role": "experimental physicist",
+  "design": "mEPart"
+ },
+ {
+  "id": "ada-lovelace",
+  "role": "mathematician",
+  "design": "fMUp"
+ },
+ {
+  "id": "hadid",
+  "role": "architect",
+  "design": "fMBob"
+ },
+ {
+  "id": "vivienne-westwood",
+  "role": "fashion designer",
+  "design": "fEWave"
+ },
+ {
+  "id": "chaplin",
+  "role": "filmmaker",
+  "design": "mMMoustache"
+ },
+ {
+  "id": "gaudi",
+  "role": "architect",
+  "design": "mEBeard"
+ },
+ {
+  "id": "paco-de-lucia",
+  "role": "guitarist",
+  "design": "mMGuitar"
+ },
+ {
+  "id": "montserrat-caballe",
+  "role": "opera singer",
+  "design": "fMSing"
+ },
+ {
+  "id": "santiago-ramon-y-cajal",
+  "role": "neuroscientist",
+  "design": "mEBeard"
+ },
+ {
+  "id": "joaquin-sorolla",
+  "role": "painter",
+  "design": "mEMoustache"
+ },
+ {
+  "id": "fatima-mernissi",
+  "role": "sociologist",
+  "design": "fMGlasses"
+ },
+ {
+  "id": "chaibia-talal",
+  "role": "painter",
+  "design": "fEScarf"
+ },
+ {
+  "id": "nawal-el-moutawakel",
+  "role": "hurdler",
+  "design": "fYRun"
+ },
+ {
+  "id": "mohamed-melehi",
+  "role": "painter",
+  "design": "mMSuit"
+ },
+ {
+  "id": "tahar-ben-jelloun",
+  "role": "novelist",
+  "design": "mECurls"
+ },
+ {
+  "id": "edvard-grieg",
+  "role": "composer",
+  "design": "mEMoustache"
+ },
+ {
+  "id": "harriet-backer",
+  "role": "painter",
+  "design": "fEUp"
+ },
+ {
+  "id": "nansen",
+  "role": "polar explorer",
+  "design": "mEMoustache"
+ },
+ {
+  "id": "sonja-henie",
+  "role": "figure skater",
+  "design": "fYSkate"
+ },
+ {
+  "id": "thor-heyerdahl",
+  "role": "explorer",
+  "design": "mMExplorer"
+ },
+ {
+  "id": "hassan-sharif",
+  "role": "conceptual artist",
+  "design": "mEBeard"
+ },
+ {
+  "id": "mohammed-kazem",
+  "role": "conceptual artist",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "najat-makki",
+  "role": "painter",
+  "design": "fMScarf"
+ },
+ {
+  "id": "abdul-qader-al-rais",
+  "role": "painter",
+  "design": "mEBeard"
+ },
+ {
+  "id": "nujoom-al-ghanem",
+  "role": "filmmaker",
+  "design": "fMScarf"
+ },
+ {
+  "id": "silpa-bhirasri",
+  "role": "sculptor",
+  "design": "mMDesign"
+ },
+ {
+  "id": "thawan-duchanee",
+  "role": "painter",
+  "design": "mEBeard"
+ },
+ {
+  "id": "chalermchai-kositpipat",
+  "role": "visual artist",
+  "design": "mMSuit"
+ },
+ {
+  "id": "apichatpong-weerasethakul",
+  "role": "filmmaker",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "ratchanok-intanon",
+  "role": "badminton player",
+  "design": "fYRacket"
+ },
+ {
+  "id": "raden-saleh",
+  "role": "painter",
+  "design": "mMMoustache"
+ },
+ {
+  "id": "affandi",
+  "role": "painter",
+  "design": "mEPainter"
+ },
+ {
+  "id": "kartini",
+  "role": "educator",
+  "design": "fYUp"
+ },
+ {
+  "id": "anggun",
+  "role": "singer",
+  "design": "fMSing"
+ },
+ {
+  "id": "susi-susanti",
+  "role": "badminton player",
+  "design": "fYRacket"
+ },
+ {
+  "id": "edmund-hillary",
+  "role": "mountaineer",
+  "design": "mMClimb"
+ },
+ {
+  "id": "jean-batten",
+  "role": "aviator",
+  "design": "fYFly"
+ },
+ {
+  "id": "rita-angus",
+  "role": "painter",
+  "design": "fMPainter"
+ },
+ {
+  "id": "kiri-te-kanawa",
+  "role": "opera singer",
+  "design": "fMSing"
+ },
+ {
+  "id": "apirana-ngata",
+  "role": "Māori scholar",
+  "design": "mMSuit"
+ },
+ {
+  "id": "fitzgerald",
+  "role": "jazz singer",
+  "design": "fMGlasses"
+ },
+ {
+  "id": "edward-hopper",
+  "role": "painter",
+  "design": "mEHat"
+ },
+ {
+  "id": "james-baldwin",
+  "role": "writer",
+  "design": "mMSuit"
+ },
+ {
+  "id": "jane-jacobs",
+  "role": "urban writer",
+  "design": "fEGlasses"
+ },
+ {
+  "id": "martha-graham",
+  "role": "choreographer",
+  "design": "fMDance"
+ },
+ {
+  "id": "gwendolyn-brooks",
+  "role": "poet",
+  "design": "fEGlasses"
+ },
+ {
+  "id": "louis-sullivan",
+  "role": "architect",
+  "design": "mEBeard"
+ },
+ {
+  "id": "jane-addams",
+  "role": "social reformer",
+  "design": "fEUp"
+ },
+ {
+  "id": "muddy-waters",
+  "role": "blues guitarist",
+  "design": "mMGuitar"
+ },
+ {
+  "id": "michael-jordan",
+  "role": "basketball player",
+  "design": "mYBall"
+ },
+ {
+  "id": "gloria-estefan",
+  "role": "singer",
+  "design": "fMSing"
+ },
+ {
+  "id": "marjory-stoneman-douglas",
+  "role": "conservation writer",
+  "design": "fEHat"
+ },
+ {
+  "id": "julia-tuttle",
+  "role": "city founder",
+  "design": "fMUp"
+ },
+ {
+  "id": "morris-lapidus",
+  "role": "architect",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "dana-a-dorsey",
+  "role": "entrepreneur",
+  "design": "mMSuit"
+ },
+ {
+  "id": "louis-armstrong",
+  "role": "jazz trumpeter",
+  "design": "mMTrumpet"
+ },
+ {
+  "id": "sidney-bechet",
+  "role": "reed musician",
+  "design": "mMInstrument"
+ },
+ {
+  "id": "mahalia-jackson",
+  "role": "gospel singer",
+  "design": "fMSing"
+ },
+ {
+  "id": "leah-chase",
+  "role": "chef",
+  "design": "fEGlasses"
+ },
+ {
+  "id": "jelly-roll-morton",
+  "role": "jazz pianist",
+  "design": "mMPiano"
+ },
+ {
+  "id": "liberace",
+  "role": "pianist",
+  "design": "mMPiano"
+ },
+ {
+  "id": "sammy-davis-jr",
+  "role": "entertainer",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "pancho-gonzales",
+  "role": "tennis player",
+  "design": "mMRacket"
+ },
+ {
+  "id": "andre-agassi",
+  "role": "tennis player",
+  "design": "mYRacket"
+ },
+ {
+  "id": "wayne-newton",
+  "role": "singer",
+  "design": "mMSing"
+ },
+ {
+  "id": "anna-may-wong",
+  "role": "film actor",
+  "design": "fMBob"
+ },
+ {
+  "id": "ray-eames",
+  "role": "designer",
+  "design": "fMDesign"
+ },
+ {
+  "id": "paul-revere-williams",
+  "role": "architect",
+  "design": "mMDesign"
+ },
+ {
+  "id": "fred-astaire",
+  "role": "dancer",
+  "design": "mMHat"
+ },
+ {
+  "id": "edwin-c-krupp",
+  "role": "astronomer",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "ruth-asawa",
+  "role": "sculptor",
+  "design": "fMUp"
+ },
+ {
+  "id": "ansel-adams",
+  "role": "photographer",
+  "design": "mECamera"
+ },
+ {
+  "id": "lawrence-ferlinghetti",
+  "role": "poet and bookseller",
+  "design": "mEBeard"
+ },
+ {
+  "id": "julia-morgan",
+  "role": "architect",
+  "design": "fMGlasses"
+ },
+ {
+  "id": "wayne-wang",
+  "role": "film director",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "jimi-hendrix",
+  "role": "guitarist",
+  "design": "mMGuitar"
+ },
+ {
+  "id": "quincy-jones",
+  "role": "record producer",
+  "design": "mEGlasses"
+ },
+ {
+  "id": "betty-bowen",
+  "role": "arts advocate",
+  "design": "fEGlasses"
+ },
+ {
+  "id": "george-tsutakawa",
+  "role": "sculptor",
+  "design": "mMGlasses"
+ },
+ {
+  "id": "dale-chihuly",
+  "role": "glass artist",
+  "design": "mEGlasses"
+ }
+]

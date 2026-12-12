@@ -1,0 +1,177 @@
+{
+ "frida-kahlo": [
+  {
+   "title": [
+    "墨西哥城的蓝屋",
+    "The Blue House"
+   ],
+   "text": [
+    "卡洛在科约阿坎的蓝屋生活和作画。",
+    "Kahlo lived and painted at the Blue House in Coyoacán."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Frida_Kahlo"
+  },
+  {
+   "title": [
+    "镜中人",
+    "In the mirror"
+   ],
+   "text": [
+    "反复画自己的脸，让她有机会在每幅画里改变姿态、服饰和背景。",
+    "Repeated self-portraits let her vary her pose, clothing and surroundings from one painting to the next."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Frida_Kahlo"
+  },
+  {
+   "title": [
+    "盘辫的轮廓",
+    "Braided silhouette"
+   ],
+   "text": [
+    "在这里可以对照花冠下盘起的头发和连眉。",
+    "Look closely at the coiled braids beneath the flowers and the line of her brows."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Frida_Kahlo"
+  }
+ ],
+ "diego-rivera": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "里维拉在墨西哥公共建筑里绘制壁画，让宽阔墙面成为许多人一起观看的画卷。",
+    "Rivera painted murals in public buildings in Mexico, turning broad walls into images for a shared audience."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Diego_Rivera"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "迭戈·里维拉的代表作有The History of Mexico。",
+    "Diego Rivera’s notable works include The History of Mexico."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q171128"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "迭戈·里维拉曾在这里学习：圣卡洛斯学院。",
+    "Diego Rivera studied at Academy of San Carlos."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q171128"
+  }
+ ],
+ "graciela-iturbide": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "伊图尔维德用摄影记录墨西哥各地的人与生活。她曾在胡奇坦拍摄当地女性。",
+    "Iturbide photographed communities across Mexico, including women in Juchitán."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Graciela_Iturbide"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "格拉谢拉·伊图尔维德曾在这里学习：中央电影学院。",
+    "Graciela Iturbide studied at Escuela Nacional de Artes Cinematográficas."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q468816"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "格拉谢拉·伊图尔维德获得过古根海姆奖。",
+    "Graciela Iturbide received Guggenheim Fellowship."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q468816"
+  }
+ ],
+ "luis-barragan": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "巴拉甘在墨西哥运用色墙、庭院和水。站在阴影里看亮墙，色彩会显得格外鲜明。",
+    "Barragán used coloured walls, courtyards and water in Mexico. From shadow, a bright wall can look more intense."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Luis_Barrag%C3%A1n"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "路易斯·巴拉甘的代表作有路易斯·巴拉甘故居和工作室。",
+    "Luis Barragán’s notable works include Luis Barragán House and Studio."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q243295"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "路易斯·巴拉甘获得过普利兹克奖。",
+    "Luis Barragán received Pritzker Architecture Prize."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q243295"
+  }
+ ],
+ "amalia-hernandez": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "埃尔南德斯创办墨西哥民俗芭蕾舞团，把不同地区的舞蹈编排到舞台上。",
+    "Hernández founded the Ballet Folklórico de México, bringing dances from different regions into staged choreography."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Amalia_Hern%C3%A1ndez"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "阿玛莉亚·埃尔南德斯获得过国家艺术与科学奖。",
+    "Amalia Hernández received National Prize for Arts and Sciences."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q4739400"
+  },
+  {
+   "title": [
+    "故事的起点",
+    "Where the story begins"
+   ],
+   "text": [
+    "阿玛莉亚·埃尔南德斯于1917年出生在墨西哥城。",
+    "Amalia Hernández was born in Mexico City in 1917."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q4739400"
+  }
+ ]
+}

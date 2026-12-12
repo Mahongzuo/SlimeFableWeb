@@ -4,7 +4,13 @@ import type {LifeData} from '../life/state';
 import type {LifeUI} from '../ui/life-ui';
 import type {FarmRegistry} from './farm-registry';
 /** Something the player can press F at. The nearest one in range gets the prompt. */
-export interface Interactable {id: string; position: Vec; radius: number; prompt: () => {title: string; sub: string} | null; act: () => void}
+export interface Interactable {
+  id: string; position: Vec; radius: number;
+  /** Optional world point above a character. Range tests always use position. */
+  promptAnchor?: () => Vec;
+  prompt: () => {title: string; sub: string} | null;
+  act: () => void;
+}
 /** What a zone builder gets: the shared THREE context, its rectangle, the ground, and seeded randomness. */
 export interface ZoneContext {
   ctx: any; T: any; rect: ZoneRect;

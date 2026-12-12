@@ -1,5 +1,5 @@
 import type { Region, Site } from '../core/catalog';
-import { finishes } from './finishes';
+import { anchorShade, finishes } from './finishes';
 import { sculpture } from './sculpture';
 function glowMap(T: any, star = false) {
   const c = document.createElement('canvas');
@@ -38,12 +38,12 @@ export function crystal(stage: any, r: Region, s: Site) {
   const { T } = stage,
     root = new T.Group(),
     main = s.p.kind === 'main',
-    m = finishes(T, r.art.glow, r.art.stone);
+    m = finishes(T, r.art.glow, r.art.stone, stage.autoExposure, stage);
   // Reuse the bevelled meshes across a district. Each beacon has independent animation uniforms.
   const cache: Map<string, any> = (stage.sculptures ??= new Map());
-  const key = r.art.sides + ':' + (r.art.crest ?? 'star');
+  const key = s.p.kind + ':' + r.art.sides + ':' + (r.art.crest ?? 'star');
   if (!cache.has(key)) {
-    const model = sculpture(T, m, r.art.sides, r.art.crest);
+    const model = sculpture(T, m, r.art.sides, r.art.crest, main);
     for (const group of Object.values(model) as any[])
       group.traverse((o) => {
         if (o.material) o.userData.finish = Object.keys(m).find((k) => m[k] === o.material);
@@ -86,7 +86,9 @@ export function crystal(stage: any, r: Region, s: Site) {
   root.scale.setScalar(main ? 1 : 0.41);
   const depth = (stage.anchorDepth ??= new T.MeshDepthMaterial());
   root.traverse((o) => {
-    if (o.isMesh) stage.world.shadows.register(o, depth, 7);
+    if (!o.isMesh) return;
+    o.receiveShadow = o.material !== m.gem && o.material !== m.rune;
+    stage.world.shadows.register(o, depth, 7);
   });
   stage.world.wedges[r.i].group.add(root);
   const halo = new T.Sprite(
@@ -138,12 +140,14 @@ export function crystal(stage: any, r: Region, s: Site) {
       far.visible = !detail.visible;
       if (d > 80) particles.visible = false;
     },
-    update(t: number, on: boolean, near: boolean, burst: number) {
+    update(t: number, on: boolean, near: boolean, burst: number, shade?: number) {
       open += (Number(on) - open) * 0.09;
       m.u.clock.value = t;
       m.u.power.value = open;
       m.u.flare.value = burst;
-      m.u.night.value = stage.G.uNight?.value ?? 0;
+      const G = stage.G;
+      m.u.night.value = shade ?? anchorShade(1 - G.uNight.value, G.uWeather?.value.w, G.uFront?.value.y);
+      const glow = 1 - 0.72 * m.u.night.value;
       dial.position.set(0, 3.92, -0.14);
       dial.rotation.z = t * 0.13;
       dial.rotation.x = 0.21 * Math.sin(t * 0.36) + (1 - open) * 1.26;
@@ -155,10 +159,11 @@ export function crystal(stage: any, r: Region, s: Site) {
       rim.scale.copy(dial.scale);
       spark.rotation.y = heart.rotation.y;
       halo.position.copy(heart.position);
-      halo.material.opacity = open * (0.32 + 0.08 * Math.sin(t * 2) + burst);
+      halo.material.opacity = open * glow * (0.24 + 0.06 * Math.sin(t * 2) + 0.32 * burst);
       ring.visible = burst > 0;
       ring.scale.setScalar(1 + (1 - burst) * 6);
-      ring.material.opacity = burst;
+      ring.material.opacity = 0.75 * burst * glow;
+      particles.material.opacity = glow;
       particles.visible = on && near;
       if (particles.visible) {
         for (let i = 0; i < 64; i++) {

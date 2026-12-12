@@ -1,0 +1,95 @@
+# id  anatomy  ornament  element  base  enamel  highlight  attack  English name / move
+cangque lion roof 1 244758 599c98 f8bf63 leap Cloudmane Zheng/Cloudstep
+atlantis limulus crystal 0 132457 3566aa 74faff shield Abyssal Crown/Tidal Bulwark
+four-harbors griffin bell 5 484456 b59467 ffe5ad wave Belfry Lion/Resonance
+crystal-palace peacock glass 3 184586 34bcc2 d581fe fan Glass Peacock/Prism Fan
+cliff-house eagle cliff 1 582526 b75332 ffc990 dive Redcrag Eagle/Red Dive
+sun deer sunflower 2 945428 e9952e ffed68 fan Suncrest Stag/Seed Spray
+jade beaver wheel 0 52342a 998369 7ae8ab spin Millstream Civet/Millwheel
+ice fox aurora 0 c2eaf2 568adb 86ffed veil Aurora Fox/False Trail
+daisy badger flower 5 3b3041 86a058 fff7d5 mine Daisy Badger/Petal Burrow
+wheat horse grain 1 9c592e e5aa4b fff2a3 wave Golden Foal/Harvest Surge
+clover bat glass 4 2a2355 76549a ffd275 fan Choir Bat/Choral Screen
+honey bee comb 2 412433 e79726 ffda55 mine Honey Queen/Amber Rain
+jiangnan cat roof 0 253441 a9c6cc 88fff5 dive Alley Civet/Ink Splash
+bamboo ape bamboo 1 385132 90a944 c5f685 spin Bamboo Gibbon/Leaf Vortex
+sakura raccoon blossom 2 67302d ef9187 fff1be veil Cherry Tanuki/Mist Bomb
+ginkgo crane ginkgo 1 643331 f3ba2b fffbc4 fan Maidenhair Crane/Falling Fans
+aegean ram dome 5 e8dec6 2169ab 80edfc dash Blue Dome Ram/Marble Charge
+coral eel coral 0 2d8192 f58880 fde9b2 wave Reef Moray/Coral Ring
+nile lizard sun 5 66422c d59845 7bce8e fan Oasis Frill/Sand Veil
+travertine frog pool 0 287d91 71d5d6 f7f6cf leap Terrace Toad/Spring Burst
+salt flamingo glass 0 ad4057 ef8078 fde5ee dive Mirror Heron/Salt Reflection
+fjord narwhal frost 0 18384f 829cc6 c8fdff fan Frostbell Narwhal/Ice Chime
+shroom spider mushroom 4 312244 b4569b 9effb7 mine Spore Weaver/Spore Garden
+wisteria butterfly vine 4 413071 9b68db f8aaf9 fan Wisteria Moth/Wisteria Curtain
+whale shark tower 0 163553 2989b1 7ff7ff dash Songfin/Blue Wake
+mercury turtle crater 5 393d50 856653 a5f4ff leap Crater Tortoise/Meteor Drop
+venus dragonfly obsidian 2 2d1d38 d46329 ffc23b dash Obsidian Skimmer/Heat Trail
+mars lizard crystal 2 7c2921 c76036 54d9ff mine Rift Drake/Rift Eruption
+jupiter whale storm 1 723d3d d39469 fbd7aa spin Tempest Whale/Storm Eye
+saturn marten ring 3 965928 e0a044 97fffb wave Amber Marten/Ring Blade
+uranus ray frost 0 276598 48c7bf d1faff fan Tiltwing Ray/Slant Gale
+neptune snail spiral 0 0d2862 2068ac 7cfbf4 spin Tide Conch/Tide Spout
+pluto rabbit frost 0 abcef6 6675c2 f4caf2 leap Frostheart Hare/Icefall
+dream phoenix lotus 3 8d478f f68398 ffed7b fan Rainbow Phoenix/Starlit Bloom
+beijing lion roof 2 882629 e49a33 f9db64 wave Golden Suanni/Golden Roar
+chongqing pangolin bridge 5 394455 95887d ffab5f leap Mistbridge Pangolin/Cloud Vault
+guangzhou falcon vine 1 185347 57a662 ffd77c dive Banyan Falcon/Spiral Dive
+hangzhou butterfly lotus 0 305b6a 68ceae f59ba8 spin Silkwing/Ribbon Dance
+nanjing deer wall 5 465762 90948a f2b652 mine Rampart Qilin/Stone Court
+shanghai ray neon 3 252956 5684e5 ff69bc dash Neon Manta/Arc Glide
+shenzhen panther glass 3 266378 60c2b7 d4fcff dash Bay Panther/Mirror Sprint
+chicago heron sail 1 485674 84afd4 f0eee6 fan Steel Heron/Lake Wall
+las-vegas lizard neon 3 362444 a045a5 66f8fa wave Stardome Lizard/Flash Halo
+los-angeles wolf palm 1 764432 cf8e48 ffd584 spin Palm Coyote/Golden Circuit
+miami stork palm 0 a63c68 f58989 68ffd3 wave Pastel Stork/Breaker Dance
+new-orleans croc bell 3 423c35 9e602f eec84c wave Brass Crocodile/Syncopated Snap
+new-york falcon tower 3 29354d 8195b1 daedff dive Skyline Falcon/Vertical Drop
+san-francisco crab bridge 5 7d2829 e95433 ffac68 dash Cable Crab/Cable Pincer
+seattle marten pine 0 214245 548778 b3e6eb mine Rainspine Marten/Rain Needles
+australia kangaroo cliff 5 99412a e38643 69d5f2 leap Sunset Roo/Red Surge
+brazil python vine 4 18503a 53a641 ffcd3c spin Canopy Python/River Coil
+egypt beetle sun 5 293045 c78a2f 69e9db dive Sun Scarab/Star Sand
+iceland ram obsidian 2 343448 8e97b5 ff592b wave Basalt Ram/Thermal Shock
+india elephant lotus 0 757495 e7dcc6 ef749a spin Lotus Elephant/Monsoon
+japan raven maple 1 281c32 bf4029 ffc370 fan Maple Raven/Maple Gust
+kenya cheetah sun 2 55312a df8d27 ffd959 dash Solar Cheetah/Sun Sprint
+usa eagle cliff 1 483030 974529 fff7db dive Canyon Eagle/Sand Funnel
+china dragon wall 5 384653 779788 e3c381 mine Rampart Dragon/Great Wall
+france deer spire 3 49324b bf805e ffdf9e fan Ironbloom Stag/Star Antlers
+greece ram column 5 aebac3 39629c fbdf85 leap Marble Ram/Column Fall
+italy pegasus bridge 0 628695 b8d4dc fff4ce dash Moon Pegasus/Canal Blade
+mexico serpent sun 2 23625b 44ae84 ff9239 fan Solar Quetzal/Solar Disc
+peru alpaca steps 5 93482c d7ad79 fff0cd leap Cloud Alpaca/Terrace Echo
+switzerland lynx pine 0 546581 c8d7db 8edbff veil Glacier Lynx/Snow Pounce
+turkey camel dome 1 823c40 d89053 54c3cc spin Mosaic Camel/Sky Breath
+indonesia iguana obsidian 2 352830 ab4624 ffaa3e fan Caldera Iguana/Magma Tail
+morocco fox mosaic 5 875039 1b6fa9 ffe378 veil Glazed Fennec/Dune Mirage
+new-zealand kiwi fern 1 455339 76a063 e3ede4 dash Fern Kiwi/Fern Rush
+norway whale frost 0 153257 4c84a3 d6fdff wave Fjord Whale/Glacial Echo
+spain lizard mosaic 2 a4532c e39328 56d2c2 fan Mosaic Skink/Tiled Sun
+thailand serpent lotus 0 236c57 ecab32 fff4b9 dash Lotus Serpent/Water Scroll
+uae scorpion tower 5 632f24 e29742 fff2b8 mine Spire Scorpion/Mirage Sting
+united-kingdom raven clock 4 1d223a 665069 efb955 wave Clock Raven/Midnight Chime
+sandbar hermit spiral 5 90432e d6a25a ffeeac dash Foam Hermit/Shell Roll
+cape falcon cliff 1 394252 95725b f3e7cc dive Cape Kestrel/Low Swoop
+atoll puffer coral 0 285d79 ef9a4b fff0a2 wave Ring Puffer/Spine Bloom
+tile cat roof 5 243749 328189 f9df93 spin Tile Civet/Tile Roll
+finch songbird gold 1 8b4a24 e5a135 ffffce dive Eaves Finch/Eaves Dive
+shrimp shrimp coral 0 b53457 f69783 f4e4b3 mine Bubble Shrimp/Bubbles
+starfish starfish coral 0 c3464b fe9676 e3de7c spin Coral Star/Star Turn
+nectar bee flower 1 543532 f6bb31 fffac3 mine Pollen Bee/Pollen
+sprout rabbit leaf 5 417649 84be63 fcf4b8 leap Sprout Rabbit/Leaf Bounce
+foam crab cliff 0 8e4836 e9905e c2ecff dash Surf Crab/Crab Charge
+tern songbird sail 1 4a607d b3cfef eefaff dive Foam Tern/Skim
+mouse mouse grain 5 90512e d0a159 fbe799 spin Wheat Mouse/Grain Roll
+windmill dragonfly wheel 1 1a6c62 60cfa0 faec94 spin Windmill Dart/Spin
+stoat marten frost 0 4e6e99 b7dfea e6faff dash Snow Stoat/Frost Dash
+rime butterfly frost 0 2160ad 77bdfa fffffa veil Icewing/Frost Mist
+moss frog leaf 0 2e5437 7f9d3d d2ff7b leap Moss Frog/Moss Jump
+cone spider pine 4 663135 987047 b5ec71 mine Cone Spider/Webs
+dune lizard steps 5 a85834 c48653 ffe4aa dash Dune Skink/Sand Shift
+wasp bee sun 2 692423 d64d29 fdc258 dive Sand Wasp/Dart
+cloud whale storm 1 465f8c 99c3db ffe8c6 wave Cloud Calf/Cloud Crest
+luna butterfly ring 4 39294e 9e73ce ffcea6 fan Lunar Moth/Ring Dance

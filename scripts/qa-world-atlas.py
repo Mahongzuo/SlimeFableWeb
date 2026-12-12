@@ -5,10 +5,96 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 probe = "--probe" in sys.argv
+covers_only = "--covers-only" in sys.argv
 out = Path("qa/evidence/world-atlas") / ("probe" if probe else ".")
 out.mkdir(parents=True, exist_ok=True)
 base = sys.argv[1]
 errors = []
+
+if covers_only:
+    art = Path("public/atlas-art")
+    art.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(
+            channel="chrome", headless=True, args=["--ignore-gpu-blocklist", "--enable-unsafe-webgpu"]
+        )
+        for n in map(int, [x for x in sys.argv[2:] if x.isdigit()] or range(1, 6)):
+            specs = []
+            for f in sorted(Path("src/world-atlas/series/world-slices").glob(f"vol0{n}-*/regions/*/region.ts")):
+                data = json.JSONDecoder().raw_decode("{" + f.read_text(encoding="utf8").split("...{", 1)[1])[0]
+                specs.append(data)
+            specs.sort(key=lambda d: d["i"])
+            assert len(specs) == 8, (n, len(specs))
+            p = b.new_page(viewport=dict(width=1440, height=900))
+            p.add_init_script("Element.prototype.requestPointerLock=()=>Promise.resolve()")
+            p.on("pageerror", lambda exc: errors.append(str(exc)[:400]))
+            p.route(
+                "**/atlas-cover.html",
+                lambda route: route.fulfill(
+                    body='<style>html,body,iframe{margin:0;padding:0;width:1440px;height:900px;border:0;overflow:hidden}</style><iframe></iframe>',
+                    content_type="text/html",
+                ),
+            )
+            p.goto(base.rstrip("/") + "/atlas-cover.html", wait_until="domcontentloaded")
+            p.evaluate(
+                """async n => {
+                    const m = await import('/atlas/vol' + n + '.js');
+                    window.st = await m.mount(document.querySelector('iframe'), false);
+                }""",
+                n,
+            )
+            frame = p.frames[1]
+            # 1. Full disc overview framed generously for 16:10 volume cards.
+            disc_b64 = frame.evaluate(
+                """n => {
+                    const st = window.stage, c = st.camera;
+                    st.poseWedges(st.world.wedges, 20, true);
+                    c.position.set(0, n === 5 ? 6100 : 3850, n === 5 ? 5880 : 3720);
+                    c.up.set(0, 1, 0);
+                    c.lookAt(0, -140, 0);
+                    c.fov = 45;
+                    c.aspect = 1440 / 900;
+                    c.updateProjectionMatrix();
+                    st.world.forceShadow = true;
+                    st.drawFrame(20);
+                    const el = document.createElement('canvas');
+                    el.width = 960;
+                    el.height = 600;
+                    el.getContext('2d').drawImage(st.renderer.domElement, 0, 0, 960, 600);
+                    return el.toDataURL('image/webp', 0.90).split(',')[1];
+                }""",
+                n,
+            )
+            (art / f"{n}-disc.webp").write_bytes(base64.b64decode(disc_b64))
+            # 2. Clean landmark cover for each of the 8 regions at exact 16:10.
+            for spec in specs:
+                reg_b64 = frame.evaluate(
+                    """([n, spec]) => {
+                        const st = window.stage;
+                        st.camera.aspect = 1440 / 900;
+                        const v0 = n === 5 ? (st.views(spec.i).find(v => v?.p && v?.l) ?? null) : null;
+                        window.debugView({
+                            w: spec.i,
+                            p: v0 ? v0.p : spec.eye,
+                            l: v0 ? v0.l : spec.target,
+                            t: 20,
+                            fov: v0?.fov ?? 50,
+                        });
+                        const el = document.createElement('canvas');
+                        el.width = 960;
+                        el.height = 600;
+                        el.getContext('2d').drawImage(st.renderer.domElement, 0, 0, 960, 600);
+                        return el.toDataURL('image/webp', 0.90).split(',')[1];
+                    }""",
+                    [n, spec],
+                )
+                (art / f"{n}-{spec['i']}.webp").write_bytes(base64.b64decode(reg_b64))
+            print("covers vol", n, "OK", flush=True)
+            p.close()
+        b.close()
+    if errors:
+        raise AssertionError(errors[:3])
+    sys.exit(0)
 with sync_playwright() as pw:
     b = pw.chromium.launch(
         channel="chrome", headless=True, args=["--ignore-gpu-blocklist", "--enable-unsafe-webgpu"]
@@ -64,7 +150,7 @@ with sync_playwright() as pw:
 
         def cover(key, disc):
             data = e(
-                """disc=>{const st=a.stage,c=st.camera;if(disc){c.position.set(0,first.n===5?7400:4450,first.n===5?7450:4550);c.lookAt(0,-140,0);c.fov=50}a.watch(0);st.drawFrame(a.time);const el=document.createElement('canvas');el.width=640;el.height=400;el.getContext('2d').drawImage(st.renderer.domElement,0,0,640,400);return el.toDataURL('image/webp',.87)}""",
+                """disc=>{const st=a.stage,c=st.camera,prev=st.spectate;st.spectate=true;for(const m of a.models.values())m.root.visible=false;if(disc){st.poseWedges(st.world.wedges,20,true);c.position.set(0,first.n===5?6100:3850,first.n===5?5880:3720);c.up.set(0,1,0);c.lookAt(0,-140,0);c.fov=45;c.updateProjectionMatrix();st.world.forceShadow=true;st.drawFrame(20)}else{const v0=r.n===5?(st.views(r.i).find(v=>v?.p&&v?.l)??null):null;a.frame.contentWindow.debugView({w:r.i,p:v0?v0.p:r.eye,l:v0?v0.l:r.target,t:20,fov:v0?.fov??50})}const el=document.createElement('canvas');el.width=960;el.height=600;el.getContext('2d').drawImage(st.renderer.domElement,0,0,960,600);for(const m of a.models.values())m.root.visible=true;st.spectate=prev;return el.toDataURL('image/webp',.90)}""",
                 disc,
             )
             (art / f"{n}-{key}.webp").write_bytes(base64.b64decode(data.split(",")[1]))

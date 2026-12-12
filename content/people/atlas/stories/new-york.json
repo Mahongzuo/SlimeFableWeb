@@ -1,0 +1,177 @@
+{
+ "fitzgerald": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "菲茨杰拉德年轻时登上纽约哈莱姆阿波罗剧院舞台。听她用拟声即兴，声音也像一件乐器。",
+    "Fitzgerald appeared at Harlem’s Apollo Theater as a teenager. In scat improvisation, her voice takes the part of an instrument."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ella_Fitzgerald"
+  },
+  {
+   "title": [
+    "手中的乐器",
+    "The instrument"
+   ],
+   "text": [
+    "埃拉·菲茨杰拉德演奏过钢琴。",
+    "Ella Fitzgerald played piano."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q1768"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "埃拉·菲茨杰拉德获得过总统自由勋章。",
+    "Ella Fitzgerald received Presidential Medal of Freedom."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q1768"
+  }
+ ],
+ "edward-hopper": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "霍珀长期在纽约华盛顿广场附近生活作画。窗户的光能让一条熟悉的街显得陌生。",
+    "Hopper lived and worked near Washington Square for decades. Light from a window can transform a familiar street."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Edward_Hopper"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "爱德华·霍珀的代表作有House by a Road。",
+    "Edward Hopper’s notable works include House by a Road."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q203401"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "爱德华·霍珀曾在这里学习：帕森设计学院。",
+    "Edward Hopper studied at Parsons School of Design."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q203401"
+  }
+ ],
+ "james-baldwin": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "鲍德温在哈莱姆长大。他在小说与散文中一次次回到社区、家庭和身份问题。",
+    "Baldwin grew up in Harlem and returned to questions of neighbourhood, family and identity in fiction and essays."
+   ],
+   "source": "https://en.wikipedia.org/wiki/James_Baldwin"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "詹姆斯·鲍德温的代表作有山巔宏音。",
+    "James Baldwin’s notable works include Go Tell It on the Mountain."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q273210"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "詹姆斯·鲍德温曾在这里学习：新学院。",
+    "James Baldwin studied at The New School."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q273210"
+  }
+ ],
+ "jane-jacobs": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "雅各布斯从纽约格林尼治村街头观察城市。注意行人、小商店和临街窗户怎样相互联系。",
+    "Jacobs observed city life from Greenwich Village. Notice the connections between pedestrians, small shops and street-facing windows."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Jane_Jacobs"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "简·雅各布斯的代表作有美国大城市的死与生。",
+    "Jane Jacobs’s notable works include The Death and Life of Great American Cities."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q234335"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "简·雅各布斯曾在这里学习：Scranton High School。",
+    "Jane Jacobs studied at Scranton High School."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q234335"
+  }
+ ],
+ "martha-graham": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "格雷厄姆在纽约建立现代舞团。试着从一次呼吸开始看动作如何从躯干传向手臂。",
+    "Graham founded her modern dance company in New York. Watch how movement begins in the torso and travels into the arms."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Martha_Graham"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "玛莎·格雷厄姆曾在这里学习：蕭恩舞團及舞蹈學校。",
+    "Martha Graham studied at Denishawn School of Dancing and Related Arts."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q487604"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "玛莎·格雷厄姆获得过古根海姆奖。",
+    "Martha Graham received Guggenheim Fellowship."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q487604"
+  }
+ ]
+}

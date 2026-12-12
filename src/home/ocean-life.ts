@@ -1,3 +1,4 @@
+import { PelagicPool } from './pelagic';
 import {prepareStream} from './render/stream-warmup';
 import type {MarineModels} from './marine-models';
 import * as THREE from 'three';
@@ -81,10 +82,7 @@ export function pickSpeciesForDepth(depth: number, rand: () => number): MarineSp
 interface MarineActor {
   species: MarineSpeciesDef;
   group: THREE.Group;
-  tail?: THREE.Object3D;
-  leftWing?: THREE.Object3D;
-  rightWing?: THREE.Object3D;
-  bell?: THREE.Object3D;
+  pose?: (time: number) => void;
   simpond?: SimPondActorHandle;
   sourceFish?: ReturnType<MarineModels['fish']>;
   fleeBoost?: number;
@@ -112,196 +110,13 @@ function makeRng(seed: number) {
   };
 }
 
-/** Builds charming stylized multi-part 3D marine creatures (zero external assets required). */
-function buildCreatureMesh(species: MarineSpeciesDef): {
-  group: THREE.Group;
-  tail?: THREE.Object3D;
-  leftWing?: THREE.Object3D;
-  rightWing?: THREE.Object3D;
-  bell?: THREE.Object3D;
-} {
-  const g = new THREE.Group();
-  g.name = `marine-${species.id}`;
-  g.userData.walkThrough = true;
-
-  const mat = (hex: number, opts: {emissive?: number; emissiveIntensity?: number; transparent?: boolean; opacity?: number; roughness?: number} = {}) =>
-    new THREE.MeshStandardMaterial({
-      color: hex,
-      roughness: opts.roughness ?? 0.45,
-      metalness: 0.04,
-      emissive: opts.emissive ?? 0x000000,
-      emissiveIntensity: opts.emissiveIntensity ?? 0,
-      transparent: !!opts.transparent,
-      opacity: opts.opacity ?? 1,
-      depthWrite: !opts.transparent,
-    });
-
-  const add = (geo: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, parent: THREE.Object3D = g) => {
-    const mesh = new THREE.Mesh(geo, m);
-    mesh.position.set(x, y, z);
-    mesh.layers.set(1);
-    // Translucent sea life draws before the water surfaces so the refraction copy contains it
-    if ((m as THREE.MeshStandardMaterial).transparent) mesh.renderOrder = -30;
-    parent.add(mesh);
-    return mesh;
-  };
-
-  if (species.id === 'clownfish' || species.id === 'blue-tang') {
-    const isClown = species.id === 'clownfish';
-    const bodyCol = isClown ? 0xff7836 : 0x2d7ef7;
-    const accentCol = isClown ? 0xfff6e8 : 0xffdb4d;
-    const body = add(new THREE.SphereGeometry(0.24, 12, 8), mat(bodyCol));
-    body.scale.set(0.55, 0.78, 1.35);
-    // Decorative stripe or yellow dorsal accent
-    const band = add(new THREE.SphereGeometry(0.245, 10, 8), mat(accentCol), 0, isClown ? 0 : 0.08, isClown ? 0.02 : -0.05);
-    band.scale.set(isClown ? 0.58 : 0.30, isClown ? 0.80 : 0.55, isClown ? 0.34 : 0.85);
-    const tail = new THREE.Group();
-    tail.position.set(0, 0, -0.30);
-    g.add(tail);
-    const fin = add(new THREE.ConeGeometry(0.16, 0.28, 4), mat(isClown ? 0xff924c : 0xffdb4d), 0, 0, -0.10, tail);
-    fin.rotation.x = Math.PI / 2;
-    fin.scale.set(0.32, 1, 1);
-    for (const s of [-1, 1]) {
-      add(new THREE.SphereGeometry(0.032, 6, 6), mat(0x162229), s * 0.10, 0.05, 0.20);
-    }
-    return {group: g, tail};
-  }
-
-  if (species.id === 'sea-turtle') {
-    const shell = add(new THREE.SphereGeometry(0.42, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), mat(0x3f7f62, {roughness: 0.55}));
-    shell.scale.set(0.92, 0.55, 1.15);
-    const belly = add(new THREE.SphereGeometry(0.38, 10, 6), mat(0xd8cf9c), 0, -0.02, 0);
-    belly.scale.set(0.88, 0.20, 1.08);
-    const head = add(new THREE.SphereGeometry(0.14, 10, 8), mat(0x6da17e), 0, 0.04, 0.52);
-    head.scale.set(0.85, 0.80, 1.18);
-    for (const s of [-1, 1]) add(new THREE.SphereGeometry(0.026, 6, 6), mat(0x142024), s * 0.08, 0.08, 0.60);
-    const makeFlipper = (side: number) => {
-      const piv = new THREE.Group();
-      piv.position.set(side * 0.34, 0.02, 0.16);
-      const blade = add(new THREE.BoxGeometry(0.46, 0.05, 0.18), mat(0x5c9674), side * 0.20, 0, -0.04, piv);
-      blade.rotation.y = -side * 0.32;
-      g.add(piv);
-      return piv;
-    };
-    const leftWing = makeFlipper(-1);
-    const rightWing = makeFlipper(1);
-    // Rear flippers
-    for (const s of [-1, 1]) {
-      const rear = add(new THREE.BoxGeometry(0.22, 0.04, 0.12), mat(0x5c9674), s * 0.20, -0.02, -0.44);
-      rear.rotation.y = s * 0.45;
-    }
-    return {group: g, leftWing, rightWing};
-  }
-
-  if (species.id === 'moon-jelly' || species.id === 'abyss-jelly') {
-    const abyss = species.id === 'abyss-jelly';
-    const bellCol = abyss ? 0x57d4ff : 0xbde8ff;
-    const emiCol = abyss ? 0x1ea7ff : 0x6fd8ff;
-    const bell = new THREE.Group();
-    g.add(bell);
-    const dome = add(
-      new THREE.SphereGeometry(0.36, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.62),
-      mat(bellCol, {emissive: emiCol, emissiveIntensity: abyss ? 1.15 : 0.65, transparent: true, opacity: 0.76, roughness: 0.2}),
-      0, 0, 0, bell,
-    );
-    (dome.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
-    dome.scale.y = 0.78;
-    add(
-      new THREE.SphereGeometry(0.18, 10, 8),
-      mat(abyss ? 0xb47dff : 0xffc6e0, {emissive: abyss ? 0x8944ff : 0xff8bc4, emissiveIntensity: 0.9, transparent: true, opacity: 0.82}),
-      0, 0.04, 0, bell,
-    );
-    const tentMat = mat(abyss ? 0x88e6ff : 0xdbf4ff, {emissive: emiCol, emissiveIntensity: 0.65, transparent: true, opacity: 0.65});
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      add(new THREE.CylinderGeometry(0.014, 0.004, abyss ? 0.95 : 0.65, 5), tentMat, Math.cos(a) * 0.16, -(abyss ? 0.46 : 0.30), Math.sin(a) * 0.16, g);
-    }
-    return {group: g, bell};
-  }
-
-  if (species.id === 'manta-ray') {
-    const dark = mat(0x284966, {roughness: 0.4});
-    const pale = mat(0xcfe4ee, {roughness: 0.5});
-    const torso = add(new THREE.SphereGeometry(0.36, 12, 8), dark);
-    torso.scale.set(1.0, 0.24, 1.45);
-    const belly = add(new THREE.SphereGeometry(0.30, 10, 6), pale, 0, -0.05, 0.02);
-    belly.scale.set(0.95, 0.16, 1.3);
-    const makeWing = (side: number) => {
-      const piv = new THREE.Group();
-      piv.position.set(side * 0.25, 0, 0.05);
-      const wing = add(new THREE.ConeGeometry(0.45, 0.95, 4), dark, side * 0.42, 0, -0.04, piv);
-      wing.rotation.z = side * -Math.PI / 2;
-      wing.scale.set(0.20, 1.0, 1.15);
-      g.add(piv);
-      return piv;
-    };
-    const leftWing = makeWing(-1);
-    const rightWing = makeWing(1);
-    const tail = new THREE.Group();
-    tail.position.set(0, 0, -0.48);
-    g.add(tail);
-    const whip = add(new THREE.CylinderGeometry(0.025, 0.005, 0.85, 6), dark, 0, 0, -0.40, tail);
-    whip.rotation.x = Math.PI / 2;
-    return {group: g, tail, leftWing, rightWing};
-  }
-
-  if (species.id === 'reef-squid') {
-    const mantle = add(new THREE.ConeGeometry(0.16, 0.56, 10), mat(0xd888b8, {emissive: 0x6a2e68, emissiveIntensity: 0.55}), 0, 0, -0.10);
-    mantle.rotation.x = -Math.PI / 2;
-    const fin = add(new THREE.ConeGeometry(0.22, 0.22, 4), mat(0xf2a8d2, {emissive: 0x803875, emissiveIntensity: 0.45}), 0, 0, -0.32);
-    fin.rotation.x = -Math.PI / 2;
-    fin.scale.set(1.2, 1.0, 0.22);
-    const tail = new THREE.Group();
-    tail.position.set(0, 0, 0.16);
-    g.add(tail);
-    const armMat = mat(0xf0b2d6, {emissive: 0x6a3266, emissiveIntensity: 0.5});
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const arm = add(new THREE.CylinderGeometry(0.018, 0.006, 0.42, 5), armMat, Math.cos(a) * 0.06, Math.sin(a) * 0.06, 0.20, tail);
-      arm.rotation.x = Math.PI / 2;
-    }
-    return {group: g, tail};
-  }
-
-  if (species.id === 'oarfish') {
-    const body = add(new THREE.BoxGeometry(0.10, 0.24, 1.45), mat(0xb8dcff, {emissive: 0x3b86cc, emissiveIntensity: 0.65, roughness: 0.22}));
-    const crest = add(new THREE.BoxGeometry(0.04, 0.14, 1.38), mat(0xff6b7a, {emissive: 0xe63950, emissiveIntensity: 0.85}), 0, 0.16, -0.02);
-    void body; void crest;
-    const tail = new THREE.Group();
-    tail.position.set(0, 0, -0.72);
-    g.add(tail);
-    add(new THREE.BoxGeometry(0.06, 0.18, 0.72), mat(0xa8d4ff, {emissive: 0x3578bd, emissiveIntensity: 0.65}), 0, 0, -0.34, tail);
-    return {group: g, tail};
-  }
-
-  // Deep-sea bioluminescent lantern-fish
-  const body = add(new THREE.SphereGeometry(0.24, 12, 8), mat(0x1f3557, {emissive: 0x10284c, emissiveIntensity: 0.55}));
-  body.scale.set(0.75, 0.85, 1.25);
-  // Glowing stalk + golden lure orb!
-  const stalk = add(new THREE.CylinderGeometry(0.012, 0.012, 0.30, 5), mat(0x4a7ea8), 0, 0.20, 0.28);
-  stalk.rotation.x = 0.65;
-  add(new THREE.SphereGeometry(0.065, 10, 8), mat(0xfff08a, {emissive: 0xffd24d, emissiveIntensity: 2.2}), 0, 0.26, 0.42);
-  // Bioluminescent flank spots
-  for (const s of [-1, 1]) {
-    for (let k = 0; k < 3; k++) {
-      add(new THREE.SphereGeometry(0.026, 6, 6), mat(0x5ef2ff, {emissive: 0x35d9ff, emissiveIntensity: 1.8}), s * 0.17, -0.02, 0.12 - k * 0.12);
-    }
-  }
-  const tail = new THREE.Group();
-  tail.position.set(0, 0, -0.28);
-  g.add(tail);
-  const fin = add(new THREE.ConeGeometry(0.15, 0.26, 4), mat(0x3a6e99, {emissive: 0x1e4a73, emissiveIntensity: 0.6}), 0, 0, -0.10, tail);
-  fin.rotation.x = Math.PI / 2;
-  fin.scale.set(0.28, 1, 1);
-  return {group: g, tail};
-}
-
 /**
  * Manages both:
  * 1) Resident marine schools around the coastal shelf.
  * 2) Procedural depth-based marine creature spawning around the slime whenever diving underwater!
  */
 export class OceanLifeSystem {
+  private readonly gallery = new PelagicPool();
   readonly root: THREE.Group;
   private presetActors: MarineActor[] = [];
   private proceduralActors: MarineActor[] = [];
@@ -382,7 +197,7 @@ export class OceanLifeSystem {
     rand: () => number,
   ) {
     const useSource = species.id === 'blue-tang' && rand() < .55;
-    const built = useSource ? {group: new THREE.Group()} : buildCreatureMesh(species);
+    const built = useSource ? {group: new THREE.Group()} : this.gallery.acquire(species.id);
     const scale = species.scale[0] + rand() * (species.scale[1] - species.scale[0]);
     built.group.scale.setScalar(scale);
     built.group.position.set(x, y, z);
@@ -433,6 +248,7 @@ export class OceanLifeSystem {
    * depth-appropriate creatures within a ring around the slime's current water depth.
    */
   update(t: number, dt: number, slimePos: readonly [number, number, number] | null, isDiving: boolean, expansions: ExpandedTile[] = []) {
+    this.gallery.clock.value = t;
     if (isDiving && slimePos) {
       const slimeDepth = Math.max(0.4, SEA_LEVEL - slimePos[1]);
       // Recycle procedural creatures that drifted too far or no longer belong to this depth band
@@ -493,20 +309,13 @@ export class OceanLifeSystem {
         const y = Math.min(SEA_LEVEL - 0.55, a.baseY + bob);
         a.group.position.set(x, y, z);
 
+        a.pose?.(t + a.phase);
         if (isJelly) {
-          const pulse = 1 + 0.16 * Math.sin(t * 2.6 + a.phase);
-          if (a.bell) a.bell.scale.set(pulse, 1 / Math.sqrt(pulse), pulse);
           a.group.rotation.y = ang * 0.25;
         } else {
           const dx = -Math.sin(ang) * omega;
           const dz = Math.cos(ang) * omega;
           a.group.rotation.y = Math.atan2(dx, dz);
-          if (a.tail) a.tail.rotation.y = Math.sin(t * (5.5 + a.species.speed * 2.0) * speedMult + a.phase) * 0.45;
-          if (a.leftWing && a.rightWing) {
-            const flap = Math.sin(t * (a.species.id === 'manta-ray' ? 2.4 : 3.2) + a.phase) * 0.42;
-            a.leftWing.rotation.z = flap;
-            a.rightWing.rotation.z = -flap;
-          }
           if (a.simpond) {
             a.simpond.update(dt, (6.5 + a.species.speed * 2.2) * speedMult, 0.13 + (a.fleeBoost ?? 0) * 0.08);
           }
@@ -529,6 +338,8 @@ export class OceanLifeSystem {
 
   dispose() {
     for (const a of [...this.presetActors, ...this.proceduralActors]) { a.sourceFish?.dispose(); a.simpond?.dispose(); a.group.removeFromParent(); }
+    this.gallery.dispose();
+    this.proceduralActors.length = this.presetActors.length = 0;
     this.root.removeFromParent();
   }
 }

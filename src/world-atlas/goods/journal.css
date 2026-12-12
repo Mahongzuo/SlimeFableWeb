@@ -1,0 +1,13 @@
+.goods-shelf{padding:12px 3px;color:var(--ink,#46392c)}
+body:has(.dex:not(.hidden) .goods-shelf) .form-controls{visibility:hidden}
+.goods-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.goods-controls button[aria-pressed=true]{background:#416861;color:#fff}
+.goods-controls input,.goods-controls select{max-width:100%;padding:6px 8px;border:1px solid #aa9a80;border-radius:5px;background:#fff8ea;color:inherit;font:inherit}
+.goods-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.goods-card{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px;gap:3px;background:#fbf3e3;color:#46392c;border:1px solid #c7b795;border-radius:8px;cursor:pointer}
+.goods-card:disabled{color:#756b58;background:#eee7d8;cursor:default}.goods-card b{font-size:.91em}.goods-card small{font-size:.77em}
+.goods-icon{display:inline-block;width:74px;height:74px;background-image:url('/atlas-goods/servings.webp');background-size:1000% 2000%;border-radius:5px}
+.goods-detail{display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(165px,1fr);align-items:center;gap:17px;margin-top:12px}
+.goods-figure{background:#eee6d7;border:1px solid #ccbd9c;border-radius:10px;overflow:hidden}.goods-figure canvas{width:100%;height:clamp(155px,32vh,290px);display:block;touch-action:none;cursor:grab}.goods-figure canvas:active{cursor:grabbing}
+.goods-info p{margin:.55em 0}.goods-info h3{margin:.18em 0}.goods-info small,.goods-detail small{color:#41665e}.goods-info button:disabled{opacity:.55}
+@media(max-width:580px){.goods-detail{grid-template-columns:1fr;gap:8px}.goods-figure canvas{height:min(26dvh,195px)}.goods-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.goods-controls input{width:100%}}

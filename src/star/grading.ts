@@ -10,7 +10,7 @@ export const assetOf = (b: Site) => b.asset ?? (b.kind === '农田' ? 'farm-bed-
 export function footprint(b: Site) {
   const d = BUILD_ITEMS[assetOf(b) ?? ''],
     scale = b.scale ?? 1;
-  return { width: b.width ?? (d?.width ?? 2) * scale, depth: b.depth ?? (d?.depth ?? 2) * scale };
+  return { width: b.width ?? (d?.width ?? 2) * scale, depth: (b.depth ?? (d?.depth ?? 2) * scale)+(b.house&&!b.house.design.shape&&(b.house.design.porch||b.house.design.balcony)?2.9:0) };
 }
 
 // Intersect a radial ray with the building's tangent plane. A constant radius
@@ -99,4 +99,4 @@ export class GroundWorks {
 }
 
 export const gradeStamp = (sites: Site[]) =>
-  JSON.stringify(sites.map((b) => [b.kind, b.asset, b.n, b.yaw, b.scale, b.width, b.depth]));
+  JSON.stringify(sites.map((b) => [b.kind, b.asset, b.n, b.yaw, b.scale, b.width, b.depth, b.house?footprint(b).depth:null]));

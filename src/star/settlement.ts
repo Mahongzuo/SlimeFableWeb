@@ -1,9 +1,11 @@
+import {readHouse,houseId,type HouseData} from '../home/houses/design';
 import { animals, entries, daily, seeded, type Entry } from './species';
 import { planets, PlanetSurface, V, Y, align, type PlanetPreset } from './world';
 import { addItem, record, type LifeData } from '../life/state';
 import { beijingDay } from '../life/clock';
 import type { ModelParameters } from '../home/studio/model-catalog';
 export type Site = ModelParameters & {
+  house?:HouseData;
   id: string;
   name: string;
   kind: string;
@@ -61,6 +63,7 @@ function readSites(raw: unknown): Site[] {
     .filter(
       (b) =>
         b &&
+        (b.asset!==houseId||!!readHouse(b.house)) &&
         typeof b.id === 'string' &&
         /^[a-z0-9-]+$/i.test(b.id) &&
         typeof b.name === 'string' &&
@@ -91,8 +94,9 @@ function readSites(raw: unknown): Site[] {
         ridgeRise,
         wood,
         deck,
-        chimney,
+        chimney,house,
       }) => ({
+        ...(asset===houseId?{house:readHouse(house)}:{}),
         scale: Number.isFinite(scale) ? Math.min(4, Math.max(0.2, scale)) : 1,
         width: Number.isFinite(width) && width > 0 ? Math.min(64, width) : undefined,
         depth: Number.isFinite(depth) && depth > 0 ? Math.min(64, depth) : undefined,

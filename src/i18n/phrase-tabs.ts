@@ -50,6 +50,7 @@ addPhrases({
   '垂钓渔获': 'Fishing catch',
   '牧场伙伴': 'Pasture companions',
   '远海航运': 'Voyage',
+  '传送锚解锁': 'Travel beacon unlocked',
   '历史访客': 'History visitors',
   '深海探索': 'Deep-sea exploring',
   '图鉴里程碑': 'Journal milestone',

@@ -1,3 +1,8 @@
+import {medusa} from './pelagic-forms';
+import {abyss} from '../art/living/abyss';
+import {Atelier} from './islands/glass/holiday/fauna/studio';
+import {crab} from './islands/glass/holiday/fauna/reef';
+import {surface} from '../art/living/finish';
 import * as T from 'three';
 import { speciesById } from '../life/fish-species';
 
@@ -66,6 +71,27 @@ export function anglingFish(id: string, star: boolean) {
   const spec = speciesById.get(id),
     root = Object.assign(new T.Group(), {mouth:new T.Vector3(.49,-.012,0)});
   root.name = id;
+  if (id === 'fish-moon-jelly' || id === 'fish-squid' || id === 'fish-river-crab') {
+    const display = new T.Group();
+    root.add(display);
+    if (id === 'fish-moon-jelly') {
+      root.mouth.set(0, -.17, 0);
+      display.add(...medusa({value: 0}));
+      display.scale.setScalar(.72);
+    } else if (id === 'fish-squid') {
+      root.mouth.set(-.25, -.045, 0);
+      abyss(display, 'giant-squid', true)(.4, false);
+      display.rotation.y = -Math.PI / 2;
+      display.scale.setScalar(.86);
+    } else {
+      root.mouth.set(.27, -.035, 0);
+      crab(new Atelier(), display, 11, true)(0, false, false, false, false);
+      display.rotation.y = Math.PI / 2;
+      display.position.y = -.09;
+    }
+    root.traverse(o => o.layers.set(1));
+    return root;
+  }
   const oldColors: Record<string, [string, string]> = {
     'golden-trout': ['#b89939', '#f6d264'],
     'rainbow-trout': ['#5a8b7d', '#dc958f'],
@@ -136,6 +162,7 @@ export function anglingFish(id: string, star: boolean) {
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
   geo.setIndex(idx);
   geo.computeVertexNormals();
+  surface(bodyMat,'scales');
   root.add(new T.Mesh(geo, bodyMat));
   const finMat = new T.MeshStandardMaterial({ color: accent, roughness: 0.54, side: T.DoubleSide });
   const fin = (points: number[]) => {
@@ -254,39 +281,6 @@ export function anglingFish(id: string, star: boolean) {
           0.009,
           base,
         );
-  }
-  if (['fish-squid', 'fish-moon-jelly', 'fish-river-crab'].includes(id)) {
-    for (const part of [...root.children]) disposeFish(part);
-    const crab = id === 'fish-river-crab',
-      jelly = id === 'fish-moon-jelly';
-    root.mouth.set(crab ? .27 : jelly ? 0 : -.25, crab ? -.035 : jelly ? -.17 : -.045, 0);
-    const mat = new T.MeshStandardMaterial({
-      color: crab ? 0xb45f42 : jelly ? 0xd0adff : 0xd69baf,
-      roughness: 0.42,
-      transparent: jelly,
-      opacity: jelly ? 0.72 : 1,
-    });
-    const body = new T.Mesh(new T.SphereGeometry(1, 18, 12), mat);
-    body.scale.set(
-      crab ? 0.29 : jelly ? 0.28 : 0.38,
-      crab ? 0.11 : jelly ? 0.2 : 0.13,
-      crab ? 0.26 : jelly ? 0.28 : 0.13,
-    );
-    root.add(body);
-    for (let j = 0; j < (crab ? 8 : 10); j++) {
-      const a = (j * Math.PI * 2) / (crab ? 8 : 10),
-        x = Math.cos(a),
-        z = Math.sin(a);
-      const from = new T.Vector3(crab || jelly ? x * 0.18 : -0.2, -0.02, z * 0.11),
-        mid = new T.Vector3(crab || jelly ? x * 0.32 : -0.38, -0.06, z * 0.21);
-      const end = new T.Vector3(
-        crab ? x * 0.4 : jelly ? x * 0.24 : -0.65,
-        crab ? -0.14 : jelly ? -0.38 : -0.13,
-        z * (crab ? 0.41 : 0.21),
-      );
-      addRod(from, mid, 0.045, mat.color);
-      addRod(mid, end, 0.029, mat.color);
-    }
   }
   if (spec?.id.startsWith('fish-cove-') && spec.portrait) {
     const url = spec.portrait.replace('.png', '.json');

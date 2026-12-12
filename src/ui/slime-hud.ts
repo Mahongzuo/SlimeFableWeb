@@ -1,4 +1,5 @@
 import './slime-hud.css';
+import {tx} from '../i18n/locale';
 import {elementHandIcon, handIcon, type HandIconId} from './hand-icons';
 import type {SlimeCharacter} from '../slime/character';
 import {ELEMENT_ORDER,elements} from '../slime/elements';
@@ -123,7 +124,7 @@ export function mountSlimeHud(
       const slot = button.dataset.skill as SkillSlot;
       const skill = state.skills.find(s => s.slot === slot)!;
       const cooling = skill.cd > 0.05;
-      const tip = skill.name+'（'+skill.slot+'） · 冷却 '+skill.maxCd+' 秒'+(skill.energyCost?' · 能量 '+skill.energyCost:'');
+      const tip = skill.trial?tx('首次试招 · 免能量和冷却'):skill.name+'（'+skill.slot+'） · 冷却 '+skill.maxCd+' 秒'+(skill.energyCost?' · 能量 '+skill.energyCost:'');
       if (button.dataset.tip !== tip) { button.dataset.tip = tip; button.title = tip; }
       const iconKey = `${state.element}:${slot}`;
       if (icon.getAttribute('data-icon-key') !== iconKey) {
@@ -138,7 +139,7 @@ export function mountSlimeHud(
       button.classList.toggle('cooling',cooling);
       button.classList.toggle('ready',skill.ready);
       button.classList.toggle('ult-full',skill.slot === 'Q' && skill.ready);
-      if (skill.slot === 'Q') button.style.setProperty('--energy', Math.round(100*state.energy/state.maxEnergy)+'%');
+      if (skill.slot === 'Q') button.style.setProperty('--energy', skill.trial?'100%':Math.round(100*state.energy/state.maxEnergy)+'%');
       mask.style.setProperty('--cd-pct', cooling ? Math.round(100*skill.cd/skill.maxCd)+'%' : '0%');
       const cdText = cooling ? (skill.cd >= 10 ? String(Math.ceil(skill.cd)) : skill.cd.toFixed(1)) : '';
       if (mask.textContent !== cdText) mask.textContent = cdText;

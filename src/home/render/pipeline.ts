@@ -60,6 +60,9 @@ export interface PostProcessHook extends HomePassPlugin {
     sunDir: THREE.Vector3;
     daylight: number;
     fogDensity: number;
+    mist: number;
+    cloud: number;
+    weatherPressure?:number;
     rain: number;
     time: number;
     seaLevel?: number;
@@ -929,7 +932,7 @@ export class HomeRenderPipeline {
 
   render(
     dt: number,
-    env: {sunDir: THREE.Vector3; daylight: number; cloud: number; wind: number; fog: number; storminess: number; fogDensity: number; rain: number},
+    env: {sunDir: THREE.Vector3; daylight: number; cloud: number; wind: number; fog: number; storminess: number; fogDensity: number; rain: number; weatherPressure?:number},
     slime?: {inOcean?: boolean; render(pass: {color: THREE.Texture; depth: THREE.Texture; time: number; target?: THREE.WebGLRenderTarget}): void},
     reflectActor?: ((renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, target: THREE.WebGLRenderTarget) => void) | null,
   ) {
@@ -1061,6 +1064,8 @@ export class HomeRenderPipeline {
         sunDir: env.sunDir,
         daylight: env.daylight,
         fogDensity: env.fogDensity,
+        mist:env.fog, cloud:env.cloud,
+        weatherPressure:env.weatherPressure,
         rain: env.rain,
         time: this.time,
         seaLevel: inlandLevel ?? (camWave ? camWave.seaLevel + camWave.height : SEA_LEVEL),

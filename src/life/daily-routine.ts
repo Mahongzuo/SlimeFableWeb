@@ -161,12 +161,15 @@ export interface RoutineProgressEvent {
 }
 
 /** Records progress for any non-gate daily routine action. */
+// Observe successful gameplay even outside today's random tasks.
+export const routineListeners=new WeakMap<LifeData,(kind:RoutineActionKind)=>void>();
 export function recordRoutineAction(
   life: LifeData,
   kind: RoutineActionKind,
   amount = 1,
   day = beijingDay(),
 ): RoutineProgressEvent {
+  if(amount>0)routineListeners.get(life)?.(kind);
   const routine = ensureDailyRoutine(life, day);
   const completedTasks: DailyRoutineTask[] = [];
   let totalXp = 0;

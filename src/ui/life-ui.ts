@@ -1,3 +1,7 @@
+import {journal as holidayJournal} from '../home/islands/glass/holiday/journal';
+import {journal as ninthJournal,trackLabel} from '../world-atlas/ninth/deck';
+import {shadowJournal,journalTitle} from '../world-atlas/china/journal';
+import {SpecialtyJournal} from '../world-atlas/goods/journal';
 import type {SaveData} from '../game/save-codec';
 import {beijingDay} from '../life/clock';
 import {capacityProgress, changeShells, walletSummary} from '../life/shell-wallet';
@@ -31,7 +35,11 @@ import '../home/ecology/ecology.css';
 import {handIcon, iconFromLegacy} from './hand-icons';
 
 import {starJournal} from '../star/journal';
-export type JournalTab = 'space' | 'aliens' | 'home' | 'museum' | 'ranch' | 'artisan' | 'dex' | 'fish' | 'ecology';
+import {journal as whaleJournal,title as postTitle} from '../whale-post/journal';
+import {tx as journeyLabel} from '../i18n/locale';
+import {MonsterJournal} from '../invasion/journal';
+import {wildTitle} from '../invasion/species';
+export type JournalTab = 'wild' | 'journey' | 'whale' | 'shadows' | 'ninth' | 'specialty' | 'space' | 'aliens' | 'home' | 'museum' | 'ranch' | 'artisan' | 'dex' | 'fish' | 'ecology';
 type DexFilter = 'all' | 'found' | 'missing';
 
 export interface LifeUIContext {
@@ -51,10 +59,13 @@ export class LifeUI {
   private root: HTMLElement;
   private coins: HTMLElement;
   private fish: HTMLElement;
+  journey?:(el:HTMLElement)=>void;
+  private wildJournal=new MonsterJournal();
   private dexTab: JournalTab = 'home';
   private dexFilter: DexFilter = 'all';
   private dexSearch = '';
   private ecologyFilter = '';
+  private specialtyJournal=new SpecialtyJournal();
   private currentLife: LifeData | null = null;
   private currentDayKey = beijingDay();
   private ctxInfo: LifeUIContext = {
@@ -245,7 +256,7 @@ export class LifeUI {
     const el = this.root.querySelector('.dex') as HTMLElement;
     overlay.classList.toggle('hidden', !life);
     el.classList.toggle('hidden', !life);
-    if (!life) return;
+    if (!life){this.wildJournal.close();this.specialtyJournal.close(); return;}
     this.renderDex();
   }
 
@@ -292,6 +303,7 @@ export class LifeUI {
   }
 
   private renderDex() {
+    this.wildJournal.close();this.specialtyJournal.close();
     const life = this.currentLife;
     if (!life) return;
     const el = this.root.querySelector('.dex') as HTMLElement;
@@ -304,6 +316,8 @@ export class LifeUI {
     const tapes = `<i class="wc-tape t-tl" aria-hidden="true"></i><i class="wc-tape t-br t-ochre" aria-hidden="true"></i>`;
     const header = `${tapes}<header>
       <div class="dex-tabs">
+        <button data-i18n-skip class="d-tab ${this.dexTab==='journey'?'on':''}" data-dextab="journey">✦ ${journeyLabel('我的旅程')}</button>
+        <button data-i18n-skip class="d-tab ${this.dexTab==='whale'?'on':''}" data-dextab="whale">✧ ${postTitle()}</button>
         <button class="d-tab" data-swatch="ochre" data-people>${handIcon('people', {size: 15})} 历史人物</button>
         <button class="d-tab ${this.dexTab === 'home' ? 'on' : ''}" data-swatch="teal" data-dextab="home">${handIcon('home', {size: 15})} 今日日常</button>
         <button class="d-tab ${this.dexTab === 'museum' ? 'on' : ''}" data-swatch="ochre" data-dextab="museum">${handIcon('museum', {size: 15})} 时光博物苑</button>
@@ -311,12 +325,22 @@ export class LifeUI {
         <button class="d-tab ${this.dexTab === 'artisan' ? 'on' : ''}" data-swatch="terra" data-dextab="artisan">${handIcon('artisan', {size: 15})} 工坊集市</button>
         <button class="d-tab ${this.dexTab === 'fish' ? 'on' : ''}" data-swatch="teal" data-dextab="fish">${handIcon('fish', {size: 15})} 凝露鱼谱</button>
         <button class="d-tab ${this.dexTab === 'ecology' ? 'on' : ''}" data-swatch="sage" data-dextab="ecology">${handIcon('ecology', {size: 15})} 生态观察</button>
+        <button data-i18n-skip class="d-tab ${this.dexTab==='wild'?'on':''}" data-dextab="wild">✧ ${wildTitle()}</button>
+        <button data-i18n-skip class="d-tab ${this.dexTab==='ninth'?'on':''}" data-dextab="ninth">♫ ${trackLabel()}</button>
+        <button class="d-tab ${this.dexTab==='shadows'?'on':''}" data-dextab="shadows">◈ ${journalTitle()}</button>
+        <button class="d-tab ${this.dexTab==='specialty'?'on':''}" data-dextab="specialty">◆ 五卷风物</button>
         <button class="d-tab ${this.dexTab==='space'?'on':''}" data-dextab="space">✦ 星球采集物</button><button class="d-tab ${this.dexTab==='aliens'?'on':''}" data-dextab="aliens">✧ 星球生物</button>
         <button class="d-tab ${this.dexTab === 'dex' ? 'on' : ''}" data-swatch="terra" data-dextab="dex">${handIcon('codex', {size: 15})} 全图鉴</button>
       </div>
       <div class="dex-meta"><span>Lv.${home.level} · ${shellSm} ${life.coins} · <span class="key">B</span> 合上</span><button type="button" class="close dex-close" data-dex-close aria-label="合上手账">✕</button></div>
     </header>`;
 
+    if(this.dexTab==='journey'){el.innerHTML=header;this.journey?.(el);return;}
+    if(this.dexTab==='wild'){el.innerHTML=header;this.wildJournal.mount(el,life,()=>this.ctxInfo.onMutate(),()=>this.ctxInfo.onRequestClose?.());return;}
+    if(this.dexTab==='ninth'){el.innerHTML=header;ninthJournal(el,saveData.worldAtlas,life,()=>this.ctxInfo.onMutate());return;}
+    if(this.dexTab==='shadows'){el.innerHTML=header;shadowJournal(el,saveData.worldAtlas);return;}
+    if(this.dexTab==='whale'){el.innerHTML=header;whaleJournal(el,life);return;}
+    if(this.dexTab==='specialty'){el.innerHTML=header;this.specialtyJournal.mount(el,life,()=>{this.ctxInfo.onMutate();this.refresh(life);});return;}
     if(this.dexTab==='space'||this.dexTab==='aliens'){el.innerHTML=header;starJournal(el,life,this.dexTab==='aliens');return}
     if (this.dexTab === 'ecology') {
       const tracked = trackedEcology(), count = ecologyCatalog.filter(s => ecologySeen(life, s)).length;
@@ -328,7 +352,7 @@ export class LifeUI {
         </li>`).join('');
         return `<section data-ecology-group><h3>${label} <small>${seen} / ${list.length}</small></h3><ul>${entries}</ul></section>`;
       }).join('');
-      el.innerHTML = header + `<div class="ecology-list"><h3>群岛生态观察 <small>${count} / ${ecologyCatalog.length} · 首次发现 +2 ${shellSm}</small></h3>
+      el.innerHTML = header + `<div class="ecology-list">${holidayJournal(life)}<h3>群岛生态观察 <small>${count} / ${ecologyCatalog.length} · 首次发现 +2 ${shellSm}</small></h3>
         <p>选择追踪，沿方位与距离指引找到动物。靠近并在画面中观察片刻即可记入手账。</p>
         <label>查找动物或栖息地 <input type="search" data-ecology-search></label>
         <p data-ecology-empty hidden>没有找到匹配的动物。</p>${groups}
@@ -565,7 +589,7 @@ export class LifeUI {
 
     const overviewHtml = this.dexTab === 'dex' ? (() => {
       const ov = codexOverview(saveData);
-      const catsHtml = ov.categories.map(c => `<div class="codex-cat">${c.id==='space'||c.id==='aliens'?'<button data-dextab="'+c.id+'">查看图鉴</button>':''}
+      const catsHtml = ov.categories.map(c => `<div class="codex-cat">${c.id==='wild'||c.id==='space'||c.id==='aliens'||c.id==='specialty'?'<button data-dextab="'+c.id+'">查看图鉴</button>':''}
         <div class="cc-top"><span>${iconFromLegacy(c.icon, {size: 15})} ${c.name}</span><b>${c.found}/${c.total}</b></div>
         <div class="bar-track"><i style="width:${c.percent}%"></i></div>
       </div>`).join('');

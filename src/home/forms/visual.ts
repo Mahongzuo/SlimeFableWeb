@@ -95,7 +95,7 @@ export class FormActor {
     [this.root,this.fxRoot,this.trailsRoot].forEach(detailLayer);
     this.root.name='幻形 · '+files[id];
     this.root.add(this.recoilPivot);
-    this.rig=makeActor(assetClone(asset),this.recoilPivot,id==='phoebe');
+    this.rig=makeActor(assetClone(asset),this.recoilPivot,id==='phoebe',host.daylight);
     this.locomotion=new FormLocomotion(this.rig.root,this.rig.model,asset.scene,asset.animations);
     this.headTop=this.rig.model.getObjectByName('mixamorigHeadTop_End');
     if(id!=='florolo')this.stroke=comboMotion(this.rig.model,id);
@@ -396,7 +396,7 @@ export class FormVisuals {
   private sound=duelAudio((ctx:AudioContext)=>output(ctx,'effects'));
   private unlock=()=>{if(typeof AudioContext!=='undefined')this.sound.unlock();};
   private disposed=false;
-  constructor(readonly scene:T.Scene,private camera:T.Camera,readonly renderer?:T.WebGLRenderer){
+  constructor(readonly scene:T.Scene,private camera:T.Camera,readonly renderer?:T.WebGLRenderer,readonly daylight={value:1}){
     window.addEventListener('pointerdown',this.unlock,{once:true});
     window.addEventListener('keydown',this.unlock,{once:true});
   }
@@ -423,7 +423,7 @@ export class FormVisuals {
   async makeShot(){
     const [bell,guardian,phoebe]=await Promise.all([this.load('bell'),this.load('guardian'),this.load('phoebe')]);
     const shot=await createBellfallShot({scene:this.scene,camera:this.camera},assetClone(bell),assetClone(guardian),assetClone(phoebe));
-    applyCharacterNPR(shot.objects.Duelist,true);
+    applyCharacterNPR(shot.objects.Duelist,true,this.daylight);
     detailLayer(shot.scene);
     return shot;
   }

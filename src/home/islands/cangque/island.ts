@@ -1,3 +1,4 @@
+import {snowFinish} from '../../../world/snow/finish';
 import * as T from 'three';
 import {IslandHorizon} from '../horizon';
 
@@ -79,6 +80,7 @@ export class CangqueIsland implements IslandMagicSite{
     this.shadows=shadows;
     const surfaces=await islandSurfaces(this.mask,signal,this.ctx.U.uDaylight,this.ctx,shadows);
     if(signal.aborted){surfaces.dispose();return;}
+    snowFinish(surfaces.main,false,'id<32.&&id!=7.');snowFinish(surfaces.mountain);
     this.skyline.bind(surfaces.main);this.skyline.bind(surfaces.mountain);
     this.surfaces=surfaces;this.material=surfaces.main;
     const [count,numIndices]=new Uint32Array(far,0,2);

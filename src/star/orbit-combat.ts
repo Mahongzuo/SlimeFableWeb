@@ -173,8 +173,14 @@ export class OrbitCombat {
         wave: noop,
       },
     };
+    w.onDashStart = () => this.actor.onDashStart?.();
     this.forms = new IslandForms({
       spherical: true,
+      echoFrame: () => t.body ? {
+        surface: t.body.actor.geometry,
+        offset: this.local(g.point(w.n,w.alt)),
+        rotation: this.scene.quaternion.clone().invert().multiply(w.q),
+      } : undefined,
       surfaceUp: (p) => this.normal(p.x, p.z).applyQuaternion(this.scene.quaternion.clone().invert()),
       slime: this.actor,
       scene: this.scene,
@@ -346,7 +352,9 @@ export class OrbitCombat {
       t = f.t,
       a = this.actor,
       c = this.forms.combat;
-    if (!this.forms.busy && this.local(f.g.point(w.n, w.alt)).length() > Math.min(9, f.g.r * 0.15)) this.anchor();
+    const wild=(window as any).__game.wild;
+    if(wild.dialog.open)return;
+    if (!wild.busy&&!this.forms.busy && this.local(f.g.point(w.n, w.alt)).length() > Math.min(9, f.g.r * 0.15)) this.anchor();
     const p = this.local(f.g.point(w.n, w.alt)),
       q = this.scene.quaternion.clone().invert(),
       dir = new V(Math.sin(w.heading), 0, Math.cos(w.heading)).applyQuaternion(w.q).applyQuaternion(q);
@@ -373,6 +381,7 @@ export class OrbitCombat {
     if (swing.lunge) w.advance(Math.sin(w.heading) * swing.lunge, Math.cos(w.heading) * swing.lunge);
     this.forms.prepare(dt);
     this.forms.update(dt);
+    wild.frame(dt,f.g.p.id,this.forms,this);
     if (c.active) this.forms.controls.positionOpponent(50, 18);
     const end = new V(...a.position);
     if (end.distanceTo(p) > 0.001) {
@@ -399,6 +408,8 @@ export class OrbitCombat {
     this.slashes?.dispose();
     this.abort.abort();
     this.f.t.slime.islandSkills = this.oldSkills;
+    (window as any).__game.wild?.reset();
+    this.f.w.onDashStart = undefined;
     this.forms.dispose();
     this.scene.removeFromParent();
     this.effects.forEach((e) => disposePieces(e.node));

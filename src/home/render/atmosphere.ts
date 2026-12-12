@@ -1,3 +1,4 @@
+import {atmosphereWeather} from '../../world/weather/air.mjs';
 import {marineHorizon} from './marine-horizon';
 import {SEA_LEVEL} from '../layout';
 import * as THREE from 'three';
@@ -283,6 +284,8 @@ uniform vec3 uSunDir;
 uniform float uDaylight;
 uniform float uTwilight;
 uniform float uCloudAmount;
+uniform float uRainbow;
+${atmosphereWeather}
 uniform float uStorminess;
 uniform float uDrift;
 uniform float uSkyScale;
@@ -382,6 +385,11 @@ void main() {
     sky = sky * cloud.a + cloud.rgb;
   }
 
+  if(uRainbow>.002){
+    vec3 arc=rainArc(d,sunDir);
+    float energy=clamp(dot(sky,vec3(.21,.72,.07)),.32,2.);
+    sky=sky*(1.-.16*max(max(arc.r,arc.g),arc.b)*uRainbow)+arc*energy*.85*uRainbow;
+  }
   // Continue the sea behind the finite wave mesh. The angular dip changes
   // with eye height on a sphere of Earth radius, independent of draw distance.
   if(d.y<.045){
@@ -492,7 +500,7 @@ export class PhysicalAtmosphere {
         uSunDir: {value: new THREE.Vector3(0.4, 0.7, 0.5).normalize()},
         uDaylight: {value: 1},
         uTwilight: {value: 0},
-        uCloudAmount: {value: 0.15},
+        uCloudAmount: {value: 0.15}, uRainbow:{value:0},
         uStorminess: {value: 0},
         uDrift: {value: 0},
         uSkyScale: {value: params.skyLuminanceScale},

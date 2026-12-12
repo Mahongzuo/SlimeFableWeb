@@ -27,6 +27,25 @@ const rings = `
    }
  }
 `;
+
+// Composite the planar mirror reflection of the live slime body into the disc water reflection.
+const actorReflectionSample = `
+  float actorReflBoost = 0.0;
+  if (uActorReflOn > 0.5) {
+    float yMatch = smoothstep(0.55, 0.06, abs(vW.y - uActorReflY));
+    if (yMatch > 0.001) {
+      vec2 rUv = clamp(uv + N.xz * 0.026 / (1.0 + dist * 0.045), vec2(0.002), vec2(0.998));
+      vec4 aRefl = texture(uActorRefl, rUv);
+      float aCov = smoothstep(0.15, 0.62, aRefl.a) * yMatch;
+      if (aCov > 0.005) {
+        vec3 aCol = aRefl.rgb / max(aRefl.a, 0.15);
+        refl = mix(refl, aCol, clamp(aCov, 0.0, 1.0));
+        actorReflBoost = 0.42 * aCov * smoothstep(26.0, 4.0, dist);
+      }
+    }
+  }
+`;
+
 const optics = `
 uniform sampler2D atlasDepth;
 uniform mat4 atlasInv, atlasWorld;
@@ -53,7 +72,33 @@ vec3 submerged(vec3 col,vec2 sampleUv,float uUnderwater){
  return col;
 }`;
 
-export function waterEffects(stage: any, s: SlimeCharacter, ctx: any, cam: any) {
+const PROBE_OFFSETS: readonly [number, number][] = [
+  [0, 0],
+  [2.5, 0],
+  [-2.5, 0],
+  [0, 2.5],
+  [0, -2.5],
+  [6, 0],
+  [-6, 0],
+  [0, 6],
+  [0, -6],
+  [5, 5],
+  [-5, 5],
+  [5, -5],
+  [-5, -5],
+  [12, 0],
+  [-12, 0],
+  [0, 12],
+  [0, -12],
+];
+
+export function waterEffects(
+  stage: any,
+  s: SlimeCharacter,
+  ctx: any,
+  cam: any,
+  renderMirror?: (target: any, planeY: number) => boolean,
+) {
   const { T, pipeline, G } = stage,
     scene = new Host.Scene();
   const bubbles = diveBubbles(scene);
@@ -71,17 +116,30 @@ export function waterEffects(stage: any, s: SlimeCharacter, ctx: any, cam: any) 
     waterWaves: { events, cursor: 0 },
   });
   const waves = events.map(() => new T.Vector4());
+  const reflRT = new T.WebGLRenderTarget(1, 1, {
+    type: T.HalfFloatType,
+    depthBuffer: true,
+    minFilter: T.LinearFilter,
+    magFilter: T.LinearFilter,
+  });
   const contact = {
     uContactWave: { value: waves },
     uContactCenter: { value: new T.Vector3() },
     uContactTime: time,
     uContactOn: { value: 0 },
+    uActorRefl: { value: reflRT.texture },
+    uActorReflY: { value: 0 },
+    uActorReflOn: { value: 0 },
   };
   for (const m of stage.world.water.mats.values()) {
     Object.assign(m.uniforms, contact);
-    m.fragmentShader =
+    let waterFs =
       'uniform vec4 uContactWave[8];uniform vec3 uContactCenter;uniform float uContactTime,uContactOn;\n' +
+      'uniform sampler2D uActorRefl;uniform float uActorReflY,uActorReflOn;\n' +
       insert(m.fragmentShader, 'float flatten =', rings + '\n float flatten =');
+    waterFs = insert(waterFs, 'float NoV = clamp(dot(N, V), 0.0, 1.0);', actorReflectionSample + '\n  float NoV = clamp(dot(N, V), 0.0, 1.0);');
+    waterFs = insert(waterFs, 'F = mix(F, 1.0, uMirror);', 'F = max(mix(F, 1.0, uMirror), actorReflBoost);');
+    m.fragmentShader = waterFs;
     m.needsUpdate = true;
   }
   const caustics = new T.TextureLoader().load(new URL('ocean/caustics.png', document.baseURI).href);
@@ -113,12 +171,49 @@ export function waterEffects(stage: any, s: SlimeCharacter, ctx: any, cam: any) 
   }
   post.fragmentShader = fs;
   post.needsUpdate = true;
+
+  function nearbyWaterLevel(): number | null {
+    const [sx, sy, sz] = s.position;
+    let best: number | null = null;
+    let bestDelta = Infinity;
+    for (const [ox, oz] of PROBE_OFFSETS) {
+      const h = s.world.fluid(sx + ox, sz + oz);
+      if (h === null) continue;
+      if (sy < h - 1.2 || sy > h + 9.5) continue;
+      const delta = Math.abs(sy - h) + Math.hypot(ox, oz) * 0.08;
+      if (delta < bestDelta) {
+        bestDelta = delta;
+        best = h;
+      }
+    }
+    return best;
+  }
+
+  pipeline.beforeWater = () => {
+    if (!renderMirror || stage.spectate || s.humanoid) {
+      contact.uActorReflOn.value = 0;
+      return;
+    }
+    const level = nearbyWaterLevel();
+    if (level === null || ctx.camera.position.y <= level + 0.06) {
+      contact.uActorReflOn.value = 0;
+      return;
+    }
+    const rw = Math.max(1, Math.round(pipeline.w * 0.5));
+    const rh = Math.max(1, Math.round(pipeline.h * 0.5));
+    if (reflRT.width !== rw || reflRT.height !== rh) reflRT.setSize(rw, rh);
+    const drawn = renderMirror(reflRT, level);
+    contact.uActorReflY.value = level;
+    contact.uActorReflOn.value = drawn ? 1 : 0;
+  };
+
   const v = new T.Vector3();
   let last = 0;
   function reset() {
     fx.reset();
     bubbles.reset();
     for (const e of events) e.w = 0;
+    contact.uActorReflOn.value = 0;
     last = 0;
   }
   return {
@@ -162,9 +257,11 @@ export function waterEffects(stage: any, s: SlimeCharacter, ctx: any, cam: any) 
       cam.layers.disable(1);
     },
     hide() {
-      u.atlasWet.value = contact.uContactOn.value = 0;
+      u.atlasWet.value = contact.uContactOn.value = contact.uActorReflOn.value = 0;
     },
     dispose() {
+      pipeline.beforeWater = undefined;
+      reflRT.dispose();
       caustics.dispose();
       scene.traverse((o: any) => {
         o.geometry?.dispose();

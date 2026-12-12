@@ -1,3 +1,4 @@
+import {applyDelta,type SnowDelta} from '../world/snow/field';
 import {SlimeSolver} from './solver';
 import {SurfaceBuilder} from './surface';
 import {Box,FrameInput,MeshFrame,Vec} from './types';
@@ -10,12 +11,14 @@ let accumulator=0,lastGeneration=-1;
 type WorkerMsg=
   | {terrainWindow:WorldDefinition}
   | {input:FrameInput;world?:WorldDefinition;recycle?:Pick<MeshFrame,'positions'|'normals'|'slots'>}
+  | {snowDelta:SnowDelta}
   | {magicFloor:MagicFloor}
   | {boxUpdate:{index:number;min:Vec;max:Vec}}
   | {dynamicBoxes:Box[]}
   | {dynamicSurfaces:{surfaces:GroundSurface[];fluids?:FluidVolume[];bounds?:{min:Vec;max:Vec}}};
 self.onmessage=(event:MessageEvent<WorkerMsg>)=>{
  try{
+  if('snowDelta' in event.data){const d=solver.world.definition;d.snow=applyDelta(d.snow,event.data.snowDelta);return;}
   if('magicFloor' in event.data){solver.world.definition.magicFloor=event.data.magicFloor;return;}
   if('boxUpdate' in event.data){
    const {index,min,max}=event.data.boxUpdate;

@@ -1,3 +1,4 @@
+import {snowFinish} from '../../../world/snow/finish';
 import * as T from 'three';
 import {SEA_LEVEL} from '../../layout';
 import {mountainMaterial} from '../cangque/mountain-material';
@@ -151,7 +152,7 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
      }
      #include <opaque_fragment>`);
  };
- return main;
+ return layer==='plant'?main:snowFinish(main);
  }
  const land=surfaceMaterial('terrain'),plant=surfaceMaterial('plant');
  const main=[...Array.from({length:7},(_,family)=>surfaceMaterial('solid',family)),land];

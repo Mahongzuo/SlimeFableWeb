@@ -117,3 +117,24 @@ body:has(#build-ui .studio-dock:not(.hidden)) #life-ui .coins{visibility:hidden}
   #build-ui .studio-map-open .studio-order h3{font-size:15px}
   #build-ui .studio-map-open .studio-order p,#build-ui .studio-map-open .studio-order small{font-size:10px}
 }
+
+#build-ui:has(.house-workshop) .build-dock{display:none!important}
+#build-ui .house-workshop,.house-guide{background:#fcf6e7;color:#403a30;border:2px solid #68563d;border-radius:18px;box-shadow:0 10px 32px #23362a44;font:600 13px/1.45 var(--sans);padding:12px;pointer-events:auto}
+#build-ui .house-workshop{position:fixed;right:14px;top:16px;z-index:30;width:min(336px,44vw);max-height:calc(100dvh - 32px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.house-workshop header,.house-workshop nav,.house-workshop label{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.house-workshop strong{font:900 20px var(--serif);color:#245f57;margin-right:auto}
+.house-workshop button,.house-guide button,.house-workshop input,.house-workshop select{font:inherit;color:inherit;background:#fffdf6;border:1px solid #96846b;border-radius:8px;min-height:30px;cursor:pointer;padding:4px 7px;margin:2px}
+.house-workshop button.chosen,.house-workshop button:hover,.house-guide button{background:#23665e;color:white}
+.house-workshop button[data-op=confirm]{width:100%;font-size:15px}
+.house-workshop .problem{color:#a23621}
+.house-workshop article,.house-guide{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.house-workshop article{min-height:95px;border-block:1px dashed #a79576;padding-block:5px}
+.house-workshop nav button{flex:1}
+.house-workshop output{color:#24695e}
+.hw-fields{display:grid;grid-template-columns:1fr 34px;gap:3px}
+.hw-fields input:not([type=checkbox]),.hw-fields select{width:48%;box-sizing:border-box;min-width:55px}
+.house-workshop canvas{display:block;position:static;width:100%;height:auto;background:#dbebdf}
+.house-guide{width:min(88vw,420px);max-height:78dvh;line-height:1.75}
+.house-guide::backdrop{background:#15292388}
+@media(max-aspect-ratio:1/1){#build-ui .house-workshop{width:calc(100vw - 12px);max-height:51dvh;left:6px;top:auto;bottom:5px;gap:2px;padding:7px}.house-workshop header strong{font-size:15px}}
+@media(max-height:510px){#build-ui .house-workshop{top:4px;right:4px;max-height:calc(100dvh - 8px);padding:6px;gap:0;font-size:11px}.house-workshop button{padding:2px 5px;min-height:24px}}

@@ -3,7 +3,9 @@ import {openStation} from '../meadow/panel';
 import * as T from 'three';
 import type { StarTravel } from './travel';
 import { V, Y, align, clamp } from './world';
-import { collect, contents, landmarks, offset, rollover, village, type Site } from './settlement';
+import {cycle} from '../invasion/book';
+import {l} from '../invasion/species';
+import { space,collect, contents, landmarks, offset, rollover, village, type Site } from './settlement';
 import { specimen, part, disposePieces } from './specimen';
 import { ensureHome } from '../life/state';
 import { giftStarterSeeds } from '../life/farming';
@@ -20,7 +22,10 @@ import { createStudioVisual } from '../home/studio/models';
 import { StationUI } from './stations';
 import { OrbitCombat } from './orbit-combat';
 import { treeStage, fruitReady } from '../life/orchard';
+import {houseVisual} from '../home/houses/visual';
+import {planetRooms} from '../home/houses/planet';
 export class Field {
+  private houses:ReturnType<typeof planetRooms>[]=[];
   root = new T.Group();
   trail = new T.InstancedMesh(new T.OctahedronGeometry(0.105), new T.MeshBasicMaterial({ color: 0xffcf52 }), 24);
   nextTrail = 0;
@@ -46,6 +51,18 @@ export class Field {
     mood: () => {},
     toast: (msg: string) => this.say(msg),
   };
+  wildSite?:Site;
+  wildDate='';
+  planWild(){
+    this.wildDate=beijingDay();
+    const candidates:InstanceType<typeof V>[]=[];
+    for(const radius of [4.5,3,2])for(let i=0;i<800&&candidates.length<3;i++){
+      const n=new V().setFromSphericalCoords(1,.26+i*.0029,i*2.39996);
+      if(!this.g.blocked(n)&&space(this.g,n,radius,this.sites)&&candidates.every(v=>v.distanceTo(n)*this.g.r>8))candidates.push(n);
+    }
+    const n=candidates[cycle(this.wildDate)%candidates.length];
+    this.wildSite=n?{id:'wild-'+this.g.p.id,kind:l('入侵','Incursion'),name:(window as any).__game.wild.title(this.g.p.id),n:n.toArray()}:undefined;
+  }
   fight: OrbitCombat;
   pet: any;
   petN: any;
@@ -93,9 +110,16 @@ export class Field {
       openSeedPicker: (_, pick) => this.builder.seeds(pick),
     });
     this.farms.update(0, this.farmPlayer);
+    this.g.rooms=(n,alt)=>{
+      let floor=-Infinity,ceiling=Infinity,blocked=false;
+      for(const query of this.houses){
+        const result=query(n,alt);floor=Math.max(floor,result.floor);ceiling=Math.min(ceiling,result.ceiling);blocked||=result.blocked;
+      }
+      return {floor,ceiling,blocked};
+    };
     this.g.extraBlock = (n) =>
       this.s.built.some((b) => {
-        if (b.kind === '体素' || b.kind === '农田') return false;
+        if (b.house || b.kind === '体素' || b.kind === '农田') return false;
         const def = BUILD_ITEMS[assetOf(b) ?? ''];
         if (!def) return n.distanceTo(new V(...b.n)) * this.g.r < 0.78;
         if (!def.solid) return false;
@@ -138,6 +162,7 @@ export class Field {
     this.refresh();
   }
   clear() {
+    this.houses=[];
     for (const off of this.unregister.splice(0)) off();
     for (const p of this.packs) {
       p.group.removeFromParent();
@@ -160,6 +185,7 @@ export class Field {
     this.clear();
     this.farms.dispose();
     this.root.removeFromParent();
+    this.g.rooms=undefined;
     this.g.extraBlock = undefined;
     this.g.extraFloor = undefined;
   }
@@ -181,6 +207,7 @@ export class Field {
     this.blocks = [];
     this.groundWorks.apply([...this.base.filter((b) => b.kind === '农田'), ...this.s.built]);
     this.sites = contents(this.base, this.g.p, this.l);
+    this.planWild();
     this.farmSupports = this.sites.filter(b=>b.kind==='农田').map(site=>({site,axis:new V(...site.n)}));
     this.nearest = undefined;
     for (const site of this.sites) {
@@ -192,6 +219,7 @@ export class Field {
         this.root.add(o);
         this.place(o, n, site.level ?? 0);
         o.rotateY(site.yaw ?? 0);
+        if(site.house)this.houses.push(planetRooms(site.house,n,o.quaternion,this.g.height(n),this.g.r));
         if (site.kind === '体素')
           this.blocks.push({
             n,
@@ -223,6 +251,7 @@ export class Field {
       key = this.key(b),
       home = ensureHome(this.l),
       def = BUILD_ITEMS[assetOf(b) ?? ''];
+    if(b.house){const pack=houseVisual(b.house);o.add(pack.group);(preview??this.packs).push(pack);return o}
     const kind=stationKind(b.asset??b.kind);
     if(kind){const pack=new Station(kind,this.l,preview?'':key);o.add(pack.group);(preview??this.packs).push(pack);o.scale.setScalar(b.scale??1);return o}
     if (def) {
@@ -364,6 +393,7 @@ export class Field {
     const w = this.w,
       g = this.g,
       t = this.t.time;
+    for(const {site,node} of this.objects)if(site.house)node.children[0]?.userData.showHouse?.(this.t.camera.position,g.point(w.n,w.alt).toArray());
     if (rollover(this.s)) {
       this.refresh();
       this.save();
@@ -382,6 +412,7 @@ export class Field {
       this.growthStamp = stamp;
     }
     updatePackAnimations(dt);
+    if(this.wildDate!==beijingDay()&&!(window as any).__game.wild.busy)this.planWild();
     this.fight.update(dt);
     if (this.pet) {
       this.petN.lerp(w.n, Math.min(1, dt * 1.6)).normalize();
@@ -409,7 +440,7 @@ export class Field {
           const dir = (d < 4 ? w.n : v).clone().applyQuaternion(align(n).invert());
           node.rotateY(Math.atan2(dir.x, dir.z));
         }
-        node.userData.animate(t + i, move, greet);
+        node.userData.animate(t + i, move, greet, d);
       } else if (b.item) node.userData.animate(t);
       const dist = n.distanceTo(w.n) * g.r - (previous === b ? 0.25 : 0),
         range = Math.max(2.8, (b.r ?? 1) + 1.65);
@@ -420,7 +451,7 @@ export class Field {
     }
     if (t - this.last > 0.35) this.last = t;
     const hud = this.t.native.host.ui;
-    const target = this.sites.find((s) => s.id === this.t.atlasUI.tracked);
+    const target = this.t.atlasUI.tracked==='wild-'+this.g.p.id?this.wildSite:this.sites.find((s) => s.id === this.t.atlasUI.tracked);
     this.trail.visible = !!target;
     if (target && t >= this.nextTrail) {
       this.nextTrail = t + 0.17;

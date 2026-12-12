@@ -390,22 +390,31 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
         } else {
           vec4 env=magicField(fInst.xz);transformed *= fade*(1.-env.r*.98)*(1.-.995*smoothstep(.06,.35,env.a));
           transformed.y-=env.a*1.5/max(.01,length(instanceMatrix[1].xyz));
-          transformed *= visiblePlantScale(fInst,uSlimePos,.42,1.05);
           float bend = vFlowerTip * vFlowerTip;
           // Limit wind travel relative to this stem's height, including its instance scale.
           float sw = meadowWave(fInst.xz) * (.17 * uMeadowWind) * max(0.,transformed.y) * bend;
-          vec2 offset = vec2(.84,.54) * sw;
+          vec2 part = sightlineLean(fInst,uSlimePos,.25,1.05);
+          vec2 slope = 1.48*part;
           vec2 toF = fInst.xz - uSlimePos.xz;
           float dS = length(toF);
           float pR = uSlimePos.w + 0.55;
           if (uSlimePos.w > 0.0 && dS < pR && abs(fInst.y - uSlimePos.y) < 1.35) {
             float push = 1.0 - dS / pR;
-            offset *= 1. - smoothstep(.15,.80,push);
-            offset += (toF / max(dS, 0.01)) * push * push * 0.40 * vFlowerTip;
-            transformed.y *= 1.0 - push * 0.42 * vFlowerTip;
+            sw *= 1. - smoothstep(.15,.80,push);
+            slope += (toF / max(dS, .06)) * (1.45 * push * push) * (1. - .85*length(part));
           }
           #ifdef USE_INSTANCING
-          transformed.xz += vec2(dot(offset,normalize(instanceMatrix[0].xz)),dot(offset,normalize(instanceMatrix[2].xz)));
+          mat2 axes = mat2(normalize(instanceMatrix[0].xz),normalize(instanceMatrix[2].xz));
+          // Rotate the whole stem about its root, preserving the flower head's shape.
+          if (dot(slope,slope) > .00001) {
+            vec2 dir = normalize(slope) * axes;
+            float cosine = inversesqrt(1. + dot(slope,slope));
+            float sine = length(slope) * cosine;
+            float along = dot(transformed.xz,dir);
+            transformed.xz += dir * (transformed.y*sine + along*(cosine-1.));
+            transformed.y = transformed.y*cosine - along*sine;
+          }
+          transformed.xz += (vec2(.84,.54) * sw) * axes;
           #endif
         }
         #ifdef USE_INSTANCING
@@ -430,7 +439,7 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
         reflectedLight.directDiffuse += diffuseColor.rgb * (0.14 + 0.48 * back) * smoothstep(0.45, 0.95, vFlowerTip) * uSunColor * sunVis;`,
       );
   };
-  mat.customProgramCacheKey = () => 'meadow-wildflower-3d-v3';
+  mat.customProgramCacheKey = () => 'meadow-wildflower-3d-v4';
   climateMaterial(mat, 'terrain');
   return mat;
 }
@@ -558,9 +567,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         float bank=meadowBank(root);
         float home=${island?'0.':'1.'}*(1.-smoothstep(120.,155.,root.y));
         h*=mix(1.,mix(.38,1.04,smoothstep(.18,.82,bank)),home);
-        // Leave a short, uneven carpet even at the centre of the sightline.
-        float clearView=visiblePlantScale(vec3(root.x,field.x,root.y),uSlimePos,.04,h);
-        h*=mix(.24+.17*seed,1.,clearView);
+        vec2 part=sightlineLean(vec3(root.x,field.x,root.y),uSlimePos,.04,h);
         float pressure=0., totalWeight=0.;
         vec2 awaySum=vec2(0.);
         for(int j=0;j<5;j++){
@@ -577,7 +584,9 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         float gust=(.5+.5*meadowWave(root))*wind;
         vec2 lean=wild*(.18+.24*tall)+vec2(.84,.54)*(.24*gust);
         lean+=.85*pressure*awaySum/max(.001,totalWeight);
-        h*=mix(1.,.08,smoothstep(.07,.38,magic.a))*mix(1.,.13,magic.r);lean*=1.-.88*magic.g;h*=uBlade.x*(1.-.24*pressure);
+        h*=mix(1.,.70,uSnow)*mix(1.,.08,smoothstep(.07,.38,magic.a))*mix(1.,.13,magic.r)*uBlade.x;
+        float clearance=length(part);
+        lean=(lean*(1.-.90*clearance)+1.32*part)*(1.-.88*magic.g);
         lean/=max(1.,length(lean));
         vec2 eye=cameraPosition.xz-root;eye/=max(.001,length(eye));
         vec2 right=vec2(-eye.y,eye.x);
@@ -586,7 +595,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         float width=mix(.011,.020,seed)*min(4.6,pow(1./max(.008,keep),.58));
         width*=mix(1.,mix(1.30,.82,smoothstep(6.,36.,camD)),home);
         vec3 wp=vec3(root.x,field.x-.018,root.y);
-        wp.xz+=lean*h*t*t+right*position.x*width*uBlade.y*pow(1.-t,.72);
+        wp.xz+=lean*h*t*mix(t,1.,.78*clearance)+right*position.x*width*uBlade.y*pow(1.-t,.72);
         wp.y+=h*t*(1.-.33*dot(lean,lean)*t);
         gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
         #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -617,7 +626,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         col*=mix(nightGrass,vec3(.75,.89,.83)+uSunColor*.18,day)+lanternIrradiance(wp)*.8;
         col+=col*vec3(.51,.44,.14)*t*t*gust*day*(1.-.63*home);
         if(uSeason>1.5)col*=uSeason>2.5?vec3(.84,.95,1.01):vec3(1.12,1.04,.78);
-        col=mix(col,vec3(.70,.80,.85),uSnow*(.2+.55*t));
+
         col=mix(col,vec3(.045,.032,.025),magic.r*.93);col=mix(col,vec3(.42,.72,.89)*(.45+.55*day),magic.g*.84);col+=vec3(.65,.12,.008)*magic.b*t;vColor=col*(1.-uWet*.15)*mix(1.,uAlbedo,.38);
       }`,
     fragmentShader:`

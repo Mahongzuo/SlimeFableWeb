@@ -1,0 +1,294 @@
+body.wa-heli
+  :is(
+    .form-controls,
+    .orchard-stick,
+    .hud-day,
+    .wa-water-pad,
+    .wa-flight-touch,
+    .hud .keys,
+    #life-ui,
+    .slime-hud
+  ),
+body.wa-heli #game-ui .quick-menu [data-act='build'] {
+  display: none !important;
+}
+body.wa-heli .wa-hud {
+  top: 84px;
+}
+.heli {
+  --bay: #103546ec;
+  --sand: #fff1c8;
+  --gold: #ffca62;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: var(--sand);
+  font:
+    700 13px/1.25 system-ui,
+    sans-serif;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  --top: max(18px, env(safe-area-inset-top));
+  --bottom: max(20px, env(safe-area-inset-bottom));
+}
+.heli-dash,
+.heli-mode,
+.heli-hint,
+.heli-tools,
+.heli-pad,
+.heli-stick {
+  position: absolute;
+  background: var(--bay);
+  border: 1px solid #ffe6adba;
+  box-shadow:
+    0 3px 14px #061e3133,
+    0 0 0 2px #14394899;
+}
+.heli-dash,
+.heli-mode,
+.heli-hint {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.heli-dash {
+  top: var(--top);
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 32px;
+  gap: 10px;
+}
+.heli-dial {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 3px;
+  width: 75px;
+  align-items: baseline;
+  justify-content: center;
+}
+.heli-dial span {
+  grid-column: 1/-1;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #98ecd9;
+  text-align: center;
+}
+.heli-dial b {
+  font-size: 21px;
+  line-height: 1.1;
+}
+.heli-dial em {
+  font: 600 10px system-ui;
+}
+.heli-course {
+  text-align: center;
+  width: 154px;
+  position: relative;
+  border-inline: 1px solid #ffe9b73d;
+}
+.heli-course b {
+  color: var(--gold);
+  font-size: 15px;
+}
+.heli-course:after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 4px);
+  top: 19px;
+  border: 4px solid transparent;
+  border-top: 5px solid var(--gold);
+}
+.heli-tape {
+  margin: 5px auto 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  mask-image: linear-gradient(to right, transparent, #000 20% 80%, transparent);
+}
+.heli-tape div {
+  display: flex;
+  gap: 0;
+}
+.heli-tape span {
+  width: 30px;
+  font-size: 10px;
+  line-height: 14px;
+}
+.heli-tape span:empty:before {
+  content: '';
+  display: inline-block;
+  height: 6px;
+  border-left: 1px solid #b3d6d2;
+}
+.heli-mode {
+  top: calc(var(--top) + 64px);
+  border-radius: 14px;
+  padding: 5px 15px;
+  white-space: nowrap;
+  letter-spacing: 0.08em;
+  color: #fff6dc;
+}
+.heli-mode:before {
+  content: '';
+  display: inline-block;
+  margin-right: 7px;
+  border-radius: 100%;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+}
+.heli-ready .heli-mode:before {
+  background: #77ffcc;
+  box-shadow: 0 0 7px #83ffe4;
+}
+.heli-hint {
+  bottom: var(--bottom);
+  padding: 9px 18px;
+  border-radius: 22px;
+  white-space: nowrap;
+}
+.heli-tools,
+.heli-pad {
+  right: max(22px, env(safe-area-inset-right));
+  bottom: var(--bottom);
+  padding: 5px;
+  display: flex;
+  gap: 5px;
+  border-radius: 25px;
+}
+.wa-hud .heli button {
+  color: var(--sand);
+  background: #2e5661;
+  border: 1px solid #e2ffef52;
+  border-radius: 19px;
+  padding: 8px 15px;
+  font-size: 13px;
+  touch-action: none;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: none;
+}
+.wa-hud .heli button:hover:not(:disabled),
+.wa-hud .heli-tools button:last-child,
+.wa-hud .heli button:active {
+  background: var(--gold);
+  color: #183448;
+}
+.heli:not(.heli-ready) :is(.heli-tools, .heli-hint, .heli-pad, .heli-stick),
+.heli-pad,
+.heli-stick {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .heli-hint {
+    font-size: 11px;
+    bottom: calc(var(--bottom) + 54px);
+  }
+}
+@media (pointer: coarse), (max-width: 720px) {
+  .heli-hint {
+    display: none;
+  }
+  .heli-stick {
+    bottom: var(--bottom);
+    left: max(24px, env(safe-area-inset-left));
+    width: 104px;
+    height: 104px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    touch-action: none;
+    pointer-events: auto;
+    background: radial-gradient(circle, #79d0ba40 45%, #12384e9c 48%);
+    border: 2px solid #ffedbecc;
+  }
+  .heli-stick i {
+    background: #fff1bf;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    box-shadow: 0 2px 6px #06293680;
+  }
+  .heli-pad {
+    display: flex;
+    bottom: calc(var(--bottom) + 57px);
+  }
+  .wa-hud .heli button {
+    padding: 10px 11px;
+    min-height: 40px;
+  }
+}
+@media (max-width: 920px) {
+  .heli-dash {
+    left: 12px;
+    transform: none;
+    gap: 4px;
+    padding: 5px;
+  }
+  .heli-course {
+    width: 106px;
+  }
+  .heli-dial {
+    width: 64px;
+  }
+  .heli-dial b {
+    font-size: 18px;
+  }
+  .heli-mode {
+    top: calc(var(--top) + 54px);
+    left: 18px;
+    transform: none;
+    font-size: 11px;
+  }
+}
+@media (max-width: 630px) {
+  .heli {
+    --top: 65px;
+    --bottom: 14px;
+  }
+  .heli-dash {
+    left: 10px;
+  }
+  .heli-dial {
+    width: 56px;
+  }
+  .heli-course {
+    width: 90px;
+  }
+  .heli-mode {
+    left: 10px;
+    max-width: 65vw;
+    white-space: normal;
+  }
+  .heli-pad,
+  .heli-tools {
+    right: 10px;
+  }
+  .heli-stick {
+    left: 14px;
+  }
+  .wa-hud .heli button {
+    padding: 9px;
+  }
+}
+@media (max-height: 500px) {
+  body.wa-heli.wa-away .wa-hud {
+    top: 58px;
+    right: 10px;
+  }
+  body.wa-heli.wa-away .wa-hud button.hm-mini {
+    width: 58px;
+    height: 58px;
+  }
+  .heli {
+    --top: 10px;
+    --bottom: 10px;
+  }
+  .heli-hint {
+    display: none;
+  }
+  .heli-pad {
+    bottom: calc(var(--bottom) + 53px);
+  }
+}

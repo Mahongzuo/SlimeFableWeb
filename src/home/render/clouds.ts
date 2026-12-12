@@ -78,7 +78,7 @@ float cloudDensityAt(vec3 pos, float coverage) {
   // Cumulus height profile: flat bottom, billowing anvil top
   float hProfile = smoothstep(0.0, 0.20, hNorm) * (1.0 - smoothstep(0.42, 1.0, hNorm));
   if (hProfile <= 0.001) return 0.0;
-  vec3 windOffset = vec3(uTime * 14.0, 0.0, uTime * 6.5);
+  vec3 windOffset = vec3(-uTime * 14.0, 0.0, uTime * 6.5);
   vec3 q = (pos + windOffset) * 0.00048;
   vec3 shape=texture(tCloudShape,q*.31).rgb;
   float base = uShapeReady>.5 ? shape.r*.65+shape.g*.35 : fbmCloud(q);
@@ -103,6 +103,12 @@ void writeSky(vec3 rd, vec3 cloud, float trans) {
   vec3 fair = texture2D(tFairSky, uv).rgb;
   vec3 overcast = texture2D(tOvercastSky, uv).rgb * vec3(.46,.54,.64);
   vec3 distant = mix(fair, overcast, front);
+  // High, thin streamers drift more slowly than the lower cumulus slab.
+  vec2 highUv=rd.xz/(.12+max(.0,rd.y))*vec2(1.6,4.9)-vec2(.003,.001)*uTime;
+  float high=smoothstep(.49,.78,noise3(vec3(highUv,12.))*.65+noise3(vec3(highUv*2.17,3.))*.35);
+  distant=mix(distant,vec3(.85,.91,1.),high*smoothstep(.07,.38,rd.y)*(.11+.16*front));
+  float rim=trans*(1.-trans)*pow(max(0.,dot(rd,uSunDir)),7.);
+  cloud+=vec3(1.,.90,.71)*rim*uDaylight*(1.-.66*uStorminess)*1.25;
   vec3 sunTint = mix(vec3(1.,.52,.32), vec3(1.), smoothstep(.02,.36,uSunDir.y));
   distant *= sunTint * (.10 + .96 * uDaylight);
   float coverage = uSkyReady * smoothstep(-.04,.14,uSunDir.y) * smoothstep(.06,.42,uDaylight) * .90;

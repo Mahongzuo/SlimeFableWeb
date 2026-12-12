@@ -19,18 +19,22 @@ export function dodgeAfterimage(scene, actor) {
     }
   });
   scene.add(ghost);ghost.visible=false;
-  let age=1;
+  const facing=new T.Quaternion();
+  let age=1,originY=0;
+  ghost.name='perfect-form-echo';
   return {
     capture(){
+      facing.copy(actor.root.quaternion);
       for(const b of bones){b.q.copy(b.live.quaternion);b.p.copy(b.live.position);}
     },
     show(e){
       for(const b of bones){b.copy.quaternion.copy(b.q);b.copy.position.copy(b.p);}
-      ghost.position.set(e.x,.02,e.z);ghost.rotation.set(0,e.yaw,0);
+      originY=e.y;ghost.position.set(e.x,originY-scene.position.y+.02,e.z);ghost.quaternion.copy(facing);
       ghost.visible=true;age=0;strength.value=.87;
     },
     update(dt){
       if(!ghost.visible)return;
+      ghost.position.y=originY-scene.position.y+.02;
       age+=dt;
       strength.value=.87*(1-T.MathUtils.smoothstep(age,.24,.92));
       ghost.visible=age<.92;

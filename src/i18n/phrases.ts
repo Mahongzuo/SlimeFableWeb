@@ -1,4 +1,6 @@
+import './phrase-glass';
 import {addPhrases} from './locale';
+import {specialties} from '../../content/atlas-goods';
 import './phrase-history-0';
 import './phrase-history-1';
 import './phrase-history-2';
@@ -406,3 +408,6 @@ addPhrases({
   '两段跳 · 空中再按化伞 · 水中上浮':'Double jump · Press again to glide · Rise in water',
   '摊开 · 水中下潜 · 1–6 切换属性':'Flatten · Dive in water · 1–6 switch elements',
 });
+
+addPhrases(Object.fromEntries(specialties.flatMap(p=>[[p.zh,p.en],[p.cn,p.english]])));
+addPhrases({'五卷风物':'Local specialties','◆ 五卷风物':'◆ Local specialties','五卷风物采集':'Local specialty gathering','工坊加工加快':'Faster workshop production','垂钓绿区加宽':'Wider fishing zone','稀有牧场来客概率提高':'Better rare ranch encounters'});

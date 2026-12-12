@@ -10,56 +10,56 @@ export default [
   {
     "key": "view-1",
     "kind": "poi",
-    "zh": "沿途风景 1",
-    "en": "Scenic stop 1",
+    "zh": "江心航迹",
+    "en": "Midstream wake",
     "x": 1455,
     "z": 18
   },
   {
     "key": "view-2",
     "kind": "poi",
-    "zh": "沿途风景 2",
-    "en": "Scenic stop 2",
+    "zh": "东岸水线",
+    "en": "Eastern quay",
     "x": 1575,
     "z": 95
   },
   {
     "key": "view-3",
     "kind": "poi",
-    "zh": "沿途风景 3",
-    "en": "Scenic stop 3",
+    "zh": "滨江塔影",
+    "en": "Tower reflections",
     "x": 1635,
     "z": 185
   },
   {
     "key": "view-4",
     "kind": "poi",
-    "zh": "沿途风景 4",
-    "en": "Scenic stop 4",
+    "zh": "高楼错落",
+    "en": "High rises",
     "x": 1615,
     "z": 330
   },
   {
     "key": "view-5",
     "kind": "poi",
-    "zh": "沿途风景 5",
-    "en": "Scenic stop 5",
+    "zh": "江湾远望",
+    "en": "River bend",
     "x": 1520,
     "z": 515
   },
   {
     "key": "view-6",
     "kind": "poi",
-    "zh": "沿途风景 6",
-    "en": "Scenic stop 6",
+    "zh": "外滩街角",
+    "en": "Bund corner",
     "x": 1015,
     "z": -340
   },
   {
     "key": "view-7",
     "kind": "poi",
-    "zh": "沿途风景 7",
-    "en": "Scenic stop 7",
+    "zh": "浦东云端",
+    "en": "Pudong panorama",
     "x": 1760,
     "z": 42
   }

@@ -1,4 +1,5 @@
 import './build-studio.css';
+import {L,tx} from '../i18n/locale';
 import {handIcon, iconFromLegacy} from './hand-icons';
 import {brushPanel, escapeStudioText, expansionPanel, inspector, libraryCategories, libraryResults, paintLayoutPreview, type StudioUIState} from './build-studio';
 import {STUDIO_BRUSHES} from '../home/studio/terrain';
@@ -387,6 +388,7 @@ export class BuildUI {
         </div>
         <div class="b-tabs" aria-label="建造分类">${tabs}</div>
         <div class="b-actions">
+          <button class="btn small primary" data-studio="house">${tx(L('自由建房','Design a home'))}</button>
           ${planet?'<button class="btn small" data-studio="seeds">种子商店</button><button class="btn small" data-studio="snap">'+(planet.snap?'吸附 ✓':'自由放置')+'</button><button class="btn small" data-studio="center">定位</button>':''}
           ${this.tab !== 'expand' && this.tab !== 'voxel' ? '<button class="btn small" data-studio="selectTool">选择编辑</button>' : ''}
           ${this.tab !== 'expand' ? '<button class="btn small" data-act="rotate">旋转</button>' : ''}

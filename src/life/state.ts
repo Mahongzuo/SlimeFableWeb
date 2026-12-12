@@ -1,3 +1,5 @@
+import { islandAnchors } from '../home/anchors';
+
 /**
  * Persistent casual-play & home-building state (farm, fishing, critters, home props, cultivation,
  * habitats, unlocks, artisan machines, voxel-craft blocks, ranching, encounters, time museum, buffs).
@@ -31,6 +33,7 @@ export interface DexEntry { starlight?: boolean;n: number; first: number; /** bi
 export interface RequestState {id: string; item: string; count: number; reward: number; done: boolean}
 
 export interface PlacedProp {
+  house?:import('../home/houses/design').HouseData;
   width?: number;
   depth?: number;
   ridgeRise?: number;
@@ -190,7 +193,7 @@ export interface ActiveBuff {
 export type ShellSource =
   | 'gate' | 'shard' | 'daily' | 'request' | 'farm' | 'fish' | 'artisan'
   | 'ranch' | 'sport' | 'voyage' | 'people' | 'ecology' | 'marine' | 'museum'
-  | 'codex' | 'build' | 'cottage' | 'shop' | 'other';
+  | 'codex' | 'build' | 'cottage' | 'shop' | 'anchor' | 'specialty' | 'other';
 
 export interface ShellLedgerEntry {
   at: number;
@@ -322,15 +325,22 @@ export interface HomeBuildState {
   snapshots?: HomeLayoutSnapshot[];
   /** Automatic snapshot captured upon entering build mode. */
   autoBackup?: HomeLayoutSnapshot | null;
+  /** Beacon ids lit by standing beside them. Main anchors are always open. */
+  anchorsLit?: string[];
 }
 
 export interface LifeData {
+  housePlans?:import('../home/houses/design').HouseData[];
+  glassRelay?: Record<number,{ms:number;path:[number,number,number][]}>;
+  whaleRace?: {time:number;path:[number,number,number][]};
+  workshopPhotos?:{reference?:string;print?:string};
   dailyCropBoost?:import('../meadow/boost').DailyCropBoost;
   cropRevision?:number;
   cropChanges?:Record<string,number>;
   cropHarvestRevision?:number;
   meadow?:import('../meadow/life').Meadow;
   stars?:Record<string,import('../star/settlement').Settlement>;
+  invasion?:import('../invasion/book').WildBook;
   forms?:import('../home/forms/journal').FormJournal;
   people?: import('./people').PeopleJournal;
   sports?: import('./sports').SportsLog;
@@ -433,6 +443,7 @@ export function ensureHome(life: LifeData): HomeBuildState {
       hotSpringUntil: typeof life.home.hotSpringUntil === 'number' ? life.home.hotSpringUntil : 0,
       snapshots: Array.isArray(life.home.snapshots) ? life.home.snapshots.slice(0, 3) : [],
       autoBackup: life.home.autoBackup && typeof life.home.autoBackup === 'object' ? life.home.autoBackup : null,
+      anchorsLit: [...new Set((Array.isArray(life.home.anchorsLit) ? life.home.anchorsLit : []).filter((id): id is string => typeof id === 'string' && islandAnchors.some(site => site.id === id && site.kind === 'beacon')))],
     };
   }
   return life.home;

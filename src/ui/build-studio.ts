@@ -1,5 +1,6 @@
 import {ZONES} from '../world/map';
 import {iconFromLegacy} from './hand-icons';
+import {L as houseL,tx as houseTx} from '../i18n/locale';
 import {BUILD_CATALOG, BUILD_ITEMS} from '../home/build-catalog';
 import {studioCapabilities, studioDimensionLimits, studioItemId, studioSource} from '../home/studio/model-catalog';
 import {STUDIO_BRUSHES} from '../home/studio/terrain';
@@ -163,6 +164,7 @@ export function inspector(state:StudioUIState) {
   let name='',fields='';
   if(p){
     const def=BUILD_ITEMS[p.itemId]; if(!def)return '';
+    if(p.house)return '<section class="studio-inspector"><button class="btn" data-studio="remodel">'+houseTx(houseL('改建与装修','Remodel'))+'</button><button class="btn" data-studio="copyHouse">'+houseTx(houseL('复制住宅','Copy house'))+'</button><button class="btn" data-studio="delete">'+houseTx(houseL('拆除','Remove'))+'</button></section>';
     const caps=studioCapabilities(p.itemId);
     name=def.name;
     if(caps?.dimensions){

@@ -72,7 +72,15 @@ function makeBody(ship: boolean,variant?:BattleVariant) {
     loft(b,[[-y,.19*x,.19*z],[-y*.7,.75*x,.75*z],[0,x,z],[y*.7,.75*x,.75*z],[y,.19*x,.19*z]],color,14,at);
   }
   oval('Head',ink,[0,.115,.147],[.155,.056,.043]);
-  for(const x of [-.070,.070])oval('Head',gold,[x,.119,.184],[.022,.019,.012]);
+  for(const x of [-.070,.070]){
+    oval('Head',gold,[x,.119,.184],[.026,.022,.012])
+    oval('Head',ink,[x,.119,.194],[.014,.016,.006])
+    oval('Head',light,[x+.004,.125,.199],[.005,.006,.003])
+  }
+  for(let j=-3;j<=3;j++){
+    const x=.036*j
+    oval('Head',rope,[x,.058+.15*x*x,.169-1.65*x*x],[.009,.0032,.0036])
+  }
   for(const x of [-.093,.093])for(const y of [-.01,.07])oval('Flinch',gold,[x,y,.162],[.014,.014,.014]);
   for(const [s,k] of [['L',-1],['R',1]] as const){
     loft('Thigh'+s,[[-.30,.09,.09,ink,.55],[-.25,.115,.099,coat,.15],[-.13,.128,.118,coat],[-.025,.12,.11,coat]],coat,18,[0,0,0],'Shin'+s);
@@ -81,6 +89,9 @@ function makeBody(ship: boolean,variant?:BattleVariant) {
     loft('Arm'+s,[[-.30,.068,.067,canvas,.48],[-.23,.083,.091,light,.10],[-.14,.091,.10,canvas],[-.09,.139,.141,gold],[-.073,.145,.143,coat],[.014,.143,.141,accent],[.075,.089,.093,coat]],coat,18,[0,0,0],'Elbow'+s);
     loft('Elbow'+s,[[-.283,.061,.062,rope,.42],[-.23,.075,.074,gold,.1],[-.20,.079,.08,ink],[-.11,.082,.086,teal],[-.088,.083,.087,gold],[-.065,.077,.082,canvas],[.012,.068,.069,light]],canvas,16,[0,0,0],'Hand'+s);
     oval('Hand'+s,canvas,[0,-.033,.008],[.071,.083,.067]);
+    oval('Hand'+s,light,[-k*.05,-.031,.043],[.028,.043,.025])
+    for(let j=0;j<3;j++)oval('Hand'+s,canvas,[k*.022,-.077,.045-j*.034],[.035,.046,.021])
+    for(let j=0;j<4;j++)oval('Shin'+s,rope,[k*.051,-.113-.021*j,.066],[.012,.004,.009])
     if(!ship){
       for(let i=0;i<3;i++)loft('Arm'+s,[[-.045,.149-i*.006,.149-i*.006,gold],[-.032,.147-i*.006,.147-i*.006,ink],[.007,.13-i*.006,.135-i*.006,red]],red,18,[0,-.035-i*.071,0]);
     }else{

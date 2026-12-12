@@ -1,3 +1,5 @@
+import {souvenir} from './islands/glass/holiday/craft';
+import {decor as whaleDecor} from '../whale-post/secrets';
 import {Station,stationKind} from '../meadow/stations';
 import {openStation} from '../meadow/panel';
 import {busy} from '../meadow/life';
@@ -6,6 +8,10 @@ import {changeShells} from '../life/shell-wallet';
 import {bindStudioPointer} from './studio/pointer';
 import {connectedSelection,landQuote,lockedLayoutItems,toggleParcel} from './studio/land';
 import {createStudioLayout,STUDIO_LAYOUTS} from './studio/layouts';
+import {Workshop} from './houses/workshop';
+import {houseVisual} from './houses/visual';
+import {houseId,type HouseInstance} from './houses/design';
+import {L as houseL,tx as houseTx} from '../i18n/locale';
 import {editModel} from './studio/model-catalog';
 import {createStudioVisual,updateStudioVisual,studioItemId,studioCapabilities,studioDimensionLimits,propDimensions} from './studio/models';
 import {makeStroke,moveFencePoint,studioStrokeAt,STUDIO_BRUSHES,type StudioStroke,type BrushPoint} from './studio/terrain';
@@ -322,7 +328,41 @@ export class HomeBuilder {
     this.cursorKey=key;
     this.line(Array.from({length:33},(_,i)=>[x+Math.cos(i*Math.PI/16)*this.brushWidth/2,z+Math.sin(i*Math.PI/16)*this.brushWidth/2]));
   }
+  private workshop?:Workshop;
+  private openWorkshop(mode:string){
+    const live=mode==='house'?undefined:this.props.get(this.selectedProp),p=live?.data;
+    const copy=mode==='copyHouse',old=copy?undefined:p;
+    this.setTool('move');this.ghostGroup.visible=false;
+    this.workshop=new Workshop({
+      life:this.host.life,scene:this.root,camera:this.host.ctx.camera,save:()=>this.host.save(),
+      point:new this.T.Vector3(...(p?[p.x,p.y,p.z]:this.camFocus)),orientation:()=>new this.T.Quaternion(),
+      ground:v=>v.setY(this.host.ground(v.x,v.z)??0),
+      mask:(pos,d,yaw)=>this.syncGrassExclusionMask({x:pos.x,z:pos.z,hx:d.width/2+.28,hz:d.depth/2+(d.shape===0&&d.porch?1.65:.28),yaw}),
+      frame:(q,h,span)=>{
+        this.camFocus=[q.x,q.y+h*.46,q.z];this.camDist=Math.max(12,span*2.26);
+      },
+      initial:copy?p?.house:undefined,initialYaw:copy?p?.yaw:undefined,
+      source:old?.house?{house:old.house,node:live!.model.group,yaw:old.yaw,paid:old.paidShells??0}:undefined,
+      close:()=>{this.workshop=undefined;this.syncGrassExclusionMask();this.host.onChange?.()},
+      apply:(data,point,yaw,paid,commit)=>{
+        const h=this.host.life.home!,{width,depth}=data.design;
+        const candidate:HouseInstance={itemId:houseId,id:old?.id??'',width,depth,house:data,paidShells:paid,
+          x:point.x,y:point.y,z:point.z,yaw,scale:1};
+        const reason=this.placementProblem(candidate,[...(this.host.nativeFootprints??[]),...h.placed.filter(t=>t.id!==candidate.id)]);
+        if(reason||!commit)return houseTx(reason);
+        const before=this.history.begin(this.host.life),diff=(old?.paidShells??0)-paid;
+        if(diff&&!changeShells(this.host.life,diff,diff<0?'spend':'refund','build'))return houseTx(houseL('贝壳不足','Not enough shells'));
+        if(old){this.unmount(old.id);h.placed[h.placed.indexOf(old)]=candidate}
+        else{
+          candidate.id=crypto.randomUUID();h.placed.push(candidate);
+          if(!h.creative){addHomeXp(this.host.life,16);recordRoutineAction(this.host.life,'home_build',1,this.host.dayKey())}
+        }
+        this.mountProp(candidate);this.selectedProp=candidate.id;this.finishEdit(before);return '';
+      }
+    });
+  }
   private beginGesture(){
+    if(this.workshop){if(this.pointerHit)this.workshop.begin(new this.T.Vector3(...this.ghostPos),this.raycaster);return}
     this.actionStart=[...this.ghostPos];this.turnHeight=0;this.handle='';this.draftProp=null;this.picked=undefined;
     if(this.expandMode||this.voxelMode||!this.pointerHit)return;
     if(this.brush){this.points=[[this.ghostPos[0],this.ghostPos[2]]];return;}
@@ -333,12 +373,13 @@ export class HomeBuilder {
   }
   private draftScale(p:PlacedProp,draft:PlacedProp){
     const def=BUILD_ITEMS[p.itemId],live=this.props.get(p.id)!;
-    const base=def.sourceId?propDimensions(def,p):{width:def.width,depth:def.depth};
+    const base=def.sourceId||p.house?propDimensions(def,p):{width:def.width,depth:def.depth};
     const size=propDimensions(def,draft);
     live.model.group.scale.set(size.width/base.width,def.sourceId?1:draft.scale,size.depth/base.depth);
     live.model.group.position.set(draft.x,draft.y,draft.z);
   }
   private dragGesture(dx:number,dy:number){
+    if(this.workshop){if(this.pointerHit)this.workshop.drag(new this.T.Vector3(...this.ghostPos),dy);return}
     if(this.expandMode||this.voxelMode||!this.pointerHit)return;
     const [x,,z]=this.ghostPos;
     if(this.brush){
@@ -381,6 +422,7 @@ export class HomeBuilder {
     this.drawHandles(draft);
   }
   private cancelGesture(){
+    if(this.workshop){this.workshop.cancel();return}
     this.shapePreview?.dispose();this.shapePreview=null;this.redrawAt=0;
     if(this.draftProp){
       const live=this.props.get(this.draftProp.id);
@@ -390,6 +432,7 @@ export class HomeBuilder {
     this.trace.visible=false;this.drawHandles();
   }
   private endGesture(e:PointerEvent,moved:boolean){
+    if(this.workshop){if(this.pointerHit)this.workshop.end(new this.T.Vector3(...this.ghostPos),moved);else this.workshop.cancel();return}
     const [x,,z]=this.ghostPos;
     if(this.brush){
       if(!this.points.length)return;
@@ -417,7 +460,7 @@ export class HomeBuilder {
     }
     if(this.voxelMode){this.clickVoxel(e.shiftKey||e.altKey,e.altKey);return;}
     if(this.picked){
-      const p=this.picked.data;this.setTool('move');this.selectedProp=p.id;this.selectedItemId=p.itemId;
+      const p=this.picked.data;this.setTool('move');this.selectedProp=p.id;if(!p.house)this.selectedItemId=p.itemId;
       this.drawHandles();this.host.onChange?.();return;
     }
     if(this.tool==='move'){
@@ -467,6 +510,7 @@ export class HomeBuilder {
   }
   studioAction(action:string,value?:any){
     if(!this.active || this.heldInput)return;
+    if(['house','remodel','copyHouse'].includes(action)){this.openWorkshop(action);return}
     const home=ensureHome(this.host.life),live=this.props.get(this.selectedProp),stroke=this.selectedStroke;
     if(action==='creative'){home.creative=value===undefined?!home.creative:!!value;this.host.save();}
     else if(action==='layout')this.layout=STUDIO_LAYOUTS.some(l=>l.id===value)?value:'';
@@ -489,6 +533,7 @@ export class HomeBuilder {
         const before=this.history.begin(this.host.life);this.removeProp(live.data);this.clearSelection();this.finishEdit(before);return;
       }
     }else if(action==='edit' && live && value){
+      if(live.data.house&&value.scale!==undefined){this.openWorkshop('remodel');return}
       const p=editModel(BUILD_ITEMS[live.data.itemId],live.data,value);
       this.commitProp(p);return;
     }else if(action==='strokeEdit'&&stroke&&value){
@@ -557,13 +602,13 @@ export class HomeBuilder {
       end:(e,moved)=>this.endGesture(e,moved),
       cancel:()=>this.cancelGesture(),
       pan:(dx,dy)=>this.panScreen(dx,dy),
-      zoom:ratio=>{this.camDist=Math.max(8,Math.min(70,this.camDist*ratio));},
+      zoom:ratio=>{this.camDist=Math.max(8,Math.min(this.workshop?100:70,this.camDist*ratio));},
       orbit:(dx,dy)=>{this.camYaw-=dx*.006;this.camPitch=Math.max(.32,Math.min(1.45,this.camPitch+dy*.005));}
     });
     this.on(dom, 'wheel', e => {
       if (!this.active) return;
       e.preventDefault();
-      this.camDist = Math.max(8, Math.min(46, this.camDist + Math.sign(e.deltaY) * 2.2));
+      this.camDist = Math.max(8, Math.min(this.workshop?100:46, this.camDist + Math.sign(e.deltaY) * 2.2));
     });
   }
 
@@ -596,7 +641,7 @@ export class HomeBuilder {
 
   exit() {
     if (!this.active) return;
-    this.resetTool();
+    this.workshop?.close();this.resetTool();
     this.history.clear();
     this.active = false;
     this.expandMode = false;
@@ -879,6 +924,9 @@ export class HomeBuilder {
   }
 
   private createVisual(def: BuildItemDef, phase = 0, prop?:PlacedProp): SpawnedPackModel {
+    if(prop?.house)return houseVisual(prop.house);
+    if(def.id.startsWith('holiday-'))return souvenir(Number(def.id.slice(-1)));
+    if(def.id.startsWith('post-decor-'))return whaleDecor(Number(def.id.slice(-1)));
     const kind=stationKind(def.id);if(kind)return new Station(kind,this.host.life,prop?.id?"home/"+prop.id:"");
     const studio=createStudioVisual(def,prop,this.host.ground,this.host.fluid);
     if(studio)return studio;
@@ -1032,8 +1080,29 @@ export class HomeBuilder {
   private placementProblem(p:PlacedProp,existing:PlacedProp[]){
     const def=BUILD_ITEMS[p.itemId],size=propDimensions(def,p),{x,z,yaw}=p;
     const ground=this.host.ground(x,z),fluid=this.host.fluid(x,z);
+    if(p.house){
+      const c=Math.cos(yaw),s=Math.sin(yaw),front=p.house.design.shape===0&&(p.house.design.porch||p.house.design.balcony)?1.45:0;
+      const n=Math.ceil(size.width),m=Math.ceil(size.depth+front);
+      for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+        const a=size.width*(i/n-.5),b=(size.depth+front)*j/m-size.depth/2;
+        const px=x+c*a+s*b,pz=z-s*a+c*b,g=this.host.ground(px,pz),water=this.host.fluid(px,pz);
+        if(g===null||ground===null||water!==null&&g<water-.04||Math.abs(g-ground)>.24)
+          return houseTx(houseL('地基需要连续平地，请整平或换个位置','Choose flat, dry ground or grade the site first'));
+      }
+      if(front){
+        const extra=canPlaceProp({...def,width:size.width,depth:size.depth+front},x+s*front/2,z+c*front/2,1,existing,ground,fluid,this.host.life.home!.expansions,yaw,!!this.host.localPlacement);
+        if(!extra.ok)return extra.reason??'';
+        const projection={...p,x:x+s*front/2,z:z+c*front/2};
+        if(this.host.localPlacement){
+          const message=this.host.localPlacement(projection,size.width,size.depth+front);
+          if(message)return message;
+        }
+        if(this.hitsParcelFence(projection.x,projection.z,size.width/2,(size.depth+front)/2,yaw))return '地块栅栏占地';
+        if(this.hitsOrchard(projection.x,projection.z,size.width/2,(size.depth+front)/2,yaw))return '树干占地';
+      }
+    }
     const check=canPlaceProp({...def,...size},x,z,1,existing,ground,fluid,this.host.life.home!.expansions,yaw,!!this.host.localPlacement);
-    if(!check.ok)return def.name+' · '+check.reason;
+    if(!check.ok)return p.house?houseTx(check.reason??''):def.name+' · '+check.reason;
     if(this.host.localPlacement){const reason=this.host.localPlacement(p,size.width,size.depth);if(reason)return reason}
     if(this.hitsParcelFence(x,z,size.width/2,size.depth/2,yaw))return '地块栅栏占地';
     if(this.hitsOrchard(x,z,size.width/2,size.depth/2,yaw))return '树干占地';
@@ -1047,6 +1116,31 @@ export class HomeBuilder {
       }
     }
     return '';
+  }
+
+  /** Only move the overhead camera on an explicit plan selection. No prop is placed here. */
+  focusDesign(items:string[]){
+    if(!this.active||this.host.localPlacement)return;
+    const home=this.host.life.home!,existing=[...(this.host.nativeFootprints??[]),...home.placed];
+    const anchor=home.placed.find(p=>items.includes(p.itemId));
+    const focus=(x:number,z:number)=>{
+      this.camFocus=[x,this.host.ground(x,z)??0,z];
+      this.ghostPos=[...this.camFocus];
+    };
+    if(anchor){focus(anchor.x,anchor.z);return}
+    // Validate a small test arrangement against the same rules as manual placement.
+    for(let i=0;i<90;i++){
+      // Start on the open lawn beyond the playground, clear of the market street.
+      const x=14-(i%9)*4,z=80-Math.floor(i/9)*4;
+      const group:PlacedProp[]=[];
+      for(let k=0;k<items.length;k++){
+        const u=x+(k-1)*4.8,v=z+(k===1?2:-1);
+        const p={id:'',itemId:items[k],x:u,y:this.host.ground(u,v)??0,z:v,yaw:0,scale:1};
+        if(this.placementProblem(p,existing.concat(group)))break;
+        group.push(p);
+      }
+      if(group.length===items.length){focus(x,z);return}
+    }
   }
 
   private propPlan() {
@@ -1172,7 +1266,7 @@ export class HomeBuilder {
     const model = this.createVisual(def, Math.random(), prop);
     model.group.position.set(prop.x, prop.y, prop.z);
     model.group.rotation.y = prop.yaw;
-    if(!def.sourceId){
+    if(!def.sourceId&&!prop.house){
       const size=propDimensions(def,prop);
       model.group.scale.set(size.width/def.width,prop.scale,size.depth/def.depth);
     }
@@ -1206,12 +1300,13 @@ export class HomeBuilder {
     this.host.onChange?.();
   }
 
-  syncGrassExclusionMask() {
+  syncGrassExclusionMask(preview?:GrassExcludeBox) {
     const home = ensureHome(this.host.life);
     const exclusions: GrassExcludeBox[] = [
       {x:22,z:-23,hx:4.15,hz:4.15,yaw:0},{x:22,z:-17.9,hx:1.23,hz:1.25,yaw:0},
       {x:27,z:-26,hx:2.4,hz:2.5,yaw:0},
     ];
+    if(preview)exclusions.unshift(preview);
     const cottage=this.host.nativeFootprints?.find(p=>p.id==='native-personal-cottage');
     if(cottage?.nativeFootprint)exclusions.push({x:cottage.x,z:cottage.z,hx:cottage.nativeFootprint.width/2,hz:cottage.nativeFootprint.depth/2,yaw:0});
     // 1. Highest priority: ALL farm beds (wood/stone/large) so crops never compete with wild meadow grass
@@ -1234,7 +1329,7 @@ export class HomeBuilder {
         x: p.x,
         z: p.z,
         hx: propDimensions(def,p).width * 0.5 + 0.22,
-        hz: propDimensions(def,p).depth * 0.5 + 0.22,
+        hz: propDimensions(def,p).depth * 0.5 + (p.house?.design.shape===0&&p.house.design.porch?1.65:.22),
         yaw: p.yaw,
       });
     }
@@ -1320,6 +1415,7 @@ export class HomeBuilder {
 
   /** Called each play frame to drive bounce-pad voxels & ranch pets following the slime. */
   stepPlayer(player: PlayerHandle, time: number, dt: number) {
+    for(const {data,model} of this.props.values())if(data.house)model.group.userData.showHouse(this.host.ctx.camera.position,player.position);
     this.ranch.update(time, dt, player.position);
     this.bounceCooldown = Math.max(0, this.bounceCooldown - dt);
     if (this.bounceCooldown <= 0 && player.grounded) {
@@ -1804,7 +1900,8 @@ export class HomeBuilder {
     cam.lookAt(this.camFocus[0], this.camFocus[1] + 0.5, this.camFocus[2]);
     cam.updateMatrixWorld();
 
-    if(this.expandMode){this.ghostGroup.visible=false;this.voxels.setPreview(false);return;}
+    this.workshop?.updateCamera();
+    if(this.workshop||this.expandMode){this.ghostGroup.visible=false;this.voxels.setPreview(false);return;}
     this.updatePointerWorld();
 
     if(this.brush || this.selectedProp || this.selectedStrokeId){

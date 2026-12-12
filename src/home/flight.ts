@@ -2,7 +2,7 @@ import * as T from 'three';
 import type {Interactable} from '../zones/types';
 import {gateArrivals} from './islands/cangque/portal';
 import type {SlimeCharacter} from '../slime/character';
-import {maps,toWorld,type SiteMap} from './islands/outer/maps';
+import {voyageMaps as maps,toWorld,type VoyageMap as SiteMap} from './islands/outer/maps';
 import placement from './islands/cangque/placement.json';
 import {FlightMotion,angleDelta,type AirPort} from './flight-motion';
 import {FlightControls} from './flight-controls';

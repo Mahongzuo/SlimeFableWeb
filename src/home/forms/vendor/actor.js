@@ -1,12 +1,12 @@
 import * as T from "three";
 import {applyCharacterNPR} from "./character-npr.js";
 const V = (x,y,z) => new T.Vector3(x,y,z);
-export function makeActor(asset, scene, isHero) {
+export function makeActor(asset, scene, isHero, daylight) {
   const root = new T.Group(),
     model = asset.scene;
   scene.add(root);
   root.add(model);
-  applyCharacterNPR(model, isHero);
+  applyCharacterNPR(model, isHero, daylight);
   model.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = !o.name.endsWith("_ink");

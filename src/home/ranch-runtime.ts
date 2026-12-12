@@ -83,6 +83,14 @@ export class RanchRuntime {
   private lastEncounterKey = '';
   deck:any=null;
   interior:any=null;
+  private cheer=0;
+  private rest=0;
+  celebrate(){
+    if(this.cheer>0)return;
+    this.cheer=3;
+    for(const pet of this.pets.values())if(pet.animal.following)pet.reaction=1.6;
+  }
+  journeyTarget?:[number,number,number];
   seek:{id:string;x:number;z:number;found:()=>void}|null=null;
   private moteMap = makeMoteTexture();
 
@@ -269,7 +277,7 @@ export class RanchRuntime {
 
     // 2. Adopted Ranch Pets
     for (const pet of this.pets.values()) {
-      if(!pet.model.group.visible)continue;
+      if(!pet.model.group.visible||pet.animal.following)continue;
       const sp = RANCH_SPECIES_MAP[pet.animal.speciesId];
       if (!sp) continue;
       const y = this.host.ground(pet.pos[0], pet.pos[1]) ?? 0;
@@ -352,6 +360,8 @@ export class RanchRuntime {
       group.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-3.5 * dt));
     }
 
+    this.cheer=Math.max(0,this.cheer-dt);
+    this.rest+=dt;
     for (const pet of this.pets.values()) {
       const canCollect = pet.animal.lastProduceDay !== dayKey;
       pet.badge.visible = canCollect && !pet.animal.following && !this.interior;
@@ -421,10 +431,14 @@ export class RanchRuntime {
         else if(arrived){pet.greet=3;pet.reaction=1;pet.target=[playerPos[0]+.65,playerPos[2]+.65];}
         else if(pet.greet<=0)pet.target=[HOUSE.x+(resting?.x??-6.7),HOUSE.z+(resting?.z??2.2)];
       }
+      else if (this.journeyTarget && pet.animal.following && !indoors && Math.hypot(playerPos[0]-this.journeyTarget[0],playerPos[2]-this.journeyTarget[2])<16) {
+        pet.target=[this.journeyTarget[0],this.journeyTarget[2]];speed=3.2;
+        if(Math.hypot(pet.pos[0]-pet.target[0],pet.pos[1]-pet.target[1])<.55)pet.reaction=.8;
+      }
       else if (pet.animal.following) {
         const dPlayer = Math.hypot(playerPos[0] - pet.pos[0], playerPos[2] - pet.pos[1]);
         if(dPlayer>14){
-          const regroup=space.placement(playerPos[0]+.72,playerPos[2]+.35,body,height,upstairs?roomY:playerPos[1]);
+          const regroup=space.placement(playerPos[0]+(this.cheer>1.4&&!indoors?3:.72),playerPos[2]+.35,body,height,upstairs?roomY:playerPos[1]);
           if(regroup){pet.pos=[regroup[0],regroup[2]];pet.navigation.reset();pet.trailing=false;}
         }
         arrival=indoors?.9:1.65;
@@ -481,9 +495,11 @@ export class RanchRuntime {
       if(eating){pet.mealSeconds=Math.max(0,pet.mealSeconds-dt);g.rotation.x=.045+.035*Math.sin(time*6);}
       const nestDistance=resting?Math.hypot(pet.pos[0]-HOUSE.x-resting.x,pet.pos[1]-HOUSE.z-resting.z):Infinity;
       const nestLift=.25*Math.max(0,Math.min(1,(.53-nestDistance)/.25));
-      pet.model.setPose?.(eating?'eat':pet.reaction>0 || seeking && dist<.45 ? 'notice' : homeInside && dist<.18 ? 'sit' : soaking ? 'float' : swimming ? (moving ? 'swim' : 'float') : moving ? (speed > 3 ? 'run' : 'walk') : 'idle');
+      if(moving&&pet.animal.following)this.rest=0;
+      if(this.cheer>1.4&&pet.animal.following&&!swimming&&!moving)pet.reaction=.35;
+      pet.model.setPose?.(eating?'eat':pet.reaction>0 || seeking && dist<.45 ? 'notice' : (homeInside && dist<.18||pet.animal.following&&!swimming&&!moving&&this.rest>12) ? 'sit' : soaking ? 'float' : swimming ? (moving ? 'swim' : 'float') : moving ? (speed > 3 ? 'run' : 'walk') : 'idle');
       const wetY=swimming?Math.max(gy,y-(RANCH_SPECIES_MAP[pet.animal.speciesId].size*scale*.22)):wading?gy:soaking?y-.12:y;
-      pet.model.group.position.set(pet.pos[0],indoors?end[1]+nestLift:wetY,pet.pos[1]);
+      pet.model.group.position.set(pet.pos[0],indoors?end[1]+nestLift:wetY+(this.cheer>2&&pet.animal.following&&!swimming?.17*Math.abs(Math.sin((3-this.cheer)*Math.PI*2)):0),pet.pos[1]);
       pet.model.group.rotation.y = pet.yaw;
     }
   }

@@ -6,7 +6,8 @@ import {recordRoutineAction} from '../life/daily-routine';
 import {claimStarter,mealState,buyRation,RESCUE_MS,growth,settleMeals} from '../life/companion-care';
 import {starterIds} from '../life/companion-catalog';
 import {capacityProgress} from '../life/shell-wallet';
-import {careForAnimal,RANCH_SPECIES_MAP,toggleAnimalFollow} from '../life/ranch';
+import {tx as petText} from '../i18n/locale';
+import {collectAnimalProduct,careForAnimal,RANCH_SPECIES_MAP,toggleAnimalFollow} from '../life/ranch';
 import {ITEMS} from '../life/catalog';
 import {isBuildItemUnlocked} from '../life/unlocks';
 import {spawnPackModel,packThumbUrl,type SpawnedPackModel} from '../home/model-pack';
@@ -127,8 +128,8 @@ export class CompanionPanel {
      body=`<div class="pet-summary">已养 ${ranch.animals.length}/${cap.total} 只 · ${cap.hint}</div>`+
        (this.page==='rescue'?'<p>下面标为濒危的伙伴已经连续缺粮。现在可以补喂，返回游戏后开始计算 30 分钟救助时间。</p>':'')+
        ranch.animals.map(a=>{const sp=RANCH_SPECIES_MAP[a.speciesId],c=a.care!,state=mealState(a);
-         return `<article><img src="${packThumbUrl(a.speciesId)}" alt=""><div><h3>${esc(a.name)}</h3><small>${state} · 备粮 ${c.reserve}/3 · 体型 ${Math.round(growth(a)*100)}% · ${handIcon('heart', {size: 13})} ${a.affection} ${state==='濒危'?'· 救助剩余 '+Math.ceil((RESCUE_MS-c.rescueMs)/60000)+' 分钟':''}</small><div class="actions">${button('ration',state==='饱足'?'备粮 · 3 贝壳':'补喂 · 3 贝壳',a.id,life.coins<3 || state==='饱足'&&c.reserve>=3)}${button('favorite','喂'+(ITEMS[sp.favoriteItem]?.name??''),a.id,!life.bag[sp.favoriteItem])}${button('follow',a.following?'送回安置点':'召来',a.id)}${button('home','留在小院',a.id)}${button('station','安置到生态区',a.id)}${near?button('seek','陪它寻物',a.id):''}</div></div></article>`;}).join('')+
-       (near&&ranch.starter!=='claimed'?button('starter','领取首只幼宠'):'')+
+         return `<article><img src="${packThumbUrl(a.speciesId)}" alt=""><div><h3>${esc(a.name)}</h3><small>${state} · 备粮 ${c.reserve}/3 · 体型 ${Math.round(growth(a)*100)}% · ${handIcon('heart', {size: 13})} ${a.affection} ${state==='濒危'?'· 救助剩余 '+Math.ceil((RESCUE_MS-c.rescueMs)/60000)+' 分钟':''}</small><div class="actions">${a.lastProduceDay!==beijingDay()?button('collect',petText('收取产出'),a.id):''}${a.lastPetDay!==beijingDay()?button('pet',petText('轻抚'),a.id):''}${button('ration',state==='饱足'?'备粮 · 3 贝壳':'补喂 · 3 贝壳',a.id,life.coins<3 || state==='饱足'&&c.reserve>=3)}${button('favorite','喂'+(ITEMS[sp.favoriteItem]?.name??''),a.id,!life.bag[sp.favoriteItem])}${button('follow',a.following?'送回安置点':'召来',a.id)}${button('home','留在小院',a.id)}${button('station','安置到生态区',a.id)}${near?button('seek','陪它寻物',a.id):''}</div></div></article>`;}).join('')+
+       (ranch.starter!=='claimed'?button('starter','领取首只幼宠'):'')+
        (ranch.memorials?.length?`<p>纪念册 · ${ranch.memorials.map(m=>esc(m.name)).join('、')}</p>`:'')+
        (this.host.ranch.seek?button('stop','结束寻物'):'')+
        (near?button('room','布置房间'):'')+close;
@@ -155,8 +156,17 @@ export class CompanionPanel {
    if(action==='help'){this.showHelp();return;}
    if(action==='close'){this.close();return;}
    if(action==='select'){this.selected=value;this.draw();return;}
-   if(action==='claim'&&claimStarter(life,value)){this.host.toast('领养成功，伙伴正在跟随你。');this.close();return;}
+   if(action==='claim'&&claimStarter(life,value)){this.close();this.host.ranch.celebrate();this.host.toast(petText('从今天起，它会陪你一起冒险。'));return;}
    if(action==='starter'){this.open('starter');return;}
+   if(action==='pet'&&a){
+     const res=careForAnimal(life,value,beijingDay(),false);
+     if(res.petted){recordRoutineAction(life,'pet_care');this.host.ranch.celebrate()}
+     this.message=res.message;
+   }
+   if(action==='collect'&&a){
+     const col=collectAnimalProduct(life,value,beijingDay());
+     if(col.ok){recordRoutineAction(life,'pet_care');this.message=col.items.map(it=>petText(ITEMS[it.id]?.name??it.id)+' × '+it.count).join(' · ')}
+   }
    if(action==='ration'){const ok=buyRation(life,value);if(ok)recordRoutineAction(life,'pet_care');this.message=ok?'食槽已更新。':'无法添粮。';}
    if(action==='favorite'){const res=careForAnimal(life,value,beijingDay(),true);if(res.fed||res.petted)recordRoutineAction(life,'pet_care');this.message=res.message;}
    if(action==='follow'){toggleAnimalFollow(life,value);this.host.ranch.seek=null;}

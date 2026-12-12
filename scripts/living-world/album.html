@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>万物有灵 · 造型观察室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183e3a;background:#f5f2e8;font:15px/1.65 "Microsoft Yahei",sans-serif}
+main{max-width:1450px;padding:28px 4vw;margin:auto}header,nav,footer,.bar,section{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+h1,h2{font:700 40px Georgia,"Songti SC",serif;margin:0}h1{letter-spacing:.14em}h2{font-size:28px}
+small{color:#996135;font-weight:600;letter-spacing:.17em}header{justify-content:space-between;margin-bottom:22px}
+nav{padding:15px 0;border-top:1px solid #b3c5b8;border-bottom:1px solid #b3c5b8}
+a{color:#145955;text-underline-offset:5px}button,select,input{max-width:100%;padding:9px 12px;font:inherit;border:1px solid #abc0af;border-radius:9px;color:inherit;background:#fffcf6;cursor:pointer}button[aria-pressed=true],button:hover{background:#225951;color:white}input{width:205px}section{align-items:start;flex-wrap:nowrap;gap:22px;margin:19px 0}
+aside{width:236px;max-height:73vh;overflow:auto;scrollbar-width:thin}
+aside button{display:flex;align-items:center;text-align:left;gap:10px;width:100%;padding:5px;margin-bottom:4px;border-color:transparent}aside img{width:53px;border-radius:6px}aside span{font-size:12px;opacity:.77}
+article{flex:1;min-width:0}.bar{justify-content:space-between;margin-bottom:13px}
+#pair,#scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:12px 0}
+figure{margin:0;position:relative}figure img{width:100%;display:block;border-radius:14px;background:#dde7e2;aspect-ratio:1;object-fit:contain}
+figcaption{position:absolute;top:10px;left:10px;padding:4px 11px;background:#164941df;color:white;border-radius:7px}
+p{margin:.55em 0;overflow-wrap:anywhere}#info,.dim{color:#53706b;font-size:13px}
+#scenes{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}#scenes img{width:100%;border-radius:10px;display:block}
+details{padding:14px 0;border-top:1px solid #b3c5b8}summary{cursor:pointer;font-weight:bold}
+@media(max-width:800px){main{padding:16px}section{flex-direction:column;gap:14px}aside{display:flex;width:100%;overflow:auto;max-height:90px;gap:5px}aside button{min-width:153px;font-size:13px}article{width:100%}button,input,select{font-size:13px;padding:7px}figcaption{font-size:11px;padding:2px 5px;top:5px;left:5px}h1{font-size:31px}h2{font-size:22px}}
+[hidden]{display:none!important}
+#batch{margin:18px 0}#grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(143px,1fr))}
+#grid button{font-size:13px;padding:5px 5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grid img{width:100%;display:block;aspect-ratio:1;border-radius:6px;margin-bottom:5px}
+#grid.flat img{filter:url(#cutout);border-radius:0}
+#grid button:hover{box-shadow:0 4px 10px #14291b30}
+#boards{margin-top:15px;justify-content:space-between}
+#boards button{padding:6px 13px} .key{font-variant-numeric:tabular-nums;opacity:.72}
+figure img,figure canvas{background:#dde7e2}
+figcaption{font-size:13px;position:static;margin:auto;background:transparent;color:#315450;text-align:center}
+@media(max-width:460px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#boards{gap:4px}#boards button{padding:6px 8px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="cutout" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+  <feFlood flood-color="#dde7e2" result="bg"/>
+  <feBlend mode="difference" in="SourceGraphic" in2="bg"/>
+  <feColorMatrix values="0 0 0 0 .07  0 0 0 0 .18  0 0 0 0 .17  6 6 6 0 -.32" result="mask"/>
+  <feMerge><feMergeNode in="bg"/><feMergeNode in="mask"/></feMerge>
+ </filter>
+</svg>
+<main>
+<header><div><small>SLIMEFABLE　 /　FIELD NOTES　　2026.12</small><h1>万物有灵</h1></div><footer><a href="comparison.jpg">本轮对照</a>　<a href="inventory.csv">模型清单</a>　<a href="#field">实机场景</a>　<a href="journey.mp4">双岛漫游</a></footer></header>
+<nav><input id="query" aria-label="查找" placeholder="名称或编号"><select id="area"></select><select id="family"></select><select id="grade"></select><select id="work"></select><button id="changed" aria-pressed="false">只看本轮改模</button><button id="clear">重置</button><b id="count"></b></nav>
+<div class="bar" id="boards"><div><button id="single" aria-pressed="true">单项对照</button> <button id="flat" aria-pressed="false">剪影总览</button> <button id="colour" aria-pressed="false">实色总览</button></div>
+<div id="pages" hidden><select id="pose" aria-label="总览角度"><option value="4">动作定格</option><option value="0">正面</option><option value="1">侧面</option><option value="2">背面</option><option value="3">近景</option></select>
+<button id="pgprev">←</button> <span id="range"></span> <button id="pgnext">→</button></div></div>
+<div id="batch" hidden><div id="grid"></div></div>
+<section><aside id="cards"></aside><article>
+<div class="bar"><div><small id="sub"></small><h2 id="title"></h2></div><div><button id="prev">← 上一项</button> <button id="next">下一项 →</button></div></div>
+<div id="views" class="bar"></div>
+<div id="pair"></div>
+<p id="note"></p><p id="info"></p></article></section>
+<details><summary>如何阅读对照</summary>
+<p>“本轮对照”每组左边为上轮图册，右边为本轮修订，包含预览取景变化。单项对照左边为最初原版，右边为最新成品。这是同一光源、同一预览工具下的模型实拍。按每一帧的可见轮廓自动取景。序号 301–310 的原始参考使用第一轮留存画面，近景页采用原版斜视全身照，角度和大小有差异。剪影来自新版画面的底色分离，浅色、高光及透明翅膜可能出现小孔。每项提供 5 个定格视图。点“播放新版”可在右侧查看 16 帧循环，左侧保留原版定格。静态对象以转台方式展示。场景与视频请见下方。评级代表改造前的筛查分组，由样本观察、造型族与结构变化归类，不等同于玩家逐项验收。</p>
+<p>S 为保留精品，A 为局部补绘或优化，B 为需要重塑的简模，C 为重点重制。数值取自动作帧，模型单独渲染，不含游戏阴影与其他物件。地图册服饰使用静态几何转身展示，头部朝向与步态以实景为准。来源为原始模型或原渲染模块。</p></details>
+<details id="field"><summary>实机场景与操作记录</summary><div id="scenes"></div></details>
+</main>
+<script>
+const rows=ROWS_DATA,photos=PHOTO_DATA
+const $=id=>document.getElementById(id)
+let list=rows,current=115,angle=4,loop,mode='single',page=0
+const perPage=48
+function refreshGrid(){
+ const part=list.slice(page*perPage,(page+1)*perPage)
+ $('range').textContent=part.length?(page*perPage+1)+'–'+(page*perPage+part.length)+' / '+list.length:'无匹配项'
+ $('pgprev').disabled=!page
+ $('pgnext').disabled=(page+1)*perPage>=list.length
+ $('grid').className=mode
+ $('grid').innerHTML=part.map(r=>'<button data-i="'+r.i+'" title="'+r.name+'"><img src="after/'+r.i+'-'+$('pose').value+'.webp"><span class="key">'+String(r.i+1).padStart(3,'0')+'　</span>'+r.name+'</button>').join('')
+}
+function board(key){
+ mode=key
+ clearInterval(loop)
+ for(const k of ['single','flat','colour'])$(k).setAttribute('aria-pressed',String(key===k))
+ document.querySelector('section').hidden=mode!=='single'
+ $('batch').hidden=$('pages').hidden=mode==='single'
+ if(mode==='single'){if(list.length)show()}
+ else refreshGrid()
+}
+function pageBy(d){
+ if(page+d<0||(page+d)*perPage>=list.length)return
+ page+=d;refreshGrid()
+}
+for(const k of ['single','flat','colour'])$(k).onclick=()=>{
+ if(mode==='single')page=Math.max(0,Math.floor(list.indexOf(rows[current])/perPage))
+ board(k)
+}
+$('pgprev').onclick=()=>pageBy(-1)
+$('pgnext').onclick=()=>pageBy(1)
+$('pose').onchange=refreshGrid
+$('grid').onclick=e=>{
+ const card=e.target.closest('button');if(!card)return
+ current=+card.dataset.i;angle=+$('pose').value
+ board('single');$('boards').scrollIntoView({block:'start'})
+}
+let filters={area:'全部地区',family:'全部类别',grade:'原始等级',work:'处理方式'}
+for(const [k,v] of Object.entries(filters)){
+ $(k).setAttribute('aria-label',v)
+ $(k).add(new Option(v,''))
+ for(const item of [...new Set(rows.map(x=>x[k]))].sort())$(k).add(new Option(item,item))
+ $(k).onchange=()=>search(true)
+}
+function search(reset){
+ const q=$('query').value.trim().toLowerCase()
+ list=rows.filter(r=>($('changed').getAttribute('aria-pressed')==='false'||r.refit)&&Object.keys(filters).every(k=>!$(k).value||r[k]===$(k).value)&&[r.id,r.name,String(r.i+1).padStart(3,'0')].join(' ').toLowerCase().includes(q))
+ $('count').textContent=list.length+' / '+rows.length
+ $('cards').innerHTML=list.map(r=>'<button data-i="'+r.i+'"><img loading="lazy" src="after/'+r.i+'-4.webp"><div>'+r.name+'<br><span>'+r.grade+' · '+r.work+'</span></div></button>').join('')
+ if(reset&&list.length)current=list[0].i
+ document.querySelector('article').hidden=!list.length
+ if(reset)page=0
+ if(mode!=='single')refreshGrid()
+ else if(list.length)show()
+}
+function show(){
+ clearInterval(loop)
+ const r=rows[current]
+ $('title').textContent=r.name
+ $('sub').textContent=String(r.i+1).padStart(3,'0')+'　'+r.area+'　 /　'+r.family
+ $('note').textContent=(r.refit?'本轮改模　·　':'')+r.grade+'　·　'+r.work+'　'+r.note
+ $('info').textContent='三角面 '+r.originalFaces.toLocaleString()+' → '+r.faces.toLocaleString()+'　　 绘制 '+r.originalCalls+' → '+r.calls+'　　 '+r.id+'　 /　'+r.src
+ $('pair').innerHTML=['before','after'].map((s,j)=>{const file=s+'/'+current+'-'+Math.min(angle,4)+'.webp';return '<figure><a target="_blank" href="'+file+'"><img alt="'+r.name+'" src="'+file+'"></a><figcaption>'+(j?'精修后':current>=300&&current<310&&angle===3?'原版留档 · 斜视':'原版')+'</figcaption></figure>'}).join('')
+ if(angle===5){
+  const panel=$('pair').lastElementChild
+  const canvas=document.createElement('canvas'),img=new Image()
+  canvas.width=canvas.height=320
+  canvas.style.cssText='width:100%;display:block;border-radius:14px'
+  panel.querySelector('a').replaceWith(canvas)
+  panel.querySelector('figcaption').textContent=current>=322&&current<442?'新版转台':'新版动作'
+  img.onload=()=>{
+    if(!canvas.isConnected)return
+    let n=0
+    const size=img.naturalWidth/4
+    const draw=()=>{canvas.getContext('2d').drawImage(img,n%4*size,Math.floor(n/4)*size,size,size,0,0,320,320);n=(n+1)%16}
+    draw()
+    loop=setInterval(draw,100)
+  }
+  img.src='after/'+current+'-motion.webp'
+ }
+ document.querySelectorAll('#cards button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.i)===current))
+ document.querySelectorAll('#views button').forEach((b,i)=>b.setAttribute('aria-pressed',i===angle))
+ const b=document.querySelector('#cards [aria-pressed=true]')
+ if(b&&innerWidth>800)$('cards').scrollTop=b.offsetTop-$('cards').offsetTop-130
+}
+;['正面','侧面','背面','近景','动作定格','播放新版'].forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{angle=i;show()};$('views').append(b)})
+$('cards').onclick=e=>{const b=e.target.closest('button');if(b){current=Number(b.dataset.i);show()}}
+function step(d){if(mode!=='single')return pageBy(d);if(list.length){current=list[(list.indexOf(rows[current])+list.length+d)%list.length].i;show()}}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+$('query').oninput=()=>search(true)
+$('changed').onclick=()=>{const b=$('changed');b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')==='false'));search(true)}
+$('clear').onclick=()=>{$('changed').setAttribute('aria-pressed','false');for(const k of [...Object.keys(filters),'query'])$(k).value='';search(true)}
+document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}
+$('scenes').innerHTML=photos.map(p=>'<a href="'+p+'"><img loading="lazy" src="'+p+'">'+p.split('/').pop().replace('.jpg','')+'</a>').join('')
+document.querySelector('a[href="#field"]').onclick=()=>$('field').open=true
+search(false)
+if(location.hash==='#batch'||location.pathname.endsWith('/overview.html')){page=0;board('flat')}
+</script></html>

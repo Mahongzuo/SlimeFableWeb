@@ -1,3 +1,5 @@
+import {markTasted} from '../world-atlas/goods/collect';
+import {isKeepsake,specialtyById,specialtyEffect,specialtyEffects} from '../../content/atlas-goods';
 import {ITEMS, RECIPES} from './catalog';
 import {addItem, ensureHome, record, takeItem, type ActiveBuff, type BuffEffect, type LifeData} from './state';
 /** Cooking at the 凝露小厨 stove. The stove needs fire: the slime must be in the fire element (2) to light it. */
@@ -59,11 +61,15 @@ export function cook(life: LifeData, id: string, element: number): {ok: boolean;
 
 /** Consumes 1 cooked dish from bag to grant a 15-minute lifestyle buff. */
 export function eatFood(life: LifeData, foodId: string, now = Date.now()): {ok: boolean; buff?: ActiveBuff} {
+  if(isKeepsake(foodId))return {ok:false};
   const def = ITEMS[foodId];
-  const spec = FOOD_BUFFS[foodId];
-  if (!def || def.kind !== 'food' || !spec) return {ok: false};
+  const local=specialtyById.get(foodId);
+  const effect=local && specialtyEffect(local);
+  const spec:FoodBuffSpec|undefined=effect?{effect,label:specialtyEffects[effect][0]}:FOOD_BUFFS[foodId];
+  if (!def || (def.kind !== 'food' && !local) || !spec) return {ok: false};
   const fine=life.meadow?.fine, count=fine?.[foodId]??0;
   if (!takeItem(life, foodId, 1)) return {ok: false};
+  if(local)markTasted(life,foodId);
   const home = ensureHome(life);
   const list = (home.activeBuffs ?? []).filter(b => b.until > now && b.effect !== spec.effect);
   const premium=count>0;

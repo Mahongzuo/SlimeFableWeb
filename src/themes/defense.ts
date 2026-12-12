@@ -327,6 +327,15 @@ function interference(b:Stamps,e:DefenseGame['enemies'][number],time:number,elap
  b.stamp('jewel',color,x,y,z,.31*scale,.32*scale,.29*scale,.13,time*.74+e.id,.20);
  b.stamp('block','#3a3a4c',x-.05*scale,y+.025*scale,z+.181*scale,.34*scale,.106*scale,.11*scale,0,.07,-.04);
  b.stamp('block',rim,x-.07*scale,y+.035*scale,z+.246*scale,.20*scale,.030*scale,.018,0,0,-.04,true);
+ // Hinged cheek plates and lit lens. They stay inside the existing outer silhouette.
+ const blink=Math.abs(Math.sin(time*1.18+e.id))<.059?.21:1
+ for(const side of [-1,1]){
+   b.stamp('jewel',color,x+side*.169*scale,y-.054*scale,z+.082*scale,.106*scale,.134*scale,.107*scale,0,side*.36,side*(.19+.085*pulse))
+   b.stamp('orb',rim,x+side*.14*scale,y+.021*scale,z+.225*scale,.014*scale,.014*scale,.015*scale,0,0,0,true)
+ }
+ b.stamp('orb','#201e36',x-.055*scale,y+.032*scale,z+.231*scale,.096*scale,.078*scale,.055*scale)
+ b.stamp('orb',rim,x-.055*scale,y+.032*scale,z+.261*scale,.063*scale,.054*scale*blink,.036*scale,0,0,0,true)
+ b.stamp('orb','#fff7df',x-.032*scale,y+.046*scale,z+.291*scale,.018*scale,.018*scale*blink,.011*scale,0,0,0,true)
  if(e.kind==='noise'){
   for(const d of [-1,1])b.beam('#9c6958',x+d*.21,y-.15,z,x+d*.32,y-.30+pulse*.04*d,z+.10,.041);
   b.stamp('block','#ed9b70',x-.11,y+.25,z,.10,.14,.104,0,0,.27);
@@ -336,6 +345,7 @@ function interference(b:Stamps,e:DefenseGame['enemies'][number],time:number,elap
   b.stamp('block','#6fa6b8',x-.32,y,z,.09,.48,.48,0,0,0);
   if(e.shield>0)b.stamp('ring','#86f2ff',x-.35,y,z,.34,.34,.34,0,Math.PI/2,time*1.8,true);
  }else if(e.kind==='boss'){
+  for(let j=-2;j<=2;j++)b.stamp('jewel',j%2?color:rim,x+j*.109,y+.341-.042*Math.abs(j),z+.103,.064,.179-.031*Math.abs(j),.067,0,0,-j*.24)
   b.stamp('ring','#ff6ea8',x,y,z,.68,.68,.68,time*.9,time*1.3,0,true);
   b.stamp('ring','#b089ff',x,y,z,.54,.54,.54,-time*1.1,.5,time*.8,true);
   for(let i=0;i<4;i++){

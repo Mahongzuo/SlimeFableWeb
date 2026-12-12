@@ -1,0 +1,450 @@
+[
+ {
+  "id": "tabei",
+  "zh": "田部井淳子",
+  "en": "Junko Tabei",
+  "region": "japan",
+  "old": true,
+  "field": [
+   "登山",
+   "Mountaineering"
+  ],
+  "topics": [
+   {
+    "title": [
+     "日本女子登山队",
+     "Japanese women’s expeditions"
+    ],
+    "text": [
+     "田部井淳子从日本各地的山路开始登山生涯。",
+     "Tabei began climbing in the mountains of Japan."
+    ]
+   },
+   {
+    "title": [
+     "1975 年的登顶",
+     "The 1975 ascent"
+    ],
+    "text": [
+     "她随日本女子登山队远征，并成为首位登上珠穆朗玛峰的女性。",
+     "On the Japanese women’s expedition she became the first woman to reach the summit of Everest."
+    ]
+   },
+   {
+    "title": [
+     "眼镜与登山外套",
+     "Glasses and climbing jacket"
+    ],
+    "text": [
+     "看看肖像中的细框眼镜和风衣领口，再看模型转过脸时的侧影。",
+     "Compare the fine frames and raised jacket collar with her profile as she turns."
+    ]
+   }
+  ],
+  "source": "https://en.wikipedia.org/wiki/Junko_Tabei",
+  "look": {
+   "presentation": "feminine",
+   "hair": "waves",
+   "dress": "jacket",
+   "accessory": "glasses",
+   "cap": "none",
+   "beard": "none",
+   "cloth": 12011312,
+   "hairColor": 3551273,
+   "height": 1.52,
+   "face": "round"
+  }
+ },
+ {
+  "id": "frida-kahlo",
+  "zh": "弗里达·卡洛",
+  "en": "Frida Kahlo",
+  "region": "mexico",
+  "old": true,
+  "field": [
+   "绘画",
+   "Painting"
+  ],
+  "topics": [
+   {
+    "title": [
+     "墨西哥城的蓝屋",
+     "The Blue House"
+    ],
+    "text": [
+     "卡洛在科约阿坎的蓝屋生活和作画。",
+     "Kahlo lived and painted at the Blue House in Coyoacán."
+    ]
+   },
+   {
+    "title": [
+     "镜中人",
+     "In the mirror"
+    ],
+    "text": [
+     "反复画自己的脸，让她有机会在每幅画里改变姿态、服饰和背景。",
+     "Repeated self-portraits let her vary her pose, clothing and surroundings from one painting to the next."
+    ]
+   },
+   {
+    "title": [
+     "盘辫的轮廓",
+     "Braided silhouette"
+    ],
+    "text": [
+     "在这里可以对照花冠下盘起的头发和连眉。",
+     "Look closely at the coiled braids beneath the flowers and the line of her brows."
+    ]
+   }
+  ],
+  "source": "https://en.wikipedia.org/wiki/Frida_Kahlo",
+  "look": {
+   "presentation": "feminine",
+   "hair": "braids",
+   "dress": "dress",
+   "accessory": "necklace",
+   "cap": "flowers",
+   "beard": "none",
+   "cloth": 7952708,
+   "hairColor": 2565162,
+   "height": 1.6,
+   "face": "angular"
+  }
+ },
+ {
+  "id": "mei-lanfang",
+  "zh": "梅兰芳",
+  "en": "Mei Lanfang",
+  "region": "beijing",
+  "old": true,
+  "field": [
+   "京剧",
+   "Peking opera"
+  ],
+  "topics": [
+   {
+    "title": [
+     "北京的戏台",
+     "Beijing stages"
+    ],
+    "text": [
+     "梅兰芳从北京的京剧舞台成长起来。",
+     "Mei Lanfang developed his art on the stages of Beijing."
+    ]
+   },
+   {
+    "title": [
+     "旦角的身段",
+     "Movement in dan roles"
+    ],
+    "text": [
+     "他的表演把唱腔、眼神与手势连成一个人物的动作。",
+     "In his dan roles, singing, gaze and hand gestures worked together to portray a character."
+    ]
+   },
+   {
+    "title": [
+     "卸妆之后",
+     "Away from the stage"
+    ],
+    "text": [
+     "肖像选择他的日常长衫装束，可以仔细看发际线和眉眼。",
+     "This portrait shows him offstage in a long gown, with his hairline and eyes clearly visible."
+    ]
+   }
+  ],
+  "source": "https://en.wikipedia.org/wiki/Mei_Lanfang",
+  "look": {
+   "presentation": "masculine",
+   "hair": "parted",
+   "dress": "scholar",
+   "accessory": "none",
+   "cap": "none",
+   "beard": "none",
+   "cloth": 4146772,
+   "hairColor": 2434602,
+   "height": 1.7,
+   "face": "oval"
+  }
+ },
+ {
+  "id": "louis-armstrong",
+  "zh": "路易斯·阿姆斯特朗",
+  "en": "Louis Armstrong",
+  "region": "new-orleans",
+  "old": false,
+  "field": [
+   "爵士乐",
+   "Jazz"
+  ],
+  "topics": [
+   {
+    "title": [
+     "新奥尔良的少年乐手",
+     "A young New Orleans musician"
+    ],
+    "text": [
+     "阿姆斯特朗在新奥尔良长大，在当地乐队中磨炼演奏。",
+     "Armstrong grew up in New Orleans and developed his playing in local bands."
+    ]
+   },
+   {
+    "title": [
+     "即兴的一段独奏",
+     "An improvised solo"
+    ],
+    "text": [
+     "他将独奏乐手富有个性的句法带到爵士演奏的中心。",
+     "His distinctive phrasing helped bring the individual soloist to the foreground of jazz."
+    ]
+   },
+   {
+    "title": [
+     "小号与手帕",
+     "Trumpet and handkerchief"
+    ],
+    "text": [
+     "一方手帕是演出照片中熟悉的细节。点肖像可以细看他的笑纹。",
+     "A handkerchief is a familiar detail in performance photographs. Open the portrait to see the lines of his smile."
+    ]
+   }
+  ],
+  "source": "https://en.wikipedia.org/wiki/Louis_Armstrong",
+  "look": {
+   "presentation": "masculine",
+   "hair": "curls",
+   "dress": "suit",
+   "accessory": "none",
+   "cap": "none",
+   "beard": "none",
+   "cloth": 3683896,
+   "hairColor": 2499106,
+   "height": 1.68,
+   "face": "round"
+  }
+ },
+ {
+  "id": "hadid",
+  "zh": "扎哈·哈迪德",
+  "en": "Zaha Hadid",
+  "region": "united-kingdom",
+  "old": true,
+  "field": [
+   "建筑",
+   "Architecture"
+  ],
+  "topics": [
+   {
+    "title": [
+     "伦敦的事务所",
+     "A London practice"
+    ],
+    "text": [
+     "哈迪德在伦敦学习建筑，并在当地创办了建筑事务所。",
+     "Hadid studied architecture in London and established her practice there."
+    ]
+   },
+   {
+    "title": [
+     "游泳馆的屋顶",
+     "The aquatics centre roof"
+    ],
+    "text": [
+     "伦敦水上运动中心的屋顶以连续的曲面跨过两个泳池。",
+     "At the London Aquatics Centre, a continuous curved roof spans the two pools."
+    ]
+   },
+   {
+    "title": [
+     "衣领与曲线",
+     "Collar and curve"
+    ],
+    "text": [
+     "模型用不对称发梢和深色衣领勾出她的轮廓。",
+     "The asymmetrical hair and dark collar define her silhouette here."
+    ]
+   }
+  ],
+  "source": "https://en.wikipedia.org/wiki/Zaha_Hadid",
+  "look": {
+   "presentation": "feminine",
+   "hair": "bob",
+   "dress": "shawl",
+   "accessory": "none",
+   "cap": "none",
+   "beard": "none",
+   "cloth": 2630700,
+   "hairColor": 3222572,
+   "height": 1.72,
+   "face": "round"
+  }
+ },
+ {
+  "id": "tagore",
+  "zh": "拉宾德拉纳特·泰戈尔",
+  "en": "Rabindranath Tagore",
+  "region": "india",
+  "old": true,
+  "field": [
+   "文学",
+   "Literature"
+  ],
+  "topics": [
+   {
+    "title": [
+     "孟加拉的诗与歌",
+     "Poetry and song in Bengal"
+    ],
+    "text": [
+     "泰戈尔用孟加拉语写作，也为自己的歌词谱曲。",
+     "Tagore wrote in Bengali and composed music for his lyrics."
+    ]
+   },
+   {
+    "title": [
+     "吉檀迦利",
+     "Gitanjali"
+    ],
+    "text": [
+     "他的《吉檀迦利》以短诗汇集成册，英文版使更多读者接触到他的作品。",
+     "The short poems of Gitanjali reached a wider readership through the English edition."
+    ]
+   },
+   {
+    "title": [
+     "银白长须",
+     "A silver beard"
+    ],
+    "text": [
+     "侧面最容易看清长发与胡须垂落的两层轮廓。",
+     "From the side, look for the separate layers of flowing hair and beard."
+    ]
+   }
+  ],
+  "source": "https://en.wikipedia.org/wiki/Rabindranath_Tagore",
+  "look": {
+   "presentation": "masculine",
+   "hair": "long",
+   "dress": "cross-robe",
+   "accessory": "none",
+   "cap": "none",
+   "beard": "long",
+   "cloth": 4537910,
+   "hairColor": 14670280,
+   "height": 1.76,
+   "face": "long"
+  }
+ },
+ {
+  "id": "lin-huiyin",
+  "zh": "林徽因",
+  "en": "Lin Huiyin",
+  "region": "beijing",
+  "old": true,
+  "field": [
+   "建筑",
+   "Architecture"
+  ],
+  "topics": [
+   {
+    "title": [
+     "在北京测绘",
+     "Surveying from Beijing"
+    ],
+    "text": [
+     "林徽因参与中国营造学社的古建筑调查和研究。",
+     "Lin Huiyin participated in the Society for Research in Chinese Architecture’s surveys of historic buildings."
+    ]
+   },
+   {
+    "title": [
+     "从梁架读建筑",
+     "Reading a timber frame"
+    ],
+    "text": [
+     "调查古建筑时，测绘图把柱、梁与屋顶之间的关系留下来。",
+     "Measured drawings record how columns, beams and roof structures fit together in a historic building."
+    ]
+   },
+   {
+    "title": [
+     "年轻时的肖像",
+     "An early portrait"
+    ],
+    "text": [
+     "模型保留近耳短发与高领的间距，转身时仍能看清颈部轮廓。",
+     "The short waved hair clears the high collar so that her profile remains readable as she turns."
+    ]
+   }
+  ],
+  "source": "https://en.wikipedia.org/wiki/Lin_Huiyin",
+  "look": {
+   "presentation": "feminine",
+   "hair": "bob",
+   "dress": "dress",
+   "accessory": "none",
+   "cap": "none",
+   "beard": "none",
+   "cloth": 11053461,
+   "hairColor": 3549737,
+   "height": 1.62,
+   "face": "oval"
+  }
+ },
+ {
+  "id": "jimi-hendrix",
+  "zh": "吉米·亨德里克斯",
+  "en": "Jimi Hendrix",
+  "region": "seattle",
+  "old": false,
+  "field": [
+   "音乐",
+   "Music"
+  ],
+  "topics": [
+   {
+    "title": [
+     "从西雅图出发",
+     "Starting in Seattle"
+    ],
+    "text": [
+     "亨德里克斯出生在西雅图，少年时期开始弹吉他。",
+     "Hendrix was born in Seattle and began playing guitar in his youth."
+    ]
+   },
+   {
+    "title": [
+     "左手吉他",
+     "A left-handed guitar"
+    ],
+    "text": [
+     "他惯用左手演奏，经常反向持握调整过琴弦的右手吉他。",
+     "He played left-handed, often reversing and restringing a right-handed guitar."
+    ]
+   },
+   {
+    "title": [
+     "头巾与卷发",
+     "Headband and curls"
+    ],
+    "text": [
+     "头巾压着卷发，脸侧和头顶保留两个不同的轮廓。",
+     "The headband gathers the curls, giving his temples and crown distinct outlines."
+    ]
+   }
+  ],
+  "source": "https://en.wikipedia.org/wiki/Jimi_Hendrix",
+  "look": {
+   "presentation": "masculine",
+   "hair": "curls",
+   "dress": "jacket",
+   "accessory": "scarf",
+   "cap": "none",
+   "beard": "moustache",
+   "cloth": 5715272,
+   "hairColor": 2433057,
+   "height": 1.79,
+   "face": "long"
+  }
+ }
+]

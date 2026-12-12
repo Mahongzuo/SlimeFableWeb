@@ -1,3 +1,4 @@
+import {JADE_FLOW} from './wind-vfx';
 import {AttackFormSystem} from './attack-forms';
 import type {ElementFlight} from './element-combat';
 import {clamp, smooth, type Vec} from './types';
@@ -13,10 +14,10 @@ import {clamp, smooth, type Vec} from './types';
  *   Voronoi cellular cutouts/flames/rifts + dark ink outline for razor daylight contrast (zero blurry cloud!)
  * - Layer 2 (AdditiveBlending): strictly razor-thin (3%-5%) HDR leading edge spine, burn-wire &
  *   anisotropic brush streaks so post-process bloom only kisses the cutting edge, never washing out the body
- * - Wind (1) & Volt (3) preserve their praised razor hollow hairlines & 30 Hz stepped plasma bolts
+ * - Wind uses a bevel with a torn translucent wake. Volt uses 30 Hz stepped plasma bolts.
  *
  * Only Volt and Wind still swing this ribbon. Water, Fire, Dark and Physical attack with bodies of their own
- * (liquid tubes, eroding blasts, rifts, solid stone) built in attack-forms.ts; Wind adds flying crescents on top.
+ * (liquid tubes, eroding blasts, rifts, solid stone) built in attack-forms.ts.
  */
 /** Elements whose normal attacks are drawn entirely by AttackFormSystem instead of the swept ribbon. */
 const FORM_ONLY: readonly boolean[] = [true, false, true, false, true, true];
@@ -44,7 +45,7 @@ export interface ElementSlashStyle {
   /** Secondary accent tint (seafoam, golden inner fire, magenta rift, steel sheen). */
   accent: [number, number, number];
   particle: number;
-  /** 0=water cel wave, 1=wind vacuum hairlines, 2=fire cel flame, 3=volt plasma jag, 4=dark ink rift, 5=physical steel qi */
+  /** 0=water cel wave, 1=jade wind blades, 2=fire cel flame, 3=volt plasma jag, 4=dark ink rift, 5=physical steel qi */
   pattern: number;
   lift: number;
   /** Head ease exponent. Higher values make the sweep land almost instantly. */
@@ -64,8 +65,8 @@ export interface ElementSlashStyle {
 export const ELEMENT_SLASH_STYLES: readonly ElementSlashStyle[] = [
   // 0 Water: crisp ukiyo-e / Genshin 3-tone cobalt -> cerulean -> pure white seafoam crest + Voronoi bubble cutouts
   {id: 0, name: '水', main: [0.06, 0.56, 0.98], core: [0.92, 0.99, 1.0], edge: [0.02, 0.24, 0.72], ink: [0.01, 0.08, 0.26], accent: [0.42, 0.95, 1.0], particle: 0x7fd8ff, pattern: 0, lift: 0, snap: 2.0, lingerMul: 1.22, widthMul: 1.12, scaleMul: 1.0, backAlpha: 0.92, ringLife: 0.56},
-  // 1 Wind: praised pale jade vacuum hairlines, nearly transparent body
-  {id: 1, name: '风', main: [0.52, 1.0, 0.78], core: [0.95, 1.0, 0.97], edge: [0.18, 0.70, 0.52], ink: [0.06, 0.26, 0.20], accent: [0.82, 1.0, 0.66], particle: 0xb8ffd8, pattern: 1, lift: 1.2, snap: 3.0, lingerMul: 0.65, widthMul: 0.55, scaleMul: 1.1, backAlpha: 0.16, ringLife: 0.42},
+  // 1 Wind: a dark inner bevel keeps the ice-white edge legible in sun
+  {id: 1, name: '风', main: [0.52, 1.0, 0.78], core: [0.95, 1.0, 0.97], edge: [0.18, 0.70, 0.52], ink: [0.06, 0.26, 0.20], accent: [0.82, 1.0, 0.66], particle: 0xb8ffd8, pattern: 1, lift: 1.2, snap: 2.5, lingerMul: 0.53, widthMul: 0.76, scaleMul: 1.1, backAlpha: 1, ringLife: 0.42},
   // 2 Fire: crisp 4-tone cel flame (obsidian ink -> scarlet -> vermilion -> razor gold core), zero blurry cloud
   {id: 2, name: '火', main: [0.98, 0.36, 0.03], core: [1.0, 0.94, 0.58], edge: [0.78, 0.07, 0.01], ink: [0.16, 0.015, 0.01], accent: [1.0, 0.76, 0.12], particle: 0xff8a2a, pattern: 2, lift: 3.2, snap: 2.5, lingerMul: 1.0, widthMul: 1.12, scaleMul: 1.0, backAlpha: 0.95, ringLife: 0.50},
   // 3 Volt: praised instantaneous stepped white-violet bolts
@@ -187,12 +188,12 @@ export function computeSwingTrajectory(comboIndex: number, element?: number): Sw
           return {
             startYawDeg: -156, endYawDeg: 156, startPitchDeg: 0, endPitchDeg: 22,
             scale: f * 1.06, isFinisher: true, widthScale: 0.96 * w,
-            secondary: {startYawDeg: 156, endYawDeg: -156, startPitchDeg: 24, endPitchDeg: -4, scale: f * 1.22, widthScale: 0.70 * w, delay: 0.016, yOffset: 0.26},
+            secondary: {startYawDeg: 156, endYawDeg: -156, startPitchDeg: 24, endPitchDeg: -4, scale: f * 1.22, widthScale: 0.44 * w, delay: 0.016, yOffset: 0.26},
           };
         default:
           return {
-            startYawDeg: 78, endYawDeg: -80, startPitchDeg: 6, endPitchDeg: -4,
-            scale: n * 1.04, isFinisher: false, widthScale: 0.80 * w,
+            startYawDeg: 57, endYawDeg: -63, startPitchDeg: 2, endPitchDeg: 11,
+            scale: n * 1.04, isFinisher: false, widthScale: 0.66 * w,
           };
       }
 
@@ -391,7 +392,7 @@ void main() {
  * Layer 1 (NormalBlending): High-precision hard-edged Cel Anime Blade Body.
  * Renders razor-crisp multi-tone vector silhouettes with ink outlines & Voronoi cutouts
  * for Water (0), Fire (2), Dark (4) and Physical (5) so they NEVER blur out over bright sand/daylight.
- * Wind (1) and Volt (3) stay ultra-minimal here so their crisp hollow additive lines dominate.
+ * Wind (1) uses the same jade shading as the dash and returning blades.
  */
 const BACKING_FRAG = /* glsl */ `
 precision highp float;
@@ -406,7 +407,10 @@ uniform float uProgress;
 uniform float uFade;
 uniform float uTime;
 uniform float uBackAlpha;
+uniform float uDetail;
 ${NOISE_GLSL}
+#define jadeNoise vnoise
+${JADE_FLOW}
 
 void main() {
   float u = vUv.x;
@@ -447,8 +451,13 @@ void main() {
     float alpha = mask * uFade * uBackAlpha;
     if (alpha < 0.02) discard;
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.95));
-  } else if (uPattern < 1.5 || (uPattern > 2.5 && uPattern < 3.5)) {
-    // 1 WIND & 3 VOLT: keep minimal subtle backing so their praised razor additive lines dominate cleanly
+  } else if (uPattern < 1.5) {
+    vec4 jade = jadeFlow(vUv, uTime*2.25, .63*uProgress*uProgress, uDetail, 0.);
+    jade.a *= uFade*uBackAlpha;
+    if(jade.a<.012) discard;
+    gl_FragColor = jade;
+  } else if (uPattern > 2.5 && uPattern < 3.5) {
+    // Volt's fine backing preserves the stepped electric filaments.
     float outerMask = 1.0 - smoothstep(0.90, 0.98, v);
     float innerMask = smoothstep(innerBase, innerBase + 0.22, v);
     float shape = (1.0 - smoothstep(0.86, 1.0, u)) * smoothstep(0.0, 0.30, u) * innerMask * outerMask;
@@ -546,7 +555,7 @@ void main() {
  * Layer 2 (AdditiveBlending HDR):
  * - For Water (0), Fire (2), Dark (4), Physical (5): strictly razor-thin (3%-5%) cutting spine,
  *   glowing erosion edge-wire & crisp glint lines (NEVER a broad blurry bloom cloud!).
- * - For Wind (1) & Volt (3): preserves their praised sharp vacuum hairlines & 30 Hz stepped bolts.
+ * - Wind uses a moving specular highlight. Volt uses stepped bolts.
  */
 const SLASH_FRAG = /* glsl */ `
 precision highp float;
@@ -583,20 +592,13 @@ void main() {
     vec3 col = mix(uAccent * 1.1, uCore * 1.35, clamp(crestSpine, 0.0, 1.0));
     gl_FragColor = vec4(col * a, clamp(a, 0.0, 0.90));
   } else if (uPattern < 1.5) {
-    // 1 WIND: praised hollow vacuum hairlines with travelling dash breaks
-    float l1 = band(v, 0.93, 34.0) * smoothstep(0.05, 0.35, u);
-    float l2 = band(v, 0.76, 30.0) * smoothstep(0.18, 0.48, u) * (1.0 - smoothstep(0.80, 0.95, u));
-    float l3 = band(v, 0.58, 28.0) * smoothstep(0.32, 0.60, u) * (1.0 - smoothstep(0.70, 0.88, u));
-    float l4 = band(v, 0.42, 26.0) * smoothstep(0.45, 0.70, u) * (1.0 - smoothstep(0.62, 0.80, u));
-    float dash = step(0.28, fract(u * 7.0 - uTime * 9.0 + v * 3.0));
-    float lines = l1 + (l2 * 0.8 + l3 * 0.6 + l4 * 0.45) * dash;
-    float haze = smoothstep(innerCut, 0.95, v) * 0.08 * (0.5 + 0.5 * n2);
-    float env = tipTap * tailTap * innerFade * (1.0 - smoothstep(0.96, 1.0, v));
-    float erode = smoothstep(uProgress * 0.80 - u * 0.44 - 0.05, uProgress * 0.80 - u * 0.44 + 0.10, fbm2(vec2(u * 10.5 - uTime * 9.0, v * 4.8)));
-    float a = env * (lines + haze) * erode * uFade;
-    if (a < 0.015) discard;
-    vec3 col = mix(uMain * 1.1, uCore * 1.4, clamp(l1 * 1.2, 0.0, 1.0)) + uAccent * 0.25 * l2;
-    gl_FragColor = vec4(col * a, clamp(a, 0.0, 1.0));
+    float aa = clamp(fwidth(v),.01,.16);
+    float rim = 1.-smoothstep(.018,.034+aa,abs(v-.907));
+    float skim = max(0.,1.-abs(u-(1.03-uProgress*1.55))*4.7);
+    float line = rim*(.23+.45*u+skim*skim*.85);
+    float a = tailTap * uFade * (1.-smoothstep(.965,1.,u)) * line;
+    if(a<.012) discard;
+    gl_FragColor=vec4(mix(vec3(.23,.91,.83),uCore*1.72,skim),min(1.,a));
   } else if (uPattern < 2.5) {
     // 2 FIRE: ONLY razor leading flame wire + crisp Voronoi burn-edge glint (NEVER a wide bloom cloud!)
     float scrollU = u * 11.5 - uTime * 7.2;
@@ -757,11 +759,12 @@ void main() {
     }
     core = exp(-pow((r - R) * 76.0, 2.0));
   } else if (uPattern < 1.5) {
-    float sp = sin(ang * 3.0 + r * 14.0 - uTime * 9.0);
-    float arms = smoothstep(0.75, 1.0, sp) * smoothstep(0.1, R, r) * (1.0 - smoothstep(R, R + 0.08, r));
-    float rim = exp(-pow((r - R) * 36.0, 2.0)) * 0.6;
-    m = arms * 0.9 + rim;
-    core = rim;
+    float shear = sin(ang*5.+r*17.-uTime*9.)*.5 + .5;
+    float gust = sin(ang*11.+r*34.-uTime*13.)*.5 + .5;
+    float d = R-r+.013*(gust-.5);
+    float rim = 1.-smoothstep(.004,.023+fwidth(r),abs(d));
+    m = rim*(.34+.65*shear)+smoothstep(.71,1.,gust)*smoothstep(0.,.06,d)*(1.-smoothstep(.06,.24,d))*.54;
+    core = rim*shear;
   } else if (uPattern < 2.5) {
     // Crisp jagged flame blast perimeter (no mushy fog ring)
     float saw = abs(fract((ang + 3.14159) / 6.28318 * 12.0 + uTime * 1.4) - 0.5) * 2.0;
@@ -1016,12 +1019,15 @@ export class SlashVfxSystem {
   private clock = 0;
   private forms: AttackFormSystem;
 
-  constructor(private ctx: {THREE: any; scene: any; sun?: import('three').DirectionalLight}) {
+  private readonly reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+  private get effectDetail(){return this.reduced?.matches ? .32 : this.balanced() ? .55 : 1;}
+
+  constructor(private ctx: {THREE: any; scene: any; sun?: import('three').DirectionalLight}, private balanced=()=>false) {
     this.T = ctx.THREE;
     this.root = new this.T.Group();
     this.root.name = 'slime-slash-vfx';
     ctx.scene.add(this.root);
-    this.forms = new AttackFormSystem(this.T, this.root, p => this.spawn(p), ctx.sun);
+    this.forms = new AttackFormSystem(this.T, this.root, p => this.spawn(p), ctx.sun, () => this.effectDetail);
 
     const makeRibbonPair = (renderBase: number): RibbonPair => {
       const segs = SLASH_CONFIG.segments;
@@ -1063,6 +1069,7 @@ export class SlashVfxSystem {
           uFade: {value: 1},
           uTime: {value: 0},
           uBackAlpha: {value: 0.92},
+          uDetail: {value: 1},
         },
       });
       const backingMesh = new this.T.Mesh(geo, backingMat);
@@ -1262,6 +1269,7 @@ export class SlashVfxSystem {
     pair.backingMat.uniforms.uEdge.value.set(...style.edge);
     pair.backingMat.uniforms.uAccent.value.set(...style.accent);
     pair.backingMat.uniforms.uPattern.value = style.pattern;
+    pair.backingMat.uniforms.uDetail.value = this.effectDetail;
     pair.backingMat.uniforms.uProgress.value = 0;
     pair.backingMat.uniforms.uFade.value = 1;
     pair.backingMat.uniforms.uBackAlpha.value = style.backAlpha;
@@ -1296,7 +1304,7 @@ export class SlashVfxSystem {
     slot.traj = traj;
     slot.duration = clamp(durationSeconds, 0.16, 0.42);
     slot.elapsed = 0;
-    slot.linger = SLASH_CONFIG.lingerSeconds * style.lingerMul * (traj.isFinisher ? 1.18 : 1);
+    slot.linger = SLASH_CONFIG.lingerSeconds * style.lingerMul * (traj.isFinisher ? 1.18 : el===1&&comboIndex===0 ? .62 : 1);
     slot.spawnAcc = 0;
 
     this.applyStyleToPair(slot.primary, style);
@@ -1343,7 +1351,7 @@ export class SlashVfxSystem {
       slot.ringMat.uniforms.uPattern.value = style.pattern;
       slot.ringMat.uniforms.uProgress.value = 0;
       slot.ringMesh.position.set(origin[0], origin[1] + 0.08, origin[2]);
-      const ringScale = el === 4 ? 4.6 : el === 5 ? 4.4 : 5.0;
+      const ringScale = el === 1 && this.reduced?.matches ? 3.2 : el === 4 ? 4.6 : el === 5 ? 4.4 : 5.0;
       slot.ringMesh.scale.set(ringScale, 1, ringScale);
       slot.ringMesh.visible = true;
       this.emitFinisherSignature(slot);
@@ -1489,7 +1497,7 @@ export class SlashVfxSystem {
       s.primary.backingMat.uniforms.uFade.value = fade;
       s.primary.coreMat.uniforms.uTime.value = t;
       s.primary.coreMat.uniforms.uProgress.value = lifeProgress;
-      s.primary.coreMat.uniforms.uFade.value = fade;
+      s.primary.coreMat.uniforms.uFade.value = fade * (s.element===1&&this.reduced?.matches ? .38 : 1);
 
       this.rebuildRibbon(s, s.primary, tailAlpha, Math.max(tailAlpha + 0.04, headAlpha), false);
 
@@ -1508,10 +1516,10 @@ export class SlashVfxSystem {
           s.secondary.coreMesh.visible = true;
           s.secondary.backingMat.uniforms.uTime.value = t + 0.3;
           s.secondary.backingMat.uniforms.uProgress.value = sProg;
-          s.secondary.backingMat.uniforms.uFade.value = sFade * 0.85;
+          s.secondary.backingMat.uniforms.uFade.value = sFade * (s.element===1 ? .68 : .85);
           s.secondary.coreMat.uniforms.uTime.value = t + 0.3;
           s.secondary.coreMat.uniforms.uProgress.value = sProg;
-          s.secondary.coreMat.uniforms.uFade.value = sFade;
+          s.secondary.coreMat.uniforms.uFade.value = sFade * (s.element===1&&this.reduced?.matches ? .38 : 1);
           this.rebuildRibbon(s, s.secondary, sTail, Math.max(sTail + 0.04, sHead), true);
         } else {
           s.secondary.backingMesh.visible = false;
@@ -1521,8 +1529,8 @@ export class SlashVfxSystem {
 
       if (s.element === 3) this.rebuildBolts(s, tailAlpha, Math.max(tailAlpha + 0.04, headAlpha), fade, t);
 
-      if (s.elapsed <= s.duration && (s.element !== 1 || s.traj.isFinisher)) {
-        const rate = (s.traj.isFinisher ? 86 : 52) * (s.element === 3 ? 1.5 : s.element === 1 ? 1.2 : 1);
+      if (s.elapsed <= s.duration) {
+        const rate = (s.traj.isFinisher ? 86 : 52) * (s.element === 3 ? 1.5 : s.element === 1 ? this.effectDetail*(s.traj.isFinisher ? .84 : .54) : 1);
         s.spawnAcc += dt * rate;
         const emitN = Math.floor(s.spawnAcc);
         if (emitN > 0) {
@@ -1714,8 +1722,8 @@ export class SlashVfxSystem {
         }
         break;
       case 1:
-        for (let i = 0; i < 30; i++) {
-          const a = (i / 30) * Math.PI * 2;
+        for (let i = 0, n=Math.round(26*this.effectDetail); i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
           const r = 0.5 + rand() * 0.8;
           this.spawn({x: ox + Math.cos(a) * r, y: oy + 0.2 + rand() * 0.6, z: oz + Math.sin(a) * r, vx: -Math.sin(a) * 4.5, vy: 1.4 + rand() * 1.2, vz: Math.cos(a) * 4.5, life: 0.5 + rand() * 0.3, size: 0.9 + rand() * 0.6, shape: 3, grav: 0.8, drag: 1.6, swirl: 6, spin: 16, from: st.core, to: st.accent});
         }

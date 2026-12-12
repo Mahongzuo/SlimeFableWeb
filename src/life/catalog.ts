@@ -2,7 +2,8 @@ import {extraFish, waterNames} from './fish-species';
 import {TREE_SPECIES} from './orchard';
 /** Every item the Home's casual loops hand out. Prices are in 贝壳 (shells). */
 import {minerals} from '../star/species';
-export type ItemKind = 'space' | 'seed' | 'crop' | 'fish' | 'critter' | 'food' | 'bait' | 'artisan' | 'animal_product' | 'relic' | 'blueprint';
+import {specialties} from '../../content/atlas-goods';
+export type ItemKind = 'specialty' | 'space' | 'seed' | 'crop' | 'fish' | 'critter' | 'food' | 'bait' | 'artisan' | 'animal_product' | 'relic' | 'blueprint';
 export interface ItemDef {id: string; name: string; kind: ItemKind; price: number; icon: string; desc: string}
 const list: ItemDef[] = [];
 const add = (kind: ItemKind, id: string, name: string, price: number, icon: string, desc: string) => list.push({id, name, kind, price, icon, desc});
@@ -263,6 +264,7 @@ add('bait', 'bait-chronicle', '岁月年轮饵', 12, '📜', '历史日专用珍
 
 for (const s of extraFish) add('fish',s.id,s.name,s.rarity==='common'?12:28,'🐟',waterNames[s.water]+'垂钓收藏');
 for(const e of minerals)list.push({id:e.id,name:e.name,kind:'space',price:0,icon:'✦',desc:e.desc});
+for(const item of specialties)add('specialty',item.id,item.zh,0,'🍽',item.cn);
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(list.map(i => [i.id, i]));
 
 /**

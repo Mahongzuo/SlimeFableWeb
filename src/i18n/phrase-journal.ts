@@ -1,6 +1,15 @@
 import {addPhrases} from './locale';
 
 addPhrases({
+  '首次试招 · 免能量和冷却':'First cast · no cost or cooldown',
+  '跟随短提示自由尝试。按 F1 查操作，手账可隐藏引导。':'Explore at your own pace. Press F1 for controls or hide tips in the journal.',
+  'E 战技，R 连携，Q 爆发。凝露港自由探索时，原生技能首次试招免能量和冷却。':'E Skill, R Combo, Q Burst. Each native skill is free on first use while freely exploring the port.',
+  '收取产出':'Collect produce',
+  '轻抚':'Pet',
+  '从今天起，它会陪你一起冒险。':'Your new friend will join you on your adventures.',
+  '打开手账的伙伴页或到小院，选择喜欢的幼宠并免费领养。':'Open Companions in your journal or visit the cottage. Choose a young pet and adopt it for free.',
+  '跟随时不会挡住互动。轻抚、喂养、收取产出和送回都可以在伙伴面板完成。':'Followers leave your interactions free. Pet, feed, collect produce or send them home in Companions.',
+  '我的旅程': 'My journey',
   'F · 原地邀战': 'F · spar here',
   'F 选点抛竿 · 浮漂下沉时提竿': 'F choose a spot and cast · lift when the float sinks',
   '按 F 选择植物与种植位置': 'Press F to choose a plant and a spot',

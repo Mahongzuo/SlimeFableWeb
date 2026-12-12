@@ -1,0 +1,17 @@
+# id host anatomy ornament element base enamel highlights behaviour zh move counter appearance English / skill
+whitehart mantis mammal stag 1 234c55 b6e2d0 ebb95c leap 雾汀白麋 踏露凌波 侧跳 藻青长腿与金枝鹿角 Mistwater Hart/Dew Leap
+coalbear cliff-house mammal bear 5 392b37 b45532 ffd193 dash 绯岩棕熊 赤崖冲撞 横闪 厚肩红鬃与灰岩长爪 Red Bluff Bear/Bluff Charge
+snowwolf ice mammal wolf 0 213560 91bbe6 a0f7ff veil 极夜霜狼 踏雪无痕 盯住爪印 霜白针毛与靛蓝脊线 Polar Wolf/Silent Snow
+sablecat kenya mammal cat 3 693519 dc9b48 fce697 dive 逐电猎豹 金电俯冲 侧闪 斑纹长尾与琥珀肩斑 Thunder Cheetah/Amber Dive
+eboncrest atlantis reptile sail 0 132f44 298e96 fecc72 wave 潮冠沧龙 翻潮脊浪 跳过水环 靛青膜帆与扁长颌 Tidal Sailback/Tide Crest
+basalt io reptile drake 2 2b222e 973731 ff9b35 mine 黑曜熔蜥 火脉地裂 离开火点 黑曜石脊与炽红鳞缝 Basalt Monitor/Lava Veins
+sunhood egypt reptile cobra 5 2c2445 b97723 ffd979 fan 日轮王蛇 砂光折扇 退到射线之间 展颈眼纹与金色腹甲 Solar Cobra/Sun Fan
+jadeback hangzhou reptile tortoise 0 143e42 4f9881 d7e976 shield 翠堤玄龟 湖心玉壁 避开护甲期 叠瓦龟板与湖绿裙甲 Jade Terrapin/Lake Wall
+riftjaw shroom monster maw 4 39183e 963c86 b9f66d mine 裂隙饕口 噬梦孢阵 远离孢囊 巨口环齿与孢囊 Rift Maw/Dream Spores
+bellstone four-harbors monster golem 5 283143 967253 ffd687 wave 古钟石魁 震钟回浪 跳过震波 钟形空腔与浮石重拳 Bell Golem/Bronze Toll
+nightstar dream monster eye 4 201943 8e4ea7 ffd5ac spin 星渊巨瞳 星轨绞旋 远离旋臂 独眼浮核与六条星须 Abyssal Eye/Orbit Lash
+tidalhydra norway monster hydra 0 12283d 44889e 9cffff fan 霜湾三首兽 三重寒流 躲开扇形 冰鳍三颈与海兽前肢 Frost Hydra/Triple Rime
+cloudwarden cangque person sentinel 1 14383b 357674 f4bd61 dash 青阙守灵 云阶奔袭 横闪 青铜面甲与层叠护肩 Verdigris Warden/Cloud Charge
+glassoracle crystal-palace person oracle 3 2b205c 557ad1 f5bfff mine 琉光祈者 镜光三印 离开光印 紫晶冠与折光长袍 Glass Oracle/Mirror Seals
+dunemason mars person mason 2 492730 b14a29 f7d182 leap 赤砂铸匠 裂地重踏 侧跳 砂岩重臂与铜饰围裙 Dune Smith/Crater Stomp
+reedmask jinan person dancer 0 143848 44a384 f6a6ae spin 荷面舞灵 回泉花舞 远离旋袖 莲瓣面具与飘动水袖 Lotus Dancer/Spring Waltz

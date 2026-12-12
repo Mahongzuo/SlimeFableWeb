@@ -80,7 +80,7 @@ export function planterTop(width:number,depth:number,rim:T.Material){
 
 /** One folded blade or petal shares its central vein. Colour is baked into
  * vertices so the small lobes stay legible when viewed against pale walls. */
-function bush(kind:Exclude<PlantKind,'stone'>){
+export function gardenBush(kind:Exclude<PlantKind,'stone'>){
   const rand=RNG({blue:96,lilac:77,ivory:27,fern:12}[kind]);
   const points:number[]=[],colors:number[]=[],indices:number[]=[];
   function vertex(p:T.Vector3,c:T.Color,light=1){
@@ -172,10 +172,7 @@ function outcrop(){
   return geo;
 }
 
-export function gardenPlanting(height:(x:number,z:number)=>number,actor={value:new T.Vector4(0,0,0,0)}){
-  const root=new T.Group();root.name='garden-flowers-and-stones';
-  root.userData.skipHeightBake=root.userData.walkThrough=true;
-  const plants=gardenSpots();
+export function gardenLeafMaterial(actor={value:new T.Vector4(0,0,0,0)}){
   const leaves=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92});
   leaves.onBeforeCompile=shader=>{
     shader.uniforms.uGardenActor=actor;
@@ -184,18 +181,35 @@ export function gardenPlanting(height:(x:number,z:number)=>number,actor={value:n
       #ifdef USE_INSTANCING
         vec3 base=(modelMatrix*instanceMatrix[3]).xyz;
         float size=length(instanceMatrix[1].xyz);
-        transformed*=visiblePlantScale(base,uGardenActor,.46*size,.91*size);
+        vec2 lean=sightlineLean(base,uGardenActor,.46*size,.91*size);
+        vec2 away=base.xz-uGardenActor.xz;
+        float d=length(away);
+        if(uGardenActor.w>0. && abs(base.y-uGardenActor.y)<.72){
+          lean+=away/max(.08,d)*(.75*(1.-smoothstep(.08,uGardenActor.w+.46*size,d)));
+        }
+        // Keep the base of the bush planted and shift the canopy as one piece.
+        lean/=max(1.,length(lean));
+        transformed.xz+=(lean*mat2(instanceMatrix[0].xz,instanceMatrix[2].xz)/size)
+                        *(.53*smoothstep(0.,.64,transformed.y));
       #endif`);
     // Preserve a cool, muted silhouette when the sky light falls at dusk.
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
       outgoingLight=max(outgoingLight,diffuseColor.rgb*vec3(.036,.048,.065));
       #include <opaque_fragment>`);
   };
-  leaves.customProgramCacheKey=()=>'garden-sprays-v1';
-  climateMaterial(leaves,'structure');
-  const stone=climateMaterial(new T.MeshStandardMaterial({vertexColors:true,roughness:.98}),'structure');
+  leaves.customProgramCacheKey=()=>'garden-sprays-v2';
+  climateMaterial(leaves,'leaves');
+  return leaves;
+}
+
+export function gardenPlanting(height:(x:number,z:number)=>number,actor={value:new T.Vector4(0,0,0,0)}){
+  const root=new T.Group();root.name='garden-flowers-and-stones';
+  root.userData.skipHeightBake=root.userData.walkThrough=true;
+  const plants=gardenSpots();
+  const leaves=gardenLeafMaterial(actor);
+  const stone=climateMaterial(new T.MeshStandardMaterial({vertexColors:true,roughness:.98}),'model');
   for(const kind of ['blue','lilac','ivory','fern','stone'] as const){
-    const geo=kind==='stone'?outcrop():bush(kind);
+    const geo=kind==='stone'?outcrop():gardenBush(kind);
     // Split at the park so a camera in town can cull the hillside.
     for(const hill of [false,true]){
       const spots=plants.filter(p=>p.kind===kind&&(p.z>45)===hill);

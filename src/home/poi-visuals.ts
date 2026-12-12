@@ -20,7 +20,7 @@ export function buildProceduralFacility(T: any, kind: string): SpawnedPackModel 
   const mat = (color: number, roughness = 0.82, extra: Record<string, any> = {}, climate = true) => {
     const m = new T.MeshStandardMaterial({color, roughness, ...extra});
     owned.add(m);
-    if (climate && !extra.transparent && !extra.emissive) climateMaterial(m, 'structure');
+    if (climate && !extra.transparent && !extra.emissive) climateMaterial(m, /-(barn|coop|observatory|glider-tower|museum)$/.test(kind)?'structure':'model');
     return m;
   };
   const stone = homeSurfaceMaterial('stone', 0xcfc8b8);

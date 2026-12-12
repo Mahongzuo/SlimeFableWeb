@@ -15,7 +15,7 @@ import {cottageData, placeFurniture, sellFurniture} from '../src/home/homestead'
 import {changeShells} from '../src/life/shell-wallet';
 import {addItem, ensureHome, record} from '../src/life/state';
 
-test('codex aggregates all 12 categories including marine, cooked foods and fixed ranch critter keys, and awards milestones once', () => {
+test('codex aggregates all 13 categories including marine, cooked foods and fixed ranch critter keys, and awards milestones once', () => {
   const save = freshSave();
   const life = save.life;
 
@@ -36,7 +36,7 @@ test('codex aggregates all 12 categories including marine, cooked foods and fixe
   assert.ok(life.dex['critter-spirit-panda']);
 
   const ov = codexOverview(save);
-  assert.equal(ov.categories.length, 12);
+  assert.equal(ov.categories.length, 13);
   assert.equal(ov.categories.find(c => c.id === 'space')?.total, 200);
   assert.equal(ov.categories.find(c => c.id === 'aliens')?.total, 90);
   assert.equal(ov.categories.find(c => c.id === 'marine')?.found, 3);

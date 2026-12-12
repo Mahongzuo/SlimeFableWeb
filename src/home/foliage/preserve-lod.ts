@@ -22,7 +22,7 @@ export function detailMaterial(source:T.Material,range:{value:T.Vector2},instanc
       shader.vertexShader='varying vec2 vWildTree;\n'+shader.vertexShader;
     }
     shader.fragmentShader='uniform vec2 detailInterval; varying float vDetail;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
-      float grain=${noise}; if(grain<detailInterval.x || grain>=min(vDetail,detailInterval.y))discard;`);
+      float preserveDither=${noise}; if(preserveDither<detailInterval.x || preserveDither>=min(vDetail,detailInterval.y))discard;`);
     shader.vertexShader='varying float vDetail;\n'+shader.vertexShader.replace('#include <color_vertex>',
       instanced?T.ShaderChunk.color_vertex.replace('vColor.xyz *= instanceColor.xyz;', 'vDetail=instanceColor.r; vWildTree=vec2(1.)-instanceColor.gb;'):'#include <color_vertex>\n vDetail=1.;');
   };

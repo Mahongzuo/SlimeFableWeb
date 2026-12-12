@@ -1,0 +1,494 @@
+[
+ {
+  "batch": 1,
+  "ids": ["tabei", "frida-kahlo", "mei-lanfang", "louis-armstrong"],
+  "master": "exec-318c65dc-9676-49f0-b030-f285b473fbe2.png",
+  "prompt": "Game asset contact sheet, strictly equal 2x2 grid on a square canvas, no text, no names, no frame, no lines. Exactly four separate centered shoulder-up portraits, generous equal margins and muted matte warm grey background, realistic human proportions, delicately painted sculptural ceramic watercolor texture. Historical likeness recognizable, frontal to slight 3/4 face, eye line standardized. Top left Junko Tabei, Japanese climber, middle-aged, recognizable short dark cropped windblown layered hair, smiling kind eyes and mountaineering jacket. Top right Frida Kahlo in her braided updo years, connected eyebrows, dark eyes, traditional blouse. Bottom left Mei Lanfang, midlife Chinese Peking Opera performer in daily life without stage makeup, slicked side-part dark hair, clean shaven, traditional dark changshan, use his known photographic likeness. Bottom right Louis Armstrong, mature smiling jazz trumpeter, distinctive cheeks and smile in suit, a glimpse of trumpet below shoulders. No cross-cell elements. Each portrait wholly contained within its own quadrant, head and hair fully visible, fill cells to common scale. Production portrait illustrations."
+ },
+ {
+  "batch": 2,
+  "ids": ["hadid", "tagore", "lin-huiyin", "jimi-hendrix"],
+  "master": "exec-f1659d8b-adde-48d5-9599-e66b2ee7f6f9.png",
+  "prompt": "Production portrait sheet. Square canvas divided precisely at halves into FOUR equal squares, 2 by 2, independent bust in each, no lines or text. A stylized hand-painted realistic portrait game with matte ceramic gouache wash, warm neutral gray backgrounds, softly modeled faces and distinct bone structure, human proportions. Leave a margin above heads including hair. Top left: Zaha Hadid late-career Iraqi British architect, identifiable dark chin-length waved asymmetric bob, bold black angular clothing, full cheeks, intent gaze. Top right: Rabindranath Tagore later life, iconic long silver white beard, center-parted flowing white hair, thoughtful eyes, dark Bengali robe. Bottom left: Audrey-like look must be avoided: portray specifically architect Lin Huiyin 林徽因 following 1930s historical photographs, young adult Chinese woman with her classic short gently waved side-part bob, delicate oval face and simple high-collar qipao. Bottom right: Jimi Hendrix in his late 1960s performing years with dense rounded black afro halo, small moustache, patterned headband, plum colored jacket. Exactly one named person centered in their assigned quadrant. Identity fidelity, same head size, eyes visible. No hands, labels, lettering, watermarks, title or decorations."
+ },
+ {
+  "batch": 3,
+  "ids": [
+   "hokusai",
+   "hiroshige",
+   "higashiyama-kaii",
+   "kurosawa"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Hokusai (葛饰北斋), painter, japan. TOP RIGHT: Hiroshige (歌川广重), printmaker, japan. BOTTOM LEFT: Higashiyama Kaii (东山魁夷), landscape painter, japan. BOTTOM RIGHT: Akira Kurosawa (黑泽明), filmmaker, japan."
+ },
+ {
+  "batch": 4,
+  "ids": [
+   "umm-kulthum",
+   "mahfouz",
+   "huda-sha-arawi",
+   "mahmoud-mokhtar"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Umm Kulthum (奥姆·库勒苏姆), singer, egypt. TOP RIGHT: Naguib Mahfouz (纳吉布·马哈福兹), novelist, egypt. BOTTOM LEFT: Huda Sha'arawi (霍达·沙拉维), educator, egypt. BOTTOM RIGHT: Mahmoud Mokhtar (马哈茂德·穆赫塔尔), sculptor, egypt."
+ },
+ {
+  "batch": 5,
+  "ids": [
+   "ahmed-zewail",
+   "bjork",
+   "halldor-laxness",
+   "johannes-sveinsson-kjarval"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Ahmed Zewail (艾哈迈德·扎维尔), chemist, egypt. TOP RIGHT: Björk (比约克), singer, iceland. BOTTOM LEFT: Halldór Laxness (哈尔多尔·拉克斯内斯), novelist, iceland. BOTTOM RIGHT: Jóhannes Sveinsson Kjarval (约翰内斯·卡尔瓦尔), landscape painter, iceland."
+ },
+ {
+  "batch": 6,
+  "ids": [
+   "asgrimur-jonsson",
+   "anna-thorvaldsdottir",
+   "tomie-ohtake",
+   "oscar-niemeyer"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Ásgrímur Jónsson (阿斯格里穆尔·约恩松), painter, iceland. TOP RIGHT: Anna Thorvaldsdottir (安娜·索瓦尔兹多蒂尔), composer, iceland. BOTTOM LEFT: Tomie Ohtake (大竹富江), abstract painter, brazil. BOTTOM RIGHT: Oscar Niemeyer (奥斯卡·尼迈耶), architect, brazil."
+ },
+ {
+  "batch": 7,
+  "ids": [
+   "antonio-carlos-jobim",
+   "tarsila-do-amaral",
+   "pixinguinha",
+   "john-wesley-powell"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Antônio Carlos Jobim (托姆·若宾), composer, brazil. TOP RIGHT: Tarsila do Amaral (塔尔西拉·杜·阿马拉尔), modernist painter, brazil. BOTTOM LEFT: Pixinguinha (皮辛吉尼亚), flutist, brazil. BOTTOM RIGHT: John Wesley Powell (约翰·韦斯利·鲍威尔), geologist, usa."
+ },
+ {
+  "batch": 8,
+  "ids": [
+   "mary-colter",
+   "emery-kolb",
+   "thomas-moran",
+   "fred-kabotie"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Mary Colter (玛丽·科尔特), architect, usa. TOP RIGHT: Emery Kolb (埃默里·科尔布), photographer, usa. BOTTOM LEFT: Thomas Moran (托马斯·莫兰), landscape painter, usa. BOTTOM RIGHT: Fred Kabotie (弗雷德·卡博蒂), Hopi artist, usa."
+ },
+ {
+  "batch": 9,
+  "ids": [
+   "ravi-shankar",
+   "satyajit-ray",
+   "rukmini-devi-arundale",
+   "raman"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Ravi Shankar (拉维·香卡), sitar player, india. TOP RIGHT: Satyajit Ray (萨蒂亚吉特·雷伊), filmmaker, india. BOTTOM LEFT: Rukmini Devi Arundale (鲁克米妮·德维), classical dancer, india. BOTTOM RIGHT: C. V. Raman (C. V. 拉曼), physicist, india."
+ },
+ {
+  "batch": 10,
+  "ids": [
+   "j-rn-utzon",
+   "joan-sutherland",
+   "cathy-freeman",
+   "albert-namatjira"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Jørn Utzon (约恩·乌松), architect, australia. TOP RIGHT: Joan Sutherland (琼·萨瑟兰), opera singer, australia. BOTTOM LEFT: Cathy Freeman (凯茜·弗里曼), sprinter, australia. BOTTOM RIGHT: Albert Namatjira (阿尔伯特·纳马吉拉), watercolor artist, australia."
+ },
+ {
+  "batch": 11,
+  "ids": [
+   "oodgeroo-noonuccal",
+   "wangari-maathai",
+   "eliud-kipchoge",
+   "ngugi-wa-thiong-o"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Oodgeroo Noonuccal (乌杰鲁·努纳卡尔), poet, australia. TOP RIGHT: Wangari Maathai (旺加里·马塔伊), environmentalist, kenya. BOTTOM LEFT: Eliud Kipchoge (埃鲁德·基普乔格), marathon runner, kenya. BOTTOM RIGHT: Ngũgĩ wa Thiong'o (恩古吉·瓦·提安哥), novelist, kenya."
+ },
+ {
+  "batch": 12,
+  "ids": [
+   "louis-leakey",
+   "tegla-loroupe",
+   "zhan-tianyou",
+   "luo-zhewen"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Louis Leakey (路易斯·利基), paleoanthropologist, kenya. TOP RIGHT: Tegla Loroupe (泰格拉·洛鲁佩), distance runner, kenya. BOTTOM LEFT: Zhan Tianyou (詹天佑), railway engineer, china. BOTTOM RIGHT: Luo Zhewen (罗哲文), conservation architect, china."
+ },
+ {
+  "batch": 13,
+  "ids": [
+   "dong-yaohui",
+   "shan-jixiang",
+   "cheng-dalin",
+   "monet"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Dong Yaohui (董耀会), Great Wall conservationist, china. TOP RIGHT: Shan Jixiang (单霁翔), museum director, china. BOTTOM LEFT: Cheng Dalin (成大林), Great Wall photographer, china. BOTTOM RIGHT: Claude Monet (克洛德·莫奈), painter, france."
+ },
+ {
+  "batch": 14,
+  "ids": [
+   "morisot",
+   "gustave-eiffel",
+   "colette",
+   "josephine-baker"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Berthe Morisot (贝尔特·莫里索), painter, france. TOP RIGHT: Gustave Eiffel (居斯塔夫·埃菲尔), civil engineer, france. BOTTOM LEFT: Colette (科莱特), writer, france. BOTTOM RIGHT: Josephine Baker (约瑟芬·贝克), performer, france."
+ },
+ {
+  "batch": 15,
+  "ids": [
+   "vivaldi",
+   "canaletto",
+   "rosalba-carriera",
+   "peggy-guggenheim"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Antonio Vivaldi (安东尼奥·维瓦尔第), composer, italy. TOP RIGHT: Canaletto (卡纳莱托), view painter, italy. BOTTOM LEFT: Rosalba Carriera (罗萨尔芭·卡列拉), pastel portraitist, italy. BOTTOM RIGHT: Peggy Guggenheim (佩姬·古根海姆), art collector, italy."
+ },
+ {
+  "batch": 16,
+  "ids": [
+   "carlo-scarpa",
+   "martin-chambi",
+   "maria-reiche",
+   "chabuca-granda"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Carlo Scarpa (卡洛·斯卡帕), architect, italy. TOP RIGHT: Martín Chambi (马丁·钱比), photographer, peru. BOTTOM LEFT: Maria Reiche (玛丽亚·赖歇), researcher, peru. BOTTOM RIGHT: Chabuca Granda (查布卡·格兰达), singer and composer, peru."
+ },
+ {
+  "batch": 17,
+  "ids": [
+   "jose-maria-arguedas",
+   "susana-baca",
+   "johanna-spyri",
+   "auguste-piccard"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: José María Arguedas (何塞·马里亚·阿格达斯), writer, peru. TOP RIGHT: Susana Baca (苏萨娜·巴卡), singer, peru. BOTTOM LEFT: Johanna Spyri (约翰娜·施皮里), novelist, switzerland. BOTTOM RIGHT: Auguste Piccard (奥古斯特·皮卡尔), physicist and balloonist, switzerland."
+ },
+ {
+  "batch": 18,
+  "ids": [
+   "sophie-taeuber-arp",
+   "ferdinand-hodler",
+   "erhard-loretan",
+   "maria-callas"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Sophie Taeuber-Arp (索菲·陶伯-阿尔普), artist and designer, switzerland. TOP RIGHT: Ferdinand Hodler (费迪南德·霍德勒), painter, switzerland. BOTTOM LEFT: Erhard Loretan (埃尔哈德·洛雷坦), mountaineer, switzerland. BOTTOM RIGHT: Maria Callas (玛丽亚·卡拉斯), opera singer, greece."
+ },
+ {
+  "batch": 19,
+  "ids": [
+   "mikis-theodorakis",
+   "odysseas-elytis",
+   "spyridon-marinatos",
+   "nikolaos-gyzis"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Mikis Theodorakis (米基斯·塞奥佐拉基斯), composer, greece. TOP RIGHT: Odysseas Elytis (奥德修斯·埃里蒂斯), poet, greece. BOTTOM LEFT: Spyridon Marinatos (斯皮里东·马里纳托斯), archaeologist, greece. BOTTOM RIGHT: Nikolaos Gyzis (尼古拉奥斯·吉齐斯), painter, greece."
+ },
+ {
+  "batch": 20,
+  "ids": [
+   "ara-guler",
+   "sabiha-gokcen",
+   "orhan-pamuk",
+   "as-k-veysel"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Ara Güler (阿拉·居莱尔), photographer, turkey. TOP RIGHT: Sabiha Gökçen (萨比哈·格克琴), aviator, turkey. BOTTOM LEFT: Orhan Pamuk (奥尔罕·帕慕克), novelist, turkey. BOTTOM RIGHT: Âşık Veysel (阿史克·韦塞尔), folk musician, turkey."
+ },
+ {
+  "batch": 21,
+  "ids": [
+   "osman-hamdi-bey",
+   "diego-rivera",
+   "graciela-iturbide",
+   "luis-barragan"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Osman Hamdi Bey (奥斯曼·哈姆迪贝伊), painter and archaeologist, turkey. TOP RIGHT: Diego Rivera (迭戈·里维拉), muralist, mexico. BOTTOM LEFT: Graciela Iturbide (格拉谢拉·伊图尔维德), photographer, mexico. BOTTOM RIGHT: Luis Barragán (路易斯·巴拉甘), architect, mexico."
+ },
+ {
+  "batch": 22,
+  "ids": [
+   "amalia-hernandez",
+   "lao-she",
+   "liang-sicheng",
+   "shan-shiyuan"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Amalia Hernández (阿玛莉亚·埃尔南德斯), choreographer, mexico. TOP RIGHT: Lao She (老舍), novelist, beijing. BOTTOM LEFT: Liang Sicheng (梁思成), architect, beijing. BOTTOM RIGHT: Shan Shiyuan (单士元), architectural historian, beijing."
+ },
+ {
+  "batch": 23,
+  "ids": [
+   "zhang-ailing",
+   "ruan-lingyu",
+   "zhou-xuan",
+   "liu-haisu"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Eileen Chang (张爱玲), novelist, shanghai. TOP RIGHT: Ruan Lingyu (阮玲玉), film actor, shanghai. BOTTOM LEFT: Zhou Xuan (周璇), singer and film actor, shanghai. BOTTOM RIGHT: Liu Haisu (刘海粟), painter, shanghai."
+ },
+ {
+  "batch": 24,
+  "ids": [
+   "zhou-xinfang",
+   "xian-xinghai",
+   "hongxian-nu",
+   "gao-jianfu"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Zhou Xinfang (周信芳), opera performer, shanghai. TOP RIGHT: Xian Xinghai (冼星海), composer, guangzhou. BOTTOM LEFT: Hung Sin Nui (红线女), opera performer, guangzhou. BOTTOM RIGHT: Gao Jianfu (高剑父), painter, guangzhou."
+ },
+ {
+  "batch": 25,
+  "ids": [
+   "gao-qifeng",
+   "zhong-nanshan",
+   "fu-baoshi",
+   "yang-tingbao"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Gao Qifeng (高奇峰), painter, guangzhou. TOP RIGHT: Zhong Nanshan (钟南山), physician, guangzhou. BOTTOM LEFT: Fu Baoshi (傅抱石), landscape painter, nanjing. BOTTOM RIGHT: Yang Tingbao (杨廷宝), architect, nanjing."
+ },
+ {
+  "batch": 26,
+  "ids": [
+   "wu-yifang",
+   "tao-xingzhi",
+   "lu-yanzhi",
+   "li-qingzhao"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Wu Yi-fang (吴贻芳), educator, nanjing. TOP RIGHT: Tao Xingzhi (陶行知), educator, nanjing. BOTTOM LEFT: Lü Yanzhi (吕彦直), architect, nanjing. BOTTOM RIGHT: Li Qingzhao (李清照), poet, jinan."
+ },
+ {
+  "batch": 27,
+  "ids": [
+   "xin-qiji",
+   "ji-xianlin",
+   "wang-jinmei",
+   "li-kuchan"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Xin Qiji (辛弃疾), poet, jinan. TOP RIGHT: Ji Xianlin (季羡林), linguist, jinan. BOTTOM LEFT: Wang Jinmei (王尽美), organizer, jinan. BOTTOM RIGHT: Li Kuchan (李苦禅), painter, jinan."
+ },
+ {
+  "batch": 28,
+  "ids": [
+   "su-shi",
+   "bai-juyi",
+   "pan-tianshou",
+   "lin-fengmian"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Su Shi (苏轼), poet, hangzhou. TOP RIGHT: Bai Juyi (白居易), poet, hangzhou. BOTTOM LEFT: Pan Tianshou (潘天寿), painter, hangzhou. BOTTOM RIGHT: Lin Fengmian (林风眠), painter, hangzhou."
+ },
+ {
+  "batch": 29,
+  "ids": [
+   "huang-binhong",
+   "lu-zuofu",
+   "wu-guanzhong",
+   "xu-beihong"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Huang Binhong (黄宾虹), painter, hangzhou. TOP RIGHT: Lu Zuofu (卢作孚), shipping entrepreneur, chongqing. BOTTOM LEFT: Wu Guanzhong (吴冠中), painter, chongqing. BOTTOM RIGHT: Xu Beihong (徐悲鸿), painter, chongqing."
+ },
+ {
+  "batch": 30,
+  "ids": [
+   "zhang-daqian",
+   "shi-guangnan",
+   "yuan-geng",
+   "chen-xiangbo"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Zhang Daqian (张大千), painter, chongqing. TOP RIGHT: Shi Guangnan (施光南), composer, chongqing. BOTTOM LEFT: Yuan Geng (袁庚), Shekou developer, shenzhen. BOTTOM RIGHT: Chen Xiangbo (陈湘波), painter, shenzhen."
+ },
+ {
+  "batch": 31,
+  "ids": [
+   "guan-shanyue",
+   "meng-jianmin",
+   "lang-lang",
+   "faraday"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Guan Shanyue (关山月), painter, shenzhen. TOP RIGHT: Meng Jianmin (孟建民), architect, shenzhen. BOTTOM LEFT: Lang Lang (郎朗), pianist, shenzhen. BOTTOM RIGHT: Michael Faraday (迈克尔·法拉第), experimental physicist, united-kingdom."
+ },
+ {
+  "batch": 32,
+  "ids": [
+   "ada-lovelace",
+   "vivienne-westwood",
+   "chaplin",
+   "gaudi"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Ada Lovelace (阿达·洛夫莱斯), mathematician, united-kingdom. TOP RIGHT: Vivienne Westwood (薇薇安·韦斯特伍德), fashion designer, united-kingdom. BOTTOM LEFT: Charlie Chaplin (查理·卓别林), filmmaker, united-kingdom. BOTTOM RIGHT: Antoni Gaudí (安东尼·高迪), architect, spain."
+ },
+ {
+  "batch": 33,
+  "ids": [
+   "paco-de-lucia",
+   "montserrat-caballe",
+   "santiago-ramon-y-cajal",
+   "joaquin-sorolla"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Paco de Lucía (帕科·德·卢西亚), guitarist, spain. TOP RIGHT: Montserrat Caballé (蒙特塞拉特·卡巴耶), opera singer, spain. BOTTOM LEFT: Santiago Ramón y Cajal (圣地亚哥·拉蒙-卡哈尔), neuroscientist, spain. BOTTOM RIGHT: Joaquín Sorolla (华金·索罗利亚), painter, spain."
+ },
+ {
+  "batch": 34,
+  "ids": [
+   "fatima-mernissi",
+   "chaibia-talal",
+   "nawal-el-moutawakel",
+   "mohamed-melehi"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Fatima Mernissi (法蒂玛·梅尔尼西), sociologist, morocco. TOP RIGHT: Chaïbia Talal (沙伊比亚·塔拉勒), painter, morocco. BOTTOM LEFT: Nawal El Moutawakel (纳瓦尔·穆塔瓦基勒), hurdler, morocco. BOTTOM RIGHT: Mohamed Melehi (穆罕默德·梅莱希), painter, morocco."
+ },
+ {
+  "batch": 35,
+  "ids": [
+   "tahar-ben-jelloun",
+   "edvard-grieg",
+   "harriet-backer",
+   "nansen"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Tahar Ben Jelloun (塔哈尔·本·杰伦), novelist, morocco. TOP RIGHT: Edvard Grieg (爱德华·格里格), composer, norway. BOTTOM LEFT: Harriet Backer (哈丽雅特·巴克尔), painter, norway. BOTTOM RIGHT: Fridtjof Nansen (弗里乔夫·南森), polar explorer, norway."
+ },
+ {
+  "batch": 36,
+  "ids": [
+   "sonja-henie",
+   "thor-heyerdahl",
+   "hassan-sharif",
+   "mohammed-kazem"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Sonja Henie (索尼娅·海妮), figure skater, norway. TOP RIGHT: Thor Heyerdahl (托尔·海尔达尔), explorer, norway. BOTTOM LEFT: Hassan Sharif (哈桑·谢里夫), conceptual artist, uae. BOTTOM RIGHT: Mohammed Kazem (穆罕默德·卡泽姆), conceptual artist, uae."
+ },
+ {
+  "batch": 37,
+  "ids": [
+   "najat-makki",
+   "abdul-qader-al-rais",
+   "nujoom-al-ghanem",
+   "silpa-bhirasri"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Najat Makki (娜贾特·马基), painter, uae. TOP RIGHT: Abdul Qader Al Rais (阿卜杜勒·卡迪尔·赖斯), painter, uae. BOTTOM LEFT: Nujoom Al-Ghanem (努朱姆·加尼姆), filmmaker, uae. BOTTOM RIGHT: Silpa Bhirasri (西尔帕·比拉斯里), sculptor, thailand."
+ },
+ {
+  "batch": 38,
+  "ids": [
+   "thawan-duchanee",
+   "chalermchai-kositpipat",
+   "apichatpong-weerasethakul",
+   "ratchanok-intanon"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Thawan Duchanee (塔万·达差尼), painter, thailand. TOP RIGHT: Chalermchai Kositpipat (查伦猜·科希皮帕), visual artist, thailand. BOTTOM LEFT: Apichatpong Weerasethakul (阿彼察邦·韦拉斯哈古), filmmaker, thailand. BOTTOM RIGHT: Ratchanok Intanon (拉差诺·因达农), badminton player, thailand."
+ },
+ {
+  "batch": 39,
+  "ids": [
+   "raden-saleh",
+   "affandi",
+   "kartini",
+   "anggun"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Raden Saleh (拉登·萨利赫), painter, indonesia. TOP RIGHT: Affandi (阿凡迪), painter, indonesia. BOTTOM LEFT: Kartini (卡尔蒂尼), educator, indonesia. BOTTOM RIGHT: Anggun (昂古恩), singer, indonesia."
+ },
+ {
+  "batch": 40,
+  "ids": [
+   "susi-susanti",
+   "edmund-hillary",
+   "jean-batten",
+   "rita-angus"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Susi Susanti (王莲香), badminton player, indonesia. TOP RIGHT: Edmund Hillary (埃德蒙·希拉里), mountaineer, new-zealand. BOTTOM LEFT: Jean Batten (让·巴滕), aviator, new-zealand. BOTTOM RIGHT: Rita Angus (丽塔·安格斯), painter, new-zealand."
+ },
+ {
+  "batch": 41,
+  "ids": [
+   "kiri-te-kanawa",
+   "apirana-ngata",
+   "fitzgerald",
+   "edward-hopper"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Kiri Te Kanawa (基里·蒂·卡纳娃), opera singer, new-zealand. TOP RIGHT: Āpirana Ngata (阿皮拉纳·恩加塔), Māori scholar, new-zealand. BOTTOM LEFT: Ella Fitzgerald (埃拉·菲茨杰拉德), jazz singer, new-york. BOTTOM RIGHT: Edward Hopper (爱德华·霍珀), painter, new-york."
+ },
+ {
+  "batch": 42,
+  "ids": [
+   "james-baldwin",
+   "jane-jacobs",
+   "martha-graham",
+   "gwendolyn-brooks"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: James Baldwin (詹姆斯·鲍德温), writer, new-york. TOP RIGHT: Jane Jacobs (简·雅各布斯), urban writer, new-york. BOTTOM LEFT: Martha Graham (玛莎·格雷厄姆), choreographer, new-york. BOTTOM RIGHT: Gwendolyn Brooks (格温多琳·布鲁克斯), poet, chicago."
+ },
+ {
+  "batch": 43,
+  "ids": [
+   "louis-sullivan",
+   "jane-addams",
+   "muddy-waters",
+   "michael-jordan"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Louis Sullivan (路易斯·沙利文), architect, chicago. TOP RIGHT: Jane Addams (简·亚当斯), social reformer, chicago. BOTTOM LEFT: Muddy Waters (马迪·沃特斯), blues guitarist, chicago. BOTTOM RIGHT: Michael Jordan (迈克尔·乔丹), basketball player, chicago."
+ },
+ {
+  "batch": 44,
+  "ids": [
+   "gloria-estefan",
+   "marjory-stoneman-douglas",
+   "julia-tuttle",
+   "morris-lapidus"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Gloria Estefan (格洛丽亚·埃斯特凡), singer, miami. TOP RIGHT: Marjory Stoneman Douglas (玛乔丽·斯通曼·道格拉斯), conservation writer, miami. BOTTOM LEFT: Julia Tuttle (朱莉娅·塔特尔), city founder, miami. BOTTOM RIGHT: Morris Lapidus (莫里斯·拉皮德斯), architect, miami."
+ },
+ {
+  "batch": 45,
+  "ids": [
+   "dana-a-dorsey",
+   "sidney-bechet",
+   "mahalia-jackson",
+   "leah-chase"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Dana A. Dorsey (达纳·A·多尔西), entrepreneur, miami. TOP RIGHT: Sidney Bechet (西德尼·贝彻), reed musician, new-orleans. BOTTOM LEFT: Mahalia Jackson (马哈莉亚·杰克逊), gospel singer, new-orleans. BOTTOM RIGHT: Leah Chase (莉娅·蔡斯), chef, new-orleans."
+ },
+ {
+  "batch": 46,
+  "ids": [
+   "jelly-roll-morton",
+   "liberace",
+   "sammy-davis-jr",
+   "pancho-gonzales"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Jelly Roll Morton (杰利·罗尔·莫顿), jazz pianist, new-orleans. TOP RIGHT: Liberace (利伯拉奇), pianist, las-vegas. BOTTOM LEFT: Sammy Davis Jr. (萨米·戴维斯二世), entertainer, las-vegas. BOTTOM RIGHT: Pancho Gonzales (潘乔·冈萨雷斯), tennis player, las-vegas."
+ },
+ {
+  "batch": 47,
+  "ids": [
+   "andre-agassi",
+   "wayne-newton",
+   "anna-may-wong",
+   "ray-eames"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Andre Agassi (安德烈·阿加西), tennis player, las-vegas. TOP RIGHT: Wayne Newton (韦恩·牛顿), singer, las-vegas. BOTTOM LEFT: Anna May Wong (黄柳霜), film actor, los-angeles. BOTTOM RIGHT: Ray Eames (雷·伊姆斯), designer, los-angeles."
+ },
+ {
+  "batch": 48,
+  "ids": [
+   "paul-revere-williams",
+   "fred-astaire",
+   "edwin-c-krupp",
+   "ruth-asawa"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Paul Revere Williams (保罗·里维尔·威廉斯), architect, los-angeles. TOP RIGHT: Fred Astaire (弗雷德·阿斯泰尔), dancer, los-angeles. BOTTOM LEFT: Edwin C. Krupp (埃德·克虏伯), astronomer, los-angeles. BOTTOM RIGHT: Ruth Asawa (露丝·浅泽), sculptor, san-francisco."
+ },
+ {
+  "batch": 49,
+  "ids": [
+   "ansel-adams",
+   "lawrence-ferlinghetti",
+   "julia-morgan",
+   "wayne-wang"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Ansel Adams (安塞尔·亚当斯), photographer, san-francisco. TOP RIGHT: Lawrence Ferlinghetti (劳伦斯·费林盖蒂), poet and bookseller, san-francisco. BOTTOM LEFT: Julia Morgan (朱莉娅·摩根), architect, san-francisco. BOTTOM RIGHT: Wayne Wang (王颖), film director, san-francisco."
+ },
+ {
+  "batch": 50,
+  "ids": [
+   "quincy-jones",
+   "betty-bowen",
+   "george-tsutakawa",
+   "dale-chihuly"
+  ],
+  "prompt": "Create a square contact sheet of four high-likeness, individual shoulder-up historical portraits in a precise two by two grid. All four cells have independent warm matte gray backgrounds. Real human facial proportions and particular eyes, hairline, jaw, and age. Painted in delicate gouache, with the light, slightly grainy surface of painted ceramic. Equal head scale, soft warm side light, frontal or only slightly turned faces. Leave space above heads and around every hairstyle; center every face in its own quadrant. No lettering, no watermarks, no frames, no overlaps, no extra faces. Depict these four actual people using the best known photographic or historical portrait likeness and period-appropriate clothing. TOP LEFT: Quincy Jones (昆西·琼斯), record producer, seattle. TOP RIGHT: Betty Bowen (贝蒂·鲍恩), arts advocate, seattle. BOTTOM LEFT: George Tsutakawa (乔治·筑田), sculptor, seattle. BOTTOM RIGHT: Dale Chihuly (戴尔·奇胡利), glass artist, seattle."
+ }
+]

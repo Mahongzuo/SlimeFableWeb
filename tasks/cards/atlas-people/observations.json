@@ -1,0 +1,122 @@
+{
+ "mahmoud-mokhtar": {
+  "title": [
+   "从哪边看雕像？",
+   "Where would you stand?"
+  ],
+  "text": [
+   "退几步看剪影，再走近看体块相接的地方。换个角度，雕像会显得更沉，还是更轻？",
+   "Read the silhouette from a few steps away, then examine where the volumes meet. Does the sculpture feel heavier or lighter from another side?"
+  ]
+ },
+ "luo-zhewen": {
+  "title": [
+   "怎样观察一座老建筑？",
+   "How do you read an old building?"
+  ],
+  "text": [
+   "从柱脚往上看，一直找到屋檐。选一处转角，画出你看见的构件怎样相接。",
+   "Follow a column from its foot to the eaves. Choose a corner and sketch how its pieces join."
+  ]
+ },
+ "ruan-lingyu": {
+  "title": [
+   "怎样演一个无声的镜头？",
+   "How would you play a silent scene?"
+  ],
+  "text": [
+   "试着只用眼睛表现认出一位老友，让观众比角色身边的人更早发现这件事。",
+   "Try showing recognition with just your eyes. Let the audience notice before anyone beside your character does."
+  ]
+ },
+ "zhou-xinfang": {
+  "title": [
+   "怎样把观众的目光引向台口？",
+   "How do you draw the audience’s eye?"
+  ],
+  "text": [
+   "想象从侧幕后走到台口。只许走三步，你会把停顿留在哪一步？",
+   "Imagine crossing from the wings to the front of the stage in only three steps. Which step earns a pause?"
+  ]
+ },
+ "li-qingzhao": {
+  "title": [
+   "怎样写眼前的泉水？",
+   "How would you write about this spring?"
+  ],
+  "text": [
+   "只挑一种声音、一件随水而动的小东西。再试一遍，把心情藏在这两个细节之间。",
+   "Pick just one sound and one small thing the water moves. Write the scene again and let the feeling sit between those details."
+  ]
+ },
+ "xin-qiji": {
+  "title": [
+   "一句词能容下多远？",
+   "How far can a line travel?"
+  ],
+  "text": [
+   "先写下脚边的一片叶子，下一句把目光移到天边。读出来，听听这段距离怎样改变语气。",
+   "Begin with a leaf at your feet, then look to the far horizon in the next line. Read it aloud and hear what the distance does to your voice."
+  ]
+ },
+ "li-kuchan": {
+  "title": [
+   "如何让几笔墨变成飞鸟？",
+   "How can a few strokes suggest a bird?"
+  ],
+  "text": [
+   "从鸟身最重的一团墨下笔，翼尖处收住。你能用留下的空白表现风吗？",
+   "Start from the heaviest patch of ink in the body, then stop short at the wingtip. Can the space you leave behind suggest the wind?"
+  ]
+ },
+ "lu-zuofu": {
+  "title": [
+   "在江边会注意什么？",
+   "What catches your eye at a river port?"
+  ],
+  "text": [
+   "如果把码头当作一天的起点，看看哪条路能让挑着重担的人最省力地上岸。",
+   "Treat the landing as the start of a working day. Which route ashore would be easiest for somebody carrying a heavy load?"
+  ]
+ },
+ "zhang-daqian": {
+  "title": [
+   "山水画该从哪里留白？",
+   "Where would you leave the paper bare?"
+  ],
+  "text": [
+   "把远山和近岸分开，只让一道淡墨穿过中间。那块空白在你眼里是云、江水，还是一段路？",
+   "Separate the distant peaks from the near shore with a single pale wash. Is the empty paper a cloud, a river or the stretch of a road?"
+  ]
+ },
+ "ada-lovelace": {
+  "title": [
+   "机器如何照步骤工作？",
+   "How can a machine follow a method?"
+  ],
+  "text": [
+   "请把求三个数之和的过程写给一台从未见过算式的机器。它该先读取什么，又该保存什么？",
+   "Write instructions for a machine that has never seen a sum to add three numbers. What must it read first, and what must it store?"
+  ]
+ },
+ "chaibia-talal": {
+  "title": [
+   "怎么安排画面里的颜色？",
+   "How would you arrange the colors?"
+  ],
+  "text": [
+   "挑两种在街角同时出现的颜色。把其中一种放大，另一个只留一点，看人物的轮廓怎样变化。",
+   "Choose two colors you can see on the same street corner. Let one fill the picture and reduce the other to a fleck. Watch what happens to the figure’s outline."
+  ]
+ },
+ "dana-a-dorsey": {
+  "title": [
+   "从一条街读出多少种生活？",
+   "What can a street tell you?"
+  ],
+  "text": [
+   "挑一扇店门，想象开门前来送货的人和打烊后经过的人。街区故事也记录在这些脚步里。",
+   "Pick a shop door. Imagine the people who deliver there before it opens and those who pass after closing. Their footsteps belong to the neighborhood’s story."
+  ]
+ }
+}

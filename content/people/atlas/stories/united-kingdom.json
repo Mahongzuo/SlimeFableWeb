@@ -1,0 +1,176 @@
+{
+ "faraday": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "法拉第在伦敦皇家研究所工作。从线圈和磁铁这样简洁的装置，可以走近他的电磁感应实验。",
+    "Faraday worked at London’s Royal Institution. A coil and magnet offer a way into his experiments on electromagnetic induction."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Michael_Faraday"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "迈克尔·法拉第获得过Pour le Mérite for Sciences and Arts order。",
+    "Michael Faraday received Pour le Mérite for Sciences and Arts order."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q8750"
+  },
+  {
+   "title": [
+    "故事的起点",
+    "Where the story begins"
+   ],
+   "text": [
+    "迈克尔·法拉第于1791年出生在Newington Butts。",
+    "Michael Faraday was born in Newington Butts in 1791."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q8750"
+  }
+ ],
+ "ada-lovelace": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "洛夫莱斯为巴贝奇的分析机撰写注释，其中讨论了机器怎样执行一连串操作。",
+    "Lovelace wrote notes on Babbage’s Analytical Engine, discussing how a machine could carry out a sequence of operations."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ada_Lovelace"
+  },
+  {
+   "title": [
+    "故事的起点",
+    "Where the story begins"
+   ],
+   "text": [
+    "阿达·洛夫莱斯于1815年出生在伦敦。",
+    "Ada Lovelace was born in London in 1815."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q7259"
+  },
+  {
+   "title": [
+    "机器如何照步骤工作？",
+    "How can a machine follow a method?"
+   ],
+   "text": [
+    "请把求三个数之和的过程写给一台从未见过算式的机器。它该先读取什么，又该保存什么？",
+    "Write instructions for a machine that has never seen a sum to add three numbers. What must it read first, and what must it store?"
+   ]
+  }
+ ],
+ "hadid": [
+  {
+   "title": [
+    "伦敦的事务所",
+    "A London practice"
+   ],
+   "text": [
+    "哈迪德在伦敦学习建筑，并在当地创办了建筑事务所。",
+    "Hadid studied architecture in London and established her practice there."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Zaha_Hadid"
+  },
+  {
+   "title": [
+    "游泳馆的屋顶",
+    "The aquatics centre roof"
+   ],
+   "text": [
+    "伦敦水上运动中心的屋顶以连续的曲面跨过两个泳池。",
+    "At the London Aquatics Centre, a continuous curved roof spans the two pools."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Zaha_Hadid"
+  },
+  {
+   "title": [
+    "衣领与曲线",
+    "Collar and curve"
+   ],
+   "text": [
+    "模型用不对称发梢和深色衣领勾出她的轮廓。",
+    "The asymmetrical hair and dark collar define her silhouette here."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Zaha_Hadid"
+  }
+ ],
+ "vivienne-westwood": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "韦斯特伍德在伦敦国王路经营服装店，以剪裁和历史服装元素改变时装的轮廓。",
+    "Westwood worked on London’s King’s Road, reworking historical dress and tailoring to change the silhouette."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Vivienne_Westwood"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "薇薇安·韦斯特伍德曾在这里学习：威斯敏斯特大学。",
+    "Vivienne Westwood studied at University of Westminster."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q158067"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "薇薇安·韦斯特伍德获得过英國時裝大獎。",
+    "Vivienne Westwood received The Fashion Awards."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q158067"
+  }
+ ],
+ "chaplin": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "卓别林在伦敦长大，早年就在舞台上表演。试着只用步伐和停顿表达一个人物。",
+    "Chaplin grew up in London and performed onstage from childhood. Imagine suggesting a character through steps and pauses alone."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Charlie_Chaplin"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "查理·卓别林曾在这里学习：Cuckoo Schools。",
+    "Charlie Chaplin studied at Cuckoo Schools."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q882"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "查理·卓别林获得过荣誉军团司令。",
+    "Charlie Chaplin received Commander of the Legion of Honour."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q882"
+  }
+ ]
+}

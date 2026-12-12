@@ -66,7 +66,8 @@ with sync_playwright() as pw:
             p.wait_for_timeout(950)
             row = dict(id=dest, landed=e("sample(45)"))
             assert row["landed"]["peak"] < 0.1 and row["landed"]["mode"] == "play", row
-            p.keyboard.press("b")
+            p.keyboard.press("F2")
+            p.get_by_role("menuitem",name="飞行",exact=True).click()
             assert e("a.flying")
             e("window.dispatchEvent(new Event('blur'))")
             row["air"] = e("sample(20)")
@@ -78,7 +79,8 @@ with sync_playwright() as pw:
             p.mouse.up(button="middle")
             row["dragYaw"] = e("s.yaw") - yaw
             assert abs(row["dragYaw"] + 0.216) < 0.002, row
-            p.keyboard.press("b")
+            p.keyboard.press("F2")
+            p.get_by_role("menuitem",name="落地",exact=True).click()
             rows.append(row)
             print(row, flush=True)
         p.keyboard.press("m")

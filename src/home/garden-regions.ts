@@ -68,23 +68,51 @@ export function getNativeTreeSpots(zoneId: string): [number, number, number][] {
   return out;
 }
 
+function placedGarden(zone:string,asset:string,x:number,z:number,width:number,yaw:number):PlacedProp|undefined{
+  const def=BUILD_ITEMS[asset];
+  if(!def?.solid)return;
+  const bridge=asset==='build-covered-bridge';
+  const aquatic=/lily|reeds|mallard/.test(asset);
+  const ground=inland(x,z),y=bridge?-.1:aquatic?Math.max(ground,zone==='lake'?LAKE.level:riverLevel):ground;
+  return {id:`native-${zone}-${asset}-${x}-${z}`,itemId:asset,x,y,z,yaw,scale:width/Math.max(def.width,def.depth)};
+}
+/** Native houses and solid trunks. `occupied` matches a player build that already replaced the spot. */
+export function gardenSolidProps(occupied:{x:number;z:number}[]=[]):PlacedProp[]{
+  const props:PlacedProp[]=[];
+  for(const [id,spots] of Object.entries(scenery)){
+    for(const [asset,x,z,width,yaw=0] of spots){
+      if(occupied.some(p=>Math.hypot(x-p.x,z-p.z)<width*.58+1))continue;
+      const prop=placedGarden(id,asset,x,z,width,yaw);
+      if(prop)props.push(prop);
+    }
+  }
+  return props;
+}
+/** Visual crowns. Bamboo is narrower than a willow of the same span. */
+export function gardenPlantPads():{x:number;z:number;r:number}[]{
+  const pads:{x:number;z:number;r:number}[]=[];
+  for(const spots of Object.values(scenery)){
+    for(const [asset,x,z,width] of spots){
+      if(!/willow|ginkgo|bamboo|wisteria|palm/.test(asset))continue;
+      pads.push({x,z,r:width*(/bamboo/.test(asset)?.34:.42)});
+    }
+  }
+  return pads;
+}
+
 export function buildGardenRegions(ctx:any,roots:any[],occupied:{x:number;z:number}[]){
   const T=ctx.THREE,boxes:Box[]=[], footprints:PlacedProp[]=[];
   for(const [id,spots] of Object.entries(scenery)){
     const root=roots.find(r=>r.name==='zone-'+id);
     for(const [asset,x,z,width,yaw=0] of spots){
       if(occupied.some(p=>Math.hypot(x-p.x,z-p.z)<width*.58+1))continue;
-      const def=BUILD_ITEMS[asset];
       const bridge=asset==='build-covered-bridge';
       const aquatic=/lily|reeds|mallard/.test(asset);
       const ground=inland(x,z),y=bridge?-.1:aquatic?Math.max(ground,id==='lake'?LAKE.level:riverLevel):ground;
       const model=spawnPackModel(T,asset,width,{outline:false,castShadow:width>1.6});
       model.group.position.set(x,y,z);model.group.rotation.y=yaw;model.group.name='garden-'+asset;root.add(model.group);
-      if (def?.solid) {
-        const prop = {id:`native-${id}-${asset}-${x}-${z}`,itemId:asset,x,y,z,yaw,scale:width/Math.max(def.width,def.depth)};
-        footprints.push(prop);
-        boxes.push(...propCollisionParts(prop));
-      }
+      const prop=placedGarden(id,asset,x,z,width,yaw);
+      if(prop){footprints.push(prop);boxes.push(...propCollisionParts(prop));}
     }
   }
   const river=valleyWater(ctx,new T.PlaneGeometry(19,54),-7.5,riverLevel,-4,.08,.93);ctx.scene.add(river);

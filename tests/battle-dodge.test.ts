@@ -19,7 +19,7 @@ test('dodge moves 2.2 metres at different rates, in camera-relative direction or
  assert.ok(p[2]>-.28&&p[2]<.2,'mast stopped dash');
 });
 test('damage, immunity, perfect boundary, attack/dodge deduplication and reset',()=>{
- for(const [t,outcome] of [[.04,'hit'],[.06,'perfect'],[.18,'perfect'],[.181,'evaded'],[.30,'evaded'],[.31,'hit']] as const){
+ for(const [t,outcome] of [[-.001,'hit'],[0,'perfect'],[.04,'perfect'],[.24,'perfect'],[.241,'evaded'],[.30,'evaded'],[.31,'hit']] as const){
   const dodge=new BattleDodge();dodge.begin(1,[1,0,0]);assert.equal(dodge.contact(1+t,1),outcome);
   assert.equal(dodge.contact(1+t,1),'duplicate');
  }

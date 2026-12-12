@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type {Box} from '../slime/types';
 import type {LifeData} from '../life/state';
 import {changeShells} from '../life/shell-wallet';
+import {SouvenirDisplay} from './souvenir-display';
 import {lamplight,lightSurface} from './lantern-light';
 import {applyHomeSurface,homeSurfaceMaterial} from './architecture-surfaces';
 import type {HomeSurface} from './home-surface-maps';
@@ -11,20 +12,8 @@ import {createWindowGlass,takeCottagePanes} from './window-glass';
 import {HOUSE,houseColliders,houseRoom,canFurnish} from './ninglu-layout';
 export {HOUSE} from './ninglu-layout';
 type Furnishing = NonNullable<LifeData['cottage']>['furniture'][number];
-type FurnDef = {name:string; asset?:string; width:number; depth:number; price:number};
-export const furnishings:Record<string,FurnDef> = {
-  bed:{name:'软枕木床',asset:'Bed_Single',width:1.6,depth:2.25,price:28},
-  table:{name:'圆木茶桌',asset:'Table_RoundSmall',width:1.3,depth:1.3,price:14},
-  nest:{name:'藤编软窝',width:1.05,depth:.94,price:8},bowl:{name:'青瓷食盆',width:.54,depth:.54,price:5},
-  chair:{name:'榉木椅',asset:'Chair_2',width:.72,depth:.72,price:9},
-  shelf:{name:'藏书格',asset:'Bookshelf',width:1.46,depth:.53,price:22},
-  chest:{name:'矮斗柜',asset:'Drawer_1',width:1.11,depth:.65,price:16},
-  desk:{name:'笔墨书案',asset:'court-scholars-writing',width:1.68,depth:.67,price:26},
-  screen:{name:'彩绘折屏',asset:'court-folding-screen',width:1.83,depth:.38,price:24},
-  scrolls:{name:'书卷架',asset:'court-scroll-rack',width:1.19,depth:.43,price:18},
-  cushions:{name:'锦缎坐垫',asset:'court-floor-cushion-set',width:.88,depth:.75,price:8},
-  lamp:{name:'绢纸落地灯',width:.55,depth:.55,price:12},
-};
+import {furnishings} from './houses/furniture';
+export {furnishings};
 export function cottageData(life:LifeData) {
   const cottage:NonNullable<LifeData['cottage']>=life.cottage??={plants:[],furniture:[
     {id:'bed',kind:'bed',x:0,z:0,turn:0,stored:true},{id:'table',kind:'table',x:0,z:0,turn:0,stored:true},
@@ -197,6 +186,7 @@ export class Homestead {
   private parts:T.Object3D[]=[];
   private fixtures=new T.Group();private furnitureGroups=new Map<string,T.Group>();
   private roomFill={value:.047};
+  private souvenirs=new SouvenirDisplay();
   private opacity:Record<Cutaway,number>={mainRoof:1,upperStorey:1,petRoof:1,teaRoof:1};
   private cutaways:{mesh:T.Mesh;solid:T.MeshStandardMaterial;fade:T.MeshStandardMaterial;section:Cutaway}[]=[];
   private lowerGlass=createWindowGlass();
@@ -209,6 +199,7 @@ export class Homestead {
     ctx.scene.add(this.shell,this.interior);
     this.shell.position.set(HOUSE.x,HOUSE.y,HOUSE.z);
     this.shell.add(this.rooms);this.rooms.add(this.fixtures);
+    this.rooms.add(this.souvenirs.group);this.boxes.push(this.souvenirs.collider);
     void loader.loadAsync('/models/companions/ninglu-courtyard.glb').then(({scene})=>{
       scene.name='凝露小院原作';scene.scale.setScalar(HOUSE.scale);
       const painted=new Map<T.MeshStandardMaterial,Map<HomeSurface|undefined,T.MeshStandardMaterial>>();
@@ -272,63 +263,10 @@ export class Homestead {
     this.fixtures.add(g);g.position.set(f.x,.10*HOUSE.scale+.004,f.z);g.rotation.y=f.turn*Math.PI/2;
     if(existing)return;
     this.furnitureGroups.set(f.id,g);
-    const shadow=new T.Mesh(new T.CircleGeometry(1,32),new T.MeshBasicMaterial({color:0x4d3229,transparent:true,opacity:.18,depthWrite:false}));
-    shadow.rotation.x=-Math.PI/2;shadow.scale.set(def.width*.54,def.depth*.53,1);g.add(shadow);
-    if(def.asset){
-      // Keep the table top at a known height so its tea service moves and rotates with it.
-      fitModel(g,def.asset,0,0,0,def.width,def.depth,({table:.75,bed:.78,desk:.86,scrolls:1.28,screen:1.63,cushions:.15,shelf:1.63} as Record<string,number>)[f.kind]);
-      if(f.kind==='table'){
-        fitModel(g,'court-tea-set',0,0,.759,.87,.55,.27);
-      }
-      if(f.kind==='desk'){
-        fitModel(g,'court-calligraphy-brush',-.40,-.05,.86,.52,.26,.45);
-        fitModel(g,'court-inkstone-and',.42,.02,.86,.36,.23,.16);
-        block(g,.01,.873,.04,.38,.019,.27,finish(0xf3e4bf));
-      }
-      if(f.kind==='shelf'){
-        block(g,0,.82,-.239,1.40,1.58,.032,wood);
-        const spines=[jade,wood,linen,dark,finish(0xc8a46a)],pose=new T.Object3D();
-        const batches=spines.map(()=>[] as T.Matrix4[]);
-        for(const [shelfIndex,y] of [.025,.245,.485,.715,.947,1.176,1.403].entries()){
-          for(let i=0;i<9;i++){
-            if((i+shelfIndex*2)%13===0)continue;
-            const x=-.585+i*.131,h=.174+.023*Math.sin(i*13+y);
-            pose.position.set(x,y+h/2,.015);pose.scale.set(.103,h,.30);pose.updateMatrix();
-            batches[(i+shelfIndex)%4].push(pose.matrix.clone());
-            pose.position.set(x,y+h*.68,.169);pose.scale.set(.078,.015,.011);pose.updateMatrix();
-            batches[4].push(pose.matrix.clone());
-          }
-        }
-        const cube=new T.BoxGeometry(1,1,1);
-        batches.forEach((matrices,i)=>{
-          const batch=new T.InstancedMesh(cube,spines[i],matrices.length);
-          matrices.forEach((m,j)=>batch.setMatrixAt(j,m));batch.computeBoundingSphere();g.add(batch);
-        });
-      }
-      if(f.kind==='bed'){
-        const carved=finish(0x79513c),brass=finish(0xba995b);
-        block(g,0,1.08,-1.04,1.64,1.14,.10,carved);
-        block(g,0,1.21,-.978,1.39,.70,.05,jade);
-        for(let i=-3;i<=3;i++){
-          const cross=block(g,i*.185,1.24,-.94,.028,.49,.037,brass);cross.rotation.z=.46;
-        }
-        block(g,0,1.65,-1.03,1.77,.103,.14,carved);
-        const quilt=finish(0x719e91);block(g,0,.67,.37,1.46,.095,1.35,quilt);
-        for(let i=0;i<5;i++)block(g,0,.72,.62+i*.074,1.45,.012,.023,i%2?linen:jade);
-        const pillow=new T.Mesh(new T.SphereGeometry(1,20,12),finish(0xf7e8ce));pillow.position.set(0,.68,-.64);pillow.scale.set(.59,.145,.31);g.add(pillow);
-      }
-      return;
-    }
-    if(f.kind==='lamp'){round(g,0,.07,0,.23,.27,.14,wood);round(g,0,.77,0,.045,.055,1.35,dark);round(g,0,1.52,0,.22,.32,.49,lit);}
-    else if(f.kind==='bowl'){round(g,0,.105,0,.27,.2,.21,jade);round(g,0,.213,0,.204,.204,.012,wood);}
-    else {
-      round(g,0,.13,0,.51,.44,.26,wood);
-      for(let i=0;i<5;i++)round(g,0,.046+i*.044,0,.462+i*.012,.466+i*.012,.019,linen,32);
-      const cushion=new T.Mesh(new T.SphereGeometry(1,24,12),finish(0xcfa079));cushion.scale.set(.439,.11,.42);cushion.position.y=.26;g.add(cushion);
-      for(const [x,z] of [[-.1,-.1],[.1,.1]])round(g,x,.363,z,.02,.02,.009,wood,8);
-    }
+    populateFurniture(g,f.kind);
   }
   update(p:readonly number[],dt:number){
+    this.souvenirs.sync(this.life);
     const [x,y,z]=p, zone=houseRoom(x,y,z);
     this.inside=zone!=='outside';
     const main=zone==='lower'||zone==='upper';
@@ -359,3 +297,64 @@ export class Homestead {
   }
 }
 
+
+
+/** Shared by the original courtyard and custom residences. */
+export function populateFurniture(g:T.Group,kind:string){
+    const def=furnishings[kind];if(!def)return;
+    const shadow=new T.Mesh(new T.CircleGeometry(1,32),new T.MeshBasicMaterial({color:0x4d3229,transparent:true,opacity:.18,depthWrite:false}));
+    shadow.rotation.x=-Math.PI/2;shadow.scale.set(def.width*.54,def.depth*.53,1);g.add(shadow);
+    if(def.asset){
+      // Keep the table top at a known height so its tea service moves and rotates with it.
+      fitModel(g,def.asset,0,0,0,def.width,def.depth,({table:.75,bed:.78,desk:.86,scrolls:1.28,screen:1.63,cushions:.15,shelf:1.63} as Record<string,number>)[kind]);
+      if(kind==='table'){
+        fitModel(g,'court-tea-set',0,0,.759,.87,.55,.27);
+      }
+      if(kind==='desk'){
+        fitModel(g,'court-calligraphy-brush',-.40,-.05,.86,.52,.26,.45);
+        fitModel(g,'court-inkstone-and',.42,.02,.86,.36,.23,.16);
+        block(g,.01,.873,.04,.38,.019,.27,finish(0xf3e4bf));
+      }
+      if(kind==='shelf'){
+        block(g,0,.82,-.239,1.40,1.58,.032,wood);
+        const spines=[jade,wood,linen,dark,finish(0xc8a46a)],pose=new T.Object3D();
+        const batches=spines.map(()=>[] as T.Matrix4[]);
+        for(const [shelfIndex,y] of [.025,.245,.485,.715,.947,1.176,1.403].entries()){
+          for(let i=0;i<9;i++){
+            if((i+shelfIndex*2)%13===0)continue;
+            const x=-.585+i*.131,h=.174+.023*Math.sin(i*13+y);
+            pose.position.set(x,y+h/2,.015);pose.scale.set(.103,h,.30);pose.updateMatrix();
+            batches[(i+shelfIndex)%4].push(pose.matrix.clone());
+            pose.position.set(x,y+h*.68,.169);pose.scale.set(.078,.015,.011);pose.updateMatrix();
+            batches[4].push(pose.matrix.clone());
+          }
+        }
+        const cube=new T.BoxGeometry(1,1,1);
+        batches.forEach((matrices,i)=>{
+          const batch=new T.InstancedMesh(cube,spines[i],matrices.length);
+          matrices.forEach((m,j)=>batch.setMatrixAt(j,m));batch.computeBoundingSphere();g.add(batch);
+        });
+      }
+      if(kind==='bed'){
+        const carved=finish(0x79513c),brass=finish(0xba995b);
+        block(g,0,1.08,-1.04,1.64,1.14,.10,carved);
+        block(g,0,1.21,-.978,1.39,.70,.05,jade);
+        for(let i=-3;i<=3;i++){
+          const cross=block(g,i*.185,1.24,-.94,.028,.49,.037,brass);cross.rotation.z=.46;
+        }
+        block(g,0,1.65,-1.03,1.77,.103,.14,carved);
+        const quilt=finish(0x719e91);block(g,0,.67,.37,1.46,.095,1.35,quilt);
+        for(let i=0;i<5;i++)block(g,0,.72,.62+i*.074,1.45,.012,.023,i%2?linen:jade);
+        const pillow=new T.Mesh(new T.SphereGeometry(1,20,12),finish(0xf7e8ce));pillow.position.set(0,.68,-.64);pillow.scale.set(.59,.145,.31);g.add(pillow);
+      }
+      return;
+    }
+    if(kind==='lamp'){round(g,0,.07,0,.23,.27,.14,wood);round(g,0,.77,0,.045,.055,1.35,dark);round(g,0,1.52,0,.22,.32,.49,lit);}
+    else if(kind==='bowl'){round(g,0,.105,0,.27,.2,.21,jade);round(g,0,.213,0,.204,.204,.012,wood);}
+    else {
+      round(g,0,.13,0,.51,.44,.26,wood);
+      for(let i=0;i<5;i++)round(g,0,.046+i*.044,0,.462+i*.012,.466+i*.012,.019,linen,32);
+      const cushion=new T.Mesh(new T.SphereGeometry(1,24,12),finish(0xcfa079));cushion.scale.set(.439,.11,.42);cushion.position.y=.26;g.add(cushion);
+      for(const [x,z] of [[-.1,-.1],[.1,.1]])round(g,x,.363,z,.02,.02,.009,wood,8);
+    }
+}

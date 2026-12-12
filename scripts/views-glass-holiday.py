@@ -1,0 +1,16 @@
+from pathlib import Path
+src=(Path(__file__).with_name('qa-glass-gardens.py')).read_text('utf8').replace('qa/evidence/glass-gardens','qa/evidence/glass-holiday')
+src=src.replace("('day',944),('dusk'", "('morning',445),('day',944),('dusk'").replace("    if phase=='after':","    if False:")
+src=src.replace("for phase in","for phase in").replace('if False:',"if phase=='after' and '--matrix' not in sys.argv:")
+src=src.replace("            for i,cam in enumerate(group):", """            people=page.evaluate("()=>{const h=g.holiday.here;return {clock:h.t,shift:h.s.shift,people:h.s.crowd,wildlife:h.wild.list.map(w=>[w.n,...w.p,w.rare]),festival:h.s.fest,sky:[a.director.sky.daylight,a.director.sky.east]}}")
+            (out/f'{key}-{light}.json').write_text(json.dumps(people,indent=2))
+            for i,cam in enumerate(group):""")
+src=src.replace('        movie=subprocess.Popen',"""        clips['palace'][0]=(944,[-.9,3.25,100,-3,2.7,89],[-1,2.85,92,-3.8,2.67,86])
+        clips['palace'][2]=(944,[-78,7,29,-85,3,22],[-81,4,25,-85,3.1,22])
+        clips['palace'][4]=(944,[32,4,51,41,3.1,47],[38,4.1,50,47,3.45,47])
+        clips['cliff'][1]=(944,[1.7,3.5,99,3,2.1,89],[1.2,2.98,90,3.4,2.64,86])
+        clips['cliff'][3]=(944,[-40,8.8,10,-44,7,-1],[-41,5.1,12,-44,4,6])
+        clips['cliff'][4]=(944,[-85,6,14,-92,2.8,11],[-90,4.1,13,-92,2.8,10])
+        movie=subprocess.Popen""")
+exec(compile(src,'glass-holiday-camera','exec'))
+

@@ -2,14 +2,18 @@ import {harborSegment,HomeRoads} from './map-home-route';
 import * as T from 'three';
 import type {Vec} from '../../slime/types';
 import type {CollisionWorld} from '../../slime/world';
+import {isGlass} from '../islands/glass/sites';
 import {centres,fixedMarkers,mapRegion,regions,regionNames,seaLanes,transferMarker,type MapMarker,type OuterId,type MapRegion} from './locations';
 import {BakedGround,horizontal,length3,homeRoute,routeLength,sailRoute,towards,walkRoute,type RouteJob} from './map-routing';
 import {artworkRevision,drawMap,type MapHit} from './map-draw';
+import {L,onLocale,tx} from '../../i18n/locale';
+import {BEACON_SHELLS} from '../../life/shell-wallet';
 import './map.css';
 export type {MapMarker} from './locations';
 interface MapHost {
   scene:T.Scene;world:CollisionWorld;player:()=>Vec;heading:()=>number;sailing:()=>boolean;available:()=>boolean;
   homeBerth?:()=>Vec;canSail?:(x:number,z:number)=>boolean;menu:(open:boolean)=>void;markers:()=>MapMarker[];notify:(text:string)=>void;
+  canTravel?:(id:string)=>boolean;travel?:(id:string)=>void;
 }
 const sources:Record<OuterId,string>={
   cangque:new URL('./map-cangque.bin.gz',import.meta.url).href,
@@ -67,6 +71,8 @@ export class HistoryMap {
   private probeAt=0;private probedCursor=-1;private elapsed=0;private lookup=0;private repaint=0;private listKey='';private dead=false;
   private pan?:{x:number;y:number;drag:boolean;id:number};private help=false;
   private hudCache='';private sizeRevision=0;private resize:ResizeObserver;
+  private helpBody=document.createElement('div');
+  private unlocale=()=>{};
   private boundKey=(event:KeyboardEvent)=>{
     if(event.ctrlKey||event.altKey||event.metaKey)return;
     if(this.open){
@@ -101,8 +107,9 @@ export class HistoryMap {
     this.list.setAttribute('aria-label','选择地图标记');this.list.onchange=()=>this.select(this.list.value,true);filters.append(this.list);
     this.pinCard.className='hm-card';this.pinCard.setAttribute('aria-live','polite');
     const help=document.createElement('section');help.className='hm-help';help.hidden=true;
-    help.innerHTML='<h3>地图与路线</h3><p>用 M 或点击小地图展开。在岛名间切换，拖动地图，使用滚轮或 ＋、− 放大缩小。点选标记或使用地点列表，再点「追踪」。</p><p>三位挑战者的「今日线索」会标出搜寻圈。沿亮黄色箭头走进空地，走近看见本人后，问号会换成头像。继续走到她身边，按 F 或点交互提示邀战。</p><p>其他访客用问号标出，带勾图标是旧识。跨岛时先前往航门，驾船时跟随航线。在追踪栏或地图中都可取消。</p>';
-    help.append(button('返回地图',()=>this.toggleHelp()));
+    help.append(this.helpBody,button(tx(L('返回地图','Back to map')),()=>this.toggleHelp()));
+    this.paintHelp();
+    this.unlocale=onLocale(()=>{this.paintHelp();if(this.open){this.listKey='';this.redraw();}});
     this.dialog.append(header,this.tabs,surface,filters,this.pinCard,help);
     this.dialog.addEventListener('cancel',e=>{e.preventDefault();if(this.help)this.toggleHelp();else this.close();});
     this.chart.addEventListener('pointerdown',e=>{this.pan={x:e.clientX,y:e.clientY,drag:false,id:e.pointerId};this.chart.setPointerCapture(e.pointerId);});
@@ -115,7 +122,7 @@ export class HistoryMap {
     this.chart.addEventListener('pointerup',e=>{
       const pan=this.pan;this.pan=undefined;if(!pan||pan.drag)return;
       const rect=this.chart.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
-      const closest=this.hits.map(hit=>({hit,d:Math.hypot(x-hit.x,y-hit.y)})).filter(h=>h.d<=19).sort((a,b)=>a.d-b.d)[0];
+      const closest=this.hits.map(hit=>({hit,d:Math.hypot(x-hit.x,y-hit.y)})).filter(h=>h.d<=(h.hit.marker.warp?26:19)).sort((a,b)=>a.d-b.d)[0];
       if(closest)this.select(closest.hit.marker.id,false);
     });
     this.chart.addEventListener('wheel',e=>{e.preventDefault();const r=this.chart.getBoundingClientRect();this.zoom(e.deltaY>0?.8:1.25,e.clientX-r.left,e.clientY-r.top);},{passive:false});
@@ -129,6 +136,7 @@ export class HistoryMap {
   addAtlas(label:string,open:()=>void){const b=button(label,()=>{this.close();open()});b.dataset.region='world-atlas';this.tabs.append(b);return b}
   addStars(open:()=>void){const b=button('星球',()=>{this.close();open()});b.dataset.region='stars';this.tabs.append(b)}
   get open(){return this.dialog.open;}
+  get trackedId(){return this.tracked;}
   get trackedRegion():MapRegion|null{return this.tracked?(this.spots.find(s=>s.id===this.tracked)?.island??null):null;}
   show(){
     if(this.open||!this.host.available()||document.querySelector('dialog[open]'))return;
@@ -139,7 +147,7 @@ export class HistoryMap {
   private toggleHelp(){this.help=!this.help;this.dialog.classList.toggle('with-help',this.help);this.dialog.querySelector<HTMLElement>('.hm-help')!.hidden=!this.help;}
   private setRegion(region:MapRegion){
     this.region=region;this.selected='';const [x,z]=centres[region],width=Math.max(200,this.chart.clientWidth),height=Math.max(200,this.chart.clientHeight);
-    const span=region==='sea'?6500:region==='home'?490:1170;
+    const span=region==='sea'?6500:region==='home'?490:isGlass(region)?310:1170;
     this.scale={x,z,scale:Math.min(width,height)/span};this.redraw();
   }
   private locate(){this.setRegion(this.current());const p=this.host.player();this.scale.x=p[0];this.scale.z=p[2];this.scale.scale*=this.region==='sea'?1.2:this.region==='home'?2.25:1.6;this.redraw();}
@@ -161,7 +169,18 @@ export class HistoryMap {
       const info=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('small');
       name.textContent=selected.label+' · '+distanceText(horizontal(this.host.player(),selected.position));
       detail.textContent=selected.detail||regionNames[selected.island??'home']+' · '+groupOf[selected.kind];info.append(name,detail);
-      this.pinCard.append(info,selected.id===this.tracked?button('取消追踪',()=>{this.cancel();this.redraw();}):button('追踪',()=>{this.track(selected.id);this.close();}));
+      this.pinCard.append(info);
+      if(selected.warp){
+        const id=selected.id;
+        if(this.host.canTravel?.(id)){
+          const go=button(tx(L('传送至此','Travel here')),()=>{this.close();this.host.travel?.(id);});
+          go.className='hm-warp';this.pinCard.append(go);
+        }else{
+          const locked=button(tx(L('尚未点亮','Not lit yet')),()=>{});
+          locked.disabled=true;locked.className='hm-warp hm-warp-locked';this.pinCard.append(locked);
+        }
+      }else if(this.host.canTravel?.(selected.id)){const id=selected.id;this.pinCard.append(button(tx(L('传送至此','Travel here')),()=>{this.close();this.host.travel?.(id);}));}
+      this.pinCard.append(selected.id===this.tracked?button('取消追踪',()=>{this.cancel();this.redraw();}):button('追踪',()=>{this.track(selected.id);this.close();}));
     }else{
       const label=document.createElement('span');label.textContent=this.tracked?'正在追踪 · '+(this.spots.find(s=>s.id===this.tracked)?.label??''):'选中标记可查看详情和追踪路线';
       this.pinCard.append(label);if(this.tracked)this.pinCard.append(button('取消追踪',()=>{this.cancel();this.redraw();}));
@@ -221,7 +240,7 @@ export class HistoryMap {
     this.statusText.textContent=this.leg+' · 寻找路线…';
     try{
       const radius=leg.radius??2;
-      const job=area==='home'?homeRoute(p,destination,radius,this.host.world,await this.homeGround()):walkRoute(p,destination,Math.min(radius,2.2),this.host.world,await this.ground(area));
+      const job=area==='home'?homeRoute(p,destination,radius,this.host.world,await this.homeGround()):walkRoute(p,destination,Math.min(radius,2.2),this.host.world,isGlass(area)?undefined:await this.ground(area));
       if(token===this.version&&!this.dead)this.job=job;
     }catch{if(token===this.version){this.solving=false;this.statusText.textContent='航图暂未载入 · 稍后重试';}}
   }
@@ -313,12 +332,20 @@ export class HistoryMap {
     const p=this.host.player(),region=this.current(),scale=region==='sea'?.06:region==='home'?1.65:.65;
     const half=60/scale;
     const visible=this.spots.filter(m=>(m.island===region||region==='sea'&&m.kind==='travel')&&Math.abs(m.position[0]-p[0])<half&&Math.abs(m.position[2]-p[2])<half);
-    const cache=[region,Math.round(p[0]*scale),Math.round(p[2]*scale),Math.round(this.host.heading()*36),this.sizeRevision,artworkRevision,this.tracked,this.version,this.segments.length,...visible.map(m=>m.id+m.kind+Math.round((m.position[0]-p[0])*scale)+','+Math.round((m.position[2]-p[2])*scale))].join('/');
+    const cache=[region,Math.round(p[0]*scale),Math.round(p[2]*scale),Math.round(this.host.heading()*36),this.sizeRevision,artworkRevision,this.tracked,this.version,this.segments.length,...visible.map(m=>m.id+m.kind+(m.warp??'')+(m.warpLit?1:0)+Math.round((m.position[0]-p[0])*scale)+','+Math.round((m.position[2]-p[2])*scale))].join('/');
     if(this.hudCache===cache)return;this.hudCache=cache;
     drawMap(this.mini,{region,camera:{x:p[0],z:p[2],scale},markers:visible,player:p,heading:this.host.heading(),route:this.remaining(),selected:'',tracked:this.tracked,mini:true});
   }
+  private paintHelp(){
+    const back=this.helpBody.nextElementSibling;
+    if(back)back.textContent=tx(L('返回地图','Back to map'));
+    this.helpBody.innerHTML='<h3>'+tx(L('地图与路线','Map and routes'))+'</h3>'
+      +'<p>'+tx(L('用 M 或点击小地图展开。在岛名间切换，拖动地图，使用滚轮或 ＋、− 放大缩小。点选标记或使用地点列表，再点「追踪」。','Open with M or the minimap. Switch islands, drag the chart, and zoom with the wheel or + and −. Select a pin or use the place list, then choose Track.'))+'</p>'
+      +'<p>'+tx(L('三位挑战者的「今日线索」会标出搜寻圈。沿亮黄色箭头走进空地，走近看见本人后，问号会换成头像。继续走到她身边，按 F 或点交互提示邀战。','Today’s Clue draws a search ring for each of the three challengers. Follow the bright yellow arrows into the open. Once you can see her, the question mark becomes a portrait. Walk up and press F, or use the prompt, to invite a match.'))+'</p>'
+      +'<p>'+tx(L(`其他访客用问号标出，带勾图标是旧识。跨岛时先前往航门，驾船时跟随航线。在追踪栏或地图中都可取消。主锚常亮。走近支锚首次点亮可领 ${BEACON_SHELLS} 贝壳。点选已点亮的锚，再点「传送至此」即可直接抵达。`,`Other visitors are question marks, and a check mark is someone you already know. To change islands, go to a harbour gate first and follow the lane at sea. Cancel from the tracker or the map. Main gates stay open. Stand beside a beacon to light it for the first time and earn ${BEACON_SHELLS} shells. Select a lit anchor, then Travel here, to go there directly.`))+'</p>';
+  }
   dispose(){
-    this.dead=true;this.resize.disconnect();this.cancel();this.close();window.removeEventListener('keydown',this.boundKey,true);this.hud.remove();this.dialog.remove();
+    this.dead=true;this.unlocale();this.resize.disconnect();this.cancel();this.close();window.removeEventListener('keydown',this.boundKey,true);this.hud.remove();this.dialog.remove();
     this.dots.removeFromParent();this.arrows.removeFromParent();this.dots.dispose();this.arrows.dispose();this.dotGeometry.dispose();this.arrowGeometry.dispose();this.dotMaterial.dispose();this.arrowMaterial.dispose();this.arrowTexture.dispose();this.bakes.clear();
   }
 }

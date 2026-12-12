@@ -242,7 +242,7 @@ export class FormCombat {
   setForm(form:FormChoice,force=false){
     if(form===this.form)return true;
     if(this.performance||!force&&!this.canSwitch)return false;
-    this.player.form=form;this.player.action=null;this.player.queued=undefined;this.player.chain=0;
+    this.slimeDodge=undefined;this.player.form=form;this.player.action=null;this.player.queued=undefined;this.player.chain=0;
     this.syncFootwork();
     return true;
   }
@@ -278,6 +278,9 @@ export class FormCombat {
     };
   }
   stop(){
+    this.perfectFeedback=0;
+    this.slimeDodge=undefined;
+    if(this.wildAttacker){this.slime.allowElement=this.previousRule;this.wildAttacker=undefined}
     this.performance=null;this.heldPose=null;this.heldProxy=null;this.easingOverlap=false;
     this.personal.clear();this.assistants.clear();this.learnedUltimate=false;
     this.repertoire=undefined;this.grace=0;for(const id of ELEMENT_ORDER)this.lives[id]=maxLives[id];
@@ -293,6 +296,26 @@ export class FormCombat {
     const guard=this.player.resources.guardian;
     guard.broken=guard.windup=guard.pressure=0;guard.guard=100;guard.sinceHit=Infinity;
     this.syncFootwork();
+  }
+  private wildAttacker?:Fighter;
+  startWild(){
+    this.stop();
+    this.wildAttacker=fighter('foe','slime',this.slime.position);
+    this.previousRule=this.slime.allowElement;
+    this.slime.allowElement=id=>!!this.lives[id]&&(this.previousRule?.(id)??true);
+  }
+  wildHit(origin:Vec,power:number,hit?:(p:Vec)=>boolean){
+    const a=this.wildAttacker;
+    if(!a||this.frozen||this.grace>0)return false;
+    if(hit&&!hit(this.slime.position)){
+      // A vacated point can confirm an evade, never apply damage.
+      const d=this.dodgeOf(this.player);
+      if(d&&!d.perfect&&hit(d.origin)&&Math.abs(origin[1]-d.origin[1])<=3&&
+        !this.slime.combat.blocked(origin,d.origin))this.perfect(this.player,d);
+      return false;
+    }
+    a.position=[...origin];
+    return !!this.strike(a,this.player,power,18,'wild','slime');
   }
   private relay(){
     const index=ELEMENT_ORDER.findIndex(id=>id===this.element);
@@ -410,15 +433,33 @@ export class FormCombat {
     }
     if(actor===this.player)this.slime.position=[...actor.position];
   }
-  private evading(a:Fighter){
-    if(this.frozen&&a===this.opponent)return false;
-    if(a.form==='slime')return a.side==='player'&&this.slime.isDashing;
-    return a.action?.name==='dodge'&&a.action.time>=.018&&a.action.time<=.245;
+  perfectFeedback=0;
+  private slimeDodge?:{origin:Vec;perfect:boolean;time:number};
+  startSlimeDodge(){
+    if(this.form!=='slime'||this.frozen||(!this.active&&!this.wildAttacker))return false;
+    this.slimeDodge={origin:[...this.slime.position],perfect:false,time:0};
+    return true;
+  }
+  private dodgeOf(a:Fighter){
+    if(this.frozen&&a===this.opponent)return;
+    if(a.form==='slime')return a===this.player?this.slimeDodge:undefined;
+    const d=a.action;
+    if(d?.name==='dodge'&&(a===this.player||(d.time>=.018&&d.time<=.245)))return d;
+  }
+  private perfect(a:Fighter,d:{origin:Vec;perfect:boolean}){
+    if(d.perfect)return;
+    d.perfect=true;
+    if(a===this.player)this.perfectFeedback=.92;
+    const r=a.resources[a.form];r.cd.skill=Math.max(0,r.cd.skill-.65);
+    if(a.form==='florolo')r.notes=Math.min(3,r.notes+1);
+    const [x,y,z]=d.origin;
+    this.emit(a,'perfect',{x,y,z,guardian:a.form==='guardian'});
   }
   private touches(target:Target|undefined,test:(p:Vec)=>boolean){
     if(!target)return false;
     if(test(target.position))return true;
-    return isActor(target)&&this.evading(target)&&!!target.action&&test(target.action.origin);
+    const d=isActor(target)&&this.dodgeOf(target);
+    return !!d&&test(d.origin);
   }
   private breakGuard(target:Fighter){
     const r=target.resources.guardian;
@@ -438,16 +479,9 @@ export class FormCombat {
     const direction=native?.direction;
     const incoming=direction&&(direction[0]||direction[2])?Math.atan2(-direction[0],-direction[2]):face(target.position,actor.position);
     if(isActor(target)){
-      if(this.evading(target)){
-        const d=target.action;
-        if(d&&!d.perfect){
-          d.perfect=true;
-          const r=target.resources[target.form];r.cd.skill=Math.max(0,r.cd.skill-.65);
-          if(target.form==='florolo')r.notes=Math.min(3,r.notes+1);
-          this.emit(target,'perfect',{x:d.origin[0],z:d.origin[2],guardian:target.form==='guardian'});
-        }
-        return false;
-      }
+      const dodge=this.dodgeOf(target);
+      if(dodge){this.perfect(target,dodge);return false}
+      if(target===this.player&&target.form==='slime'&&this.slime.isDashing)return false;
       const r=target.resources[target.form],a=target.action;
       const held=this.frozen&&target===this.opponent;
       const guarding=target.form==='guardian'&&!r.broken&&!(a&&a.time>=a.move.impact)&&Math.abs(angleGap(target.yaw,incoming))<1.62;
@@ -515,7 +549,8 @@ export class FormCombat {
     for(let i=actor.hazards.length-1;i>=0;i--){
       const h=actor.hazards[i],at:Vec=[h.x,h.y,h.z],target=this.target(actor);
       const candidates:Vec[]=target?[target.position]:[];
-      if(target&&isActor(target)&&this.evading(target)&&target.action)candidates.push(target.action.origin);
+      const dodge=target&&isActor(target)&&this.dodgeOf(target);
+      if(dodge)candidates.push(dodge.origin);
       h.t+=dt;
       let expired=false,hit=false;
       if(h.kind==='bolt'){
@@ -752,6 +787,7 @@ export class FormCombat {
     if(dt<=0||!Number.isFinite(dt))return;
     // The host supplies simulation time, including radial-wheel and help pauses.
     dt=Math.min(dt,.2);
+    this.perfectFeedback=Math.max(0,this.perfectFeedback-dt);
     const player=this.player,foe=this.opponent,proxy=this.proxy;
     if(this.frozen)this.slime.position=[...player.position];
     else player.position=[...this.slime.position];
@@ -790,6 +826,7 @@ export class FormCombat {
         }
         continue;
       }
+      if(this.slimeDodge&&(this.slimeDodge.time+=step)>.26+1e-8)this.slimeDodge=undefined;
       if(player.hp>0)this.advanceActor(player,step);
       if(frozen||this.performance)continue; // A buffered Q can start inside this substep.
       this.grace=Math.max(0,this.grace-step);

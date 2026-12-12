@@ -44,6 +44,7 @@ export class SeaFX {
   private spray:any;
   private pose=new T.Object3D();private axis=new T.Vector3();private cursor=0;
   private crowns=Array.from({length:3},waterCrown);private wake=0;
+  private fallSpeed=0;
   private touchingWater=false;private splashCooldown=0;private idleRipple=0;
   private steam:any[]=[];private steamClock=0;
   constructor(private ctx:any){
@@ -78,11 +79,21 @@ export class SeaFX {
     const wading=level!==null&&p[1]<level+.012&&p[1]>level-.6;
     const wet=slime.swimming||wading;
     this.splashCooldown=Math.max(0,this.splashCooldown-dt);
-    if(wet&&!this.touchingWater&&!this.splashCooldown&&level!==null)this.splash(p,Math.max(1,speed*.45),level);
+    if(wet&&!this.touchingWater&&!this.splashCooldown&&level!==null)this.splash(p,Math.max(1,speed*.45,this.fallSpeed),level);
+    this.fallSpeed=wet?0:Math.max(0,-slime.velocity[1]);
     this.touchingWater=wet;
     if(wet&&speed>.32){
       this.wake+=speed*dt;
-      if(this.wake>.46){this.wake=0;disturbWater(this.ctx,p[0]-slime.forward[0]*.22,p[2]-slime.forward[2]*.22,slime.swimming?.16:.11);}
+      if(this.wake>.48){
+        this.wake%=.48;
+        const dx=slime.velocity[0]/speed,dz=slime.velocity[2]/speed;
+        const intensity=Math.min(1,speed/5);
+        for(const side of [-1,1]){
+          const x=p[0]-dx*.19-dz*.24*side,z=p[2]-dz*.19+dx*.24*side;
+          disturbWater(this.ctx,x,z,(slime.swimming?.085:.055)+.111*intensity);
+          if(level!==null&&speed>2.6)this.emit(x,z,level,intensity*.6,Math.atan2(dz,dx)+side*2.17);
+        }
+      }
     }else this.wake=0;
     this.idleRipple=slime.swimming&&speed<=.32?this.idleRipple+dt:0;
     if(this.idleRipple>1.1){disturbWater(this.ctx,p[0],p[2],.075);this.idleRipple=0;}
@@ -124,7 +135,7 @@ export class SeaFX {
     }
   }
   reset(){
-    this.touchingWater=false;this.wake=this.idleRipple=this.splashCooldown=this.steamClock=0;
+    this.touchingWater=false;this.fallSpeed=0;this.wake=this.idleRipple=this.splashCooldown=this.steamClock=0;
     this.spray.count=0;
     for(const d of this.drops)d.r=0;
     for(const c of this.crowns){c.mesh.visible=false;c.age=1;}

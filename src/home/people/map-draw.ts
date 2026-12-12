@@ -1,3 +1,5 @@
+import {drawIsles} from '../islands/glass/chart';
+import {isGlass} from '../islands/glass/sites';
 import type {Vec} from '../../slime/types';
 import {PATHS} from '../../world/map';
 import bounds from './map-bounds.json';
@@ -5,7 +7,7 @@ import {tx} from '../../i18n/locale';
 import {centres,regionNames,type MapRegion,type MapMarker} from './locations';
 
 type Camera={x:number;z:number;scale:number};
-export const mapPictures:Record<Exclude<MapRegion,'sea'>,string>={
+export const mapPictures:Record<import('./locations').OuterId|'home',string>={
   home:new URL('./map-home.webp',import.meta.url).href,
   atlantis:new URL('./map-atlantis.webp',import.meta.url).href,
   'four-harbors':new URL('./map-four-harbors.webp',import.meta.url).href,
@@ -37,6 +39,10 @@ function symbol(g:CanvasRenderingContext2D,m:MapMarker,x:number,y:number,size:nu
     g.arc(0,0,4.6,0,Math.PI*2);g.stroke();g.beginPath();
     if(m.id==='sports-basketball'){g.moveTo(-4.4,0);g.lineTo(4.4,0);g.moveTo(0,-4.4);g.bezierCurveTo(3,-2,3,2,0,4.4);g.moveTo(-2.2,-4);g.bezierCurveTo(-.5,-2,-.5,2,-2.2,4);}
     else{for(let i=0;i<=5;i++){const angle=(i/5-.25)*Math.PI*2,px=2*Math.cos(angle),py=2*Math.sin(angle);if(i===0)g.moveTo(px,py);else g.lineTo(px,py);}g.fill();}g.stroke();
+  }else if(m.warp){
+    g.beginPath();g.moveTo(0,-5.4);g.lineTo(3.1,-1.2);g.lineTo(2.2,4.6);g.lineTo(-2.2,4.6);g.lineTo(-3.1,-1.2);g.closePath();
+    g.fill();g.lineWidth=1.15;g.stroke();
+    g.beginPath();g.arc(0,-0.2,4.7,0.15,Math.PI-0.15);g.stroke();
   }else{g.font='bold 13px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(glyph[m.kind],0,.3);}
   g.restore();
 }
@@ -74,9 +80,11 @@ export function drawMap(canvas:HTMLCanvasElement,opt:DrawOptions):MapHit[]{
     const [ox,oz,width,height]=bounds[id],centre=centres[id],[u,v]=at(ox+centre[0],oz+centre[1]);
     g.drawImage(img,u,v,width*c.scale,height*c.scale);
   }
+  drawIsles(g,region,c.scale,at);
   const ids=region==='sea'?['home'] as const:[region];
   for(const id of ids){
 
+    if(isGlass(id))continue;
     const img=picture(id,mapPictures[id]);if(!img.complete||!img.naturalWidth)continue;
     const centre=centres[id],home=id==='home',[x,z]=home?[-300,-140]:[centre[0]-641,centre[1]-641];
     const [u,v]=at(x,z);const dx=(home?640:1282)*c.scale,dy=(home?660:1282)*c.scale;
@@ -103,7 +111,8 @@ export function drawMap(canvas:HTMLCanvasElement,opt:DrawOptions):MapHit[]{
     g.lineWidth=mini?1.6:2.6;g.strokeStyle='#2b756d';g.setLineDash([5,4]);g.stroke();g.setLineDash([]);
   }
   const hits:MapHit[]=[];
-  for(const m of opt.markers){
+  const markers=[...opt.markers].sort((a,b)=>Number(!!a.warp)-Number(!!b.warp));
+  for(const m of markers){
     if(region==='sea'&&!['travel','companion'].includes(m.kind)||region!=='sea'&&m.island!==region)continue;
     const [u,v]=at(m.position[0],m.position[2]);if(u< -12||v< -12||u>w+12||v>h+12)continue;
     const selected=opt.selected===m.id||opt.tracked===m.id;
@@ -119,8 +128,18 @@ export function drawMap(canvas:HTMLCanvasElement,opt:DrawOptions):MapHit[]{
       x=u+Math.cos(i*2.39)*(8+2*i);y=v+Math.sin(i*2.39)*(8+2*i);
     }
     if(x!==u||y!==v){g.beginPath();g.moveTo(u,v);g.lineTo(x,y);g.lineWidth=1.4;g.strokeStyle='#6f7662';g.stroke();}
-    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=ink[m.kind];g.fill();g.lineWidth=selected?3:1.4;g.strokeStyle=selected?'#ffdf77':'#f8efda';g.stroke();
-    if(!mini||selected||m.kind==='unknown'||m.kind==='known'){
+    if(m.warp){
+      const halo=mini||region==='sea'?(m.warp==='main'?5:3.5):(m.warp==='main'?9:6);
+      g.beginPath();g.arc(x,y,r+halo,0,Math.PI*2);
+      g.strokeStyle=m.warpLit===false?'rgba(92,104,102,.62)':m.warp==='main'?'rgba(255,206,84,.96)':'rgba(126,244,220,.92)';
+      g.lineWidth=m.warp==='main'?(mini?1.6:2.6):mini?1.2:1.7;
+      if(m.warpLit===false)g.setLineDash([3,2.4]);
+      g.stroke();g.setLineDash([]);
+    }
+    const warpFill=m.warpLit===false?'#5d6b68':m.warp==='main'?'#0e6e62':'#176f7c';
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=m.warp?warpFill:ink[m.kind];g.fill();g.lineWidth=selected?3:1.4;
+    g.strokeStyle=selected?'#ffdf77':m.warp==='main'?'#f0c14a':m.warp?'#bff8ee':'#f8efda';g.stroke();
+    if(!mini||selected||m.warp||m.kind==='unknown'||m.kind==='known'){
       symbol(g,m,x,y,mini?.62:1);
     }
     hits.push({x,y,marker:m});

@@ -1,3 +1,4 @@
+import {dressAsset,seatPheasantCrest} from '../art/living/finish';
 import {architectureIds, landscapeAssetUrl} from './architecture-assets';
 import {finishLandscapeMaterial, homeSurfaceMaterial} from './architecture-surfaces';
 import {propStructures} from '../world/linqi/prop-structures';
@@ -71,6 +72,8 @@ function pump(T: any) {
     const animal = isRanchModel(id);
     sharedLoader.loadAsync(animal ? ranchModelUrl(id, 'glb') : landscapeAssetUrl(id, 'glb')).then(gltf => {
       const root = gltf.scene;
+      if(id==='ranch-pheasant')seatPheasantCrest(root);
+      if((animal||id.startsWith('fauna-'))&&!id.endsWith('-far'))dressAsset(root,/hen|duck|bird|owl|eagle/.test(id)?'plume':'pelt');
       if (!animal && !id.startsWith('fauna-')) {
         const plant=/^(nature-|pack-ginkgo|waterside-reeds|waterside-lily)/.test(id);
         root.traverse((node:any)=>{
@@ -79,7 +82,7 @@ function pump(T: any) {
             if (material.isMeshStandardMaterial) {
               finishLandscapeMaterial(id, material, gltf.parser.associations.get(material)?.materials);
             }
-            if(!material.userData.homeGlass)climateMaterial(material,plant?'leaves':'structure');
+            if(!material.userData.homeGlass)climateMaterial(material,plant?'leaves':architectureIds.has(id)?'structure':'model');
           }
         });
       }

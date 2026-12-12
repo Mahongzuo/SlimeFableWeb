@@ -81,9 +81,10 @@ export class HomeClimate {
     for (const key of ['cloud','fog','wind','rain','snow'] as const) w[key] += (front[key] - w[key]) * blend;
     this.bow += (front.rainbow - this.bow) * blend;
     w.rainbow = this.bow * this.sky.daylight;
-    const damp = Math.max(w.rain, this.bow * .63);
+    w.cover += (w.snow - w.cover) * -Math.expm1(-dt / (w.snow > w.cover ? 6 : 32/(1+2.5*w.rain)));
+    const meltwater = Math.max(0, w.cover - w.snow) * .74;
+    const damp = Math.max(w.rain, this.bow * .63, meltwater);
     w.wet += (damp - w.wet) * -Math.expm1(-dt / (damp > w.wet ? 3 : 21));
-    w.cover += (w.snow - w.cover) * -Math.expm1(-dt / (w.snow > w.cover ? 6 : 32));
     w.sun = .14 + .86 * this.sky.daylight * (1 - .5 * w.cloud);
     w.shaft = this.sky.daylight * (1 - w.cloud) * (.55 + .55 * this.bow);
   }

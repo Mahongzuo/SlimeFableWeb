@@ -1,0 +1,2 @@
+export const ivory=0xe7d8af, bronze=0xa97535, green=0x214d46, iron=0x304044;
+

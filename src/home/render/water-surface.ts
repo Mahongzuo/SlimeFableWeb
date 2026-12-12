@@ -152,7 +152,11 @@ float contactRipples(vec2 xz,float t,inout vec2 slope){
         float r = length(dp);
         float front = r - 0.21 - age * 1.42;
         float band = exp(-front * front * 36.0) * exp(-age * 1.8);
-        slope += dp / max(0.015, r) * cos(front * 19.0) * band * contact.w;
+        // A shorter secondary train follows the leading pressure ring.
+        float trail=front+.28;
+        float trailing=exp(-trail*trail*21.-age*1.49)*smoothstep(.04,.32,age);
+        slope += dp / max(0.015, r) * (cos(front * 19.0) * band+.46*cos(trail*23.)*trailing) * contact.w;
+        crest=max(crest,.43*trailing*contact.w);
         crest = max(crest, band * contact.w * max(0.0,cos(front * 19.0)));
       }
     }

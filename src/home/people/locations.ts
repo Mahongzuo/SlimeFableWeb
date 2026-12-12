@@ -3,13 +3,14 @@ import {SEA_LEVEL,portalSlots} from '../layout';
 import {inland} from '../../world/map';
 import cq from '../islands/cangque/placement.json';
 import {homeGate} from '../islands/cangque/portal';
-import {maps,coastMargin,toWorld} from '../islands/outer/maps';
+import {palace,cliff,localPoint,siteInfo,lanes,type GlassId} from '../islands/glass/sites';
+import {voyageMaps as maps,coastMargin,toWorld} from '../islands/outer/maps';
 import bakedSlots from './map-slots.json';
 
 export type OuterId='cangque'|'atlantis'|'four-harbors';
-export type MapRegion=OuterId|'home'|'sea';
+export type MapRegion=OuterId|GlassId|'home'|'sea';
 export type MarkerKind='unknown'|'known'|'companion'|'animal'|'activity'|'travel'|'landmark';
-export interface MapMarker {id:string;label:string;position:Vec;kind:MarkerKind;island?:MapRegion;detail?:string;radius?:number;portrait?:string;searchArea?:{radius:number;destination:Vec}}
+export interface MapMarker {id:string;label:string;position:Vec;kind:MarkerKind;island?:MapRegion;detail?:string;radius?:number;portrait?:string;searchArea?:{radius:number;destination:Vec};warp?:'main'|'beacon';warpLit?:boolean}
 export const islandSlots=bakedSlots as Record<OuterId,Vec[]>;
 const districtNames:Record<OuterId,string[]>={
   cangque:['南港候船台','照潮门','海门石道','南城大街','护城河南岸','南门内街','殿前西庭','殿前东庭'],
@@ -32,14 +33,14 @@ export const islandSlotNames:Record<OuterId,string[]>=Object.fromEntries((Object
     return base[0]+'往'+dir+Math.round(dist)+'步';
   })];
 })) as Record<OuterId,string[]>;
-export const regionNames:Record<MapRegion,string>={home:'凝露港',cangque:'沧阙岛',atlantis:'亚特兰蒂斯','four-harbors':'四津岛',sea:'外海'};
+export const regionNames:Record<MapRegion,string>={home:'凝露港',cangque:'沧阙岛',atlantis:'亚特兰蒂斯','four-harbors':'四津岛',[palace]:siteInfo[palace].name,[cliff]:siteInfo[cliff].name,sea:'外海'};
 export const regions=Object.keys(regionNames) as MapRegion[];
-export const centres:Record<MapRegion,[number,number]>={home:[20,82],cangque:[0,cq.z],atlantis:[maps[0].center[0],maps[0].center[1]],'four-harbors':[maps[1].center[0],maps[1].center[1]],sea:[-650,-430]};
+export const centres:Record<MapRegion,[number,number]>={home:[20,82],cangque:[0,cq.z],atlantis:[maps[0].center[0],maps[0].center[1]],'four-harbors':[maps[1].center[0],maps[1].center[1]],[palace]:siteInfo[palace].center as [number,number],[cliff]:siteInfo[cliff].center as [number,number],sea:[-200,-150]};
 export function mapRegion([x,,z]:Vec):MapRegion{
   if(x<450&&x>-420&&z>-145&&z<470)return 'home';
   for(const m of maps){
     const dock=toWorld(m,m.arrival[0],m.arrival[1],m.arrival[2]);
-    if(Math.hypot(x-dock[0],z-dock[2])<85||coastMargin(m,x,z)<30)return m.id as OuterId;
+    if(Math.hypot(x-dock[0],z-dock[2])<85||coastMargin(m,x,z)<30)return m.id as MapRegion;
   }
   const a=(Math.atan2(z-cq.z,x)/Math.PI/2+1)%1*cq.shore.length;
   if(Math.hypot(x,z-cq.z)<cq.shore[Math.floor(a)]+20)return 'cangque';
@@ -47,9 +48,13 @@ export function mapRegion([x,,z]:Vec):MapRegion{
 }
 const mark=(id:string,label:string,position:Vec,kind:MarkerKind,island:MapRegion,detail:string,radius=2):MapMarker=>({id,label,position,kind,island,detail,radius});
 export const fixedMarkers:MapMarker[]=[
-  mark('outer-chart','外海航图',homeGate,'travel','home','可前往沧阙岛南港、亚特兰蒂斯南港或四津岛东钟港。'),
+  mark('outer-chart','外海航图',homeGate,'travel','home','可直达五座外岛的码头。'),
+  mark('palace-hall','穹顶音乐厅',localPoint(palace,0,7.4,-26),'landmark',palace,'沿双泉中轴登上露台。'),
+  mark('cliff-towers','红塔观海厅',localPoint(cliff,62,10.4,-5),'landmark',cliff,'沿右侧长坡登上悬崖。'),
+  mark('cliff-baths','七池浴场',localPoint(cliff,0,3.9,19),'landmark',cliff,'由正门入池，沿左侧坡道上滑梯。'),
+  ...[palace,cliff].map(id=>mark(id+'-reef','深蓝礁区',localPoint(id,5,1.1,103),'landmark',id,'从栈桥东侧下海，按 C 潜水。')),
   mark('cangque-homeward','返回凝露港',[-5,SEA_LEVEL+10.12,cq.z+477],'travel','cangque','在此返回家园广场。'),
-  ...maps.map(m=>mark(m.id+'-homeward','返回凝露港',toWorld(m,m.arrival[0]+(m.id==='atlantis'?3:0),m.arrival[1],m.arrival[2]+(m.id==='atlantis'?0:3)),'travel',m.id as OuterId,'在此返回家园广场。')),
+  ...maps.map(m=>mark(m.id+'-homeward','返回凝露港',toWorld(m,m.arrival[0]+(m.id==='atlantis'?3:0),m.arrival[1],m.arrival[2]+(m.id==='atlantis'?0:3)),'travel',m.id as MapRegion,'在此返回家园广场。')),
   ...portalSlots.map(p=>mark('time-gate-'+p.slot,p.slot+' 号时光门',p.position,'travel','home','凝露港广场 · 时光门')),
   mark('park-swing','草地秋千',[-9.5,inland(-9.5,68.8),68.8],'activity','home','风车公园 · 在秋千旁和同行伙伴交换位置。'),
   mark('park-mushrooms','蘑菇跳床',[-17.3,inland(-17.3,39),39],'activity','home','风车公园 · 踏上蘑菇伞面弹跳。'),
@@ -71,6 +76,8 @@ export const galleryRoute:Vec[]=(()=>{
   return [...out,[cx+18.2,y+28.8,27],[cx,y+28.8,27]] as Vec[];
 })();
 export const seaLanes:Record<Exclude<MapRegion,'sea'>,Vec[]>={
+  [palace]:lanes[palace].map(([x,z])=>[x,SEA_LEVEL,z]),
+  [cliff]:lanes[cliff].map(([x,z])=>[x,SEA_LEVEL,z]),
   home:[[0,SEA_LEVEL,-165],[-9.15,SEA_LEVEL,-116]],
   cangque:[[0,SEA_LEVEL,-165],[0,SEA_LEVEL,-550],[0,SEA_LEVEL,cq.z+1370],[6,SEA_LEVEL,cq.z+945],[61,SEA_LEVEL,cq.z+640],[60,SEA_LEVEL,cq.z+474],[55,SEA_LEVEL,cq.z+421],[76,SEA_LEVEL,cq.z+417]],
   atlantis:[[0,SEA_LEVEL,-165],[335,SEA_LEVEL,-210],[397,SEA_LEVEL,75],[397,SEA_LEVEL,387],...[[0,820],[22,660],[26,626],maps[0].berth].map(([x,z])=>toWorld(maps[0],x,0,z))],

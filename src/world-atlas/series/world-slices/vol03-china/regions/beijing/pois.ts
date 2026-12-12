@@ -10,24 +10,24 @@ export default [
   {
     "key": "view-1",
     "kind": "poi",
-    "zh": "沿途风景 1",
-    "en": "Scenic stop 1",
+    "zh": "金瓦西望",
+    "en": "Golden eaves",
     "x": 1285,
     "z": -60
   },
   {
     "key": "view-2",
     "kind": "poi",
-    "zh": "沿途风景 2",
-    "en": "Scenic stop 2",
+    "zh": "宫苑深廊",
+    "en": "Inner galleries",
     "x": 1525,
     "z": -42
   },
   {
     "key": "view-3",
     "kind": "poi",
-    "zh": "沿途风景 3",
-    "en": "Scenic stop 3",
+    "zh": "城河柳岸",
+    "en": "Moat willows",
     "x": 1440,
     "z": 360
   }

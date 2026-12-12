@@ -113,6 +113,9 @@ export class HomeHud {
                 : b.matches('[data-act=guide]')
                   ? 'help'
                   : '';
+        if (id==='help'&&((window as any).__game.wild?.busy||(window as any).__game.wild?.canAct)){
+          e.preventDefault();e.stopImmediatePropagation();(window as any).__game.wild.help();return;
+        }
         if (id) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -246,6 +249,8 @@ export class HomeHud {
       h.ui.resetKeysHint();
       h.ui.showHud(true);
     }
+    // Planet field labels bypass GameUI.paintHud. Invalidate them before repainting land.
+    h.ui.root.querySelectorAll<HTMLElement>('#hud-day,#hud-sub,#hud-objective').forEach(el=>{delete el.dataset.zh});
     h.ui.stampDay(this.previousStamp);
     h.refresh();
     document.body.classList.remove('planet-walk');
@@ -349,7 +354,7 @@ export class HomeHud {
     label('stamp-day', '✦');
     label('hud-day', g.p.name + ' · ' + g.p.gravity + ' g');
     label('hud-sub', g.p.bio);
-    if (!t.field?.sites.some((s) => s.id === t.atlasUI.tracked)) {
+    if (t.atlasUI.tracked!=='wild-io'&&!t.field?.sites.some((s) => s.id === t.atlasUI.tracked)) {
       const hint = w.wet
         ? matchMedia('(any-pointer: coarse)').matches
           ? '摇杆推满快游，按住下潜，松开上浮'

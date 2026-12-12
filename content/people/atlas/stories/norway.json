@@ -1,0 +1,177 @@
+{
+ "edvard-grieg": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "格里格出生在卑尔根，曾为易卜生的《培尔·金特》作曲。",
+    "Grieg was born in Bergen and wrote incidental music for Ibsen’s Peer Gynt."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Edvard_Grieg"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "爱德华·格里格的代表作有钢琴协奏曲。",
+    "Edvard Grieg’s notable works include Piano Concerto."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q80621"
+  },
+  {
+   "title": [
+    "手中的乐器",
+    "The instrument"
+   ],
+   "text": [
+    "爱德华·格里格演奏过钢琴。",
+    "Edvard Grieg played piano."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q80621"
+  }
+ ],
+ "harriet-backer": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "巴克尔擅长画室内场景，观察窗边的光怎样落在家具和墙上。",
+    "Backer painted interiors, carefully observing how light from a window falls across furniture and walls."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Harriet_Backer"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "哈丽雅特·巴克尔的代表作有A Country Cobbler。",
+    "Harriet Backer’s notable works include A Country Cobbler."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q263025"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "哈丽雅特·巴克尔曾在这里学习：尼森高中。",
+    "Harriet Backer studied at Hartvig Nissen School."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q263025"
+  }
+ ],
+ "nansen": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "南森曾乘「弗拉姆」号进行北极探险。船体的形状与冰层的挤压有关。",
+    "Nansen sailed on the Fram expedition to the Arctic. The ship’s shape was designed with ice pressure in mind."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Fridtjof_Nansen"
+  },
+  {
+   "title": [
+    "运动项目",
+    "The sport"
+   ],
+   "text": [
+    "弗里乔夫·南森参加的项目包括速度滑冰。",
+    "Fridtjof Nansen competed in speed skating."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q72292"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "弗里乔夫·南森曾在这里学习：奥斯陆大学。",
+    "Fridtjof Nansen studied at University of Oslo."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q72292"
+  }
+ ],
+ "sonja-henie": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "海妮从挪威花样滑冰赛场走向国际舞台，多次赢得冬季奥运会冠军。",
+    "Henie went from Norwegian skating rinks to international competition and won multiple Winter Olympic titles."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sonja_Henie"
+  },
+  {
+   "title": [
+    "运动项目",
+    "The sport"
+   ],
+   "text": [
+    "索尼娅·海妮参加的项目包括花样滑冰。",
+    "Sonja Henie competed in figure skating."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q204205"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "索尼娅·海妮获得过Knight First Class of the Order of St. Olav‎。",
+    "Sonja Henie received Knight First Class of the Order of St. Olav‎."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q204205"
+  }
+ ],
+ "thor-heyerdahl": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "海尔达尔用「康提基」号木筏横渡太平洋，奥斯陆的博物馆保存着这艘筏。",
+    "Heyerdahl crossed the Pacific on the Kon-Tiki raft, now preserved in an Oslo museum."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Thor_Heyerdahl"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "托尔·海尔达尔曾在这里学习：奥斯陆大学。",
+    "Thor Heyerdahl studied at University of Oslo."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q133622"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "托尔·海尔达尔获得过Fridtjof Nansen Award for outstanding research, historical-philosophical class。",
+    "Thor Heyerdahl received Fridtjof Nansen Award for outstanding research, historical-philosophical class."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q133622"
+  }
+ ]
+}

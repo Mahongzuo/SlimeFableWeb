@@ -1,3 +1,4 @@
+import {snowAt,type SnowField} from '../world/snow/field';
 import {Box,Vec,clamp} from './types';
 import {WaterPatch} from './water-mask';
 import {TriangleWorld} from './mesh-collision';
@@ -25,8 +26,8 @@ export function inSurfaceFootprint(f:SurfaceFootprint,x:number,z:number){
 export interface GroundSurface extends SurfaceFootprint {height:number;slope?:[number,number];grid?:{width:number;height:number;values:number[]}}
 /** Open water the body floats on: XZ rectangle, surface height, and how deep the jelly sits in it. */
 export interface FluidVolume extends SurfaceFootprint {level:number;sink?:number;circle?:boolean}
-export interface WorldDefinition {magicFloor?:MagicFloor;indexBoxes?:boolean;boxes:Box[];surfaces:GroundSurface[];triangles?:number[];height?:HeightFieldData;heights?:HeightFieldData[];water?:WaterPatch[];fluids?:FluidVolume[];bounds?:{min:Vec;max:Vec}}
-export interface CollisionWorld {refreshBoxes:()=>void;definition:WorldDefinition;boxes:Box[];terrain:(x:number,z:number)=>number|null;support:(x:number,z:number,footY?:number,ignoreFluid?:boolean)=>number|null;projectPoint:(p:Vec,r:number,ignoreFluid?:boolean)=>void;moveCapsule:(p:Vec,d:Vec,r?:number,height?:number)=>{position:Vec;squeezed:boolean};cast:(a:Vec,b:Vec,r?:number,camera?:boolean)=>{point:Vec;t:number}|null;fluid:(x:number,z:number)=>number|null;
+export interface WorldDefinition {snow?:SnowField;magicFloor?:MagicFloor;indexBoxes?:boolean;boxes:Box[];surfaces:GroundSurface[];triangles?:number[];height?:HeightFieldData;heights?:HeightFieldData[];water?:WaterPatch[];fluids?:FluidVolume[];bounds?:{min:Vec;max:Vec}}
+export interface CollisionWorld {refreshBoxes:()=>void;definition:WorldDefinition;boxes:Box[];terrain:(x:number,z:number)=>number|null;support:(x:number,z:number,footY?:number,ignoreFluid?:boolean,bare?:boolean)=>number|null;projectPoint:(p:Vec,r:number,ignoreFluid?:boolean)=>void;moveCapsule:(p:Vec,d:Vec,r?:number,height?:number)=>{position:Vec;squeezed:boolean};cast:(a:Vec,b:Vec,r?:number,camera?:boolean)=>{point:Vec;t:number}|null;fluid:(x:number,z:number)=>number|null;
  /** First climbable wall from p along a horizontal direction: contact point at p's height, outward normal (XZ), wall top. */
  wall:(p:Vec,dir:[number,number],reach:number)=>WallHit|null}
 export interface WallHit {point:Vec;normal:Vec;top:number;distance:number}
@@ -75,7 +76,7 @@ function inFluid(f:FluidVolume,x:number,z:number){
  return dx*dx+dz*dz<=1;
 }
 function fluid(x:number,z:number){for(const f of definition.fluids??[])if(inFluid(f,x,z))return f.level;return null;}
-function support(x:number,z:number,footY=Infinity,ignoreFluid=false):number|null {
+function support(x:number,z:number,footY=Infinity,ignoreFluid=false,bare=false):number|null {
  let y=terrain(x,z);
  const cand=near(x,z);
  for(let i=0;i<cand.length;i++){
@@ -87,9 +88,10 @@ function support(x:number,z:number,footY=Infinity,ignoreFluid=false):number|null
  }
  const exact=mesh?.height(x,z,footY+.38);if(exact!==null&&exact!==undefined)y=Math.max(y??-Infinity,exact);
  if(hf){const raw=hf.at(x,z);const hh=raw===null?null:raw+offset(x,z);if(hh!==null&&hh<=footY+.38)y=Math.max(y??-Infinity,hh);}
- if(!ignoreFluid)for(const f of definition.fluids??[])if(inFluid(f,x,z))y=Math.max(y??-Infinity,f.level-(f.sink??.14));
  const ice=definition.magicFloor?.ice[floorKey(Math.round(x),Math.round(z))];
  if(ice!==undefined)y=Math.max(y??-Infinity,ice);
+ if(!bare&&definition.snow&&y!==null)y+=snowAt(definition.snow,x,z,y);
+ if(!ignoreFluid)for(const f of definition.fluids??[])if(inFluid(f,x,z))y=Math.max(y??-Infinity,f.level-(f.sink??.14));
  return y;
 }
 function projectPoint(p:Vec,r:number,ignoreFluid=false){
@@ -170,7 +172,7 @@ function rayBox(a:Vec,b:Vec,c:CachedBox,expand=0):number|null {
  }
  return lo;
 }
-function cast(a:Vec,b:Vec,r=.04,camera=false):{point:Vec;t:number}|null {let best=mesh?.cast(a,b,r)??1;let hit=best<1;for(let i=0;i<cachedBoxes.length;i++){const c=cachedBoxes[i];if(camera&&!c.b.camera)continue;const t=rayBox(a,b,c,r);if(t!==null&&t<best){best=t;hit=true}}const n=Math.max(8,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/.12));for(let i=1;i<=n;i++){let t=i/n;if(t>=best)break;let x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t;let floor=terrain(x,z);if(hf){const hh=column(x,z);if(hh>-1e3&&(floor===null||hh>floor))floor=hh;}if(floor!==null&&y-r<=floor){best=t;hit=true;break}}return hit?{t:best,point:a.map((v,i)=>v+(b[i]-v)*best) as Vec}:null;}
+function cast(a:Vec,b:Vec,r=.04,camera=false):{point:Vec;t:number}|null {let best=mesh?.cast(a,b,r)??1;let hit=best<1;for(let i=0;i<cachedBoxes.length;i++){const c=cachedBoxes[i];if(camera&&!c.b.camera)continue;const t=rayBox(a,b,c,r);if(t!==null&&t<best){best=t;hit=true}}const n=Math.max(8,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/.12));for(let i=1;i<=n;i++){let t=i/n;if(t>=best)break;let x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t;let floor=terrain(x,z);if(hf){const hh=column(x,z);if(hh>-1e3&&(floor===null||hh>floor))floor=hh;}if(definition.snow){const base=support(x,z,y,true,true);if(base!==null){const depth=snowAt(definition.snow,x,z,base);if(depth>0)floor=Math.max(floor??-Infinity,base+depth);}}if(floor!==null&&y-r<=floor){best=t;hit=true;break}}return hit?{t:best,point:a.map((v,i)=>v+(b[i]-v)*best) as Vec}:null;}
 
 /** Height-field walls are cell-aligned, so the normal comes from the height gradient around the contact; boxes use their face (or OBB local face). */
 function wallHit(p:Vec,dir:[number,number],reach:number):WallHit|null{

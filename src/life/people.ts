@@ -2,6 +2,8 @@ import type {LifeData} from './state';
 import {changeShells} from './shell-wallet';
 import {people,personById,type Person,type PersonIsland} from '../../content/people';
 import {elements} from '../slime/elements';
+import {atlasById} from '../../content/people/atlas';
+import {workerById} from '../../content/workshops';
 import bakedSlots from '../home/people/map-slots.json';
 
 /** A full roster should be able to appear once within this many dates. */
@@ -66,9 +68,16 @@ export function visitSchedule(life:LifeData,date:string,roster:readonly {id:stri
 }
 export function meetPerson(life:LifeData,id:string,date:string,random=Math.random){
   const book=journal(life);
-  if(!personById.has(id)||book.known[id])return false;
+  if((!personById.has(id)&&!atlasById.has(id)&&!workerById.has(id))||book.known[id])return false;
   book.known[id]={date,element:Math.min(5,Math.floor(random()*6))};
   changeShells(life,3,'earn','people');return true;
+}
+/** Region encounters use the life record union when importing an older or parallel save. */
+export function meetAtlasPerson(life:LifeData,id:string,date:string){
+  if(!atlasById.has(id))return false;
+  const first=meetPerson(life,id,date);
+  life.records['atlas-guest-'+id]??=1;
+  return first;
 }
 export function followPerson(life:LifeData,id?:string){
   const book=journal(life);

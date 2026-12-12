@@ -11,6 +11,10 @@ import {gardenRoads} from '../home/garden-regions';
 import {createFlames} from './small-magic/flames.js';
 
 type Cell={x:number;z:number;y:number;fire:number;frost:number;ash:number;depth:number;ice:number;waterY:number;steam:number;reach:number};
+export type DistrictMagic = {
+  cells:Cell[];
+  plants:{x:number;y:number;z:number;id:string;heat:number;burn:number;frost:number}[];
+};
 type Part={mesh:T.InstancedMesh;i:number;matrix:T.Matrix4;color:T.Color;leaf:boolean};
 type Target={kind:'tree'|'rock'|'wood';point:T.Vector3;parts:Part[];crown?:{base:number;top:number;radius:number};radius:number;burn:number;frost:number;heat:number;broken:boolean;box:number;islandId?:string;preserve?:{burn:number;frost:number;broken:boolean;height:number};originalBox?:[number[],number[]]};
 type Shard={id:number;mesh:T.Mesh;velocity:T.Vector3;held:boolean;flying:boolean;radius:number};
@@ -94,8 +98,8 @@ export class MagicEnvironment{
     }
   }
   private steam:T.InstancedMesh;
-  constructor(private actor:SlimeCharacter){
-    this.ctx=actor.ctx;
+  constructor(private actor:SlimeCharacter, district?:any, saved?:DistrictMagic){
+    this.ctx=district??actor.ctx;
     this.arcs=createStrokes(this.group,(x,z)=>this.actor.world.support(x,z)??0);
     this.surface=magicTexture(this.ctx);this.air.uniforms.tState.value=this.surface;
     this.air.uniforms.uMap.value.set(fieldOrigin[0]-.5,fieldOrigin[1]-.5,1/fieldSize,fieldSize);
@@ -103,8 +107,25 @@ export class MagicEnvironment{
     this.ctx.scene.add(this.group);this.group.add(this.flames.mesh);
     this.steam=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshBasicMaterial({color:0xdbeef1,transparent:true,opacity:.23,depthWrite:false}),80);
     this.steam.count=0;this.steam.frustumCulled=false;this.group.add(this.steam);
-    this.indexObjects();this.registerPreserves();
+    if(!district){this.indexObjects();this.registerPreserves();}
+    else if(saved){
+      for(const c of saved.cells)this.cells.set(floorKey(c.x,c.z),{...c});
+      for(const p of saved.plants)this.registerIsland(new T.Vector3(p.x,p.y,p.z),.15);
+      const states=new Map(saved.plants.map(p=>[p.id,p]));
+      for(const o of this.objects){
+        const p=states.get(o.islandId!);
+        if(p){o.burn=p.burn;o.frost=p.frost;o.heat=p.heat;this.paint(o)}
+      }
+    }
     this.history.push(this.snapshot());
+  }
+  districtState():DistrictMagic{
+    return {
+      cells:Array.from(this.cells.values()).filter(c=>c.ash||c.frost||c.fire).map(c=>({...c})),
+      plants:this.objects.flatMap(o=>o.islandId&&(o.burn||o.heat||o.frost)?[{
+        x:o.point.x,y:o.point.y,z:o.point.z,id:o.islandId,heat:o.heat,burn:o.burn,frost:o.frost
+      }]:[])
+    };
   }
   private indexObjects(){
     this.ctx.scene.updateMatrixWorld(true);
@@ -217,6 +238,10 @@ export class MagicEnvironment{
     }else if(m){m.removeFromParent();this.ice.delete(k);delete this.floor.ice[k];this.floorDirty=true;}
   }
   apply(kind:string,point:T.Vector3,radius:number,strength:number,direction?:T.Vector3){
+    if(this.ctx.atlasPlants){
+      if(!['fire','frost','growth'].includes(kind))return;
+      if(kind==='growth')this.island?.breeze?.(point.x,point.z);
+    }
     if(['pull','orbit','throw','burst','twister'].includes(kind))this.movePieces(kind,point,radius,strength,direction);
     this.registerPreserves();
     if(kind==='volt')this.conduct(point,radius);
@@ -245,7 +270,7 @@ export class MagicEnvironment{
       const existing=this.cells.get(floorKey(x,z));
       const crop=!!this.ctx.magicCropAt?.(x,z),fuel=this.fuel(x,z);
       if(this.protected(x,z)&&!crop)continue;
-      const soft=(kind==='smash'||kind==='fire'&&fuel<.34)&&!crop&&water===undefined&&this.softSoil(x,z,ground);
+      const soft=!this.ctx.atlasPlants&&(kind==='smash'||kind==='fire'&&fuel<.34)&&!crop&&water===undefined&&this.softSoil(x,z,ground);
       if(!existing&&fuel<.34&&!soft&&!(kind==='frost'&&water!==undefined&&water-bed<1.3))continue;
       const c=this.cell(x,z),q=strength*Math.sqrt(w);
       if(kind==='fire'||kind==='volt'){
@@ -254,7 +279,7 @@ export class MagicEnvironment{
         if(fuel>.34&&(kind!=='volt'||!(this.ctx.U?.uRain?.value>.12))&&water===undefined&&c.frost<.1&&c.ash<.96){c.fire=limit(c.fire+q*3);c.reach=3;}
       }else if(kind==='frost'){
         c.steam=limit(c.steam+Math.min(q*6,c.fire));c.fire=limit(c.fire-q*7);c.frost=limit(c.frost+q*2);
-        if(water!==undefined&&water-bed<1.3&&water-bed>-.12&&c.frost>.15){c.ice=8;c.waterY=water;}
+        if(!this.ctx.atlasPlants&&water!==undefined&&water-bed<1.3&&water-bed>-.12&&c.frost>.15){c.ice=8;c.waterY=water;}
       }else if(kind==='growth'&&c.fire<.08){c.ash=limit(c.ash-q*1.3);c.frost=limit(c.frost-q);}
       else if(kind==='smash'&&soft){
         const solid=this.actor.world.support(x,z,Infinity,true)??ground;
@@ -315,6 +340,7 @@ export class MagicEnvironment{
     });
   }
   cut(plane:T.Plane,origin:T.Vector3,range:number,withinStroke?:(p:T.Vector3,radius:number)=>boolean){
+    if(this.ctx.atlasPlants)return;
     this.registerIsland(origin,range);
     for(const o of this.objects){
       if(this.protected(o.point.x,o.point.z)||o.broken||o.kind==='tree'&&o.burn<.52)continue;
@@ -457,7 +483,7 @@ export class MagicEnvironment{
       const texture=this.islandField.uWildMagic.value;
       texture.image.data.fill(0);texture.needsUpdate=true;
     }
-    this.floor={pits:{},ice:{}};this.floorDirty=true;this.syncFloor();
+    this.floor={pits:{},ice:{}};this.floorDirty=!this.ctx.atlasPlants;this.syncFloor();
     this.group.removeFromParent();const resources=new Set<{dispose:()=>void}>();
     this.group.traverse((m:any)=>{if(m.geometry)resources.add(m.geometry);if(m.material)resources.add(m.material);});
     [this.ecoStem,this.rockMat,this.woodMat,this.iceGeo,this.iceMat,this.crackGeo,this.cracks,this.air.parts.tex].forEach(r=>resources.add(r));

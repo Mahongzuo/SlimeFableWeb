@@ -1,4 +1,4 @@
-body.st-active > :not(canvas):not(#star-trip):not(#meal):not(#orchard-preview):not(script):not(style) {
+body.st-active > :not(canvas):not(#wild-actions):not(#star-trip):not(#meal):not(#orchard-preview):not(script):not(style) {
   visibility: hidden !important;
   pointer-events: none !important;
 }
@@ -324,7 +324,7 @@ body.planet-walk #life-ui {
   z-index: 32;
 }
 body.planet-walk
-  > :not(canvas):not(#star-trip):not(#meal):not(#orchard-preview):not(#game-ui):not(#life-ui):not(.planet-tools):not(.form-controls):not(.history-map-hud):not(dialog):not(
+  > :not(canvas):not(#wild-actions):not(#star-trip):not(#meal):not(#orchard-preview):not(#game-ui):not(#life-ui):not(.planet-tools):not(.form-controls):not(.history-map-hud):not(dialog):not(
     style
   ):not(script) {
   visibility: hidden !important;

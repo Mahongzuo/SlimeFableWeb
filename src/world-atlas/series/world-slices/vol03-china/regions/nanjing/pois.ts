@@ -10,32 +10,32 @@ export default [
   {
     "key": "view-1",
     "kind": "poi",
-    "zh": "沿途风景 1",
-    "en": "Scenic stop 1",
+    "zh": "灯船水巷",
+    "en": "Lantern reach",
     "x": 1485,
     "z": 22
   },
   {
     "key": "view-2",
     "kind": "poi",
-    "zh": "沿途风景 2",
-    "en": "Scenic stop 2",
+    "zh": "城门前庭",
+    "en": "Gate court",
     "x": 1568,
     "z": 118
   },
   {
     "key": "view-3",
     "kind": "poi",
-    "zh": "沿途风景 3",
-    "en": "Scenic stop 3",
+    "zh": "城墙转角",
+    "en": "Wall bend",
     "x": 1575,
     "z": 265
   },
   {
     "key": "view-4",
     "kind": "poi",
-    "zh": "沿途风景 4",
-    "en": "Scenic stop 4",
+    "zh": "金陵远丘",
+    "en": "Distant hills",
     "x": 1510,
     "z": 490
   }

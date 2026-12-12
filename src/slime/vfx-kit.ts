@@ -4,7 +4,7 @@
  * Each element owns one physical "form language" that both its normal attacks (attack-forms.ts)
  * and its skills (skill-vfx.ts) are built from, so no two elements share a silhouette:
  * - Water    : volumetric liquid tubes and sheets (StreamTube + water shader)
- * - Wind     : near-invisible hairline crescents and helical tapes (wind shader)
+ * - Wind     : jade bevels, torn air wakes and legacy vortex tapes
  * - Fire     : noise-displaced, eroding explosion blobs and flame cones (fire shader)
  * - Volt     : jagged plasma strips (owned by slash-vfx / skill-vfx, untouched here)
  * - Dark     : dimensional rift slits and void shells (rift + void shaders)
@@ -13,6 +13,8 @@
  * Materials are pooled instead of disposed, so shader programs stay compiled between attacks.
  */
 
+import {SURF_FRAG} from './water-vfx';
+import {JADE_FLOW} from './wind-vfx';
 import type {Color, DirectionalLight, Vector3} from 'three';
 
 export type Rgb = readonly [number, number, number];
@@ -62,11 +64,17 @@ void main() {
   p += normal * (n - 0.40) * uDisp;
 #endif
   vObj = p;
+  vec3 nObj = normal;
+#ifdef USE_INSTANCING
+  p = (instanceMatrix * vec4(p, 1.0)).xyz;
+  mat3 basis=mat3(instanceMatrix);
+  nObj=basis*(normal/max(vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2])),vec3(.00000001)));
+#endif
   vec4 w = modelMatrix * vec4(p, 1.0);
   vWorld = w.xyz;
   vec4 mv = viewMatrix * w;
   vViewPos = -mv.xyz;
-  vNormalV = normalize(normalMatrix * normal);
+  vNormalV = normalize(normalMatrix * nObj);
   gl_Position = projectionMatrix * mv;
 }
 `;
@@ -752,6 +760,25 @@ export class VfxKit {
     return geo;
   }
 
+  /** Dedicated attack surface. Keep legacy puzzle water and time magic separate. */
+  surf(kind:'jet'|'sheet'|'film'|'bead',detail:number,repeat=5,speed=3) {
+    const m=this.take('surf-'+kind,()=>this.shader(FRAG_HEAD+WATER_LIGHT+SURF_FRAG,{
+      ...this.waterLight, uSurf:{value:0}, uCrest:{value:kind==='jet'?.71:.62}, uDetail:{value:1}, uRimStrength:{value:.86},
+      uAlpha:{value:1}, uBreak:{value:0}, uRepeat:{value:5}, uTimeScale:{value:3},
+    }));
+    m.forceSinglePass=true;
+    m.side=kind==='sheet'?this.T.DoubleSide:this.T.FrontSide;
+    const u=m.uniforms;
+    u.uSurf.value={jet:0,sheet:1,film:2,bead:3}[kind];
+    u.uDetail.value=detail;
+    u.uRepeat.value=repeat;
+    u.uTimeScale.value=speed;
+    u.uSeed.value=Math.random()*19;
+    u.uTime.value=u.uBreak.value=0;
+    u.uAlpha.value=1;
+    return m;
+  }
+
   water(o: WaterOpts = {}) {
     const m = this.take('water', () => this.shader(WATER_FRAG, {
       ...this.waterLight,
@@ -822,6 +849,34 @@ export class VfxKit {
     u.uCenter.value = o.center ?? 0.2;
     u.uPow.value = o.pow ?? 1.6;
     u.uSeed.value = o.seed ?? Math.random() * 20;
+    return m;
+  }
+
+  jade(detail: number, wake = 0) {
+    const m = this.take('jade', () => this.shader(`${FRAG_HEAD}
+#define jadeNoise kNoise
+${JADE_FLOW}
+uniform float uDetail, uWake, uAlpha, uDissolve, uLight;
+void main(){
+  float erosion = uDissolve * mix(1., 1.22-.72*vUv.x, uWake);
+  vec4 color = jadeFlow(vUv, uTime+uSeed, erosion, uDetail, uWake);
+  float skim = max(0.,1.-abs(vUv.x-fract(uTime*1.17)) * 5.);
+  color.rgb += vec3(.72,1.1,1.)*skim*skim*uLight*smoothstep(.54,.91,vUv.y);
+  color.a *= uAlpha;
+  if(color.a<.008) discard;
+  gl_FragColor = vec4(color.rgb*color.a,color.a);
+}`, {
+      uDetail:{value:1}, uWake:{value:0}, uAlpha:{value:1}, uDissolve:{value:0}, uLight:{value:1},
+    }, {premultiplied:true}));
+    m.forceSinglePass=true;
+    const u=m.uniforms;
+    u.uDetail.value=detail;
+    u.uWake.value=wake;
+    u.uTime.value=0;
+    u.uSeed.value=Math.random()*7;
+    u.uAlpha.value=1;
+    u.uDissolve.value=0;
+    u.uLight.value=.62*detail;
     return m;
   }
 
@@ -902,6 +957,7 @@ export class VfxKit {
     obj.removeFromParent();
     const seen = new Set<any>();
     obj.traverse((n: any) => {
+      if (n.isInstancedMesh) n.dispose();
       if (n.geometry && !n.geometry.userData?.shared) n.geometry.dispose();
       const mats = Array.isArray(n.material) ? n.material : n.material ? [n.material] : [];
       for (const m of mats) {

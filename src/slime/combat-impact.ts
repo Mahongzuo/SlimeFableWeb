@@ -20,7 +20,8 @@ const weights:Record<ImpactWeight,{priority:number;kick:number;hold:number;radiu
 export const impactWeight = (source?:AttackSource):ImpactWeight =>
   source?.kind==='basic'&&source.step===3||source?.kind==='skill'&&source.slot!=='E'&&source.beat!=='pulse'?'heavy':'contact';
 
-interface Burst {object:T.Group; rays:T.Mesh[]; material:T.MeshBasicMaterial; age:number; hold:number; radius:number; priority:number; target?:number; batch?:number; surface?:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>}
+type WindContact = 'slice'|'thrust'|'sweep'|'return'|'pulse';
+interface Burst {water?:'jet'|'spray'|'crash'; wind?:WindContact; object:T.Group; rays:T.Mesh[]; material:T.MeshBasicMaterial; age:number; hold:number; radius:number; priority:number; target?:number; batch?:number; surface?:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>}
 
 export class CombatImpact {
   private readonly reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
@@ -83,6 +84,23 @@ export class CombatImpact {
       burst.object.visible=true;burst.object.position.fromArray(point);
       burst.object.rotation.set(.26,direction?Math.atan2(direction[0],direction[2]):((source?.batch??0)%13)*.47,.21);
       burst.material.color.set(weight==='block'?'#ffd779':weight==='break'||weight==='execute'?'#ffe3a3':element===4?'#d1a3ff':elements[element].rim);
+      // Keep guard, break, execution, reactions and scenery legible in their original colours.
+      burst.wind=undefined;
+      burst.water=undefined;
+      if(element===0&&!surface&&(weight==='contact'||weight==='heavy')){
+        if(source?.kind==='basic')burst.water=source.step===0?'jet':source.step===3?'crash':'spray';
+        if(source?.kind==='skill'&&source.slot!=='Q')burst.water=source.slot==='R'?'crash':'jet';
+        if(burst.water)burst.material.color.setRGB(.31,1.03,1.57);
+      }
+      if(element===1 && !surface && (weight==='contact'||weight==='heavy')){
+        if(source?.kind==='basic') burst.wind=source.step===3?'sweep':'slice';
+        if(source?.kind==='skill' && source.slot==='E') burst.wind='thrust';
+        if(source?.kind==='skill' && source.slot==='R') burst.wind=finishing?'return':'pulse';
+        if(burst.wind){
+          burst.material.color.setRGB(.39,1.55,1.28);
+          burst.object.rotation.z=source?.kind==='basic'?[.31,-.46,1.13,.1][source.step]:-.32;
+        }
+      }
       if(surface){
         // Use the contact sound and light camera impulse even for a large flash.
         // Scenery has no target, damage, hit stop or energy reward.
@@ -206,6 +224,37 @@ export class CombatImpact {
       b.surface.material.opacity=1-progress*progress;
     }
     for (const [i,ray] of b.rays.entries()) {
+      if(b.water){
+        const x=(i-2)*.5, heavy=b.water==='crash', jet=b.water==='jet';
+        const size=b.radius*(this.reduced.matches?.55:1)*(heavy?1.24:1);
+        const age=progress+.1;
+        ray.position.set(size*x*(.24+age),size*age*(2.4-.66*Math.abs(x)-1.98*age),
+          size*(jet?-age*1.43:(i%2?-.45:.32)*age));
+        ray.rotation.set(jet?-.81:0,0,-x*(.42+age));
+        ray.scale.set(size*.095,size*(.37-.23*progress),size*.095);
+        continue;
+      }
+      if(b.wind){
+        const heavy=b.wind==='sweep'||b.wind==='return';
+        const thrust=b.wind==='thrust';
+        const span=b.radius*(this.reduced.matches?.62:1)*(b.wind==='pulse'?.8:1);
+        const spread=1-(1-progress)**3;
+        // Reuse the five pooled shards. The central cut collapses as the chips separate.
+        if(i===0){
+          ray.position.set(0,0,0);
+          ray.rotation.set(thrust?Math.PI/2:0,0,thrust?0:Math.PI/2);
+          ray.scale.set(span*.085,span*(thrust?2.4:1.58)*(1-spread),span*.092);
+        }else{
+          const sign=i%2?1:-1;
+          const distance=span*(.18+spread*(heavy?1.25:.86));
+          const slope=i<3?.23:-.46;
+          ray.position.set(sign*distance*(thrust?.46:1),slope*distance*sign,thrust?distance*1.27:distance*(i-2)*.17);
+          ray.rotation.set(thrust?1.12:0,0,Math.PI/2+slope);
+          ray.scale.set(span*.065,span*(.48-.34*progress),span*.062);
+        }
+        continue;
+      }
+      ray.rotation.set(0,0,0);
       const angle=i*Math.PI*2/b.rays.length;
       const radius=b.radius*(this.reduced.matches?.42:.34+.9*progress);
       ray.position.set(Math.cos(angle)*radius,Math.sin(angle)*radius,(i%2-.5)*radius*.28);

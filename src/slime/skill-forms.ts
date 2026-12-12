@@ -1,3 +1,5 @@
+import {waterSheet, crown, spray, bell} from './water-vfx';
+import {jadeRotor} from './wind-vfx';
 import type {SkillDef} from './skills';
 import type {ParticleSpawnOpts, SkillEffectCallbacks} from './skill-vfx';
 import type {Vec} from './types';
@@ -11,7 +13,7 @@ import {
  * attacks (see vfx-kit.ts) but each with a mechanic no other skill has:
  *
  *   Water    E 水牢泡  bubble shot that cages the target        R 回澜    rising ring wall pushed outward      Q 沧海穹  dome + geyser + downpour
- *   Wind     E 疾风步  helix slipstream dash                    R 龙卷    tape-wound tornado that pulls        Q 岚刃回旋 three saw blades fly out and return
+ *   Wind     E 疾风步  pressure wake                           R 岚刃回旋 returning blades                    Q 天穹龙卷 handled by magic runtime
  *   Fire     E 爆炎弹  lobbed blast with a mushroom cloud       R 龙息    sustained cone of flame              Q 熔火喷发 eruption that rains lava bombs
  *   Dark     E 影袭    ground rift that runs in and bites       R 蚀渊    black-hole field ringed with rifts   Q 千裂    seven cuts, a beat, then space shatters
  *   Physical E 崩岩拳  stone fist punching out of the ground    R 裂地脊  spine of spikes marching forward     Q 陨岳    falling crag, crater and upturned slabs
@@ -23,6 +25,8 @@ export interface SkillHost {
   kit: VfxKit;
   root: any;
   now(): number;
+  detail():number;
+  windStyle(): {detail:number; flash:number};
   emit(o: ParticleSpawnOpts): void;
   burst(center: Vec, element: number, count: number, radius: number, speed: number, lift?: number, shape?: number): void;
   /** Timed effect. `update` receives normalised t, dt and age in seconds; it is not called before `delay` has passed. */
@@ -173,123 +177,124 @@ function rift(h: SkillHost, at: Vec, len: number, roll: number, yaw: number, lif
 
 // ================================================================ WATER
 
-/** E projectile body: a wobbling soap bubble around a core of water, orbited by three small bubbles. */
-export function waterOrb(h: SkillHost) {
-  const T = h.T;
-  const group = new T.Group();
-  const shellMat = h.kit.bubble({rimStrength: 0.88});
-  const shell = h.mesh(h.kit.unit('sphere'), shellMat, 25, group);
-  shell.scale.setScalar(0.36);
-  const coreMat = h.kit.water({flow: 2.5, rep: 2, crest: 2});
-  const core = h.mesh(h.kit.unit('sphere'), coreMat, 24, group);
-  core.scale.setScalar(0.19);
-  const sats = new T.Group();
-  for (let k = 0; k < 3; k++) {
-    const s = h.mesh(h.kit.unit('sphere'), shellMat, 25, sats);
-    const a = (k / 3) * TAU;
-    s.position.set(Math.cos(a) * 0.44, (k - 1) * 0.11, Math.sin(a) * 0.44);
-    s.scale.setScalar(0.085);
-  }
+// E carries a rotating mass of water inside a transparent, oscillating film.
+export function waterOrb(h:SkillHost) {
+  const detail=h.detail(), group=new h.T.Group();
+  const film=h.kit.surf('film',detail,6,1.7), core=h.kit.surf('jet',detail,3,2.8);
+  const shell=h.mesh(h.kit.unit('sphere'),film,26,group);
+  shell.name='prison-shot';
+  const heart=h.mesh(h.kit.unit('sphere'),core,24,group);
+  const wake=waterSheet(group,h.kit,'prison-wake',detail,32,6,4);
+  const sats=new h.T.Group();
   group.add(sats);
-  const step = (dt: number, age: number) => {
-    shellMat.uniforms.uTime.value = h.now();
-    coreMat.uniforms.uTime.value = h.now();
-    const w = 1 + Math.sin(age * 20) * 0.10;
-    shell.scale.set(0.36 * w, 0.36 / Math.sqrt(w), 0.36 * w);
-    sats.rotation.y += dt * 7.5;
-    sats.rotation.z += dt * 3.8;
+  for(let i=0;i<3;i++){
+    const a=TAU*i/3;
+    const m=h.mesh(h.kit.unit('sphere'),film,26,sats);
+    m.scale.setScalar(.055+i*.023);
+    m.position.set(Math.cos(a)*.46,Math.sin(a)*.46,-.16-i*.12);
+  }
+  const step=(dt:number,age:number)=>{
+    film.uniforms.uTime.value=core.uniforms.uTime.value=age;
+    const w=1+.068*Math.sin(18*age);
+    shell.scale.set(.425*w,.415/w,.53);
+    heart.scale.set(.226/w,.203*w,.31);
+    heart.rotation.y=age*6;
+    sats.rotation.z+=dt*8;
+    wake.update(age,.84,.13,(u,v,p)=>{
+      const a=u*TAU+.7*v+age*3;
+      const r=.07+.33*v+.05*Math.cos(a*4+v*4);
+      p.set(Math.cos(a)*r,Math.sin(a)*r,-.12-(1-v)*(.75+.28*Math.sin(a*3+age*4)));
+    });
   };
-  return {group, step};
+  step(0,0);
+  return {group,step};
 }
 
-/** E impact: the bubble swells into a water prison laced with two racing currents, then bursts into a crown. */
-export function waterPrison(h: SkillHost, pos: Vec, floorY: number, def: SkillDef) {
-  const T = h.T;
-  const R = Math.min(1.35, def.radius * 0.8);
-  const center: Vec = [pos[0], Math.max(pos[1], floorY + R * 0.75), pos[2]];
-  const g = stage(h, center);
-  const shellMat = h.kit.bubble({rimStrength: 0.88});
-  const shell = h.mesh(h.kit.unit('sphere'), shellMat, 25, g);
-  const loops = [0, 1].map(k => {
-    const tube = new StreamTube(T, 30, 7);
-    const mat = h.kit.water({flow: 9, rep: 8, rimStrength: 0.70});
-    const mesh = h.mesh(tube.geo, mat, 24, g);
-    return {tube, mat, mesh, tilt: k === 0 ? 0.55 : -0.7, dir: k === 0 ? 1 : -1};
-  });
-  const hold = 0.55;
-  let popped = false;
-  h.fx(0.72, (_t, _dt, age) => {
-    shellMat.uniforms.uTime.value = h.now();
-    if (age < hold) {
-      shell.scale.setScalar(R * backOut(age / 0.16) * (1 + Math.sin(age * 26) * 0.03));
-      const girth = Math.min(1, age / 0.12);
-      for (const l of loops) {
-        l.mat.uniforms.uTime.value = h.now();
-        const spin = age * 10 * l.dir;
-        l.tube.update(0, 1, (s, o) => {
-          const a = s * TAU * 0.82 + spin;
-          const r = R * 0.70;
-          o[0] = Math.cos(a) * r;
-          o[1] = Math.sin(a) * r * Math.sin(l.tilt);
-          o[2] = Math.sin(a) * r * Math.cos(l.tilt);
-        }, u => 0.085 * girth * Math.sqrt(Math.max(0, Math.sin(Math.min(1, u * 1.05) * Math.PI))) * (0.5 + 0.7 * u));
-      }
-    } else {
-      const p = (age - hold) / 0.17;
-      shell.scale.setScalar(R * (1 + p * 0.5));
-      shellMat.uniforms.uAlpha.value = Math.max(0, 1 - p);
-      for (const l of loops) l.mesh.visible = false;
-      if (!popped) {
-        popped = true;
-        beads(h, center, 14, 3.6, 4.6);
-        decal(h, 0, [center[0], floorY, center[2]], def.radius * 1.2, WATER_COLORS.foam, WATER_COLORS.mid, 0.6);
-        h.burst(center, 0, 56, 0.4, 4.6, 2.2);
-      }
-    }
-  }, () => h.kit.release(g));
-}
-
-/** R 回澜: a standing ring of water with a curling lip rolls outward from the caster and shoves everything back. */
-export function waterRing(h: SkillHost, origin: Vec, def: SkillDef, cb: SkillEffectCallbacks) {
-  const T = h.T;
-  const R = def.radius;
-  const g = stage(h, origin);
-  const lip = [[1.0, 0], [1.02, 0.35], [1.05, 0.7], [1.065, 0.95], [1.03, 1.08], [0.985, 1.0]].map(p => new T.Vector2(p[0], p[1]));
-  const wallGeo = new T.LatheGeometry(lip, 64);
-  const mat1 = h.kit.water({mode: 1, flow: 3.2, rep: 16, crest: 0.70, rimStrength: 0.82});
-  const wall = h.mesh(wallGeo, mat1, 25, g);
-  const mat2 = h.kit.water({mode: 1, flow: 4.5, rep: 11, crest: 0.62, rimStrength: 0.46});
-  const inner = h.mesh(wallGeo, mat2, 24, g);
-  decal(h, 0, origin, R * 1.3, WATER_COLORS.foam, WATER_COLORS.mid, 0.7);
-  let hit = false, acc = 0;
-  h.fx(0.68, (t, dt) => {
-    const r1 = 0.5 + (R - 0.5) * easeOut(t, 2.2);
-    const h1 = 1.35 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.08)), 0.6);
-    wall.scale.set(r1, Math.max(0.02, h1), r1);
-    const t2 = Math.max(0, t - 0.14) / 0.86;
-    const r2 = 0.4 + (R * 0.8 - 0.4) * easeOut(t2, 2.0);
-    inner.scale.set(r2, Math.max(0.02, 0.75 * Math.pow(Math.sin(Math.PI * Math.min(1, t2 * 1.15)), 0.6)), r2);
-    const fade = t > 0.8 ? 1 - (t - 0.8) / 0.2 : 1;
-    mat1.uniforms.uTime.value = h.now();
-    mat1.uniforms.uAlpha.value = fade;
-    mat2.uniforms.uTime.value = h.now();
-    mat2.uniforms.uAlpha.value = fade;
-    acc += dt * 240 * (1 - t);
-    while (acc >= 1) {
-      acc -= 1;
-      const a = rand() * TAU;
-      h.emit({
-        x: origin[0] + Math.cos(a) * r1 * 1.05, y: origin[1] + h1 * (0.6 + rand() * 0.5), z: origin[2] + Math.sin(a) * r1 * 1.05,
-        vx: Math.cos(a) * (2.4 + rand() * 2.4), vy: 1.4 + rand() * 2.6, vz: Math.sin(a) * (2.4 + rand() * 2.4),
-        life: 0.4 + rand() * 0.4, size: 0.06 + rand() * 0.11, element: 0, shape: rand() < 0.3 ? 2 : 5, drag: 1.2, ay: -9.5, intensity: 1.2,
+/** Swell, confine, then rupture from the crown. No extra damage callback on rupture. */
+export function waterPrison(h:SkillHost,pos:Vec,floorY:number,def:SkillDef) {
+  const R=Math.min(1.35,def.radius*.8), detail=h.detail();
+  const center:Vec=[pos[0],Math.max(pos[1],floorY+R*.75),pos[2]];
+  const g=stage(h,center);
+  const film=h.kit.surf('film',detail,9,1.1);
+  const shell=h.mesh(h.kit.unit('sphere'),film,26,g);
+  shell.name='prison-film';
+  const currents=[-1,1].map(sign=>({sign,band:waterSheet(g,h.kit,'prison-current',detail,40,8,3)}));
+  const hold=.55;
+  let popped=false;
+  h.fx(.72,(_t,_dt,age)=>{
+    const pop=sat((age-hold)/.17), size=R*backOut(age/.16);
+    const squeeze=.047*Math.sin(age*23);
+    shell.scale.set(size*(1+squeeze+pop*.32),size*(1-squeeze+pop*.42),size*(1+pop*.32));
+    film.uniforms.uTime.value=age;
+    film.uniforms.uBreak.value=pop*.93;
+    film.uniforms.uAlpha.value=1-pop*.8;
+    for(const {sign,band} of currents){
+      band.update(age,(1-pop)*.91,pop*.62,(u,v,p)=>{
+        const a=u*TAU*.79+age*5.6*sign;
+        const lat=.47*Math.sin(a+sign*.85)+sign*.28+(v-.5)*.45*bell(u);
+        const r=size*(.81+.07*Math.sin(a*3+age*4)+.05*v*bell(u)+pop*.43);
+        p.set(r*Math.cos(lat)*Math.cos(a),r*Math.sin(lat),r*Math.cos(lat)*Math.sin(a));
       });
     }
-    if (!hit && t >= 0.16) {
-      hit = true;
-      cb.onSpawnBurst(origin, def.element, 24, 4.0);
-      cb.onSkillHitArea(origin, def, false);
+    if(!popped&&age>=hold){
+      popped=true;
+      const base:Vec=[center[0],floorY+.065,center[2]];
+      const burst=stage(h,base);
+      const splash=waterSheet(burst,h.kit,'prison-crown',detail,62,14,3.1);
+      const drops=spray(burst,h.kit,detail,42,[0,center[1]-base[1],0],3.05,3.7,0,R*.86);
+      h.fx(.65,(t,dt,elapsed)=>{
+        crown(splash,[0,0,0],def.radius*1.14,1.04,t*1.31);
+        drops(elapsed,.65);
+      },()=>h.kit.release(burst));
+      decal(h,0,[center[0],floorY,center[2]],def.radius*1.2,WATER_COLORS.foam,WATER_COLORS.mid,.6);
+      h.burst(center,0,Math.ceil(32*detail),.46,4,2);
     }
-  }, () => h.kit.release(g));
+  },()=>h.kit.release(g));
+}
+
+/** R: a travelling breaker and a trailing bore, both centred on the locked area. */
+export function waterRing(h:SkillHost,origin:Vec,def:SkillDef,cb:SkillEffectCallbacks) {
+  const R=def.radius, g=stage(h,origin), detail=h.detail();
+  const outer=waterSheet(g,h.kit,'tidal-breaker',detail,120,23,3.6);
+  const inner=waterSheet(g,h.kit,'tidal-backwash',detail,84,16,2.9);
+  const base=waterSheet(g,h.kit,'tidal-source',detail,60,11,3.7);
+  const sprayFront=spray(g,h.kit,detail,72,[0,.12,0],R*1.54,5.4,0,R*.53);
+  decal(h,0,origin,R*1.3,WATER_COLORS.foam,WATER_COLORS.mid,.7);
+  let hit=false,acc=0;
+  h.fx(.68,(t,dt,age)=>{
+    function wave(sheet:typeof outer,phase:number,radius:number,height:number,offset:number){
+      const front=.48+(radius-.48)*easeOut(phase,2.2);
+      const swell=height*Math.pow(bell(phase),.72);
+      const fold=sat((phase-.32)/.56);
+      sheet.update(age,sat(phase*14)*sat((1-phase)*5),.56*fold*fold,(u,v,p)=>{
+        const a=TAU*u;
+        const ridge=.5+.5*Math.sin(7*a+offset+1.37*Math.sin(3*a+age*4)-age*5);
+        const crest=.66+.53*ridge+.12*Math.cos(a*15-age*8)+.06*Math.sin(a*27+v*2+offset);
+        const curl=v**4;
+        const r=front*(.80+.19*v+.042*ridge)+swell*(.38*curl-.12*Math.sin(v*Math.PI)+.045*Math.cos(4*a+v*3));
+        const y=.035+swell*crest*Math.max(0,1.38*v-(.34+.68*fold)*curl);
+        p.set(Math.cos(a)*r,y,Math.sin(a)*r);
+      });
+      return {front,swell};
+    }
+    const {front,swell}=wave(outer,t,R,1.31,0);
+    wave(inner,sat((t-.16)/.84),R*.69,.79,2.8);
+    crown(base,[0,.06,0],R*.54,1.03,t*1.55);
+    sprayFront(age-.09,.56);
+    acc+=dt*178*detail*(1-t);
+    while(acc>=1){
+      acc--;
+      const a=rand()*TAU, x=Math.cos(a), z=Math.sin(a), speed=1.25+rand()*2.7;
+      h.emit({x:origin[0]+x*front,y:origin[1]+swell*(.69+rand()*.52),z:origin[2]+z*front,
+        vx:x*speed,vy:.7+rand()*2.6,vz:z*speed,life:.26+rand()*.35,size:.065+rand()*.14,
+        element:0,shape:5,drag:1.55,ay:-10.8,intensity:1.06});
+    }
+    if(!hit&&t>=.16){
+      hit=true;
+      cb.onSpawnBurst(origin,def.element,Math.ceil(19*detail),4);
+      cb.onSkillHitArea(origin,def,false);
+    }
+  },()=>h.kit.release(g));
 }
 
 /** Q 沧海穹: a water dome closes over the area, a geyser strikes its ceiling and comes back down as a cloudburst. */
@@ -359,74 +364,7 @@ export function waterDome(h: SkillHost, origin: Vec, def: SkillDef, cb: SkillEff
 
 // ================================================================ WIND
 
-/** Free-flying hairline crescent used by dash exits. */
-function gust(h: SkillHost, at: Vec, yaw: number, roll: number, reach: number, size: number, life = 0.34, delay = 0) {
-  const T = h.T;
-  const g = stage(h, at, yaw);
-  const holder = new T.Group();
-  holder.rotation.z = roll;
-  g.add(holder);
-  const mat = h.kit.wind({lines: 3, flow: 5.5, body: 0.2});
-  const m = h.mesh(crescentGeo(T, size, size * 0.38, 2.5, 28, size * 0.05), mat, 26, holder);
-  m.rotation.x = -0.42;
-  g.visible = false;
-  h.fx(life, t => {
-    g.visible = true;
-    const fly = easeOut(t, 2.2);
-    holder.position.z = reach * fly;
-    m.scale.setScalar(0.78 + 0.5 * fly);
-    mat.uniforms.uTime.value = h.now();
-    mat.uniforms.uAlpha.value = Math.pow(1 - t, 1.2) * Math.min(1, t / 0.08);
-  }, () => h.kit.release(g), delay);
-}
-
-/** E 疾风步: three streamlines twist tight around the dash line and converge on the exit point. */
-export function windDash(h: SkillHost, start: Vec, end: Vec) {
-  const T = h.T;
-  const dx = end[0] - start[0], dz = end[2] - start[2];
-  const len = Math.max(0.8, Math.hypot(dx, dz));
-  const yaw = Math.atan2(dx, dz);
-  const fwd: Vec = [dx / len, 0, dz / len];
-  const g = stage(h, [start[0], start[1] + 0.42, start[2]], yaw);
-  const spin = new T.Group();
-  g.add(spin);
-  const mats: any[] = [];
-  for (let k = 0; k < 3; k++) {
-    const mat = h.kit.wind({lines: 2, flow: 7.5, body: 0.3});
-    mats.push(mat);
-    h.mesh(helixRibbonGeo(T, {turns: 1.4, height: len, r0: 0.50, r1: 0.12, width: 0.25, phase: k * TAU / 3, segs: 40}).rotateX(Math.PI / 2), mat, 25, spin);
-  }
-  const coreMat = h.kit.flash([1.2, 1.9, 1.5], 1, 0.4);
-  h.mesh(new T.BoxGeometry(0.035, 0.035, len).translate(0, 0, len / 2), coreMat, 26, g);
-  h.machRing([start[0] + dx * 0.25, start[1] + 0.42, start[2] + dz * 0.25], fwd, 1.0, 0.26);
-  h.machRing([start[0] + dx * 0.7, start[1] + 0.42, start[2] + dz * 0.7], fwd, 1.25, 0.32);
-  gust(h, [end[0], end[1] + 0.42, end[2]], yaw, 0.62, 1.3, 0.9, 0.3, 0.05);
-  gust(h, [end[0], end[1] + 0.42, end[2]], yaw, -0.62, 1.3, 0.9, 0.3, 0.08);
-
-  const rx = -fwd[2], rz = fwd[0];
-  for (let i = 0; i < 64; i++) {
-    const f = rand(), side = (rand() - 0.5) * 0.55;
-    h.emit({
-      x: start[0] + dx * f + rx * side, y: start[1] + 0.16 + rand() * 0.52, z: start[2] + dz * f + rz * side,
-      vx: -fwd[0] * (2.2 + rand() * 3.6) + rx * side * 2.8, vy: 0.5 + rand() * 1.8, vz: -fwd[2] * (2.2 + rand() * 3.6) + rz * side * 2.8,
-      life: 0.3 + rand() * 0.36, size: 0.05 + rand() * 0.075, element: 1, shape: i % 3 === 0 ? 1 : 6, drag: 2.6, ay: 1.2,
-      swirl: (rand() < 0.5 ? -1 : 1) * 7.5, spin: 15, ax: end[0], az: end[2], intensity: 1.15,
-    });
-  }
-  h.burst(end, 1, 44, 0.55, 4.0);
-  h.fx(0.5, (t, dt) => {
-    spin.rotation.z += dt * 18;
-    spin.scale.set(1 + 0.6 * t, 1 + 0.6 * t, 1);
-    for (const mat of mats) {
-      mat.uniforms.uTime.value = h.now();
-      // Holds at full strength for the first third: the dash itself is over in a blink, the slipstream is what is seen.
-      mat.uniforms.uAlpha.value = Math.min(1, (1 - t) * 1.5);
-    }
-    coreMat.uniforms.uAlpha.value = Math.pow(1 - t, 2.5);
-  }, () => h.kit.release(g));
-}
-
-/** R 龙卷: a tornado wound from air tapes — five wide outer bands and three tight counter-turning inner ones. */
+/** Legacy exploration vortex. */
 export function windTornado(h: SkillHost, origin: Vec, def: SkillDef, cb: SkillEffectCallbacks) {
   const T = h.T;
   const R = def.radius;
@@ -481,13 +419,14 @@ export function windTornado(h: SkillHost, origin: Vec, def: SkillDef, cb: SkillE
   }, () => h.kit.release(g));
 }
 
-/** Q 岚刃回旋: three spinning double-crescent saws fan out, hang at full reach, then curve back to the caster. */
+/** R 岚刃回旋 (Q in legacy puzzles): three spinning double-crescent saws fan out, hang at full reach, then curve back to the caster. */
 export function windBoomerang(h: SkillHost, origin: Vec, fwd: Vec, def: SkillDef, cb: SkillEffectCallbacks) {
-  const T = h.T;
   // Fifteen cuts in all, but the fan spreads them out: a single target is usually clipped three or four times.
   const perHit = {...def, damage: Math.round(def.damage * 0.26)};
-  h.machRing([origin[0] + fwd[0] * 0.4, origin[1] + 0.45, origin[2] + fwd[2] * 0.4], fwd, 1.5, 0.3);
-  h.burst([origin[0] + fwd[0] * 0.5, origin[1], origin[2] + fwd[2] * 0.5], 1, 40, 0.4, 4.5);
+  const modern=def.slot==='R';
+  const detail=modern?h.windStyle().detail:1;
+  h.machRing([origin[0] + fwd[0] * 0.4, origin[1] + 0.45, origin[2] + fwd[2] * 0.4], fwd, modern?1.14*detail:1.5, 0.3);
+  h.burst([origin[0] + fwd[0] * 0.5, origin[1], origin[2] + fwd[2] * 0.5], 1, modern?Math.round(24*detail):40, 0.4, 4.5);
   for (const k of [-1, 0, 1]) {
     const ang = k * 0.45;
     const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -502,16 +441,8 @@ export function windBoomerang(h: SkillHost, origin: Vec, fwd: Vec, def: SkillDef
     // visible from behind and from the side instead of collapsing to a flat line.
     const holder = stage(h, [origin[0], origin[1] + 0.5, origin[2]]);
     holder.rotation.order = 'YXZ';
-    holder.rotation.set(k === 0 ? -0.8 : -0.3, Math.atan2(dir[0], dir[2]), k * 0.85);
-    const spinner = new T.Group();
-    holder.add(spinner);
-    const mat = h.kit.wind({lines: 4, flow: 8, body: 0.36, main: [0.42, 1.45, 0.95]});
-    const geo = crescentGeo(T, 1.4, 0.52, 2.9, 32, 0.1);
-    h.mesh(geo, mat, 26, spinner);
-    h.mesh(geo, mat, 26, spinner).rotation.y = Math.PI;
-    const hubMat = h.kit.flash([1.3, 2.0, 1.6], 1, 1.6);
-    h.mesh(h.kit.unit('sphere'), hubMat, 27, spinner).scale.setScalar(0.2);
-
+    holder.rotation.set(k === 0 ? -.8 : modern ? -.71 : -.3, Math.atan2(dir[0], dir[2]), k * (modern ? .63 : .85));
+    const rotor = modern ? jadeRotor(h,holder,dir,k) : legacyRotor(h,holder);
     const marks = [0.14, 0.28, 0.40, 0.72, 0.86];
     let next = 0, acc = 0, y = origin[1] + 0.5;
     h.fx(1.3, (t, dt) => {
@@ -530,29 +461,45 @@ export function windBoomerang(h: SkillHost, origin: Vec, fwd: Vec, def: SkillDef
       const ground = cb.sampleTerrain(px, pz);
       if (ground !== null) y += (ground + 1.15 - y) * Math.min(1, dt * 10);
       holder.position.set(px, y + lift, pz);
-      spinner.rotation.y += dt * 26;
-      spinner.scale.setScalar(Math.min(1, 0.35 + t * 7) * (1 - easeIn((t - 0.94) / 0.06)));
-      mat.uniforms.uTime.value = h.now();
-      mat.uniforms.uAlpha.value = t > 0.92 ? (1 - t) / 0.08 : 1;
-      hubMat.uniforms.uAlpha.value = mat.uniforms.uAlpha.value;
-      acc += dt * 70;
+      rotor.update(t,dt);
+      acc += dt * (modern?46*detail:70);
       while (acc >= 1) {
         acc -= 1;
-        const a = rand() * TAU;
+        const a = rand() * TAU, inward = modern && t > .88;
         h.emit({
           x: px + Math.cos(a) * 0.9, y: y + lift + (rand() - 0.5) * 0.2, z: pz + Math.sin(a) * 0.9,
-          vx: -Math.sin(a) * 5, vy: 0.4 + rand(), vz: Math.cos(a) * 5, life: 0.25 + rand() * 0.25, size: 0.05 + rand() * 0.08,
+          vx: inward ? -Math.cos(a)*6 : -Math.sin(a)*5, vy: .4+rand(), vz: inward ? -Math.sin(a)*6 : Math.cos(a)*5,
+          life: modern ? .13+rand()*.16 : .25+rand()*.25, size:.05+rand()*.08,
           element: 1, shape: rand() < 0.7 ? 6 : 1, drag: 2.4, ay: 0.8, swirl: 8, ax: px, az: pz, spin: 16, intensity: 1.2,
         });
       }
       while (next < marks.length && t >= marks[next]) {
         next++;
         const p: Vec = [px, ground ?? origin[1], pz];
-        cb.onSpawnBurst(p, def.element, 8, 2.2);
+        if(!modern) cb.onSpawnBurst(p, def.element, 8, 2.2);
         cb.onSkillHitArea(p, {...perHit, feedbackBeat:next===marks.length?'finish':'pulse'}, false);
       }
-    }, () => h.kit.release(holder));
+    }, () => {rotor.dispose();h.kit.release(holder);});
   }
+}
+
+function legacyRotor(h:SkillHost,holder:any){
+    const T=h.T;
+    const spinner = new T.Group();
+    holder.add(spinner);
+    const mat = h.kit.wind({lines: 4, flow: 8, body: 0.36, main: [0.42, 1.45, 0.95]});
+    const geo = crescentGeo(T, 1.4, 0.52, 2.9, 32, 0.1);
+    h.mesh(geo, mat, 26, spinner);
+    h.mesh(geo, mat, 26, spinner).rotation.y = Math.PI;
+    const hubMat = h.kit.flash([1.3, 2.0, 1.6], 1, 1.6);
+    h.mesh(h.kit.unit('sphere'), hubMat, 27, spinner).scale.setScalar(0.2);
+    return {update(t:number,dt:number){
+      spinner.rotation.y += dt * 26;
+      spinner.scale.setScalar(Math.min(1, 0.35 + t * 7) * (1 - easeIn((t - 0.94) / 0.06)));
+      mat.uniforms.uTime.value = h.now();
+      mat.uniforms.uAlpha.value = t > 0.92 ? (1 - t) / 0.08 : 1;
+      hubMat.uniforms.uAlpha.value = mat.uniforms.uAlpha.value;
+    },dispose(){}};
 }
 
 // ================================================================ FIRE

@@ -1,13 +1,16 @@
 export type PersonIsland = 'cangque' | 'atlantis' | 'four-harbors';
 export type Hair = 'bun'|'twin-bun'|'topknot'|'waves'|'flyaway'|'braids'|'parted'|'tonsure'|'shaved'|'curls'|'long'|'bob';
 export type Headwear = 'none'|'scholar'|'court'|'veil'|'mantle'|'flowers'|'hood'|'turban'|'traveller'|'straw';
-export type Dress = 'ruqun'|'cross-robe'|'scholar'|'habit'|'kasaya'|'tunic'|'dress'|'jacket'|'suit'|'shawl';
+export type Dress = 'ruqun'|'cross-robe'|'scholar'|'habit'|'kasaya'|'tunic'|'dress'|'jacket'|'suit'|'shawl'
+  |'field-shell'|'sports-kit'|'chef-coat'|'qipao'|'work-coat';
 export type Accessory = 'none'|'brooch'|'necklace'|'sash'|'beads'|'glasses'|'hairpin'|'pendant'|'scarf';
-export type Tool = 'none'|'book'|'scroll'|'brush'|'staff'|'fan'|'palette'|'prism'|'compass'|'slate'|'sheathed-sword';
+export type Tool = 'none'|'book'|'scroll'|'brush'|'staff'|'fan'|'palette'|'prism'|'compass'|'slate'|'sheathed-sword'
+  |'camera'|'guitar'|'sitar'|'trumpet'|'woodwind'|'racket'|'basketball'|'microphone'|'telescope'|'spoon';
 export interface PersonLook {
   height:number; build:number; face:'oval'|'round'|'long'|'angular'; age:'young'|'mature'|'elder';
   presentation:'feminine'|'masculine'|'androgynous';
   skin:number; hair:Hair; hairColor:number; beard:'none'|'short'|'moustache'|'long'|'pointed';
+  swatch?:number[];
   cap:Headwear; dress:Dress; cloth:number; trim:number; accent:number; accessory:Accessory; tool:Tool;
   hand:'left'|'right'; brows:'arched'|'level'|'joined'|'bushy'; nose:'fine'|'broad'|'strong';
 }

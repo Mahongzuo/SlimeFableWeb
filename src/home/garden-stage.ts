@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { anchorShade } from '../world-atlas/anchors/finishes';
 import {gardenLanterns} from './lantern-light';
 import {setHorizonQuality} from './islands/horizon';
 import {ridgeSky} from './islands/ridge-wash';
@@ -6,6 +7,8 @@ import {groundCover} from './procgen/ground-cover';
 import {bindFoliageUniforms} from './foliage/tree-ism';
 import {gardenRain, type RainSurface} from './rain-contact';
 import type {RainBody} from './rain-body';
+import {precipitation} from '../world/weather/precipitation';
+import {WeatherLoad} from '../world/weather/field';
 import {HomeClimate} from './climate';
 import {surfaceClimate} from './climate-material';
 import {inland, LAKE, lakeEdge} from '../world/map';
@@ -205,57 +208,12 @@ export function createGardenStage() {
     (x,z)=>ctx.rainSurface?.(x,z) ?? {height:ctx.groundY(x,z),water:false},
     ()=>ctx.rainBody?.() ?? null, ()=>pipeline.hdrTarget.height);
 
-  // Snowflakes
-  let seed = 379;
-  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const flakePos = new Float32Array(720 * 3);
-  for (let i = 0; i < flakePos.length; i += 3) {
-    flakePos[i] = random() * 30 - 15;
-    flakePos[i + 1] = random() * 18;
-    flakePos[i + 2] = random() * 30 - 15;
-  }
-  const flakes = new T.BufferGeometry();
-  flakes.setAttribute('position', new T.BufferAttribute(flakePos, 3));
-  const flakeMat = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    uniforms: {uTime: U.uTime, uWind: U.uWind, amount: {value: 0}},
-    vertexShader: `uniform float uTime,uWind;void main(){
-      vec3 p=position;p.y=mod(p.y-uTime*(1.0+.32*sin(position.x)),18.)-6.;
-      p.x=mod(p.x+15.+uTime*uWind+sin(uTime*.8+p.z)*.52,30.)-15.;
-      vec4 eye=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*eye;
-      gl_PointSize=clamp(19./max(1.,-eye.z),1.5,5.5);}`,
-    fragmentShader: `uniform float amount;void main(){
-      float a=1.-smoothstep(.05,.5,length(gl_PointCoord-.5));
-      gl_FragColor=vec4(.93,.97,1.,a*amount*.93);}`,
-  });
-  const snow = new T.Points(flakes, flakeMat);
-  snow.layers.set(1);
-  snow.frustumCulled = false;
-  scene.add(snow);
+  const front=precipitation(T,scene,true,(x,z)=>ctx.rainSurface?.(x,z).height??ctx.groundY(x,z));
+  const weatherLoad=new WeatherLoad();
 
   // Meadow-inspired drifting sunlit pollen (day) & soft firefly dust (night)
   const motes = new AtmosphereMotes(420);
   scene.add(motes.points);
-
-  // Rainbow arc over the sea
-  const spectrum = [0xdd8885, 0xe7ab7e, 0xe6cd8a, 0xaace92, 0x8bbfca, 0x9f9ac7];
-  const bow = new T.Group();
-  bow.position.set(2, -5, -85);
-  for (let i = 0; i < spectrum.length; i++) {
-    const mat = new T.MeshBasicMaterial({
-      color: spectrum[i],
-      transparent: true,
-      depthWrite: false,
-      side: T.DoubleSide,
-      opacity: 0,
-      fog: false,
-    });
-    const strip = new T.Mesh(new T.RingGeometry(48 - i * 0.65, 48.64 - i * 0.65, 100, 1, 0, Math.PI), mat);
-    strip.layers.set(1);
-    bow.add(strip);
-  }
-  scene.add(bow);
 
   const fogDay = new T.Color(0x9bc8e2);
   const fogSunset = new T.Color(0xe69f72);
@@ -273,9 +231,9 @@ export function createGardenStage() {
   let drift = 0;
 
   function step(dt: number) {
+    director.update(director.weather.time+dt);
     if(ctx.atlasFrame?.(dt)||ctx.starFrame?.(dt))return;
     time += dt;
-    director.update(time);
     const {season, daylight, twilight, east, up, north} = director.sky;
     const overcast = Math.max(weather.rain, weather.cloud * 0.64, weather.snow * 0.74);
 
@@ -322,6 +280,7 @@ export function createGardenStage() {
     });
     U.uSunColor.value.copy(sun.color);
     U.uDaylight.value = daylight;
+    scene.userData.anchorShade = anchorShade(daylight, twilight, overcast);
     const nightAmt = 1 - Math.min(1, Math.max(0, (daylight - 0.04) / 0.44));
     U.uSkyHorizon.value
       .setRGB(0.24, 0.40, 0.48)
@@ -350,13 +309,13 @@ export function createGardenStage() {
 
     ocean.syncCameraAndEnv(camera, sun.color, daylight, overcast, Math.min(1, weather.cloud + params.cloudCoverageBias));
 
-    snow.position.copy(camera.position);
-    snow.visible = weather.snow > 0.012;
-    flakeMat.uniforms.amount.value = weather.snow;
+    const blocked=ctx.weatherBlocked?.()??false;
+    const pressure=weatherLoad.sample(dt,ctx.weatherAuto);
+    front.update(camera,camera.position,null,pipeline.hdrTarget.height,ctx.weatherPreset??'medium',
+      dt,weather.wind,daylight,sunDirVec,weather.snow,weather.rain,blocked,pressure);
     motes.update(time, daylight, sunDirVec, sun.color, weather.wind, weather.rain, weather.snow, camera.position);
-    updateRain(time);
-    bow.visible = weather.rainbow > 0.01;
-    for (const band of bow.children) (band as any).material.opacity = 0.24 * weather.rainbow;
+    updateRain(time,blocked);
+    pipeline.atmosphere.skyDomeMat.uniforms.uRainbow.value=weather.rainbow;
 
     groundCover.update(time, renderer, scene, [ocean.mesh]);
     const fogDens = (0.00014 + 0.00095 * weather.fog * weather.fog + 0.00038 * weather.rain) * params.fogDensityScale;
@@ -370,6 +329,7 @@ export function createGardenStage() {
         fog: weather.fog,
         storminess: overcast,
         fogDensity: fogDens,
+        weatherPressure:pressure,
         rain: weather.rain,
       },
       {inOcean: ocean.isOceanAt(focusPos.x, focusPos.z) || (pipeline.inlandWaterLevel(focusPos.x,focusPos.z)??-Infinity)>focusPos.y-.28, render: (pass: any) => ctx.renderSlime?.(pass)},

@@ -138,3 +138,9 @@ test('offline upstream matches its recorded snapshot and contains both licenses'
     assert.equal(createHash('sha256').update(data).digest('hex'), sha, f);
   }
 });
+test('atlas build adapter disables core screen-space shimmer and installs shadow/water hooks', () => {
+  const buildScript = readFileSync('scripts/atlas-build.mjs', 'utf8');
+  assert.ok(buildScript.includes('pipeline.render(scene, camera, { shimmer: null });'));
+  assert.ok(buildScript.includes('window.stage?.beforeShadow?.();'));
+  assert.ok(buildScript.includes('this.beforeWater?.(this,camera);'));
+});

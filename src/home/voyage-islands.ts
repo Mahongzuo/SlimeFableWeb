@@ -1,3 +1,6 @@
+import {snowFinish} from '../world/snow/finish';
+import {GlassIsland} from './islands/glass/island';
+import {glassMaps} from './islands/glass/sites';
 import {maps,outerReserve,coastMargin} from './islands/outer/maps';
 import {OuterIsland} from './islands/outer/island';
 import {CangqueIsland,reservedWater,islandMargin} from './islands/cangque/island';
@@ -343,7 +346,7 @@ function bedPatch(rect: Rect, height: Height, material: T.Material, step: number
 
 export class VoyageIslands {
   readonly cangque?:CangqueIsland;
-  readonly outer:OuterIsland[]=[];
+  readonly outer:(OuterIsland|GlassIsland)[]=[];
   private siteBoxes:Box[]=[];
   private syncBoxes(){
     this.siteBoxes=[...(this.cangque?.boxes??[]),...this.outer.flatMap(i=>i.boxes),
@@ -351,6 +354,7 @@ export class VoyageIslands {
   }
   get boxes(){return this.siteBoxes;}
   siteAt(x:number,z:number){return this.outer.find(i=>coastMargin(i.map,x,z)<255)??this.cangque;}
+  private importedAt(x:number,z:number){const s=this.siteAt(x,z);return s instanceof GlassIsland?undefined:s;}
   siteBed(x:number,z:number){return this.siteAt(x,z)?.bed(x,z);}
   updateSites(x:number,z:number,q:number){
     let changed=false;
@@ -360,13 +364,13 @@ export class VoyageIslands {
   }
   readonly magicSite={
     bed:(x:number,z:number)=>this.siteBed(x,z),
-    plantsNear:(x:number,z:number,r:number)=>this.siteAt(x,z)?.plantsNear(x,z,r)??[],
+    plantsNear:(x:number,z:number,r:number)=>this.importedAt(x,z)?.plantsNear(x,z,r)??[],
     paintPlant:(id:string,b:number,f:number,broken?:boolean)=>{
-      const site=this.outer.find(i=>id.startsWith(i.map.id+':'));if(site)site.paintPlant(id,b,f,broken);else this.cangque?.paintPlant(id,b,f);
+      const site=this.outer.find(i=>id.startsWith(i.map.id+':'));if(site instanceof OuterIsland)site.paintPlant(id,b,f,broken);else this.cangque?.paintPlant(id,b,f);
     },
-    solid:(id:string)=>this.outer.find(i=>id.startsWith(i.map.id+':'))?.solid(id),
+    solid:(id:string)=>this.outer.find((i):i is OuterIsland=>i instanceof OuterIsland&&id.startsWith(i.map.id+':'))?.solid(id),
     soilCover:(x:number,z:number)=>{const i=this.siteAt(x,z);return i instanceof OuterIsland&&i.bed(x,z)!==undefined?i.cover(x,z):undefined;},
-    waterLevel:(x:number,z:number)=>{const i=this.siteAt(x,z);if(!(i instanceof OuterIsland))return;
+    waterLevel:(x:number,z:number)=>{const i=this.siteAt(x,z);if(!i)return;
       const y=i.bed(x,z);return i.inlandLevel(x,z)??(y!==undefined&&y<SEA_LEVEL&&y>SEA_LEVEL-1.3?SEA_LEVEL:undefined);},
   };
   private tiles = new Map<string, Tile>();
@@ -376,6 +380,18 @@ export class VoyageIslands {
   private seed?: number;
   private sandMat = new T.MeshStandardMaterial({vertexColors: true, roughness: .94});
   private density = -1;
+  updateGlass(t:number,dt:number,p:Vec,v:Vec,free:boolean){
+    for(const s of this.outer)if(s instanceof GlassIsland){
+      s.animate(t,p);
+      if(free&&s.onSlide(p)&&v[1]<1){
+        const travel=p[2]-s.map.center[1]+14;
+        // Maintain contact on the chute despite ground braking, then coast clear of the lip.
+        v[2]=Math.min(12,Math.sqrt(16+6*travel)+dt*36);
+        v[1]=-(8.04/21)*(v[2]-dt*36);
+        v[0]*=Math.exp(-6*dt);
+      }
+    }
+  }
   update(_time: number, density: number) {
     if (this.density === density) return;
     this.density = density;
@@ -389,7 +405,9 @@ export class VoyageIslands {
     meadow?:()=>HomeMeadows|undefined,
     ctx?:any,
   ) {
-    if(meadow){this.cangque=new CangqueIsland(scene,meadow,ctx);for(const map of maps)this.outer.push(new OuterIsland(map,scene,meadow,ctx));}
+    if(meadow){this.cangque=new CangqueIsland(scene,meadow,ctx);for(const map of maps)this.outer.push(new OuterIsland(map,scene,meadow,ctx));
+      for(const m of glassMaps)this.outer.push(new GlassIsland(m,scene,ctx));}
+    snowFinish(this.sandMat);
     const splat = scenery ? getTerrainSplatTextures() : null;
     if (models) {
       const load = (file: string) => {
@@ -508,7 +526,7 @@ export class VoyageIslands {
   }
   dispose() {
     this.clear();
-    this.cangque?.skyline.dispose();for(const island of this.outer)island.skyline.dispose();
+    this.cangque?.skyline.dispose();for(const island of this.outer)if(island instanceof OuterIsland)island.skyline.dispose();
     this.floorMat.dispose();
     this.sandMat.map?.dispose();
     this.sandMat.normalMap?.dispose();

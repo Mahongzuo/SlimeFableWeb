@@ -1,0 +1,1154 @@
+[
+ {
+  "region": "beijing",
+  "zh": "雷金玉",
+  "title": "Lei Jinyu",
+  "role": "宫廷建筑匠师",
+  "job": "court architectural designer",
+  "work": "roof"
+ },
+ {
+  "region": "beijing",
+  "zh": "朱启钤",
+  "title": "Zhu Qiqian",
+  "role": "古建筑研究者",
+  "job": "architectural historian",
+  "work": "plan"
+ },
+ {
+  "region": "beijing",
+  "zh": "陈师曾",
+  "title": "Chen Shizeng",
+  "role": "北京风俗画家",
+  "job": "painter of Beijing street life",
+  "work": "ink"
+ },
+ {
+  "region": "shanghai",
+  "zh": "王一亭",
+  "title": "Wang Zhen (painter)",
+  "role": "海派画家",
+  "job": "Shanghai painter",
+  "work": "ink"
+ },
+ {
+  "region": "shanghai",
+  "zh": "邵洵美",
+  "title": "Shao Xunmei",
+  "role": "出版人",
+  "job": "publisher",
+  "work": "print"
+ },
+ {
+  "region": "shanghai",
+  "zh": "张乐平",
+  "title": "Zhang Leping",
+  "role": "漫画家",
+  "job": "cartoonist",
+  "work": "film"
+ },
+ {
+  "region": "guangzhou",
+  "zh": "谢兰生",
+  "title": "Xie Lansheng",
+  "role": "广州画家",
+  "job": "Guangzhou painter",
+  "work": "silk"
+ },
+ {
+  "region": "guangzhou",
+  "zh": "苏六朋",
+  "title": "Su Liupeng",
+  "role": "广州人物画家",
+  "job": "Guangzhou figure painter",
+  "work": "print"
+ },
+ {
+  "region": "guangzhou",
+  "zh": "黎简",
+  "title": "Li Jian (painter)",
+  "role": "岭南画家",
+  "job": "Lingnan painter",
+  "work": "light"
+ },
+ {
+  "region": "nanjing",
+  "zh": "胡正言",
+  "title": "Hu Zhengyan",
+  "role": "南京套色版画出版者",
+  "job": "Nanjing colour-print publisher",
+  "work": "loom"
+ },
+ {
+  "region": "nanjing",
+  "zh": "樊圻",
+  "title": "Fan Qi (painter)",
+  "role": "金陵画家",
+  "job": "Nanjing painter",
+  "work": "ink"
+ },
+ {
+  "region": "nanjing",
+  "zh": "吴敬梓",
+  "title": "Wu Jingzi",
+  "role": "小说家",
+  "job": "novelist",
+  "work": "print"
+ },
+ {
+  "region": "jinan",
+  "zh": "刘鹗",
+  "title": "Liu E (writer)",
+  "role": "作家与治河研究者",
+  "job": "writer and river specialist",
+  "work": "gauge"
+ },
+ {
+  "region": "jinan",
+  "zh": "边贡",
+  "title": "Bian Gong",
+  "role": "济南诗人",
+  "job": "Jinan poet",
+  "work": "print"
+ },
+ {
+  "region": "jinan",
+  "zh": "于希宁",
+  "title": "Yu Xining",
+  "role": "山东画家",
+  "job": "Shandong painter",
+  "work": "silk"
+ },
+ {
+  "region": "hangzhou",
+  "zh": "都锦生",
+  "title": "Du Jinsheng",
+  "role": "杭州织锦艺人",
+  "job": "Hangzhou brocade maker",
+  "work": "shade"
+ },
+ {
+  "region": "hangzhou",
+  "zh": "丰子恺",
+  "title": "Feng Zikai",
+  "role": "漫画家",
+  "job": "cartoonist",
+  "work": "ink"
+ },
+ {
+  "region": "hangzhou",
+  "zh": "吴茀之",
+  "title": "Wu Fuzhi",
+  "role": "花鸟画家",
+  "job": "bird-and-flower painter",
+  "work": "silk"
+ },
+ {
+  "region": "chongqing",
+  "zh": "胡子昂",
+  "title": "Hu Zi'ang",
+  "role": "重庆实业家",
+  "job": "Chongqing industrialist",
+  "work": "sight"
+ },
+ {
+  "region": "chongqing",
+  "zh": "张善孖",
+  "title": "Zhang Shanzi",
+  "role": "画家",
+  "job": "painter",
+  "work": "ink"
+ },
+ {
+  "region": "chongqing",
+  "zh": "陈之佛",
+  "title": "Chen Zhifo",
+  "role": "曾在重庆任教的画家",
+  "job": "painter who taught in Chongqing",
+  "work": "ink"
+ },
+ {
+  "region": "shenzhen",
+  "zh": "何煌友",
+  "title": "He Huangyou",
+  "role": "深圳摄影家",
+  "job": "Shenzhen photographer",
+  "work": "circuit"
+ },
+ {
+  "region": "shenzhen",
+  "zh": "陈烟桥",
+  "title": "Chen Yanqiao",
+  "role": "深圳观澜版画家",
+  "job": "Guanlan printmaker",
+  "work": "print"
+ },
+ {
+  "region": "shenzhen",
+  "zh": "曾生",
+  "title": "Zeng Sheng",
+  "role": "深圳坪山历史人物",
+  "job": "historical figure from Pingshan",
+  "work": "sight"
+ },
+ {
+  "region": "new-york",
+  "zh": "艾米莉·沃伦·罗布林",
+  "title": "Emily Warren Roebling",
+  "role": "桥梁工程参与者",
+  "job": "bridge construction coordinator",
+  "work": "bridge"
+ },
+ {
+  "region": "new-york",
+  "zh": "贝伦尼斯·阿博特",
+  "title": "Berenice Abbott",
+  "role": "城市摄影师",
+  "job": "city photographer",
+  "work": "lens"
+ },
+ {
+  "region": "new-york",
+  "zh": "路易丝·内维尔森",
+  "title": "Louise Nevelson",
+  "role": "雕塑家",
+  "job": "sculptor",
+  "work": "pot"
+ },
+ {
+  "region": "chicago",
+  "zh": "玛丽昂·马奥尼·格里芬",
+  "title": "Marion Mahony Griffin",
+  "role": "建筑师与绘图师",
+  "job": "architect and illustrator",
+  "work": "glass"
+ },
+ {
+  "region": "chicago",
+  "zh": "丹尼尔·伯纳姆",
+  "title": "Daniel Burnham",
+  "role": "城市规划师",
+  "job": "urban planner",
+  "work": "plan"
+ },
+ {
+  "region": "chicago",
+  "zh": "玛格丽特·伯勒斯",
+  "title": "Margaret Burroughs",
+  "role": "芝加哥版画家",
+  "job": "Chicago printmaker",
+  "work": "print"
+ },
+ {
+  "region": "miami",
+  "zh": "芭芭拉·贝尔·卡皮特曼",
+  "title": "Barbara Baer Capitman",
+  "role": "建筑保护倡导者",
+  "job": "architectural preservation advocate",
+  "work": "signal"
+ },
+ {
+  "region": "miami",
+  "zh": "卡尔·费希尔",
+  "title": "Carl G. Fisher",
+  "role": "迈阿密海滩建设者",
+  "job": "Miami Beach developer",
+  "work": "plan"
+ },
+ {
+  "region": "miami",
+  "zh": "亨利·霍豪泽",
+  "title": "Henry Hohauser",
+  "role": "迈阿密海滩建筑师",
+  "job": "Miami Beach architect",
+  "work": "glass"
+ },
+ {
+  "region": "new-orleans",
+  "zh": "基德·奥里",
+  "title": "Kid Ory",
+  "role": "新奥尔良爵士乐手",
+  "job": "New Orleans jazz musician",
+  "work": "disc"
+ },
+ {
+  "region": "new-orleans",
+  "zh": "斯威特·艾玛·巴雷特",
+  "title": "Sweet Emma Barrett",
+  "role": "爵士钢琴家",
+  "job": "jazz pianist",
+  "work": "rhythm"
+ },
+ {
+  "region": "new-orleans",
+  "zh": "威廉·伍德沃德",
+  "title": "William Woodward (artist)",
+  "role": "城市画家",
+  "job": "city painter",
+  "work": "ink"
+ },
+ {
+  "region": "las-vegas",
+  "zh": "贝蒂·威利斯",
+  "title": "Betty Willis (artist)",
+  "role": "招牌设计师",
+  "job": "sign designer",
+  "work": "neon"
+ },
+ {
+  "region": "las-vegas",
+  "zh": "马丁·斯特恩",
+  "title": "Martin Stern Jr.",
+  "role": "拉斯维加斯建筑师",
+  "job": "Las Vegas architect",
+  "work": "plan"
+ },
+ {
+  "region": "las-vegas",
+  "zh": "韦恩·麦卡利斯特",
+  "title": "Wayne McAllister",
+  "role": "旅馆建筑师",
+  "job": "hotel architect",
+  "work": "glass"
+ },
+ {
+  "region": "los-angeles",
+  "zh": "玛格丽特·布思",
+  "title": "Margaret Booth",
+  "role": "电影剪辑师",
+  "job": "film editor",
+  "work": "film"
+ },
+ {
+  "region": "los-angeles",
+  "zh": "詹姆斯·黄·豪",
+  "title": "James Wong Howe",
+  "role": "电影摄影师",
+  "job": "cinematographer",
+  "work": "lens"
+ },
+ {
+  "region": "los-angeles",
+  "zh": "伊迪丝·海德",
+  "title": "Edith Head",
+  "role": "电影服装设计师",
+  "job": "film costume designer",
+  "work": "silk"
+ },
+ {
+  "region": "san-francisco",
+  "zh": "安德鲁·史密斯·哈利迪",
+  "title": "Andrew Smith Hallidie",
+  "role": "缆车设计者",
+  "job": "cable car developer",
+  "work": "brake"
+ },
+ {
+  "region": "san-francisco",
+  "zh": "伯纳德·梅贝克",
+  "title": "Bernard Maybeck",
+  "role": "湾区建筑师",
+  "job": "Bay Area architect",
+  "work": "plan"
+ },
+ {
+  "region": "san-francisco",
+  "zh": "伊莫金·坎宁安",
+  "title": "Imogen Cunningham",
+  "role": "摄影师",
+  "job": "photographer",
+  "work": "lens"
+ },
+ {
+  "region": "seattle",
+  "zh": "维克托·斯坦布鲁克",
+  "title": "Victor Steinbrueck",
+  "role": "城市建筑保护者",
+  "job": "Seattle architect and preservationist",
+  "work": "ramp"
+ },
+ {
+  "region": "seattle",
+  "zh": "西奥多·罗特克",
+  "title": "Theodore Roethke",
+  "role": "诗人",
+  "job": "poet",
+  "work": "print"
+ },
+ {
+  "region": "seattle",
+  "zh": "保罗·柯克",
+  "title": "Paul H. Kirk",
+  "role": "西雅图建筑师",
+  "job": "Seattle architect",
+  "work": "gauge"
+ },
+ {
+  "region": "japan",
+  "zh": "田中久重",
+  "title": "Hisashige Tanaka",
+  "role": "机械人偶制作者",
+  "job": "mechanical automaton maker",
+  "work": "doll"
+ },
+ {
+  "region": "japan",
+  "zh": "伊能忠敬",
+  "title": "Inō Tadataka",
+  "role": "测绘者",
+  "job": "surveyor",
+  "work": "sight"
+ },
+ {
+  "region": "japan",
+  "zh": "上村松园",
+  "title": "Uemura Shōen",
+  "role": "画家",
+  "job": "painter",
+  "work": "ink"
+ },
+ {
+  "region": "egypt",
+  "zh": "艾哈迈德·卡迈勒",
+  "title": "Ahmed Kamal (Egyptologist)",
+  "role": "埃及学者",
+  "job": "Egyptologist",
+  "work": "light"
+ },
+ {
+  "region": "egypt",
+  "zh": "拉格布·阿亚德",
+  "title": "Ragheb Ayad",
+  "role": "埃及画家",
+  "job": "Egyptian painter",
+  "work": "ink"
+ },
+ {
+  "region": "egypt",
+  "zh": "哈桑·法西",
+  "title": "Hassan Fathy",
+  "role": "建筑师",
+  "job": "architect",
+  "work": "plan"
+ },
+ {
+  "region": "iceland",
+  "zh": "埃纳尔·琼松",
+  "title": "Einar Jónsson",
+  "role": "冰岛雕塑家",
+  "job": "Icelandic sculptor",
+  "work": "rubbing"
+ },
+ {
+  "region": "iceland",
+  "zh": "西格丽杜尔·托马斯多蒂尔",
+  "title": "Sigríður Tómasdóttir",
+  "role": "瀑布保护者",
+  "job": "waterfall conservationist",
+  "work": "gauge"
+ },
+ {
+  "region": "iceland",
+  "zh": "尤利安娜·斯韦因斯多蒂尔",
+  "title": "Júlíana Sveinsdóttir",
+  "role": "画家与织物艺术家",
+  "job": "painter and textile artist",
+  "work": "silk"
+ },
+ {
+  "region": "brazil",
+  "zh": "罗伯托·布雷·马克斯",
+  "title": "Roberto Burle Marx",
+  "role": "景观设计师",
+  "job": "landscape architect",
+  "work": "mosaic"
+ },
+ {
+  "region": "brazil",
+  "zh": "阿妮塔·马尔法蒂",
+  "title": "Anita Malfatti",
+  "role": "巴西画家",
+  "job": "Brazilian painter",
+  "work": "ink"
+ },
+ {
+  "region": "brazil",
+  "zh": "希基尼娅·贡扎加",
+  "title": "Chiquinha Gonzaga",
+  "role": "作曲家",
+  "job": "composer",
+  "work": "rhythm"
+ },
+ {
+  "region": "usa",
+  "zh": "威廉·亨利·杰克逊",
+  "title": "William Henry Jackson",
+  "role": "美国西部摄影师",
+  "job": "western landscape photographer",
+  "work": "sight"
+ },
+ {
+  "region": "usa",
+  "zh": "玛丽亚·米切尔",
+  "title": "Maria Mitchell",
+  "role": "天文学家",
+  "job": "astronomer",
+  "work": "lens"
+ },
+ {
+  "region": "usa",
+  "zh": "查尔斯·伯奇菲尔德",
+  "title": "Charles E. Burchfield",
+  "role": "水彩画家",
+  "job": "watercolour painter",
+  "work": "ink"
+ },
+ {
+  "region": "india",
+  "zh": "卡马拉德维·查托帕迪亚",
+  "title": "Kamaladevi Chattopadhyay",
+  "role": "手工艺倡导者",
+  "job": "craft advocate",
+  "work": "print"
+ },
+ {
+  "region": "india",
+  "zh": "贾米尼·罗伊",
+  "title": "Jamini Roy",
+  "role": "画家",
+  "job": "painter",
+  "work": "ink"
+ },
+ {
+  "region": "india",
+  "zh": "乌代·尚卡尔",
+  "title": "Uday Shankar",
+  "role": "印度舞蹈家",
+  "job": "Indian dancer",
+  "work": "rhythm"
+ },
+ {
+  "region": "australia",
+  "zh": "伊丽莎白·古尔德",
+  "title": "Elizabeth Gould (illustrator)",
+  "role": "鸟类绘图师",
+  "job": "bird illustrator",
+  "work": "field"
+ },
+ {
+  "region": "australia",
+  "zh": "艾利斯·罗恩",
+  "title": "Ellis Rowan",
+  "role": "自然史画家",
+  "job": "natural history artist",
+  "work": "shade"
+ },
+ {
+  "region": "australia",
+  "zh": "玛格丽特·普雷斯顿",
+  "title": "Margaret Preston",
+  "role": "版画家",
+  "job": "printmaker",
+  "work": "print"
+ },
+ {
+  "region": "kenya",
+  "zh": "乔伊·亚当森",
+  "title": "Joy Adamson",
+  "role": "博物画家与野生动物作家",
+  "job": "wildlife artist and writer",
+  "work": "field"
+ },
+ {
+  "region": "kenya",
+  "zh": "格雷斯·奥戈特",
+  "title": "Grace Ogot",
+  "role": "作家",
+  "job": "writer",
+  "work": "print"
+ },
+ {
+  "region": "kenya",
+  "zh": "戴维·谢尔德里克",
+  "title": "David Sheldrick",
+  "role": "野生动物保护者",
+  "job": "wildlife conservationist",
+  "work": "tracks"
+ },
+ {
+  "region": "china",
+  "zh": "朱偰",
+  "title": "Zhu Xie",
+  "role": "古迹调查者",
+  "job": "historic site surveyor",
+  "work": "rubbing"
+ },
+ {
+  "region": "china",
+  "zh": "童寯",
+  "title": "Tong Jun",
+  "role": "建筑师与园林研究者",
+  "job": "architect and garden historian",
+  "work": "plan"
+ },
+ {
+  "region": "china",
+  "zh": "王原祁",
+  "title": "Wang Yuanqi",
+  "role": "清代山水画家",
+  "job": "Qing landscape painter",
+  "work": "ink"
+ },
+ {
+  "region": "france",
+  "zh": "欧仁·阿杰",
+  "title": "Eugène Atget",
+  "role": "巴黎街景摄影师",
+  "job": "Paris documentary photographer",
+  "work": "photo"
+ },
+ {
+  "region": "france",
+  "zh": "索尼娅·德洛内",
+  "title": "Sonia Delaunay",
+  "role": "色彩与织物设计师",
+  "job": "textile and colour designer",
+  "work": "silk"
+ },
+ {
+  "region": "france",
+  "zh": "路易·达盖尔",
+  "title": "Louis Daguerre",
+  "role": "摄影术先驱",
+  "job": "photography pioneer",
+  "work": "light"
+ },
+ {
+  "region": "italy",
+  "zh": "福图尼",
+  "title": "Mariano Fortuny (designer)",
+  "role": "威尼斯舞台与织物设计师",
+  "job": "Venetian stage and textile designer",
+  "work": "mask"
+ },
+ {
+  "region": "italy",
+  "zh": "朱塞佩·瓦拉迪耶",
+  "title": "Giuseppe Valadier",
+  "role": "建筑师",
+  "job": "architect",
+  "work": "plan"
+ },
+ {
+  "region": "italy",
+  "zh": "乔尔乔·莫兰迪",
+  "title": "Giorgio Morandi",
+  "role": "静物画家",
+  "job": "still-life painter",
+  "work": "pot"
+ },
+ {
+  "region": "peru",
+  "zh": "托里维奥·梅希亚·谢斯佩",
+  "title": "Toribio Mejía Xesspe",
+  "role": "秘鲁考古学家",
+  "job": "Peruvian archaeologist",
+  "work": "terrain"
+ },
+ {
+  "region": "peru",
+  "zh": "胡利奥·特略",
+  "title": "Julio C. Tello",
+  "role": "考古学家",
+  "job": "archaeologist",
+  "work": "pot"
+ },
+ {
+  "region": "peru",
+  "zh": "何塞·萨博加尔",
+  "title": "José Sabogal",
+  "role": "画家",
+  "job": "painter",
+  "work": "ink"
+ },
+ {
+  "region": "switzerland",
+  "zh": "汉斯·希尔菲克",
+  "title": "Hans Hilfiker",
+  "role": "瑞士铁路钟设计者",
+  "job": "Swiss railway clock designer",
+  "work": "clock"
+ },
+ {
+  "region": "switzerland",
+  "zh": "罗贝尔·马亚尔",
+  "title": "Robert Maillart",
+  "role": "桥梁工程师",
+  "job": "bridge engineer",
+  "work": "brake"
+ },
+ {
+  "region": "switzerland",
+  "zh": "马克斯·比尔",
+  "title": "Max Bill",
+  "role": "瑞士设计师",
+  "job": "Swiss designer",
+  "work": "mosaic"
+ },
+ {
+  "region": "greece",
+  "zh": "尼古拉奥斯·普拉通",
+  "title": "Nikolaos Platon",
+  "role": "考古学家",
+  "job": "archaeologist",
+  "work": "pot"
+ },
+ {
+  "region": "greece",
+  "zh": "狄米特里斯·皮基奥尼斯",
+  "title": "Dimitris Pikionis",
+  "role": "建筑师",
+  "job": "architect",
+  "work": "mosaic"
+ },
+ {
+  "region": "greece",
+  "zh": "斯皮罗斯·帕帕卢卡斯",
+  "title": "Spyros Papaloukas",
+  "role": "画家",
+  "job": "painter",
+  "work": "ink"
+ },
+ {
+  "region": "turkey",
+  "zh": "易卜拉欣·恰勒",
+  "title": "İbrahim Çallı",
+  "role": "土耳其画家",
+  "job": "Turkish painter",
+  "work": "glass"
+ },
+ {
+  "region": "turkey",
+  "zh": "米马尔·凯末莱丁",
+  "title": "Mimar Kemaleddin",
+  "role": "建筑师",
+  "job": "architect",
+  "work": "plan"
+ },
+ {
+  "region": "turkey",
+  "zh": "萨比哈·本古塔什",
+  "title": "Sabiha Bengütaş",
+  "role": "雕塑家",
+  "job": "sculptor",
+  "work": "pot"
+ },
+ {
+  "region": "mexico",
+  "zh": "洛拉·奎托",
+  "title": "Lola Cueto",
+  "role": "剪纸与木偶艺术家",
+  "job": "paper and puppet artist",
+  "work": "paper"
+ },
+ {
+  "region": "mexico",
+  "zh": "何塞·瓜达卢佩·波萨达",
+  "title": "José Guadalupe Posada",
+  "role": "版画家",
+  "job": "printmaker",
+  "work": "print"
+ },
+ {
+  "region": "mexico",
+  "zh": "蒂娜·莫多蒂",
+  "title": "Tina Modotti",
+  "role": "摄影师",
+  "job": "photographer",
+  "work": "lens"
+ },
+ {
+  "region": "united-kingdom",
+  "zh": "玛丽·安宁",
+  "title": "Mary Anning",
+  "role": "海岸化石采集者",
+  "job": "fossil collector",
+  "work": "fossil"
+ },
+ {
+  "region": "united-kingdom",
+  "zh": "安娜·阿特金斯",
+  "title": "Anna Atkins",
+  "role": "植物摄影先驱",
+  "job": "botanical photographer",
+  "work": "light"
+ },
+ {
+  "region": "united-kingdom",
+  "zh": "格特鲁德·杰基尔",
+  "title": "Gertrude Jekyll",
+  "role": "园艺设计师",
+  "job": "garden designer",
+  "work": "plan"
+ },
+ {
+  "region": "spain",
+  "zh": "安东尼娅·梅尔塞",
+  "title": "Antonia Mercé y Luque",
+  "role": "舞蹈家",
+  "job": "dancer",
+  "work": "rhythm"
+ },
+ {
+  "region": "spain",
+  "zh": "伊格纳西奥·苏洛阿加",
+  "title": "Ignacio Zuloaga",
+  "role": "西班牙画家",
+  "job": "Spanish painter",
+  "work": "light"
+ },
+ {
+  "region": "spain",
+  "zh": "马里亚·布兰查德",
+  "title": "María Blanchard",
+  "role": "画家",
+  "job": "painter",
+  "work": "ink"
+ },
+ {
+  "region": "morocco",
+  "zh": "法里德·贝尔卡希亚",
+  "title": "Farid Belkahia",
+  "role": "摩洛哥艺术家",
+  "job": "Moroccan artist",
+  "work": "mosaic"
+ },
+ {
+  "region": "morocco",
+  "zh": "艾哈迈德·谢尔卡维",
+  "title": "Ahmed Cherkaoui",
+  "role": "摩洛哥画家",
+  "job": "Moroccan painter",
+  "work": "ink"
+ },
+ {
+  "region": "morocco",
+  "zh": "吉拉利·加尔巴维",
+  "title": "Jilali Gharbaoui",
+  "role": "摩洛哥画家",
+  "job": "Moroccan painter",
+  "work": "silk"
+ },
+ {
+  "region": "norway",
+  "zh": "汉斯·古德",
+  "title": "Hans Gude",
+  "role": "风景画家",
+  "job": "landscape painter",
+  "work": "mirror"
+ },
+ {
+  "region": "norway",
+  "zh": "基蒂·基兰",
+  "title": "Kitty Kielland",
+  "role": "挪威风景画家",
+  "job": "Norwegian landscape painter",
+  "work": "light"
+ },
+ {
+  "region": "norway",
+  "zh": "克里斯蒂安·克罗格",
+  "title": "Christian Krohg",
+  "role": "画家与作家",
+  "job": "painter and writer",
+  "work": "ink"
+ },
+ {
+  "region": "uae",
+  "zh": "穆巴拉克·欧盖利",
+  "title": "Mubarak Al Oqaili",
+  "role": "迪拜诗人",
+  "job": "Dubai poet",
+  "work": "wind"
+ },
+ {
+  "region": "uae",
+  "zh": "艾哈迈德·伊本·马吉德",
+  "title": "Ahmad ibn Majid",
+  "role": "阿拉伯航海家",
+  "job": "Arab navigator",
+  "work": "sight"
+ },
+ {
+  "region": "uae",
+  "zh": "乌沙·宾特·哈利法",
+  "title": "Ousha bint Khalifa Al Suwaidi",
+  "role": "诗人",
+  "job": "poet",
+  "work": "print"
+ },
+ {
+  "region": "thailand",
+  "zh": "沙瓦·丹迪素",
+  "title": "Sawasdi Tantisuk",
+  "role": "泰国画家",
+  "job": "Thai painter",
+  "work": "shade"
+ },
+ {
+  "region": "thailand",
+  "zh": "基安·因西里",
+  "title": "Khien Yimsiri",
+  "role": "泰国雕塑家",
+  "job": "Thai sculptor",
+  "work": "pot"
+ },
+ {
+  "region": "thailand",
+  "zh": "菲拉西·哈里皮他克",
+  "title": "Fua Haripitak",
+  "role": "画家与壁画保护者",
+  "job": "painter and mural conservationist",
+  "work": "ink"
+ },
+ {
+  "region": "indonesia",
+  "zh": "达朗·阿瑟普",
+  "title": "Asep Sunandar Sunarya",
+  "role": "木偶艺师",
+  "job": "puppeteer",
+  "work": "shadow"
+ },
+ {
+  "region": "indonesia",
+  "zh": "苏佐约诺",
+  "title": "S. Sudjojono",
+  "role": "印尼画家",
+  "job": "Indonesian painter",
+  "work": "ink"
+ },
+ {
+  "region": "indonesia",
+  "zh": "伊斯迈尔·马尔祖基",
+  "title": "Ismail Marzuki",
+  "role": "作曲家",
+  "job": "composer",
+  "work": "rhythm"
+ },
+ {
+  "region": "new-zealand",
+  "zh": "理查德·亨利",
+  "title": "Richard Henry (conservationist)",
+  "role": "鸟类保护者",
+  "job": "bird conservationist",
+  "work": "tracks"
+ },
+ {
+  "region": "new-zealand",
+  "zh": "弗朗西丝·霍奇金斯",
+  "title": "Frances Hodgkins",
+  "role": "新西兰画家",
+  "job": "New Zealand painter",
+  "work": "ink"
+ },
+ {
+  "region": "new-zealand",
+  "zh": "莱恩·莱",
+  "title": "Len Lye",
+  "role": "活动雕塑与电影艺术家",
+  "job": "kinetic sculptor and filmmaker",
+  "work": "film"
+ },
+ {
+  "region": "cangque",
+  "zh": "计成",
+  "title": "Ji Cheng (Ming dynasty)",
+  "role": "苏州园林设计者",
+  "job": "Chinese garden designer",
+  "work": "garden"
+ },
+ {
+  "region": "cangque",
+  "zh": "文震亨",
+  "title": "Wen Zhenheng",
+  "role": "苏州文人",
+  "job": "Suzhou writer on material culture",
+  "work": "plan"
+ },
+ {
+  "region": "cangque",
+  "zh": "王时敏",
+  "title": "Wang Shimin",
+  "role": "太仓山水画家",
+  "job": "Taicang landscape painter",
+  "work": "ink"
+ },
+ {
+  "region": "cangque",
+  "zh": "宋旭",
+  "title": "Song Xu",
+  "role": "明代山水画家",
+  "job": "Ming landscape painter",
+  "work": "silk"
+ },
+ {
+  "region": "cangque",
+  "zh": "王锡阐",
+  "title": "Wang Xichan",
+  "role": "清代天文学家",
+  "job": "Qing astronomer",
+  "work": "sight"
+ },
+ {
+  "region": "cangque",
+  "zh": "陈洪绶",
+  "title": "Chen Hongshou",
+  "role": "绍兴画家",
+  "job": "Shaoxing painter",
+  "work": "print"
+ },
+ {
+  "region": "cangque",
+  "zh": "黄易",
+  "title": "Huang Yi (Qing dynasty)",
+  "role": "金石学家",
+  "job": "epigrapher",
+  "work": "rubbing"
+ },
+ {
+  "region": "cangque",
+  "zh": "黄慎",
+  "title": "Huang Shen",
+  "role": "扬州画家",
+  "job": "Yangzhou painter",
+  "work": "light"
+ },
+ {
+  "region": "atlantis",
+  "zh": "珍妮·维尔普勒－鲍尔",
+  "title": "Jeanne Villepreux-Power",
+  "role": "在西西里研究海洋生物的博物学家",
+  "job": "naturalist who studied sea life in Sicily",
+  "work": "aquarium"
+ },
+ {
+  "region": "atlantis",
+  "zh": "菲利普·亨利·戈斯",
+  "title": "Philip Henry Gosse",
+  "role": "英国海洋博物学家",
+  "job": "British marine naturalist",
+  "work": "field"
+ },
+ {
+  "region": "atlantis",
+  "zh": "玛丽·迪尔温",
+  "title": "Mary Dillwyn",
+  "role": "威尔士摄影师",
+  "job": "Welsh photographer",
+  "work": "lens"
+ },
+ {
+  "region": "atlantis",
+  "zh": "尤金妮·克拉克",
+  "title": "Eugenie Clark",
+  "role": "美国鱼类学家",
+  "job": "American ichthyologist",
+  "work": "tracks"
+ },
+ {
+  "region": "atlantis",
+  "zh": "亨利·米尔恩－爱德华",
+  "title": "Henri Milne-Edwards",
+  "role": "法国动物学家",
+  "job": "French zoologist",
+  "work": "pot"
+ },
+ {
+  "region": "atlantis",
+  "zh": "玛丽·萨普",
+  "title": "Marie Tharp",
+  "role": "海底地形制图师",
+  "job": "ocean floor cartographer",
+  "work": "terrain"
+ },
+ {
+  "region": "atlantis",
+  "zh": "威廉·比比",
+  "title": "William Beebe",
+  "role": "深海观察者",
+  "job": "deep-sea observer",
+  "work": "light"
+ },
+ {
+  "region": "atlantis",
+  "zh": "艾伦·丘吉尔·森普尔",
+  "title": "Ellen Churchill Semple",
+  "role": "美国地理学家",
+  "job": "American geographer",
+  "work": "sight"
+ },
+ {
+  "region": "four-harbors",
+  "zh": "格蕾丝·达林",
+  "title": "Grace Darling",
+  "role": "英国朗斯通灯塔救援者",
+  "job": "Longstone Lighthouse rescuer in England",
+  "work": "lamps"
+ },
+ {
+  "region": "four-harbors",
+  "zh": "罗伯特·史蒂文森",
+  "title": "Robert Stevenson (civil engineer)",
+  "role": "苏格兰灯塔工程师",
+  "job": "Scottish lighthouse engineer",
+  "work": "signal"
+ },
+ {
+  "region": "four-harbors",
+  "zh": "艾达·刘易斯",
+  "title": "Ida Lewis (lighthouse keeper)",
+  "role": "美国灯塔看守人",
+  "job": "American lighthouse keeper",
+  "work": "lens"
+ },
+ {
+  "region": "four-harbors",
+  "zh": "乔治·帕克·比德尔",
+  "title": "George Parker Bidder",
+  "role": "英国土木工程师",
+  "job": "British civil engineer",
+  "work": "bridgework"
+ },
+ {
+  "region": "four-harbors",
+  "zh": "约翰·雷尼",
+  "title": "John Rennie the Elder",
+  "role": "苏格兰土木工程师",
+  "job": "Scottish civil engineer",
+  "work": "ramp"
+ },
+ {
+  "region": "four-harbors",
+  "zh": "托马斯·特尔福德",
+  "title": "Thomas Telford",
+  "role": "苏格兰工程师",
+  "job": "Scottish civil engineer",
+  "work": "plan"
+ },
+ {
+  "region": "four-harbors",
+  "zh": "威廉·杰索普",
+  "title": "William Jessop",
+  "role": "英国运河工程师",
+  "job": "British canal engineer",
+  "work": "gauge"
+ },
+ {
+  "region": "four-harbors",
+  "zh": "詹姆斯·沃克",
+  "title": "James Walker (engineer)",
+  "role": "苏格兰工程师",
+  "job": "Scottish civil engineer",
+  "work": "sight"
+ }
+]

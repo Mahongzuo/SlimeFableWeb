@@ -32,6 +32,8 @@ html.wc-theme .history-map-dialog{border-color:transparent;border-image-source:v
 .hm-card{min-height:48px;padding:7px 16px 12px;font-size:13px;justify-content:space-between}
 .hm-card strong,.hm-card small{display:block}.hm-card small{font-size:12px;color:var(--ink-2);margin-top:2px}
 .hm-card button{white-space:nowrap;min-width:72px;min-height:33px}
+.hm-card .hm-warp{background:linear-gradient(180deg,#ffe7a4,#e2b34a);color:#3d2b10;border-color:#a67c2d;font-weight:700}
+.hm-card .hm-warp-locked{background:#e6dfd2;color:#6e6558;border-color:#c9beab;font-weight:600}
 .hm-help{padding:18px;overflow:auto;line-height:1.7}.hm-help[hidden]{display:none}
 .with-help nav,.with-help .hm-sheet,.with-help .hm-filters,.with-help .hm-card{display:none}
 @media(max-width:590px),(max-height:465px){

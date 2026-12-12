@@ -1,3 +1,4 @@
+import {deckFaces,walkMesh} from './snow/receivers';
 import {bakeHeightField, HeightFieldData} from '../slime/height-field';
 import type {FluidVolume} from '../slime/world';
 export type SolidKind = 'solid' | 'filled' | null;
@@ -14,6 +15,7 @@ export interface RegionBake {x0: number; z0: number; w: number; h: number; groun
 export function bakeRegion(ctx: any, o: RegionBake): {height: HeightFieldData | null; triangles: number; meshes: number} {
   const T = ctx.THREE, data: number[] = [], filled: number[] = [], sheets: number[] = [], noCling: number[] = [], v = new T.Vector3(), m4 = new T.Matrix4();
   const x1 = o.x0 + o.w, z1 = o.z0 + o.h; let meshes = 0;
+  const decks:number[]=[];
   const root = o.root ?? ctx.scene; root.updateMatrixWorld(true);
   const push = (geometry: any, matrix: any, out: number[], sheet: boolean, nonClimbable: boolean) => {
     const pos = geometry.attributes.position, index = geometry.index, n = index?.count ?? pos.count;
@@ -33,11 +35,14 @@ export function bakeRegion(ctx: any, o: RegionBake): {height: HeightFieldData | 
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     if (mats.every((a: any) => a.transparent || a.depthWrite === false || a.colorWrite === false)) return;
     const out = kind === 'filled' ? filled : data, sheet = mats.some((a: any) => a.side === T.DoubleSide), nonClimbable = NO_CLING_PATH.test(path);
+    const first=out.length;
     if (m.isInstancedMesh) { for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, m4); push(m.geometry, m4.premultiply(m.matrixWorld), out, sheet, nonClimbable); } }
     else push(m.geometry, m.matrixWorld, out, sheet, nonClimbable);
+    if(walkMesh.test(m.name))for(let i=first;i<out.length;i++)decks.push(out[i]);
     meshes++;
   });
   if (!data.length && !filled.length) return {height: null, triangles: 0, meshes};
   const height = bakeHeightField(data, {x0: o.x0, z0: o.z0, size: o.w, sizeZ: o.h, cell: .1, clearance: .75, fluids: o.fluids, ground: o.ground, filled, sheets, noCling});
+  if(decks.length)deckFaces.set(height,decks);
   return {height, triangles: (data.length + filled.length) / 9, meshes};
 }

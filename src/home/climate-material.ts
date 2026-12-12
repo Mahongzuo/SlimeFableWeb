@@ -1,11 +1,12 @@
 // Shared uniforms keep streamed models, the build preview and native scenery in sync.
 export const surfaceClimate = {season:{value:0}, snow:{value:0}, wet:{value:0}};
-type Surface = 'terrain' | 'leaves' | 'structure';
+type Surface = 'terrain' | 'leaves' | 'structure' | 'model';
 const patched = new WeakSet<object>();
 
 export function climateMaterial(mat:any, surface:Surface) {
   if (patched.has(mat)) return mat;
   patched.add(mat);
+  const receives=surface==='terrain'||surface==='structure';
   const previous = mat.onBeforeCompile, key = mat.customProgramCacheKey();
   mat.onBeforeCompile = function(shader:any, renderer:any) {
     previous.call(this,shader,renderer);
@@ -23,7 +24,7 @@ export function climateMaterial(mat:any, surface:Surface) {
       float green=smoothstep(.005,.09,baseColor.g-baseColor.b)*smoothstep(-.035,.055,baseColor.g-baseColor.r);
       float fleck=.5+.5*sin(dot(climatePoint.xz,vec2(.63,.47))+sin(climatePoint.z*1.4));
       float lum=dot(baseColor,vec3(.26,.59,.15));
-      ${surface==='structure'?'':`
+      ${surface==='structure'||surface==='model'?'':`
       vec3 seasonal=baseColor*vec3(1.13,1.27,.91)+vec3(.022,.043,.009)*fleck;
       if(seasonIndex>.5)seasonal=baseColor*vec3(.63,.95,.78);
       if(seasonIndex>1.5){
@@ -48,10 +49,10 @@ export function climateMaterial(mat:any, surface:Surface) {
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.83,.61),petal*meadow*.68);
       }`:''}
       diffuseColor.rgb*=1.-surfaceWet*(.06+.15*upward);
-      float mantle=snowCover*upward*clamp(.75+fleck*.33,0.,1.);
+      float mantle=${receives?'snowCover*smoothstep(.30,.94,face.y/max(length(face),.000001))*clamp(.74+fleck*.26,0.,1.)':'0.'};
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.79,.88,.93),mantle*.94);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-      roughnessFactor=clamp(roughnessFactor*(1.-surfaceWet*.52)+snowCover*.14,.14,1.);`);
+      roughnessFactor=clamp(roughnessFactor*(1.-surfaceWet*.52)+${receives?'snowCover*.14':'0.'},.14,1.);`);
   };
   mat.customProgramCacheKey=()=>key+'-home-climate-'+surface;
   mat.needsUpdate=true;

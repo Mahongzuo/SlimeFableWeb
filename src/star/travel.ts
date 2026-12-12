@@ -174,7 +174,7 @@ export class StarTravel {
     this.panel.className = 'st-panel';
     this.ui.append(this.veil, this.hud, this.panel);
     document.body.append(this.ui);
-    ctx.starFrame = (dt: number) => {const rendered=this.frame(dt);if(rendered)ctx.updateCropBoost?.();return rendered};
+    ctx.starFrame = (dt: number) => {const rendered=this.frame(dt);if(rendered){ctx.updateCropBoost?.();ctx.journeyFrame?.(this.time,dt);}return rendered};
     window.addEventListener('keydown', (e) => this.key(e, true), true);
     window.addEventListener('keyup', (e) => this.key(e, false), true);
     window.addEventListener('blur', () => {
@@ -1358,7 +1358,7 @@ export class StarTravel {
       b = +this.down('KeyS') - +this.down('KeyW') + this.native.stick[1],
       co = Math.cos(this.yaw),
       si = Math.sin(this.yaw);
-    if (!landing && dt > 0 && !this.field?.fight.forms.combat.frozen)
+    if (!landing && dt > 0 && !this.field?.fight.forms.combat.frozen&&!(window as any).__game.wild?.dialog.open)
       w.step(
         dt,
         a * co + b * si,

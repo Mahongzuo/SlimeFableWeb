@@ -93,7 +93,7 @@ export class AtmosphereMotes {
           vec3 dayCol = mix(vec3(1.0, 0.96, 0.78), uSunColor * vec3(1.12, 1.02, 0.75), 0.55);
           vec3 nightCol = vec3(0.76, 0.94, 0.56);
           vec3 col = mix(nightCol, dayCol, smoothstep(0.12, 0.55, uDaylight));
-          float dayGain = 0.24 + 0.44 * vBacklit;
+          float dayGain = 0.20 + 0.72 * vBacklit;
           float nightGain = 0.38 * vTwinkle;
           float gain = mix(nightGain, dayGain * vTwinkle, smoothstep(0.12, 0.55, uDaylight));
           float alpha = soft * vAlpha * gain * uFade;
@@ -105,7 +105,7 @@ export class AtmosphereMotes {
 
     this.points = new THREE.Points(geo, this.mat);
     this.points.name = 'meadow-atmosphere-motes';
-    this.points.layers.set(1);
+    this.points.layers.set(3);
     this.points.frustumCulled = false;
   }
 

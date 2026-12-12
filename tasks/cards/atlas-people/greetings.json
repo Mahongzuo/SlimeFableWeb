@@ -1,0 +1,802 @@
+{
+ "hokusai": [
+  "我给富士山留了个很小的位置。你第一眼看到它了吗？",
+  "I left Fuji a small place in this view. Did you spot it at first glance?"
+ ],
+ "hiroshige": [
+  "如果只留下一段路，你会画出它通往哪里吗？",
+  "If you painted only a stretch of road, could you show where it leads?"
+ ],
+ "higashiyama-kaii": [
+  "先别急着画树。远山最浅的那层，你会用什么颜色？",
+  "Before painting the trees, what colour would you choose for the palest ridge?"
+ ],
+ "kurosawa": [
+  "借我你的视角。要拍这座山，你会先给观众看什么？",
+  "Lend me your eye. What would you show first in a shot of this mountain?"
+ ],
+ "tabei": [
+  "跟我走慢一点。在山上，找到下一步落脚处，比赶在前面更重要。",
+  "Walk with me a little more slowly. On a mountain, finding the next foothold matters more than being first."
+ ],
+ "umm-kulthum": [
+  "一句旋律再唱一次，你想听我把哪个音留得更久？",
+  "If I sing the phrase again, which note would you like me to hold?"
+ ],
+ "mahfouz": [
+  "坐吧。一条街上不同人的声音，往往就是一部小说的开头。",
+  "Sit down. The different voices on a street can be the beginning of a novel."
+ ],
+ "huda-sha-arawi": [
+  "如果能为自己的城市办一所学校，你希望谁都能走进去？",
+  "If you could open a school in your city, who should be able to walk through its doors?"
+ ],
+ "mahmoud-mokhtar": [
+  "绕到另一边看，石头里的姿态会变吗？",
+  "Walk around the stone. Does the gesture change from the other side?"
+ ],
+ "ahmed-zewail": [
+  "你眨眼的时间，在我的实验里已经非常漫长了。",
+  "A blink of your eye is already a very long time in my experiments."
+ ],
+ "bjork": [
+  "试着把风声当作一件乐器。你想用什么声音回应它？",
+  "Imagine the wind as an instrument. What sound would you use to answer it?"
+ ],
+ "halldor-laxness": [
+  "我们先给山坡上的那户人家起个名字，再来听他们的故事。",
+  "Let’s give the household on that slope a name, then listen to its story."
+ ],
+ "johannes-sveinsson-kjarval": [
+  "这块岩石里，你先看见一张脸，还是一片风景？",
+  "Do you see a face in this rock first, or a whole landscape?"
+ ],
+ "asgrimur-jonsson": [
+  "天快暗的时候，你觉得山背后会走出怎样的故事？",
+  "As the light fades, what kind of story might emerge from behind that ridge?"
+ ],
+ "anna-thorvaldsdottir": [
+  "听一会儿。一个几乎没变的长音，里面也可能有细小的运动。",
+  "Listen for a moment. A nearly constant tone can hold the smallest movements."
+ ],
+ "tomie-ohtake": [
+  "画布上这两块颜色之间，要留多远的空隙？",
+  "How much space would you leave between these two fields of colour?"
+ ],
+ "oscar-niemeyer": [
+  "我喜欢从一条曲线开始。你沿着它走，建筑会是什么样？",
+  "I like to begin with a curve. What would the building look like as you walk along it?"
+ ],
+ "antonio-carlos-jobim": [
+  "我们用脚步打一拍，再听听海岸的旋律会落在哪里。",
+  "Tap a beat with your feet. Where might a melody from the coast land?"
+ ],
+ "tarsila-do-amaral": [
+  "把眼前最醒目的颜色放大一些，你还认得这片地方吗？",
+  "Make the strongest colour a little larger. Do you still recognise this place?"
+ ],
+ "pixinguinha": [
+  "你来哼主旋律，我来想一段能在它旁边走动的声音。",
+  "Hum a melody for me. I’ll think of a line that can travel beside it."
+ ],
+ "john-wesley-powell": [
+  "从河面向上仰望，你想先记岩层，还是先画河道？",
+  "Looking up from river level, would you record the rock layers or draw the channel first?"
+ ],
+ "mary-colter": [
+  "看看脚边的石头。你会用哪一种，让房子看起来属于这片峡谷？",
+  "Look at the stone underfoot. Which would make a building feel at home in this canyon?"
+ ],
+ "emery-kolb": [
+  "如果只能带一台相机下河，你最想在哪段水流旁停下来？",
+  "With one camera on a river journey, where would you stop to take a picture?"
+ ],
+ "thomas-moran": [
+  "远处那层岩壁比近处淡了多少？这段距离就在颜色里。",
+  "How much paler is the distant cliff? That distance is already in the colour."
+ ],
+ "fred-kabotie": [
+  "看壁画请走近一些。你想从墙的一端开始，还是先找画里的人？",
+  "Come closer to a mural. Would you begin at the edge, or look for a figure first?"
+ ],
+ "tagore": [
+  "先听它像诗，再试着把同一句话唱出来。",
+  "First hear it as a poem. Then try singing the same words."
+ ],
+ "ravi-shankar": [
+  "琴弦停下后，仔细听，还有什么声音留在空气里？",
+  "Listen after the string is plucked. What sound remains in the air?"
+ ],
+ "satyajit-ray": [
+  "草丛动了一下。假如这是电影的开头，你想接什么画面？",
+  "The grass stirred. If that were the opening of a film, what shot would you follow it with?"
+ ],
+ "rukmini-devi-arundale": [
+  "看指尖之前，先看身体的重心落在哪里。",
+  "Before watching the fingertips, see where the dancer’s weight rests."
+ ],
+ "raman": [
+  "让光穿过一点东西再回来。你猜它还会和原来完全一样吗？",
+  "Let light pass through a material and return. Do you expect it to be exactly the same?"
+ ],
+ "j-rn-utzon": [
+  "从水岸移两步。你能看出这些屋顶是哪两片叠在一起吗？",
+  "Take two steps along the shore. Can you see which roof shells overlap?"
+ ],
+ "joan-sutherland": [
+  "试着把一句话唱得很快，仍让每个音都听得明白。",
+  "Try singing a quick phrase while keeping every note clear."
+ ],
+ "cathy-freeman": [
+  "如果还剩最后一个弯道，你会怎样留下冲刺的力量？",
+  "With one bend left, how would you save enough strength for the finish?"
+ ],
+ "albert-namatjira": [
+  "先画近处的树干，还是先铺远山的颜色？两种起手都值得试。",
+  "Would you start with the near tree trunk or the distant hills? Try looking both ways."
+ ],
+ "oodgeroo-noonuccal": [
+  "说一件你愿意用诗记住的事，可以很小，就在这片土地上。",
+  "Name something on this land you would remember in a poem. It can be small."
+ ],
+ "wangari-maathai": [
+  "种下第一棵树之后，你愿意邀谁一起来照料它？",
+  "After planting the first tree, whom would you invite to care for it?"
+ ],
+ "eliud-kipchoge": [
+  "不用抢第一步。你能在这条路上找到一个舒服的节拍吗？",
+  "No need to rush the first step. Can you find a comfortable rhythm on this path?"
+ ],
+ "ngugi-wa-thiong-o": [
+  "换一种语言讲同一个故事，你会先想起哪个词？",
+  "If you tell the same story in another language, which word comes to you first?"
+ ],
+ "louis-leakey": [
+  "先别拿起标本，记住它在土层中的位置。那也是线索。",
+  "Before lifting a specimen, note its position in the soil. That is evidence too."
+ ],
+ "tegla-loroupe": [
+  "我们并肩跑一段吧。比赛也可以是人们相遇的地方。",
+  "Run beside me for a little while. A race can be a place for people to meet."
+ ],
+ "zhan-tianyou": [
+  "山势这样陡，铁路要怎样找到一条能爬上去的路？",
+  "With a slope this steep, how would a railway find a way up?"
+ ],
+ "luo-zhewen": [
+  "先看旧砖怎样接在一起，再谈修缮。你发现了哪道接缝？",
+  "Before discussing repairs, look at how the old bricks meet. Which joint caught your eye?"
+ ],
+ "dong-yaohui": [
+  "别只看眼前的墙垛。沿山脊一直望去，你能找到下一个关口吗？",
+  "Look beyond these battlements. Can you follow the ridge to the next pass?"
+ ],
+ "shan-jixiang": [
+  "如果第一次来，你希望哪一处入口先告诉你这座建筑的故事？",
+  "On your first visit, which entrance would you want to introduce the building?"
+ ],
+ "cheng-dalin": [
+  "光正从侧面过来。这个时候，墙体的凹凸特别容易拍清楚。",
+  "Light is coming from the side. This is a good moment to photograph the relief of the wall."
+ ],
+ "monet": [
+  "别换地方。就从这里看，同一片水过一会儿会有另一种颜色。",
+  "Stay here. In a little while the very same water will have another colour."
+ ],
+ "morisot": [
+  "你看窗边那道光，它把人物和身后的花园连在一起了。",
+  "See the light by the window? It joins the figure to the garden beyond."
+ ],
+ "gustave-eiffel": [
+  "从基座向上数，哪些杆件在分担重量？",
+  "Trace the structure up from its base. Which members share the load?"
+ ],
+ "colette": [
+  "要写一个人，我也许先写她放下手套的那个瞬间。你呢？",
+  "To write a character, I might begin with the instant she puts down her gloves. Where would you start?"
+ ],
+ "josephine-baker": [
+  "台上的第一步就能逗笑观众。要不要看看舞台怎样和人说话？",
+  "A first step onstage can already make an audience smile. Shall we talk about stagecraft?"
+ ],
+ "vivaldi": [
+  "你来选一阵天气，我来想象它在小提琴上会发出什么声音。",
+  "Choose a kind of weather. I’ll imagine what it might sound like on a violin."
+ ],
+ "canaletto": [
+  "站在桥上，找一找两岸屋檐向远处汇合的地方。",
+  "From the bridge, find where the rooflines on either bank seem to meet."
+ ],
+ "rosalba-carriera": [
+  "用粉彩画脸时，一条柔和的边有时比清楚的线更重要。",
+  "In a pastel portrait a soft edge can matter more than a sharp line."
+ ],
+ "peggy-guggenheim": [
+  "如果把两件作品放到相邻的房间，你希望它们谈些什么？",
+  "If two works hung in neighbouring rooms, what conversation would you want them to have?"
+ ],
+ "carlo-scarpa": [
+  "手沿着扶手移动时，也是在读这栋建筑。你愿意从哪处细节看起？",
+  "A hand moving along a rail is reading the building too. Which detail shall we start with?"
+ ],
+ "martin-chambi": [
+  "镜头可以朝向遗址，也可以转向身边的人。你想先见谁？",
+  "A camera can face a ruin or turn to a person nearby. Whom would you like to meet first?"
+ ],
+ "maria-reiche": [
+  "从地面看像一条浅沟，从高处会看见什么？",
+  "It looks like a shallow groove from here. What might you see from above?"
+ ],
+ "chabuca-granda": [
+  "一座桥的名字、一条街的步伐，都可以成为歌曲的开头。",
+  "The name of a bridge or the rhythm of a street can begin a song."
+ ],
+ "jose-maria-arguedas": [
+  "有些话在克丘亚语里听起来，和用西班牙语说出来很不一样。",
+  "Some words sound different in Quechua than they do when spoken in Spanish."
+ ],
+ "susana-baca": [
+  "先拍出节奏，再让旋律走进来。你听到了哪一拍？",
+  "Clap the rhythm first, then let the melody enter. Which beat did you hear?"
+ ],
+ "johanna-spyri": [
+  "沿山路走来的孩子，最先会注意到什么？我们从她的眼睛往外看。",
+  "What would a child coming up the mountain path notice first? Let’s look through her eyes."
+ ],
+ "auguste-piccard": [
+  "如果把观察室挂在气球下，你最希望透过舷窗看见什么？",
+  "If your observation cabin hung beneath a balloon, what would you hope to see through its window?"
+ ],
+ "sophie-taeuber-arp": [
+  "同一个方格，可以织进布里，也可以变成舞台上的一步。",
+  "The same square can be woven into cloth or turned into a step onstage."
+ ],
+ "ferdinand-hodler": [
+  "看山脊的走势。你能在水面找到它的另一条线吗？",
+  "Follow the mountain ridge. Can you find its answering line in the water?"
+ ],
+ "erhard-loretan": [
+  "山顶可以等。先看天色和脚下的路线，再决定下一步。",
+  "The summit can wait. Read the sky and the route before deciding on the next step."
+ ],
+ "maria-callas": [
+  "唱出一句之前，我想先知道：这个人物此刻在想什么？",
+  "Before singing a phrase, I want to know what the character is thinking."
+ ],
+ "mikis-theodorakis": [
+  "你能让同一段节奏从一个人的脚步变成一群人的舞步吗？",
+  "Can you turn one person’s footsteps into a rhythm a whole group can dance?"
+ ],
+ "odysseas-elytis": [
+  "如果只用一个词写这里的光，你会选哪一个？",
+  "If you had just one word for this light, which would you choose?"
+ ],
+ "spyridon-marinatos": [
+  "从一片墙画、一只陶器，怎样慢慢拼出一座聚落？",
+  "How could a fragment of wall painting and a pot begin to reveal a settlement?"
+ ],
+ "nikolaos-gyzis": [
+  "看一个家庭场景时，你的目光会先落在哪个人身上？",
+  "In a painting of a family, which figure draws your eye first?"
+ ],
+ "ara-guler": [
+  "如果等一条船经过再按快门，这座城市的表情会有什么变化？",
+  "If we wait for a boat before releasing the shutter, how will the city’s expression change?"
+ ],
+ "sabiha-gokcen": [
+  "从空中看路口，它会成为一张全然不同的地图。",
+  "Seen from the air, a crossroads becomes a very different map."
+ ],
+ "orhan-pamuk": [
+  "记忆里的街道，和你今天走过的街道，有哪里不一样？",
+  "How does a street in memory differ from the one you walk today?"
+ ],
+ "as-k-veysel": [
+  "听琴弦为歌声留出的那一点空隙。你也可以在那儿呼吸。",
+  "Listen for the space the strings leave the voice. You can take a breath there too."
+ ],
+ "osman-hamdi-bey": [
+  "在博物馆里看一件出土物，你会先问它来自哪里，还是它怎样做成？",
+  "In a museum, would you first ask where a find came from or how it was made?"
+ ],
+ "frida-kahlo": [
+  "镜子已经摆好了。你先注意到了眉毛，还是眼神？",
+  "The mirror is ready. What did you notice first, the brows or the gaze?"
+ ],
+ "diego-rivera": [
+  "这面墙很长。你会让故事从左边走来，还是从人群中央开始？",
+  "This is a long wall. Should the story enter from the left, or begin in the middle of the crowd?"
+ ],
+ "graciela-iturbide": [
+  "拍一个人之前，先在她生活的地方多待一会儿。",
+  "Before making a portrait, spend some time in the place the person calls home."
+ ],
+ "luis-barragan": [
+  "从阴影走到亮墙前，看看颜色怎样改变了庭院的深浅。",
+  "Step out of shadow towards a bright wall. Watch colour change the depth of the courtyard."
+ ],
+ "amalia-hernandez": [
+  "让五个人沿不同方向登场，同一支舞会怎样展开？",
+  "Send five dancers onstage from different directions. How might their dance unfold?"
+ ],
+ "mei-lanfang": [
+  "看我的手走到哪里，眼神就要先到哪里。你想聊台上，还是聊台下？",
+  "Watch where my hand is going. My gaze must get there first. Shall we talk about the stage or life away from it?"
+ ],
+ "lao-she": [
+  "咱们在茶馆门口站一会儿，听听来往的人都怎么说话。",
+  "Stand by the teahouse door with me for a moment. Listen to the different ways people speak."
+ ],
+ "lin-huiyin": [
+  "这根柱子上面托着什么？先抬头，再把看到的接点画下来。",
+  "What rests on that column? Look up first, then sketch the joint you see."
+ ],
+ "liang-sicheng": [
+  "画一栋建筑的剖面，就像让它向我们打开一扇侧门。",
+  "Drawing a section is like opening a side door into a building."
+ ],
+ "shan-shiyuan": [
+  "你若想认识宫殿，不妨先看一扇常被略过的小门。",
+  "To get to know a palace, start with a small doorway people usually pass by."
+ ],
+ "zhang-ailing": [
+  "一条街最耐人寻味的时候，可能是有人刚刚关上窗。",
+  "A street can be most intriguing just after someone closes a window."
+ ],
+ "ruan-lingyu": [
+  "如果台词停下来，你能从我的眼睛里看出角色下一步想做什么吗？",
+  "If the dialogue falls silent, can you see in my eyes what the character wants to do next?"
+ ],
+ "zhou-xuan": [
+  "街上有人轻轻哼了一句。你猜，那会是哪一首歌的开头？",
+  "Someone in the street is humming. Can you guess what song is beginning?"
+ ],
+ "liu-haisu": [
+  "画室的门开着。今天你想观察光，还是想观察颜色？",
+  "The studio door is open. Would you rather study light today, or colour?"
+ ],
+ "zhou-xinfang": [
+  "同一句台词，走上三步再开口，意思也许就变了。",
+  "Take three steps before delivering the same line. Its meaning may change."
+ ],
+ "xian-xinghai": [
+  "如果让一整群人一起唱，第一句应该怎样把声音聚起来？",
+  "If a whole crowd is to sing together, how should the first phrase gather their voices?"
+ ],
+ "hongxian-nu": [
+  "这一句粤剧唱腔，要由呼吸领着走。你愿意先听哪一段？",
+  "Let the breath lead this Cantonese opera phrase. Which passage would you like to hear first?"
+ ],
+ "gao-jianfu": [
+  "把南方雨后的空气画进去，枝叶的边缘就不能都一样清晰。",
+  "To paint the air after a southern shower, vary the edges of the leaves."
+ ],
+ "gao-qifeng": [
+  "画鸟先别数羽毛。你看它正准备落下，还是要飞起来？",
+  "Don’t start by counting feathers. Is the bird about to land or take flight?"
+ ],
+ "zhong-nanshan": [
+  "做观察先把问题说清楚。你想从实验、记录，还是求学经历谈起？",
+  "Begin an observation with a clear question. Shall we talk about research, records or education?"
+ ],
+ "fu-baoshi": [
+  "雨里的山并没有消失。你看看，还有哪一道轮廓留着？",
+  "The mountains have not disappeared in the rain. Which outline can you still make out?"
+ ],
+ "yang-tingbao": [
+  "要了解这栋房子，跟一个第一次来的人一起走，比只看正面更有意思。",
+  "To understand a building, walk through it with a first-time visitor as well as looking at its façade."
+ ],
+ "wu-yifang": [
+  "一所大学可以改变哪些人的生活？我们从校门里走进去看看。",
+  "Whose lives can a university change? Let’s begin by stepping through its gates."
+ ],
+ "tao-xingzhi": [
+  "把要学的事带到生活里。身边这一片土地，本身就是课堂。",
+  "Bring learning into everyday life. The ground around us can be a classroom."
+ ],
+ "lu-yanzhi": [
+  "沿着台阶走，建筑的屋顶是一下子出现，还是慢慢抬起来的？",
+  "As you climb the steps, does the roof appear all at once, or gradually rise into view?"
+ ],
+ "li-qingzhao": [
+  "先停一停。泉边的风和船里的风，你觉得能写成同一句词吗？",
+  "Pause a moment. Would you use the same verse for wind by a spring and wind aboard a boat?"
+ ],
+ "xin-qiji": [
+  "写山河，也能写一盏灯、几声蛙。你想听哪一种声音？",
+  "A lyric can hold mountains and rivers, or a lamp and a few frogs. Which sound shall we follow?"
+ ],
+ "ji-xianlin": [
+  "你记得自己第一间教室的样子吗？提起济南，我也会想起读书的日子。",
+  "Do you remember your first classroom? Jinan brings back my own schooldays."
+ ],
+ "wang-jinmei": [
+  "从学校门口出发，城里的一条短路也能串起许多人的足迹。",
+  "Starting at a school gate, even a short city walk can connect many people’s stories."
+ ],
+ "li-kuchan": [
+  "画鹰要先看它站稳时的力量，不急着让它展翅。",
+  "Before painting an eagle in flight, watch how firmly it stands."
+ ],
+ "su-shi": [
+  "走在堤上看湖吧。若只顾着赏景，容易忘记湖水也需要照料。",
+  "Walk along the causeway with me. A beautiful lake needs looking after, too."
+ ],
+ "bai-juyi": [
+  "这一湖水，既在诗里，也在田里。你想先听灌溉还是听诗？",
+  "This lake belongs to poetry and to the fields. Shall we begin with irrigation or with verse?"
+ ],
+ "pan-tianshou": [
+  "一块大石头画在纸角，画面还能站得稳吗？",
+  "Could a composition stay balanced with a great rock in one corner?"
+ ],
+ "lin-fengmian": [
+  "换一支笔，再画同一条线。你觉得它的节奏变了吗？",
+  "Take a different brush to the same line. Does its rhythm change?"
+ ],
+ "huang-binhong": [
+  "墨很深的时候，也要让人看得出里面有山、有树、有路。",
+  "Even in deep ink, the viewer should find mountains, trees and paths."
+ ],
+ "lu-zuofu": [
+  "从江面看码头，山城的街路像是一级一级接上去的。",
+  "From a river landing, the hill city’s streets seem to climb one step at a time."
+ ],
+ "wu-guanzhong": [
+  "把屋顶之间弯弯曲曲的线找出来，山城的节奏就出现了。",
+  "Find the winding lines between rooftops and the hill city’s rhythm begins to appear."
+ ],
+ "xu-beihong": [
+  "画一匹马之前，先看腿怎么撑住身体。你愿意跟我从轮廓看起吗？",
+  "Before drawing a horse, study how the legs carry its weight. Shall we begin with the silhouette?"
+ ],
+ "zhang-daqian": [
+  "有时可以先让墨在纸上流动，再顺着它显出的山势往下画。",
+  "Sometimes I let ink travel first, then follow the mountains that appear in it."
+ ],
+ "shi-guangnan": [
+  "你若替山城写一段旋律，会从江水的速度，还是山路的起伏开始？",
+  "In a melody for this hill city, would you start with the river’s pace or the rise and fall of the roads?"
+ ],
+ "yuan-geng": [
+  "看这片海岸。你想先从码头谈起，还是从来到这里的人谈起？",
+  "Look at the shore. Shall we begin with the harbour, or with the people who came here?"
+ ],
+ "chen-xiangbo": [
+  "同一题材，隔着几十年再画一次，会留下哪些细小变化？",
+  "What small changes might appear if the same subject were painted again decades later?"
+ ],
+ "guan-shanyue": [
+  "画作交到城市手里，就能让后来的人一遍遍来看。你想先看哪一幅？",
+  "Once paintings enter a city collection, people can return to them. Which would you look at first?"
+ ],
+ "meng-jianmin": [
+  "设计入口时，我想先跟着第一次来的人走一遍。",
+  "When designing an entrance, I like to imagine walking it as a first-time visitor."
+ ],
+ "lang-lang": [
+  "先不用琴键。用手指在空气里找一找乐句的重音。",
+  "We don’t need the keys just yet. Try finding the accent of a phrase with your fingers in the air."
+ ],
+ "faraday": [
+  "这段看不见的变化，你愿意用什么实验把它找出来？",
+  "What experiment would you use to reveal a change you cannot see?"
+ ],
+ "ada-lovelace": [
+  "先把步骤写清楚。假如这一行要重复十次，你会怎样告诉机器？",
+  "Set out the steps. If one line must repeat ten times, how would you tell the machine?"
+ ],
+ "hadid": [
+  "如果让屋顶像水面起伏，人走在下面会看见什么？",
+  "If a roof rises and falls like water, what will a person walking beneath it see?"
+ ],
+ "vivienne-westwood": [
+  "换一个衣领，整件衣服的性格就可能变了。你要试哪一种剪裁？",
+  "A different collar can change a whole garment’s character. Which cut would you try?"
+ ],
+ "chaplin": [
+  "手杖先停，脚却多走半步。这时候你已经知道角色在想什么了吗？",
+  "The cane stops and the feet go half a step further. Can you already tell what the character is thinking?"
+ ],
+ "gaudi": [
+  "抬头看柱子。它让你想起树干，还是几条在空中相遇的路？",
+  "Look up at the columns. Do you see tree trunks, or paths meeting overhead?"
+ ],
+ "paco-de-lucia": [
+  "你给我一个节拍，我来试试能在它上面走多远。",
+  "Give me a pulse and I’ll see how far a phrase can travel over it."
+ ],
+ "montserrat-caballe": [
+  "先把气息留住。声音越轻的时候，旋律越要站得稳。",
+  "Keep the breath steady. The quieter the sound, the more firmly a melody must stand."
+ ],
+ "santiago-ramon-y-cajal": [
+  "我把显微镜里看到的分枝画下来。你能顺着一条线找到它的来处吗？",
+  "I draw the branches I see through the microscope. Can you trace a line back to where it starts?"
+ ],
+ "joaquin-sorolla": [
+  "水面亮起来的时候，阴影会变成什么颜色？我们一起看。",
+  "When the water brightens, what colour do the shadows become? Let’s look."
+ ],
+ "fatima-mernissi": [
+  "要了解一座城，你最想先听见谁的经历？",
+  "To understand a city, whose experience would you want to hear first?"
+ ],
+ "chaibia-talal": [
+  "先挑一块你喜欢的亮色，再看看它旁边该放哪一种。",
+  "Choose a bright colour you like. Now consider which colour belongs beside it."
+ ],
+ "nawal-el-moutawakel": [
+  "跨过最后一栏后，还要向前跑。你能把节奏保持到终点吗？",
+  "There is still running to do after the final hurdle. Can you carry the rhythm to the line?"
+ ],
+ "mohamed-melehi": [
+  "这条波浪线如果再转一次弯，整幅画的重心会落在哪里？",
+  "If this wave makes one more turn, where will the balance of the painting move?"
+ ],
+ "tahar-ben-jelloun": [
+  "同一个人回到旧街时，为什么会讲出和离开时不同的故事？",
+  "Why might someone returning to an old street tell a different story from the one they left with?"
+ ],
+ "edvard-grieg": [
+  "山谷会把声音送回来。你想用什么乐器跟它说第一句话？",
+  "The valley sends sound back. Which instrument would you choose to greet it?"
+ ],
+ "harriet-backer": [
+  "从窗边到房间深处，光线走过了几种颜色？",
+  "How many colours does light pass through on its way from a window into a room?"
+ ],
+ "nansen": [
+  "如果船被冰层围住，你希望船身怎样回应压力？",
+  "If ice closes around a ship, how would you want the hull to respond?"
+ ],
+ "sonja-henie": [
+  "转身的诀窍从起步开始。想先看足尖，还是看肩膀？",
+  "A turn begins with the first push. Would you watch the toe or the shoulders?"
+ ],
+ "thor-heyerdahl": [
+  "如果把木筏推入海中，洋流会把它带到哪里？",
+  "If you push a raft out to sea, where might the currents take it?"
+ ],
+ "hassan-sharif": [
+  "拿一根普通的绳子，重复缠绕。什么时候你开始把它看作一件作品？",
+  "Take an ordinary cord and wrap it repeatedly. At what point does it become a work to you?"
+ ],
+ "mohammed-kazem": [
+  "告诉我你在地图上的位置，再告诉我站在这里的感觉。两者一样吗？",
+  "Tell me your position on the map, then describe standing here. Are they the same?"
+ ],
+ "najat-makki": [
+  "看到两块相邻的颜色时，先说哪一种让你想停留。",
+  "When two colours meet, tell me which one makes you linger."
+ ],
+ "abdul-qader-al-rais": [
+  "门、船和海岸能组成风景，也能化为几个简单的形。你先看见什么？",
+  "Doors, boats and shorelines can make a landscape or become simple shapes. Which do you see first?"
+ ],
+ "nujoom-al-ghanem": [
+  "如果要用一段电影留住今天，你会把镜头交给谁？",
+  "If a film were to preserve today, whose hands would you put the camera in?"
+ ],
+ "silpa-bhirasri": [
+  "绕雕像走一圈。哪一步让你发现刚才看不见的表情？",
+  "Walk around a sculpture. At which step does an expression come into view?"
+ ],
+ "thawan-duchanee": [
+  "这片暗色里还有几种深浅？不要急着把它们看成同一种黑。",
+  "How many tones can you find in this dark area? Give them time to separate."
+ ],
+ "chalermchai-kositpipat": [
+  "白色表面遇到阳光以后，细小的纹饰会投下怎样的阴影？",
+  "What shadows might fine ornament cast when sunlight strikes a white surface?"
+ ],
+ "apichatpong-weerasethakul": [
+  "如果树林的声音先出现，画面晚一点才来，你会想象到什么？",
+  "If the forest is heard before it is seen, what image appears in your mind?"
+ ],
+ "ratchanok-intanon": [
+  "打完这一拍，我的脚已经在准备下一拍了。你留意到了吗？",
+  "As one shot finishes, my feet are preparing the next. Did you notice?"
+ ],
+ "raden-saleh": [
+  "画同一片天空，换一个地方观看，你的颜色也会跟着变。",
+  "Paint the same sky from a different place and your colours may change with it."
+ ],
+ "affandi": [
+  "如果不用笔，直接让颜料落在画布上，你会怎样带着线条往前走？",
+  "If you put paint straight on the canvas, how would you lead the line onward?"
+ ],
+ "kartini": [
+  "用一封信说出你希望改变的事。你会在第一行写下什么？",
+  "Write a letter about something you hope to change. What goes in the first line?"
+ ],
+ "anggun": [
+  "一首歌换一种语言演唱，哪些情绪能跟着旋律一起走？",
+  "When a song changes language, which feelings travel with its melody?"
+ ],
+ "susi-susanti": [
+  "让球落在同一处，挥拍的速度却可以很不一样。你想先看哪一种？",
+  "A shuttle can land in the same spot after very different strokes. Which would you like to see?"
+ ],
+ "edmund-hillary": [
+  "上山时，一条绳子连接着两个人。你觉得同行最重要的是什么？",
+  "On a climb, a rope joins two people. What matters most in a partner?"
+ ],
+ "jean-batten": [
+  "把一段很长的航程拆开看，下一处能降落的地方在哪里？",
+  "Break a long flight into stages. Where could we land next?"
+ ],
+ "rita-angus": [
+  "一间小站房为什么会让人记住整片山谷？看看它周围的留白。",
+  "Why might one small station make a valley memorable? Look at the space around it."
+ ],
+ "kiri-te-kanawa": [
+  "一个长音唱出去，怎样让剧场最后一排也听见句子的意思？",
+  "How can a held note carry the sense of a phrase to the last row?"
+ ],
+ "apirana-ngata": [
+  "保存一首歌，也要记得是谁唱的、在什么地方唱的。",
+  "To preserve a song, remember who sang it and where it was sung."
+ ],
+ "fitzgerald": [
+  "先听贝斯走两个小节，再跟我哼一句。词想不起来，就用一个音节试试。",
+  "Listen to the bass for two bars, then sing a line with me. If the words escape you, try a syllable."
+ ],
+ "edward-hopper": [
+  "你看那扇亮窗。要是把屋里的人移开一步，这幅画就会讲另一个故事。",
+  "Look at that lit window. Move the person inside one step and the painting tells a different story."
+ ],
+ "james-baldwin": [
+  "在哈莱姆走一段路吧。街上有人说话时，先听听他在哪个字上停住。",
+  "Walk a block through Harlem with me. When somebody speaks, listen for the word that makes them pause."
+ ],
+ "jane-jacobs": [
+  "这扇店门开着，楼上有人探头，孩子刚跑过。你已经遇见了这条街的几位看守人。",
+  "The shop door is open, someone is leaning out upstairs, and a child just ran past. You have met some of this street's guardians."
+ ],
+ "martha-graham": [
+  "把手放在肋骨上，感受这一口气。舞步可以从这么小的地方开始。",
+  "Put a hand on your ribs and feel that breath. A dance can begin with a movement that small."
+ ],
+ "gwendolyn-brooks": [
+  "在街角等一分钟。有人鞋子进水了，有人笑出声，这些都值得写进诗里。",
+  "Wait on the corner a minute. Somebody has a wet shoe, somebody laughs aloud. Both belong in a poem."
+ ],
+ "louis-sullivan": [
+  "从人行道上抬头看。商店、办公室和屋顶各有各的用处，你能在外墙上读出来吗？",
+  "Look up from the sidewalk. The shop, offices and roof each have a purpose. Can you read those uses in the façade?"
+ ],
+ "jane-addams": [
+  "进来一起坐吧。想知道街坊缺什么，桌旁该给住在这里的人留个座位。",
+  "Come and sit with us. To learn what a neighborhood needs, save a seat at the table for someone who lives here."
+ ],
+ "muddy-waters": [
+  "给我一个慢拍，别急着填满它。吉他那一声拖音得有地方落下。",
+  "Give me a slow beat and leave some space. That sliding guitar note needs somewhere to land."
+ ],
+ "michael-jordan": [
+  "你守左边，我运球。先观察我肩膀转向哪里，再决定什么时候迈步。",
+  "Guard the left and I'll dribble. Watch which way my shoulder turns before you take a step."
+ ],
+ "gloria-estefan": [
+  "先拍拍手，让这个节奏跑起来。等副歌回来，你也能唱。",
+  "Clap along and set the rhythm moving. By the time the chorus comes back, you'll be able to sing it."
+ ],
+ "marjory-stoneman-douglas": [
+  "蹲低一点看草茎。有时候水一直在走，你站着却看不见。",
+  "Crouch down and look at the grass stems. Sometimes the water is moving even when you can't see it standing up."
+ ],
+ "julia-tuttle": [
+  "来河边看看。这座城的故事，从水路、土地和人们怎样抵达这里说起。",
+  "Come down to the river. Start the city's story with its waterways, the land and how people reached it."
+ ],
+ "morris-lapidus": [
+  "试试沿弧线走进大厅。等你转身看见海的时候，建筑已经替你安排了一次出场。",
+  "Follow the curve into the lobby. By the time you turn and see the sea, the building has given you an entrance."
+ ],
+ "dana-a-dorsey": [
+  "看看这一排门牌。一块地可以盖房子，一个街区要靠许多人的生意和日子撑起来。",
+  "Look at that row of addresses. A plot can hold a house. It takes many people's businesses and daily lives to sustain a neighborhood."
+ ],
+ "louis-armstrong": [
+  "你先拍四下，我用号子回你。留神最后那个音，它可能比你想的要晚一点。",
+  "Clap four beats and I'll answer on the horn. Listen for the last note. It may come a little later than you expect."
+ ],
+ "sidney-bechet": [
+  "听那一条高高的旋律，别把它淹在合奏里。下一句换你来接。",
+  "Listen for that high melody and give it room above the ensemble. You can answer the next phrase."
+ ],
+ "mahalia-jackson": [
+  "我们把第一句放轻一点。等大家一起吸气的时候，你就知道歌什么时候往上走了。",
+  "Let's sing the first line softly. When everyone draws breath together, you'll feel when the song is about to rise."
+ ],
+ "leah-chase": [
+  "这锅先别急着端。拿个勺子尝尝，再看看桌旁还有谁没有坐下。",
+  "Give the pot another moment. Take a spoon and taste it, then check who still needs a seat at the table."
+ ],
+ "jelly-roll-morton": [
+  "左手先稳住，右手才有胆量绕远路。靠近点听这两个节奏怎么碰在一起。",
+  "Keep the left hand steady so the right can take the long way round. Come closer and hear where those rhythms meet."
+ ],
+ "liberace": [
+  "这盏烛台放得正好。你坐近一些，钢琴上最轻的几个音才听得清。",
+  "The candelabrum sits nicely there. Move a little closer so you can hear the quietest notes on the piano."
+ ],
+ "sammy-davis-jr": [
+  "你听见鞋跟那一下了吗？乐队还没进来，台上的节拍已经开始了。",
+  "Did you hear that heel strike? The band hasn't come in yet, and the rhythm onstage has already begun."
+ ],
+ "pancho-gonzales": [
+  "把球抛高一点。你要先找到舒服的击球点，球速才能跟上。",
+  "Toss the ball a little higher. Find a comfortable point of contact and the speed will follow."
+ ],
+ "andre-agassi": [
+  "回发球时盯着对手抛球的手。等球飞过网再作决定，就已经少了一步。",
+  "On the return, watch the hand that tosses the ball. If you wait until it crosses the net, you've lost a step."
+ ],
+ "wayne-newton": [
+  "后排的朋友也得听清第一句。来，帮我听听从台口传过去的声音。",
+  "The back row deserves to hear the first line too. Come and listen with me to how the voice travels from the stage."
+ ],
+ "anna-may-wong": [
+  "镜头再靠近一点，我就只动眼睛。银幕上的一个停顿，有时比一句台词更长。",
+  "Bring the camera a little closer and I'll move only my eyes. A pause on screen can last longer than a line."
+ ],
+ "ray-eames": [
+  "把这两片材料放到窗边。弯起来试坐一次，我们再来讨论它的形状。",
+  "Take those pieces of material over to the window. Let's bend them and try sitting before we discuss the shape."
+ ],
+ "paul-revere-williams": [
+  "从门厅走到窗前看看。同一间屋子，从坐着的高度看，会有另一番景象。",
+  "Walk from the entry to the window. The same room looks different from the height of someone sitting down."
+ ],
+ "fred-astaire": [
+  "鞋尖轻一点，再试一遍。让人只顾着看舞，忘了去数你排练过多少次。",
+  "A little lighter on the toe. Try it again. Give them a dance that makes them forget to count the rehearsals."
+ ],
+ "edwin-c-krupp": [
+  "等天色再暗一些，你挑一颗星。我们先用肉眼在天空里找到它，再把望远镜转过去。",
+  "When it gets darker, pick a star. Let's find it with our eyes before turning the telescope toward it."
+ ],
+ "ruth-asawa": [
+  "隔着这圈金属丝看看里面的那一层。空气也能是雕塑的一部分。",
+  "Look through that loop of wire at the layer inside. Air can be part of a sculpture too."
+ ],
+ "ansel-adams": [
+  "先把取景框里的暗部看清。等云挪开几寸，这张照片就得换一种办法拍了。",
+  "Read the shadows in the frame first. When that cloud moves a few inches, the picture will call for a different exposure."
+ ],
+ "lawrence-ferlinghetti": [
+  "进书店翻开一页，念出声来。街上的人说不定会把下一句接走。",
+  "Open a book in the shop and read a page aloud. Someone on the street may carry off the next line."
+ ],
+ "julia-morgan": [
+  "伸手摸摸这根梁，再走到窗边。计算要站得住，房间也要让人愿意留下。",
+  "Feel this beam and then walk over to the window. The calculations must hold, and people must want to stay in the room."
+ ],
+ "wayne-wang": [
+  "在唐人街这道门外把机器停一下。听完里面的对话，再决定镜头要跟谁进去。",
+  "Pause the camera outside this Chinatown doorway. Hear the conversation inside before deciding whom the shot should follow."
+ ],
+ "jimi-hendrix": [
+  "把一个音留久一点，听听它绕着音箱怎样变色。现在再碰下一根弦。",
+  "Hold one note a little longer and hear its color shift around the amplifier. Now touch the next string."
+ ],
+ "quincy-jones": [
+  "先让铜管吹一次，再把弦乐加进来。你听，旋律没变，整间屋子的感觉却变了。",
+  "Let the brass play it once, then bring in the strings. The melody is the same, but the room feels different."
+ ],
+ "betty-bowen": [
+  "进工作室看看吧。你要是喜欢角落里的那幅画，就亲自告诉画它的人。",
+  "Come into the studio. If that painting in the corner stops you, tell the person who made it."
+ ],
+ "george-tsutakawa": [
+  "在水边站一会儿。等水滴从青铜上滑下来，你才看得到这件雕塑的另一种线条。",
+  "Stand by the water a moment. When the drops slide down the bronze, you'll see another line in the sculpture."
+ ],
+ "dale-chihuly": [
+  "绕到玻璃的另一边看。同一块颜色，朝着天光和背着天光会有两种深浅。",
+  "Walk round to the far side of the glass. The very same color changes depth when you turn it toward the sky."
+ ]
+}

@@ -1,3 +1,4 @@
+import {dressAsset} from '../art/living/finish';
 import * as T from 'three';
 import {GLTFLoader, type GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {clone as cloneSkeleton} from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -15,6 +16,7 @@ export class MarineModels {
     const cached = this.cache.get(name);
     if (cached) return cached;
     const pending: Promise<GLTF> = this.loader.loadAsync(new URL('ocean/models/' + name + '.glb', document.baseURI).href).then(asset => {
+        if(name==='fish')dressAsset(asset.scene,'scales');
         const resources = new Set<{dispose(): void}>();
         asset.scene.traverse(node => {
           if (!(node instanceof T.Mesh)) return;

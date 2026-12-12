@@ -2,6 +2,7 @@ import {addPhrases} from './locale';
 
 /** Building dock: catalog names, descriptions, blocks, brushes, and placement messages. */
 addPhrases({
+  '自由建房':'Design a home','自建住宅':'Custom residence','改建与装修':'Remodel','复制住宅':'Copy house',
   '田园鸡舍': 'Meadow coop',
   '住六只鸡。首次互动领取幼鸡、种子和谷粮，可磨粮、孵蛋、出栏。': 'Houses six chickens. The first visit gives chicks, seeds, and grain. Grind feed, hatch eggs, and send birds out.',
   '自由配菜、控火与装盘。靠近按 F 或点提示。': 'Mix ingredients, tend the fire, and plate the dish. Press F or tap the prompt.',

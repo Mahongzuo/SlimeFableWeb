@@ -785,7 +785,7 @@ function startDodge(){
  if(cdScale<1&&clock-dodge.started<dodgeTiming.cooldown)dodge.started=-Infinity;
  if(!dodge.begin(clock,dodgeDirection(actor.keys,actor.yaw,actor.forward)))return;
  if(!ship)actor.dodgeMotion=[0,0,0]; // Let a click between Alt and the next simulation tick buffer its follow-up.
- audio.playAction('dodge');actor.dodgePose(0);echoIndex=0;
+ echoes.remember();audio.playAction('dodge');actor.dodgePose(0);echoIndex=0;
 }
 
 function input(event:KeyboardEvent){
@@ -808,7 +808,7 @@ function contact(time:number,id:number,damage:number){
   const eGain=Math.round(18*(ship?1:rpgBuild.energyGainScale(style.rank)));
   actor.skills.addEnergy(eGain);
   audio.playPerfectDodge();
-  if(echoes.reduced.matches)echoes.capture(true);
+  echoes.reveal();
   floats.spawn([actor.position[0],actor.position[1]+1.25,actor.position[2]],'✨ 完美闪避 · 反击就绪!','reaction','#8ef5ff');
   if(!ship){
    if(style.registerEvent('perfectDodge'))audio.playRankUp(style.tier);

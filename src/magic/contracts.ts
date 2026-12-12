@@ -27,6 +27,7 @@ export interface IslandMagicPlant {
 }
 
 export interface IslandMagicSite {
+  breeze?(x:number,z:number):void;
   bed(x:number,z:number):number|undefined;
   plantsNear(x:number,z:number,radius:number):IslandMagicPlant[];
   paintPlant(id:string,burn:number,frost:number,broken?:boolean):void;

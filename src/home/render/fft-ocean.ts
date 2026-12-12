@@ -1,3 +1,5 @@
+import {BreakerSpray} from '../islands/glass/spray';
+import {COAST_GLSL,nearestCoast,surfTable} from '../islands/glass/surf';
 import {marineHorizon} from './marine-horizon';
 import {OCEAN_CAUSTICS_GLSL} from './ocean-light';
 import {islandBed, type SeaIsland} from '../voyage-islands';
@@ -100,7 +102,8 @@ export function sampleOceanWaveAt(
   islandDistance = Infinity,
 ): OceanWaveSample {
   const {shoreDist} = sampleIslandSDFCPU(sdf, x, z);
-  const shoreDamp = smoothstepCPU(-0.5, 16.0, Math.min(shoreDist,islandDistance));
+  const distance=Math.min(shoreDist,islandDistance);
+  const shoreDamp = smoothstepCPU(-0.5, 16.0, distance);
   const windScale = 0.72 + 0.52 * clamp01(windNorm);
   // One-step fixed-point inversion compensates for horizontal Gerstner crest shift
   const p0 = evalGerstnerRaw(x, z, time, windScale, shoreDamp);
@@ -108,6 +111,15 @@ export function sampleOceanWaveAt(
   if(sailing){
     const chop=voyageChop(x,z,time), amount=windScale*(.20+.80*shoreDamp);
     p1.dy+=chop.height*amount;p1.dhdx+=chop.slopeX*amount;p1.dhdz+=chop.slopeZ*amount;p1.vy+=chop.velocity*amount;
+  }
+  // Shoaling pulse. Match the waterline and its time derivative to the incoming crest.
+  if(distance>-.4&&distance<13){
+    const g=.124*x-.079*z+.71*time+Math.sin(.23*x+.13*z);
+    const phase=distance*.71+time*1.86+.64*(1+Math.sin(g))+.54;
+    const amp=.145*windScale*smoothstepCPU(-.4,2.7,distance)*(1-smoothstepCPU(4,13,distance));
+    const h=Math.sin(phase);
+    p1.dy+=amp*(h+.23*h*h);
+    p1.vy+=amp*(1+.46*h)*Math.cos(phase)*(1.86+.4544*Math.cos(g));
   }
   const invLen = 1 / Math.hypot(p1.dhdx, 1, p1.dhdz);
   return {
@@ -123,6 +135,12 @@ export function sampleOceanWaveAt(
 // Both stages sample the same world-space spectrum. Geometry resolves waves
 // against ring spacing; lighting resolves them against a pixel's footprint.
 const SWELL_GLSL = `
+float incoming(vec2 p,float d,float t,float wind){
+  if(d<=-.4||d>=13.)return 0.;
+  float g=dot(p,vec2(.124,-.079))+.71*t+sin(dot(p,vec2(.23,.13)));
+  float h=sin(d*.71+t*1.86+.64*(1.+sin(g))+.54);
+  return .145*wind*smoothstep(-.4,2.7,d)*(1.-smoothstep(4.,13.,d))*(h+.23*h*h);
+}
 vec3 oceanSwell(vec2 p, float time, float wind, float shore, float span, out vec2 slope) {
   vec3 disp = vec3(0.);
   slope = vec2(0.);
@@ -394,6 +412,7 @@ interface FFTCascade {
 
 // One table lookup per vertex / fragment. Each streamed 384 m cell has at most one island.
 const OFFSHORE_GLSL = `
+${COAST_GLSL}
 uniform vec4 uIslands[25];
 uniform vec2 uIslandOrigin;
 vec3 islandShelf(vec2 p){
@@ -447,13 +466,14 @@ void main() {
   vec2 sdfUV = (world.xz - uIslandBounds.xy) * uIslandBounds.zw;
   float inBounds = step(0.002, sdfUV.x) * step(sdfUV.x, 0.998) * step(0.002, sdfUV.y) * step(sdfUV.y, 0.998);
   vec4 sdf = inBounds > 0.5 ? texture2D(tIslandSDF, sdfUV) : vec4(120.0, -15.0, 120.0, 0.0);
-  sdf.x=min(sdf.x,islandShelf(world.xz).x);
+  sdf.x=min(sdf.x,min(fixedShore(world.xz),islandShelf(world.xz).x));
   float shoreDamp = smoothstep(-0.5, 16.0, sdf.x);
   float farFade = 1.0 - smoothstep(450.0, 1800.0, dist);
 
   // The dense inner rings use the buoyancy spectrum; coarser rings shed unresolved displacement.
   vec2 unusedSlope;
   world += farFade * oceanSwell(vWaveCoord, uTime, uWindScale, shoreDamp, ringSpacing, unusedSlope);
+  world.y+=incoming(world.xz,sdf.x,uTime,uWindScale)*(1.-smoothstep(1.7,4.4,ringSpacing));
   if(uWakeOn>.5){
     float chop=voyageChopAt(world.xz,uTime).x*uWindScale*(.2+.8*shoreDamp)*farFade;
     world.y+=chop+voyageHeight(voyageField(world.xz));
@@ -519,7 +539,15 @@ void main() {
   // Same 15..120 m regional slope as offshoreDepth(), anchored at the edge texel.
   sdf.y -= 105. * (smoothstep(100.,1000.,sdf.x) - smoothstep(100.,1000.,edgeShore));
   vec3 bathymetry=islandShelf(vWorldPos.xz);
-  sdf.x=min(sdf.x,bathymetry.x);
+  float fixedDist=fixedShore(vWorldPos.xz);
+  sdf.x=min(sdf.x,min(fixedDist,bathymetry.x));
+  if(uCoastRow.z>.5 && fixedDist<120.){
+    float reefDepth=max(0.,(uCoastRow.z>1.5?.26:.185)*fixedDist);
+    float bank=length((vWorldPos.xz-uFixedCoast.xy-vec2(25.,119.))*vec2(.88,1.));
+    float shelf=1.-smoothstep(16.,32.,bank);
+    bathymetry.y=mix(reefDepth,min(reefDepth,5.9+.005*bank*bank),shelf);
+    bathymetry.z=max(shelf,1.-smoothstep(46.,76.,fixedDist));
+  }
   // Inland river and lake own their area; the sea never overlaps them
   if (inBounds > 0.5 && sdf.z < -0.15) discard;
 
@@ -558,6 +586,12 @@ void main() {
         * (.045 + .060 * uStorminess) * nearField;
   slope *= mix(0.55, 1.0, smoothstep(0.0, 10.0, sdf.x));
   slope /= 1.0 + vDist * 0.0025;
+  // Recover the shore-facing gradient, including irregular headlands, from screen derivatives.
+  float pulse=incoming(vWorldPos.xz,sdf.x,uTime,uWindScale);
+  vec2 tx=dFdx(vWorldPos.xz),tz=dFdy(vWorldPos.xz);
+  float det=tx.x*tz.y-tx.y*tz.x;
+  vec2 grad=dFdx(pulse)*vec2(tz.y,-tz.x)+dFdy(pulse)*vec2(-tx.y,tx.x);
+  if(abs(det)>1.e-8)slope-=clamp(grad/det,vec2(-.23),vec2(.23))*(1.-smoothstep(.4,1.7,footprint));
   float swimmerCrest = 0.0;
   if(vDist<90.0)swimmerCrest=contactRipples(vWorldPos.xz,uWaterTime,slope);
   vec4 wake = voyageField(vWorldPos.xz);
@@ -691,8 +725,8 @@ void main() {
   // Group the broad swell into the same jade lights and blue shadows as the harbor water.
   float waveLight = smoothstep(-.12, .22, waveCrest + dot(swellSlope, L.xz) * .48);
   waveLight = mix(.5, waveLight, crestContrast);
-  vec3 shelf = mix(vec3(.022,.24,.25), vec3(.065,.45,.36), waveLight);
-  vec3 offshore = mix(vec3(.012,.089,.135), vec3(.029,.22,.235), waveLight);
+  vec3 shelf = mix(vec3(.019,.141,.186), vec3(.061,.335,.329), waveLight);
+  vec3 offshore = mix(vec3(.009,.042,.093), vec3(.025,.139,.201), waveLight);
   vec3 paintedBody = mix(shelf, offshore, pelagic) * light * (1.0 - .36 * uStorminess);
   body = mix(body, paintedBody, mix(.53,.85,pelagic));
   body += vec3(.022,.092,.073) * faceLight * crestContrast * uSunColor * light;
@@ -701,6 +735,9 @@ void main() {
   // local sand. Its silhouette should disappear into the water's scattering.
   bed=mix(bed,body,shelfWeight*smoothstep(2.,10.,depth));
   vec3 refr = bed * trans + body * (1.0 - trans);
+  // Cool Atlantic-blue scatter beyond the clear shallows.
+  float cobalt=smoothstep(.18,4.8,depth);
+  refr=mix(refr,paintedBody*vec3(.82,.75,.99),cobalt*.56);
 
   // Light through wave crests
   float back = pow(max(dot(V, -L + N * 0.45), 0.0), 3.5);
@@ -721,7 +758,7 @@ void main() {
   float wakeRough=clamp(.58*wake.r+.25*wake.g,0.,.8);
   F *= 1.-wakeRough*.6;
   // Keep reflected clouds visible while allowing the local water palette to show at grazing angles.
-  vec3 col = mix(refr, refl, F * .76);
+  vec3 col = mix(refr, refl, min(.93,F*.88+.052*localRefl*(1.-wakeRough)));
   if(pelagic>.01){
     // Sky-facing facets pick up the horizon, opposing facets retain the deeper water colour.
     float facing=clamp(dot(N,normalize(vec3(-L.x,.32,-L.z))),0.,1.);
@@ -780,6 +817,34 @@ void main() {
   float crestBand = smoothstep(0.0, 0.055, front) * (1.0 - smoothstep(0.055, 0.20, front)) * surfBreak;
   float trailVeil = smoothstep(0.06, 0.16, front) * (1.0 - smoothstep(0.16, 0.40, front)) * 0.18 * surfBreak;
   float surf = (crestBand * smoothstep(0.24, 0.72, laceMask + crestBand * 0.16) + trailVeil * laceMask * smoothstep(0.42, 0.82, fizz)) * surfZone;
+  // Incoming groups steepen in the shoals. Flow stretches the broken crest back into lace.
+  float shoreReach=1.-smoothstep(.65,4.5+2.2*uStorminess,abs(sdf.x));
+  if(shoreReach>.0){
+    vec2 p=vWorldPos.xz;
+    float group=.5+.5*sin(dot(p,vec2(.124,-.079))+.71*uTime+sin(dot(p,vec2(.23,.13))));
+    vec2 current=p*.047+vec2(.008,.013)*uTime;
+    vec2 drift=texture2D(tFoam,current).gr-.5;
+    vec2 curl=texture2D(tFoam,mat2(.71,.71,-.71,.71)*p*.105+drift*.22-vec2(.016,.043)*uTime).gr-.5;
+    float phase=sdf.x*.71+uTime*1.86+1.28*group+.54+2.3*drift.x+1.1*curl.y+.46*(soft-.5);
+    float breaker=smoothstep(.67,.98,sin(phase)+.38*(wispy-.48));
+    float wash=smoothstep(.38,.91,sin(phase-1.05)+.38*(soft-.45));
+    float froth=smoothstep(.18,.88,.49*filament+.56*fizz+.21*group);
+    float impact=shoreReach*(.54+.46*group)*(.78+.22*uWindScale);
+    vec2 backwash=vWorldPos.xz*.205+vec2(.018,.073)*uTime+vec2(group,wash)*.14;
+    float ribbon=texture2D(tOceanFoam,backwash+vec2(soft,fizz)*.04).r;
+    float web=smoothstep(.27,.73,.55*wispy+.5*ribbon+.31*filament);
+    float bubbles=drift.y*.64+curl.x*.63+curl.y*.36+(soft-.5)*.58+(fizz-.5)*.34;
+    float coverage=smoothstep(.015,.25,bubbles+.20*breaker+.055*wash-.105);
+    float strands=1.-smoothstep(.013,.076,abs(bubbles+.07-.14*wash));
+    float holes=smoothstep(.28,.64,.54*soft+.31*foamB.g+.15*fizz+.55*curl.y);
+    float torn=.26+.58*holes+.22*strands;
+    // A crest interrupts the existing lace. Only thin strands linger on the retreat.
+    float lip=breaker*(coverage*(.37+.59*web+.34*froth)*torn+.34*strands);
+    float residue=wash*(.32*strands+.14*coverage*web);
+    surf=max(surf,impact*(lip+residue));
+    col*=mix(vec3(1.),vec3(.53,.67,.88),impact*(.32*breaker+.14*wash));
+    col=mix(col,vec3(.15,.37,.42)*light,impact*wash*.21);
+  }
   float lap = 0.012 * sin(uTime * 1.5 + soft * 6.283);
   float edgeW = 1.0 - smoothstep(0.0, 0.10 + lap, depth);
   float thinLine = (1.0 - smoothstep(0.0, 0.024, depth)) * smoothstep(0.24, 0.66, laceMask + 0.18);
@@ -788,12 +853,14 @@ void main() {
 
   // Offshore whitecaps driven by steep fine-scale crests & broken into crisp filaments (no large blurred blobs)
   float steepGate = smoothstep(0.20, 0.54, length(slope));
-  float caps = smoothstep(0.76, 0.98, crest) * steepGate * laceMask * 0.36;
+  float caps = smoothstep(0.48, 0.92, crest) * steepGate * laceMask * 0.56;
   float windCap = smoothstep(0.24, 0.44, waveCrest) * steepGate * (0.08 + 0.34 * uStorminess) * nearField * smoothstep(0.44, 0.84, filament);
   float foam = clamp((max(surf, contact * 1.05) + caps) * uFoamStrength * (0.48 + 0.68 * laceMask) + windCap, 0.0, 1.0)
     * (1.0 - smoothstep(140.0, 480.0, vDist));
   vec3 foamCol = mix(vec3(0.78, 0.88, 0.96), vec3(0.92, 0.97, 0.94), uDaylight) * light + uSunColor * max(L.y, 0.0) * 0.10 * uDaylight;
-  col = mix(col, foamCol, max(foam * 0.82, smoothstep(.012,.24,swimmerCrest)*.66));
+  float aeration=smoothstep(.26,.71,soft*.55+fizz*.28+foamB.g*.17);
+  foamCol*=vec3(.84,.94,1.07)*(.83+.34*aeration);
+  col = mix(col, foamCol, max(foam * (.62+.29*aeration), smoothstep(.017,.32,swimmerCrest)*(.12+.37*aeration+.18*laceMask)));
   if(wake.r+wake.g>.003){
     // Two scales of cellular edges and drifting noise make thin webs around clear bubble interiors.
     vec2 flow=vWorldPos.xz+vec2(.09,-.05)*uTime+slope*.17;
@@ -803,7 +870,7 @@ void main() {
     vec2 small=texture2D(tFoam,mat2(.78,.63,-.63,.78)*flow*.26+large.y*.035).rg;
     vec2 fine=texture2D(tFoam,flow*.58+small.y*.09).rg;
     float web=.34*large.r+.47*small.r+.19*fine.r;
-    float threshold=mix(1.0,.14,clamp(wake.r*(.57+.77*large.g),0.,1.));
+    float threshold=mix(1.0,.14,clamp(wake.r*(.67+.81*large.g),0.,1.));
     float laceCover=smoothstep(threshold-.12,threshold+.14,web);
     float thickFoam=smoothstep(.73,1.,wake.r+small.y*.18)*(.32+.54*small.y);
     float coverage=clamp(max(laceCover,thickFoam)*smoothstep(.025,.28,wake.r),0.,.95);
@@ -814,6 +881,22 @@ void main() {
     col=mix(col,froth,coverage);
   }
 
+  if(uCoastRow.z==1. && uDaylight<.7){
+    vec2 quay=vWorldPos.xz-uFixedCoast.xy;
+    if(abs(quay.x)<53.&&abs(quay.y-94.)<46.){
+      vec3 ray=reflect(-V,N);
+      float glow=0.;
+      for(int i=0;i<6;i++){
+        float z=i<2?70.:i<4?85.:104.;
+        vec3 fromLight=vec3(quay.x-(i%2==0?5.58:-5.58),i<2?-5.98:-4.76,quay.y-z);
+        float align=max(0.,dot(ray,-normalize(fromLight)));
+        glow+=(pow(align,104.)*1.84+.18*pow(align,18.))/(1.+.009*dot(fromLight,fromLight));
+      }
+      float night=1.-smoothstep(.04,.7,uDaylight);
+      float mask=1.-smoothstep(28.,45.,max(abs(quay.x),abs(quay.y-94.)));
+      col+=night*mask*(glow*vec3(1.,.49,.145)+vec3(.008,.021,.042)*(.56+2.*abs(N.x)));
+    }
+  }
   col *= mix(.85, 1., cloudSun);
 
   if(vDist>650.){
@@ -863,6 +946,7 @@ function buildRadialOceanGeometry(angularSegs = 180, radialRings = 110, maxRadiu
 }
 
 export class OceanSystem implements OceanRenderHook {
+  private readonly breakers:BreakerSpray;
   readonly mesh: THREE.Mesh;
   readonly material: THREE.ShaderMaterial;
 
@@ -992,6 +1076,7 @@ export class OceanSystem implements OceanRenderHook {
         tNorm0: {value: this.dummyTex},
         tNorm1: {value: this.dummyTex},
         tIslandSDF: {value: sdf.texture},
+        tFixedCoast:{value:surfTable()},uFixedCoast:{value:new THREE.Vector4(0,0,0,0)},uCoastRow:{value:new THREE.Vector4()},
         uIslands:{value:Array.from({length:25},()=>new THREE.Vector4(0,0,0,0))},uIslandOrigin:{value:new THREE.Vector2()},
         uIslandBounds: {value: sdf.bounds.clone()},
         uAbsorbRGB: {value: new THREE.Vector3(params.oceanAbsorbR, params.oceanAbsorbG, params.oceanAbsorbB)},
@@ -1010,6 +1095,7 @@ export class OceanSystem implements OceanRenderHook {
     this.mesh.frustumCulled = false;
     // Water layer: drawn by the main camera only, first among transparents (see HomeRenderPipeline)
     this.mesh.layers.set(WATER_LAYER);
+    this.breakers=new BreakerSpray(this.mesh);
     this.mesh.renderOrder = -20;
 
     if (this.supportsFloatRT) {
@@ -1042,7 +1128,7 @@ export class OceanSystem implements OceanRenderHook {
   sampleWave(x: number, z: number, time = this.lastTime): OceanWaveSample {
     const i=this.offshore.get(Math.floor(x/384)+','+Math.floor(z/384));
     const shore=i?(SEA_LEVEL-islandBed(i,x,z))*i.r/(i.kind===1?7:3.6):Infinity;
-    return sampleOceanWaveAt(x, z, time, this.lastWindNorm, this.sdfData, !!this.voyageWake, shore);
+    return sampleOceanWaveAt(x, z, time, this.lastWindNorm, this.sdfData, !!this.voyageWake, Math.min(shore,nearestCoast(x,z)));
   }
 
   /** Returns true when world (x, z) lies in exterior ocean water (outside owned land rects). */
@@ -1220,6 +1306,14 @@ export class OceanSystem implements OceanRenderHook {
 
   syncCameraAndEnv(camera: THREE.PerspectiveCamera, sunColor: THREE.Color, daylight: number, storminess: number, cloudCover: number) {
     const u = this.material.uniforms;
+    this.breakers.sync(camera.position,this.lastTime,daylight,u.uWindScale.value,(x,z)=>{
+      const local=sampleIslandSDFCPU(this.sdfData,x,z);
+      if(local.dBox<0)return -1;
+      const island=this.offshore.get(Math.floor(x/384)+','+Math.floor(z/384));
+      const small=island?(SEA_LEVEL-islandBed(island,x,z))*island.r/(island.kind===1?7:3.6):Infinity;
+      return Math.min(small,local.shoreDist,nearestCoast(x,z));
+    });
+    nearestCoast(camera.position.x,camera.position.z,u.uFixedCoast.value,u.uCoastRow.value);
     u.uCamCenter.value.set(camera.position.x, 0, camera.position.z);
     u.uSunColor.value.copy(sunColor);
     u.uDaylight.value = daylight;
@@ -1228,6 +1322,8 @@ export class OceanSystem implements OceanRenderHook {
   }
 
   dispose() {
+    this.breakers.dispose();
+    this.material.uniforms.tFixedCoast.value.dispose();
     this.endVoyageWake();
     this.disposeCascades();
     this.causticsMap.dispose();

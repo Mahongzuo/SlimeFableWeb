@@ -1,5 +1,6 @@
+import { court } from './courts';
 /** Assemble bevelled architectural sections and batch static faces by material. */
-export function sculpture(T: any, m: any, n: number, crest = 'star') {
+export function sculpture(T: any, m: any, n: number, crest = 'star', main = true) {
   const base = new T.Group(),
     dial = new T.Group(),
     heart = new T.Group();
@@ -230,7 +231,7 @@ export function sculpture(T: any, m: any, n: number, crest = 'star') {
           [1.76, 3.21, z + 0.046 * Math.sign(z)],
         ],
         0.012,
-        m.rune,
+        m.gold,
       );
       star(wing, 1.29, 1.94, z + 0.06 * Math.sign(z), 0.18, 0.083, m.gold).rotation.z = -0.53;
     }
@@ -250,7 +251,7 @@ export function sculpture(T: any, m: any, n: number, crest = 'star') {
       0.05,
       m.gold,
     );
-    star(wing, 0.72, 2.32, 0, 0.19, 0.078, m.rune);
+    star(wing, 0.72, 2.32, 0, 0.19, 0.078, m.gold);
   }
   // Regional finials are modelled on both faces, so their silhouette survives a fly-by.
   for (const side of [-1, 1]) {
@@ -349,7 +350,7 @@ export function sculpture(T: any, m: any, n: number, crest = 'star') {
               [0, -0.27, 0],
             ],
             0.014,
-            m.rune,
+            m.enamel,
           );
     } else if (crest === 'meander') {
       line(
@@ -388,7 +389,7 @@ export function sculpture(T: any, m: any, n: number, crest = 'star') {
     }
   }
   star(base, 0, 6.03, 0, 0.55, 0.24, m.gold);
-  star(base, 0, 6.03, 0.05, 0.36, 0.12, m.rune);
+  star(base, 0, 6.03, 0.05, 0.36, 0.12, m.enamel);
   for (const side of [-1, 1])
     line(
       base,
@@ -463,6 +464,7 @@ export function sculpture(T: any, m: any, n: number, crest = 'star') {
       add(group, g, mat);
     }
   }
+  court(T, base, m, main);
   batch(base);
   batch(dial);
   batch(heart);

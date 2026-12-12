@@ -10,32 +10,32 @@ export default [
   {
     "key": "view-1",
     "kind": "poi",
-    "zh": "沿途风景 1",
-    "en": "Scenic stop 1",
+    "zh": "长堤柳色",
+    "en": "Willow causeway",
     "x": 1418,
     "z": 128
   },
   {
     "key": "view-2",
     "kind": "poi",
-    "zh": "沿途风景 2",
-    "en": "Scenic stop 2",
+    "zh": "水阔云低",
+    "en": "Open water",
     "x": 1395,
     "z": 285
   },
   {
     "key": "view-3",
     "kind": "poi",
-    "zh": "沿途风景 3",
-    "en": "Scenic stop 3",
+    "zh": "湖岸远帆",
+    "en": "Far sails",
     "x": 1390,
     "z": 480
   },
   {
     "key": "view-4",
     "kind": "poi",
-    "zh": "沿途风景 4",
-    "en": "Scenic stop 4",
+    "zh": "西湖烟波",
+    "en": "West Lake haze",
     "x": 1780,
     "z": -306
   }

@@ -1,5 +1,8 @@
+import {specialties} from '../../content/atlas-goods';
 import {days} from '../../content/registry';
 import {people} from '../../content/people';
+import {atlasProfiles} from '../../content/people/atlas';
+import {workers} from '../../content/workshops';
 import type {SaveData} from '../game/save-codec';
 import {ecologyCatalog, ecologySeen} from '../home/ecology/catalog';
 import {MARINE_SPECIES} from '../home/ocean-life';
@@ -11,7 +14,10 @@ import {ensureHome} from './state';
 import {addHomeXp} from './unlocks';
 
 import {minerals,animals} from '../star/species';
-export type CodexCategoryId = 'space'|'aliens'
+import {species as wildSpecies} from '../invasion/book';
+import {l as wildLabel} from '../invasion/species';
+export type CodexCategoryId = 'wild'|'space'|'aliens'
+  | 'specialty'
   | 'souvenirs'
   | 'people'
   | 'ecology'
@@ -77,7 +83,7 @@ export function codexOverview(save: SaveData) {
   const souvenirTotal = Math.max(webChapters.length, souvenirFound);
 
   const peopleFound = Object.keys(life.people?.known ?? {}).length;
-  const peopleTotal = people.length;
+  const peopleTotal = people.length + atlasProfiles.filter(p=>!p.old).length + workers.length;
 
   const ecologyFound = ecologyCatalog.filter(s => ecologySeen(life, s)).length;
   const ecologyTotal = ecologyCatalog.length;
@@ -95,6 +101,7 @@ export function codexOverview(save: SaveData) {
 
   const foodItems = Object.values(ITEMS).filter(i => i.kind === 'food');
   const foodFound = foodItems.filter(i => !!life.dex[i.id]).length;
+  const specialtyFound = specialties.filter(p=>life.dex[p.id]).length;
 
   const artisanItems = Object.values(ITEMS).filter(i => i.kind === 'artisan');
   const artisanFound = artisanItems.filter(i => !!life.dex[i.id]).length;
@@ -108,8 +115,11 @@ export function codexOverview(save: SaveData) {
   const relicItems = Object.values(ITEMS).filter(i => i.kind === 'relic');
   const relicFound = relicItems.filter(i => !!life.dex[i.id]).length;
 
+  const wildFound=wildSpecies.filter(id=>life.invasion?.pages[id]).length;
   const categories: CodexCategorySummary[] = [
+    ...(wildFound?[{id:'wild' as const,name:wildLabel('万灵图鉴','Bestiary'),icon:'✧',found:wildFound,total:wildSpecies.length,percent:pct(wildFound,wildSpecies.length)}]:[]),
     ...([['space','星球采集物',minerals],['aliens','星球生物',animals]] as const).map(([id,name,list])=>{const found=list.filter(e=>life.dex[e.id]).length;return {id,name,icon:'✦',found,total:list.length,percent:pct(found,list.length)}}),
+    {id:'specialty',name:'五卷风物',icon:'🍽',found:specialtyFound,total:specialties.length,percent:pct(specialtyFound,specialties.length)},
     {id: 'souvenirs', name: '史书纪念品', icon: '📜', found: souvenirFound, total: souvenirTotal, percent: pct(souvenirFound, souvenirTotal)},
     {id: 'people', name: '历史人物', icon: '🧭', found: peopleFound, total: peopleTotal, percent: pct(peopleFound, peopleTotal)},
     {id: 'ecology', name: '群岛生态', icon: '🌿', found: ecologyFound, total: ecologyTotal, percent: pct(ecologyFound, ecologyTotal)},

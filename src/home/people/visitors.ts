@@ -10,7 +10,13 @@ import type {SlimeCharacter} from '../../slime/character';
 import type {Interactable} from '../../zones/types';
 import type {OceanAdventure} from '../ocean-adventure';
 import {deckHeight} from '../voyage-ship';
-import {islandSlots,islandSlotNames} from './locations';
+import {islandSlots,islandSlotNames,mapRegion,type OuterId} from './locations';
+import {WorkshopField} from '../../workshops/field';
+import {outerGround} from '../../workshops/placement';
+import {gardenView} from '../../workshops/view';
+import {islandWorksites} from '../../../content/workshops/routes';
+import {activity,areaCast,outerAreas} from '../../../content/workshops';
+import {tr as l} from '../../world-atlas/core/catalog';
 import type {MapMarker} from './map';
 import {createPersonModel} from './model';
 import {PeoplePanel} from './panel';
@@ -28,6 +34,8 @@ export class HistoryVisitors{
   readonly panel:PeoplePanel;
   private actors=new Map<string,Actor>();
   private visits:Visit[]=[];private dayCheck=0;
+  workshops?:WorkshopField;
+  private workSpot?:Interactable;
   private buildBudget=0;
   private rod?:CompanionRod;
   private place=new T.Vector3();
@@ -161,6 +169,16 @@ export class HistoryVisitors{
   update(t:number,dt:number,visible:boolean){
     this.dayCheck-=dt;if(this.dayCheck<=0&&!this.panel.open){this.refreshDay();this.dayCheck=5;}
     const book=journal(this.host.life),p=this.host.slime.position,following=book.following;
+    const region=visible?mapRegion(p):'home';
+    if(this.workshops?.area!==region){
+      this.workshops?.dispose();this.workshops=undefined;
+      if(region!=='home'&&region!=='sea'&&region!=='crystal-palace'&&region!=='cliff-house'){
+        const occupied=this.visits.filter(v=>v.island===region).map(v=>this.position(v));
+        const ground=outerGround(region,this.host.slime.world,occupied,this.host.life.home?.placed);
+        this.workshops=new WorkshopField(region,this.host.scene,this.host.life,this.panel,ground,true,pos=>gardenView(this.host.slime.ctx,pos));
+      }
+    }
+    this.workSpot=this.workshops?.update(p,t);
     if(this.previousFollower!==following){this.trail=[];this.stopSwing();this.previousFollower=following;}
     if(!visible){for(const a of this.actors.values())a.model.group.visible=false;this.shadows.visible=false;this.shadows.count=0;return;}
     const wanted=new Set<string>();
@@ -218,11 +236,24 @@ export class HistoryVisitors{
         position:g?[g.position.x,g.position.y,g.position.z]:this.position(v),radius:2.5,detail:islandSlotNames[v.island][v.slot]};
     });
     if(book.following){const g=this.actors.get(book.following)?.model.group;if(g)markers.push({id:'companion-'+book.following,label:personById.get(book.following)!.name,kind:'companion',position:[g.position.x,g.position.y,g.position.z]});}
+    if(this.workshops){const field=this.workshops;for(const marker of field.markers()){
+      const e=field.entries.find(v=>v.p.key===marker.key)!;
+      markers.push({id:marker.key,label:marker.label,position:e.pos,kind:e.slot<0?(marker.known?'known':'unknown'):'activity',island:field.area as OuterId,radius:2});
+    }}
+    for(const id of outerAreas){
+      if(id===this.workshops?.area)continue;
+      const region=id as OuterId;
+      areaCast(region).forEach((worker,i)=>{
+        const [zh,en]=activity(worker).title;
+        markers.push({id:'local-work-'+id+'-'+i+'-1',label:l(zh,en),position:islandWorksites[id]?.[i]?.[0]??islandSlots[region][i],kind:'activity',island:region,radius:3});
+      });
+    }
     return markers;
   }
   spots():Interactable[]{
     const spots:Interactable[]=[];
     if(this.host.swing.rider||this.panel.open)return spots;
+    if(this.workSpot)spots.push(this.workSpot);
     for(const [id,a] of this.actors){
       const g=a.model.group;if(!g.visible)continue;
       const p=personById.get(id)!;

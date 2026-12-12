@@ -4,10 +4,12 @@ dist/
 release/
 *.tsbuildinfo
 # local QA output (screenshots, reports, logs, promo masters)
+/.cache/
 qa/shots/
 qa/evidence/
 qa/*.json
 qa/classic-promo/
+qa/promo/
 tasks/reports/
 *.log
 __pycache__/

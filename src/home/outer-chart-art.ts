@@ -28,8 +28,10 @@ function nauticalChart(){
     const islands=[
       {x:.48,y:.56,s:1.04,label:'凝露港',seed:0},
       {x:.52,y:.24,s:1.19,label:'沧阙岛',seed:1},
-      {x:.75,y:.52,s:1.04,label:'亚特兰蒂斯',seed:2},
-      {x:.27,y:.69,s:1.08,label:'四津岛',seed:3},
+      {x:.76,y:.24,s:.86,label:'水晶宫岛',seed:4},
+      {x:.34,y:.72,s:.90,label:'悬崖城堡岛',seed:5},
+      {x:.75,y:.61,s:1.04,label:'亚特兰蒂斯',seed:2},
+      {x:.24,y:.46,s:1.08,label:'四津岛',seed:3},
     ];
     g.setLineDash([7,8]);g.strokeStyle='#f1d594a0';g.lineWidth=2;
     for(const island of islands.slice(1)){

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type {SlimeCharacter} from '../slime/character';
 import type {SkillDef, SkillSlot} from '../slime/skills';
 import type {Vec} from '../slime/types';
-import type {MagicEnvironment} from './environment';
+import {MagicEnvironment, type DistrictMagic} from './environment';
 import {OriginalEffects} from './original-effects.js';
 import {MagicScreen} from './screen';
 import {drawSpellResources, waitForSpellDraws} from './prepare';
@@ -15,6 +15,33 @@ const asVec = (p: THREE.Vector3) => p.toArray() as Vec;
 export class MagicRuntime {
   private fx?: OriginalEffects;
   private environment?: MagicEnvironment;
+  private district?:{home?:MagicEnvironment; id:string; ctx:any; onImpact?:(center:Vec, def:SkillDef, radius:number)=>void};
+  private states=new Map<string,DistrictMagic>();
+  enterDistrict(id:string,ctx:any,onImpact?:(center:Vec,def:SkillDef,radius:number)=>void){
+    this.cancel();
+    const home=this.environment;
+    if(home)home.group.visible=false;
+    this.district={home,id,ctx,onImpact};
+    this.environment=new MagicEnvironment(this.actor,ctx,this.states.get(id));
+    this.started=this.states.has(id);
+    if(this.fx)this.fx.env=this.environment;
+  }
+  leaveDistrict(){
+    const district=this.district;
+    if(!district)return;
+    this.cancel();
+    const state=this.environment?.districtState();
+    if(state&&(state.cells.length||state.plants.length))this.states.set(district.id,state);
+    else this.states.delete(district.id);
+    this.environment?.dispose();
+    this.environment=district.home;
+    if(this.environment)this.environment.group.visible=true;
+    if(this.fx)this.fx.env=this.environment;
+    this.started=!!this.environment;
+    this.district=undefined;
+  }
+  get districtEffects(){return this.fx?.root}
+  resetDistricts(){this.states.clear()}
   private readonly screen: MagicScreen;
   private readonly light = new THREE.PointLight(0xffffff, 0, 0, 2);
   private prepared?: Promise<void>;
@@ -140,9 +167,14 @@ export class MagicRuntime {
     if (def.element === 0) {
       this.skipTimeUp = true;
       this.setTime('frozen');
-      this.actor.magicHit(asVec(this.center), {...def, feedbackBeat:'pulse'});
+      this.pulseHit( {...def, feedbackBeat:'pulse'});
     }
     return def.element !== 3;
+  }
+  private pulseHit(def:SkillDef) {
+    const center=asVec(this.center);
+    this.actor.magicHit(center,def);
+    this.district?.onImpact?.(center,def,def.radius);
   }
   skillImpact(position: Vec, def: SkillDef) {
     if (!this.environment || this.timeMode !== 'idle') return;
@@ -211,6 +243,21 @@ export class MagicRuntime {
         this.actor.scenery.contact(hit.point,hit.direction,this.ult.element,true);
         if(previous)break;
         previous=point.clone();
+      }
+    }
+    const impact=this.district?.onImpact;
+    if(impact){
+      // Only sample the visible stroke. A solid surface stops the ray before the far pavement.
+      const sample=new THREE.Vector2(),far=new THREE.Vector3(),eye=asVec(camera.position);
+      const limit=camera.position.distanceTo(this.tip)+reach;
+      let previous:Vec|undefined;
+      for(let i=0;i<=16;i++){
+        ray.setFromCamera(sample.lerpVectors(this.cutStart,end,i/16),camera);
+        const point=this.actor.world.cast(eye,asVec(ray.ray.at(limit,far)),.01)?.point;
+        if(!point||far.fromArray(point).distanceTo(this.tip)>reach)continue;
+        if(previous&&far.distanceTo(new THREE.Vector3(...previous))<.85)continue;
+        impact(point,this.ult,.18);
+        previous=point;
       }
     }
     this.environment?.cut(plane,this.tip,reach,withinStroke);
@@ -290,7 +337,7 @@ export class MagicRuntime {
         this.pulseCount++;
         this.environment?.apply('smash',this.center,def.radius,.85);
         this.environment?.apply('fire',this.center,def.radius,1.4);
-        this.actor.magicHit(asVec(this.center),def);
+        this.pulseHit(def);
         this.ult = undefined;
       }
       return;
@@ -302,7 +349,7 @@ export class MagicRuntime {
         if (!wind) {
           this.environment?.apply('burst',this.center,4,1);
           if (this.collapseDamage>0)
-            this.actor.magicHit(asVec(this.center),{...def, damage:this.collapseDamage, feedbackBeat:'finish'});
+            this.pulseHit({...def, damage:this.collapseDamage, feedbackBeat:'finish'});
         }
         this.ult = undefined;
       }
@@ -323,7 +370,7 @@ export class MagicRuntime {
         // Set aside part of each earned black-hole tick for the visible collapse, including early releases.
         const reserve=wind?0:Math.floor(damage*.35);
         this.collapseDamage+=reserve;
-        this.actor.magicHit(asVec(this.center),{...def, damage:damage-reserve,
+        this.pulseHit({...def, damage:damage-reserve,
           feedbackBeat:wind&&this.pulseCount+1===hits?'finish':'pulse'});
         this.pulseCount++; this.pulse = .5;
       }
@@ -345,6 +392,7 @@ export class MagicRuntime {
   }
   endExploration() {
     this.cancel();
+    if(this.district)return; // Boarding suspends casting without ending the atlas visit.
     this.environment?.dispose();
     this.environment = undefined;
     if (this.fx) this.fx.env = undefined;

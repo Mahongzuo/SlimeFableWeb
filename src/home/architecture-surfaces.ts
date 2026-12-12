@@ -150,7 +150,7 @@ export function homeSurfaceMaterial(surface: HomeSurface, color: number, options
   const material = new T.MeshStandardMaterial({color, side, vertexColors, map: finish ? architectureMap(T, finish) : null});
   material.userData.sharedHomeSurface = true;
   applyHomeSurface(material, surface, mapping);
-  if (weather) climateMaterial(material, 'structure');
+  if (weather) climateMaterial(material, surface==='clay'||surface==='thatch'||surface==='plaster'?'structure':'model');
   materials.set(key, material);
   return material;
 }
@@ -219,6 +219,7 @@ export function finishLandscapeMaterial(asset: string, material: T.MeshStandardM
   if (surface) {
     applyHomeSurface(material, surface, material.map ? 'uv' : surface === 'paint' || surface === 'timber' ? 'vertical' : 'face',
       material.vertexColors && !material.map ? architectureMasks[asset] : '');
+    climateMaterial(material,'structure');
   } else if (mask && material.vertexColors && !material.map) {
     applyHomeSurface(material, 'bark', 'vertical', mask);
   } else if (rockAssets.has(asset)) {

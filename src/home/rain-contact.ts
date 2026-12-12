@@ -32,7 +32,7 @@ export function gardenRain(scene: T.Scene, camera: T.PerspectiveCamera, U: any,
     fragmentShader:`varying float vAlpha;void main(){if(vAlpha<.01)discard;gl_FragColor=vec4(.80,.91,.98,vAlpha);}`,
   });
   const rain=new T.LineSegments(streakGeo,streakMat);
-  rain.name='garden-rain-contacts';rain.layers.set(1);rain.frustumCulled=false;scene.add(rain);
+  rain.name='garden-rain-contacts';rain.layers.set(3);rain.frustumCulled=false;scene.add(rain);
 
   // Each impact draws one momentary contact and four airborne beads in a single draw call.
   const splashGeo=new T.InstancedBufferGeometry();
@@ -85,7 +85,7 @@ export function gardenRain(scene: T.Scene, camera: T.PerspectiveCamera, U: any,
       }`,
   });
   const splashes = new T.Points(splashGeo, splashMat);
-  splashes.name='garden-rain-splashes-fx';splashes.layers.set(1);splashes.frustumCulled=false;
+  splashes.name='garden-rain-splashes-fx';splashes.layers.set(3);splashes.frustumCulled=false;
   scene.add(splashes);
 
   const cycleIds=new Int32Array(count).fill(-1), landed=new Uint8Array(count), water=new Uint8Array(count);
@@ -99,8 +99,8 @@ export function gardenRain(scene: T.Scene, camera: T.PerspectiveCamera, U: any,
     impactKind.needsUpdate=true;
     impacts.needsUpdate=true;
   }
-  return function update(time:number) {
-    rain.visible=splashes.visible=U.uRain.value>.012;
+  return function update(time:number,blocked=false) {
+    rain.visible=splashes.visible=!blocked&&U.uRain.value>.012;
     if (!rain.visible) {
       if(lastTime>=0){
         cycleIds.fill(-1);clearBody();lastTime=-1;

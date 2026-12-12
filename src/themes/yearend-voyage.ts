@@ -142,6 +142,11 @@ export function buildYearendVoyageSet(stage:Stage,b:YearendVoyage){
    for(const x of [-6.18,6.18])for(let j=0;j<5;j++){const z=5.27-j*4.14;tile(wood,x,.92,z,.37,4.50,.37);
      rod(wood,[x,.13,z],[x,2.83,z-2.45],.092);}
    function deer(o:T.Group,s:number){
+     oval(cream,.397*s,.607*s,.054*s,.023*s,.023*s,.011*s,o)
+     oval(ink,.404*s,.608*s,.063*s,.009*s,.012*s,.007*s,o)
+     for(let j=0;j<5;j++)oval(brass,(-.22+.081*j)*s,(.41+.026*Math.sin(j*4))*s,.061*s,.017*s,.013*s,.009*s,o)
+     rod(brass,[.196*s,.401*s,.063*s],[.31*s,.371*s,.063*s],.019*s,o)
+     oval(brass,.286*s,.343*s,.069*s,.037*s,.039*s,.021*s,o)
      oval(ink,0,.36*s,0,.39*s,.16*s,.065*s,o);oval(ink,.35*s,.58*s,0,.16*s,.14*s,.058*s,o);rod(ink,[.22*s,.36*s,0],[.33*s,.56*s,0],.072*s,o);
      for(const n of [-1,1]){rod(ink,[n*.22*s,.29*s,0],[(n*.22-.11)*s,.10*s,0],.036*s,o);rod(ink,[(n*.22-.11)*s,.10*s,0],[(n*.22-.04)*s,.01*s,0],.030*s,o);
        rod(ink,[.34*s,.67*s,0],[(.34+n*.13)*s,.88*s,0],.026*s,o);rod(ink,[(.34+n*.08)*s,.80*s,0],[(.34+n*.19)*s,.85*s,0],.021*s,o);}

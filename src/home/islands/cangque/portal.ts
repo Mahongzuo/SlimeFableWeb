@@ -4,7 +4,7 @@ import type {Interactable} from '../../../zones/types';
 import type {Vec} from '../../../slime/types';
 import {SEA_LEVEL,homeGate,outerChartYaw} from '../../layout';
 import {buildOuterChart} from '../../outer-chart-art';
-import {maps,toWorld,type SiteMap} from '../outer/maps';
+import {voyageMaps as maps,toWorld,type VoyageMap as SiteMap} from '../outer/maps';
 import placement from './placement.json';
 
 export {homeGate} from '../../layout';
@@ -13,7 +13,9 @@ const islandGate:Vec=[-5,quay,placement.z+477];
 export const gateArrivals={home:[6.7,0,12.4] as Vec,island:[-1,quay,placement.z+476] as Vec};
 
 // The island return portals share their frame and ripple geometry.
+import {L,tx} from '../../../i18n/locale';
 export interface IslandGateHooks {
+  post?:()=>undefined|(()=>void);
   stars?:(direct:boolean)=>void;
   trackDock?: () => void;
   hasBoatOut?: () => boolean;
@@ -73,7 +75,7 @@ export function islandGates(
   panel.setAttribute('aria-label','外海航图');
   const head=document.createElement('header');
   const title=document.createElement('h2');title.textContent='外海航图 · 出行选择';
-  const subtitle=document.createElement('p');subtitle.textContent='可经航门直达三座外岛，或驾驶飞机、乘海舟自行探索群岛。';
+  const subtitle=document.createElement('p');subtitle.textContent='可经航门直达五座外岛，或驾驶飞机、乘海舟自行探索群岛。';
   head.append(title,subtitle);panel.append(head);
 
   function section(heading:string){
@@ -96,13 +98,17 @@ export function islandGates(
   const portalGroup=section('✨ 航门直达（立即抵达码头）');
   button(portalGroup,'沧阙岛 · 南港','古建山城 · 照潮门与潮仪台',()=>{panel.close();go(true);},true);
   const portHints:Record<string,string>={
+    'crystal-palace':'双泉花园 · 玻璃穹顶音乐厅',
+    'cliff-house':'悬崖红塔 · 七池与滑梯',
     atlantis:'海上花城 · 水晶莲座与环池',
     'four-harbors':'四水拱桥 · 穹厅观景廊',
   };
   for(const m of maps)button(portalGroup,m.name+' · '+m.port,portHints[m.id]??'自由步行探索与施法',()=>{panel.close();go(true,m);});
 
+  const hiddenPort=button(portalGroup,'◌ · · ·','',()=>{panel.close();hooks?.post?.()?.();});
+  hiddenPort.hidden=true;
   if(fly){
-    const flyGroup=section('✈️ 潮燕号水上飞机（自由飞览四岛）');
+    const flyGroup=section('✈️ 潮燕号水上飞机（自由飞览六岛）');
     button(flyGroup,'驾驶潮燕号 · 水上飞机','空格起飞 · 选目的港按 L 自动降落 · F/Enter 上岸',()=>{panel.close();fly();});
   }
 
@@ -123,8 +129,10 @@ export function islandGates(
   button(foot,'收起航图','',()=>panel.close());
   panel.append(foot);
   panel.onclose=()=>menu(false);document.body.append(panel);
-  spots.push({id:'outer-chart',position:homeGate,radius:2.45,prompt:()=>available()?{title:'查看外海航图',sub:'按 F 或点按 · 星球旅行 / 三岛 / 飞机 / 海舟'}:null,
-    act:()=>{if(!available()||panel.open)return;menu(true);panel.showModal();}});
+  spots.push({id:'outer-chart',position:homeGate,radius:2.45,prompt:()=>available()?{title:'查看外海航图',sub:'按 F 或点按 · 星球旅行 / 五岛 / 飞机 / 海舟'}:null,
+    act:()=>{if(!available()||panel.open)return;hiddenPort.hidden=!hooks?.post?.();hiddenPort.style.display=hiddenPort.hidden?'none':'';
+     hiddenPort.textContent=tx(L('◌ 无名航点 · 敲响归航钟','◌ Uncharted · Ring the homecoming bell'));hiddenPort.setAttribute('aria-label',hiddenPort.textContent);
+     menu(true);panel.showModal();}});
   const returns=maps.map(m=>{
     const [x,y,z]=m.arrival,position=toWorld(m,x+(m.id==='atlantis'?3:0),y,z+(m.id==='atlantis'?0:3));
     spots.push({id:m.id+'-homeward',position,radius:2.8,prompt:homewardPrompt,act:()=>{if(available())go(false);}});

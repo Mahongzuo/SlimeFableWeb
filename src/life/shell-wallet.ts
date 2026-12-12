@@ -3,6 +3,8 @@ import type {LifeData, ShellLedger, ShellSource} from './state';
 
 const tiers = [[0,1],[100,2],[350,3],[900,5],[2200,8],[5000,12]] as const;
 const MAX_RECENT = 30;
+export const BEACON_SHELLS = 5;
+export const BEACON_REWARD_PREFIX = 'shells/beacon/';
 
 export const SHELL_SOURCE_LABELS: Record<ShellSource, string> = {
   gate: '时光门首胜',
@@ -23,6 +25,8 @@ export const SHELL_SOURCE_LABELS: Record<ShellSource, string> = {
   build: '家园建造',
   cottage: '寒露小院',
   shop: '商店采买',
+  specialty: '五卷风物采集',
+  anchor: '传送锚解锁',
   other: '其他',
 };
 
@@ -87,6 +91,15 @@ export function changeShells(
     ledger.recent.unshift({at: now, delta, kind, source});
     if (ledger.recent.length > MAX_RECENT) ledger.recent.length = MAX_RECENT;
   }
+  return true;
+}
+
+export function unlockBeacon(life: LifeData, lit: string[], id: string) {
+  const key = BEACON_REWARD_PREFIX + id;
+  if (lit.includes(id) || life.records[key] !== undefined ||
+      !changeShells(life, BEACON_SHELLS, 'earn', 'anchor')) return false;
+  life.records[key] = BEACON_SHELLS;
+  lit.push(id);
   return true;
 }
 

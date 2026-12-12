@@ -1,3 +1,6 @@
+import {Workshop} from '../home/houses/workshop';
+import {houseId} from '../home/houses/design';
+import {L,tx} from '../i18n/locale';
 import {busy} from '../meadow/life';
 import * as T from 'three';
 import type { Field } from './field';
@@ -58,6 +61,43 @@ export class PlanetBuilder {
   private hover?: [number, number];
   private ghost?: T.Group;
   private ghostPack: any[] = [];
+  private workshop?:Workshop;
+  private editHouse(mode:string){
+    const g=this.f.g,source=mode==='house'?undefined:this.old,old=mode==='copyHouse'?undefined:source;
+    const item=this.f.objects.find(o=>o.site.id===old?.id);
+    this.hideGhost();this.hover=undefined;
+    this.workshop=new Workshop({
+      life:this.l,scene:this.t.scene!,camera:this.t.camera,save:()=>this.f.save(),
+      point:g.point(source?new V(...source.n):this.center),
+      frame:(p,h,span)=>{
+        this.center.copy(p).normalize();this.basis.copy(align(this.center));this.zoom=2.35*span+h*.5;
+      },
+      initial:mode==='copyHouse'?source?.house:undefined,initialYaw:source?.yaw,
+      source:old?.house&&item?{house:old.house,yaw:old.yaw??0,paid:old.paid??0,node:item.node}:undefined,
+      orientation:p=>align(p.clone().normalize()),ground:p=>g.point(p.normalize()),
+      close:()=>{this.workshop=undefined;this.render()},
+      apply:(house,p,yaw,paid,commit)=>{
+        const n=p.clone().normalize(),{width,depth,shape,porch,balcony}=house.design,
+          r=Math.hypot(width/2,depth/2+(!shape&&(porch||balcony)?1.45:0)),
+          list=this.s.built.filter(o=>o!==old);
+        if(r>g.r*.31||!space(g,n,r,[...this.f.base,...list])||n.distanceTo(this.f.w.n)*g.r<r+.35)
+          return tx(L('请缩小地基或避开角色、水面、陡坡与其他设施','Use a smaller base or move away from your character, water, slopes and buildings'));
+        if(commit){
+          const id=old?.id??crypto.randomUUID();
+          const site:Site={id,name:'自建住宅',asset:houseId,kind:'建筑',n:n.toArray(),r,width,depth,yaw,scale:1,house,paid};
+          this.selected=id;this.mode='select';this.commit([...list,site],true);
+          if(!this.s.built.includes(site))return tx(L('无法确认改建','Cannot confirm remodel'));
+        }
+        return '';
+      }
+    });
+  }
+  private houseRay(x:number,y:number){
+    const ray=new T.Raycaster();ray.layers.enableAll();
+    ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),this.t.camera);
+    const hit=ray.intersectObject(this.t.globe!.root.getObjectByName('星球地表')!,false)[0];
+    return hit?{p:hit.point,ray}:undefined;
+  }
   private ghostKey = '';
   private past: Site[][] = [];
   private future: Site[][] = [];
@@ -117,6 +157,7 @@ export class PlanetBuilder {
       studio: (action, value) => {
         const old = this.old,
           prop = inspectorProp(old);
+        if(['house','remodel','copyHouse'].includes(action))return this.editHouse(action);
         if (action === 'delete' && old) return this.remove(old);
         if (action === 'deselect') {
           this.selected = '';
@@ -186,6 +227,10 @@ export class PlanetBuilder {
     this.layer.onpointerdown = (e) => {
       this.layer.setPointerCapture(e.pointerId);
       this.dragged = !!this.fingers.size;
+      if(this.workshop){
+        if(this.dragged)this.workshop.cancel();
+        else if(!e.button){const h=this.houseRay(e.clientX,e.clientY);if(h)this.workshop.begin(h.p,h.ray)}
+      }
       this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, button: e.button });
     };
     this.layer.onpointermove = (e) => {
@@ -206,20 +251,25 @@ export class PlanetBuilder {
         } else if (p.button === 2) {
           this.angle -= dx * 0.008;
           this.pitch = clamp(this.pitch + dy * 0.006, 0.35, 1.48);
+        } else if(this.workshop){
+          const h=this.houseRay(x,y);if(h)this.workshop.drag(h.p,dy);
         } else this.pan(-dx, -dy);
         p.x = x;
         p.y = y;
         this.hideGhost();
       } else {
+        if(this.workshop)return;
         this.hover = [x, y];
         this.point(x, y, false);
       }
     };
     this.layer.onpointerup = (e) => {
-      if (this.fingers.has(e.pointerId) && !this.dragged && e.button === 0) this.point(e.clientX, e.clientY, true);
+      if(this.workshop&&!e.button){
+        const h=this.houseRay(e.clientX,e.clientY);if(h)this.workshop.end(h.p,this.dragged);else this.workshop.cancel();
+      }else if (this.fingers.has(e.pointerId) && !this.dragged && e.button === 0) this.point(e.clientX, e.clientY, true);
       this.fingers.delete(e.pointerId);
     };
-    this.layer.onlostpointercapture = (e) => this.fingers.delete(e.pointerId);
+    this.layer.onlostpointercapture = (e) => {if(this.fingers.delete(e.pointerId))this.workshop?.cancel()};
   }
   plans() {
     return (this.s.plans ??= this.s.snap ? [{ id: 'legacy', name: '原星球快照', sites: copy(this.s.snap) }] : []);
@@ -273,7 +323,7 @@ export class PlanetBuilder {
     if (b) this.select(b);
   }
   close() {
-    this.help.close();
+    this.workshop?.close();this.help.close();
     this.ui.closeSeedShop();
     this.active = false;
     this.layer.hidden = true;
@@ -381,6 +431,7 @@ export class PlanetBuilder {
       .add(target);
     c.up.copy(this.center);
     c.lookAt(target);
+    this.workshop?.updateCamera();
   }
   key(e: KeyboardEvent, on: boolean) {
     if (!this.busy) return false;
@@ -422,6 +473,7 @@ export class PlanetBuilder {
     return true;
   }
   transform(delta: number, resize: boolean) {
+    if(resize&&this.old?.house)return this.editHouse('remodel');
     const old = this.old,
       scale = resize ? (this.scale === 1 ? 1.2 : this.scale === 1.2 ? 0.85 : 1) : this.scale;
     this.yaw += delta;

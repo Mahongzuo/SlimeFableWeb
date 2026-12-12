@@ -504,3 +504,34 @@ test('幻形强化按角色提高生命与实战伤害，换形不回血，对�
   assert.equal(trained.damage,Math.round(base.damage*1.2));
   assert.ok(Math.abs(trained.lost-base.lost)<1e-8);
 });
+
+test('入侵闪避从起手生效，避开起点攻击只反馈一次，空闪和隔墙不触发',()=>{
+  for(const form of ['slime',...ids] as const){
+    const {game,actor,tick,events}=setup();
+    game.setForm(form);game.startWild();
+    const start=()=>form==='slime'?game.startSlimeDodge():game.command('dodge');
+    const hits=(p:Vec)=>Math.abs(p[2]-3)<.1&&Math.abs(p[0])<.1;
+    const images=()=>events.filter(e=>e.type==='perfect');
+    assert.ok(start());
+    if(form==='slime')actor.position=[3,0,3];
+    tick(.255);
+    assert.equal(hits(actor.position),false);
+    assert.equal(game.wildHit([0,0,1],100,()=>false),false);
+    actor.combat.blocked=()=>true;
+    assert.equal(game.wildHit([0,0,1],100,hits),false);
+    assert.equal(images().length,0);
+    actor.combat.blocked=()=>false;
+    assert.equal(game.wildHit([0,0,1],100,hits),false);
+    assert.equal(game.wildHit([0,0,1],100),false);
+    assert.deepEqual(images().map(e=>[e.form,e.x,e.y,e.z]),[[form,0,0,3]]);
+    tick(.05);
+    assert.equal(game.wildHit([0,0,1],100,hits),false);
+    assert.ok(game.wildHit([0,0,1],100));
+    tick(2.2);
+    assert.ok(start());
+    assert.equal(game.wildHit([0,0,1],100),false);
+    assert.equal(images().length,2);
+    game.stop();game.startWild();
+    assert.ok(game.wildHit([0,0,1],100));
+  }
+});

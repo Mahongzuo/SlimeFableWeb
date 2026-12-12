@@ -1,3 +1,10 @@
+import { AtlasPlants } from '../climate/plants';
+import { islandMagicUniforms,magicTexture } from '../../magic/environment-surfaces';
+import {ShadowCity} from '../china/city';
+import {WorkshopField} from '../../workshops/field';
+import {atlasGround} from '../../workshops/placement';
+import {streetPhoto} from '../../workshops/notebook';
+import {SpecialtyStands} from '../goods/field';
 import { approachDistance } from '../core/catalog';
 import { BUILD_ITEMS } from '../../home/build-catalog';
 import { propDimensions } from '../../home/studio/model-catalog';
@@ -13,9 +20,20 @@ import type { WorldAtlas } from '../travel/atlas';
 import { inside, tr as l } from '../core/catalog';
 import { writeDistrict, type District } from '../persistence/districts';
 import type { Terrain } from '../collision/terrain';
-import { button } from '../ui/book';
+import {Ninth} from '../ninth/field';
+import { USActivity } from './us-activity';
+import { CityActivity } from './city-activity';
+import type { SwingAreaEvent } from '../../slime/combat';
+import { StreetEffects } from '../collision/street-effects';
+import { StreetTraffic } from '../collision/traffic';
+import { ClassicGame } from './classic-game';
+import { courseFor } from '../core/classic';
+import { Residents } from './residents';
 
 export class DistrictHome {
+  residents:Residents;
+  goods:SpecialtyStands;
+  workshops:WorkshopField;
   trail: ReturnType<typeof wake>;
   orchard: Orchard;
   lastTree = -1;
@@ -26,8 +44,20 @@ export class DistrictHome {
   farms: FarmRegistry;
   life: LifeData;
   scene: any;
+  keyLight:any;
+  fill:any;
+  plants:AtlasPlants;
+  private releaseMagic:()=>void;
   undoUI?: () => void;
   spot: any;
+  shadows?:ShadowCity;
+  ninth?:Ninth;
+  city?: CityActivity | USActivity;
+  classic?: ClassicGame;
+  traffic: StreetTraffic;
+  private effects: StreetEffects;
+  private hadTraffic=false;
+  private externalActors: { x: number; y: number; z: number; radius: number; player?: boolean }[] = [];
   dirty = false;
   constructor(
     public a: WorldAtlas,
@@ -110,13 +140,95 @@ export class DistrictHome {
     this.plot = clearing(this);
     this.patches = forage(this);
     this.orchard = new Orchard(this);
+    const course=courseFor(r.id);
+    if(course){
+      this.classic=new ClassicGame(this,course);
+      t.activity=this.classic.toys.art.boxes;
+    }
+    this.traffic=new StreetTraffic(t);
+    this.effects=new StreetEffects(T,this.scene);
+    if(r.n===3){
+      if(r.i===5 || r.i===6){
+        this.city=new CityActivity(this,r.i===5);
+        t.activity=this.city.art.boxes;
+      }
+    }
+    if(r.n===3){
+      this.shadows=new ShadowCity(this);
+      t.activity=[...t.activity,...this.shadows.art.boxes];
+    }
+    if(r.n===5 && (r.i===0 || r.i===3)) {
+      this.city=new USActivity(this, r.i===0);
+      t.activity=this.city.art.boxes;
+    }
+    this.residents=new Residents(this);
+    this.goods=new SpecialtyStands(this);
+    this.workshops=new WorkshopField(r.id.split('/').pop()!,this.scene,life,g.people.panel,atlasGround(this),false,([x,y,z])=>{
+      // Both Paris tripods face the same block of façades from opposite ends of the street.
+      const camera=stage.camera,original=camera.clone(),spectate=stage.spectate;
+      const sector=stage.world.wedges[r.i].group;
+      const worldPoint=(px:number,py:number,pz:number)=>new stage.T.Vector3(px,py,pz).applyQuaternion(sector.quaternion).add(sector.position);
+      try{
+        stage.spectate=true;
+        camera.position.copy(worldPoint(x,y+1.6,z));
+        camera.lookAt(worldPoint(1705,20,110));camera.fov=62;camera.aspect=16/9;
+        stage.drawFrame(a.time);
+        return streetPhoto(stage.renderer.domElement);
+      }finally{
+        camera.copy(original);stage.spectate=spectate;
+        stage.drawFrame(a.time);
+      }
+    });
+    if(r.n===5){this.ninth=new Ninth(this);t.activity=[...t.activity,...this.ninth.art.boxes]}
     const light = new T.DirectionalLight(0xffead2, 2);
     light.position.set(7, 14, 6);
-    this.scene.add(light, new T.HemisphereLight(0xfff4e7, 0xb8a28d, 1.7));
+    this.scene.add(this.keyLight=light, this.fill=new T.HemisphereLight(0xfff4e7, 0xb8a28d, 1.7));
+    const plants=this.plants=new AtlasPlants(t);
+    const {c,s:sin}=plants;
+    const magic={
+      scene:this.scene, camera:ctx.camera, atlasPlants:true, U:stage.G,
+      magicIsland:Object.assign(plants,{breeze:(x:number,z:number)=>{
+        stage.G.uBreeze.value.set(stage.G.uBreeze.value.x,c*x+sin*z,-sin*x+c*z,1);
+      }})
+    };
+    const field=islandMagicUniforms(magic);
+    stage.magicOrigin=field.uMagicOrigin.value;
+    stage.G.uAtlasField.value=field.uWildMagic.value;
+    stage.G.uAtlasGrid.value.set(c,sin,1e7,1e7);
+    s.magic?.enterDistrict(r.id,magic,(origin,def,radius)=>this.strike({
+      origin,element:def.element,forward:[...s.forward],comboIndex:3,range:0,radius,
+      shape:'Sphere',exec:'AoE',isFinisher:true,contact:true,
+    }));
+    // Home reserves touch drags for camera control. Only treat a short, still tap as an attack.
+    const tap=new AbortController();
+    const canvas=ctx.renderer.domElement;
+    let touch:PointerEvent|undefined;
+    const allowed=()=>s.canChannel&&s.magicInputAvailable&&!s.magic?.cutting&&!s.humanoid&&
+      !a.flying&&!a.stage.spectate&&!this.builder.active&&!a.book.dialog.open&&!g.ui.quickMenuOpen&&g.state==='play';
+    canvas.addEventListener('pointerdown',(e:PointerEvent)=>{
+      if(e.pointerType==='touch'&&e.isPrimary&&allowed())touch=e;
+    },{signal:tap.signal});
+    canvas.addEventListener('pointermove',(e:PointerEvent)=>{
+      if(touch?.pointerId===e.pointerId&&Math.hypot(e.clientX-touch.clientX,e.clientY-touch.clientY)>8)touch=undefined;
+    },{signal:tap.signal});
+    canvas.addEventListener('pointercancel',()=>{touch=undefined},{signal:tap.signal});
+    canvas.addEventListener('pointerup',(e:PointerEvent)=>{
+      if(!touch||touch.pointerId!==e.pointerId)return;
+      const down=touch;touch=undefined;
+      if(e.timeStamp-down.timeStamp<=320&&Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)<=8&&allowed())s.attack();
+    },{signal:tap.signal});
+    this.releaseMagic=()=>{
+      tap.abort();
+      s.magic?.leaveDistrict();
+      stage.G.uAtlasField.value=stage.magicOrigin=null;
+      field.uWildMagic.value.dispose();
+      magicTexture(magic).dispose();
+    };
     const cam = new stage.T.PerspectiveCamera();
     stage.pipeline.local = () => {
       const { camera: c } = ctx;
       if (stage.spectate) return;
+      this.city?.art.faceSigns(c.position.x, c.position.z);
       cam.position.copy(c.position);
       cam.quaternion.copy(c.quaternion);
       cam.projectionMatrix.copy(stage.camera.projectionMatrix);
@@ -129,6 +241,7 @@ export class DistrictHome {
         g.oceanAdventure.angling.root,
         a.s.slashVfx.root,
         a.s.skillVfx.root,
+        a.s.magic?.districtEffects,
       ].filter((o) => o?.visible && o.parent === ctx.scene);
       for (const o of borrowed) this.scene.add(o);
       try {
@@ -143,8 +256,14 @@ export class DistrictHome {
       r = Math.hypot(w, d) / 2,
       x = p.x,
       z = p.z;
+    if(this.ninth && (this.ninth.places.some(q=>Math.hypot(q[0]-x,q[2]-z)<r+4)||this.ninth.main.path.some(q=>Math.hypot(q[0]-x,q[2]-z)<r+5)))return l('请留出第九轨活动空间','Leave room for Track Nine');
+    if(this.workshops?.entries.some(e=>Math.hypot(e.x-x,e.z-z)<r+2))return l('请留出工坊操作空间','Leave room around the workbench');
+    if(this.goods?.entries.some(e=>Math.hypot(e.x-x,e.z-z)<r+3.7))return l('请为风物采集留出空间','Leave room to collect the local specialty');
+    if(this.residents?.entries.some(e=>Math.hypot(e.x-x,e.z-z)<r+2.5))return l('请为访客留出交谈空间','Leave space to meet the local guest');
     for (const zone of t.r.building?.protected ?? [])
       if (Math.hypot(zone.x - x, zone.z - z) < zone.radius + r) return l(zone.reason.zh, zone.reason.en);
+    if(t.activity.some(b=>x+r>b.min[0] && x-r<b.max[0] && z+r>b.min[2] && z-r<b.max[2]))
+      return l('请留出城市活动通道','Leave the city activity route clear');
     if (!inside(t.r, x, z, r + 6)) return l('靠近圆盘边缘', 'Too close to the rim');
     if (
       t.sites.some(
@@ -218,6 +337,8 @@ export class DistrictHome {
       return;
     }
     if (g.state !== 'play' || a.flying || a.stage.spectate || g.oceanAdventure.angling.active) return;
+    this.ninth?.suspend();this.city?.suspend();this.shadows?.suspend();
+    this.classic?.suspend();
     g.ui.setQuickMenu(false, false);
     g.ui.showHud(false);
     a.s.pause();
@@ -274,19 +395,7 @@ export class DistrictHome {
     }
     a.game.ui.toast(l('请靠近有水的岸边', 'Move closer to open water'), 2400);
   }
-  buttons(row: HTMLElement) {
-    button(row, l('建造 V', 'Build V'), () => this.toggle());
-    button(row, l('钓鱼', 'Fish'), () => this.fish());
-    button(row, l('果园', 'Orchard'), () => this.orchard.open());
-    if (this.plot)
-      button(row, l('家园选址', 'Find land'), () => {
-        this.a.tracked = this.t.r.id + '/homestead';
-        this.a.game.ui.toast(
-          l('已标记推荐空地，可飞行前往', 'Suggested plot marked. Fly towards the marker.'),
-          2400,
-        );
-      });
-    button(row, l('对练', 'Spar'), () => {
+  spar() {
       const { s, game } = this.a,
         [x, y, z] = s.position;
       for (let i = 0; i < 12; i++) {
@@ -302,8 +411,62 @@ export class DistrictHome {
         }
       }
       game.ui.toast(l('请在平坦开阔处发起对练', 'Find open ground to spar'), 2200);
-    });
-    button(row, l('交互 F', 'Use F'), () => this.spot?.act());
+  }
+  strike(event: SwingAreaEvent) {
+    const { a } = this;
+    if (a.loading || a.stage.spectate || a.flying || this.builder.active || a.game.state !== 'play') return;
+    this.traffic.strike(a.time,event,
+      (from,to) => !!a.s.world.cast(from,to,.025,true),
+      (at,size) => this.effects.burst(at,size,a.time));
+    // Remove broken vehicles from the worker in the impact frame too.
+    this.contacts();
+  }
+  contacts() {
+    const {a}=this;
+    const boxes=this.traffic.near(a.time,a.s.position);
+    const [px,py,pz]=a.s.position;
+    this.externalActors.length=0;
+    if(!a.flying&&!a.heli){
+      this.externalActors.push({x:px,y:py,z:pz,radius:.52,player:true});
+      a.stage.world.life.vehicles?.setPlayer(this.t.r.i,px,py,pz,.52);
+    }else{
+      a.stage.world.life.vehicles?.clearPlayer();
+    }
+    const solid=(x:number,y:number,z:number)=>{
+      this.externalActors.push({x,y,z,radius:.36});
+      if(Math.abs(x-px)>6||Math.abs(z-pz)>6||Math.abs(y-py)>3)return;
+      boxes.push({name:'p:local',min:[x-.23,y,z-.23],max:[x+.23,y+1.63,z+.23],
+        camera:false,climbable:false,walkable:false,stepUp:false});
+    };
+    for(const e of this.residents.entries)solid(e.x,e.y,e.z);
+    for(const e of this.workshops.entries)if(e.slot<0)solid(e.x,e.y,e.z);
+    for(const group of [this.shadows?.art.people,this.ninth?.art.people]){
+      if(group)for(const model of group){
+        if(!model.visible||!model.parent?.visible)continue;
+        const {x,y,z}=model.position;
+        solid(x,y,z);
+      }
+    }
+    a.stage.world.life.pedestrians?.setExternalActors(this.t.r.i,this.externalActors);
+    this.effects.update(a.time);
+    this.shadows?.contacts(boxes);
+    const hull=this.city?.hull();
+    if(hull && Math.abs(a.s.position[0]-hull.min[0])<14 && Math.abs(a.s.position[2]-hull.min[2])<14)boxes.push(hull);
+    if(boxes.length || this.hadTraffic)a.s.setDynamicBoxes(boxes);
+    this.hadTraffic=!!boxes.length;
+  }
+  private nearbyService(){
+    const {a,t}=this,p=a.s.position;
+    const spot=(id:string,title:string,act:()=>void)=>({id,position:p,radius:3,prompt:()=>({title,sub:l(t.r.zh,t.r.en)}),act});
+    if(this.plot && Math.hypot(p[0]-this.plot.x,p[2]-this.plot.z)<5)return spot('orchard',l('照料果园','Tend orchard'),()=>this.orchard.open());
+    const q=t.sites[0];
+    if(Math.hypot(p[0]-q.x,p[1]-q.y,p[2]-q.z)<4)return spot('spar',l('邀请对练','Invite to spar'),()=>this.spar());
+    if(!a.s.swimming && a.s.grounded){
+      for(const [dx,dz] of [[4,0],[-4,0],[0,4],[0,-4]]){
+        const x=p[0]+dx,z=p[2]+dz,w=t.water(x,z);
+        if(w!==undefined && t.height(x,z)<w-.18 && Math.abs(w-p[1])<4)return spot('fish',l('岸边垂钓','Fish from shore'),()=>this.fish());
+      }
+    }
   }
   update(dt: number) {
     const { a, builder: b } = this,
@@ -313,7 +476,7 @@ export class DistrictHome {
       this.lastTree = a.time;
       this.orchard.sync();
     }
-    this.trail.update(a.flying, s.position, s.yaw);
+    this.trail.update(a.flying && !a.heli, s.position, s.yaw);
     b.update(a.time, dt);
     if (this.dirty) {
       a.stream(s.position);
@@ -327,7 +490,14 @@ export class DistrictHome {
       g.oceanAdventure.angling.update(a.time, dt);
       return;
     }
-    if (g.state !== 'play' || a.flying) return;
+    const guest=this.residents.update();
+    const goods=this.goods.update();
+    const work=this.workshops.update(s.position,a.time);
+    if (g.state !== 'play' || a.flying || g.life.dexOpen || g.people.panel.open || g.ui.quickMenuOpen || a.book.dialog.open) return;
+    // Direct ?city= entry bypasses the island HUD tick, including its skill cooldowns.
+    g.ui.updateCharacterHud();
+    this.city?.tick(dt);this.ninth?.tick(dt,a.surfAxis());this.shadows?.tick(dt);
+    this.classic?.tick(dt);
     b.stepPlayer(g.player, a.time, dt);
     this.farms.update(dt, g.player);
     const [x, y, z] = s.position;
@@ -340,8 +510,9 @@ export class DistrictHome {
         best = d;
       }
     }
+    this.spot=this.ninth?.interactable() ?? this.city?.interactable() ?? this.shadows?.spot() ?? (this.shadows?.playing || this.ninth?.main.playing || (this.ninth?.side??-1)>=0 ? undefined : this.spot ?? work ?? guest ?? goods ?? this.nearbyService());
     g.focus = this.spot ? { kind: 'spot', spot: this.spot } : null;
-    g.ui.prompt(this.spot ? { x: innerWidth * 0.5, y: innerHeight * 0.62, ...this.spot.prompt() } : null);
+    g.ui.prompt(this.spot ? { x: innerWidth * 0.5, y: innerHeight * (this.ninth ? .76 : .62), ...this.spot.prompt() } : null);
   }
   dispose() {
     const a = this.a;
@@ -351,9 +522,16 @@ export class DistrictHome {
     a.game.ui.prompt(null);
     a.stage.pipeline.local = undefined;
     this.data.home.ranch!.animals = this.data.home.ranch!.animals.filter((q) => !this.visitors.has(q.id));
+    this.ninth?.dispose();this.classic?.dispose();this.city?.dispose();this.shadows?.dispose();this.t.activity=[];
+    this.workshops.dispose();this.goods.dispose();this.residents.dispose();
+    a.stage.world.life.vehicles?.clearPlayer();
+    a.stage.world.life.pedestrians?.setExternalActors(this.t.r.i,[]);
+    this.traffic.reactions.dispose();
+    this.effects.dispose();
     this.trail.dispose();
     this.orchard.dispose();
     this.builder.dispose();
+    this.releaseMagic();
     this.scene.clear();
   }
 }

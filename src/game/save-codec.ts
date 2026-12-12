@@ -1,9 +1,16 @@
+import {progressKey as nocturneKey,reward as nocturneReward} from '../home/islands/glass/score';
+import {mergePantry} from '../world-atlas/goods/collect';
+import {mergeHoliday,reward as holidayReceipt,validTrace} from '../home/islands/glass/holiday/diary';
+import {award as postAward,mergePost,validRace,type Id as PostId} from '../whale-post/book';
+import {mergeWorkshopAward} from '../workshops/progress';
 import type {WeatherMode} from '../home/climate';
+import {readHouse,houseId,price as housePrice} from '../home/houses/design';
 import {mergeStars,readStars} from '../star/settlement';
 import {beijingDay} from '../life/clock';
+import {readBook,mergeBook} from '../invasion/book';
 import {mergeForms, readJournal} from '../home/forms/journal';
 import {initializeCare} from '../life/companion-care';
-import {ensureLedger} from '../life/shell-wallet';
+import {BEACON_REWARD_PREFIX, changeShells, ensureLedger} from '../life/shell-wallet';
 import {ensureHome, freshLife, LEGACY_CRITTER_ALIAS, RANCH_TO_CRITTER_DEX, type LifeData} from '../life/state';
 import type {DayId} from './calendar';
 import type {QualitySetting} from './graphics';
@@ -29,7 +36,9 @@ export interface SaveMeta {
 
 import {travelSave,type TravelSave} from '../star/world';
 import {atlasSave,mergeAtlas,type AtlasSave} from '../world-atlas/persistence/state';
+import {mergeJourney,readJourney,type JourneyState} from '../journey/state';
 export interface SaveData {
+  journey?:JourneyState;
   worldAtlas?:AtlasSave;
   starTravel?:TravelSave;
   homeWeather?: WeatherMode;
@@ -117,6 +126,7 @@ export function migrateAndSanitizeSave(raw: unknown, now = Date.now()): {data: S
     ...(loaded ?? {}),
     v: 2,
     starTravel:travelSave(loaded?.starTravel),
+    ...(loaded?.journey?{journey:readJourney(loaded.journey)}:{}),
     ...(loaded?.worldAtlas?{worldAtlas:atlasSave(loaded.worldAtlas)}:{}),
     selectedDay: typeof loaded?.selectedDay === 'string' ? loaded.selectedDay : null,
     shards: uniqueStrings(loaded?.shards),
@@ -147,7 +157,9 @@ export function migrateAndSanitizeSave(raw: unknown, now = Date.now()): {data: S
   if(quota&&typeof quota.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(quota.day))life.dailyCropBoost={day:quota.day,used:Math.min(5,Math.max(0,Math.floor(quota.used)||0))};
   else delete life.dailyCropBoost;
   if(!Number.isSafeInteger(life.cropRevision)||(life.cropRevision??0)<0)delete life.cropRevision;
+  if(life.housePlans)life.housePlans=Array.isArray(life.housePlans)?life.housePlans.map(readHouse).filter(h=>!!h):[];
   readStars(life);
+  if(life.invasion)life.invasion=readBook(life.invasion);
   if(life.forms)life.forms=readJournal(life.forms);
   if (typeof life.coins !== 'number' || !Number.isFinite(life.coins) || life.coins < 0) life.coins = 0;
   else life.coins = Math.floor(life.coins);
@@ -161,8 +173,20 @@ export function migrateAndSanitizeSave(raw: unknown, now = Date.now()): {data: S
   if (!life.dex || typeof life.dex !== 'object') life.dex = {};
   if (!life.plots || typeof life.plots !== 'object') life.plots = {};
   if (!life.records || typeof life.records !== 'object') life.records = {};
+  if(life.glassRelay)life.glassRelay=Object.fromEntries(Object.entries(life.glassRelay).filter(([key,v])=>(key==='0'||key==='1')&&validTrace(v)));
+  if(life.whaleRace&&!validRace(life.whaleRace))delete life.whaleRace;
 
   const home = ensureHome(life);
+  for(const snapshot of [home,home.autoBackup,...home.snapshots??[]]){
+    if(!Array.isArray(snapshot?.placed))continue;
+    snapshot.placed=snapshot.placed.filter(p=>{
+      if(p.itemId!==houseId)return true;
+      const data=readHouse(p.house);if(!data)return false;
+      p.house=data;p.width=data.design.width;p.depth=data.design.depth;p.scale=1;
+      p.paidShells=Number.isSafeInteger(p.paidShells)?Math.max(0,Math.min(p.paidShells!,housePrice(data))):0;
+      return true;
+    });
+  }
   const hadLegacyPets = !!loaded && home.ranch!.animals.some(a => !a.care);
   initializeCare(life, now);
 
@@ -207,6 +231,7 @@ function isMinRecordKey(key: string) {
  */
 export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
   const merged = structuredClone(local);
+  if(local.journey||incoming.journey)merged.journey=mergeJourney(local.journey,incoming.journey);
   if(local.worldAtlas||incoming.worldAtlas)merged.worldAtlas=mergeAtlas(local.worldAtlas,incoming.worldAtlas);
   const stars=merged.starTravel=travelSave(local.starTravel),other=travelSave(incoming.starTravel);
   stars.launched ||= other.launched;
@@ -250,11 +275,35 @@ export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
     }
   }
 
-  // Merge records
+  const islandAnchors = incoming.life.home?.anchorsLit;
+  if (islandAnchors?.length) {
+    const home = ensureHome(merged.life);
+    unionInto(home.anchorsLit ??= [], islandAnchors);
+  }
+
+  // The same beacon may have been lit in two tabs. Credit only a receipt
+  // missing from this tab's balance, as with the first-win gate rewards.
+  if(incoming.life.invasion)merged.life.invasion=mergeBook(merged.life.invasion,incoming.life.invasion);
   if(incoming.life.forms)mergeForms(merged.life,incoming.life.forms);
   for (const [k, v] of Object.entries(incoming.life.records ?? {})) {
     if (typeof v !== 'number' || !Number.isFinite(v)) continue;
     const cur = merged.life.records[k];
+    if(k===nocturneKey){
+      if(!Number.isInteger(v)||v<1||v>3)continue;
+      if(v===3&&(cur??0)<3)changeShells(merged.life,nocturneReward,'earn','voyage');
+      merged.life.records[k]=Math.max(cur??0,v);
+      continue;
+    }
+    if(k.startsWith('glass-life/paid/')){if(v===1&&/^glass-life\/paid\/(?:[0-9]|1[01])$/.test(k))holidayReceipt(merged.life,Number(k.split('/')[2]));continue;}
+    if(k.startsWith('whale/paid/')){if(v===1)postAward(merged.life,k.slice(11) as PostId);continue;}
+    if(k.startsWith('studio-paid/')||k.startsWith('studio-met/')){
+      if(v===1)mergeWorkshopAward(merged.life,k);
+      continue;
+    }
+    if (k.startsWith(BEACON_REWARD_PREFIX)) {
+      if (cur === undefined && v > 0 && changeShells(merged.life, v, 'earn', 'anchor')) merged.life.records[k] = v;
+      continue;
+    }
     if (cur === undefined) merged.life.records[k] = v;
     else if (isMinRecordKey(k)) merged.life.records[k] = Math.min(cur, v);
     else merged.life.records[k] = Math.max(cur, v);
@@ -312,6 +361,7 @@ export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
   }
 
   // Merge known historical people
+  if(incoming.life.workshopPhotos)merged.life.workshopPhotos={...incoming.life.workshopPhotos,...merged.life.workshopPhotos};
   if (incoming.life.people?.known) {
     merged.life.people ??= structuredClone(incoming.life.people);
     for (const [id, entry] of Object.entries(incoming.life.people.known)) {
@@ -319,12 +369,15 @@ export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
     }
   }
 
+  mergePantry(merged.life,local.life,incoming.life);
   merged.meta = {
     createdAt: Math.min(merged.meta?.createdAt ?? Date.now(), incoming.meta?.createdAt ?? Date.now()),
     updatedAt: Math.max(merged.meta?.updatedAt ?? 0, incoming.meta?.updatedAt ?? 0),
     revision: Math.max(merged.meta?.revision ?? 0, incoming.meta?.revision ?? 0),
     schema: 2,
   };
+  mergePost(merged.life,incoming.life);
+  mergeHoliday(merged.life,incoming.life);
   return merged;
 }
 

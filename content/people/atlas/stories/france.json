@@ -1,0 +1,177 @@
+{
+ "monet": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "莫奈在法国追踪同一景物的光色变化。用同一位置比较早晚的光，是理解组画的好办法。",
+    "Monet returned to subjects in changing French light. Compare morning and evening from one position to understand a series."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Claude_Monet"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "克洛德·莫奈的代表作有印象·日出。",
+    "Claude Monet’s notable works include Impression, Sunrise."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q296"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "克洛德·莫奈曾在这里学习：国立高等美术学院。",
+    "Claude Monet studied at Beaux-Arts de Paris."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q296"
+  }
+ ],
+ "morisot": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "莫里索画巴黎的日常生活。注意人物与窗、栏杆和花园之间留出的空间。",
+    "Morisot painted everyday Parisian life. Look at the space between a figure and a window, railing or garden."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Berthe_Morisot"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "贝尔特·莫里索的代表作有The Port at Lorient。",
+    "Berthe Morisot’s notable works include The Port at Lorient."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q105320"
+  },
+  {
+   "title": [
+    "艺术传统",
+    "An artistic movement"
+   ],
+   "text": [
+    "贝尔特·莫里索的创作与这一艺术流派有关：印象派。",
+    "Berthe Morisot’s work is associated with Impressionism."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q105320"
+  }
+ ],
+ "gustave-eiffel": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "巴黎铁塔让埃菲尔的名字与这座城市联系在一起。退后几步，看塔身如何从宽阔基座收拢。",
+    "The Paris tower carries Eiffel’s name. Step back and trace how the structure narrows above its broad base."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Gustave_Eiffel"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "居斯塔夫·埃菲尔的代表作有加拉比高架桥。",
+    "Gustave Eiffel’s notable works include Garabit Viaduct."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q20882"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "居斯塔夫·埃菲尔曾在这里学习：巴黎中央理工学院。",
+    "Gustave Eiffel studied at École Centrale Paris."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q20882"
+  }
+ ],
+ "colette": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "科莱特把巴黎的剧场、生活观察与人物写入作品，她也曾亲自登台表演。",
+    "Colette drew on Parisian theatre and close observation in her writing, and performed onstage herself."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Colette"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "科莱特的代表作有吉吉。",
+    "Colette’s notable works include Gigi."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q218679"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "科莱特获得过榮譽軍團大軍官勳章。",
+    "Colette received Grand Officer of the Legion of Honour."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q218679"
+  }
+ ],
+ "josephine-baker": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "约瑟芬·贝克从美国来到巴黎，在这里成为舞台明星。",
+    "Josephine Baker came to Paris from the United States and became a star on its stages."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Josephine_Baker"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "约瑟芬·贝克的代表作有Les mémoires de Joséphine Baker。",
+    "Josephine Baker’s notable works include Les mémoires de Joséphine Baker."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q151972"
+  },
+  {
+   "title": [
+    "手中的乐器",
+    "The instrument"
+   ],
+   "text": [
+    "约瑟芬·贝克演奏过人声。",
+    "Josephine Baker played voice."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q151972"
+  }
+ ]
+}

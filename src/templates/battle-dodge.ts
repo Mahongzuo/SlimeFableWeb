@@ -1,6 +1,6 @@
 import type {Vec} from '../slime/types';
 
-export const dodgeTiming={distance:2.2,duration:.42,cooldown:1.2,immuneFrom:.06,perfectUntil:.18,immuneUntil:.30};
+export const dodgeTiming={distance:2.2,duration:.42,cooldown:1.2,immuneFrom:0,perfectUntil:.24,immuneUntil:.30};
 export function dodgeDirection(keys:ReadonlySet<string>,yaw:number,facing:Vec):Vec {
  const x=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
  const z=Number(keys.has('KeyW'))-Number(keys.has('KeyS'));
@@ -29,8 +29,8 @@ export class BattleDodge {
   if(this.previousAttack===attack)return 'duplicate';
   this.previousAttack=attack;
   const age=now-this.started;
-  if(age<.06-1e-8||age>.30+1e-8)return 'hit';
-  if(age>.18+1e-8||this.perfect)return 'evaded';
+  if(age<dodgeTiming.immuneFrom-1e-8||age>dodgeTiming.immuneUntil+1e-8)return 'hit';
+  if(age>dodgeTiming.perfectUntil+1e-8||this.perfect)return 'evaded';
   this.perfect=true;this.rewardUntil=now+3;this.slowUntil=now+.2;
   return 'perfect';
  }
@@ -38,7 +38,7 @@ export class BattleDodge {
   if(now>this.rewardUntil)return 1;
   this.rewardUntil=-Infinity;return 1.35;
  }
- clear(){this.started=this.rewardUntil=this.slowUntil=-Infinity;this.perfect=false;}
+ clear(){this.previousAttack=-1;this.started=this.rewardUntil=this.slowUntil=-Infinity;this.perfect=false;}
 }
 
 // Both endpoints are measured relative to the moving player's capsule centre.

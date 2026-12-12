@@ -27,7 +27,7 @@ const vertex = `
   }`;
 const fragment = `
   uniform sampler2D albedo;
-  uniform float hero,metal;
+  uniform float hero,metal,daylight;
   uniform vec3 shadeTint,rimTint;
   varying vec2 atlasUV;
   varying vec3 restP,viewN,viewP;
@@ -64,6 +64,10 @@ const fragment = `
     float rim=smoothstep(.64,.82,1.-max(0.,dot(n,v)))*smoothstep(-.15,.5,ndl);
     rgb+=rim*rimTint*(.45+.55*hair)*(1.-face)*(1.-eyeInk);
     rgb+=metal*vec3(.7,.73,.8)*smoothstep(.79,.84,cap);
+    // Compress highlights in linear light. One gain preserves the painted hue.
+    float peak=max(rgb.r,max(rgb.g,rgb.b));
+    float nightGain=.65*inversesqrt(1.+2.*peak*peak);
+    rgb*=mix(nightGain,1.,smoothstep(0.,1.,daylight));
     gl_FragColor=vec4(rgb,1.);
     #include <colorspace_fragment>
   }`;
@@ -110,7 +114,7 @@ function smoothOutlineNormals(geometry) {
   for (let i = 0; i < p.count; i++) sums.get(keys[i]).toArray(data, i * 3);
   geometry.setAttribute("inkNormal", new T.BufferAttribute(data, 3));
 }
-export function applyCharacterNPR(asset, isHero) {
+export function applyCharacterNPR(asset, isHero, daylight = {value: 1}) {
   const meshes = [];
   asset.traverse((o) => {
     if (o.isMesh) meshes.push(o);
@@ -122,6 +126,7 @@ export function applyCharacterNPR(asset, isHero) {
       name: isHero ? "Phoebe · 蜜金赛璐璐" : "守钟者 · 暖灰赛璐璐",
       uniforms: {
         albedo: { value: src.map },
+        daylight,
         hero: { value: Number(isHero) },
         metal: { value: Number(metal) },
         shadeTint: {

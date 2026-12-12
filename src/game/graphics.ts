@@ -76,6 +76,8 @@ export class Graphics {
     for (const {m, r} of this.reflectables) { if (m.userData.staticBatched) continue; if (r >= s.reflectMin) m.layers.enable(LAYER_REFLECT); else m.layers.disable(LAYER_REFLECT); }
     for (const root of this.zones) root.traverse((m: any) => { if (m.userData.fullCount !== undefined) m.count = Math.max(1, Math.round(m.userData.fullCount * s.grass)); });
     // grass blades also thin with distance; their per-frame count follows this density (see grass-ism.ts)
+    ctx.weatherPreset = p;
+    ctx.weatherAuto = this.setting==='auto';
     if (ctx.U?.uGrassDensity) ctx.U.uGrassDensity.value = s.grass;
     this.slime.quality = s.slime;
     ctx.pipeline?.applyQuality({

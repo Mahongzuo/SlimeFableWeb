@@ -32,7 +32,14 @@ function horse(b:Bench,p:T.Group,main:string,trim:string){
     line(b,p,main,[x+k,-.32,.05],[x+k+.14,-.58,.09],.052);
     b.oval(trim,x,.16,.14,.06,.06,.022,p);}
   cutout(b,p,trim,[[-.52,.6],[.10,.6],[-.04,.32],[-.42,.27]],.1);
-  b.oval(trim,.91,1.01,.13,.06,.05,.026,p);batch(p);
+  for(let j=0;j<7;j++){
+    const x=-.46+j*.08
+    b.oval(main,x,.48+.044*Math.cos(j*2),.13,.026,.025,.017,p)
+  }
+  for(const s of [-1,1])line(b,p,trim,[.66,.98,.127],[1.03,.775+s*.043,.127],.016)
+  line(b,p,trim,[.495,.618,.116],[.731,.474,.116],.021)
+  b.oval(trim,.91,1.01,.13,.06,.05,.026,p)
+  b.oval(main,.922,1.014,.156,.027,.027,.01,p);batch(p);
 }
 function shadowTheatre(b:Bench,stage:Stage){
   b.box(textile(stage,'#fff1c6','#b28854'),0,2.35,-2.76,8.8,3.55,.18);

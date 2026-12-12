@@ -49,7 +49,7 @@ void main() {
   vec4 worldPos = modelMatrix * vec4(position, 1.0);
   // Camera vector in portal local space for true 3D interior parallax
   vec3 camLocal = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
-  vViewLocal = normalize(camLocal - position);
+  vViewLocal = camLocal - position;
   vec4 clip = projectionMatrix * viewMatrix * worldPos;
 
   gl_Position = clip;
@@ -59,6 +59,10 @@ const MEMBRANE_FRAG = /* glsl */ `
 precision highp float;
 uniform float uTime, uOpen, uHover;
 uniform vec3 uCore, uMid, uRim;
+uniform float uPhase;
+uniform sampler2D uInterior;
+uniform vec4 uTile;
+uniform float uWindow;
 
 
 varying vec2 vLocalPos;
@@ -68,7 +72,7 @@ varying vec3 vViewLocal;
 const float ARCH_W = ${PORTAL_ARCH_W.toFixed(3)};
 const float ARCH_SPRING = ${(PORTAL_BASE + PORTAL_ARCH_H).toFixed(3)};
 const float STEP_TOP = ${PORTAL_STEP_TOP.toFixed(3)};
-const float CENTER_Y = 1.92;
+const float CENTER_Y = 2.07;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -134,11 +138,11 @@ vec2 rot2(vec2 p, float a) {
 void main() {
   float sdf = archSDF(vLocalPos);
   float edgeDist = max(0.0, -sdf);
-  float speed = 1.0 + 0.65 * uHover;
-  float t = uTime * speed;
+  float t = uTime * .68 + uPhase;
+  vec3 viewDir = normalize(vViewLocal);
 
   // Tangent-space parallax ray offset (3 virtual depth planes for true 3D window illusion)
-  vec2 pShift = vViewLocal.xy / max(abs(vViewLocal.z), 0.42);
+  vec2 pShift = -viewDir.xy / max(abs(viewDir.z), 0.55);
   vec2 base = (vLocalPos - vec2(0.0, CENTER_Y)) * vec2(1.0, 0.72);
   vec2 uv0 = base + pShift * 0.18;
   vec2 uv1 = base + pShift * 0.52;
@@ -169,7 +173,7 @@ void main() {
 
   // Inner focal time-core pulse + subtle holographic thin-film shimmer
   float coreGlow = exp(-r0 * 3.4) * (0.62 + 0.28 * sin(t * 2.4 - r0 * 5.5));
-  float ndv = clamp(abs(vViewLocal.z), 0.0, 1.0);
+  float ndv = abs(viewDir.z);
   vec3 film = iridescence(ndv * 1.8 + warp * 0.9 + uTime * 0.08);
   vortexCol += mix(uRim, vec3(1.0, 0.97, 0.90), 0.36) * coreGlow * (0.78 + 0.65 * uHover);
   vortexCol += film * filament * (1.0 - ndv) * 0.30;
@@ -183,12 +187,71 @@ void main() {
   float rimStrength = (rimTight * 1.15 + rimWisp * 0.80) * (1.05 + 0.60 * uHover);
   // Output > 1.25 linear HDR so HomePostProcess extracts crisp colored RGB bloom without night whiteout
   vec3 rimCol = mix(uMid * 1.60, uRim * 2.15 + vec3(0.24), clamp(rimTight + 0.30 * uHover, 0.0, 1.0));
-  // Resting doors read as coloured glass. The focused door recovers
-  // the full spiral and bright edge without changing the opening mask.
+  // Tinted glass at the threshold.
   vec3 glass = mix(uCore*.27, uMid*.34, .24+.52*nebula);
   glass += uRim*(.095*filament+.55*stars+.23*coreGlow);
-  vec3 col = mix(glass, vortexCol, .12+.88*uHover)
-           + rimCol * rimStrength * mix(.42,1.,uHover);
+  vec3 col;
+
+  // View rays pass through a sequence of receding vaults. Each frame is
+  // masked by the frames in front, so the tunnel closes naturally from the side.
+  vec2 mouth = vLocalPos - vec2(0.,CENTER_Y);
+  vec2 slope = -viewDir.xy / max(.26,abs(viewDir.z));
+  vec3 night = vec3(.003,.006,.028) + uCore*.14;
+  vec3 depthColor = night + cosmos*.29 + vortexCol*(.035+.07*uHover);
+  float through = 1.;
+  vec3 arches = vec3(0.);
+  vec3 light = mix(uRim,vec3(1.,.91,.68),.27);
+  for(int i=0;i<5;++i) {
+    float k = float(i);
+    float z = .22+k*(.49+k*.17);
+    vec2 q = mouth + slope*z;
+    float extent = 1.-.068*k;
+    vec2 shape = q/extent + vec2(0.,CENTER_Y);
+    float gap = -archSDF(shape)*extent;
+    // The bottom disappears into luminous mist at each successive threshold.
+    float mist = smoothstep(.21,.92,shape.y);
+    float aa = max(.004,.68*fwidth(gap));
+    float arch = 1.-smoothstep(.006,.013+aa,abs(gap));
+    float phase = sin(4.4*t-k*1.72+q.y*1.95);
+    float pulse = .5+.5*phase;
+    float strand = exp(-abs(gap)*18.);
+    float illum = (.32+.68*pulse*pulse)*exp(-.35*k)*(.24+.76*mist);
+    arches += through*illum*(light*(arch*.54+strand*.17)+uMid*strand*.23);
+    float haze = aa + .008*k*k + .16*(1.-mist);
+    float side = smoothstep(-haze,haze,gap);
+    arches += through*(1.-side)*mix(glass*.19,vortexCol*.34,.15+.31*streamB);
+    through *= side;
+  }
+  float border = 1.-smoothstep(.0,.39,edgeDist);
+  float shade = smoothstep(.29,.99,length(mouth*vec2(1.,.83)));
+  arches *= .46+.54*shade;
+  depthColor *= .52+.48*shade;
+  float wave = fract(t*.54);
+  float echo = abs(length((mouth+slope*.21)*vec2(1.,.69))-.14-1.13*wave);
+  col = arches + through*depthColor + glass*(.055+.25*border)
+      + uRim*(.05+.19*uHover)*exp(-echo*43.)*sin(wave*3.14159)
+      + rimCol*rimStrength*mix(.35,.62,uHover);
+  // Fine gold tracery on the inside of the glass.
+  vec2 pendant = abs(mouth+slope*.105);
+  float spine = 1.-smoothstep(.004,.01+fwidth(pendant.x),pendant.x);
+  float fall = fract(t*.74);
+  float gem = abs(pendant.x*1.7+abs(pendant.y-1.22)-.134);
+  float bead = length(vec2(pendant.x,pendant.y-.82-.79*fall));
+  col += vec3(1.,.63,.21)*(.41*spine*smoothstep(.72,.91,pendant.y)
+      + .86*exp(-gem*98.) + 1.84*exp(-bead*36.)*sin(fall*3.14159));
+
+  // The only view of the miniature is through this aperture. The asymmetric
+  // frustum has already projected it onto the plane, including reverse views.
+  vec2 pane = vec2(.5+.5*vLocalPos.x/ARCH_W,
+                   (vLocalPos.y-STEP_TOP)/(ARCH_SPRING+ARCH_W-STEP_TOP));
+  float veil = smoothstep(.0,.095,edgeDist);
+  vec2 refraction = (vec2(warp,streamA)-.5)*(.002+.004*uHover);
+  vec2 coord = clamp(pane+refraction*veil,0.,1.);
+  vec4 interior = texture2D(uInterior,uTile.xy+coord*uTile.zw);
+  float visible = uWindow*veil;
+  vec3 transmitted = interior.rgb*3.0*mix(vec3(.98),uRim,.075);
+  col = col*(1.-visible*interior.a)+transmitted*visible;
+  col += uRim*visible*interior.a*(.015+.055*uHover)*filament;
 
   // Softly compress peak linear radiance so dusk/night auto-exposure preserves vivid color
   col = min(col, vec3(2.65));
@@ -197,7 +260,9 @@ void main() {
   // Reveal the actual aperture as the gate opens. Uncovered pixels keep the background depth.
   float aperture = uOpen * 2.85 - length((vLocalPos - vec2(0., CENTER_Y)) * vec2(1., .76));
   if (aperture <= 0.0) discard;
-  gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
+  // Clear the threshold before the harbor camera's 14 cm near plane cuts it.
+  float crossing = smoothstep(.15,.50,abs(vViewLocal.z));
+  gl_FragColor = vec4(max(col, vec3(0.0)), crossing);
 }`;
 
 const RIBBON_VERT = /* glsl */ `
@@ -230,7 +295,7 @@ float vnoise(vec2 p) {
 
 void main() {
   // vUv.x = arc progress 0..1 around arch; vUv.y = ribbon width 0..1
-  float t = uTime * (1.2 + 0.8 * uHover);
+  float t = uTime * 1.2;
   float across = clamp(1.0 - abs(vUv.y * 2.0 - 1.0), 0.0, 1.0);
   float n1 = vnoise(vec2(vUv.x * 12.0 - t * 1.6, vUv.y * 3.0 + sin(vUv.x * 6.283 + t)));
   float n2 = vnoise(vec2(vUv.x * 24.0 + t * 1.1, vUv.y * 5.0 - t * 0.5));
@@ -259,7 +324,7 @@ void main() {
   float r = length(p);
   if (r > 1.0) discard;
   float a = atan(p.y, p.x);
-  float t = uTime * (0.85 + 0.55 * uHover);
+  float t = uTime * .85;
 
   // Expanding concentric threshold pulse + astrolabe rune dial ticks
   float pulse = fract(r * 2.6 - t * 0.45);
@@ -275,6 +340,9 @@ void main() {
 }`;
 
 export interface PortalVfxUniforms {
+  uInterior: {value: THREE.Texture | null};
+  uTile: {value: THREE.Vector4};
+  uWindow: {value: number};
   uTime: {value: number};
   uOpen: {value: number};
   uHover: {value: number};
@@ -283,11 +351,14 @@ export interface PortalVfxUniforms {
   uRim: {value: THREE.Color};
 }
 
-export function createPortalMembraneMaterial(): {
+export function createPortalMembraneMaterial(slot: number): {
   material: THREE.ShaderMaterial;
   uniforms: PortalVfxUniforms;
 } {
   const uniforms: PortalVfxUniforms = {
+    uInterior: {value: null},
+    uTile: {value: new THREE.Vector4()},
+    uWindow: {value: 0},
     uTime: {value: 0},
     uOpen: {value: 0},
     uHover: {value: 0},
@@ -296,10 +367,14 @@ export function createPortalMembraneMaterial(): {
     uRim: {value: new THREE.Color('#9ff7ef')},
   };
   const material = new THREE.ShaderMaterial({
-    uniforms: uniforms as any,
+    uniforms: {
+      ...uniforms,
+      uPhase: {value: slot*1.13},
+    },
     vertexShader: MEMBRANE_VERT,
     fragmentShader: MEMBRANE_FRAG,
     depthWrite: true,
+    forceSinglePass: true,
     side: THREE.DoubleSide,
   });
   return {material, uniforms};
@@ -407,8 +482,7 @@ attribute float aSlot;
 attribute vec4 aSeed; // x: phase0, y: speed, z: angle/offset, w: kind (<0.5 vortex, >=0.5 rising spark)
 
 uniform float uTime;
-uniform vec3 uSlotPos[6];
-uniform float uSlotYaw[6];
+uniform float uPixels;
 uniform vec3 uSlotCol[6];
 uniform float uSlotOpen[6];
 uniform float uSlotHover[6];
@@ -418,13 +492,11 @@ varying float vAlpha;
 
 void main() {
   int idx = int(clamp(floor(aSlot + 0.5), 0.0, 5.0));
-  vec3 origin = uSlotPos[idx];
-  float yaw = uSlotYaw[idx];
   vec3 col = uSlotCol[idx];
   float openAmt = uSlotOpen[idx];
   float hover = uSlotHover[idx];
 
-  float spd = aSeed.y * (1.0 + 0.65 * hover);
+  float spd = aSeed.y;
   float life = fract(aSeed.x + uTime * spd);
   vec3 localP;
   float alpha = sin(life * 3.14159265) * openAmt;
@@ -449,16 +521,12 @@ void main() {
     );
   }
 
-  float c = cos(yaw), s = sin(yaw);
-  vec3 worldP = origin + vec3(localP.x * c + localP.z * s, localP.y, -localP.x * s + localP.z * c);
-
-  vec4 mv = modelViewMatrix * vec4(worldP, 1.0);
-  gl_Position = projectionMatrix * mv;
-  float sizeScale = aSeed.w < 0.5 ? mix(1.25, 0.55, life) : (0.65 + 0.55 * sin(life * 3.14159));
-  gl_PointSize = clamp((36.0 * sizeScale * (1.0 + 0.32 * hover)) / max(1.0, -mv.z), 1.5, 16.0) * step(0.02, openAmt);
-
+  localP.z -= aSeed.w < .5 ? 1.95 : .72;
+  gl_Position = projectionMatrix*modelViewMatrix*vec4(localP,1.);
+  float sizeScale = aSeed.w < 0.5 ? mix(1.25, 0.55, life) : (.65+.55*sin(life*3.14159));
+  gl_PointSize = clamp(uPixels*.014*sizeScale*(1.+.55*hover),1.5,14.);
   vColor = col * (2.1 + 1.1 * hover);
-  vAlpha = alpha * (0.85 + 0.15 * hover);
+  vAlpha = alpha * (0.85 + 0.15 * hover) * smoothstep(.43,.76,length(localP.xy - vec2(0.,2.07)));
 }`;
 
 const PARTICLE_FRAG = /* glsl */ `
@@ -473,17 +541,18 @@ void main() {
   float core = exp(-r2 * 5.2);
   float halo = (1.0 - r2) * 0.42;
   vec3 c = mix(vColor, vec3(1.0, 0.99, 0.95) * 2.2, core * 0.65);
-  gl_FragColor = vec4(c, (core + halo) * vAlpha);
+  gl_FragColor = vec4(c * (core + halo) * vAlpha / 3., 0.);
 }`;
 
 /**
- * Single-draw-call GPU particle field driving vortex motes & rising sparks for all 6 Home portals.
+ * Shared seed buffers. Each visible window draws its own range inside the atlas.
  */
 export class PortalParticleField {
   readonly points: THREE.Points;
   readonly material: THREE.ShaderMaterial;
   readonly particleCount: number;
   private uniforms: any;
+  private unbindDust?: () => void;
 
   constructor(slots: PortalSlot[], perPortal = 44) {
     const count = Math.min(6, slots.length) * perPortal;
@@ -517,18 +586,13 @@ export class PortalParticleField {
     geo.setAttribute('aSeed', new THREE.BufferAttribute(seedAttr, 4));
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(10, 2, 17), 18);
 
-    const slotPos = Array.from({length: 6}, (_, i) =>
-      slots[i] ? new THREE.Vector3(...slots[i].position) : new THREE.Vector3(),
-    );
-    const slotYaw = Array.from({length: 6}, (_, i) => slots[i]?.yaw ?? 0);
     const slotCol = Array.from({length: 6}, () => new THREE.Color('#7ff2e2'));
     const slotOpen = [0, 0, 0, 0, 0, 0];
     const slotHover = [0, 0, 0, 0, 0, 0];
 
     this.uniforms = {
       uTime: {value: 0},
-      uSlotPos: {value: slotPos},
-      uSlotYaw: {value: slotYaw},
+      uPixels: {value: 256},
       uSlotCol: {value: slotCol},
       uSlotOpen: {value: slotOpen},
       uSlotHover: {value: slotHover},
@@ -537,15 +601,21 @@ export class PortalParticleField {
       uniforms: this.uniforms,
       vertexShader: PARTICLE_VERT,
       fragmentShader: PARTICLE_FRAG,
+      premultipliedAlpha: true,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
     this.points = new THREE.Points(geo, this.material);
     this.points.name = 'fx-portal-particles';
-    this.points.layers.set(1);
-    this.points.renderOrder = 7;
-    this.points.frustumCulled = false;
+    // The existing game owns this handle and advances its clock. Its vertices
+    // can only be drawn by the offscreen cameras, never by a world camera.
+    this.points.layers.disableAll();
+    this.points.addEventListener('added',()=>{
+      const scene=this.points.parent as THREE.Scene;
+      this.unbindDust=atlases.get(scene)?.bindDust(this.points,perPortal);
+    });
+    this.points.addEventListener('removed',()=>this.unbindDust?.());
   }
 
   sync(time: number, portals: {openLevel: number; hover: number; rimColor: THREE.Color}[]) {
@@ -562,4 +632,175 @@ export class PortalParticleField {
     this.points.geometry.dispose();
     this.material.dispose();
   }
+}
+
+const ceiling = PORTAL_BASE + PORTAL_ARCH_H + PORTAL_ARCH_W;
+const bounds = new THREE.Box3(
+  new THREE.Vector3(-PORTAL_ARCH_W,PORTAL_STEP_TOP,0),
+  new THREE.Vector3(PORTAL_ARCH_W,ceiling,0),
+);
+
+function windowWeight(z:number,distance:number) {
+  return THREE.MathUtils.smoothstep(z,.22,.62) *
+    THREE.MathUtils.smoothstep(z/Math.max(.01,distance),.18,.34);
+}
+
+/** Project the four edges of a flat opening onto a virtual camera's near plane.
+ * Keep the camera axes parallel to the opening. Looking at its center instead
+ * would cancel the sideways motion of the miniature. */
+export function projectPortalWindow(camera:THREE.PerspectiveCamera, eye:THREE.Vector3) {
+  const back = eye.z < 0;
+  const x = back ? -eye.x : eye.x, y = eye.y, z = Math.abs(eye.z);
+  camera.position.set(x,y,z);
+  camera.updateMatrixWorld();
+  // The pane itself is the near clipping plane. Collapse only while crossing.
+  const near = Math.max(.01,z);
+  camera.projectionMatrix.makePerspective(
+    -PORTAL_ARCH_W-x, PORTAL_ARCH_W-x, ceiling-y, PORTAL_STEP_TOP-y, near, near+6,
+  );
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  return windowWeight(z,Math.hypot(x,y-2.07,z));
+}
+
+interface WindowHost {
+  scene: THREE.Scene;
+  U: {uGrassDensity: {value:number}};
+}
+interface WindowEntry {
+  index:number;
+  disc:THREE.Mesh;
+  stage:THREE.Scene;
+  uniforms:PortalVfxUniforms;
+  eye:THREE.Vector3;
+  size:number;
+}
+const atlases = new WeakMap<THREE.Scene, PortalAtlas>();
+
+/** One 3 x 2 color/depth target per harbor, no scene copy or recursive mirrors. */
+class PortalAtlas {
+  readonly entries:WindowEntry[]=[];
+  private readonly target=new THREE.WebGLRenderTarget(3,4,{generateMipmaps:false});
+  private readonly camera=new THREE.PerspectiveCamera();
+  private readonly frustum=new THREE.Frustum();
+  private readonly vp=new THREE.Matrix4();
+  private readonly local=new THREE.Matrix4();
+  private readonly clear=new THREE.Color();
+  private readonly previous:THREE.Scene['onBeforeRender'];
+  private readonly draw:THREE.Scene['onBeforeRender'];
+  private dust?:THREE.ShaderMaterial;
+
+  constructor(private host:WindowHost) {
+    this.camera.layers.set(1);
+    this.target.texture.name='portal-interiors';
+    this.target.scissorTest=true;
+    const previous=this.previous=host.scene.onBeforeRender;
+    this.draw=(r,scene,cam,rt)=>{
+      previous.call(scene,r,scene,cam,rt);
+      if(scene.overrideMaterial || !cam.layers.isEnabled(1))return;
+      this.paint(r,cam);
+    };
+    host.scene.onBeforeRender=this.draw;
+    window.addEventListener('pagehide',this.onHide);
+  }
+
+  private onHide=(event:PageTransitionEvent)=>{
+    if(event.persisted)return;
+    this.target.dispose();
+    const scene=this.host.scene;
+    if(scene.onBeforeRender===this.draw)scene.onBeforeRender=this.previous;
+    atlases.delete(scene);
+    window.removeEventListener('pagehide',this.onHide);
+  };
+
+  bindDust(source:THREE.Points, perPortal:number) {
+    this.dust=source.material as THREE.ShaderMaterial;
+    const ranges=this.entries.map(({stage,index})=>{
+      const g=new THREE.BufferGeometry();
+      for(const [key,attr] of Object.entries(source.geometry.attributes))g.setAttribute(key,attr);
+      g.setDrawRange(index*perPortal,perPortal);
+      const motes=new THREE.Points(g,source.material);
+      motes.frustumCulled=false;
+      motes.layers.set(1);
+      stage.add(motes);
+      return motes;
+    });
+    return ()=>{
+      for(const m of ranges){m.removeFromParent();m.geometry.dispose();}
+      this.dust=undefined;
+    };
+  }
+
+  private paint(r:THREE.WebGLRenderer,cam:THREE.Camera) {
+    const quality=this.host.U.uGrassDensity.value;
+    const cap=quality<.4?160:quality<.7?256:quality<.95?384:512;
+    const rt=this.target, old=r.getRenderTarget();
+    const height=old?.height??r.domElement.height;
+    const scale=Math.abs(cam.projectionMatrix.elements[5])*height;
+    this.vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+    let active=0;
+    for(const w of this.entries) {
+      const {disc,eye,uniforms:u}=w;
+      u.uWindow.value=0;
+      if(!disc.visible||!disc.layers.test(cam.layers)||u.uOpen.value<=.01)continue;
+      let node:THREE.Object3D|null=disc;
+      while(node && node.visible && node!==this.host.scene)node=node.parent;
+      if(node!==this.host.scene)continue;
+      this.local.multiplyMatrices(this.vp,disc.matrixWorld);
+      if(!this.frustum.setFromProjectionMatrix(this.local).intersectsBox(bounds))continue;
+      eye.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(this.local.copy(disc.matrixWorld).invert());
+      // Leave distant gates in the opaque pass. During a crossing, allow the
+      // view beyond the gate to appear without leaving a sheet in the depth buffer.
+      const pane=disc.material as THREE.ShaderMaterial;
+      pane.transparent=Math.abs(eye.z)<.50;
+      pane.depthWrite=!pane.transparent;
+      const dist=Math.hypot(eye.x,eye.y-2.07,eye.z);
+      const pixels=scale*PORTAL_ARCH_W/Math.max(.1,dist);
+      if(pixels<4)continue;
+      u.uWindow.value=windowWeight(Math.abs(eye.z),dist);
+      if(!u.uWindow.value)continue;
+      w.size=Math.min(cap,Math.max(96,Math.ceil(1.4*pixels/32)*32));
+      active++;
+    }
+    if(!active)return;
+
+    const auto=r.autoClear, alpha=r.getClearAlpha();
+    const face=r.getActiveCubeFace(), level=r.getActiveMipmapLevel();
+    r.getClearColor(this.clear);
+    rt.setSize(cap*3,cap*4);
+    try {
+      r.autoClear=false;
+      r.setClearColor(0,0);
+      for(const {index,uniforms:u,stage,eye,size} of this.entries){
+        if(!u.uWindow.value)continue;
+        projectPortalWindow(this.camera,eye);
+        const x=(index%3)*cap,y=Math.floor(index/3)*cap*2,h=size*2;
+        rt.viewport.set(x,y,size,h);
+        rt.scissor.copy(rt.viewport);
+        r.setRenderTarget(rt);
+        r.clear(true,true,false);
+        if(this.dust)this.dust.uniforms.uPixels.value=size;
+        r.render(stage,this.camera);
+        // Clamp to the tile's texel centers even at the very edge of the opening.
+        const back=eye.z<0;
+        u.uTile.value.set((x+(back?size-.5:.5))/rt.width,(y+.5)/rt.height,
+          (back?-1:1)*(size-1)/rt.width,(h-1)/rt.height);
+        u.uInterior.value=rt.texture;
+      }
+    } finally {
+      r.setRenderTarget(old,face,level);
+      r.setClearColor(this.clear,alpha);
+      r.autoClear=auto;
+    }
+  }
+}
+
+export function attachPortalWindow(host:WindowHost,slot:number,disc:THREE.Mesh,root:THREE.Group,uniforms:PortalVfxUniforms) {
+  let atlas=atlases.get(host.scene);
+  if(!atlas) {
+    atlas=new PortalAtlas(host);
+    atlases.set(host.scene,atlas);
+  }
+  const stage=new THREE.Scene();
+  stage.add(root);
+  atlas.entries.push({index:slot-1,disc,stage,uniforms,eye:new THREE.Vector3(),size:0});
 }

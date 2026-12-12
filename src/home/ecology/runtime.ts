@@ -1,3 +1,4 @@
+import {hasPortrait} from '../../art/living/catalog';
 import {prepareStream} from '../render/stream-warmup';
 import * as T from 'three';
 import type {Box,Vec} from '../../slime/types';
@@ -151,6 +152,7 @@ export class ArchipelagoEcology {
         }
         return;
       }
+      if(models.some(m=>m.substitute))this.failed.set(species.id,time+8)
       Object.assign(sighting,{models});
       for(const model of models){model.root.visible=false;group.add(model.root);}
       this.root.add(group);
@@ -177,8 +179,10 @@ export class ArchipelagoEcology {
     for(const {station} of nearby){
       if(desired.size>=cap)break;
       const s=station.species;
-      if((this.failed.get(s.id)??-Infinity)>t)continue;
       const old=this.active.get(s.id);
+      // Keep an available stand-in in the normal distance budget during retry backoff.
+      const waiting=(this.failed.get(s.id)??-Infinity)>t;
+      if(waiting&&!old)continue;
       const anchor=old?.anchor??resolveEcologyAnchor(s,station.point,this.host)??
         resolveEcologyAnchor(s,ecologyPoint(s),this.host);
       if(!anchor)continue;
@@ -186,10 +190,10 @@ export class ArchipelagoEcology {
       if(actualDistance>ecologySpawnDistance(s)+(old?7:0))continue;
       if(station.point.water&&Math.abs(y-anchor.y)>Math.max(12,s.length*2.1))continue;
       desired.add(s.id);
-      const canFar=s.motion==='school'||!!s.far;
-      const far=canFar&&tracking!==s.id&&actualDistance>(old?.far?13:17);
+      const canFar=hasPortrait(s.id)||s.motion==='school'||!!s.far;
+      const far=canFar&&tracking!==s.id&&actualDistance>(old?.far?13:17)*Math.max(1,Math.sqrt(s.length/2));
       if(old?.pending){pending++;continue;}
-      if(old&&old.far===far)continue;
+      if(waiting||old&&old.far===far&&!old.models.some(m=>m.substitute))continue;
       if(pending>=3)continue;
       // Keep the previous animal visible while its replacement links.
       pending++;

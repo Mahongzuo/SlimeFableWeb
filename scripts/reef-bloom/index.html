@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮下花园 · 凝露港与外海</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08242b;color:#f9f4e7;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1310px;margin:auto;padding:42px 5vw 80px}
+header,.foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+a{color:#a7dacb;text-underline-offset:5px}
+h1,h2{font-family:Georgia,'Songti SC',serif;margin:.15em 0 .3em}
+h1{font-size:clamp(37px,5vw,72px);letter-spacing:.15em}h2{font-size:32px;margin-top:44px}
+small{color:#ebbc86;letter-spacing:.19em}p,.foot{color:#a7cbc9}
+#tank{display:grid;grid-template-columns:1fr 210px;gap:20px}
+#stage{min-width:0;overflow:hidden;position:relative;height:clamp(360px,58vh,620px);background:radial-gradient(ellipse at 48% 32%,#326165,#113c45 62%,#0c333d);border-radius:14px}
+canvas{display:block;cursor:grab}canvas:active{cursor:grabbing}
+nav{display:grid;gap:6px}
+button{border:1px solid #2a535a;background:#0e323a;color:#c0dcd6;font:inherit;text-align:left;padding:6px 14px;border-radius:9px;cursor:pointer}
+button:hover{background:#19454f}button[aria-pressed=true]{background:#f0c08e;color:#0a3035}
+article{margin:32px 0}h3{font-size:18px;font-weight:500;display:flex;gap:13px;align-items:center;margin:10px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;position:relative}img{display:block;width:100%;border-radius:10px}
+figcaption{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:6px;background:#001e27bb;font-size:13px}
+@media(max-width:760px){#tank,.row{grid-template-columns:1fr}nav{grid-template-columns:repeat(3,1fr)}button{padding:5px;text-align:center;font-size:14px}}
+</style>
+<main>
+<header><div><small>SLIMEFABLE　/　SUBTIDAL GARDENS</small><h1>潮下花园</h1></div><a href="#field">跳至实机对照 ↓</a></header>
+<div id="tank"><div id="stage"></div><nav aria-label="选择造型"></nav></div>
+<p class="foot"><span>拖动旋转 · 滚轮或双指缩放 · 选择造型后重置镜头</span><span>独立布光展示，水下颜色见实拍</span></p>
+<h2 id="field">潜水实拍</h2><p>在同一地点和镜头方向观察海床变化。点击图片可看原图。鱼群和水面光影随时间变化。</p>
+<div id="shots"></div>
+</main>
+<script>
+const entries={lagoon:'水晶宫岛 · 潟湖全景',shelf:'水晶宫岛 · 海带林间',coral:'外海 · 珊瑚近摄',low:'外海 · 贴底斜看',stone:'外海 · 礁石坡面',kelp:'外海 · 深水海藻',wide:'外海 · 沙底远景'}
+document.getElementById('shots').innerHTML=Object.entries(entries).map(([id,title],i)=>'<article><h3><small>0'+(i+1)+'</small>'+title+'</h3><div class="row">'+['before','after'].map((s,j)=>{const f=s+'-'+id+'.jpg';return '<figure><a href="'+f+'"><img src="'+f+'" alt="'+title+'"></a><figcaption>'+(j?'升级后':'原版')+'</figcaption></figure>'}).join('')+'</div></article>').join('')
+</script>
+<script src="studio.js"></script>
+</html>

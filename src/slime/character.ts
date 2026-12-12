@@ -35,6 +35,8 @@ export interface SlimeOptions {
   gravityScale?:number;world:WorldDefinition;spawn:Vec;mount?:HTMLElement;ui?:boolean;input?:boolean;title?:string;trainingTargets?:Vec[];showCollisionBoxes?:boolean;sceneStats?:()=>unknown;
   /** Game-layer hooks. The legacy HUD stays hidden when ui is false; toasts and landings are forwarded here. */
   onToast?:(text:string)=>void;onLand?:(speed:number,swimming:boolean)=>void;onReady?:()=>void;onCling?:(on:boolean)=>void;
+  onPracticeHit?:()=>void;
+  onSwitch?:(id:number)=>void;
   onFire?:()=>void;onAction?:(action:'jump'|'dodge')=>void;
   /** Encounter targets supply foot positions. The level draws their models and HUD. */
   battleTargets?:Vec[]; burstOnEnemy?:boolean; defaultAim?:boolean; onDodgePress?:()=>void;
@@ -86,6 +88,7 @@ export class SlimeCharacter {
  private surfaceJumpLock=0;private waterNormal:Vec|null=null;private smoothedWaterNormal:Vec=[0,1,0];private waterWaveVelY=0;
  /** Active moving/tilted ride surface plane (e.g. park swing plank) locked while riding. */
  ridePlane:{point:Vec;normal:Vec}|null=null;
+ onDashStart?:()=>void;
  get isDashing(){return this.homeDashTimer>0}
  readonly bodyShape='dome';readonly shapeBlend=1;
  humanoid=false;
@@ -168,8 +171,9 @@ export class SlimeCharacter {
   if(options.elementCombat)this.combat.nextSwingDirection=()=>this.forward;
   else if(options.battleTargets)this.combat.nextSwingDirection=()=>this.meleeAim();
   this.combat.attackOrigin=()=>this.position;
-  this.slashVfx=new SlashVfxSystem(ctx);
-  this.skillVfx=new SkillVfxSystem(ctx);
+  const balanced=()=>this.quality==='balanced';
+  this.slashVfx=new SlashVfxSystem(ctx,balanced);
+  this.skillVfx=new SkillVfxSystem(ctx,balanced);
   this.skills=new SkillRuntime(options.elementCombat?aimedSkillKit(!!options.homeDash):options.createMagic?undefined:LEGACY_SKILL_KITS);
   if(options.elementCombat){
    this.combatImpact=new CombatImpact(ctx.scene,options.onCombatCue);
@@ -249,6 +253,7 @@ export class SlimeCharacter {
  get umbrellaOpen(){return this.umbrella.open}
 
  private onDeck=false;
+ get ridingDeck(){return this.onDeck;}
  attachDeck(point:Vec,normal:Vec){
   if(!this.onDeck){
    this.cancelMagicInput();
@@ -518,13 +523,16 @@ export class SlimeCharacter {
    this.worldPending=true;this.pendingDynamicBoxes=this.world.boxes.slice(state.boxes);this.pendingDynamicSurfaces={surfaces:this.world.definition.surfaces.slice(state.surfaces),fluids:this.world.definition.fluids,bounds:this.world.definition.bounds};
    this.yaw=state.yaw;this.pitch=state.pitch;this.arm=state.arm;this.atlasMove(state.pos);};
  }
+ syncSnow(snowDelta:import('../world/snow/field').SnowDelta){
+  if(!this.worldPending)this.worker.postMessage({snowDelta});
+ }
  atlasWorld(def:WorldDefinition,spawn:Vec){
   Object.assign(this.world,createWorld(def));this.options.world=def;this.spawn=spawn;this.lastSafe=spawn;
   this.baseBoxCount=def.boxes.length;this.baseSurfaceCount=def.surfaces.length;this.pendingDynamicBoxes=null;this.pendingDynamicSurfaces=null;this.worldPending=false;
   this.worker.postMessage({terrainWindow:def});
  }
  atlasMove(p:Vec){this.teleport(p);this.submerged=this.swimming=false;this.jumpRequest=false;this.jumpBuffer=0;this.lastRequest=-Infinity;if(this.inAtlas){this.camera(0);return}this.camPos.set(p[0]+Math.sin(this.yaw)*this.arm,p[1]+2,p[2]+Math.cos(this.yaw)*this.arm)}
- teleport(p:Vec){this.castMotion=undefined;this.cancelSwing();this.attackAfterDodge=false;this.elementBolts?.clear();this.combatImpact?.clear();this.cameraHeight.reset();this.currentArm=this.arm;this.frameAnchor=null;this.pendingImpacts.length=0;this.sentLaunches=0;this.commands=[];this.cling=null;this.umbrella.cancel(true);this.position=[...p];this.velocity=[0,0,0];this.generation++;this.decals.reset();}
+ teleport(p:Vec){this.decals.snowContacts=[];this.decals.snowEpoch++;this.castMotion=undefined;this.cancelSwing();this.attackAfterDodge=false;this.elementBolts?.clear();this.combatImpact?.clear();this.cameraHeight.reset();this.currentArm=this.arm;this.frameAnchor=null;this.pendingImpacts.length=0;this.sentLaunches=0;this.commands=[];this.cling=null;this.umbrella.cancel(true);this.position=[...p];this.velocity=[0,0,0];this.generation++;this.decals.reset();}
 
  /** Move an existing platform in the worker without regenerating the body or its clones. */
  syncBox(index:number){this.world.refreshBoxes();const box=this.world.boxes[index];if(box&&!this.worldPending)this.worker.postMessage({boxUpdate:{index,min:box.min,max:box.max}});}
@@ -740,7 +748,7 @@ export class SlimeCharacter {
   if(this.pursuit&&this.combat.active)this.cancelSwing();
   this.spread=Math.min(this.spread,.12);
   this.homeDashDir=[dx,dz];
-  this.homeDashTimer=HOME_DASH.duration;this.options.onAction?.('dodge');
+  this.homeDashTimer=HOME_DASH.duration;this.onDashStart?.();this.options.onAction?.('dodge');
   this.homeDashCooldown=HOME_DASH.cooldown;
   this.homeDashTrailTimer=0;
   this.forward=[dx,0,dz];
@@ -835,6 +843,7 @@ export class SlimeCharacter {
   this.element=next;
   this.ui.querySelectorAll<HTMLElement>('[data-element]').forEach(b=>{const active=Number(b.dataset.element)===this.element;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
   const e=elements[this.element];this.$('#element-tag').textContent=e.tag+' / '+e.name;this.$('#element-trail').textContent=e.trail;this.ui.style.setProperty('--accent',e.color);
+  if(!force)this.options.onSwitch?.(next);
   if(!force)this.toast(e.name+'属性 · '+e.trail);
   return true;
  }
@@ -1377,6 +1386,7 @@ export class SlimeCharacter {
   this.options.onElementAttack?.({...event,origin:point,range:0,radius:event.isFinisher?.76:.42,shape:'Sphere',exec:'AoE',contact:true});
  };
  private hit(target:CombatTarget,damage:number,el:number,reaction:ReactionResult|null,point:Vec,source:AttackSource|undefined,result:ResolvedContact){
+  if(this.options.trainingTargets&&target.id<this.options.trainingTargets.length&&damage>0)this.options.onPracticeHit?.();
   const {kind,direction}=result;
   const guard=kind==='block',broken=kind==='break';
   const anchored=point===target.position||guard||broken;
@@ -1511,7 +1521,9 @@ export class SlimeCharacter {
    mesh.rotation.z=-(recoil?.direction[0]??0)*tilt;mesh.children[1].material.color.set(target.hitFlash>0?elements[target.lastElement].color:0xb39a76);
    const label=this.targetLabels[i];label.style.display='none';
    const distToTarget=distance(this.position,target.position);
-   if(target.health>0&&distToTarget<18&&this.mode==='play'){
+   // Keep full-health practice bars out of neighbouring activities.
+   const labelRange=this.options.trainingTargets&&target.health===target.maxHealth?7:18;
+   if(target.health>0&&distToTarget<labelRange&&this.mode==='play'){
     this.projectLabel(target.position,1.55,(x,y)=>{label.style.display='block';label.style.left=x+'px';label.style.top=y+'px'});
     (label.querySelector('.fill') as HTMLElement).style.width=100*target.health/target.maxHealth+'%';
     const auraEl=label.querySelector('.aura') as HTMLElement|null;

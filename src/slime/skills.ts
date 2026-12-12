@@ -289,6 +289,7 @@ export function resolveElementReaction(auraEl: number | null, triggerEl: number)
 }
 
 export interface SkillHudSlot {
+  trial?:boolean;
   slot: SkillSlot;
   name: string;
   shortName: string;
@@ -311,7 +312,12 @@ export interface CombatHudSnapshot {
 
 /** Stateful ARPG skill cooldown, energy & 1.0s element-switch cooldown manager. */
 export interface SkillCheckpoint { energy:number; switchCd:number; cooldowns:[string,number][] }
+export interface FirstCast {
+  available:(element:number,slot:SkillSlot)=>boolean;
+  spend:(element:number,slot:SkillSlot)=>boolean;
+}
 export class SkillRuntime {
+  firstCast?:FirstCast;
   constructor(private readonly kits = SKILL_KITS) {}
   checkpoint():SkillCheckpoint {
     return {energy:this.energy,switchCd:this.switchCd,cooldowns:Array.from(this.cds)};
@@ -345,7 +351,7 @@ export class SkillRuntime {
     const def = this.kits[el]?.[slot] ?? this.kits[0][slot];
     const cdLeft = this.getCooldown(el, slot);
     if (cdLeft > 0.01) return {ok: false, reason: 'cd', cdLeft, def};
-    if (def.energyCost > 0 && this.energy + 0.01 < def.energyCost) {
+    if (def.energyCost > 0 && this.energy + 0.01 < def.energyCost && !this.firstCast?.available(el,slot)) {
       return {ok: false, reason: 'energy', cdLeft: 0, def};
     }
     return {ok: true, cdLeft: 0, def};
@@ -355,6 +361,11 @@ export class SkillRuntime {
     const check = this.canCast(el, slot);
     if (!check.ok) return null;
     const def = check.def;
+    // Only after native dispatch, aim and input checks. Recheck disk on spending.
+    if(this.firstCast?.available(el,slot)){
+      if(this.firstCast.spend(el,slot))return def;
+      if(this.energy+.01<def.energyCost)return null;
+    }
     this.cds.set(this.key(el, slot), def.cooldown);
     if (def.energyCost > 0) this.energy = Math.max(0, this.energy - def.energyCost);
     else if (def.energyGain > 0) this.addEnergy(def.energyGain * 0.5);
@@ -396,15 +407,17 @@ export class SkillRuntime {
       skills: slots.map(slot => {
         const d = kit[slot];
         const cd = this.getCooldown(el, slot);
+        const trial=!!this.firstCast?.available(el,slot);
+        const cost=trial?0:d.energyCost;
         return {
           slot,
-          name: d.name,
+          trial,name: d.name,
           shortName: d.shortName,
           icon: d.icon,
           cd,
           maxCd: d.cooldown,
-          energyCost: d.energyCost,
-          ready: cd <= 0.01 && (d.energyCost <= 0 || this.energy + 0.01 >= d.energyCost),
+          energyCost: cost,
+          ready: cd <= 0.01 && (cost <= 0 || this.energy + 0.01 >= cost),
         };
       }),
     };

@@ -1,6 +1,8 @@
 import { volumes as source } from '../series/world-slices';
 import type { Box, Vec } from '../../slime/types';
 import { locale } from '../../i18n/locale';
+import { arrivalPoint } from './anchor-sites';
+import { courseFor } from './classic';
 export type Label = { zh: string; en: string };
 export type Point = Label & {
   key: string;
@@ -27,7 +29,18 @@ export type Region = Label & {
   ecology?: { forage: readonly [string, ...string[]] };
   activities?: { spar?: 'phoebe' | 'guardian' | 'florolo' };
 };
-export const volumes: (Label & { n: number; regions: Region[] })[] = source;
+export const volumes: (Label & { n: number; regions: Region[] })[] = source.map(volume => ({
+  ...volume, regions: volume.regions.map(region => {
+    const course = courseFor(region.id);
+    const points = region.points.map(p => arrivalPoint(region.id, p));
+    if (!course) return { ...region, points };
+    const [zh,en] = course.title, [x,z] = course.origin;
+    return {...region, points:[...points,{key:course.key, kind:'poi' as const, zh,en,x,z}]};
+  }),
+}));
+const shelfOrder = [3, 5, 1, 2, 4];
+export const shelfNumber = (volume: number) => shelfOrder.indexOf(volume) + 1;
+export const shelfVolumes = [...volumes].sort((a, b) => shelfNumber(a.n) - shelfNumber(b.n));
 export const regions = volumes.flatMap((v) => v.regions);
 export const tr = (zh: string, en: string) => (locale() === 'en' ? en : zh);
 export const name = (a: Label) => tr(a.zh, a.en);

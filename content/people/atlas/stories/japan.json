@@ -1,0 +1,177 @@
+{
+ "hokusai": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "富士山总在画面正中吗？北斋把它放在浪后、桥下和远处，让视线从日常生活回到山峰。",
+    "Must Fuji be in the middle? Hokusai placed it behind waves, beneath a bridge and on distant horizons."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hokusai"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "葛饰北斋的代表作有富岳三十六景。",
+    "Hokusai’s notable works include Thirty-six Views of Mount Fuji."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q5586"
+  },
+  {
+   "title": [
+    "艺术传统",
+    "An artistic movement"
+   ],
+   "text": [
+    "葛饰北斋的创作与这一艺术流派有关：日本主义。",
+    "Hokusai’s work is associated with Japonisme."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q5586"
+  }
+ ],
+ "hiroshige": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "广重画东海道的驿站。试着把眼前的路当作画的起点，沿它看向远景。",
+    "Hiroshige pictured the stations of the Tōkaidō. Follow this road with your eye as though entering one of his prints."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hiroshige"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "歌川广重的代表作有名所江戶百景。",
+    "Hiroshige’s notable works include One Hundred Famous Views of Edo."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q200798"
+  },
+  {
+   "title": [
+    "艺术传统",
+    "An artistic movement"
+   ],
+   "text": [
+    "歌川广重的创作与这一艺术流派有关：Utagawa school。",
+    "Hiroshige’s work is associated with Utagawa school."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q200798"
+  }
+ ],
+ "higashiyama-kaii": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "东山魁夷用日本画描绘山林。看远山时，先找最浅的一层，再看前景树线。",
+    "Kaii painted wooded landscapes in the nihonga tradition. Start with the palest ridge, then trace the foreground trees."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Kaii_Higashiyama"
+  },
+  {
+   "title": [
+    "学习经历",
+    "Where I studied"
+   ],
+   "text": [
+    "东山魁夷曾在这里学习：东京艺术大学。",
+    "Higashiyama Kaii studied at Tokyo University of the Arts."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q315560"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "东山魁夷获得过巴伐利亚荣誉勋章。",
+    "Higashiyama Kaii received Bavarian Order of Merit."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q315560"
+  }
+ ],
+ "kurosawa": [
+  {
+   "title": [
+    "为什么在这里相遇？",
+    "Why meet here?"
+   ],
+   "text": [
+    "黑泽明拍摄《梦》时，把一些段落处理得像可以走进去的画。你会怎样给眼前的景色取景？",
+    "Some episodes in Kurosawa’s Dreams feel like paintings one can walk into. Where would you frame this landscape?"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Akira_Kurosawa"
+  },
+  {
+   "title": [
+    "代表作品",
+    "A notable work"
+   ],
+   "text": [
+    "黑泽明的代表作有戰國英豪。",
+    "Akira Kurosawa’s notable works include The Hidden Fortress."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q8006"
+  },
+  {
+   "title": [
+    "荣誉与作品",
+    "Recognition"
+   ],
+   "text": [
+    "黑泽明获得过意大利共和国功绩大军官勋章。",
+    "Akira Kurosawa received Grand Officer of the Order of Merit of the Italian Republic."
+   ],
+   "source": "https://www.wikidata.org/wiki/Q8006"
+  }
+ ],
+ "tabei": [
+  {
+   "title": [
+    "日本女子登山队",
+    "Japanese women’s expeditions"
+   ],
+   "text": [
+    "田部井淳子从日本各地的山路开始登山生涯。",
+    "Tabei began climbing in the mountains of Japan."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Junko_Tabei"
+  },
+  {
+   "title": [
+    "1975 年的登顶",
+    "The 1975 ascent"
+   ],
+   "text": [
+    "她随日本女子登山队远征，并成为首位登上珠穆朗玛峰的女性。",
+    "On the Japanese women’s expedition she became the first woman to reach the summit of Everest."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Junko_Tabei"
+  },
+  {
+   "title": [
+    "眼镜与登山外套",
+    "Glasses and climbing jacket"
+   ],
+   "text": [
+    "看看肖像中的细框眼镜和风衣领口，再看模型转过脸时的侧影。",
+    "Compare the fine frames and raised jacket collar with her profile as she turns."
+   ],
+   "source": "https://en.wikipedia.org/wiki/Junko_Tabei"
+  }
+ ]
+}

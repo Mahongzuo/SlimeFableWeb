@@ -1,3 +1,5 @@
+import {houseBoxes,houseId,houseDefault,physical} from './houses/design';
+import {L,tx} from '../i18n/locale';
 import {addStudioItems, propDimensions} from './studio/model-catalog';
 import {studioCollisionParts} from './studio/model-collision';
 import {landscapeAssetUrl} from './architecture-assets';
@@ -297,8 +299,30 @@ export const BUILD_CATALOG: BuildItemDef[] = [
   },
 ];
 
+for(const [index,[zh,en]] of [['风鸢架','Kite stand'],['星光晶簇','Star crystal'],['四津铜钟','Harbor bell'],['星鲸摆件','Star whale'],['回信海灯','Letter lantern']].entries()){
+  const id='post-decor-'+index;
+  BUILD_CATALOG.push({id,asset:'procedural-'+id,category:'decor',get name(){return tx(L(zh,en))},
+    get desc(){return index<3?tx(L('集齐对应外岛的十二枚邮票。','Find all twelve stamps on this island.')):tx(L('在鲸背邮局挂灯。','Hang a light at Whaleback Post.'))},
+    unlockLevel:999,price:0,width:1.35,depth:index===3?2.4:1.35,height:2,thumb:'',solid:false,icon:['🪁','💎','🔔','🐋','🏮'][index],tags:['decor']});
+}
+for(const [i,[zh,en]] of [['松果花篮','Pinecone basket'],['海湾灯台','Bay beacon']].entries()){
+ const id='holiday-'+i;
+ BUILD_CATALOG.push({id,asset:'procedural-'+id,category:'decor',get name(){return tx(L(zh,en))},
+ get desc(){return tx(L('记录这座岛的十二段生活回忆。','Collect twelve island memories.'))},
+ unlockLevel:999,price:0,width:1.35,depth:1.35,height:2,thumb:'',solid:false,icon:i?'🏮':'🌷',tags:['decor']});
+}
 addStudioItems(BUILD_CATALOG);
 export const BUILD_ITEMS: Record<string, BuildItemDef> = Object.fromEntries(BUILD_CATALOG.map(i => [i.id, i]));
+// Editor-only instances must never be available as zero-price library items.
+BUILD_ITEMS[houseId]={id:houseId,name:'自建住宅',category:'house',asset:houseId,thumb:'',icon:'🏡',width:10,depth:9,height:4,
+ price:0,unlockLevel:1,solid:true,tags:['house'],desc:'自由建房'};
+// A catalogue preview has no saved instance. Use the workshop's default floor plan;
+// actual homes still use their individual design and furniture in propCollisionParts.
+const previewHouse=houseDefault();
+propStructures[houseId]??={
+  span:Math.max(previewHouse.width,previewHouse.depth),
+  parts:physical({design:previewHouse,items:[]}).map(t=>[t.x,t.z,t.w,t.d,t.y,t.y+t.h,t.kind])
+};
 
 /** Curated DreamWorld-inspired one-click landscape presets players can place & customize. */
 export const HOME_PRESETS: PresetBlueprint[] = [
@@ -436,12 +460,13 @@ export function canPlaceProp(
     const other = BUILD_ITEMS[p.itemId];
     if (!other) continue;
     // Separating axes of both oriented footprints. Foliage may interleave at its edges.
-    const margin = item.solid || other.solid ? .49 : .34;
+    const margin = item.id===houseId||p.house?.design ? .5 : item.solid || other.solid ? .49 : .34;
+    const porch=p.house&&!p.house.design.shape&&(p.house.design.porch||p.house.design.balcony)?1.45:0;
     const extent=(angle:number, rotation:number,w:number,d:number)=>
       margin*(Math.abs(Math.cos(angle-rotation))*w + Math.abs(Math.sin(angle-rotation))*d);
     const separated=[yaw,yaw+Math.PI/2,p.yaw,p.yaw+Math.PI/2].some(angle=>{
-      const distance=Math.abs((x-p.x)*Math.cos(angle)-(z-p.z)*Math.sin(angle));
-      return distance>=extent(angle,yaw,item.width*scale,item.depth*scale)+extent(angle,p.yaw,p.nativeFootprint?.width??propDimensions(other,p).width,p.nativeFootprint?.depth??propDimensions(other,p).depth);
+      const distance=Math.abs((x-p.x-Math.sin(p.yaw)*porch/2)*Math.cos(angle)-(z-p.z-Math.cos(p.yaw)*porch/2)*Math.sin(angle));
+      return distance>=extent(angle,yaw,item.width*scale,item.depth*scale)+extent(angle,p.yaw,p.nativeFootprint?.width??propDimensions(other,p).width,p.nativeFootprint?.depth??propDimensions(other,p).depth+porch);
     });
     if (!separated) {
       return {ok: false, reason: `与已摆放的「${p.nativeFootprint?.name??other.name}」重叠`};
@@ -469,6 +494,7 @@ export function buildPropCollisionBox(prop: PlacedProp): Box | null {
 // Emit exact oriented 3D collision boxes (OBBs) for every structural sub-part so rotated
 // buildings, archways, bridges and walls match their rendered geometry with zero staircasing.
 export function propCollisionParts(prop:PlacedProp, ground?:(x:number,z:number)=>number|null, fluid?:(x:number,z:number)=>number|null):Box[] {
+  if(prop.house)return houseBoxes(prop);
   const def=BUILD_ITEMS[prop.itemId],structure=propStructures[prop.itemId];
   if(def?.sourceId)return studioCollisionParts(def,prop,ground,fluid);
   if(!structure){

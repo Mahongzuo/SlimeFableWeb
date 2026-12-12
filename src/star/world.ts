@@ -513,9 +513,10 @@ export class PlanetSurface {
   // Valid only immediately after floor(). A negative id requires testing
   // platform edges separately even if the underlying terrain is planar.
   lastSupportFace = -1;
-  floor(n: any) {
+  rooms?: (n:T.Vector3,alt:number)=>{floor:number;blocked:boolean;ceiling:number};
+  floor(n: any,alt?:number) {
     const land = this.landHeight(n),
-      top = Math.max(this.bridgeHeight(n), this.extraFloor?.(n) ?? -Infinity);
+      top = Math.max(this.bridgeHeight(n), this.extraFloor?.(n) ?? -Infinity,alt===undefined?-Infinity:this.rooms?.(n,alt).floor??-Infinity);
     this.lastSupportFace = land > top ? (this.meshGround?.triangle ?? -1) : -1;
     return Math.max(land, top);
   }
@@ -551,12 +552,14 @@ export class Walker {
   jumps = 0;
   pressed = false;
   clock = 0;
+  onDashStart?:()=>void;
   dashTime = 0;
   cooldown = 0;
   umbrella = new UmbrellaLogic();
   dash() {
     if (!this.cooldown) {
       this.dashTime = 0.18;
+      this.onDashStart?.();
       this.cooldown = 0.5;
     }
   }
@@ -591,9 +594,9 @@ export class Walker {
     const tangent = new V(dx, 0, dz).normalize().applyQuaternion(this.q);
     const rot = new T.Quaternion().setFromAxisAngle(this.n.clone().cross(tangent).normalize(), d / this.ground.r);
     const next = this.n.clone().applyQuaternion(rot).normalize();
-    const here = Math.max(this.alt, this.ground.floor(this.n));
+    const here = Math.max(this.alt, this.ground.floor(this.n,this.alt));
     const blocked = (n: T.Vector3) => {
-      if (this.ground.blocked(n) || (this.ground.extraFloor?.(n) ?? -Infinity) > this.alt + 0.32) return true;
+      if (this.ground.rooms?.(n,this.alt).blocked || this.ground.blocked(n) || (this.ground.extraFloor?.(n) ?? -Infinity) > this.alt + 0.32) return true;
       // Limit rise per metre even at low frame rates. A jumping foot can clear a lip.
       const rise = this.ground.landHeight(n) - here;
       return rise > Math.max(0.035, 1.55 * n.distanceTo(this.n) * this.ground.r);
@@ -645,7 +648,7 @@ export class Walker {
         this.advance(normal.x * slip, normal.z * slip);
       }
     }
-    const floor = g.floor(this.n);
+    const floor = g.floor(this.n,this.alt);
     const wasWet = this.wet;
     const canSwim = floor < -this.floatDepth + (wasWet ? 0.025 : -0.015);
     this.wet = canSwim && (wasWet ? this.alt < 0.12 : this.alt + Math.min(0, this.vy) * dt < 0.04);
@@ -668,7 +671,9 @@ export class Walker {
     this.umbrella.step(dt, this.clock, this.vy, this.grounded, false, this.wet);
     if (!this.wet) this.vy -= 16 * g.p.gravity * dt;
     this.vy = this.umbrella.limitFallVelocity(this.vy, this.clock);
+    const ceiling=g.rooms?.(this.n,this.alt).ceiling??Infinity;
     this.alt += this.vy * dt;
+    if(this.vy>0&&this.alt+.59>ceiling){this.alt=ceiling-.59;this.vy=0}
     const followSlope =
       this.grounded && !this.wet && this.vy <= 0 && this.alt - floor < Math.min(0.22, 0.025 + this.speed * dt);
     this.grounded = this.alt <= floor + 0.015 || followSlope;

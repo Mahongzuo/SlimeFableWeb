@@ -1,3 +1,4 @@
+import {reefMaterial} from '../home/reef-art';
 import coastalFeet from '../home/coast-rock-supports.json';
 import {MarineModels} from '../home/marine-models';
 import * as THREE from 'three';
@@ -381,7 +382,7 @@ export class IslandCoastSystem {
     this.patchCoastMaterial(this.coastMat, true);
 
     this.pebbleMat = ctx.mats.toon(0xffffff, {noCache: true, roughness: 0.80, metalness: 0.02});
-    climateMaterial(this.pebbleMat, 'structure');
+    climateMaterial(this.pebbleMat, 'model');
     this.reedMat = ctx.mats.toon(0x5da44c, {noCache: true, roughness: 0.78, metalness: 0.0});
     this.reedHeadMat = ctx.mats.toon(0x6e472c, {noCache: true, roughness: 0.85, metalness: 0.0});
 
@@ -746,6 +747,7 @@ export class IslandCoastSystem {
     this.reefs.removeFromParent();
     for (const mesh of this.reefs.children as THREE.InstancedMesh[]) {
       mesh.geometry.dispose();
+      (mesh.material as THREE.Material).dispose();
       mesh.dispose();
     }
     this.reefs.clear();
@@ -775,7 +777,7 @@ export class IslandCoastSystem {
         geo.computeBoundingBox();
         const box = geo.boundingBox!, mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
         geo.translate(-mid.x, -mid.y, -mid.z).scale(2/size.x, 2/size.y, 2/size.z);
-        const batch = new THREE.InstancedMesh(geo, rock.material, sites.length);
+        const batch = new THREE.InstancedMesh(geo, reefMaterial('stone',undefined,rock.material as THREE.MeshStandardMaterial), sites.length);
         batch.name = 'shore-reef-' + variant;
         batch.layers.set(1);
         batch.castShadow = batch.receiveShadow = true;

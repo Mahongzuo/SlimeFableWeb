@@ -1,3 +1,4 @@
+import {atmosphereWeather} from '../../world/weather/air.mjs';
 import {submergedLight} from './submersion';
 import {islandDayGrade,islandLookAt} from '../islands/outer/maps';
 import {marineHorizon} from './marine-horizon';
@@ -36,6 +37,8 @@ uniform float uNear;
 uniform float uFar;
 uniform float uDaylight;
 uniform float uFogDensity;
+uniform vec3 uWeatherAir; // mist, cloud cover, detail tier
+${atmosphereWeather}
 uniform float uFogHeightFalloff;
 uniform float uFogInscatter;
 uniform float uUseGTAO;
@@ -118,6 +121,14 @@ void main() {
 
   // 3. Clean stylized atmospheric perspective above water (crisp near/mid-ground, airy distant horizon!)
   if (!isSky && uUnderwater < 0.99) {
+    float bank=smoothstep(.48,.94,uWeatherAir.x);
+    float rainAir=smoothstep(.27,.58,uWeatherAir.x)*(1.-bank);
+    float clearSun=(1.-smoothstep(.15,.6,uWeatherAir.y))*uDaylight;
+    float cloudShade=smoothstep(.32,.85,uWeatherAir.y)*(1.-rainAir*.75)*uDaylight;
+    if(uWeatherAir.z>1.5&&cloudShade>.005){
+      float shadow=cloudDapple(worldPos,sunDir,uTime);
+      col*=1.+(.38-shadow)*.24*cloudShade*(1.-seaGrade);
+    }
     float hFall = max(uFogHeightFalloff, 0.008);
     // Long-range weather extinction is separate from the island canopy haze.
     float effDist = max(0.0, dist - 180.0);
@@ -184,6 +195,20 @@ void main() {
     float limit=dot(col,luma)*1.65+mix(.008,.10,uDaylight);
     air*=min(1.,limit/max(.001,dot(air,luma)));
     col=mix(atmospheric,mix(col,air,.36*airy),outerLand*(1.-mist));
+    // Short-range extinction within the existing composite. Keep interaction range clear.
+    float depth=max(0.,dist-4.);
+    float density=.00035*clearSun+.0026*rainAir;
+    if(bank>.002){
+      float pool=uWeatherAir.z<.5?.64:mix(.36,1.,exp(-max(0.,worldPos.y-uSeaLevel)*.105));
+      if(uWeatherAir.z>1.5)pool*=fogBank(mix(uCamPos,worldPos,.72),uTime);
+      density+=.023*bank*pool;
+    }
+    float veilFront=min(.76,1.-exp(-density*depth))*(1.-smoothstep(280.,1200.,dist));
+    vec3 forwardLight=sunTint*mieGlow*(uWeatherAir.z<0.?0.:.47+.4*bank);
+    vec3 scatter=mix(vec3(.018,.034,.062),vec3(.54,.70,.86),uDaylight)+forwardLight;
+    col=mix(col,scatter,veilFront*(1.-.38*seaGrade)*(1.-uUnderwater));
+    if(uWeatherAir.z>=0.)col+=sunTint*clearSun*pow(cosTheta,24.)*.065*smoothstep(5.,68.,dist);
+
   }
   // Forward-scattered light over the old cities' canals and tree lines.
   if(uIslandDayGrade>.001&&uUnderwater<.01){
@@ -715,7 +740,7 @@ export class HomePostProcess implements PostProcessHook {
         uNear: {value: 0.14},
         uFar: {value: 3200},
         uDaylight: {value: 1},
-        uFogDensity: {value: 0.001},
+        uFogDensity: {value: 0.001}, uWeatherAir:{value:new THREE.Vector3()},
         uFogHeightFalloff: {value: 0.032},
         uFogInscatter: {value: 0.52},
         uUseGTAO: {value: 1},
@@ -849,6 +874,8 @@ export class HomePostProcess implements PostProcessHook {
     cu.uFar.value = camera.far;
     cu.uDaylight.value = daylight;
     cu.uFogDensity.value = fogDensity;
+    const pressure=args.weatherPressure??0;
+    cu.uWeatherAir.value.set(args.mist,args.cloud,pressure>=3?-1:Math.min(pressure>=2?1:2,args.painterlyTier??0));
     cu.uFogHeightFalloff.value = params.fogHeightFalloff;
     cu.uFogInscatter.value = params.fogInscatterStrength;
     cu.uUseGTAO.value = runGTAO ? 1 : 0;

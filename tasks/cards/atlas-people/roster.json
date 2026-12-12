@@ -1,0 +1,1402 @@
+[
+ {
+  "id": "hokusai",
+  "zh": "葛饰北斋",
+  "en": "Hokusai",
+  "region": "japan",
+  "old": true
+ },
+ {
+  "id": "hiroshige",
+  "zh": "歌川广重",
+  "en": "Hiroshige",
+  "region": "japan",
+  "old": true
+ },
+ {
+  "id": "higashiyama-kaii",
+  "zh": "东山魁夷",
+  "en": "Higashiyama Kaii",
+  "region": "japan",
+  "old": false
+ },
+ {
+  "id": "kurosawa",
+  "zh": "黑泽明",
+  "en": "Akira Kurosawa",
+  "region": "japan",
+  "old": true
+ },
+ {
+  "id": "tabei",
+  "zh": "田部井淳子",
+  "en": "Junko Tabei",
+  "region": "japan",
+  "old": true
+ },
+ {
+  "id": "umm-kulthum",
+  "zh": "奥姆·库勒苏姆",
+  "en": "Umm Kulthum",
+  "region": "egypt",
+  "old": false
+ },
+ {
+  "id": "mahfouz",
+  "zh": "纳吉布·马哈福兹",
+  "en": "Naguib Mahfouz",
+  "region": "egypt",
+  "old": true
+ },
+ {
+  "id": "huda-sha-arawi",
+  "zh": "霍达·沙拉维",
+  "en": "Huda Sha'arawi",
+  "region": "egypt",
+  "old": false
+ },
+ {
+  "id": "mahmoud-mokhtar",
+  "zh": "马哈茂德·穆赫塔尔",
+  "en": "Mahmoud Mokhtar",
+  "region": "egypt",
+  "old": false
+ },
+ {
+  "id": "ahmed-zewail",
+  "zh": "艾哈迈德·扎维尔",
+  "en": "Ahmed Zewail",
+  "region": "egypt",
+  "old": false
+ },
+ {
+  "id": "bjork",
+  "zh": "比约克",
+  "en": "Björk",
+  "region": "iceland",
+  "old": false
+ },
+ {
+  "id": "halldor-laxness",
+  "zh": "哈尔多尔·拉克斯内斯",
+  "en": "Halldór Laxness",
+  "region": "iceland",
+  "old": false
+ },
+ {
+  "id": "johannes-sveinsson-kjarval",
+  "zh": "约翰内斯·卡尔瓦尔",
+  "en": "Jóhannes Sveinsson Kjarval",
+  "region": "iceland",
+  "old": false
+ },
+ {
+  "id": "asgrimur-jonsson",
+  "zh": "阿斯格里穆尔·约恩松",
+  "en": "Ásgrímur Jónsson",
+  "region": "iceland",
+  "old": false
+ },
+ {
+  "id": "anna-thorvaldsdottir",
+  "zh": "安娜·索瓦尔兹多蒂尔",
+  "en": "Anna Thorvaldsdottir",
+  "region": "iceland",
+  "old": false
+ },
+ {
+  "id": "tomie-ohtake",
+  "zh": "大竹富江",
+  "en": "Tomie Ohtake",
+  "region": "brazil",
+  "old": false
+ },
+ {
+  "id": "oscar-niemeyer",
+  "zh": "奥斯卡·尼迈耶",
+  "en": "Oscar Niemeyer",
+  "region": "brazil",
+  "old": false
+ },
+ {
+  "id": "antonio-carlos-jobim",
+  "zh": "托姆·若宾",
+  "en": "Antônio Carlos Jobim",
+  "region": "brazil",
+  "old": false
+ },
+ {
+  "id": "tarsila-do-amaral",
+  "zh": "塔尔西拉·杜·阿马拉尔",
+  "en": "Tarsila do Amaral",
+  "region": "brazil",
+  "old": false
+ },
+ {
+  "id": "pixinguinha",
+  "zh": "皮辛吉尼亚",
+  "en": "Pixinguinha",
+  "region": "brazil",
+  "old": false
+ },
+ {
+  "id": "john-wesley-powell",
+  "zh": "约翰·韦斯利·鲍威尔",
+  "en": "John Wesley Powell",
+  "region": "usa",
+  "old": false
+ },
+ {
+  "id": "mary-colter",
+  "zh": "玛丽·科尔特",
+  "en": "Mary Colter",
+  "region": "usa",
+  "old": false
+ },
+ {
+  "id": "emery-kolb",
+  "zh": "埃默里·科尔布",
+  "en": "Emery Kolb",
+  "region": "usa",
+  "old": false
+ },
+ {
+  "id": "thomas-moran",
+  "zh": "托马斯·莫兰",
+  "en": "Thomas Moran",
+  "region": "usa",
+  "old": false
+ },
+ {
+  "id": "fred-kabotie",
+  "zh": "弗雷德·卡博蒂",
+  "en": "Fred Kabotie",
+  "region": "usa",
+  "old": false
+ },
+ {
+  "id": "tagore",
+  "zh": "拉宾德拉纳特·泰戈尔",
+  "en": "Rabindranath Tagore",
+  "region": "india",
+  "old": true
+ },
+ {
+  "id": "ravi-shankar",
+  "zh": "拉维·香卡",
+  "en": "Ravi Shankar",
+  "region": "india",
+  "old": false
+ },
+ {
+  "id": "satyajit-ray",
+  "zh": "萨蒂亚吉特·雷伊",
+  "en": "Satyajit Ray",
+  "region": "india",
+  "old": true
+ },
+ {
+  "id": "rukmini-devi-arundale",
+  "zh": "鲁克米妮·德维",
+  "en": "Rukmini Devi Arundale",
+  "region": "india",
+  "old": false
+ },
+ {
+  "id": "raman",
+  "zh": "C. V. 拉曼",
+  "en": "C. V. Raman",
+  "region": "india",
+  "old": true
+ },
+ {
+  "id": "j-rn-utzon",
+  "zh": "约恩·乌松",
+  "en": "Jørn Utzon",
+  "region": "australia",
+  "old": false
+ },
+ {
+  "id": "joan-sutherland",
+  "zh": "琼·萨瑟兰",
+  "en": "Joan Sutherland",
+  "region": "australia",
+  "old": false
+ },
+ {
+  "id": "cathy-freeman",
+  "zh": "凯茜·弗里曼",
+  "en": "Cathy Freeman",
+  "region": "australia",
+  "old": false
+ },
+ {
+  "id": "albert-namatjira",
+  "zh": "阿尔伯特·纳马吉拉",
+  "en": "Albert Namatjira",
+  "region": "australia",
+  "old": false
+ },
+ {
+  "id": "oodgeroo-noonuccal",
+  "zh": "乌杰鲁·努纳卡尔",
+  "en": "Oodgeroo Noonuccal",
+  "region": "australia",
+  "old": false
+ },
+ {
+  "id": "wangari-maathai",
+  "zh": "旺加里·马塔伊",
+  "en": "Wangari Maathai",
+  "region": "kenya",
+  "old": false
+ },
+ {
+  "id": "eliud-kipchoge",
+  "zh": "埃鲁德·基普乔格",
+  "en": "Eliud Kipchoge",
+  "region": "kenya",
+  "old": false
+ },
+ {
+  "id": "ngugi-wa-thiong-o",
+  "zh": "恩古吉·瓦·提安哥",
+  "en": "Ngũgĩ wa Thiong'o",
+  "region": "kenya",
+  "old": false
+ },
+ {
+  "id": "louis-leakey",
+  "zh": "路易斯·利基",
+  "en": "Louis Leakey",
+  "region": "kenya",
+  "old": false
+ },
+ {
+  "id": "tegla-loroupe",
+  "zh": "泰格拉·洛鲁佩",
+  "en": "Tegla Loroupe",
+  "region": "kenya",
+  "old": false
+ },
+ {
+  "id": "zhan-tianyou",
+  "zh": "詹天佑",
+  "en": "Zhan Tianyou",
+  "region": "china",
+  "old": true
+ },
+ {
+  "id": "luo-zhewen",
+  "zh": "罗哲文",
+  "en": "Luo Zhewen",
+  "region": "china",
+  "old": false
+ },
+ {
+  "id": "dong-yaohui",
+  "zh": "董耀会",
+  "en": "Dong Yaohui",
+  "region": "china",
+  "old": false
+ },
+ {
+  "id": "shan-jixiang",
+  "zh": "单霁翔",
+  "en": "Shan Jixiang",
+  "region": "china",
+  "old": false
+ },
+ {
+  "id": "cheng-dalin",
+  "zh": "成大林",
+  "en": "Cheng Dalin",
+  "region": "china",
+  "old": false
+ },
+ {
+  "id": "monet",
+  "zh": "克洛德·莫奈",
+  "en": "Claude Monet",
+  "region": "france",
+  "old": true
+ },
+ {
+  "id": "morisot",
+  "zh": "贝尔特·莫里索",
+  "en": "Berthe Morisot",
+  "region": "france",
+  "old": true
+ },
+ {
+  "id": "gustave-eiffel",
+  "zh": "居斯塔夫·埃菲尔",
+  "en": "Gustave Eiffel",
+  "region": "france",
+  "old": false
+ },
+ {
+  "id": "colette",
+  "zh": "科莱特",
+  "en": "Colette",
+  "region": "france",
+  "old": false
+ },
+ {
+  "id": "josephine-baker",
+  "zh": "约瑟芬·贝克",
+  "en": "Josephine Baker",
+  "region": "france",
+  "old": false
+ },
+ {
+  "id": "vivaldi",
+  "zh": "安东尼奥·维瓦尔第",
+  "en": "Antonio Vivaldi",
+  "region": "italy",
+  "old": true
+ },
+ {
+  "id": "canaletto",
+  "zh": "卡纳莱托",
+  "en": "Canaletto",
+  "region": "italy",
+  "old": false
+ },
+ {
+  "id": "rosalba-carriera",
+  "zh": "罗萨尔芭·卡列拉",
+  "en": "Rosalba Carriera",
+  "region": "italy",
+  "old": false
+ },
+ {
+  "id": "peggy-guggenheim",
+  "zh": "佩姬·古根海姆",
+  "en": "Peggy Guggenheim",
+  "region": "italy",
+  "old": false
+ },
+ {
+  "id": "carlo-scarpa",
+  "zh": "卡洛·斯卡帕",
+  "en": "Carlo Scarpa",
+  "region": "italy",
+  "old": false
+ },
+ {
+  "id": "martin-chambi",
+  "zh": "马丁·钱比",
+  "en": "Martín Chambi",
+  "region": "peru",
+  "old": false
+ },
+ {
+  "id": "maria-reiche",
+  "zh": "玛丽亚·赖歇",
+  "en": "Maria Reiche",
+  "region": "peru",
+  "old": false
+ },
+ {
+  "id": "chabuca-granda",
+  "zh": "查布卡·格兰达",
+  "en": "Chabuca Granda",
+  "region": "peru",
+  "old": false
+ },
+ {
+  "id": "jose-maria-arguedas",
+  "zh": "何塞·马里亚·阿格达斯",
+  "en": "José María Arguedas",
+  "region": "peru",
+  "old": false
+ },
+ {
+  "id": "susana-baca",
+  "zh": "苏萨娜·巴卡",
+  "en": "Susana Baca",
+  "region": "peru",
+  "old": false
+ },
+ {
+  "id": "johanna-spyri",
+  "zh": "约翰娜·施皮里",
+  "en": "Johanna Spyri",
+  "region": "switzerland",
+  "old": false
+ },
+ {
+  "id": "auguste-piccard",
+  "zh": "奥古斯特·皮卡尔",
+  "en": "Auguste Piccard",
+  "region": "switzerland",
+  "old": false
+ },
+ {
+  "id": "sophie-taeuber-arp",
+  "zh": "索菲·陶伯-阿尔普",
+  "en": "Sophie Taeuber-Arp",
+  "region": "switzerland",
+  "old": false
+ },
+ {
+  "id": "ferdinand-hodler",
+  "zh": "费迪南德·霍德勒",
+  "en": "Ferdinand Hodler",
+  "region": "switzerland",
+  "old": false
+ },
+ {
+  "id": "erhard-loretan",
+  "zh": "埃尔哈德·洛雷坦",
+  "en": "Erhard Loretan",
+  "region": "switzerland",
+  "old": false
+ },
+ {
+  "id": "maria-callas",
+  "zh": "玛丽亚·卡拉斯",
+  "en": "Maria Callas",
+  "region": "greece",
+  "old": false
+ },
+ {
+  "id": "mikis-theodorakis",
+  "zh": "米基斯·塞奥佐拉基斯",
+  "en": "Mikis Theodorakis",
+  "region": "greece",
+  "old": false
+ },
+ {
+  "id": "odysseas-elytis",
+  "zh": "奥德修斯·埃里蒂斯",
+  "en": "Odysseas Elytis",
+  "region": "greece",
+  "old": false
+ },
+ {
+  "id": "spyridon-marinatos",
+  "zh": "斯皮里东·马里纳托斯",
+  "en": "Spyridon Marinatos",
+  "region": "greece",
+  "old": false
+ },
+ {
+  "id": "nikolaos-gyzis",
+  "zh": "尼古拉奥斯·吉齐斯",
+  "en": "Nikolaos Gyzis",
+  "region": "greece",
+  "old": false
+ },
+ {
+  "id": "ara-guler",
+  "zh": "阿拉·居莱尔",
+  "en": "Ara Güler",
+  "region": "turkey",
+  "old": false
+ },
+ {
+  "id": "sabiha-gokcen",
+  "zh": "萨比哈·格克琴",
+  "en": "Sabiha Gökçen",
+  "region": "turkey",
+  "old": false
+ },
+ {
+  "id": "orhan-pamuk",
+  "zh": "奥尔罕·帕慕克",
+  "en": "Orhan Pamuk",
+  "region": "turkey",
+  "old": false
+ },
+ {
+  "id": "as-k-veysel",
+  "zh": "阿史克·韦塞尔",
+  "en": "Âşık Veysel",
+  "region": "turkey",
+  "old": false
+ },
+ {
+  "id": "osman-hamdi-bey",
+  "zh": "奥斯曼·哈姆迪贝伊",
+  "en": "Osman Hamdi Bey",
+  "region": "turkey",
+  "old": false
+ },
+ {
+  "id": "frida-kahlo",
+  "zh": "弗里达·卡洛",
+  "en": "Frida Kahlo",
+  "region": "mexico",
+  "old": true
+ },
+ {
+  "id": "diego-rivera",
+  "zh": "迭戈·里维拉",
+  "en": "Diego Rivera",
+  "region": "mexico",
+  "old": false
+ },
+ {
+  "id": "graciela-iturbide",
+  "zh": "格拉谢拉·伊图尔维德",
+  "en": "Graciela Iturbide",
+  "region": "mexico",
+  "old": false
+ },
+ {
+  "id": "luis-barragan",
+  "zh": "路易斯·巴拉甘",
+  "en": "Luis Barragán",
+  "region": "mexico",
+  "old": false
+ },
+ {
+  "id": "amalia-hernandez",
+  "zh": "阿玛莉亚·埃尔南德斯",
+  "en": "Amalia Hernández",
+  "region": "mexico",
+  "old": false
+ },
+ {
+  "id": "mei-lanfang",
+  "zh": "梅兰芳",
+  "en": "Mei Lanfang",
+  "region": "beijing",
+  "old": true
+ },
+ {
+  "id": "lao-she",
+  "zh": "老舍",
+  "en": "Lao She",
+  "region": "beijing",
+  "old": true
+ },
+ {
+  "id": "lin-huiyin",
+  "zh": "林徽因",
+  "en": "Lin Huiyin",
+  "region": "beijing",
+  "old": true
+ },
+ {
+  "id": "liang-sicheng",
+  "zh": "梁思成",
+  "en": "Liang Sicheng",
+  "region": "beijing",
+  "old": true
+ },
+ {
+  "id": "shan-shiyuan",
+  "zh": "单士元",
+  "en": "Shan Shiyuan",
+  "region": "beijing",
+  "old": false
+ },
+ {
+  "id": "zhang-ailing",
+  "zh": "张爱玲",
+  "en": "Eileen Chang",
+  "region": "shanghai",
+  "old": true
+ },
+ {
+  "id": "ruan-lingyu",
+  "zh": "阮玲玉",
+  "en": "Ruan Lingyu",
+  "region": "shanghai",
+  "old": true
+ },
+ {
+  "id": "zhou-xuan",
+  "zh": "周璇",
+  "en": "Zhou Xuan",
+  "region": "shanghai",
+  "old": true
+ },
+ {
+  "id": "liu-haisu",
+  "zh": "刘海粟",
+  "en": "Liu Haisu",
+  "region": "shanghai",
+  "old": false
+ },
+ {
+  "id": "zhou-xinfang",
+  "zh": "周信芳",
+  "en": "Zhou Xinfang",
+  "region": "shanghai",
+  "old": true
+ },
+ {
+  "id": "xian-xinghai",
+  "zh": "冼星海",
+  "en": "Xian Xinghai",
+  "region": "guangzhou",
+  "old": true
+ },
+ {
+  "id": "hongxian-nu",
+  "zh": "红线女",
+  "en": "Hung Sin Nui",
+  "region": "guangzhou",
+  "old": true
+ },
+ {
+  "id": "gao-jianfu",
+  "zh": "高剑父",
+  "en": "Gao Jianfu",
+  "region": "guangzhou",
+  "old": false
+ },
+ {
+  "id": "gao-qifeng",
+  "zh": "高奇峰",
+  "en": "Gao Qifeng",
+  "region": "guangzhou",
+  "old": false
+ },
+ {
+  "id": "zhong-nanshan",
+  "zh": "钟南山",
+  "en": "Zhong Nanshan",
+  "region": "guangzhou",
+  "old": false
+ },
+ {
+  "id": "fu-baoshi",
+  "zh": "傅抱石",
+  "en": "Fu Baoshi",
+  "region": "nanjing",
+  "old": true
+ },
+ {
+  "id": "yang-tingbao",
+  "zh": "杨廷宝",
+  "en": "Yang Tingbao",
+  "region": "nanjing",
+  "old": true
+ },
+ {
+  "id": "wu-yifang",
+  "zh": "吴贻芳",
+  "en": "Wu Yi-fang",
+  "region": "nanjing",
+  "old": true
+ },
+ {
+  "id": "tao-xingzhi",
+  "zh": "陶行知",
+  "en": "Tao Xingzhi",
+  "region": "nanjing",
+  "old": true
+ },
+ {
+  "id": "lu-yanzhi",
+  "zh": "吕彦直",
+  "en": "Lü Yanzhi",
+  "region": "nanjing",
+  "old": true
+ },
+ {
+  "id": "li-qingzhao",
+  "zh": "李清照",
+  "en": "Li Qingzhao",
+  "region": "jinan",
+  "old": true
+ },
+ {
+  "id": "xin-qiji",
+  "zh": "辛弃疾",
+  "en": "Xin Qiji",
+  "region": "jinan",
+  "old": false
+ },
+ {
+  "id": "ji-xianlin",
+  "zh": "季羡林",
+  "en": "Ji Xianlin",
+  "region": "jinan",
+  "old": false
+ },
+ {
+  "id": "wang-jinmei",
+  "zh": "王尽美",
+  "en": "Wang Jinmei",
+  "region": "jinan",
+  "old": false
+ },
+ {
+  "id": "li-kuchan",
+  "zh": "李苦禅",
+  "en": "Li Kuchan",
+  "region": "jinan",
+  "old": false
+ },
+ {
+  "id": "su-shi",
+  "zh": "苏轼",
+  "en": "Su Shi",
+  "region": "hangzhou",
+  "old": true
+ },
+ {
+  "id": "bai-juyi",
+  "zh": "白居易",
+  "en": "Bai Juyi",
+  "region": "hangzhou",
+  "old": true
+ },
+ {
+  "id": "pan-tianshou",
+  "zh": "潘天寿",
+  "en": "Pan Tianshou",
+  "region": "hangzhou",
+  "old": true
+ },
+ {
+  "id": "lin-fengmian",
+  "zh": "林风眠",
+  "en": "Lin Fengmian",
+  "region": "hangzhou",
+  "old": false
+ },
+ {
+  "id": "huang-binhong",
+  "zh": "黄宾虹",
+  "en": "Huang Binhong",
+  "region": "hangzhou",
+  "old": false
+ },
+ {
+  "id": "lu-zuofu",
+  "zh": "卢作孚",
+  "en": "Lu Zuofu",
+  "region": "chongqing",
+  "old": true
+ },
+ {
+  "id": "wu-guanzhong",
+  "zh": "吴冠中",
+  "en": "Wu Guanzhong",
+  "region": "chongqing",
+  "old": false
+ },
+ {
+  "id": "xu-beihong",
+  "zh": "徐悲鸿",
+  "en": "Xu Beihong",
+  "region": "chongqing",
+  "old": true
+ },
+ {
+  "id": "zhang-daqian",
+  "zh": "张大千",
+  "en": "Zhang Daqian",
+  "region": "chongqing",
+  "old": true
+ },
+ {
+  "id": "shi-guangnan",
+  "zh": "施光南",
+  "en": "Shi Guangnan",
+  "region": "chongqing",
+  "old": false
+ },
+ {
+  "id": "yuan-geng",
+  "zh": "袁庚",
+  "en": "Yuan Geng",
+  "region": "shenzhen",
+  "old": false
+ },
+ {
+  "id": "chen-xiangbo",
+  "zh": "陈湘波",
+  "en": "Chen Xiangbo",
+  "region": "shenzhen",
+  "old": false
+ },
+ {
+  "id": "guan-shanyue",
+  "zh": "关山月",
+  "en": "Guan Shanyue",
+  "region": "shenzhen",
+  "old": false
+ },
+ {
+  "id": "meng-jianmin",
+  "zh": "孟建民",
+  "en": "Meng Jianmin",
+  "region": "shenzhen",
+  "old": false
+ },
+ {
+  "id": "lang-lang",
+  "zh": "郎朗",
+  "en": "Lang Lang",
+  "region": "shenzhen",
+  "old": false
+ },
+ {
+  "id": "faraday",
+  "zh": "迈克尔·法拉第",
+  "en": "Michael Faraday",
+  "region": "united-kingdom",
+  "old": true
+ },
+ {
+  "id": "ada-lovelace",
+  "zh": "阿达·洛夫莱斯",
+  "en": "Ada Lovelace",
+  "region": "united-kingdom",
+  "old": true
+ },
+ {
+  "id": "hadid",
+  "zh": "扎哈·哈迪德",
+  "en": "Zaha Hadid",
+  "region": "united-kingdom",
+  "old": true
+ },
+ {
+  "id": "vivienne-westwood",
+  "zh": "薇薇安·韦斯特伍德",
+  "en": "Vivienne Westwood",
+  "region": "united-kingdom",
+  "old": false
+ },
+ {
+  "id": "chaplin",
+  "zh": "查理·卓别林",
+  "en": "Charlie Chaplin",
+  "region": "united-kingdom",
+  "old": true
+ },
+ {
+  "id": "gaudi",
+  "zh": "安东尼·高迪",
+  "en": "Antoni Gaudí",
+  "region": "spain",
+  "old": true
+ },
+ {
+  "id": "paco-de-lucia",
+  "zh": "帕科·德·卢西亚",
+  "en": "Paco de Lucía",
+  "region": "spain",
+  "old": false
+ },
+ {
+  "id": "montserrat-caballe",
+  "zh": "蒙特塞拉特·卡巴耶",
+  "en": "Montserrat Caballé",
+  "region": "spain",
+  "old": false
+ },
+ {
+  "id": "santiago-ramon-y-cajal",
+  "zh": "圣地亚哥·拉蒙-卡哈尔",
+  "en": "Santiago Ramón y Cajal",
+  "region": "spain",
+  "old": false
+ },
+ {
+  "id": "joaquin-sorolla",
+  "zh": "华金·索罗利亚",
+  "en": "Joaquín Sorolla",
+  "region": "spain",
+  "old": false
+ },
+ {
+  "id": "fatima-mernissi",
+  "zh": "法蒂玛·梅尔尼西",
+  "en": "Fatima Mernissi",
+  "region": "morocco",
+  "old": false
+ },
+ {
+  "id": "chaibia-talal",
+  "zh": "沙伊比亚·塔拉勒",
+  "en": "Chaïbia Talal",
+  "region": "morocco",
+  "old": false
+ },
+ {
+  "id": "nawal-el-moutawakel",
+  "zh": "纳瓦尔·穆塔瓦基勒",
+  "en": "Nawal El Moutawakel",
+  "region": "morocco",
+  "old": false
+ },
+ {
+  "id": "mohamed-melehi",
+  "zh": "穆罕默德·梅莱希",
+  "en": "Mohamed Melehi",
+  "region": "morocco",
+  "old": false
+ },
+ {
+  "id": "tahar-ben-jelloun",
+  "zh": "塔哈尔·本·杰伦",
+  "en": "Tahar Ben Jelloun",
+  "region": "morocco",
+  "old": false
+ },
+ {
+  "id": "edvard-grieg",
+  "zh": "爱德华·格里格",
+  "en": "Edvard Grieg",
+  "region": "norway",
+  "old": false
+ },
+ {
+  "id": "harriet-backer",
+  "zh": "哈丽雅特·巴克尔",
+  "en": "Harriet Backer",
+  "region": "norway",
+  "old": false
+ },
+ {
+  "id": "nansen",
+  "zh": "弗里乔夫·南森",
+  "en": "Fridtjof Nansen",
+  "region": "norway",
+  "old": true
+ },
+ {
+  "id": "sonja-henie",
+  "zh": "索尼娅·海妮",
+  "en": "Sonja Henie",
+  "region": "norway",
+  "old": false
+ },
+ {
+  "id": "thor-heyerdahl",
+  "zh": "托尔·海尔达尔",
+  "en": "Thor Heyerdahl",
+  "region": "norway",
+  "old": false
+ },
+ {
+  "id": "hassan-sharif",
+  "zh": "哈桑·谢里夫",
+  "en": "Hassan Sharif",
+  "region": "uae",
+  "old": false
+ },
+ {
+  "id": "mohammed-kazem",
+  "zh": "穆罕默德·卡泽姆",
+  "en": "Mohammed Kazem",
+  "region": "uae",
+  "old": false
+ },
+ {
+  "id": "najat-makki",
+  "zh": "娜贾特·马基",
+  "en": "Najat Makki",
+  "region": "uae",
+  "old": false
+ },
+ {
+  "id": "abdul-qader-al-rais",
+  "zh": "阿卜杜勒·卡迪尔·赖斯",
+  "en": "Abdul Qader Al Rais",
+  "region": "uae",
+  "old": false
+ },
+ {
+  "id": "nujoom-al-ghanem",
+  "zh": "努朱姆·加尼姆",
+  "en": "Nujoom Al-Ghanem",
+  "region": "uae",
+  "old": false
+ },
+ {
+  "id": "silpa-bhirasri",
+  "zh": "西尔帕·比拉斯里",
+  "en": "Silpa Bhirasri",
+  "region": "thailand",
+  "old": false
+ },
+ {
+  "id": "thawan-duchanee",
+  "zh": "塔万·达差尼",
+  "en": "Thawan Duchanee",
+  "region": "thailand",
+  "old": false
+ },
+ {
+  "id": "chalermchai-kositpipat",
+  "zh": "查伦猜·科希皮帕",
+  "en": "Chalermchai Kositpipat",
+  "region": "thailand",
+  "old": false
+ },
+ {
+  "id": "apichatpong-weerasethakul",
+  "zh": "阿彼察邦·韦拉斯哈古",
+  "en": "Apichatpong Weerasethakul",
+  "region": "thailand",
+  "old": false
+ },
+ {
+  "id": "ratchanok-intanon",
+  "zh": "拉差诺·因达农",
+  "en": "Ratchanok Intanon",
+  "region": "thailand",
+  "old": false
+ },
+ {
+  "id": "raden-saleh",
+  "zh": "拉登·萨利赫",
+  "en": "Raden Saleh",
+  "region": "indonesia",
+  "old": false
+ },
+ {
+  "id": "affandi",
+  "zh": "阿凡迪",
+  "en": "Affandi",
+  "region": "indonesia",
+  "old": false
+ },
+ {
+  "id": "kartini",
+  "zh": "卡尔蒂尼",
+  "en": "Kartini",
+  "region": "indonesia",
+  "old": false
+ },
+ {
+  "id": "anggun",
+  "zh": "昂古恩",
+  "en": "Anggun",
+  "region": "indonesia",
+  "old": false
+ },
+ {
+  "id": "susi-susanti",
+  "zh": "王莲香",
+  "en": "Susi Susanti",
+  "region": "indonesia",
+  "old": false
+ },
+ {
+  "id": "edmund-hillary",
+  "zh": "埃德蒙·希拉里",
+  "en": "Edmund Hillary",
+  "region": "new-zealand",
+  "old": false
+ },
+ {
+  "id": "jean-batten",
+  "zh": "让·巴滕",
+  "en": "Jean Batten",
+  "region": "new-zealand",
+  "old": false
+ },
+ {
+  "id": "rita-angus",
+  "zh": "丽塔·安格斯",
+  "en": "Rita Angus",
+  "region": "new-zealand",
+  "old": false
+ },
+ {
+  "id": "kiri-te-kanawa",
+  "zh": "基里·蒂·卡纳娃",
+  "en": "Kiri Te Kanawa",
+  "region": "new-zealand",
+  "old": false
+ },
+ {
+  "id": "apirana-ngata",
+  "zh": "阿皮拉纳·恩加塔",
+  "en": "Āpirana Ngata",
+  "region": "new-zealand",
+  "old": false
+ },
+ {
+  "id": "fitzgerald",
+  "zh": "埃拉·菲茨杰拉德",
+  "en": "Ella Fitzgerald",
+  "region": "new-york",
+  "old": true
+ },
+ {
+  "id": "edward-hopper",
+  "zh": "爱德华·霍珀",
+  "en": "Edward Hopper",
+  "region": "new-york",
+  "old": false
+ },
+ {
+  "id": "james-baldwin",
+  "zh": "詹姆斯·鲍德温",
+  "en": "James Baldwin",
+  "region": "new-york",
+  "old": false
+ },
+ {
+  "id": "jane-jacobs",
+  "zh": "简·雅各布斯",
+  "en": "Jane Jacobs",
+  "region": "new-york",
+  "old": false
+ },
+ {
+  "id": "martha-graham",
+  "zh": "玛莎·格雷厄姆",
+  "en": "Martha Graham",
+  "region": "new-york",
+  "old": false
+ },
+ {
+  "id": "gwendolyn-brooks",
+  "zh": "格温多琳·布鲁克斯",
+  "en": "Gwendolyn Brooks",
+  "region": "chicago",
+  "old": false
+ },
+ {
+  "id": "louis-sullivan",
+  "zh": "路易斯·沙利文",
+  "en": "Louis Sullivan",
+  "region": "chicago",
+  "old": false
+ },
+ {
+  "id": "jane-addams",
+  "zh": "简·亚当斯",
+  "en": "Jane Addams",
+  "region": "chicago",
+  "old": false
+ },
+ {
+  "id": "muddy-waters",
+  "zh": "马迪·沃特斯",
+  "en": "Muddy Waters",
+  "region": "chicago",
+  "old": false
+ },
+ {
+  "id": "michael-jordan",
+  "zh": "迈克尔·乔丹",
+  "en": "Michael Jordan",
+  "region": "chicago",
+  "old": false
+ },
+ {
+  "id": "gloria-estefan",
+  "zh": "格洛丽亚·埃斯特凡",
+  "en": "Gloria Estefan",
+  "region": "miami",
+  "old": false
+ },
+ {
+  "id": "marjory-stoneman-douglas",
+  "zh": "玛乔丽·斯通曼·道格拉斯",
+  "en": "Marjory Stoneman Douglas",
+  "region": "miami",
+  "old": false
+ },
+ {
+  "id": "julia-tuttle",
+  "zh": "朱莉娅·塔特尔",
+  "en": "Julia Tuttle",
+  "region": "miami",
+  "old": false
+ },
+ {
+  "id": "morris-lapidus",
+  "zh": "莫里斯·拉皮德斯",
+  "en": "Morris Lapidus",
+  "region": "miami",
+  "old": false
+ },
+ {
+  "id": "dana-a-dorsey",
+  "zh": "达纳·A·多尔西",
+  "en": "Dana A. Dorsey",
+  "region": "miami",
+  "old": false
+ },
+ {
+  "id": "louis-armstrong",
+  "zh": "路易斯·阿姆斯特朗",
+  "en": "Louis Armstrong",
+  "region": "new-orleans",
+  "old": false
+ },
+ {
+  "id": "sidney-bechet",
+  "zh": "西德尼·贝彻",
+  "en": "Sidney Bechet",
+  "region": "new-orleans",
+  "old": false
+ },
+ {
+  "id": "mahalia-jackson",
+  "zh": "马哈莉亚·杰克逊",
+  "en": "Mahalia Jackson",
+  "region": "new-orleans",
+  "old": false
+ },
+ {
+  "id": "leah-chase",
+  "zh": "莉娅·蔡斯",
+  "en": "Leah Chase",
+  "region": "new-orleans",
+  "old": false
+ },
+ {
+  "id": "jelly-roll-morton",
+  "zh": "杰利·罗尔·莫顿",
+  "en": "Jelly Roll Morton",
+  "region": "new-orleans",
+  "old": false
+ },
+ {
+  "id": "liberace",
+  "zh": "利伯拉奇",
+  "en": "Liberace",
+  "region": "las-vegas",
+  "old": false
+ },
+ {
+  "id": "sammy-davis-jr",
+  "zh": "萨米·戴维斯二世",
+  "en": "Sammy Davis Jr.",
+  "region": "las-vegas",
+  "old": false
+ },
+ {
+  "id": "pancho-gonzales",
+  "zh": "潘乔·冈萨雷斯",
+  "en": "Pancho Gonzales",
+  "region": "las-vegas",
+  "old": false
+ },
+ {
+  "id": "andre-agassi",
+  "zh": "安德烈·阿加西",
+  "en": "Andre Agassi",
+  "region": "las-vegas",
+  "old": false
+ },
+ {
+  "id": "wayne-newton",
+  "zh": "韦恩·牛顿",
+  "en": "Wayne Newton",
+  "region": "las-vegas",
+  "old": false
+ },
+ {
+  "id": "anna-may-wong",
+  "zh": "黄柳霜",
+  "en": "Anna May Wong",
+  "region": "los-angeles",
+  "old": false
+ },
+ {
+  "id": "ray-eames",
+  "zh": "雷·伊姆斯",
+  "en": "Ray Eames",
+  "region": "los-angeles",
+  "old": false
+ },
+ {
+  "id": "paul-revere-williams",
+  "zh": "保罗·里维尔·威廉斯",
+  "en": "Paul Revere Williams",
+  "region": "los-angeles",
+  "old": false
+ },
+ {
+  "id": "fred-astaire",
+  "zh": "弗雷德·阿斯泰尔",
+  "en": "Fred Astaire",
+  "region": "los-angeles",
+  "old": false
+ },
+ {
+  "id": "edwin-c-krupp",
+  "zh": "埃德·克虏伯",
+  "en": "Edwin C. Krupp",
+  "region": "los-angeles",
+  "old": false
+ },
+ {
+  "id": "ruth-asawa",
+  "zh": "露丝·浅泽",
+  "en": "Ruth Asawa",
+  "region": "san-francisco",
+  "old": false
+ },
+ {
+  "id": "ansel-adams",
+  "zh": "安塞尔·亚当斯",
+  "en": "Ansel Adams",
+  "region": "san-francisco",
+  "old": false
+ },
+ {
+  "id": "lawrence-ferlinghetti",
+  "zh": "劳伦斯·费林盖蒂",
+  "en": "Lawrence Ferlinghetti",
+  "region": "san-francisco",
+  "old": false
+ },
+ {
+  "id": "julia-morgan",
+  "zh": "朱莉娅·摩根",
+  "en": "Julia Morgan",
+  "region": "san-francisco",
+  "old": false
+ },
+ {
+  "id": "wayne-wang",
+  "zh": "王颖",
+  "en": "Wayne Wang",
+  "region": "san-francisco",
+  "old": false
+ },
+ {
+  "id": "jimi-hendrix",
+  "zh": "吉米·亨德里克斯",
+  "en": "Jimi Hendrix",
+  "region": "seattle",
+  "old": false
+ },
+ {
+  "id": "quincy-jones",
+  "zh": "昆西·琼斯",
+  "en": "Quincy Jones",
+  "region": "seattle",
+  "old": false
+ },
+ {
+  "id": "betty-bowen",
+  "zh": "贝蒂·鲍恩",
+  "en": "Betty Bowen",
+  "region": "seattle",
+  "old": false
+ },
+ {
+  "id": "george-tsutakawa",
+  "zh": "乔治·筑田",
+  "en": "George Tsutakawa",
+  "region": "seattle",
+  "old": false
+ },
+ {
+  "id": "dale-chihuly",
+  "zh": "戴尔·奇胡利",
+  "en": "Dale Chihuly",
+  "region": "seattle",
+  "old": false
+ }
+]

@@ -1,3 +1,4 @@
+import {waterSheet, crown, spray, bell, TAU} from './water-vfx';
 import type {DirectionalLight} from 'three';
 import type {Vec} from './types';
 import type {ElementFlight} from './element-combat';
@@ -9,7 +10,7 @@ import {
 /**
  * Bespoke normal-attack forms. Wind and Volt use the swept ribbons in slash-vfx.ts.
  *
- *   Water    "流"  liquid tubes   : jet -> serpent whip -> twin-helix geyser -> triple arcing wave crash
+ *   Water    "流"  water jets and sheets: jet -> breaking whip -> geyser -> plunging wave
  *   Fire     "炸"  eroding blasts : jab burst -> rolling triple blast -> flame pillar -> ring-of-fire nova
  *   Dark     "蚀"  rifts in space : single tear -> triple claw marks -> cross tear -> collapsing void shell
  *   Physical "重"  solid stone    : rock fist -> hook -> erupting pillar -> falling hammer block
@@ -79,7 +80,7 @@ export class AttackFormSystem {
   private list: FormInstance[] = [];
   private clock = 0;
 
-  constructor(private T: any, private root: any, private emit: (p: FormParticle) => void, sun?: DirectionalLight) {
+  constructor(private T: any, private root: any, private emit: (p: FormParticle) => void, sun?: DirectionalLight, private detail=()=>1) {
     this.kit = new VfxKit(T, sun);
   }
 
@@ -230,182 +231,154 @@ export class AttackFormSystem {
 
   // ---------------------------------------------------------------- 0 WATER
 
-  /** Solid liquid beads thrown from an impact, plus fine spray. */
-  private splash(inst: FormInstance, at: [number, number, number], count: number, speed: number, dir: [number, number, number], spread = 1) {
-    const born = inst.age;
-    const life = 0.5;
-    const mat = this.kit.water({flow: 0, rep: 2, crest: 2});
-    const drops: {m: any; vx: number; vy: number; vz: number; s: number}[] = [];
-    for (let i = 0; i < count; i++) {
-      const a = rand() * Math.PI * 2;
-      const lat = speed * 0.55 * spread * (0.3 + rand() * 0.7);
-      const k = speed * (0.35 + rand() * 0.75);
-      const m = this.mesh(inst, this.kit.unit('sphere'), mat, 26);
-      m.position.set(at[0], at[1], at[2]);
-      drops.push({m, vx: dir[0] * k + Math.cos(a) * lat, vy: dir[1] * k + 1.2 + rand() * 2.2, vz: dir[2] * k + Math.sin(a) * lat, s: 0.035 + rand() * 0.06});
-    }
-    for (let i = 0; i < count * 2; i++) {
-      const a = rand() * Math.PI * 2;
-      const lat = speed * 0.7 * spread * rand();
-      const k = speed * (0.3 + rand() * 0.9);
-      this.puff(inst, at, [dir[0] * k + Math.cos(a) * lat, dir[1] * k + 1 + rand() * 2.6, dir[2] * k + Math.sin(a) * lat], {
-        life: 0.4 + rand() * 0.35, size: i % 4 === 0 ? 1.3 + rand() * 0.6 : 0.7 + rand() * 0.6, shape: i % 4 === 0 ? 0 : 2,
-        grav: i % 4 === 0 ? -1.5 : -11, drag: i % 4 === 0 ? 3 : 0.9, from: WATER_COLORS.foam, to: WATER_COLORS.mid,
-      });
-    }
-    inst.life = Math.max(inst.life, born + life + 0.02);
-    inst.steps.push((age, dt) => {
-      const t = (age - born) / life;
-      for (const d of drops) {
-        d.m.visible = t < 1;
-        if (t >= 1) continue;
-        d.vy -= 10.5 * dt;
-        d.m.position.x += d.vx * dt;
-        d.m.position.y += d.vy * dt;
-        d.m.position.z += d.vz * dt;
-        const stretch = 1 + Math.min(0.9, Math.abs(d.vy) * 0.12);
-        const s = d.s * (1 - easeIn((t - 0.5) / 0.5, 2));
-        d.m.scale.set(s, s * stretch, s);
-      }
-    });
-  }
-
   private water(inst: FormInstance, combo: number, dur: number, sweepSide: number) {
-    const T = this.T;
-    const hit = dur * 0.45;
-    const stream = (segs: number, flow: number, rep: number) => {
-      const tube = new StreamTube(T, segs, 8);
-      const mat = this.kit.water({flow, rep, rimStrength: 0.92});
-      this.mesh(inst, tube.geo, mat, 25);
-      return {tube, mat};
+    const hit=dur*.45, detail=this.detail(), root=inst.anchor;
+    const stream=(name:string, segments:number, radius:number, bulb:number)=>{
+      const tube=new StreamTube(this.T,segments,detail===1?12:8);
+      const mat=this.kit.surf('jet',detail,5,5.6);
+      this.mesh(inst,tube.geo,mat).name=name;
+      const profile=streamProfile(radius,bulb);
+      return (age:number,tail:number,head:number,path:(s:number,out:number[])=>void)=>{
+        mat.uniforms.uTime.value=this.clock;
+        const strength=sat((head-tail)/.23);
+        mat.uniforms.uAlpha.value=strength;
+        tube.update(tail,head,path,u=>profile(u)*strength*(1+.09*Math.sin(u*21-age*32)));
+      };
+    };
+    const mist=(at:Vec,count:number,power:number)=>{
+      for(let i=0;i<Math.ceil(count*detail);i++){
+        const a=TAU*Math.random(),speed=power*(.3+.8*Math.random());
+        this.puff(inst,at,[Math.cos(a)*speed,1+rand()*power,Math.sin(a)*speed],{
+          life:.22+rand()*.3,size:.55+rand()*.65,shape:2,grav:-11,drag:.9,
+          from:WATER_COLORS.foam,to:WATER_COLORS.mid,
+        });
+      }
     };
 
-    if (combo === 0) {
-      // 水枪: a pressurised jet that punches straight out, then drains from the tail.
-      inst.life = dur + 0.30;
-      const {tube, mat} = stream(24, 6.0, 4);
-      const L = 1.7;
-      const prof = streamProfile(0.105, 0.8);
-      let splashed = false;
-      inst.steps.push(age => {
-        mat.uniforms.uTime.value = this.clock;
-        const head = Math.max(0.03, easeOut(age / hit, 3));
-        const tail = Math.min(head - 0.02, easeIn((age - hit * 0.9) / (inst.life - hit * 0.9), 1.6));
-        const girth = Math.min(1, (head - tail) / 0.25);
-        const wob = age * 16;
-        tube.update(Math.max(0, tail), head, (s, o) => {
-          o[0] = Math.sin(s * 5 + wob) * 0.035 * s;
-          o[1] = 0.34 + Math.sin(s * 7 - wob) * 0.03 * s;
-          o[2] = 0.22 + s * L;
-        }, u => prof(u) * girth);
-        if (!splashed && age >= hit && (!inst.flight||inst.flight.state==='contact')) {
-          splashed = true;
-          this.splash(inst, [0, 0.34, 0.22 + L], 9, 3.4, [0, 0.2, 1], 0.9);
-        }
+    if(combo===0){
+      // Keep the pressure front locked to the swept contact, even for very short flights.
+      const jet=stream('tidal-jet',32,.158,.68);
+      const skirt=waterSheet(root,this.kit,'jet-wake',detail,30,5,4);
+      const impact:Vec=[0,.34,1.92];
+      const splash=spray(root,this.kit,detail,21,impact,2.1,2.7,-.8);
+      inst.life=hit+.47;
+      let burst=false;
+      inst.steps.push(age=>{
+        const flight=inst.flight;
+        const span=flight?Math.min(1.92,flight.travelled+.16):1.92;
+        const head=flight?1:Math.max(.02,easeOut(age/hit));
+        const tail=Math.min(head-.005,easeOut((age-hit)/.16,2));
+        const nose=flight?.state==='flying'?span:1.92;
+        const len=Math.min(1.84,span);
+        jet(age,tail,head,(s,o)=>{
+          o[0]=.045*Math.sin(9*s-this.clock*17)*(1-s);
+          o[1]=.34+.055*Math.sin(s*8+this.clock*12)*(1-s);
+          o[2]=nose-len*(1-s);
+        });
+        skirt.update(this.clock,.9*sat((head-tail)*2),.23,(u,v,p)=>{
+          const s=tail+(head-tail)*(.15+.77*v),a=u*TAU+.82*s;
+          const r=(.23+.12*(1-v)+.045*Math.cos(4*a+v*6))*(.5+.5*v);
+          p.set(Math.cos(a)*r,.34+Math.sin(a)*r,nose-len*(1-s)-Math.min(.16,len*.14)*bell(v)*Math.sin(a*3));
+        });
+        if(flight&&flight.state!=='contact')return;
+        if(!burst&&age>=hit){burst=true;mist(impact,14,2.3);}
+        splash(age-hit,.44);
       });
-    } else if (combo === 1) {
-      // 水蛇: a serpent of water whips across the front, undulating as it goes.
-      inst.life = dur + 0.34;
-      const {tube, mat} = stream(30, 6.5, 6);
-      const R = 1.42;
-      const sweep = hit * 1.3;
-      const prof = streamProfile(0.092, 1.05);
-      let acc = 0;
-      inst.steps.push((age, dt) => {
-        mat.uniforms.uTime.value = this.clock;
-        const head = Math.max(0.03, easeOut(age / sweep, 2.2));
-        const drain = easeIn((age - sweep) / (inst.life - sweep), 1.5);
-        const tail = Math.min(head - 0.02, Math.max(head - 0.64, drain));
-        const girth = Math.min(1, (head - tail) / 0.22);
-        const path = (s: number, o: number[]) => {
-          const th = (-82 + 164 * s) * Math.PI / 180;
-          o[0] = Math.sin(th) * R * sweepSide;
-          o[1] = 0.36 + Math.sin(s * 9.5 - age * 14) * 0.13 * (0.4 + 0.6 * s);
-          o[2] = 0.10 + Math.cos(th) * R * 0.95;
-        };
-        tube.update(Math.max(0, tail), head, path, u => prof(u) * girth);
-        if (age < sweep) {
-          acc += dt * 70;
-          const o = [0, 0, 0];
-          path(head, o);
-          while (acc >= 1) {
-            acc -= 1;
-            this.puff(inst, [o[0], o[1], o[2]], [(rand() - 0.5) * 1.5, 1 + rand() * 2, (rand() - 0.5) * 1.5], {
-              life: 0.35 + rand() * 0.3, size: 0.7 + rand() * 0.6, shape: 2, grav: -10, drag: 1, from: WATER_COLORS.foam, to: WATER_COLORS.mid,
-            });
+    }else if(combo===1){
+      // The lip and its trailing skirt follow the same local arc on alternating sides.
+      const whip=stream('tidal-whip',37,.124,.58);
+      const wave=waterSheet(root,this.kit,'whip-breaker',detail,46,9,3.6);
+      const sweep=hit*1.3;
+      const sprayEnd=spray(root,this.kit,detail,18,[sweepSide*1.28,.66,.36],1.45,2.6);
+      inst.life=sweep+.46;
+      let acc=0;
+      inst.steps.push((age,dt)=>{
+        const head=Math.max(.02,easeOut(age/sweep,2.2));
+        const tail=Math.min(head-.005,Math.max(0,head-.73,easeIn((age-sweep)/.37,1.4)));
+        const height=(s:number)=>.56+.16*Math.sin(s*7-age*10)+.21*s;
+        const angle=(s:number)=>(-82+164*s)*Math.PI/180;
+        whip(age,tail,head,(s,o)=>{
+          const a=angle(s);
+          o[0]=Math.sin(a)*1.42*sweepSide;
+          o[1]=height(s);
+          o[2]=.10+Math.cos(a)*1.36;
+        });
+        wave.update(age,sat((head-tail)*3),.42*sat((age-sweep)/.32),(u,v,p)=>{
+          const s=tail+(head-tail)*u,a=angle(s);
+          const r=1.4-.41*(1-v)+.14*Math.sin(v*3.7);
+          const edge=height(s)+.13*Math.sin(21*s+age*17)+.065*Math.cos(38*s);
+          p.set(sweepSide*Math.sin(a)*r,.06+edge*v*Math.pow(bell(u),.42),.1+Math.cos(a)*r*.95);
+        });
+        if(age<sweep){
+          acc+=dt*94*detail;
+          const a=angle(head);
+          while(acc>=1){
+            acc--;
+            this.puff(inst,[Math.sin(a)*1.42*sweepSide,height(head),.1+Math.cos(a)*1.36],
+              [sweepSide*Math.cos(a)*2,rand()*2.3,-Math.sin(a)*2],
+              {life:.24+rand()*.25,size:1,shape:2,grav:-10,drag:.7,from:WATER_COLORS.foam,to:WATER_COLORS.mid});
           }
         }
+        sprayEnd(age-sweep,.43);
       });
-    } else if (combo === 2) {
-      // 涌泉: a column erupts under the target while two streams wind up around it.
-      inst.life = dur + 0.40;
-      const z0 = 1.1;
-      const col = stream(18, 7.0, 3);
-      const colProf = (u: number) => 0.17 * (1 - 0.6 * u) * Math.sqrt(Math.min(1, u / 0.1)) * (1 + 0.7 * Math.exp(-(((u - 0.9) / 0.09) ** 2))) * (u > 0.95 ? Math.sqrt(Math.max(0, 1 - ((u - 0.95) / 0.05) ** 2)) : 1);
-      const helices = [0, 1].map(k => ({...stream(30, 7.5, 7), k}));
-      const helixProf = streamProfile(0.07, 0.9);
-      let crowned = false;
-      this.decal(inst, 0, 1.0, 0, z0, WATER_COLORS.foam, WATER_COLORS.mid, hit * 0.4, 0.5);
-      inst.steps.push(age => {
-        const head = Math.max(0.03, easeOut(age / hit, 2.5));
-        const tail = Math.min(head - 0.02, easeIn((age - hit * 1.35) / (inst.life - hit * 1.35), 1.4));
-        const girth = Math.min(1, (head - tail) / 0.25);
-        col.mat.uniforms.uTime.value = this.clock;
-        col.tube.update(Math.max(0, tail), head, (s, o) => {
-          o[0] = Math.sin(s * 6 + age * 9) * 0.03;
-          o[1] = 0.02 + s * 1.75;
-          o[2] = z0;
-        }, u => colProf(u) * girth);
-        for (const h of helices) {
-          h.mat.uniforms.uTime.value = this.clock;
-          h.tube.update(Math.max(0, tail), head, (s, o) => {
-            const a = h.k * Math.PI + s * 2.1 * Math.PI * 2 + age * 3;
-            const r = 0.36 * (1 - 0.3 * s);
-            o[0] = Math.cos(a) * r;
-            o[1] = 0.05 + s * 1.9;
-            o[2] = z0 + Math.sin(a) * r;
-          }, u => helixProf(u) * girth);
-        }
-        if (!crowned && age >= hit && (!inst.flight||inst.flight.state==='contact')) {
-          crowned = true;
-          this.splash(inst, [0, 1.8, z0], 12, 2.4, [0, 0.9, 0], 1.5);
-        }
+    }else if(combo===2){
+      const z=1.1, tip:Vec=[0,1.66,z];
+      const jet=stream('spring-core',26,.275,.24);
+      const plume=waterSheet(root,this.kit,'spring-plume',detail,60,12,4.8);
+      const foot=waterSheet(root,this.kit,'spring-crown',detail,54,10,2.4);
+      const sprayTop=spray(root,this.kit,detail,39,tip,2.3,2.75,0,.6);
+      this.decal(inst,0,1.12,0,z,WATER_COLORS.foam,WATER_COLORS.mid,hit*.4,.56);
+      inst.life=hit+.65;
+      let erupted=false;
+      inst.steps.push(age=>{
+        const t=(age-hit)/.5, rise=easeOut(age/hit,2.6), collapse=easeIn(t,1.42);
+        const height=rise*(1-collapse);
+        jet(age,0,Math.max(.016,height),(s,o)=>{
+          o[0]=.055*Math.sin(8*s+age*9);o[1]=.03+1.85*s;o[2]=z+.075*Math.sin(6*s);
+        });
+        plume.update(age,sat(height*4),.48*collapse,(u,v,p)=>{
+          const a=TAU*u+.86*v+age*1.9;
+          const crest=.5+.5*Math.sin(a*5+1.5*Math.sin(a*3)+age*4);
+          const r=.23+.17*(1-v)**3+.075*Math.cos(a*5-v*3)+v**4*(.29+.41*crest+collapse*.45);
+          const y=(1.82+.52*crest+.14*Math.sin(9*a))*v-.36*v**7;
+          p.set(r*Math.cos(a),.025+y*height,z+r*Math.sin(a));
+        });
+        crown(foot,[0,.022,z],1.01,.8,age/.48);
+        if(!erupted&&age>=hit){erupted=true;mist(tip,22,2.1);}
+        sprayTop(age-hit,.62);
       });
-    } else {
-      // 浪砸: three streams vault overhead and crash down together into a crown of water.
-      inst.life = dur + 0.55;
-      const zl = 1.75;
-      const streams = [-1, 0, 1].map(k => ({...stream(26, 6.0, 5), k, prof: streamProfile(k === 0 ? 0.14 : 0.10, 0.85)}));
-      const burst = stream(14, 8.0, 2);
-      burst.tube.geo.setDrawRange(0, 0);
-      let landed = false;
-      this.decal(inst, 0, 1.75, 0, zl, WATER_COLORS.foam, WATER_COLORS.mid, hit, 0.55);
-      inst.steps.push(age => {
-        for (const st of streams) {
-          st.mat.uniforms.uTime.value = this.clock;
-          const local = age - Math.abs(st.k) * 0.025;
-          const head = Math.max(0.03, easeIn(local / hit, 1.5));
-          const tail = Math.min(head - 0.02, Math.max(head - 0.72, easeIn((local - hit) / 0.24, 1.3)));
-          const girth = Math.min(1, (head - tail) / 0.22);
-          const arch = st.k === 0 ? 1.5 : 1.22;
-          st.tube.update(Math.max(0, tail), head, (s, o) => {
-            o[0] = st.k * 0.55 * s;
-            o[1] = 0.45 * (1 - s) + 0.06 * s + arch * 4 * s * (1 - s);
-            o[2] = 0.10 + (zl - 0.10) * s;
-          }, u => st.prof(u) * girth);
-        }
-        if (!landed && age >= hit && (!inst.flight||inst.flight.state==='contact')) {
-          landed = true;
-          this.splash(inst, [0, 0.12, zl], 16, 3.0, [0, 1, 0], 1.8);
-        }
-        const bt = (age - hit) / 0.42;
-        if (bt > 0 && bt < 1 && (!inst.flight||inst.flight.state==='contact')) {
-          burst.tube.geo.setDrawRange(0, Infinity);
-          burst.mat.uniforms.uTime.value = this.clock;
-          const h = 1.15 * Math.sin(Math.PI * Math.pow(bt, 0.7));
-          burst.tube.update(0, 1, (s, o) => { o[0] = 0; o[1] = 0.02 + s * Math.max(0.05, h); o[2] = zl; },
-            u => 0.26 * (1 - 0.55 * u) * (1 - bt * 0.5) * (u > 0.9 ? Math.sqrt(Math.max(0, 1 - ((u - 0.9) / 0.1) ** 2)) : 1));
-        } else burst.tube.geo.setDrawRange(0, 0);
+    }else{
+      // Three uneven lobes share a single crest. The top rolls over before the front lands.
+      const z=1.75,at:Vec=[0,.07,z];
+      const breaker=waterSheet(root,this.kit,'plunging-wave',detail,60,12,3.3);
+      const splash=waterSheet(root,this.kit,'crash-crown',detail,74,16,3.8);
+      const drops=spray(root,this.kit,detail,54,at,3.1,5.55,0,.85);
+      const lip=stream('crash-lip',48,.107,.12);
+      const tip=new this.T.Vector3();
+      this.decal(inst,0,1.84,0,z,WATER_COLORS.foam,WATER_COLORS.mid,hit,.55);
+      inst.life=hit+.71;
+      let landed=false;
+      inst.steps.push(age=>{
+        const t=age/hit, fold=easeIn((t-.53)/.53,1.7);
+        const swell=easeOut(t/.65,2.4), fall=easeIn((t-.79)/1.03,1.3);
+        const face=(u:number,v:number,p:{set:(x:number,y:number,z:number)=>void})=>{
+          const w=2*u-1, arch=Math.pow(bell(u),.38);
+          const lobe=Math.cos(17*u+age*6+1.2*Math.sin(7*u));
+          const spray=.12*Math.sin(36*u+age*11)+.08*Math.cos(55*u);
+          const top=1.72+.38*lobe+spray;
+          const x=w*(.44+.49*swell+.59*v)+v*v*(.10*lobe+.12*Math.sin(9*u));
+          const roll=fold*(1+.12*lobe)+.14*spray;
+          const y=.04+arch*swell*top*(1-fall)*Math.max(0,1.25*v-.29*v**4-.96*roll*v**5);
+          const front=z-1.46+1.11*v*v+roll*(.38*v+.44*fall)-.41*w*w
+            +(.16*lobe+spray)*v**3+.14*Math.sin(9*u+4*v)*v;
+          p.set(x,y,front);
+        };
+        breaker.update(age,sat((1-fall)*3),.5*fall,face);
+        lip(age,0,1-fall,(s,o)=>{face(s,.98,tip);tip.toArray(o);});
+        const elapsed=age-hit;
+        if(!landed&&elapsed>=0){landed=true;mist(at,32,3.2);}
+        crown(splash,at,1.96,1.25,elapsed/.52,1.7);
+        drops(elapsed,.68);
       });
     }
   }

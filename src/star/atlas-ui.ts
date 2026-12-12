@@ -107,6 +107,7 @@ export class AtlasUI {
         p,
         t.save.data.life,
       );
+      if(t.walker?.ground===this.g&&t.field?.wildSite)this.sites.push({...t.field.wildSite,name:(window as any).__game.wild.title(p.id)});
       this.center();
     } else this.g = undefined;
     d.innerHTML =
@@ -317,6 +318,11 @@ export class AtlasUI {
         }
         ctx.fillStyle = '#fff9e9';
         ctx.fillText((this.t.data.visits[p.id] ? '✓ ' : '') + tx(p.name), a, b + r + 17);
+        {
+          const done=(window as any).__game.wild.title(p.id).startsWith('✓');
+          disc(a+r*.79,b-r*.79,10,done?'#236659':'#913728');
+          ctx.fillStyle='#fff6cd';ctx.fillText(done?'✓':'!',a+r*.79,b-r*.79+4);
+        }
         this.hits.push({ x: a, y: b, id: p.id });
       });
       foot.textContent =
@@ -423,6 +429,7 @@ export class AtlasUI {
         ' · ' +
         g.p.name +
         '</strong>　' +
+        ('<img alt="" src="/models/invasion/'+(window as any).__game.wild.currentBoss(g.p.id)+'.webp" width="29" height="29" style="vertical-align:middle"> '+(window as any).__game.wild.title(g.p.id)+'　') +
         (this.t.data.visits[g.p.id] ? '已到访' : '未到访') +
         ' · 建设 ' +
         s.built.length +

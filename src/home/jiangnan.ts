@@ -1,5 +1,4 @@
-import type {Box} from '../slime/types';
-import {propCollisionParts,BUILD_ITEMS} from './build-catalog';
+import {quayCollisionBoxes,quayPlants} from './quay-obstacles';
 import {climateMaterial} from './climate-material';
 import {homeSurfaceMaterial} from './architecture-surfaces';
 import {spawnPackModel} from './model-pack';
@@ -107,7 +106,6 @@ export function groundTile(ctx:any, finish:GroundFinish, x:number,z:number, heig
 }
 
 export function buildQuay(ctx:any) {
-  const treeBoxes:Box[]=[];
   const T=ctx.THREE, root=new T.Group();root.name='props-book-quay';
   const stone=homeSurfaceMaterial('stone',0x95a59e);
   function block(mat:any,x:number,y:number,z:number,w:number,h:number,d:number) {
@@ -159,7 +157,7 @@ export function buildQuay(ctx:any) {
   const tile=homeSurfaceMaterial('clay',0x405b60,{mapping:'box',vertexColors:true});
   const trim=homeSurfaceMaterial('stone',0x52696b,{mapping:'face'});
   const lip=homeSurfaceMaterial('stone',0xa0ada0,{mapping:'face'});
-  const wall=(x:number,z:number,yaw:number,length:number,wallIdx:number)=>{
+  const wall=(x:number,z:number,yaw:number,length:number)=>{
     const frame=new T.Group();frame.position.set(x,0,z);frame.rotation.y=yaw;frame.userData.skipHeightBake=true;root.add(frame);
     const outline=new T.Shape();outline.moveTo(-length/2,.18);outline.lineTo(length/2,.18);
     outline.lineTo(length/2,1.84);outline.lineTo(-length/2,1.84);outline.closePath();
@@ -191,45 +189,22 @@ export function buildQuay(ctx:any) {
     const foot=new T.Mesh(new T.BoxGeometry(length+.12,.19,.37),stone);
     foot.position.y=.095;frame.add(foot);
     frame.traverse((n:any)=>{if(n.isMesh)n.receiveShadow=n.castShadow=true;});
-    // Single clean oriented solid collider per garden wall: avoids multi-layer pier/coping ledge traps
-    // that previously caused heavy fluid draping and high particle-mesh rebuild cost.
-    const w = length + .16, d = .36;
-    treeBoxes.push({name:`quay-wall-${wallIdx}`,min:[x-w/2,0,z-d/2],max:[x+w/2,1.98,z+d/2],yaw,camera:true});
   };
-  screens.forEach(([x,z,yaw,w],i)=>wall(x,z,yaw,w,i));
-  let gardenIdx=0;
+  screens.forEach(([x,z,yaw,w])=>wall(x,z,yaw,w));
   function garden(x:number,z:number,width:number,depth:number){
-    const idx=gardenIdx++;
     const gGroup=new T.Group();gGroup.userData.skipHeightBake=true;root.add(gGroup);
     const base=new T.Mesh(new T.BoxGeometry(width,.36,depth),stone);
     base.position.set(x,.18,z);base.receiveShadow=base.castShadow=true;
     const top=planterTop(width,depth,trim);top.position.set(x,0,z);
     gGroup.add(base,top);
-    treeBoxes.push({name:`quay-planter-${idx}-curb`,min:[x-width/2,0,z-depth/2],max:[x+width/2,.36,z+depth/2],camera:false});
-    treeBoxes.push({name:`quay-planter-${idx}-soil`,min:[x-(width-.12)/2,.36,z-(depth-.12)/2],max:[x+(width-.12)/2,.46,z+(depth-.12)/2],camera:false});
   }
   for(const [x,z,w,d] of planters)garden(x,z,w,d);
   root.add(gardenPlanting(inland,ctx.U?.uSlimePos));
   const pavilion=spawnPackModel(T,'pack-pavilion',quayPavilion.width,{castShadow:true,outline:false});
   pavilion.group.position.set(quayPavilion.x,0,quayPavilion.z);root.add(pavilion.group);
-  const pavDef=BUILD_ITEMS['pack-pavilion'];
-  if(pavDef?.solid){
-    treeBoxes.push(...propCollisionParts({
-      id:'quay-pavilion',itemId:'pack-pavilion',
-      x:quayPavilion.x,y:0,z:quayPavilion.z,yaw:0,
-      scale:quayPavilion.width/Math.max(pavDef.width,pavDef.depth),
-    }));
-  }
-  for(const [id,x,z,width] of [['nature-willow',-.4,25.5,4.5],['nature-bamboo',.7,30.3,2.2],
-    ['nature-willow',2.2,11.3,4.6],['nature-willow',24.8,12.2,5.0],
-    ['nature-bamboo',25.4,17.2,3.3],['nature-bamboo',25.4,23.3,3.6],
-    ['nature-willow',24.7,28.8,4.5],
-    ['waterside-shore-stones',-9,9.5,2.1],['waterside-reeds',-8.4,9.1,1.25]] as const) {
+  for(const [id,x,z,width] of quayPlants) {
     const plant=spawnPackModel(T,id,width,{castShadow:true,outline:false});
     plant.group.position.set(x,Math.max(-.49,inland(x,z)),z);root.add(plant.group);
-    const def=BUILD_ITEMS[id];
-    if(def?.solid)treeBoxes.push(...propCollisionParts({id:'quay-'+x+'-'+z,itemId:id,
-      x,y:plant.group.position.y,z,yaw:0,scale:width/Math.max(def.width,def.depth)}));
   }
   const shapes=ctx.puddles.map((patch:any)=>{
     const shape=new T.Shape();
@@ -249,5 +224,5 @@ export function buildQuay(ctx:any) {
   root.add(puddles);
   ctx.onUpdate(()=>{wet.value=ctx.weather.wet??ctx.weather.rain;});
   ctx.scene.add(root);
-  return treeBoxes;
+  return quayCollisionBoxes();
 }
