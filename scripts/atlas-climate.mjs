@@ -1,3 +1,4 @@
+import {atlasGrass,atlasTurf} from './atlas-meadow.mjs';
 import {atmosphereWeather} from '../src/world/weather/air.mjs';
 // Kept outside the five read-only snapshots. G is shared by all shader variants.
 const field = `
@@ -156,8 +157,10 @@ float snowReceiver=0.;
       patch('float gm = texture(uGrassMask, st).r;',`snowReceiver=1.;
   float gm = texture(uGrassMask, st).r;
   acc.alb=stain(mix(acc.alb,grassSeason(acc.alb),gm),spellField(vDisc));`);
+      atlasTurf(patch);
       break;
     case 'grass.js':
+      atlasGrass(patch);
       patch('uniform float uTime;', 'uniform float uTime; uniform vec4 uBreeze;');
       patch('gust*0.095*t*t*tall*1.6','(gust*(.065+.16*uBreeze.x)+uBreeze.w*.82*(1.-smoothstep(0.,4.,distance(D,uBreeze.yz))))*t*t*tall');
       patch('vec3 V = normalize(cameraPosition - vW);',`alb=stain(grassSeason(alb),spellField(discFromWorld(vW).xz));

@@ -1,7 +1,8 @@
 import {touchHelpFor} from '../../content/winter-help';
-import {guideFor,endingHelp} from '../../content/gate-help';
+import {guideFor,endingHelp,type GateGuide} from '../../content/gate-help';
 import {currentHelpHint,nextHelpMove,setReadingHelp,type BoardExample} from './help-state';
 import './level-help.css';
+import {tx,L} from '../i18n/locale';
 
 function exampleDiagram(example:BoardExample){
   const figure=document.createElement('figure');figure.className='gh-diagram';
@@ -25,8 +26,9 @@ function exampleDiagram(example:BoardExample){
   figure.append(grid,caption);return figure;
 }
 
-export function installGateHelp(id:string){
-  const guide=guideFor(id);if(!guide)return;
+export function installGateHelp(id:string,fallback?:GateGuide){
+  if(document.getElementById('gate-help'))return;
+  const guide=guideFor(id)??fallback;if(!guide)return;
   const launcher=document.createElement('button');
   launcher.type='button';launcher.className='gate-help-launch';launcher.textContent='F1 帮助';
   launcher.setAttribute('aria-haspopup','dialog');launcher.setAttribute('aria-controls','gate-help');
@@ -65,6 +67,13 @@ export function installGateHelp(id:string){
     panel.querySelector('.gh-current p')!.textContent=current?.trim()||guide!.steps[0];
     (panel.querySelector('details') as HTMLDetailsElement).open=false;
     const move=panel.querySelector<HTMLElement>('.gh-move')!;move.hidden=true;move.textContent='';panel.querySelector('.gh-diagram')?.remove();
+    panel.querySelector('.gh-bindings')?.remove();
+    const labels=Array.from(document.querySelectorAll<HTMLElement>('.mist-action[data-tip]')).filter(b=>b.getClientRects().length).map(b=>b.dataset.tip);
+    if(labels.length){
+      const bindings=document.createElement('p');bindings.className='gh-bindings';
+      bindings.textContent=tx(L('当前操作','Current actions'))+'　'+labels.join('　');
+      panel.querySelector('.gh-current')!.append(bindings);
+    }
     prior=document.activeElement instanceof HTMLElement?document.activeElement:null;
     for(const code of [...held])dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}));held.clear();
     setReadingHelp(true);panel.showModal();panel.querySelector<HTMLElement>('.gh-scroll')!.scrollTop=0;

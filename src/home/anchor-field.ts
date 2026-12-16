@@ -1,15 +1,17 @@
 import type { Scene } from 'three';
-import type { Vec } from '../slime/types';
+import type { Box, Vec } from '../slime/types';
 import { ensureHome, type LifeData } from '../life/state';
 import { BEACON_REWARD_PREFIX, BEACON_SHELLS, unlockBeacon } from '../life/shell-wallet';
 import type { MapMarker } from './people/locations';
 import { L, tx } from '../i18n/locale';
 import { anchorArt, anchorName, islandAnchors } from './anchors';
 import { islandCrystal } from './anchor-crystal';
+import { anchorCollisionBoxes } from '../world-atlas/anchors/colliders';
 
 export class IslandAnchors {
   private models = new Map<string, ReturnType<typeof islandCrystal>>();
   private burst = new Map<string, number>();
+  readonly boxes: Box[] = [];
   constructor(private host: {
     scene: Scene;
     life: LifeData;
@@ -18,7 +20,17 @@ export class IslandAnchors {
     toast: (text: string) => void;
     save: () => void;
   }) {
-    for (const site of islandAnchors) this.models.set(site.id, islandCrystal(host.scene, anchorArt[site.island], site.kind, site.x, site.y, site.z, site.approach));
+    for (const site of islandAnchors) {
+      this.models.set(site.id, islandCrystal(host.scene, anchorArt[site.island], site.kind, site.x, site.y, site.z, site.approach));
+      this.boxes.push(...anchorCollisionBoxes({
+        x: site.x,
+        y: site.y,
+        z: site.z,
+        kind: site.kind,
+        approach: site.approach,
+        name: 'anchor:' + site.id,
+      }));
+    }
   }
   byId(id: string) { return islandAnchors.find(site => site.id === id); }
   unlocked(id: string) {

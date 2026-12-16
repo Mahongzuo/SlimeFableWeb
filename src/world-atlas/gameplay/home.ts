@@ -29,6 +29,7 @@ import { StreetTraffic } from '../collision/traffic';
 import { ClassicGame } from './classic-game';
 import { courseFor } from '../core/classic';
 import { Residents } from './residents';
+import { anchorObstacleCircles } from '../anchors/colliders';
 
 export class DistrictHome {
   residents:Residents;
@@ -446,6 +447,11 @@ export class DistrictHome {
         const {x,y,z}=model.position;
         solid(x,y,z);
       }
+    }
+    for(const site of this.t.sites){
+      if(!site.valid||site.p.kind==='poi')continue;
+      for(const c of anchorObstacleCircles({x:site.x,y:site.y,z:site.z,kind:site.p.kind,approach:site.p.approach}))
+        this.externalActors.push(c);
     }
     a.stage.world.life.pedestrians?.setExternalActors(this.t.r.i,this.externalActors);
     this.effects.update(a.time);

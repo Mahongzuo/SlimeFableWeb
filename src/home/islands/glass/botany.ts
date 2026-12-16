@@ -1,3 +1,4 @@
+import {mobile} from '../../../game/mobile';
 import * as T from 'three';
 import {plantLevel,type PlantLevel} from '../outer/plant-detail';
 import type {Build} from './build';
@@ -295,9 +296,9 @@ export function landscape(b:Build){
       const bins:T.Matrix4[][]=[[],[],[],[]];
       for(const p of plants){
         const d=Math.hypot(p.x-x,p.z-z);
-        if(!large&&d>(kind==='meadow'?73:145))continue;
+        if(!large&&d>(kind==='meadow'?(mobile?34:73):(mobile?70:145)))continue;
         if(beds.detail(kind,p,d,q))continue;
-        p.level=plantLevel(d*(large?1.75:3.35),q,p.level);
+        p.level=plantLevel(d*(large?1.75:3.35)*(mobile?1.55:1),q,p.level);
         bins[p.level].push(p.matrix);
       }
       bins.forEach((bin,i)=>{

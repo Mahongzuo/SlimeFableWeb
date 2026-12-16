@@ -1,3 +1,4 @@
+import {mobile} from '../../../game/mobile';
 import * as T from 'three';
 import {data,bytes,modelGeometry} from './graphics';
 
@@ -46,10 +47,10 @@ export class IslandShadows {
   update(renderer:T.WebGLRenderer,sun:T.DirectionalLight){
     if(!this.ready)return;
     const direction=sun.position.clone().sub(sun.target.position).normalize();
-    const size=Math.min(renderer.capabilities.maxTextureSize,sun.shadow.mapSize.x<2048?1024:sun.shadow.mapSize.x>=4096?4096:this.cityQuality>=.65?3072:2048);
+    const size=mobile?512:Math.min(renderer.capabilities.maxTextureSize,sun.shadow.mapSize.x<2048?1024:sun.shadow.mapSize.x>=4096?4096:this.cityQuality>=.65?3072:2048);
     if(this.sizes[0]!==size){
       this.targets.forEach(t=>t.dispose());
-      this.sizes=[size,Math.min(size,2048),1024];
+      this.sizes=[size,Math.min(size,2048),Math.min(size,1024)];
       this.targets=this.sizes.map(n=>new T.WebGLRenderTarget(n,n,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true}));
       this.uniforms.cqShadowTexels.value.set(...this.sizes.map(n=>1/n) as [number,number,number]);
       this.direction.set(Infinity,0,0);

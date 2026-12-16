@@ -3,6 +3,7 @@
  * Recorded player actions and synthesized challenge cues; safe in headless & SSR environments; includes throttle & persistent mute.
  */
 
+import {bodyHit,muteLevel,accent} from '../audio/journal';
 import type {CombatCue} from '../slime/combat-impact';
 import {playElementSound,warmElementSounds} from '../audio/element-audio';
 import {RecordingLoops} from '../audio/recordings';
@@ -33,7 +34,7 @@ export class CombatAudio {
 
   setMuted(v: boolean) {
     this._muted = v;
-    writeMute(v);
+    writeMute(v);muteLevel(v);
     if (this.master && this.ctx) {
       this.recordedVolume?.gain.setTargetAtTime(v?0:.72,this.ctx.currentTime,.02);
       this.ambientVolume?.gain.setTargetAtTime(v?0:.72,this.ctx.currentTime,.02);
@@ -283,8 +284,20 @@ export class CombatAudio {
     this.noise(0.14, 0.13, element === 2 ? 640 : 1550, 1.1);
   }
 
+  private impactAccent(key:'tap'|'crush'|'shatter',level:number){
+    if(this._muted)return;
+    const ctx=this.ensure();
+    if(ctx&&this.recordedVolume)accent(ctx,this.recordedVolume,key,level);
+  }
+
+  playTowerImpact(){
+    if(this.gate('towerHit',155))this.impactAccent('tap',.48);
+  }
+
   playHitmarker(isCrit=false){
-    if(this.gate('hitm',65))this.playAction(isCrit?'combatHeavy':'combatHit');
+    if(!this.gate('hitm',65))return;
+    this.impactAccent(isCrit?'crush':'tap',.8);
+    this.playAction(isCrit?'combatHeavy':'combatHit',.74);
   }
 
   playBarrelExplode() {
@@ -309,7 +322,9 @@ export class CombatAudio {
   playCombatCue(cue:CombatCue){
     if(this._muted)return;
     const ctx=this.ensure();
-    if(!ctx||!this.master||playElementSound(ctx,this.master,cue))return;
+    if(!ctx||!this.master)return;
+    if(this.recordedVolume)bodyHit(ctx,this.recordedVolume,cue);
+    if(playElementSound(ctx,this.master,cue))return;
     switch(cue.weight){
       case 'cast': this.playAction('combatCast',cue.source?.kind==='basic'&&cue.source.step===3?1.1:.92);break;
       case 'block': this.tone(1180,810,.095,'triangle',.13);this.tone(1730,1380,.13,'sine',.065,.009);break;
@@ -342,16 +357,20 @@ export class CombatAudio {
   }
 
   playPlayerHurt(){
-    if(this.gate('hurt',110))this.playAction('combatHit');
+    if(!this._muted&&this.gate('hurt',110)){
+      const ctx=this.ensure();
+      if(ctx&&this.recordedVolume)accent(ctx,this.recordedVolume,'hurt');
+    }
   }
 
   playPoiseBreak() {
+    this.impactAccent('shatter',.85);
     this.tone(620, 140, 0.26, 'sawtooth', 0.17, 0, 1800);
     this.tone(980, 1480, 0.22, 'triangle', 0.14, 0.03);
     this.noise(0.24, 0.20, 2100, 1.1);
   }
 
-  playExecuteSlam(){this.playAction('combatHeavy',1.15);}
+  playExecuteSlam(){this.impactAccent('crush',1);this.playAction('combatHeavy',1);}
 
   playWarDrum() {
     this.tone(118, 54, 0.46, 'triangle', 0.26);

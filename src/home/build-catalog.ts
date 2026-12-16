@@ -514,8 +514,8 @@ export function propCollisionParts(prop:PlacedProp, ground?:(x:number,z:number)=
       min:[x-hx,prop.y+lo*k,z-hz],
       max:[x+hx,prop.y+hi*k,z+hz],
       yaw,
-      camera:kind!=='deck'&&kind!=='floor',
-      climbable:(treeProp||kind==='trunk')?false:undefined,
+      camera:kind!=='deck'&&kind!=='floor'&&prop.itemId!=='waterside-shore-stones',
+      climbable:(treeProp||kind==='trunk'||prop.itemId==='waterside-shore-stones')?false:undefined,
     });
   }
   return boxes;

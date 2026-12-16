@@ -138,7 +138,8 @@ export const forest: ZoneBuilder = z => {
   thBranches.material = homeSurfaceMaterial('bark', 0x624832, {mapping: 'vertical', vertexColors: true});
   const thDeck = beam('treehouse-platform', 0x94704a, [[-70, deck - .16, 95, 6, .32, 5.6]]);
   thDeck.userData.skipHeightBake = true;
-  zoneBoxes.push({name: 'treehouse-deck', min: [-73, deck - .32, 92.2], max: [-67, deck, 97.8], camera: false});
+  zoneBoxes.push({name: 'treehouse-deck', min: [-73, deck - .32, 92.2], max: [-67, deck, 97.8], camera: false,
+    ladder:{x:-70,z:91.76,out:-1,halfWidth:.48,bottom:z.ground(-70,91.5),top:deck,landingZ:92.62}});
   beam('treehouse-supports', 0x624832, [-72.5, -67.5].flatMap(x => [92.7, 97.3].map(zz => {
     const ground = z.ground(x, zz);
     zoneBoxes.push({name: `treehouse-sup-${x}-${zz}`, min: [x - .11, ground, zz - .11], max: [x + .11, deck, zz + .11], camera: true});

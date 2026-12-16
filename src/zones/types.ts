@@ -33,6 +33,9 @@ export interface ZoneContext {
 }
 /** What zone code may do to / read from the slime at runtime (passed to `update`). */
 export interface PlayerHandle {
+  snow?: import('../world/snow/runtime').AnimalSnow;
+  terrain?: (x:number,z:number)=>number|null;
+  readonly paused?: boolean;
   position: Readonly<Vec>; velocity: Readonly<Vec>; grounded: boolean; swimming: boolean; clinging: boolean;
   /** 0 水 1 风 2 火 3 雷 4 暗 5 物 */ element: number; /** 0..1, C held = flattened/sneaking */ spread: number;
   /** True while the player is actively holding WASD movement input. */ hasMoveInput?: boolean;

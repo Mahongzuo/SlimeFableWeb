@@ -1,9 +1,11 @@
+import {foregroundMusic} from '../../audio/journal';
 import { output } from '../../audio/mix';
 import type { Tape } from './progress';
 let ctx: AudioContext | undefined;
 let bus: GainNode | undefined;
 export function stopMusic() {
   if (bus) {
+    foregroundMusic(0);
     bus.disconnect();
     bus = undefined;
   }
@@ -57,6 +59,7 @@ export function playTape(tape: Tape) {
     dt = 60 / tape.bpm;
   if (c) {
     const b = (bus = c.createGain());
+    foregroundMusic(32*dt+1);
     b.connect(output(c, 'music'));
     const notes = tape.melody ? [9, 7, 4, 0, 2, 4, 7, 2] : [0, 4, 7, 12, 9, 7, 4, 2];
     for (let j = 0; j < 64; j++) {

@@ -66,13 +66,41 @@ export class Life {
           q.part('round', j * 0.32, 1.18, 0.47, 0.35, 0.35, 0.21, '#fff0c1');
           q.part('round', j * 0.32, 1.19, 0.58, 0.19, 0.19, 0.11, '#342d29');
         }
-      if (i === 4 || i === 7)
-        for (let f of [-1, 1]) q.part('box', 0, 0, f * 0.25, 0.96, 0.045, 0.54, '#fff1d4', 0.32 * f, 0.42 * f, 0);
+      if (i === 4) {
+        // Folded paper boat on the spring canal
+        q.part('box', 0, 0.08, 0, 0.88, 0.14, 0.42, '#f7ebd1');
+        for (let f of [-1, 1]) {
+          q.part('box', 0, 0.17, f * 0.19, 0.76, 0.14, 0.05, '#efe0be', f * 0.32, 0, 0);
+          q.part('cone', f * 0.44, 0.14, 0, 0.28, 0.3, 0.28, '#f7ebd1', 0, 0, -f * 1.15);
+        }
+        q.part('cone', 0, 0.38, 0, 0.34, 0.46, 0.22, '#fff7e6');
+        q.part('box', 0, 0.24, 0, 0.48, 0.06, 0.18, '#d49a4c');
+      }
+      if (i === 7) {
+        // Sleek folded paper glider with central keel, swept wings and tail fin
+        q.part('box', 0, 0, 0, 0.92, 0.14, 0.06, '#e8dbc2');
+        q.part('cone', 0.54, 0, 0, 0.14, 0.32, 0.14, '#f5e8cc', 0, 0, -Math.PI / 2);
+        for (let f of [-1, 1]) {
+          q.part('box', -0.04, 0.04, f * 0.26, 0.72, 0.035, 0.48, '#fff7e4', f * 0.14, -f * 0.28, 0);
+          q.part('box', -0.34, 0.06, f * 0.16, 0.24, 0.03, 0.26, '#f4b547', f * 0.12, -f * 0.18, 0);
+        }
+        q.part('box', -0.34, 0.15, 0, 0.22, 0.2, 0.035, '#d54c32');
+      }
       if (i === 5 || i === 1) {
         q.part('cone', 0, 1.57, 0, 1.77, 0.62, 1.77, '#c64236');
         q.part('pot', 0, 0.88, 0, 0.067, 1.6, 0.067, '#593523');
       }
-      if (i === 0) for (let f of [-1, 1]) q.part('round', 0.26 * f, 0, 0, 0.66, 0.1, 0.38, '#fffceb', 0, 0, f * 0.45);
+      if (i === 0) {
+        // White pigeon with body, head, beak, tail and arched wings
+        q.part('round', 0, 0, 0, 0.26, 0.22, 0.46, '#fbf8ee');
+        q.part('round', 0, 0.12, 0.24, 0.15, 0.15, 0.16, '#ffffff');
+        q.part('cone', 0, 0.11, 0.35, 0.06, 0.1, 0.06, '#e09a38', Math.PI / 2, 0, 0);
+        q.part('box', 0, -0.02, -0.28, 0.18, 0.035, 0.24, '#e5dfd1', -0.22, 0, 0);
+        for (let f of [-1, 1]) {
+          q.part('round', 0.24 * f, 0.08, 0.02, 0.46, 0.055, 0.22, '#fffceb', 0, -f * 0.18, f * 0.36);
+          q.part('round', 0.48 * f, 0.16, -0.04, 0.34, 0.04, 0.16, '#ede7d8', 0, -f * 0.28, f * 0.18);
+        }
+      }
     });
     if (i === 6) {
       const q = art.model([1525, 0, -19], (s) => {

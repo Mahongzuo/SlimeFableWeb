@@ -52,6 +52,20 @@ export class GlassIsland{
   }
   cityFloor(x:number,z:number){return this.bed(x,z);}
   readyAt(x:number,z:number){return !!this.build&&this.bed(x,z)!>SEA_LEVEL;}
+  sceneReady(x:number,z:number){
+    if(!this.readyAt(x,z)||!this.build)return false;
+    const u=this.build.root.userData;
+    if(u.gardenReady===false||u.nurseryReady===false)return false;
+    if(this.map.id===palace&&(u.palaceReady===false||u.palaceLightReady===false))return false;
+    return true;
+  }
+  loadingProgress(){
+    if(!this.build)return 0.1;
+    const u=this.build.root.userData;
+    const flags=[u.gardenReady!==false,u.nurseryReady!==false];
+    if(this.map.id===palace)flags.push(u.palaceReady!==false,u.palaceLightReady!==false);
+    return 0.25+0.75*(flags.filter(Boolean).length/flags.length);
+  }
   inlandLevel(x:number,z:number){
     return this.build?.fluids.find(v=>x>=v.min[0]&&x<=v.max[0]&&z>=v.min[1]&&z<=v.max[1])?.level;
   }

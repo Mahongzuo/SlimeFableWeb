@@ -38,6 +38,7 @@ export const pathDistance = (x: number, z: number) => { let d = Infinity; for (c
 /** 0 inside the lake shoreline ellipse … 1 at/after the shore. */
 export const lakeEdge = (x: number, z: number) => Math.hypot((x - LAKE.center[0]) / LAKE.rx, (z - LAKE.center[1]) / LAKE.rz);
 const hills = (x: number, z: number) => 1.1 + .9 * Math.sin(x * .071 + 1.1) * Math.sin(z * .064 + .4) + .45 * Math.sin(x * .13 - z * .09 + 2) + .25 * Math.sin(z * .19 + x * .05);
+const lakeBank = (x:number,z:number) => hills(x,z)*.7*smooth(1.05,1.6,lakeEdge(x,z));
 
 export const WINDMILL_STAIRS = {x: 20, front: 53.32, landing: 60.30, count: 19, firstTop: .55, lastTop: 3.33};
 const stairDepth = (WINDMILL_STAIRS.landing - WINDMILL_STAIRS.front) / WINDMILL_STAIRS.count;
@@ -69,10 +70,16 @@ export function inland(x: number, z: number): number {
         (s.lastTop - s.firstTop) / (s.landing - s.front - stairDepth);
       h -= Math.max(0, h - grade) * (1 - smooth(1, 3, side)) * smooth(s.front - 1, s.front, z);
     }
+    if(z>76)h+=(lakeBank(x,z)-h)*smooth(76,80,z);
   } else if (zone === 'lake') {
     const e = lakeEdge(x, z);
-    h = (hills(x, z) * .7) * smooth(1.05, 1.6, e) * seam;
+    h = lakeBank(x,z) * seam;
     if (e < 1.15) h = Math.min(h, LAKE.level + .35 - LAKE.depth * (1 - smooth(.35, 1.15, e)) + .35 * smooth(.85, 1.15, e));
+  }
+  // Fade the forest ridge across six grid cells instead of a one-cell cliff.
+  // The western edge remains identical to the last row of pine woodland.
+  if((zone==='park'||zone==='lake')&&x< -24){
+    h+=(hills(x,z)*1.5*seam-h)*(1-smooth(-30,-24,x));
   }
   // paths are flattened a little so the slime can roll along them
   const p = pathDistance(x, z); if (p < 3) h = h * (.55 + .45 * smooth(1.2, 3, p));
@@ -83,7 +90,7 @@ export function inlandSurfaces(): GroundSurface[] {
   const grid = (min: [number, number], max: [number, number]): GroundSurface => {
     const w = max[0] - min[0] + 1, h = max[1] - min[1] + 1, values: number[] = [];
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) values.push(inland(min[0] + i, min[1] + j));
-    return {min, max, height: 0, grid: {width: w, height: h, values}};
+    return {min, max, height: 0, grid: {width: w, height: h, values, triangles:true}};
   };
   return [grid([-30,-31],[31,30]),grid([-106, 30], [31, 142]), grid([-106, -31], [-30, 30])];
 }

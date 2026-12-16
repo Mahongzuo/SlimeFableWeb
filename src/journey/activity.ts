@@ -41,7 +41,6 @@ export function activities(s:SaveData,j:JourneyState,markers:MapMarker[],pos:Vec
    else if(id==='practice')add('practice',l('试试元素组合','Try a combo'),l('对准木桩，先用水再换雷攻击。','Hit the dummy with water, then lightning.'));
    else if(id==='cook-stove')add('cook',l('小厨开张','First serving'),l('在小厨选择已有食材，掌握火候再装盘。','Pick ingredients, watch the heat and serve.'),'market');
    else if(id==='forest-treehouse')add('cling',l('林间高处','Above the trees'),l('沿树屋木梯向上，试试从高处滑翔。','Climb the treehouse ladder and glide down.'));
-   else if(id==='park-rings')add('rings',l('蘑菇环跑酷','Mushroom run'),l('从起点穿环。连跳两次，再跳一次撑伞。','Cross the rings. Double jump, then jump again to glide.'));
    else if(id.startsWith('time-gate-'))add('gate',l('穿过时光门','Step through time'),l('在门口选玩法，按当前关卡目标行动。','Choose a mode at the gate and follow the stage goal.'),'porch');
    else if(m.kind==='unknown'&&distance<8)add('person',l('认识新朋友','Meet a visitor'),l('靠近交谈，认识后再邀请同行。','Talk to the visitor, then invite them along.'));
    else if(id.startsWith('preserve-')&&distance<18)add('animal',l('在草丛里找朋友','Wild neighbours'),l('慢慢靠近动物，观察并记录足迹。','Approach slowly and record a sighting.'));

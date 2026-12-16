@@ -1,4 +1,5 @@
-import type {Scene} from 'three';
+import {Mesh,type Scene} from 'three';
+import {groundGLSL,groundUniforms} from '../../foliage/meadow-ground';
 import type {HomeMeadows} from '../../foliage/grass-ism';
 import type {Build} from './build';
 import {deck,palace,type GlassId} from './sites';
@@ -42,6 +43,19 @@ export function lawns(b:Build,scene:Scene){
   if(!service||!grid)return;
   const {width,values}=grid,center=(width-1)/2;
   const {x:cx,y:sea,z:cz}=b.root.position;
+  // Both exhibition islands use the coast grid as the sole ground surface.
+  const floor=b.root.children.find(o=>o instanceof Mesh&&o.geometry.attributes.position.count===values.length) as Mesh|undefined;
+  if(floor&& !Array.isArray(floor.material)){
+    const mat=floor.material,compile=mat.onBeforeCompile;
+    mat.onBeforeCompile=(s,r)=>{
+      compile.call(mat,s,r);
+      Object.assign(s.uniforms,groundUniforms(b.ctx));
+      s.fragmentShader=groundGLSL+s.fragmentShader.replace('#include <alphamap_fragment>',`
+        vec2 lawnWorld=${b.id===palace?'localSite':'hotelPos'}.xz+vec2(${cx.toFixed(2)},${cz.toFixed(2)});
+        diffuseColor.rgb=islandSod(diffuseColor.rgb,lawnWorld,sodAt(lawnWorld));
+        #include <alphamap_fragment>`);
+    };
+  }
   const ground=(x:number,z:number)=>{
     const a=center+(x-cx)/2,c=center+(z-cz)/2;
     const i=Math.floor(a),j=Math.floor(c),k=i+j*width;

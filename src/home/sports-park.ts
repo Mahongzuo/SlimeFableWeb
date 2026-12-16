@@ -27,8 +27,13 @@ export function poolFittingBoxes({x,y,z}:Pick<Court,'x'|'y'|'z'>):Box[] {
     walkable:false,climbable:false,camera:false,
   });
   const boxes=[-5,-2.5,0,2.5,5].map(lane=>box('LaneRope',[-12.494,-.217,lane-.083],[12.494,-.073,lane+.083]));
-  for(const [px,pz] of [[-5.7,-7.35],[-5.1,-7.35],[5.8,7.35],[6.4,7.35]]){
-    boxes.push(box('LadderRail',[px-.034,-1.23,pz-.034],[px+.034,.38,pz+.034]));
+  for(const [center,side] of [[-5.4,-1],[6.1,1]] as const){
+    const pz=side*7.35;
+    for(const px of [center-.3,center+.3]){
+      const rail=box('LadderRail',[px-.034,-1.23,pz-.034],[px+.034,.38,pz+.034]);
+      if(px<center)rail.ladder={x:x+center,z:z+pz,out:side===1?-1:1,halfWidth:.34,bottom:y-.312,top:y,landingZ:z+side*7.92,pool:true};
+      boxes.push(rail);
+    }
   }
   for(const px of [7.58,10.12])for(const [pz,floor] of [[-7.5,-1.6],[-9,-.8],[-10.5,0]]){
     boxes.push(box('StairRail',[px-.04,floor,pz-.039],[px+.04,floor+.9,pz+.039]));

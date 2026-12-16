@@ -476,7 +476,7 @@ function step(rawDt: number) {
   stage.render(dt, slime);
 }
 
-stage.renderer.setAnimationLoop(() => step(clock.getDelta()));
+stage.setAnimationLoop(() => step(clock.getDelta()));
 (window as any).__slime = slime;
 (window as any).__level = {
   spec,

@@ -1,7 +1,7 @@
+import {mobile} from '../game/mobile';
 import {parkPosts} from '../home/lantern-light';
 import {tx} from '../i18n/locale';
 import {SANS, fitFont, tagTexture} from '../home/paper';
-import {recordRoutineAction} from '../life/daily-routine';
 import {homeSurfaceMaterial, nativeBuildingMaterial} from '../home/architecture-surfaces';
 import {gardenRoads, getNativeTreeSpots} from '../home/garden-regions';
 import {createChunkedGrassISM} from '../home/foliage/grass-ism';
@@ -124,8 +124,7 @@ export const park: ZoneBuilder = z => {
 
   const towerY = z.ground(20, 64);
   const mushroomSites = [[-18, 40, .65], [-18, 49, .9], [-12, 44, 1.15], [-6, 48, 1.4], [-3, 55, .8]];
-  const ringLaunchSpeed = 23.5;
-  const sightseeingLaunchSpeed = ringLaunchSpeed * Math.sqrt(3);
+  const sightseeingLaunchSpeed = 23.5 * Math.sqrt(3);
   const capProfile = (r: number) => {
     const pts = [[0,-.105],[.28,-.14],[.47,-.151],[.64,-.158],[.79,-.153],
       [.91,-.132],[.977,-.093],[1,-.03],[.991,.025]]
@@ -200,26 +199,11 @@ export const park: ZoneBuilder = z => {
     cap.position.set(x, y + h, zz);
     cap.castShadow = cap.receiveShadow = true;
     root.add(cap);
-    return {x, z: zz, top: y + h + radius * 0.40, radius, cap, ring: i < 2 ? i + 1 : -1, pulse: 0};
+    return {x, z: zz, top: y + h + radius * 0.40, radius, cap, pulse: 0};
   });
   const stemBatch = batch('mushroom-stems', sharedStemGeo, 0xf6e6c8, stems);
   stemBatch.material = stemBatch.material.clone();
   stemBatch.material.vertexColors = true;
-
-  // Clockwise route around the playground; rings 2/3 require the nearby bounce caps.
-  const route = [[-12, 35, 1.2], [-18, 40, 3.5], [-18, 49, 3.5], [-23, 69, 1.3], [-7, 76, 1.6], [21, 75, 1.4], [26, 55, 1.6], [23, 37, 1.2]];
-  const rings = route.map(([x, zz, h], i) => {
-    const prev = route[(i + route.length - 1) % route.length], next = route[(i + 1) % route.length];
-    const yaw = Math.atan2(next[0] - prev[0], next[1] - prev[1]);
-    const ring = mesh(`park-ring-${i + 1}-fx`, new T.TorusGeometry(1.2, .1, 6, 24), 0xf2ca78, x, z.ground(x, zz) + h, zz);
-    ring.rotation.y = yaw; ring.material = ring.material.clone();
-    return {mesh: ring, nx: Math.sin(yaw), nz: Math.cos(yaw)};
-  });
-  const startY = z.ground(-12, 33) + .09;
-  const start = mesh('park-start-slab', new T.CylinderGeometry(1.25, 1.35, .18, 8), 0x9eb9a7, -12, startY, 33);
-  start.material = start.material.clone();
-  z.interact({id: 'park-rings', position: [-12, startY, 33], radius: 3,
-    prompt: () => ({title: '环形跑酷', sub: Number.isFinite(z.life.records['park-rings']) ? `最好成绩 ${(z.life.records['park-rings'] / 1000).toFixed(2)} 秒 · 按亮环顺序穿过` : '还没有纪录 · 穿过第一个亮环开始'}), act: () => {}});
 
   // A solid ramp and closely spaced climbable ladder rungs.
   const zoneBoxes: Box[] = [];
@@ -228,7 +212,8 @@ export const park: ZoneBuilder = z => {
   const slideMesh = batch('slide-ladder-platform', box, 0xe4bc76, slideParts);
   slideMesh.userData.skipHeightBake = true;
   zoneBoxes.push(
-    {name: 'park-slide-deck', min: [18, sy + 1.9, 43.25], max: [20, sy + 2.1, 44.75], camera: false},
+    {name: 'park-slide-deck', min: [18, sy + 1.9, 43.25], max: [20, sy + 2.1, 44.75], camera: false,
+      ladder:{x:19,z:43.18,out:-1,halfWidth:.62,bottom:z.ground(19,42.92),top:sy+2.1,landingZ:43.68}},
     {name: 'park-slide-post-l', min: [18.22, sy, 43.92], max: [18.38, sy + 2, 44.08], camera: true},
     {name: 'park-slide-post-r', min: [19.62, sy, 43.92], max: [19.78, sy + 2, 44.08], camera: true},
   );
@@ -432,7 +417,7 @@ export const park: ZoneBuilder = z => {
     add(hoops, bamboo, x, y + .54, zz, .28, .3, .28);
     for (const dx of [.7, 1]) add(round, 0xe8dfc8, x + dx, z.ground(x + dx, zz + .5) + .13, zz + .5, .09, .2, .09);
   }
-  // Village kite stall and handcart, outside the timed route and bounce clearances.
+  // Village kite stall and handcart, outside the bounce area.
   const kx = -1, kz = 48, ky = z.ground(kx, kz), cx = 12, cz = 40, cy = z.ground(cx, cz);
   for (const [x, y, zz, width] of [[kx, ky, kz, 2.8], [cx, cy, cz, 1.8]]) {
     add(timber, wood, x, y + .9, zz, width, .2, 1);
@@ -489,7 +474,7 @@ export const park: ZoneBuilder = z => {
   // Distributed ground dressing gives the peripheral lawns a lived-in foreground.
   for (let iz = 0; iz < 15; iz++) for (let ix = 0; ix < 19; ix++) {
     const x = -28 + ix * 3 + z.rand(), zz = 32 + iz * 3 + z.rand();
-    if (pathDistance(x, zz) < 2.6 || route.some(p => Math.hypot(x - p[0], zz - p[1]) < 2) || Math.hypot(x - 20, zz - 64) < 4) continue;
+    if (pathDistance(x, zz) < 2.6 || Math.hypot(x - 20, zz - 64) < 4) continue;
     for (let k = 0; k < 3; k++) {
       const px = x + k * .14, pz = zz + Math.sin(k) * .2;
       add(fruit, k === 0 ? P.gravel : 0xb6a276, px, z.ground(px, pz) + .035, pz, .08 + z.rand() * .06, .04, .07);
@@ -507,12 +492,12 @@ export const park: ZoneBuilder = z => {
   details('park-stall-clay', box, timber.filter(d => d.color === tile));
   details('park-solid-bamboo-metal', new T.CylinderGeometry(1, 1, 1, 10), round);
   details('park-cloth-kites-fx', box, soft);
-  details('park-tanghulu-pebbles-fx', new T.IcosahedronGeometry(1, 1), fruit);
+  details('park-tanghulu-pebbles-fx', new T.IcosahedronGeometry(1, mobile?0:1), fruit);
   details('park-basket-handles-wheels', new T.TorusGeometry(1, .1, 5, 12), hoops);
   const spots: [number, number, number][] = [];
   for (let i = 0; i < 26; i++) {
     const a = i / 26 * Math.PI * 2, r = 19 + z.rand() * 4, x = Math.cos(a) * r * 1.3, zz = 55 + Math.sin(a) * r;
-    if ((x<1 || x>15 || zz>43) && pathDistance(x, zz) > 3 && x > -29 && x < 29 && Math.hypot(x - 20, zz - 64) > 5 && route.every(p => Math.hypot(x - p[0], zz - p[1]) > 3) && mushroomSites.every(p => Math.hypot(x - p[0], zz - p[1]) > 3)) spots.push([x, zz, .8 + z.rand() * .5]);
+    if ((x<1 || x>15 || zz>43) && pathDistance(x, zz) > 3 && x > -29 && x < 29 && Math.hypot(x - 20, zz - 64) > 5 && mushroomSites.every(p => Math.hypot(x - p[0], zz - p[1]) > 3)) spots.push([x, zz, .8 + z.rand() * .5]);
   }
   const parkNativeTrees = getNativeTreeSpots('park');
   root.add(trees(z, spots, [0x5db84d, 0x78cb54, 0x4aa85c]));
@@ -527,8 +512,6 @@ export const park: ZoneBuilder = z => {
     undefined, {flowerSites: [[5.6,34], [15.6,34]]}));
   const homes: [number, number][] = [[-10, 45], [8, 50], [-18, 66], [24, 44], [-4, 72], [14, 72]];
   const updateCritters = critterField(z, root, 'park', homes);
-  let clock = 0, started = 0, lastRing = 0, target = 0, hasPrevious = false;
-  let px = 0, py = 0, pz = 0;
   let swingAngle = 0, swingVel = 0, ridingSwing = false, swingRideTime = 0, swingStarted = false, lastBoxAngle = 0;
   let seatLocalX = 0, dismountCooldown = 0, moveHoldTime = 0, moveReleasedSinceMount = false;
   const sharedSwing:import('../home/people/swing').CompanionSwing={
@@ -537,13 +520,11 @@ export const park: ZoneBuilder = z => {
     reset:()=>{ridingSwing=false;swingRideTime=0;swingStarted=false;dismountCooldown=.8;sharedSwing.rider=null;}
   };
   z.ctx.companionSwing=sharedSwing;
-  const highlight = () => rings.forEach((r, i) => { r.mesh.material.emissive.setHex(i === target ? 0xffbf49 : 0x000000); r.mesh.material.emissiveIntensity = i === target ? .85 : 0; });
-  highlight();
   const life = plazaLife(z, root, [4.2, 36.8], [19.5, 33.5], zoneBoxes);
   return {root, boxes: zoneBoxes, update: (t, dt, player) => {
     life(t, dt, player);
     updateCritters(t, dt, player);
-    const step = Math.max(0, dt); clock += step;
+    const step = Math.max(0, dt);
     const sdt = Math.min(step, 0.05);
     if (dismountCooldown > 0) dismountCooldown = Math.max(0, dismountCooldown - sdt);
     const [x, y, zz] = player.position;
@@ -654,38 +635,11 @@ export const park: ZoneBuilder = z => {
     for (const m of mushrooms) {
       m.pulse = Math.max(0, m.pulse - step);
       if (m.pulse === 0 && y >= m.top - .35 && y <= m.top + .55 && Math.hypot(x - m.x, zz - m.z) <= m.radius + .15 && player.velocity[1] <= .8) {
-        const speed = target === m.ring ? ringLaunchSpeed : sightseeingLaunchSpeed;
-        player.launch([player.velocity[0] * 1.08, speed, player.velocity[2] * 1.08]);
+        player.launch([player.velocity[0] * 1.08, sightseeingLaunchSpeed, player.velocity[2] * 1.08]);
         player.mood('Happy', 1.4); m.pulse = .30;
       }
       const squash = Math.sin(Math.PI * m.pulse / .30);
       m.cap.scale.set(1 + .18 * squash, 1 - .42 * squash, 1 + .18 * squash);
     }
-    const onStart = Math.hypot(x + 12, zz - 33) < 1.25 && Math.abs(y - startY - .09) < .3;
-    start.material.emissive.setHex(onStart ? 0x80dfad : 0x000000); start.material.emissiveIntensity = .65;
-    if (target > 0 && clock - lastRing >= 60) { target = 0; highlight(); player.toast('环形跑酷已重置 · 回到第一个亮环'); }
-    if (hasPrevious) {
-      const r = rings[target], c = r.mesh.position;
-      const before = (px - c.x) * r.nx + (pz - c.z) * r.nz, after = (x - c.x) * r.nx + (zz - c.z) * r.nz;
-      if ((before < 0 && after >= 0) || (before > 0 && after <= 0)) {
-        const fraction = before / (before - after), ix = px + (x - px) * fraction - c.x, iz = pz + (zz - pz) * fraction - c.z;
-        const iy = py + (y - py) * fraction + .3 - c.y;
-        if (Math.hypot(ix * r.nz - iz * r.nx, iy) < 1.1) {
-          const crossedAt = clock - step + step * fraction;
-          if (target === 0) { started = crossedAt; player.toast('环形跑酷开始！追随亮环'); }
-          lastRing = crossedAt; target++;
-          if (target === rings.length) {
-            const elapsed = Math.max(1, Math.round((crossedAt - started) * 1000)), best = z.life.records['park-rings'];
-            const record = !Number.isFinite(best) || elapsed < best;
-            if (record) z.life.records['park-rings'] = elapsed;
-            const ev = recordRoutineAction(z.life, 'park_rings');
-            if (record || ev.completedTasks.length) z.save();
-            player.toast(`完成！${(elapsed / 1000).toFixed(2)} 秒${record ? ' · 新纪录！' : ''}${ev.completedTasks.length ? ' · 今日日常完成！' : ''}`); player.mood('Happy'); target = 0;
-          }
-          highlight();
-        }
-      }
-    }
-    px = x; py = y; pz = zz; hasPrevious = true;
   }};
 };

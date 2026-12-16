@@ -1,3 +1,4 @@
+import {levelAccent} from '../audio/journal';
 import {januaryDefenseStatus,januaryPacketCount,januaryWeekDefense} from '../templates/newyear-defense';
 import {bindHelpHint,readingHelp} from './help-state';
 import './january-defense.css';
@@ -56,7 +57,7 @@ if(game.control){
 }
 function place(index:number){
   if(!entered||paused)return;
-  if(game.deploy(index,selection)){scene.react(selection);say(selection==='remove'?'已收回，可移到别处':'已部署在 '+(index+1)+' 号位');}
+  if(game.deploy(index,selection)){levelAccent(selection==='remove'?'recall':'place');scene.react(selection);say(selection==='remove'?'已收回，可移到别处':'已部署在 '+(index+1)+' 号位');}
   else if(game.charges===0&&!game.towers[index])say('三个塔位都已使用，先选回收塔，再点旧塔。');
 }
 const padButtons=game.map.pads.map((_,i)=>{
@@ -212,7 +213,10 @@ function step(raw:number){
   if(readingHelp())return;
   const dt=Math.min(.12,Math.max(0,raw));time+=dt;
   if(!paused){
+    const served=game.served,phase=game.phase;
     for(let left=dt*multiplier;left>1e-8;left-=1/30)game.tick(Math.min(left,1/30));
+    if(game.phase!==phase&&game.phase==='won')levelAccent('prize');
+    else if(game.served>served)levelAccent('ink',.52);
     if(game.phase==='won')finalTime+=dt;
     if(recallControl>0){
       recallControl=Math.max(0,recallControl-dt);
@@ -229,7 +233,7 @@ let previous=performance.now();
 function frame(timestamp:number){
   const dt=Math.min(.12,Math.max(0,(timestamp-previous)/1000));previous=timestamp;
   step(dt);
-  if(!document.hidden)scene.stage.render(dt||.016,scene.actor);requestAnimationFrame(frame);
+  if(!document.hidden)scene.stage.render(dt||.016,scene.actor);
 }
 window.addEventListener('resize',markPositions);markPositions();refresh();
 exhibit.preview(panel);
@@ -237,4 +241,4 @@ exhibit.preview(panel);
   get phase(){return game.phase;},get time(){return time;}};
 (window as any).__slime=scene.actor;
 window.addEventListener('pagehide',e=>{if(!e.persisted)scene.dispose();},{once:true});
-requestAnimationFrame(frame);
+scene.stage.setAnimationLoop(frame);

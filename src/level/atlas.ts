@@ -1,3 +1,5 @@
+import {setAction} from '../ui/action-art';
+import '../ui/action.css';
 import {output} from '../audio/mix';
 import './atlas.css';
 import * as T from 'three';
@@ -99,6 +101,9 @@ function lane(dir:number){if(phase==='play')run.lane=T.MathUtils.clamp(run.lane+
 function fold(){if(phase==='play'&&run.jump===0)run.flat=!run.flat;}
 function jump(){if(phase==='play')hop(run);}
 for(const b of Array.from(ui.querySelectorAll<HTMLElement>('[data-move]')))b.onclick=()=>lane(Number(b.dataset.move));
+setAction(controls.querySelector('[data-hop]')!,'jump','jump','Space','弹跳');
+setAction(controls.querySelector('[data-fold]')!,'dodge','flat','C','摊开');
+setAction(controls.querySelector('[data-slow]')!,'form','slow','S','慢行');
 el('[data-hop]').onclick=jump;el('[data-fold]').onclick=fold;el('[data-pause]').onclick=pause;
 el('[data-slow]').onclick=()=>{slow=!slow;};
 addEventListener('keydown',e=>{
@@ -150,7 +155,7 @@ function frame(raw:number){
   art.paint(run,time,finale);stage.render(dt,actor);
 }
 stage.camera.fov=47;stage.camera.updateProjectionMatrix();stage.camera.position.set(-1.65,2.1,4.5);
-panel();const clock=new T.Clock();stage.renderer.setAnimationLoop(()=>frame(clock.getDelta()));
+panel();const clock=new T.Clock();stage.setAnimationLoop(()=>frame(clock.getDelta()));
 (window as any).__slime=actor;
 (window as any).__level={spec,course,run,get phase(){return phase;},step:frame};
 

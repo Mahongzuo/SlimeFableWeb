@@ -121,7 +121,7 @@ type Actor = { person: { group: T.Group }; motion: Stroll; bones: T.Bone[] };
 export function outing(garden: boolean, i: number, lane: Lane): Vec[] {
   const [x, y, z] = lane;
   if (garden) {
-    const track = [-2.1, -1.3, 1.4][i];
+    const track = [-2.6, -1.7, -0.8][i];
     const approach: Vec[] =
       i === 0
         ? [
@@ -339,8 +339,22 @@ export class Crowd {
       } else m.advance(dt * speed * yieldMul, px, py, pz, social);
     }
     const sideOff = pool ? 0 : this.sidesteps[i];
-    const outX = m.x - cos(m.yaw) * sideOff;
-    const outZ = m.z + sin(m.yaw) * sideOff;
+    let outX = m.x - cos(m.yaw) * sideOff;
+    let outZ = m.z + sin(m.yaw) * sideOff;
+    if (!pool && Math.abs(y - 1.1) < 0.5) {
+      // Keep strolling guests clear of the pier's main teleport crystal plinth & pillars.
+      const ax = this.g ? 2.15 : -2.15, az = 89, keepOut = 3.55;
+      const adx = outX - ax, adz = outZ - az, ad = Math.hypot(adx, adz);
+      if (ad < keepOut) {
+        if (ad > 1e-4) {
+          outX = ax + (adx / ad) * keepOut;
+          outZ = az + (adz / ad) * keepOut;
+        } else {
+          outX = this.g ? -1.4 : 1.4;
+        }
+        outX = T.MathUtils.clamp(outX, -5.1, 5.1);
+      }
+    }
     p[0] = outX;
     p[1] = y;
     p[2] = outZ;

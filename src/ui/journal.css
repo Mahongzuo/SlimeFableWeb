@@ -1,0 +1,274 @@
+/* Watercolour field journal. Shared materials for both harbour and chapter entrypoints. */
+:root{
+ --journal-ink:#422f24;
+ --journal-muted:#73583e;
+ --journal-sea:#215f57;
+ --journal-rule:1px solid #92663a66;
+ --journal-lift:0 2px 3px #57351627,0 6px 16px #47301218;
+ --journal-sheet:linear-gradient(113deg,#fffdf3ba,#fcf1dba8),url('/journal-art/slip.webp') center/114% 128% no-repeat,#f7edd6;
+ --journal-title:"LXGW WenKai","Kaiti SC",STKaiti,"Noto Serif SC","Songti SC",Georgia,serif;
+ --journal-tab:url('/journal-art/slip.webp') center / 100% 100% no-repeat;
+}
+body #game-ui .hud :is(.day-pill,.icon-btn,.shards,.prompt,.toast,.objective,.quest),
+body #life-ui .coins{
+ background:var(--journal-tab);color:var(--journal-ink);border:0;border-image:none;
+ box-shadow:none;border-radius:0;text-shadow:none;filter:drop-shadow(0 2px 2px #56341a4a);
+}
+body #game-ui .hud :is(.day-pill,.shards,.prompt,.toast,.objective,.quest,.icon-btn)::after{display:none}
+body #game-ui .hud :is(.day-pill,.icon-btn,.shards,.prompt,.toast,.objective,.quest)::before{display:none}
+body #game-ui .hud :is(.day-pill,.shards,.prompt,.objective,.quest,.icon-btn,.toast) :is(b,strong,small){color:var(--journal-ink)}
+body #game-ui .hud .day-pill{padding:10px 20px 10px 40px;position:relative;overflow:visible}
+body #game-ui .hud .day-pill::before{
+ content:"";display:block;position:absolute;pointer-events:none;inset:-10px auto auto -11px;
+ width:66px;height:88px;background:url('/journal-art/decor.webp') 0 0/200% 200% no-repeat;
+ border:none;box-shadow:none;opacity:1;transform:rotate(-10deg)
+}
+body #game-ui .hud .mini-stamp{border:1.8px dashed #c3442d;background:transparent;
+ color:#c6402b;box-shadow:inset 0 0 0 3px #fff6d8,inset 0 0 0 4px #d1452c;flex-shrink:0;font-size:17px}
+body #game-ui .hud .day-pill strong{font:800 19px/1.3 var(--journal-title)}
+body #game-ui .hud .day-pill small{color:var(--journal-muted);font-size:11px}
+body #game-ui .hud .shards{padding:8px 17px}
+body #game-ui .hud .icon-btn{padding-inline:15px;font:700 15px var(--journal-title)}
+body #game-ui .hud .icon-btn .key,body #game-ui .hud .prompt .key{
+ color:var(--journal-ink);background:#fffaeb;border:1px solid #7354389c;
+ border-radius:5px;box-shadow:0 1px 1px #67482e38;text-shadow:none
+}
+body .history-map-hud::after{
+ content:"";position:absolute;pointer-events:none;width:48%;aspect-ratio:1;left:-9%;bottom:-6%;
+ background:url('/journal-art/decor.webp') 100% 0/200% 200% no-repeat;filter:drop-shadow(0 1px 1px #37271033)
+}
+body .history-map-hud .hm-mini{box-shadow:0 0 0 3px #fff5d9,0 3px 8px #49342455;border:1px solid #6b4f37}
+body .voyage-controls.water-nav{border-radius:8px 5px 11px 7px}
+body .voyage-controls.water-nav .water-summary{color:var(--journal-sea);font-weight:800}
+body .voyage-controls.water-nav .water-summary:first-line{color:var(--journal-ink)}
+body .form-wheel .form-wheel-disc{filter:drop-shadow(0 4px 10px #472b1845)}
+body .form-wheel .form-wheel-ring{inset:1%;background:url('/journal-art/decor.webp') right bottom / 200% 200% no-repeat;border:none}
+body .form-wheel .form-wheel-ring::after{content:"";position:absolute;inset:13%;border-radius:50%;border:1.5px dashed #26615097}
+body .form-wheel .form-wheel-center{background:var(--journal-sheet);border:3px double #9f633e;color:var(--journal-ink);box-shadow:var(--journal-lift)}
+body .form-wheel .form-wheel-center small{color:var(--journal-sea)}
+body .form-wheel .form-wheel-disc [data-form] b,body .form-wheel .form-state:not(:empty){background:var(--journal-tab);color:var(--journal-ink);padding:4px 12px;text-shadow:none;white-space:nowrap}
+body .form-wheel button[aria-pressed=true] .form-medallion{outline:3px solid #317e70;box-shadow:0 0 0 7px #fff2ce}
+body .form-wheel .form-wheel-foot,body .form-wheel .form-equip{background:var(--journal-sheet);color:var(--journal-sea);border:var(--journal-rule);text-shadow:none}
+@media(max-width:1100px),(max-height:550px){
+ body #game-ui .hud .day-pill{padding:7px 11px 7px 25px;gap:6px}
+ body #game-ui .hud .day-pill strong{font-size:14px}
+ body #game-ui .hud .day-pill small{font-size:10px}
+ body #game-ui .hud .day-pill::before{width:40px;height:55px;top:-3px;left:-6px}
+ body #game-ui .hud .mini-stamp{font-size:11px}
+ body #game-ui .hud .icon-btn{padding-inline:8px;font-size:12px}
+}
+@media(max-width:500px){
+ body #game-ui .hud .day-pill{padding-left:17px;gap:3px}
+ body #game-ui .hud .day-pill::before{width:26px;height:42px}
+ body #game-ui .hud .day-pill strong{font-size:12px}
+ body #game-ui .hud .day-pill small{font-size:9px}
+ body #game-ui .hud .icon-btn{font-size:11px;padding-inline:7px}
+}
+
+/* Common paper panels. Only trim the frames around maps, puzzles and game boards. */
+body :is(#game-ui .quick-menu,#game-ui .keys,#game-ui .audio-settings,#game-ui .guide-modal,
+ #game-ui .pause,#game-ui .today-card,#game-ui .book,#game-ui .save-panel,
+ #life-ui .dex,#build-ui .studio-dock,#build-ui .studio-inspector,.studio-expansion,.house-workshop,
+ .history-map-dialog,.people-panel,.sports-panel,.companion-book,.duel-card,.form-dialog,
+ .orchard-picker,.orchard-actions,.ecology-chaser,.goods-detail,.ninth-book,.wp-page,.wp-goal,
+ .workshop-view .studio-heading,.wa-book,.wa-help-card,.star-book,.orbit-map,.star-station,
+ #gate-help,.mode-keepsake,.season-plate,.battle-history,.wild-journal,#wild-guide){
+ background:var(--journal-sheet);color:var(--journal-ink);border:var(--journal-rule);
+ border-radius:9px 14px 11px 8px;box-shadow:var(--journal-lift),inset 0 0 0 3px #fff9e898,inset 0 0 0 4px #9e6e3228
+}
+body :is(#game-ui .quick-menu,.form-dialog,.history-map-dialog,.companion-book,#life-ui .dex,#gate-help,.mode-keepsake,#build-ui .studio-dock)
+ :is(h1,h2,h3,.b-title,.qm-text strong){font-family:var(--journal-title);color:var(--journal-ink)}
+body :is(#gate-help .gh-heading,.form-dialog-head,.form-dialog-foot,.g-main-head,.g-foot,
+ #game-ui .g-side,#build-ui .b-head,.jr-tabs,.studio-section-head,.history-pages>header,.dex>header,
+ .companion-book>header,.wa-header-actions,.hm-card,.people-panel>header,.sports-panel>header){
+ background:linear-gradient(100deg,#b9dcbd76,transparent 85%),var(--journal-sheet);color:var(--journal-ink);
+ border-color:#93603650;text-shadow:none
+}
+body #gate-help :is(.gh-heading small,.gh-close,.gh-touch){color:var(--journal-sea)}
+body #gate-help .gh-back,body .form-dialog .form-dialog-foot button:first-child,
+body #game-ui .qm-item:hover,body .jr-tabs button.on,body #build-ui .b-tab.on,
+body .form-dialog :is(.outfit-profile,.outfit-sources,.form-tiers) button[aria-pressed=true]{
+ background:#b6dec7;color:#14483e;border:1px solid #49796196;box-shadow:inset 0 -2px #49796130
+}
+body .form-dialog .outfit-slots button[aria-pressed=true]{background:#f6dfab;color:#5d311a;border:1px dashed #975634}
+body :is(#life-ui .jr-row,#game-ui .g-card,#build-ui .b-card,.wa-card,.goods-card,.outfit-list button,
+ .studio-brush,.form-dialog .outfit-slots button,.companion-book .pet-summary,.people-list article){
+ background-color:#fffaf0;border-color:#92684352;border-radius:5px 8px 7px 4px;color:var(--journal-ink)
+}
+body :is(#game-ui .quick-menu,#build-ui .b-card,.form-dialog .outfit-list button,.jr-row,.wa-card,.goods-card) small{color:var(--journal-muted)}
+body :is(#game-ui .quick-menu,#game-ui .g-card,#build-ui .studio-dock,.form-dialog,.wa-book,.history-map-dialog) progress{accent-color:#408b74}
+body :is(#game-ui .quick-menu,#game-ui .g-card,.form-dialog,.history-map-dialog,.jr-tabs,.studio-mode,.wa-book,.companion-book) button:not(:disabled):active{scale:.975}
+body :is(#game-ui .quick-menu,#game-ui .g-card,.form-dialog,#gate-help,.jr-tabs,.studio-mode,.wa-book,.companion-book) button:focus-visible{outline:2px solid #297b70;outline-offset:2px}
+body :is(#game-ui .g-tip,#build-ui .build-hint-chip,.ecology-chaser,.hm-status,.wa-place-badge,.planet-action,.planet-tools button,.sport-actions button,.people-swing,
+ .heli-mode,.heli-hint,.heli-tools button,.wa-hud-row button:not(.mist-action),.st-bottom button,.st-panel,.st-title,.st-selected,.st-reading,
+ .goods-controls button,.ninth-mix,.chronicle-ribbon,.chronicle-clock,.chronicle-helper,.folio-clock,.folio-rite,.tl-overlay .tl-panel){
+ background:var(--journal-sheet);border:var(--journal-rule);box-shadow:var(--journal-lift);
+ color:var(--journal-ink);text-shadow:none;border-radius:6px 9px 5px 8px
+}
+body .tl-overlay .tl-panel{padding:18px 24px}
+body .tl-overlay .tl-panel :is(h1,h2,p,small,strong,.tl-title,.tl-eyebrow,.tl-tip,.tl-label,.tl-percent),body #star-trip :is(.st-title,.st-selected,.st-reading) :is(small,b,strong,h2,p){color:var(--journal-ink);text-shadow:none}
+body .tl-overlay .tl-compass{color:var(--journal-sea)}
+body #star-trip .st-planet-btn:not(.is-current){background:#fcf6e4;color:var(--journal-ink)}
+body :is(.wa-hud,.wa-mini-wrap) .wa-place-badge,body .st-hud .st-clusters button{background:var(--journal-sheet);color:var(--journal-ink)}
+/* Level labels use the same stationery but retain each chapter's hardware and signals. */
+body :is(#battle-preview,#ability-ui,#mw-ui,#january-rpg,#atlas-ui,#match-lab,#jan-defense,#defense-desk,.jan-chapter,.js-course)
+ :is(.gate-help-launch,.bp-tool-btn,.bp-interact,.bp-potion-btn,.bp-shield-pill,.bp-relic-chip,.bp-boss-bar,.bp-style-box,
+ .bp-card,.bp-relic-card,.bp-objective,.bp-ammo,.bp-station,.ml-top,.ml-console,.ml-guide,.ml-message,.ml-status,.ml-instrument,
+ .jd-panel,.jd-tools,.jd-tip,.jd-readout,.df-panel,.df-mast,.df-meters,.df-radio,.df-inspector,.df-tile-tip,.df-brief,.df-report,.df-console,.df-status,.jr-status,
+ .atlas-card,.atlas-status,.atlas-heading,.atlas-message),
+body :is(#ability-ui,#mw-ui,#january-rpg,.js-course,.jan-chapter) :is(aside,header>div,section,article),
+body #january-rpg header,body #battle-preview header>div:not(.bp-objective),
+body :is(.wi-boss,.duel-board,.duel-note,.form-vital-enemy,.form-board,#wild-actions:not(.in-fight)){
+ background:var(--journal-sheet);color:var(--journal-ink);border:var(--journal-rule);box-shadow:var(--journal-lift);
+ border-radius:6px 11px 8px 6px;text-shadow:none
+}
+body :is(#january-rpg,#mw-ui,#ability-ui,#atlas-ui,#match-lab,#jan-defense,#defense-desk,#battle-preview,.jan-chapter,.js-course)
+ :is(.bp-boss-head,.bp-style-box,.bp-potion-btn,.bp-shield-pill,.bp-relic-chip,.bp-card,.bp-relic-card,.bp-station,.ml-top,.ml-status,.ml-console,.ml-guide,.jd-panel,.jd-readout,
+ .df-mast,.df-status,.df-radio,.df-meters,.df-brief,.df-inspector,.atlas-card,.atlas-status,.atlas-heading,.jr-status,header>div,aside:not(.bp-rpg-dock),section:not(.bp-rewards),article)
+ :is(h1,h2,h3,strong,p,small,label,b,output,.ml-caption,.ml-kicker,.js-instructions,.atlas-guide){
+ color:var(--journal-ink);text-shadow:none
+}
+body :is(#january-rpg,#mw-ui,#ability-ui,#atlas-ui,.jan-chapter,.js-course) :is(header,nav) button:not(.mist-action):not([aria-pressed=true]),
+body :is(.wi-tools,.duel-board,.form-board,#wild-actions,.heli-pad,.ml-actions,.ml-guide,.jd-tools) button:not(.mist-action):not([aria-pressed=true]){
+ color:var(--journal-ink);background:var(--journal-sheet);border:var(--journal-rule);border-radius:6px;text-shadow:none
+}
+body :is(.wi-boss,.wi-hero,.duel-board,.form-vital-enemy,.form-board) :is(footer,header,strong,b,small,label,.form-cast,span:not(.wi-track)){
+ color:var(--journal-ink);text-shadow:none
+}
+body #battle-preview header{color:var(--journal-ink);text-shadow:none}
+body #battle-preview header>small,body #battle-preview header>h1{display:block;background:var(--journal-tab);padding:4px 12px;width:fit-content;color:var(--journal-ink);text-shadow:none}
+body #battle-preview .bp-style-box .bp-rank{text-shadow:0 1px #fff;-webkit-text-stroke:.5px #64381b}
+body #battle-preview .bp-style-box .bp-rank-bar{background:#ccb592}
+body #battle-preview .bp-objective{color:#4c3828;border-left:3px solid #b94831}
+body #battle-preview .bp-enemy {color:#412f24;text-shadow:0 1px 2px white;background:#fff6e0e8;border-radius:7px;padding:3px 6px}
+body #battle-preview .bp-enemy :is(b,span,strong){color:#613a2d;text-shadow:none}
+body #battle-preview .battle-lock-marker span,body #wild-actions .wild-dodge{color:#1b6156;background:#fff5dd;text-shadow:none}
+body .battle-lock-marker[data-status=blocked] span{color:#9b351f}
+body .form-board .form-cast{background:#e4c08759}
+body .form-vital-enemy .form-cast{color:#943824}
+@media(prefers-reduced-motion:no-preference){
+ body :is(.form-dialog,.history-map-dialog,.mode-keepsake,#gate-help)[open]{animation:journal-unfold .17s ease-out}
+ body #game-ui .hud .mini-stamp{animation:journal-stamp .24s ease-out}
+ @keyframes journal-unfold{from{opacity:.4;scale:.97}to{opacity:1;scale:1}}
+ @keyframes journal-stamp{from{scale:1.24;opacity:.2}to{scale:1;opacity:1}}
+}
+
+/* The encounter owns the value. Medallion, ruling, colour wash and caption are decorative. */
+body :is(.slime-hud .health-meter,.chapter-vital,.form-controls .form-vital-player,.wi .wi-hero)[data-seal]{
+ --medal:60px;--rail:15px;--legend:24px;
+ --tone:var(--hp-tone);--shine:var(--hp-glint);
+ --vital-fill:linear-gradient(180deg,#fff8 0%,transparent 40%,#50100024 90%),
+  linear-gradient(94deg,var(--tone),var(--shine) 78%,color-mix(in srgb,var(--tone) 52%,var(--shine)));
+ --ink:var(--vital-fill);
+ position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:clamp(300px,30vw,480px);height:var(--medal);padding:0;margin:0;
+ color:#40291b;filter:drop-shadow(0 2px 2px #45250969);
+ background:none;border:none;border-radius:0;box-shadow:none;box-sizing:border-box;
+ pointer-events:none;text-align:center;font:800 14px/1.12 var(--journal-title);
+ text-shadow:none;font-variant-numeric:tabular-nums;isolation:isolate;
+}
+body .chapter-vital[hidden]{display:none}
+body :is(.slime-hud .health-meter,.chapter-vital,.form-controls .form-vital-player,.wi .wi-hero)[data-seal].critical{
+ --tone:#b61e22;--shine:#ff7146;color:#9d241b
+}
+body [data-seal]::before{
+ content:"";position:absolute;left:0;top:0;width:var(--medal);height:var(--medal);
+ background:url('/journal-art/vitals.webp') var(--hp-cell)/300% 300% no-repeat;
+ z-index:3;filter:drop-shadow(0 1px 1px #57371361)
+}
+body [data-seal]::after{
+ content:"";position:absolute;left:calc(var(--medal)*.85);right:calc(var(--medal)*.36);height:var(--rail);
+ top:calc(var(--medal)*.21);z-index:2;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 1px),#fff7c1bf calc(5% - 1px) 5%) top/100% 45% no-repeat,
+ repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),#fffcebce calc(25% - 2px) 25%);
+}
+body :is(.slime-hud .health-meter,.chapter-vital,.form-vital-player)[data-seal] progress,
+body .wi .wi-hero[data-seal] .wi-track{
+ position:absolute;left:calc(var(--medal)*.83);top:calc(var(--medal)*.21);
+ appearance:none;box-sizing:border-box;display:block;height:var(--rail);width:calc(100% - var(--medal)*1.17);
+ min-width:0;overflow:hidden;border-radius:8px 2px 2px 8px;padding:0;margin:0;
+ background:#624331;border:1px solid #8f5e25;
+ box-shadow:0 0 0 1px #ffe7a2,0 0 0 2px #9e6a2d,0 0 0 3px #fff3cf,0 2px 3px 2px #65391a4d;
+}
+body [data-seal] progress::-webkit-progress-bar{background:none}
+body :is(.form-controls,.slime-hud,#january-rpg) [data-seal] progress::-webkit-progress-value{background:var(--vital-fill);border-radius:0 3px 3px 0}
+body :is(.form-controls,.slime-hud,#january-rpg) [data-seal] progress::-moz-progress-bar{background:var(--vital-fill)}
+body [data-seal]>.vital-tip{
+ position:absolute;right:1%;width:calc(var(--medal)*.37);height:calc(var(--medal)*.37);
+ transform:rotate(45deg);top:calc(var(--medal)*.15);border-radius:3px 7px;z-index:2;
+ box-shadow:0 0 0 1px #9e6126,0 0 0 2.5px #fff3c4;border:1.5px solid #c88628;background:#ffefbb;
+}
+body [data-seal]>.vital-tip svg{display:block;width:100%;height:100%;transform:rotate(-45deg);fill:var(--tone);stroke:#603918;stroke-width:.65}
+body :is(.slime-hud .health-meter,.chapter-vital,.form-controls .form-vital-player,.wi .wi-hero)[data-seal]>:is(header,span,strong){
+ position:absolute;left:calc(var(--medal)*1.03);right:calc(var(--medal)*.45);bottom:3%;height:var(--legend);
+ color:inherit;text-shadow:none;display:flex;align-items:center;justify-content:center;gap:8px;
+ margin:0;padding:0 9%;font:inherit;letter-spacing:.035em;white-space:nowrap;
+ clip-path:polygon(0 45%,6% 29%,13% 22%,16% 0,84% 0,87% 22%,94% 29%,100% 45%,93% 65%,85% 74%,82% 96%,18% 96%,15% 74%,7% 65%);
+ background:linear-gradient(90deg,var(--tone),#f2c56a 6%,#fff4cf 14%,#fffcf2 50%,#fff4cf 86%,#f2c56a 94%,var(--tone));
+ box-shadow:inset 0 1px #c39346,inset 0 -2px #bb843c
+}
+body .wi .wi-hero[data-seal] header strong{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body .wi .wi-hero[data-seal] header span{flex:none}
+body .wi .wi-hero .wi-track::before,body .wi .wi-hero .wi-track::after{display:none}
+body .wi .wi-hero.hurt .wi-track{outline:2px solid #e95036}
+body .wi .wi-hero.critical header :is(strong,span){color:#9b281b}
+body.planet-walk #game-ui .jr-objective #hud-objective{display:inline}
+body.planet-walk #game-ui .jr-objective .jr-line{display:none}
+body #game-ui .hud .objective:not([data-guide]):has(#hud-objective:empty){display:none}
+@media(max-width:1100px){
+ body :is(.slime-hud .health-meter,.chapter-vital,.form-controls .form-vital-player,.wi .wi-hero)[data-seal]{
+  bottom:calc(9px + env(safe-area-inset-bottom));width:clamp(256px,34vw,310px);
+  --medal:48px;--rail:12px;--legend:20px;font-size:12px
+ }
+}
+@media(max-width:700px){
+ body :is(.slime-hud .health-meter,.chapter-vital,.form-controls .form-vital-player,.wi .wi-hero)[data-seal]{
+  bottom:calc(3px + env(safe-area-inset-bottom));width:min(263px,72vw);font-size:11px;--medal:42px;--rail:10px;--legend:19px
+ }
+ body:has(.slime-hud:not([hidden]) .health-meter,.chapter-vital:not([hidden]),.form-controls:not([hidden]) .form-vital-player:not([hidden]),.wi:not([hidden]) .wi-hero){
+  --mist-bottom:calc(70px + env(safe-area-inset-bottom))
+ }
+}
+/* Anchor labels to the encounter, never the exploration guide. */
+body.planet-walk:has(.wi .wi-hero) #game-ui .keys{display:none}
+body #battle-preview .bp-potion-btn kbd{background:#fff5db;color:#422f24;border:1px solid #815f40}
+body #battle-preview .bp-potion-btn:disabled{opacity:.8}
+body #battle-preview .bp-enemy{width:116px;box-sizing:border-box;grid-template-columns:minmax(0,1fr);font-size:13px}
+body #battle-preview .bp-enemy small{color:#503922;text-shadow:none;line-height:1.2}
+body #battle-preview .bp-enemy[data-broken=true] small{color:#aa2b18}
+body #battle-preview .bp-enemy progress{min-width:0}
+body .form-controls .form-vital-player{grid-template-columns:minmax(0,1fr)}
+body .form-controls .form-vital-player progress{min-width:0}
+body .wi-boss header em{color:#99530a}
+body #battle-preview .bp-interact.bp-exec-btn{color:#8c291c;background:#ffdfa4;border:2px solid #b64029;box-shadow:0 0 8px #ffd58e}
+@media(max-height:510px){
+ body #battle-preview output{top:27%;font-size:13px;text-align:center;max-width:45vw}
+ body:has(#battle-preview) .cj-float.break{font-size:14px;padding:2px 6px}
+}
+@media(max-width:900px){
+ body #battle-preview .bp-enemy{width:92px;min-width:0;font-size:11px;padding:3px}
+ body #battle-preview .bp-enemy small{font-size:10px}
+}
+@media(min-width:701px) and (max-width:1060px) and (pointer:fine){
+ body :is(.slime-hud .health-meter,.chapter-vital,.form-controls .form-vital-player,.wi .wi-hero)[data-seal]{width:252px;left:min(50%,calc(100% - 498px))}
+}
+@media(max-width:700px){
+ body #battle-preview .bp-rpg-dock{max-width:34vw}
+ body #battle-preview .bp-rank{font-size:18px}
+ body #battle-preview .bp-style-box{grid-template-columns:23px 1fr}
+ body #battle-preview .bp-style-box :is(b,small){line-height:1.2}
+}
+
+@media(max-width:950px) and (orientation:portrait){
+ body .form-controls .form-board{left:max(10px,env(safe-area-inset-left));right:auto}
+}
+@media(max-width:1120px) and (orientation:landscape){
+ body:has(.form-controls:not([hidden]) .form-vital-player:not([hidden]),.wi:not([hidden]) .wi-hero:not([hidden]),.slime-hud:not([hidden]) .health-meter:not([hidden])) #game-ui .toast{
+  bottom:calc(72px + env(safe-area-inset-bottom));top:auto
+ }
+}
+@media(max-width:950px){
+ body .form-controls .form-board button{margin:0;padding:4px 6px}
+}
+body .form-controls .form-vital-enemy progress{min-width:0}
+body.planet-walk:has(#wild-actions.in-fight:not([hidden])) #game-ui .hud .prompt{display:none}

@@ -15,7 +15,7 @@ const placements:Readonly<Partial<Record<number,readonly (PrimaryPlacement|undef
 export function primaryPlacement(element:number,step:number){return placements[element]?.[step];}
 
 export type AttackSource =
-  | {kind:'basic'; batch:number; step:number}
+  | {kind:'basic'; batch:number; step:number; technique?:import('./resonance').Technique}
   | {kind:'skill'; batch:number; slot:'E'|'R'|'Q'; beat?:'pulse'|'finish'}
   | {kind:'clone'; batch:number};
 
@@ -38,8 +38,8 @@ export function selectAttackTarget(world:CollisionWorld, origin:Vec, forward:Vec
     if(reach>range)continue;
     const dx=center[0]-origin[0],dz=center[2]-origin[2],flat=Math.hypot(dx,dz);
     const dot=flat<.01?1:(dx*forward[0]+dz*forward[2])/(flat*facing);
-    if(dot<0&&!(target===preferred&&allowBehind))continue;
-    const score=target===preferred&&allowBehind?-3:target===previous?-2:target===preferred?-1:1-dot+reach/range*.55;
+    if(dot<0&&target!==previous&&!(target===preferred&&allowBehind))continue;
+    const score=target===preferred&&allowBehind?-3:target===previous?-2:1-dot+reach/range*.55-(target===preferred?.07:0);
     if(score>=best||world.cast(muzzle,center,.025))continue;
     chosen=target;best=score;
   }
@@ -51,14 +51,17 @@ export function combatAim(world:CollisionWorld, origin:Vec, forward:Vec, range:n
   return attackPoint(world,origin,forward,chosen,ground,frontDistance);
 }
 
-export function attackPoint(world:CollisionWorld,origin:Vec,forward:Vec,chosen:CombatTarget|undefined,ground:boolean,frontDistance:number):Vec {
+export function attackPoint(world:CollisionWorld,origin:Vec,forward:Vec,chosen:CombatTarget|undefined,ground:boolean,frontDistance:number,airY?:number):Vec {
   const muzzle:Vec=[origin[0],origin[1]+.52,origin[2]];
   const len=Math.hypot(forward[0],forward[2])||1;
   const aim:Vec=chosen?targetCenter(chosen):[origin[0]+forward[0]*frontDistance/len,muzzle[1],origin[2]+forward[2]*frontDistance/len];
   if(!ground)return aim;
+  // A placed attack still stops at cover, but a free cast in flight has no ground to snap to.
+  if(airY!==undefined)aim[1]=airY+.52;
   const cover=world.cast(muzzle,aim,.012);
   const t=cover?Math.max(0,cover.t-.025):1;
   const x=muzzle[0]+(aim[0]-muzzle[0])*t,z=muzzle[2]+(aim[2]-muzzle[2])*t;
+  if(airY!==undefined)return [x,origin[1]+(airY-origin[1])*t+.05,z];
   const y=world.support(x,z,aim[1]+.35)??world.terrain(x,z)??origin[1];
   return [x,Math.max(y,world.fluid(x,z)??-Infinity)+.05,z];
 }

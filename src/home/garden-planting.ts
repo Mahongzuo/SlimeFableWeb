@@ -1,3 +1,4 @@
+import {mobile} from '../game/mobile';
 import * as T from 'three';
 import {plantSightline} from './foliage/plant-sightline';
 import {climateMaterial} from './climate-material';
@@ -108,9 +109,9 @@ export function gardenBush(kind:Exclude<PlantKind,'stone'>){
       for(const k of [0,8])indices.push(a+k,b+k,a+k+8,b+k,b+k+8,a+k+8);
     }
   }
-  const fern=kind==='fern';
-  for(let i=0;i<(fern?34:74);i++){
-    const t=i/(fern?34:74),a=i*goldenAngle,dx=Math.cos(a),dz=Math.sin(a);
+  const fern=kind==='fern',leaves=mobile?(fern?24:45):(fern?34:74);
+  for(let i=0;i<leaves;i++){
+    const t=i/leaves,a=i*goldenAngle,dx=Math.cos(a),dz=Math.sin(a);
     const reach=(.44-.22*t)*(.85+.31*rand()),height=(fern ? .23:.32)+t*(fern ? .35:.27);
     const base=new V(dx*.16*(1-t),fern?-.035:.34*t-.048,dz*.16*(1-t));
     const width=(fern ? .034:.105)*(.7+.5*rand());
@@ -129,7 +130,7 @@ export function gardenBush(kind:Exclude<PlantKind,'stone'>){
       core(center,radius*.87,palette[0].clone().lerp(palette[1],.25));
       const stem=new V(center.x*.5,.19,center.z*.5);
       blade(stem,center.clone().sub(stem),new V(.012,0,.009),new V(0,0,.008),new T.Color(0x42674a));
-      const florets=h===0 ? 24 : 14;
+      const florets=mobile?(h===0?10:6):h===0 ? 24 : 14;
       for(let j=0;j<florets;j++){
         const u=(j+.5)/florets,ang=j*goldenAngle+h,ny=u*1.32-.32,r=Math.sqrt(1-ny*ny);
         const n=new V(r*Math.cos(ang),ny,r*Math.sin(ang));

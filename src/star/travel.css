@@ -383,20 +383,7 @@ html.planet-camera-look * {
     pointer-events: auto !important;
     bottom: calc(24px + env(safe-area-inset-bottom)) !important;
   }
-  body.planet-walk .form-controls .form-jump:not([hidden]) {
-    bottom: calc(22px + env(safe-area-inset-bottom)) !important;
-    right: calc(14px + env(safe-area-inset-right)) !important;
-    width: 58px;
-    min-width: 0;
-    padding: 4px;
-  }
-  body.planet-walk .form-controls .form-jump.form-dash {
-    right: calc(144px + env(safe-area-inset-right)) !important;
-  }
-  body.planet-walk .form-controls .form-jump.planet-flatten {
-    /* The centre slot belongs to the primary action. Keep Dive clear of it. */
-    right: calc(209px + env(safe-area-inset-right)) !important;
-  }
+
 }
 
 body.planet-walk:has(.guide-modal) :is(.form-controls, .history-map-hud) {

@@ -119,5 +119,5 @@ const loop = () => {
   hudTimer -= dt; if (hudTimer <= 0) { hudTimer = .15; ui.hud(slime.aiming); }
   stage.render(dt, slime);
 };
-stage.renderer.setAnimationLoop(loop);
+stage.setAnimationLoop(loop);
 (window as any).__level.step = loop; // QA: drive frames when the tab is hidden

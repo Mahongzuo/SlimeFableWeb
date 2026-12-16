@@ -1,3 +1,4 @@
+import {mobile} from '../../game/mobile';
 import { diveBubbles } from './bubbles';
 import * as Host from 'three';
 import { SeaFX } from '../../home/sea-fx';
@@ -139,6 +140,7 @@ export function waterEffects(
       insert(m.fragmentShader, 'float flatten =', rings + '\n float flatten =');
     waterFs = insert(waterFs, 'float NoV = clamp(dot(N, V), 0.0, 1.0);', actorReflectionSample + '\n  float NoV = clamp(dot(N, V), 0.0, 1.0);');
     waterFs = insert(waterFs, 'F = mix(F, 1.0, uMirror);', 'F = max(mix(F, 1.0, uMirror), actorReflBoost);');
+    if(mobile)waterFs=waterFs.replace(/(vec3 refl = skyR;\s*)\{/, '$1if(false){');
     m.fragmentShader = waterFs;
     m.needsUpdate = true;
   }

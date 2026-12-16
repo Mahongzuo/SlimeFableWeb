@@ -19,7 +19,7 @@ function button(el:HTMLElement,label:string,fn:()=>void,cl=''){
 export function help(){
   registerGuideSection({id:'journey',order:1.2,icon:'✦',title:l('远行与归港','Out and home'),subtitle:l('按 B 或点目标换路线。所有地图随时开放。','Press B or tap the goal to change route. All maps stay open.'),cards:[
     {icon:'✦',title:l('六种属性','Six elements'),summary:l('数字 1–6 或点头像切换风、火、水、雷、物、暗。点技能或按 E、R、Q。','Use 1–6 or portraits for Wind, Fire, Water, Lightning, Physical and Dark. Tap skills or use E, R, Q.'),bullets:[
-      l('在凝露港自由探索时，每种原生技能首次成功释放免能量与冷却。手账里的「我的第一次」记录试招和可佩戴称号。','In free exploration at the port, each native skill is free on its first successful cast. Firsts in the journal tracks your trials and titles.'),
+      l('在凝露港自由探索时，每种原生 Q 首次施放免能量，所有技能正常冷却。手账里的「我的第一次」记录试招和可佩戴称号。','In free exploration at the port, your first native Q per element costs no energy. All cooldowns apply. Firsts in the journal tracks your trials and titles.'),
       l('先移动，再试疾风步。想换玩法就走开，或在手账隐藏引导。伙伴可随时从伙伴菜单免费领养。','Move, then try Gale Step. Walk away or hide tips in the journal. Adopt whenever you like from Companions.')]},
     {icon:'⌂',title:l('做一座自己的小院','Design your courtyard'),summary:l('按 V 或点建造，选「建造灵感」。平移到开阔草地，点方案里的物件，再点场地摆放。','Press V or tap Build, then Design ideas. Pan to open grass, select a piece and tap the ground.'),bullets:[
       l('用 Q、E 或旋转按钮转向，R 缩放。受阻就换位置。相邻作品请放在 10 米内，可用移动工具调整，点撤销重来。','Rotate with Q, E or Rotate. Scale with R. Move away from obstacles. Keep the pieces within 10 m, reposition with Move or Undo and retry.'),
@@ -103,7 +103,7 @@ export class JourneyJournal {
         btn.disabled=!has(j,id);btn.dataset.title=id;
       }
       node(body,'p',l('点亮的称号可以随时佩戴或摘下。','Tap an unlocked title to wear or remove it.'));
-      node(body,'h3',l('凝露港 · 首次免费试招','Port · first free casts')+'   '+j.marks.filter(k=>k.startsWith('first/cast/')).length+'/18');
+      node(body,'h3',l('凝露港 · 首次施放','Port · First casts')+'   '+j.marks.filter(k=>k.startsWith('first/cast/')).length+'/18');
       const skills=node(body,'div','','jr-tools');
       for(const id of ELEMENT_ORDER)node(skills,'span',tx(elements[id].name)+'  '+slots.map(k=>has(j,trialId(id,k))?'✓':k).join(' '),'jr-trial');
       node(body,'h3',l('我的第一次','Firsts')+' · '+badges.filter(([id])=>has(j,id)).length+'/'+badges.length);

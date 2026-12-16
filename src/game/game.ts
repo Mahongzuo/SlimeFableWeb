@@ -8,7 +8,7 @@ import {createBoostControl} from '../meadow/boost';
 import {meadowFrame} from '../meadow/panel';
 import {riverDistance} from '../home/waterway';
 import {ExplorationAudio} from '../audio/exploration';
-import {playCombatCue,playCue} from '../audio/effects';
+import {playCombatCue,playCue,playAccent} from '../audio/effects';
 import type {Island} from '../audio/score';
 import {coastMargin,maps} from '../home/islands/outer/maps';
 import {islandMargin} from '../home/islands/cangque/island';
@@ -89,7 +89,7 @@ import {SnowRuntime} from '../world/snow/runtime';
 import {BuildCoach} from '../journey/design';
 import {JourneyDirector} from '../journey/director';
 import {goal} from '../journey/guide';
-import {tx as journeyText} from '../i18n/locale';
+import {L,tx as journeyText} from '../i18n/locale';
 import {InvasionDirector} from '../invasion/director';
 export class Game {
   readonly wild:InvasionDirector;
@@ -166,7 +166,7 @@ export class Game {
       importSave: text => this.importSaveFile(text),
       restoreBackup: () => this.restoreSaveBackup(),
       resetSave: () => this.resetAllSave(),
-      showDay: id => this.showDay(id), showToday: () => this.showDay(null), respawn: () => this.respawn(), quality: q => { this.graphics.set(q); this.save.data.quality = q; this.save.write(); },
+      showDay: id => this.showDay(id), showToday: () => this.showDay(null), respawn: () => this.respawn(), quality: q => { this.graphics.set(q); if(this.slime.mobileBody)this.ui.toast(journeyText(q==='auto'?L('移动端 · 轻量模型 · 目标 30 帧','Mobile · Lightweight model · Target 30 FPS'):L('移动端 · 轻量模型','Mobile · Lightweight model')),2200); this.save.data.quality = q; this.save.write(); },
       toTitle: () => this.toTitle(), go: id => this.go(id),
       toggleBuild: () => this.toggleBuildMode(),
       openOrchard: () => {
@@ -232,11 +232,14 @@ export class Game {
       world, spawn: homeSpawn, ui: false, trainingTargets, showCollisionBoxes: false, title: '凝露港', homeDash: true,
       elementCombat:true,onCombatCue:playCombatCue,
       onAction:action=>{playCue(action);if(action==='jump')this.journey?.action('jump')},
+      onUpdraft:()=>playCue('updraft'),
+      onRecall:()=>playAccent('recall'),
       onFire:()=>{playCue('shot');this.journey?.action('clone')},
       onPracticeHit:()=>this.journey?.action('practice'),
-      onSwitch:id=>this.journey?.switched(id),
+      onSwitch:id=>{playAccent('shift');this.journey?.switched(id)},
       createMagic: actor => new MagicRuntime(actor, owner => new MagicEnvironment(owner)),
-      rescueGroundAt:(x,z)=>this.oceanAdventure?.islands.siteAt(x,z)?.cityFloor(x,z),
+      rescueGroundAt:(x,z)=>x>=WORLD.min[0]&&x<=WORLD.max[0]&&z>=WORLD.min[1]&&z<=WORLD.max[1]
+        ?this.slime.world.terrain(x,z)??undefined:this.oceanAdventure?.islands.siteAt(x,z)?.cityFloor(x,z),
       onToast: text => this.ui.toast(text, 2200),
       onReady: () => this.ready(),
       onLand: (speed, swimming) => {
@@ -327,6 +330,7 @@ export class Game {
       ground: (x, z) => this.slime.world.terrain(x, z),
       fluid: (x, z) => this.slime.world.fluid(x, z),
       animalObstacles: (x,z) => this.oceanAdventure?.animalObstacles(x,z) ?? this.slime.world.boxes,
+      snow: this.snow,
       animalGround: (x,z) => {
         const world=this.slime.world,terrain=world.terrain(x,z);
         return terrain===null?null:world.support(x,z,terrain-.10,true);
@@ -360,7 +364,7 @@ export class Game {
     ctx.anglingSupport=(x:number,z:number)=>this.slime.world.support(x,z,Infinity,true);
     this.player = this.makePlayer();
     this.wild=new InvasionDirector(this);
-    this.stars=new StarTravel(ctx,this.slime,this.save,on=>{this.sound.travel(on);this.forms?.setTravelling(on)},{
+    this.stars=new StarTravel(ctx,this.slime,this.save,on=>{this.sound.travel(on,'stars');this.forms?.setTravelling(on)},{
       ui:this.ui,build:this.buildUI,map:()=>this.historyMap,controls:()=>this.forms.controls,
       journal:tab=>tab==='fish'?this.openDexTab(tab):this.openDexTab(),reading:()=>this.life.dexOpen,close:()=>this.closeDex(false),refresh:()=>this.refreshHud(),
     });
@@ -372,7 +376,7 @@ export class Game {
         else{this.historyMap.track('star-pad');this.ui.toast('跟随地面光点前往摘星发射台',3000)}
       },
       ctx,
-      slime: this.slime,
+      slime: this.slime, snow: this.snow,
       life: this.save.data.life,
       lifeUI: this.life,
       save: () => this.save.write(),
@@ -404,6 +408,7 @@ export class Game {
     window.addEventListener('pagehide', () => this.slime.magic?.endExploration());
     (window as any).__ocean = this.oceanAdventure;
     this.graphics = new Graphics(ctx, this.slime, this.zones.roots); this.graphics.set(this.save.data.quality);
+    ctx.adjustMobile=()=>this.graphics.adjustMobile();
     const life=this.save.data.life;
     const changed=()=>{this.save.write();this.life.refresh(life);};
     const makeLock=(menu:'people'|'map')=>{
@@ -438,6 +443,7 @@ export class Game {
     this.anchors=new IslandAnchors({scene:ctx.scene,life,player:()=>this.slime,
       busy:()=>this.state!=='play'||this.duel.active||this.sports.active||!!this.oceanAdventure.companionDeck||!!this.oceanAdventure.flight.motion||this.oceanAdventure.angling.active||this.oceanAdventure.mode!=='idle'||!!this.historyMap?.open||this.slime.inputLock,
       toast:text=>this.ui.toast(text,2300),save:()=>{this.save.write();this.life.refresh(this.save.data.life);}});
+    this.syncHomeBoxes(false);
     this.holiday=new Holiday(ctx,life,this.slime,changed,text=>this.ui.toast(text,3500),chime);
     this.nocturne=new Nocturne(ctx,life,changed,makeLock('people'),chime,text=>this.ui.toast(text,2600));
     this.whale=new WhalePost(ctx.scene,{life,slime:this.slime,save:changed,sound:chime,
@@ -486,7 +492,16 @@ export class Game {
       lead:v=>{this.builder.ranch.journeyTarget=v;}
     });
     const design=new BuildCoach(this.journey,this.builder,this.buildUI.root);
-    ctx.onUpdate((t:number)=>design.frame(t));
+    let receipt=this.save.data.life.wallet?.recent[0];
+    ctx.onUpdate((t:number)=>{
+      design.frame(t);
+      const next=this.save.data.life.wallet?.recent[0];
+      if(!next||receipt===next)return;
+      receipt=next;
+      if(['build','shard','fish','sport'].includes(next.source))return;
+      if(next.kind==='spend')playAccent('ink',.75);
+      else if(next.kind==='earn')playAccent(next.source==='anchor'?'wake':'prize',.75);
+    });
     this.life.journey=el=>this.journey.journal.mount(el);
     ctx.journeyFrame=(t:number,dt:number)=>this.journey.frame(t,dt);
     const atlasTab=this.historyMap.addAtlas(atlasText('世界地图册','World atlas'),()=>this.atlas.book.open());
@@ -641,7 +656,7 @@ export class Game {
     this.islandBoxes=this.oceanAdventure?.islands.boxes;
     this.coastalReefBoxes=this.app.ctx.islandCoast?.reefBoxes;
     this.seabedReefBoxes=this.oceanAdventure?.reefBoxes;
-    this.slime.setDynamicBoxes([...(this.whale?.boxes??[]),...this.kitchenStep,...padBoxes,...this.builderBoxes,...this.orchardBoxes,...this.cottage.furnitureBoxes,...this.preserves.boxes,
+    this.slime.setDynamicBoxes([...(this.anchors?.boxes??[]),...(this.whale?.boxes??[]),...this.kitchenStep,...padBoxes,...this.builderBoxes,...this.orchardBoxes,...this.cottage.furnitureBoxes,...this.preserves.boxes,
       ...(this.islandBoxes??[]),...(this.coastalReefBoxes??[]),...(this.seabedReefBoxes??[])]);
     if(layoutChanged)this.shardLayoutDirty=true;
   }
@@ -1116,7 +1131,9 @@ export class Game {
     const river=nearest==='home'&&z>=-33?Math.max(0,1-riverDistance(x,z)/11):0;
     const sandy=nearest==='home'&&mainland>extension*.4&&home<0&&coastBeachWeight(x,z)>.32
       &&!wet&&weather.wet<.27&&weather.cover<.24&&Math.abs(y-(s.world.terrain(x,z)??-Infinity))<.22;
-    this.sound.update({island:this.duel.active?null:this.audioIsland,shore,river,sandy,snow:weather.snow,
+    this.sound.encounter(this.wild?.phase==='boss'||this.forms.combat.active?'boss':
+      this.wild?.fighting||this.duel.fighting?'fight':null);
+    this.sound.update({island:this.audioIsland,shore,river,sandy,snow:weather.snow,
       rain:weather.rain,wind:weather.wind,submerged:camera.y<(fluid??(margin>0?SEA_LEVEL:-Infinity)),
       sheltered,reading:this.state!=='play'||this.nocturne.open||this.people.panel.open||this.life.dexOpen||this.sports.active});
     if(deck&&this.state==='play')playCue('hull',.65);
@@ -1281,7 +1298,7 @@ export class Game {
     const boatPos=this.oceanAdventure?.activeRunPosition;
     const boatMarker:MapMarker[]=boatPos?[{id:'active-slime-boat',label:'史莱姆号（停泊点）',position:boatPos,kind:'travel',detail:'你的海舟停泊在此处水面，靠近舷侧绳梯即可登船。'}]:[];
     return [...(this.journey?.markers()??[]),...(this.journey?.farmSites(this.farmRegistry.getInteractables(),this.zones.interactables)??[]).map(s=>activity(s,'activity')),activity(this.stars.spot,'travel','摘星发射台'),...boatMarker,...(this.anchors?.markers()??[]),...this.forms.markers(),...(this.wild?.markers()??[]),...this.people.markers(),...this.nocturne.markers(),...this.holiday.markers(),...this.whale.markers(),...this.sportsPark.spots.map(s=>activity(s,'activity',s.prompt()?.title.split(' · ')[0])),
-      ...this.zones.interactables.filter(s=>/fish|angl|park-rings|cook-stove|request-board|forest-treehouse/i.test(s.id)).map(s=>{
+      ...this.zones.interactables.filter(s=>/fish|angl|cook-stove|request-board|forest-treehouse/i.test(s.id)).map(s=>{
         const marker=activity(s,'activity');
         if(s.id==='forest-treehouse'){
           marker.position=[-70,this.slime.world.support(-70,91,3,true)??0,91];
@@ -1295,6 +1312,9 @@ export class Game {
   private makePlayer(): PlayerHandle {
     const s = this.slime, ui = this.ui;
     return {
+      snow: this.snow,
+      terrain: (x,z) => s.world.terrain(x,z),
+      get paused() { return s.mode === 'paused'; },
       get position() { return s.position; }, get velocity() { return s.velocity; }, get grounded() { return s.grounded; }, get swimming() { return s.swimming; },
       get clinging() { return !!s.cling; }, get element() { return s.element; }, get spread() { return s.spread; },
       get hasMoveInput() { return s.keys.has('KeyW') || s.keys.has('KeyA') || s.keys.has('KeyS') || s.keys.has('KeyD'); },

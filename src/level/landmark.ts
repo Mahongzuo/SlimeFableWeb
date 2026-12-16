@@ -1,3 +1,5 @@
+import {setAction} from '../ui/action-art';
+import '../ui/action.css';
 import {DEFAULT_ELEMENT,elementForKey} from '../slime/elements';
 import * as T from 'three';
 import {levels} from '../../content/levels/registry';
@@ -88,6 +90,8 @@ power.onclick=()=>setElement(element===3?0:3);next.onclick=nextSection;
 consolePanel.querySelector<HTMLButtonElement>('[data-undo]')!.onclick=undo;
 function button(label:string,key:string,hold=false){
   const btn=document.createElement('button');btn.textContent=label;actions.appendChild(btn);
+  if(key==='Space')setAction(btn,'jump','jump','Space',label);
+  if(key==='KeyC')setAction(btn,'dodge','flat','C',label);
   if(hold){btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);keys.add(key);};btn.onlostpointercapture=()=>keys.delete(key);}
   else btn.onclick=()=>press(key);
 }
@@ -187,5 +191,5 @@ function step(delta:number){
   art.update(time,dt,point,phase==='transmit'||phase==='done'?transmission:-1);
   stage.render(dt,phase==='intro'||phase==='route'||phase==='board'||phase==='armed'?slime:undefined);
 }
-const clock=new T.Clock();stage.renderer.setAnimationLoop(()=>step(clock.getDelta()));
+const clock=new T.Clock();stage.setAnimationLoop(()=>step(clock.getDelta()));
 (window as any).__level={spec,stage,step,check,climber,boards,get phase(){return phase;},get section(){return section;}};

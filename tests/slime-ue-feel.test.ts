@@ -66,6 +66,72 @@ test('UE umbrella deploys only after double-jump in mid-air and smoothly brakes 
   assert.equal(u.open, false);
 });
 
+test('holding Space summons an updraft first, opens the umbrella, and lifts the slime smoothly', () => {
+  const u = new UmbrellaLogic();
+  let t = 0;
+  let vy = 4.0;
+  // Brief tap (< holdChargeSeconds) does not summon updraft or open umbrella
+  for (let i = 0; i < 6; i++) {
+    t += 1 / 60;
+    u.step(1 / 60, t, vy, false, false, false, true);
+  }
+  assert.equal(u.updraft, false);
+  assert.equal(u.open, false);
+  assert.equal(u.lifting, false);
+
+  // Continuing to hold past holdChargeSeconds activates the rising airflow before the canopy opens
+  while (u.holdTime < UMBRELLA.holdChargeSeconds + 0.02) {
+    t += 1 / 60;
+    u.step(1 / 60, t, vy, false, false, false, true);
+  }
+  assert.equal(u.updraft, true);
+  assert.ok(u.updraftAmount > 0, 'airflow visual intensity should ramp up');
+  assert.equal(u.open, false, 'airflow should appear slightly before canopy unfolds');
+  assert.equal(u.lifting, false);
+
+  // Continuing to hold past holdOpenSeconds opens into the umbrella and lifts upward
+  vy = -5.0;
+  for (let i = 0; i < 42; i++) {
+    t += 1 / 60;
+    u.step(1 / 60, t, vy, false, false, false, true);
+    vy = u.applyUpdraftVelocity(vy, 1 / 60, 1);
+  }
+  assert.equal(u.open, true);
+  assert.equal(u.lifting, true);
+  assert.ok(u.openAmount > 0.9, `expected umbrella canopy to unfold, got ${u.openAmount}`);
+  assert.ok(u.updraftAmount > 0.9, `expected updraft visual intensity near 1, got ${u.updraftAmount}`);
+  assert.ok(vy > UMBRELLA.updraftSpeed * 0.9, `expected strong upward lift velocity, got ${vy}`);
+
+  // Releasing Space fades the updraft while keeping the umbrella open for smooth gliding
+  for (let i = 0; i < 40; i++) {
+    t += 1 / 60;
+    vy -= 15.7 * (1 / 60);
+    u.step(1 / 60, t, vy, false, false, false, false);
+    vy = u.limitFallVelocity(vy, t);
+  }
+  assert.equal(u.updraft, false);
+  assert.equal(u.lifting, false);
+  assert.equal(u.open, true, 'releasing Space should keep gliding instead of dropping');
+  assert.ok(u.updraftAmount < 0.05, 'updraft visual should fade out smoothly');
+  assert.ok(vy >= -UMBRELLA.fallSpeed - 0.05, `glide should clamp descent to -${UMBRELLA.fallSpeed}, got ${vy}`);
+
+  // Holding Space again while gliding immediately re-engages updraft lift once charged
+  for (let i = 0; i < 20; i++) {
+    t += 1 / 60;
+    u.step(1 / 60, t, vy, false, false, false, true);
+    vy = u.applyUpdraftVelocity(vy, 1 / 60, 1);
+  }
+  assert.equal(u.updraft, true);
+  assert.equal(u.lifting, true);
+  assert.ok(vy > 0, `expected second hold while gliding to lift again, got ${vy}`);
+
+  // Landing cancels everything cleanly
+  u.step(1 / 60, t + 1 / 60, 0, true, false, false, true);
+  assert.equal(u.open, false);
+  assert.equal(u.updraft, false);
+  assert.equal(u.lifting, false);
+});
+
 test('UE Dome (bell flare) produces a wider, lower bell silhouette than Ball without mesh overflow', () => {
   const measure = (shapeBlend: number) => {
     const s = new SlimeSolver([0, 0, 0], flatWorld);

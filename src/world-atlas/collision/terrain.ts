@@ -10,6 +10,8 @@ import type { WorldDefinition, FluidVolume, GroundSurface } from '../../slime/wo
 import { HeightField, NO_FLOOR } from '../../slime/height-field';
 import { courseFor } from '../core/classic';
 import { onRoad, vehicleClearance } from './anchor-roads';
+import { anchorCollisionBoxes } from '../anchors/colliders';
+import { blocks as chinaBlocks } from '../china/layout';
 
 // Always use the source buffers, including hidden detail cells, not the current draw list.
 export class Terrain {
@@ -34,6 +36,9 @@ export class Terrain {
       return [{ x: p.x, z: p.z, r: Math.hypot(dim.width, dim.depth) / 2 }];
     });
     for (const tree of home?.trees ?? []) occupied.push({ x: tree.x, z: tree.z, r: 2 });
+    if (r.n === 3) {
+      for (const room of chinaBlocks[r.i] ?? []) occupied.push({ x: room[0], z: room[2], r: 10.5 });
+    }
     this.clearOfVehicles = vehicleClearance(stage.world, r.i);
     this.trees = trunks(stage, r);
     this.structures = new Structures(stage, r);
@@ -309,13 +314,14 @@ export class Terrain {
     const boxes = [...this.r.boxes, ...this.activity, ...this.extra, ...this.orchard, ...this.trees(x, z, 34)];
     for (const a of this.sites)
       if (a.valid && a.p.kind !== 'poi') {
-        const d = a.p.kind === 'main' ? 1.2 : 0.5;
-        boxes.push({
-          name: a.p.key,
-          min: [a.x - d, a.y - 0.6, a.z - d],
-          max: [a.x + d, a.y + d * 0.5, a.z + d],
-          camera: true,
-        });
+        boxes.push(...anchorCollisionBoxes({
+          x: a.x,
+          y: a.y,
+          z: a.z,
+          kind: a.p.kind,
+          approach: a.p.approach,
+          name: 'anchor:' + a.p.key,
+        }));
       }
     return {
       boxes,

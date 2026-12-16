@@ -1,20 +1,22 @@
-import {BASE,FINE,SIZE,interpolate,type Tile,type Impression} from './field';
+import {BASE,FINE,SIZE,interpolate,landShading,type Tile,type Impression} from './field';
 import type {Preset} from '../../game/graphics';
 
 export const detail:Record<Preset,[number,number]>={
-  low:[8,30],medium:[12,40],high:[18,50],ultra:[24,60]
+  low:[8,24],medium:[12,36],high:[18,48],ultra:[24,60]
 };
 // Keep the same support and triangle diagonal even when a tile changes tessellation.
 export function grid(tile:Tile,n:number){
   const count=(n+1)**2,position=new Float32Array(count*3),layer=new Float32Array(count*2);
   const index:number[]=[];
+  const shading=landShading.get(tile),land=shading?new Uint8Array(count):undefined;
   function tri(a:number,b:number,c:number){
     const y=position[a*3+1],z=position[b*3+1],w=position[c*3+1];
-    if(Math.max(y,z,w)-Math.min(y,z,w)>.114*BASE/n+.003)return;
+    if(!(land?.[a]&&land[b]&&land[c])&&Math.max(y,z,w)-Math.min(y,z,w)>.114*BASE/n+.003)return;
     if(Math.max(layer[a*2],layer[b*2],layer[c*2])>.004)index.push(a,b,c);
   }
   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
     const k=i+j*(n+1),x=i/n,z=j/n;
+    if(land&&shading)land[k]=interpolate(shading.land,BASE,x,z)>.999?1:0;
     position[3*k]=SIZE*(tile.x+x);
     position[3*k+1]=interpolate(tile.floor,BASE,x,z);
     position[3*k+2]=SIZE*(tile.z+z);
@@ -22,7 +24,15 @@ export function grid(tile:Tile,n:number){
     if(tile.pressure)layer[2*k+1]=interpolate(tile.pressure,FINE,x,z)*.01;
     if(i&&j){tri(k-n-2,k-1,k-n-1);tri(k-n-1,k-1,k);}
   }
-  return {position,index,layer};
+  const normal=shading?new Float32Array(count*3):undefined;
+  if(normal&&shading&&land)for(let k=0;k<count;k++){
+    normal[3*k+1]=1;
+    if(!land[k])continue;
+    const u=(k%(n+1))/n,v=Math.floor(k/(n+1))/n;
+    normal[3*k]=interpolate(shading.nx,BASE,u,v);
+    normal[3*k+2]=interpolate(shading.nz,BASE,u,v);
+  }
+  return {position,index,layer,normal};
 }
 const frost=`
  varying vec3 vFlake; varying vec2 vTrack;
@@ -40,6 +50,7 @@ const frost=`
    float ripple=sin(uv.x*31.+uv.y*18.+sin(uv.y*6.));
    vec3 ice=mix(vec3(.715,.84,.978),vec3(.226,.38,.571),pack);
    ice*=1.-.20*smoothstep(.6,.87,pack);
+   ice*=1.-.23*smoothstep(.018,.24,pack)*(1.-smoothstep(.28,.62,pack));
    return ice+vec3(.009*ripple+aa*((grain-.5)*.057+glint*.52)-.58*min(0.,vTrack.y));
  }`;
 const vertex=`attribute vec2 layer; varying vec2 vTrack; varying vec3 vFlake; uniform float mantle;uniform vec3 snowEye;
@@ -66,16 +77,19 @@ function material(T:any,cover:{value:number},atlas:any,eye:any){
         gl_FragColor=vec4(col,1.);
       }`
   });
-  const mat=new T.MeshStandardMaterial({roughness:.83,metalness:0,flatShading:true});
+  const mat=new T.MeshStandardMaterial({roughness:.83,metalness:0,flatShading:false});
   mat.onBeforeCompile=(s:any)=>{
     s.uniforms.mantle=cover;s.uniforms.snowEye=eye;
     s.vertexShader=vertex+'\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=snowVertex();');
     s.fragmentShader=frost+'\n'+s.fragmentShader.replace('#include <color_fragment>',
       'diffuseColor.rgb=powder(normalize(vViewPosition));')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=.87-.39*max(0.,vTrack.y);')
-      .replace('#include <normal_fragment_maps>',`normal=normalize(normal+vec3(.018*sin(vFlake.x*59.),.018*cos(vFlake.z*57.),0.));`);
+      .replace('#include <normal_fragment_maps>',`
+        vec3 facet=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+        normal=normalize(mix(normal,facet,.07+.51*smoothstep(.08,.60,abs(vTrack.y)))+
+          vec3(.018*sin(vFlake.x*59.),.018*cos(vFlake.z*57.),0.));`);
   };
-  mat.customProgramCacheKey=()=> 'packed-snow-2';
+  mat.customProgramCacheKey=()=> 'packed-snow-3';
   return mat;
 }
 
@@ -115,12 +129,14 @@ export class SnowSurface{
     let mesh=this.meshes.get(id);
     if(!mesh||mesh.userData.n!==n){
       this.release(id);
-      const T=this.T,{position,index,layer}=grid(tile,n);
+      const T=this.T,{position,index,layer,normal}=grid(tile,n);
       if(!index.length)return;
       const geo=new T.BufferGeometry();
       geo.setAttribute('position',new T.BufferAttribute(position,3));
       geo.setAttribute('layer',new T.BufferAttribute(layer,2));
-      geo.setIndex(index);geo.computeVertexNormals();
+      geo.setIndex(index);
+      if(normal)geo.setAttribute('normal',new T.BufferAttribute(normal,3));
+      else geo.computeVertexNormals();
       mesh=new T.Mesh(geo,this.material);mesh.name='Snow '+id;
       mesh.userData.n=n;mesh.receiveShadow=true;
       this.meshes.set(id,mesh);this.add(mesh);return;

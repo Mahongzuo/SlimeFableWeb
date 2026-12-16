@@ -6,6 +6,7 @@ import type {Vec} from '../../slime/types';
 import {swordMoves,type FormId,type FormChoice,type MoveName} from './moves';
 import type {FormPose,FormEvent} from './combat';
 import {FormLocomotion,type MotionBody} from './locomotion';
+import {StandingTurn} from './standing-turn';
 import {enemyAnimator} from './vendor/enemy-performance.js';
 import {enemyEffects} from './vendor/enemy-effects.js';
 import {createElementStudy} from './vendor/element-studies.js';
@@ -59,6 +60,7 @@ export class FormActor {
   private rig:Rig;
   private recoilPivot=new T.Group();
   private locomotion:FormLocomotion;
+  private standingTurn?:StandingTurn;
   get locomotionState(){return this.locomotion.motion.state;}
   private readonly headTop?:T.Object3D;
   private shotHeadTop?:T.Object3D;
@@ -221,8 +223,9 @@ export class FormActor {
         dash:dodge?Math.max(0,.27-t):0,dx:vx/(speed||1),dz:vz/(speed||1),phaseTime:t}
     },dt);
   }
-  pose(dt:number,speed:number,p?:FormPose,body?:MotionBody){
+  pose(dt:number,speed:number,p?:FormPose,body?:MotionBody,watchYaw?:number|null){
     if(this.disposed)return;
+    if(watchYaw===undefined)this.standingTurn=undefined;
     this.clock+=dt;
     const pos=this.root.position;
     const dx=this.movedBefore&&dt>0?(pos.x-this.lastX)/dt:0,dz=this.movedBefore&&dt>0?(pos.z-this.lastZ)/dt:0;
@@ -270,6 +273,7 @@ export class FormActor {
       if(impact)this.stroke(a.name,a.t,impact,a.duration);
     }
     this.locomotion.finish();
+    this.locomotion.accent(p,this.id);
     this.paintSpells(this.root.visible?repertoire:undefined);
     const recoil=p?.recoil;
     if(recoil){
@@ -277,6 +281,19 @@ export class FormActor {
       const tilt=.36*recoil.amount;
       this.recoilPivot.rotation.set(tilt*(z*Math.cos(yaw)+x*Math.sin(yaw)),0,-tilt*(x*Math.cos(yaw)-z*Math.sin(yaw)));
     }else this.recoilPivot.rotation.set(0,0,0);
+    if(p?.strike){
+      const s=p.strike,u=Math.min(1,s.t/s.duration),arc=Math.sin(u*Math.PI);
+      const k=this.id==='phoebe'?1:this.id==='florolo'?.74:.52;
+      this.recoilPivot.rotation.set(s.kind==='plunge'&&!s.released?.62*k:arc*.32*k,
+        s.side*k*arc*(s.kind==='air2'?2.8:1.15),s.side*k*arc*.35);
+    }
+    const compression=p?.landing?Math.sin(Math.PI*p.landing/.32):0;
+    this.recoilPivot.scale.y=1-.21*compression;
+    if(p?.launch)this.recoilPivot.rotation.x-=Math.sin(Math.PI*p.launch/.29)*.29;
+    if(watchYaw!==undefined){
+      this.standingTurn??=new StandingTurn(this.rig.model);
+      this.standingTurn.update(this.root,this.rig.root,dt,watchYaw);
+    }
     if(!a || a!==previous)this.groundY=pos.y;
     this.fxRoot.position.y=this.groundY;
     if(a && a!==previous && this.flowers){
@@ -335,6 +352,15 @@ export class FormActor {
       if(type==='break')sig?.shatter(x,z);
     }
     if(type==='wave')fx.ring(x,z,3.35,0xff8657);
+    if(type==='resonant'){
+      const tint=this.id==='phoebe'?0x8df5ff:this.id==='guardian'?0xffcc62:0xffacc6;
+      const dive=e.name==='plunge';
+      sig?.flash(x,dive?.18:.92,z,tint,dive?2:1.2);
+      if(dive||e.name==='counter')sig?.ripple(x,z,tint,dive?2.85:1.68);
+      if(this.id==='phoebe')fx.sweep(at,dive?'slash4':e.name==='air2'?'slash2':'slash3');
+      else if(this.id==='guardian')fx.ring(x,z,dive?2.65:1.28,tint);
+      else if(dive)this.flowers?.returnPhrase({...e,x:e.target[0],z:e.target[2],toX:x,toZ:z});
+    }
     if(type==='perfect'){this.ghosts?.show(e);sig?.flash(x,1.1,z,0xc7d9ff,1.5);}
     const sound=type==='ultimateCue'?e.sound:type==='returnCut'?'cut':type==='bellCharge'?'warning':type==='bellRelease'?'block':type==='bellLand'?'wave':type==='bellHit'?'hurt':type;
     if(!e.native)this.host.play({...e,type:sound,index:e.index??1},this.id==='florolo');

@@ -36,7 +36,7 @@ const scenery:Record<string,Spot[]>={
     ['nature-bamboo',-19,-18,3.4],['nature-willow',-11,12,4.6],['waterside-reeds',-9,14,1.5],
     ['nature-wisteria',-27.9,12,3.3],['nature-bamboo',25,8,3.6]],
   park:[['pack-windmill',20,64,5.5,Math.PI],['pack-pavilion',-18.5,65.0,4.5,.45],['nature-wisteria',-22.5,63.5,3],['build-moon-gate',2,77,3.9],
-    ['nature-bamboo',5,77,2.9],['pack-ginkgo',-8,74,3.7],['build-teahall',24.8,52.6,4.9,-1.4]],
+    ['nature-bamboo',5,77,2.9],['pack-ginkgo',-8,74,3.7]],
   lake:[['waterside-stilt-house',-19,102,5.9,.8],['build-teahall',-22,98,5.5,-.4],
     ['pack-pavilion',20,123,4.3,-.6],['nature-willow',18,121,4.2],['nature-willow',-16,102,4.8],
     ['waterside-reeds',-15,104,2],['waterside-lily',-11,104,1.8],['nature-wisteria',20,130,3.2],

@@ -452,13 +452,12 @@ export class Pad {
 export class Score {
   ctx = new AudioContext();
   engine = this.ctx.createGain();
-  music = this.ctx.createGain();
-  last = -1;
+
   constructor() {
     const c = this.ctx;
-    this.engine.gain.value = this.music.gain.value = 0;
+    this.engine.gain.value = 0;
     this.engine.connect(output(c, 'effects'));
-    this.music.connect(output(c, 'music'));
+
     const data = c.createBuffer(1, c.sampleRate, c.sampleRate);
     const samples = data.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -483,21 +482,6 @@ export class Score {
       now,
       0.11,
     );
-    this.music.gain.setTargetAtTime(paused || (launch && t < 7.6) ? 0 : 0.16, now, 0.45);
-    const beat = Math.floor(t / 2.4);
-    if (beat === this.last || (launch && t < 7)) return;
-    this.last = beat;
-    for (const f of [146.83, 220, [587, 494, 370, 440, 659, 494, 330, 440][beat % 8]]) {
-      const o = c.createOscillator(),
-        v = c.createGain();
-      o.frequency.value = f;
-      v.gain.value = 0;
-      v.gain.linearRampToValueAtTime(f > 300 ? 0.21 : 0.1, now + 0.34);
-      v.gain.exponentialRampToValueAtTime(0.001, now + 5);
-      o.connect(v).connect(this.music);
-      o.start();
-      o.stop(now + 5);
-    }
   }
   close() {
     void this.ctx.close();

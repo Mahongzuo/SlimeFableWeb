@@ -1,3 +1,8 @@
+import {installGateHelp} from './level-help';
+import {bindHelpHint,readingHelp} from './help-state';
+import {tx,L} from '../i18n/locale';
+import {decorateTools} from '../ui/action-art';
+import '../ui/action.css';
 import {output} from '../audio/mix';
 import {elementForKey} from '../slime/elements';
 import './ability.css';
@@ -52,8 +57,16 @@ if(shootable){
 }
 if(s.mode==='combo')btn('攻击 J',attack,tools,'attack');
 if(s.mode==='circuit')btn('摊开 C',()=>actor.keys.has('KeyC')?actor.keys.delete('KeyC'):actor.keys.add('KeyC'),tools,'spread');
-if(s.mode==='climb')btn('弹跳',()=>actor.jump(),tools);
+if(s.mode==='climb')btn('弹跳',()=>actor.jump(),tools,'jump');
 btn('操作 F',interact,tools,'interact');
+decorateTools(tools);
+bindHelpHint(()=>phase==='play'?hint():$('section p').textContent??'');
+installGateHelp(id,{
+  title:s.title,
+  steps:[tx(L('从起点用 WASD 或点地移动，点左侧头像切换属性。','Use WASD or tap the ground to move. Tap a portrait to change elements.')),
+    ...chapterSteps(s),tx(L('完成机关后到金环按 F，或点右下角 F 图标。','Complete the mechanism, then press F at the gold ring or tap its F icon.'))],
+  repair:tx(L('按目标提示核对位置和属性。机关没有响应时，回到标记内再操作一次。','Check your position and element against the objective. Step back inside the marker and try again.')),
+});
 function snapshot():Signals{
  const target=actor.combat.targets[0];return {position:actor.position,element:actor.element,spread:actor.spread,swimming:actor.swimming,clinging:!!actor.cling,
  shots:actor.latest?.shots??[],hits:target?.hits??0,hitElement:target?.lastElement??-1,combo:actor.combat.index};
@@ -126,6 +139,7 @@ stage.renderer.domElement.onpointerdown=(e:PointerEvent)=>{
 };
 const eye=new T.Vector3(),look=new T.Vector3(),aimPoint=new T.Vector3();
 function frame(delta:number){
+ if(readingHelp())return;
  const dt=Math.max(0,Math.min(.05,delta));
  if(phase!=='pause'){
   time+=dt;if(phase==='play'){
@@ -145,7 +159,7 @@ function frame(delta:number){
    if(actor.position[1]<-1.5||Math.abs(actor.position[0])>5.2||Math.abs(actor.position[2])>6){actor.teleport([...l.spawn]);actor.velocity=[0,0,0];destination=null;p.lastZ=l.spawn[2];for(const k of motionKeys)actor.keys.delete(k);}
    const msg=hint();if(msg!==lastHint){$('aside p').textContent=msg;lastHint=msg;}
    $('aside b').textContent=workshopName+'　·　'+elementNames[actor.element]+'属性';
-   $('aside small').textContent='WASD 或点击地面移动'+(shootable?' · 点击铜盘投射，当前瞄点 '+(aim+1):'');
+   $('aside small').textContent=tx(L('WASD 或点击地面移动','WASD or tap to move'))+(shootable?tx(L(' · 点击铜盘投射，当前瞄点 ',' · Tap a plate to launch · Target '))+(aim+1):'');
   }
   if(phase==='finale'){finale+=dt;if(finale>3.3){phase='done';const r=save.data.life.records;r[id+'-checks']=Math.min(r[id+'-checks']??Infinity,rejectedChecks);r[id+'-ms']=Math.min(r[id+'-ms']||Infinity,Math.max(1,Math.round(elapsed*1000)));save.add('completed',id);save.add('souvenirs',id);save.write();panel();}}
  }
@@ -158,5 +172,5 @@ function frame(delta:number){
  art.update(p,time,finale);stage.render(dt,actor);
 }
 stage.camera.fov=54;stage.camera.updateProjectionMatrix();panel();
-const clock=new T.Clock();stage.renderer.setAnimationLoop(()=>frame(clock.getDelta()));
+const clock=new T.Clock();stage.setAnimationLoop(()=>frame(clock.getDelta()));
 (window as any).__slime=actor;(window as any).__level={spec:s,layout:l,puzzle:p,step:frame,get phase(){return phase;}};

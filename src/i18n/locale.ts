@@ -446,6 +446,20 @@ function patterned(zh: string): string | null {
   if ((m = /^养成 · Lv\.(\d+) ⇄$/.exec(zh))) return `Nurture · Lv.${m[1]} ⇄`;
   if ((m = /^与已摆放的「(.+)」重叠$/.exec(zh))) return `Overlaps the placed “${tx(m[1])}”`;
   if ((m = /^保存当前布局 \((\d+)\/(\d+)\)$/.exec(zh))) return `Save this layout (${m[1]}/${m[2]})`;
+  if ((m = /^已选 (\d+) 块$/.exec(zh))) return `${m[1]} selected`;
+  if ((m = /^合计 (.+) m² · (\d+) 贝壳$/.exec(zh))) return `Total ${m[1]} m² · ${m[2]} shells`;
+  if ((m = /^整景 (\d+) 贝壳，放在最后选中的地块。$/.exec(zh))) return `The scene costs ${m[1]} shells and sits on the last plot you pick.`;
+  if ((m = /^与(.+)接壤 · (\d+) × (\d+) m$/.exec(zh))) return `Borders ${m[1].split('、').map(part => tx(part)).join(', ')} · ${m[2]} × ${m[3]} m`;
+  if ((m = /^(.+)，(已选，点此移出|加入扩建)$/.exec(zh))) return `${tx(m[1])}, ${tx(m[2])}`;
+  if ((m = /^([\u4e00-\u9fff]+) \((-?\d+),(-?\d+)\)$/.exec(zh))) {
+    const name = tx(m[1]);
+    if (name !== m[1]) return `${name} (${m[2]},${m[3]})`;
+  }
+  if ((m = /^染色：(.+)$/.exec(zh))) return `Dye: ${tx(m[1])}`;
+  if ((m = /^(.+) \((\d+)\)$/.exec(zh)) && /[\u4e00-\u9fff]/.test(m[1])) {
+    const name = tx(m[1]);
+    if (name !== m[1]) return `${name} (${m[2]})`;
+  }
   if ((m = /^爱吃(.+) · 随身附两份口粮$/.exec(zh))) return `Loves ${tx(m[1])} · two rations come along`;
   if ((m = /^免费领养(.+)$/.exec(zh))) return `Adopt ${tx(m[1])} for free`;
   if ((m = /^[✦✓] 支线 · (.+) (\d+) \/ (\d+)$/.exec(zh))) return `${zh.startsWith('✓') ? '✓' : '✦'} Side · ${tx(m[1])} ${m[2]} / ${m[3]}`;
@@ -775,7 +789,6 @@ function patterned(zh: string): string | null {
   }
   if ((m = /^卖掉收获 · (\d+) 🐚$/.exec(zh))) return `Sell the harvest · ${m[1]} shells`;
   if ((m = /^你有 (\d+) 🐚 · 32 种 UE 作物种子自由挑选$/.exec(zh))) return `You have ${m[1]} shells · pick from 32 crop seeds`;
-  if ((m = /^最好成绩 ([0-9.]+) 秒 · 按亮环顺序穿过$/.exec(zh))) return `Best ${m[1]}s · pass through the lit rings in order`;
   if ((m = /^按 F 安全回港(?: · 贝壳 \+(\d+))?$/.exec(zh))) return `Press F to dock safely${m[1] ? ` · shells +${m[1]}` : ''}`;
   if ((m = /^和(.+)说话$/.exec(zh))) return `Talk with ${tx(m[1])}`;
   if ((m = /^按数字键 (\d+) 切换(水|风|火|雷|暗|物)属性$/.exec(zh))) return `Press ${m[1]} to switch to ${tx(m[2])}`;

@@ -1,24 +1,36 @@
+import {bindVital} from '../../ui/vital';
 import {drawOutfit,type Editor} from './outfit';
 import {nativeNames,rewards,type Kit,type Profile,type Slot} from './loadout';
 import {formBonus,tierBonus,type FormJournal} from './journal';
 import {profiles} from './element-profiles';
 import {ELEMENT_ORDER,elements} from '../../slime/elements';
 import {deckFor,tiers,type Tier} from './repertoire';
-import {handIcon} from '../../ui/hand-icons';
+import {moveFor} from './moves';
+import {equippedArt,paint,feedback,jumpFeedback,releaseInputs,type ActionState} from '../../ui/ink-feedback';
+import {setAction} from '../../ui/action-art';
+import {L,locale,tx} from '../../i18n/locale';
 import {islandFormsGuide} from './controls-guide';
 import {UltimateScreen,type UltimateCast} from './ultimate-screen';
 import './controls.css';
 
 function showZh(el: HTMLElement, zh: string) {
-  if (el.dataset.zh === zh) return;
-  el.dataset.zh = zh;
-  el.textContent = zh;
+  const lang=locale();
+  if(el.dataset.zh===zh&&el.lang===lang)return;
+  el.lang=lang;
+  el.dataset.zh=zh;
+  // Translate the name and the numeric suffix independently, including live HP updates.
+  const suffix=zh.match(/\s+[0-9][0-9. /s]*$/)?.[0]??'';
+  const name=zh.slice(0,zh.length-suffix.length);
+  el.textContent=(name.includes(' · ')&&tx(name)===name?name.split(' · ').map(s=>tx(s)).join(' · '):tx(name))+suffix;
 }
 
 export type FighterId='phoebe'|'guardian'|'florolo';
 export type FormId='slime'|FighterId;
 export type FormAction='light'|'heavy'|'dodge'|'E'|'R'|'Q';
 export interface FormHud {
+  swimming?:boolean;
+  dash?:ActionState;jump?:Parameters<typeof jumpFeedback>[1];
+  owners?:Partial<Record<Slot,FighterId>>;durations?:Partial<Record<Slot,number>>;
   switchCd?:number;lives?:readonly number[];element?:number;cast?:string;tier?:Tier;
   fighting:boolean;opponent?:FighterId;
   health?:number;maxHealth?:number;foeHealth?:number;foeMaxHealth?:number;
@@ -31,7 +43,7 @@ interface ControlHost {
   canvas:HTMLCanvasElement;
   enabled():boolean;form():FormId;
   choose(id:FormId):void;action(action:FormAction):void;pointerMenu(on:boolean):void;
-  clearMovement():void;look():void;jump():void;walk(x:number,forward:number):void;
+  clearMovement():void;look():void;jump():void;jumpHold?:(held:boolean)=>void;walk(x:number,forward:number):void;
   element(id:number):void;preview(id:FighterId):void;start(id:FighterId,tier:Tier):void;yield():void;retry(id:FighterId):void;dismiss():void;
 }
 
@@ -99,14 +111,15 @@ export class FormControls {
   private readonly guardBar=node('progress','');
   private readonly pad=node('div','form-stick');
   private readonly thumb=node('i','');
-  private readonly jump=button('跳跃',()=>this.host.jump());
+  private readonly jump=button('跳跃',()=>{});
+  private jumpPointer:number|null=null;
   private readonly wheel=node('div','form-wheel');
   private readonly disc=node('div','form-wheel-disc');
   private readonly wheelLabel=node('strong','');
   private readonly wheelHint=node('span','');
   private readonly modal=node('dialog','form-dialog');
   private readonly abort=new AbortController();
-  private readonly buttons=new Map<FormAction,{b:HTMLButtonElement;name:HTMLElement;cd:HTMLElement}>();
+  private readonly buttons=new Map<FormAction,HTMLButtonElement>();
   private readonly petals=new Map<FormId,HTMLButtonElement>();
   private hud:FormHud={fighting:false};
   private panel?:Panel;
@@ -114,13 +127,14 @@ export class FormControls {
   private editor?:Editor;
   private equip=button('技能装配',()=>this.edit());
   private dash=button('闪避',()=>this.host.dash());
-  private press?:{id:number;timer:number;heavy:boolean};
+  private press?:{id:number;timer:number;heavy:boolean;at:number};
+  private holdStart=0;
   private cancelPress(){
     clearTimeout(this.press?.timer);this.press=undefined;
   }
   private attackDown(e:PointerEvent){
     if(this.press)return;
-    const press={id:e.pointerId,timer:0,heavy:false};this.press=press;
+    const press={id:e.pointerId,timer:0,heavy:false,at:performance.now()};this.press=press;
     press.timer=window.setTimeout(()=>{
       press.heavy=true;if(this.canAct())this.host.action('heavy');
     },320);
@@ -144,7 +158,7 @@ export class FormControls {
   constructor(private host:ControlHost){
     this.ultimateScreen=new UltimateScreen(host.canvas);
     this.root.hidden=true;
-    this.launcher.className='form-launch';this.launcher.innerHTML=handIcon('sparkle',{size:19})+'<span>幻形</span><kbd>Tab</kbd>';
+    this.launcher.className='form-launch';setAction(this.launcher,'form','form','Tab','幻形轮盘');
     this.launcher.title='点击打开轮盘与技能装配，长按拖动换形';this.launcher.setAttribute('aria-label','幻形轮盘');
     const head=node('header','form-dock-title');head.append(this.resource);
     this.dock.setAttribute('aria-label','幻形招式');
@@ -157,8 +171,7 @@ export class FormControls {
         b.onclick=e=>{if(e.detail===0&&this.canAct())this.host.action('light');};
         b.oncontextmenu=e=>e.preventDefault();
       }
-      const key=node('kbd','',action==='light'?'按住重击':keys[action]),name=node('b',''),cd=node('small','');
-      b.append(key,name,cd);row.append(b);this.buttons.set(action,{b,name,cd});
+      row.append(b);this.buttons.set(action,b);
     }
     this.dock.append(head,row);
     this.playerBar.setAttribute('aria-label','玩家生命');this.enemyBar.setAttribute('aria-label','对手生命');
@@ -187,7 +200,10 @@ export class FormControls {
     const foot=node('div','form-wheel-foot');foot.append(this.wheelHint);
     this.equip.className='form-equip';
     this.equip.onpointerdown=e=>{e.preventDefault();this.edit();};
-    this.dash.className='form-jump form-dash';this.root.append(this.dash);
+    this.dash.className='form-jump form-dash';
+    setAction(this.dash,'dodge','dodge','RMB','闪避');
+    setAction(this.jump,'jump','jump','Space','跳跃');
+    this.root.append(this.dash);
     this.wheel.append(this.disc,this.equip,foot);this.modal.setAttribute('aria-label','岛上挑战');
     this.root.append(this.launcher,this.dock,this.board,this.party,this.playerVital,this.enemyVital,this.pad,this.jump,this.wheel);
     document.body.append(this.root,this.modal);this.bind();
@@ -201,7 +217,7 @@ export class FormControls {
     const release=this.modalOpen;
     if(release===this.pointerReleased)return;
     this.pointerReleased=release;
-    if(release){this.cancelPress();this.host.clearMovement();this.endStick();}
+    if(release){releaseInputs();this.cancelPress();this.host.clearMovement();this.endStick();}
     this.host.pointerMenu(release);
   }
   private bind(){
@@ -212,8 +228,8 @@ export class FormControls {
       else if(this.modalOpen)e.stopImmediatePropagation();
       else if(this.canAct()&&keyActions[e.code])stop(e);
     },opt);
-    window.addEventListener('blur',()=>{this.cancelPress();this.finishWheel(false);this.endStick();},{signal:this.abort.signal});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){this.cancelPress();this.finishWheel(false);this.endStick();}},{signal:this.abort.signal});
+    window.addEventListener('blur',()=>{this.cancelPress();this.finishWheel(false);this.endStick();if(this.jumpPointer!==null){this.jumpPointer=null;this.host.jumpHold?.(false);}},{signal:this.abort.signal});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){this.cancelPress();this.finishWheel(false);this.endStick();if(this.jumpPointer!==null){this.jumpPointer=null;this.host.jumpHold?.(false);}}},{signal:this.abort.signal});
     window.addEventListener('pointerdown',e=>{
       if(e.target!==this.host.canvas||!this.canAct()||e.pointerType==='touch'||e.button!==0&&e.button!==2)return;
       stop(e);this.host.look();if(e.button===0)this.attackDown(e);else{this.cancelPress();this.host.action('dodge');}
@@ -255,6 +271,20 @@ export class FormControls {
     };
     this.pad.onpointermove=e=>{if(e.pointerId===this.stick)this.dragStick(e);};
     this.pad.onpointerup=this.pad.onpointercancel=this.pad.onlostpointercapture=e=>{if(e.pointerId===this.stick)this.endStick();};
+    const endJump=(e:PointerEvent)=>{
+      if(e.pointerId!==this.jumpPointer)return;
+      this.jumpPointer=null;
+      this.host.jumpHold?.(false);
+    };
+    this.jump.onpointerdown=e=>{
+      if(e.button!==0||this.jumpPointer!==null||this.modalOpen||!this.host.enabled())return;
+      e.preventDefault();this.jumpPointer=e.pointerId;this.jump.setPointerCapture(e.pointerId);
+      if(this.host.jumpHold)this.host.jumpHold(true);
+      else this.host.jump();
+    };
+    this.jump.onpointerup=this.jump.onpointercancel=this.jump.onlostpointercapture=endJump;
+    this.jump.onclick=e=>{if(e.detail===0&&this.host.enabled()&&!this.modalOpen)this.host.jump();};
+    this.jump.oncontextmenu=e=>e.preventDefault();
     this.modal.oncancel=e=>{e.preventDefault();this.back();};
   }
   planetKey(e:KeyboardEvent,on:boolean){
@@ -299,6 +329,7 @@ export class FormControls {
   }
   private beginHold(){
     clearTimeout(this.hold);
+    this.holdStart=performance.now();
     this.hold=window.setTimeout(()=>{this.hold=0;if(this.host.enabled()&&!this.paused)this.openWheel();},250);
   }
   showWheel(){this.latched=true;this.openWheel();}
@@ -341,8 +372,8 @@ export class FormControls {
   private destination?:{walk:(x:number,z:number)=>void;element:(id:number)=>void};
   private flatten=button('摊开',()=>{});
   travelWater(wet:boolean){
-    showZh(this.flatten,wet?'下潜':'摊开');
-    showZh(this.jump,wet?'上浮':'跳跃');
+    setAction(this.flatten,'flat',wet?'dive':'flat','C',wet?'下潜':'摊开');
+    setAction(this.jump,'jump',wet?'rise':'jump','Space',wet?'上浮':'跳跃');
   }
   travel(host:typeof this.destination|null){
     this.endStick();this.destination=host??undefined;this.displayState=-1;
@@ -350,7 +381,7 @@ export class FormControls {
     this.flatten.remove();
     if(!host)return;
     this.root.hidden=this.party.hidden=this.pad.hidden=this.jump.hidden=this.dash.hidden=false;
-    this.dock.hidden=true;this.flatten.className='form-jump planet-flatten';this.flatten.dataset.travelHold='KeyC';this.root.append(this.flatten);
+    this.dock.hidden=true;this.flatten.className='form-jump planet-flatten mist-action';this.flatten.dataset.travelHold='KeyC';this.root.append(this.flatten);
   }
   travelElement(id:number){
     this.members.forEach(({b},i)=>{b.disabled=false;b.setAttribute('aria-pressed',String(ELEMENT_ORDER[i]===id))});
@@ -376,35 +407,51 @@ export class FormControls {
     }
   }
   update(state:FormHud){
+    const lifeChanged=this.hud.element!==state.element||this.hud.fighting!==state.fighting||
+      this.hud.health!==state.health||this.hud.maxHealth!==state.maxHealth||this.hud.foeHealth!==state.foeHealth;
     this.hud=state;
     const available=this.host.enabled(),form=this.host.form(),human=form!=='slime';
+    const exploring=available||(!human&&!!state.swimming);
     if(!available&&!this.paused){this.cancelPress();if(this.wheelOpen||this.hold)this.finishWheel(false);this.endStick();}
-    const display=Number(available)+2*Number(human)+4*Number(state.fighting)+8*Number(this.modalOpen);
+    const display=16*Number(exploring)+Number(available)+2*Number(human)+4*Number(state.fighting)+8*Number(this.modalOpen);
     if(display!==this.displayState){
-      this.displayState=display;this.root.hidden=!available&&!this.modalOpen;
+      if(this.displayState!==-1)releaseInputs();
+      this.displayState=display;this.root.hidden=!exploring&&!this.modalOpen;
+      this.launcher.hidden=!available;
       document.body.classList.toggle('island-form-active',available&&human);
       document.body.classList.toggle('island-form-fighting',available&&state.fighting);
       this.dock.hidden=!human||this.modalOpen;this.board.hidden=!state.fighting||this.modalOpen;
-      document.body.classList.toggle('island-form-exploring',available&&!human&&!state.fighting);
-      this.party.hidden=!available||this.modalOpen||(human&&!state.fighting);
+      document.body.classList.toggle('island-form-exploring',exploring&&!human&&!state.fighting);
+      this.party.hidden=!exploring||this.modalOpen||(human&&!state.fighting);
       this.playerVital.hidden=this.board.hidden;
       if(this.board.hidden)this.enemyVital.hidden=true;
       this.dash.hidden=!available||human||this.modalOpen;
       this.jump.hidden=!available||this.modalOpen;this.pad.hidden=!available||this.modalOpen;
     }
     if(this.root.hidden||this.modalOpen)return;
-    const changed=form!==this.lastForm,now=performance.now();if(!changed&&now-this.lastHudPaint<70)return;
+    const changed=form!==this.lastForm,now=performance.now();
+    if(changed){this.cancelPress();releaseInputs();}
+    feedback(this.launcher,{charge:this.hold?(now-this.holdStart)/250:0});
+    if(state.jump)jumpFeedback(this.jump,state.jump);
+    if(!human&&state.dash)feedback(this.dash,state.dash);
+    if(!human&&!changed&&!lifeChanged&&now-this.lastHudPaint<50)return;
     this.lastForm=form;this.lastHudPaint=now;
     if(human){
-      const summary=names[form]+(state.resource?'　'+state.resource:'');
-      showZh(this.resource,summary);
-      for(const [action,{b,name,cd}] of this.buttons){
+      this.resource.parentElement!.hidden=!state.resource;
+      showZh(this.resource,state.resource??'');
+      for(const [action,b] of this.buttons){
+        const slot=action==='E'||action==='R'||action==='Q'?action:undefined;
+        const owner=slot?state.owners?.[slot]??form:form;
         const label=state.labels?.[action]??skills[form][action];
-        if(name.dataset.zh!==label){name.dataset.zh=label;name.textContent=label;b.setAttribute('aria-label',label+'（'+keys[action]+'）'+(action==='light'?'，长按重击':''));}
-        const seconds=state.cooldowns?.[action]??0;
-        const cool=seconds>.05?seconds.toFixed(1)+'s':'';
-        if(cd.textContent!==cool)cd.textContent=cool;
-        if(b.disabled!==!!cool)b.disabled=!!cool;
+        const key=action==='light'?'LMB':action==='dodge'?'RMB':keys[action];
+        setAction(b,action==='light'?'attack':action,action==='dodge'?'dodge':'attack',key,
+          action==='light'?tx(label)+' · '+tx(L('按住重击','Hold for heavy strike')):label);
+        paint(b,equippedArt(owner,action,label));
+        const heavy=action==='light'&&this.press?.heavy;
+        const seconds=state.cooldowns?.[heavy?'heavy':action]??0;
+        const duration=slot?state.durations?.[slot]:action==='dodge'?moveFor(form,'dodge').cd:undefined;
+        feedback(b,{cooldown:seconds,duration,charge:action==='light'&&this.press?(now-this.press.at)/320:0});
+        b.disabled=seconds>.01&&action!=='light';
       }
     }
     const id=state.element??1;
@@ -425,7 +472,8 @@ export class FormControls {
       });
     }
     if(state.fighting){
-      this.vital(this.playerName,this.playerBar,elements[id].name+'系 · '+(form==='slime'?profiles[id].role:names[form]),state.health,state.maxHealth);
+      bindVital(this.playerVital,id,form);
+      this.vital(this.playerName,this.playerBar,form==='slime'?elements[id].name+'系':names[form],state.health,state.maxHealth);
       const cue=tiers[state.tier??'normal'].label+(state.cast?' · '+state.cast:'');
       showZh(this.cast,cue);
       this.vital(this.enemyName,this.enemyBar,state.opponent?names[state.opponent]:'对手',state.foeHealth,state.foeMaxHealth);
@@ -444,6 +492,7 @@ export class FormControls {
     const caption=name+'　'+Math.ceil(Math.max(0,hp??0))+' / '+Math.ceil(max??0);
     showZh(label,caption);
     const limit=Math.max(1,max??1),value=Math.max(0,hp??0);
+    bar.parentElement!.classList.toggle('critical',value<limit*.26);
     if(bar.max!==limit)bar.max=limit;if(bar.value!==value)bar.value=value;
   }
   invite(id:FighterId,rewardAvailable:boolean){this.panel={kind:'invite',id,reward:rewardAvailable};this.help=false;this.drawPanel();}
@@ -464,6 +513,7 @@ export class FormControls {
     this.modal.classList.toggle('outfit',!!this.editor&&!this.help);
     if(this.help){
       title.textContent='寻访与幻形';
+      body.append(node('p','',tx(L('水 Q 定住对手 2.5 秒，切元素也能攒 4 滴，时间到或再按水 Q 引爆。','Water Q stops a foe for 2.5 s. Build up to 4 drops across elements. Tap Water Q again to burst early.'))));
       for(const c of islandFormsGuide.cards){body.append(node('h3','',c.title),node('p','',c.summary));}
       foot.append(button('返回',()=>this.back()));
     }else if(this.editor){

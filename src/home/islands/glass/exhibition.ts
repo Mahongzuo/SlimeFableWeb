@@ -1,3 +1,4 @@
+import {mobile} from '../../../game/mobile';
 import * as T from 'three';
 import type {Build} from './build';
 import {palaceSurfaces} from './surfaces';
@@ -66,7 +67,7 @@ export function assemble(data:ArrayBuffer,b:Build,materials:{enamel:T.Material;g
         let visible=0;
         for(let i=0;i<count;i++){
           const a=copies[i*5],c=copies[i*5+2];
-          const near=Math.hypot(a-x,c-z)<(detail===1?83:102)*(q<.45?.67:1)+6*Math.sin(a*.25+c);
+          const near=Math.hypot(a-x,c-z)<(detail===1?83:102)*(mobile?.36:q<.45?.67:1)+6*Math.sin(a*.25+c);
           if(near===(detail===3))continue;
           mesh.instanceMatrix.array.set(matrices.subarray(16*i,16*i+16),visible++*16);
         }
@@ -186,6 +187,9 @@ function waterworks(b:Build){
 }
 export function mountPalace(b:Build){
   musicians(b);
+  const state=b.root.userData;
+  state.palaceReady=false;
+  state.palaceLightReady=false;
   const control=new AbortController(),clock={value:0};
   const surfaces=palaceSurfaces(clock,b.daylight,cues(b.ctx).lantern);
   const ground=b.root.getObjectByName('Palace grounds') as T.Mesh<T.BufferGeometry,T.Material>;
@@ -198,12 +202,16 @@ export function mountPalace(b:Build){
   });
   readPack(control.signal,'palace-light.gz').then(data=>{
     if(!control.signal.aborted)lightPalace(b,surfaces.volume,surfaces.shadows,data);
-  }).catch(e=>{if(!control.signal.aborted)console.warn(e);});
+  }).catch(e=>{if(!control.signal.aborted)console.warn(e);}).finally(()=>{
+    if(!control.signal.aborted)state.palaceLightReady=true;
+  });
   readPack(control.signal).catch(error=>{
     if(control.signal.aborted)throw error;
     return readPack(control.signal);
   }).then(data=>{
     if(control.signal.aborted)return;
     assemble(data,b,surfaces);waterworks(b);
-  }).catch(error=>{if(!control.signal.aborted)console.error(error);});
+  }).catch(error=>{if(!control.signal.aborted)console.error(error);}).finally(()=>{
+    if(!control.signal.aborted)state.palaceReady=true;
+  });
 }

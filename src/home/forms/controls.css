@@ -25,18 +25,15 @@
 }
 .form-launch span,.form-jump {font-weight:700}
 .form-launch kbd,.form-skills kbd {font:700 10px/1.4 var(--sans,system-ui);color:#675e51}
-.form-dock {
-  position:absolute;pointer-events:auto;right:max(18px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
-  display:grid;gap:5px;padding:8px 10px;border-radius:16px 18px 15px 14px;
+.form-controls .form-dock:not([hidden]),.form-skills {display:contents}
+.form-dock-title:not([hidden]){
+ position:fixed;bottom:calc(var(--mist-bottom) + 183px);right:var(--mist-right);
+ background:#fff6dc;color:#38473f;border:1px solid #9b7853;padding:4px 10px;
+ border-radius:4px 9px 6px 10px;font-weight:700;font-size:13px
 }
-.form-dock-title {font-size:12px;font-weight:700;color:var(--form-green)}
-.form-skills {display:flex;gap:4px}
-.form-skills button {position:relative;display:grid;align-content:center;gap:2px;min-width:45px;min-height:42px;padding:4px 7px;
-  touch-action:manipulation;background:#fffcf6;border:1px solid #a59e8c;border-radius:7px 9px 8px 6px;}
-.form-skills b {font:700 12px/1.3 var(--serif,serif);white-space:nowrap}
-.form-skills [data-form-action="Q"] {background:#e4eee3;border-color:#67998a}
-.form-skills button:disabled {cursor:default}
-.form-skills small:not(:empty) {position:absolute;inset:0;display:grid;place-content:center;background:#263d39c9;color:white;font-size:13px;font-weight:bold;border-radius:inherit}
+@media (max-width:700px),(max-width:1100px) and (pointer:coarse){
+ .form-dock-title:not([hidden]){bottom:calc(var(--mist-bottom) + 164px);right:calc(var(--mist-right) + 72px)}
+}
 .form-board {
   pointer-events:auto;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));
   display:flex;align-items:center;gap:7px;padding:5px 7px;
@@ -46,7 +43,7 @@
   font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #152a2b,0 0 4px #132724,0 0 2px #172a2b;pointer-events:none}
 .form-vital-player {--vital-fill:linear-gradient(90deg,#44b888,#a0edac);left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
   transform:translateX(-50%);width:clamp(190px,20vw,300px)}
-.form-vital-enemy {--vital-fill:linear-gradient(90deg,#c44c4d,#ff9680);width:clamp(98px,8vw,116px);white-space:nowrap;
+.form-vital-enemy {--vital-fill:linear-gradient(90deg,#c44c4d,#ff9680);width:clamp(136px,11vw,176px);grid-template-columns:minmax(0,1fr);white-space:nowrap;
   transform:translate(-50%,-100%);gap:2px;font-size:11px}
 .form-vital progress {appearance:none;display:block;width:100%;height:8px;overflow:hidden;border-radius:8px;border:1px solid #faf8e5b5;
   background:#182728cf;box-shadow:0 1px 3px #152522b3}
@@ -136,9 +133,7 @@ body.island-form-fighting #game-ui .hud-buttons,body.ui-immersive .form-controls
   .form-stick {display:block}
   body:has(#orchard-ui:not([hidden])):not(.island-form-fighting) .form-stick {display:none}
   .form-launch {bottom:calc(137px + env(safe-area-inset-bottom));min-width:72px}
-  .form-launch kbd,.form-skills kbd {display:none}
   .form-jump {display:block;right:max(16px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));min-width:48px;min-height:40px}
-  .form-skills button {min-height:42px;min-width:42px}
 }
 @media (max-width:1100px), (any-pointer:coarse) {
   .form-vital-player {bottom:calc(6px + env(safe-area-inset-bottom));width:clamp(155px,43vw,244px)}
@@ -151,8 +146,6 @@ body.island-form-fighting #game-ui .hud-buttons,body.ui-immersive .form-controls
   .island-form-fighting .form-launch {bottom:calc(207px + env(safe-area-inset-bottom))}
 }
 @media(max-width:650px) {
-  .form-dock {right:max(5px,env(safe-area-inset-right));bottom:max(5px,env(safe-area-inset-bottom));padding:5px 6px;gap:3px}
-  .form-skills {gap:3px}.form-skills button {padding:3px 4px}.form-skills b {font-size:11px}
   .form-board {gap:5px;max-width:98vw;top:max(5px,env(safe-area-inset-top));padding:6px}
   .form-board button {font-size:11px;padding:5px}
   .form-dialog-head,.form-dialog-foot {padding:10px 13px}
@@ -167,51 +160,9 @@ body.island-form-fighting #game-ui .hud-buttons,body.ui-immersive .form-controls
 .form-tiers {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 12px}
 .form-tiers button {padding:9px 0;border-radius:10px;border:1px solid #b5b7a4;background:#fffaf0}
 .form-tiers button[aria-pressed=true] {background:#235b52;color:#fffde9;border-color:#1d5348}
-.form-cast {justify-self:center;background:#1d2336d9;padding:2px 7px;border-radius:7px;color:#fff1ba}
+.form-cast {justify-self:center;max-width:100%;white-space:normal;overflow-wrap:anywhere;background:#f6dfb6;padding:2px 7px;border-radius:7px;color:#763626}
 
 :is(.island-form-fighting,.island-form-exploring) #game-ui .slime-hud .element-stack {display:none}
-.form-party {
-  --size:clamp(44px,7.8dvh,62px);
-  position:absolute;left:max(21px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);
-  display:grid;gap:9px;pointer-events:auto;
-}
-.form-party button {
-  position:relative;display:grid;justify-items:center;gap:3px;padding:0;border:0;background:none;
-  width:var(--size);touch-action:manipulation;filter:drop-shadow(0 2px 2px #0c1d275e);
-}
-.form-member-face {
-  width:var(--size);height:var(--size);border:2px solid #fff6d9ca;border-radius:38%;
-  background-color:#162c39cf;background-image:url('/forms/slime-party.webp');
-  background-size:300% 200%;background-repeat:no-repeat;
-  box-shadow:inset 0 0 12px #10192788,0 0 0 1px #18272b99;
-}
-.form-party kbd {
-  position:absolute;left:-5px;top:0;min-width:17px;padding:1px 3px;
-  color:#302923;background:#fff8e6;border:1px solid #665c49;border-radius:5px;font:700 11px/14px system-ui;
-}
-.form-member-bar {
-  width:92%;height:6px;border-radius:6px;overflow:hidden;
-  border:1px solid #fff4d7ad;background:#14212ded;
-}
-.form-member-bar i {display:block;height:100%;background:#8be6a1;transform-origin:left;transition:transform .16s}
-.form-party .critical i {background:#ff805c}
-.form-party [aria-pressed=true] .form-member-face {
-  border-color:#ffda78;box-shadow:0 0 0 2px #fff5ce,0 0 12px #ffd465aa;background-color:#73572c;
-}
-.form-party [aria-pressed=true]::after {
-  content:'';position:absolute;left:calc(100% + 6px);top:36%;border:6px solid transparent;border-right:9px solid #ffe396;
-}
-.form-party .cooling .form-member-face {opacity:.72}
-.form-party button:disabled {cursor:default}
-.form-party .fallen {filter:grayscale(1);opacity:.72}
-.form-party .fallen::after {
-  content:'×';position:absolute;inset:0 0 9px;display:grid;place-items:center;
-  border-radius:38%;background:#1b202988;color:white;font:400 32px/1 system-ui;
-}
-@media (any-pointer:coarse) {
-  .form-party kbd {display:none}
-  .form-party {--size:46px;left:max(12px,env(safe-area-inset-left));top:8%;transform:none;gap:6px}
-}
 @media (max-height:660px) {
   .form-party {--size:40px;grid-template-columns:repeat(2,1fr);gap:6px 18px;top:max(14px,env(safe-area-inset-top));transform:none}
   .island-form-fighting .form-stick {bottom:max(30px,env(safe-area-inset-bottom))}
@@ -256,39 +207,6 @@ body.island-form-fighting #game-ui .hud-buttons,body.ui-immersive .form-controls
   .form-wheel .form-equip {padding:6px 18px}
   .form-dialog.outfit {max-height:97dvh}
 }
-@media(any-pointer:coarse){
-  .form-controls .form-dash {right:80px}
-  .island-form-active .form-dock,:is(.island-form-fighting,.island-form-exploring) #game-ui .slime-hud .skills-dock {
-    position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--action-bottom,44px) + env(safe-area-inset-bottom));
-    background:none;border:0;box-shadow:none;padding:0;pointer-events:none;width:186px;height:164px
-  }
-  .island-form-active .form-dock-title,:is(.island-form-fighting,.island-form-exploring) #game-ui .slime-hud .sk-role {
-    position:absolute;right:0;bottom:169px;width:max-content;padding:3px 8px;background:#193e3bd9;color:#fff9e8;border-radius:12px;font-size:11px
-  }
-  .island-form-active .form-skills button,:is(.island-form-fighting,.island-form-exploring) #game-ui .slime-hud .sk-btn,
-  .island-form-active .form-controls .form-jump,:is(.island-form-fighting,.island-form-exploring) .form-controls .form-jump {
-    position:absolute;pointer-events:auto;width:56px;height:51px;min-width:0;min-height:0;padding:2px;border-radius:17px;
-    background:#fff7e8f5;color:#244e48;border:1px solid #a18c6d;box-shadow:0 2px 6px #18392d55
-  }
-  .island-form-active .form-controls .form-jump,:is(.island-form-fighting,.island-form-exploring) .form-controls .form-jump {
-    right:max(12px,env(safe-area-inset-right));bottom:calc(var(--action-bottom,44px) + env(safe-area-inset-bottom))
-  }
-  .island-form-active .form-skills [data-form-action=light],:is(.island-form-fighting,.island-form-exploring) #game-ui .slime-hud .channel-btn {right:63px;bottom:0;height:60px;width:60px;border-radius:50%}
-  .island-form-active .form-skills [data-form-action=dodge] {right:130px;bottom:0}
-  :is(.island-form-fighting,.island-form-exploring) .form-controls .form-dash {right:calc(130px + max(12px,env(safe-area-inset-right)))}
-  .island-form-active .form-skills [data-form-action=E],:is(.island-form-fighting,.island-form-exploring) #game-ui .slime-hud [data-skill=E] {right:0;bottom:60px}
-  .island-form-active .form-skills [data-form-action=R],:is(.island-form-fighting,.island-form-exploring) #game-ui .slime-hud [data-skill=R] {right:130px;bottom:60px}
-  .island-form-active .form-skills [data-form-action=Q],:is(.island-form-fighting,.island-form-exploring) #game-ui .slime-hud [data-skill=Q] {right:65px;bottom:103px;background:#d9efe2;border:2px solid #578575}
-  .island-form-active .form-controls .form-launch,:is(.island-form-fighting,.island-form-exploring) .form-controls .form-launch {bottom:calc(var(--action-bottom,44px) + 122px + env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));min-width:48px;padding:5px}
-  .island-form-active .form-launch svg,:is(.island-form-fighting,.island-form-exploring) .form-launch svg {display:none}
-  :is(.island-form-fighting,.island-form-exploring) #game-ui .slime-hud .sk-name {font-size:10px}
-  :is(.island-form-fighting,.island-form-exploring) #game-ui .slime-hud .sk-ico svg {width:16px;height:16px}
-  .island-form-active .form-skills b {font-size:11px}
-}
-
-@media(any-pointer:coarse){
-  .form-skills [data-form-action=light] kbd {display:block;order:2;font-size:9px}
-}
 @media(max-height:450px){
   .outfit .form-dialog-body {padding-top:5px}
   .outfit-profile,.outfit-slots,.outfit-sources {margin-bottom:6px}
@@ -331,7 +249,7 @@ body.island-form-fighting #game-ui .hud-buttons,body.ui-immersive .form-controls
   .island-form-exploring .history-map-hud {top:70px;right:128px}
   .island-form-exploring .hm-mini {width:68px;height:68px}
   .island-form-exploring #game-ui .hud-buttons .key {display:none}
-  .island-form-exploring #game-ui .slime-hud .sk-role {display:none}
+
 }
 @media(max-height:660px) and (orientation:portrait) {
   .island-form-exploring #game-ui .hud-day {left:10px}

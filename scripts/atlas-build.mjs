@@ -11,6 +11,28 @@ function replace(s, a, b) {
   if (!s.includes(a)) throw Error('Upstream changed: ' + a);
   return s.replace(a, () => b);
 }
+// Apply only to the mounted phone volume. Keep map data, height samples,
+// landmarks and interaction distances identical to desktop.
+function mobileVolume(name, source) {
+  if(name==='terrain.js'){
+    source=replace(source,'Math.min(18, (navigator.hardwareConcurrency','Math.min(window.mobileScale?3:18, (navigator.hardwareConcurrency');
+  }
+  if(name==='vegetation.js'){
+    source=replace(source,'const ranges = sp.tiny ?',`const ranges = window.mobileScale
+      ? sp.tiny ? [[0,24,24,1],[24,74,48,0]]
+        : sp.small ? [[0,22,24,1],[22,65,48,0],[65,175,80,0]]
+        : [[0,36,32,3],[36,115,64,2],[115,480,128,0]]
+      : sp.tiny ?`);
+    source=replace(source,'keep: i === 0 ? 60 : 0','keep: i === 0 ? (window.mobileScale?14:60) : 0');
+  }
+  if(name==='grass.js'){
+    source=replace(source,'const rings = [',`const rings = window.mobileScale ? [
+      ring(.43, 18, 4, 2, [-2,-1,12,17], 1),
+      ring(.88, 48, 2, 1, [12,17,32,46], 2)
+    ] : [`);
+  }
+  return source;
+}
 export async function volume(n) {
   const map = dir + '/maps/vol' + n,
     plugins = [
@@ -24,9 +46,10 @@ export async function volume(n) {
               : name === 'palace.js' ? adaptRails(a.path.replaceAll('\\','/'), source, replace) : source, loader:'js'};
           });
           b.onLoad({filter:/[\\/](?:render[\\/](?:uniforms|props|foliage)|world[\\/](?:sky|vegetation|grass|instances)|terrain[\\/]terrain)\.js$/},a=>({
-            contents:adaptClimate(path.basename(a.path),fs.readFileSync(a.path,'utf8').replaceAll('\r',''),replace),loader:'js'
+            contents:mobileVolume(path.basename(a.path),adaptClimate(path.basename(a.path),fs.readFileSync(a.path,'utf8').replaceAll('\r',''),replace)),loader:'js'
           }));
           couture(b,n,replace);
+          b.onResolve({filter:/^@atlas-meadow$/},()=>({path:path.resolve('src/home/foliage/meadow-lod.js')}));
           b.onResolve({filter:/^@atlas-rails$/},()=>({path:path.resolve('scripts/atlas-rails.mjs')}));
           b.onLoad({filter:/[\\/](?:countries[\\/]iceland|vol2[\\/]countries[\\/]italy|vol3[\\/]palace|vol4[\\/]paths|vol5[\\/]districts)\.js$/}, a=>({
             contents:adaptRails(a.path.replaceAll('\\','/'),fs.readFileSync(a.path,'utf8').replaceAll('\r',''),replace),
@@ -317,17 +340,23 @@ export async function volume(n) {
     'const refresh = !AMERICA || RENDER',
     "const refresh = (!AMERICA && !params.has('balanced')) || RENDER",
   );
+  main = replace(main,'new Shadows(renderer, { reversed })',
+    "new Shadows(renderer, params.has('mobile')?{reversed,size:512,farSize:512}:{reversed})");
+  main = replace(main, 'const dpr = RENDER ? 1', 'const dpr = window.mobileScale ? window.mobileScale() : RENDER ? 1');
+  main = replace(main, 'function drawFrame(t) {', `let shadowTick=0;
+function drawFrame(t) {
+  if(window.mobileScale && size.w!==Math.round(window.innerWidth*window.mobileScale()))resize();`);
   main = replace(main, 'samples: 4', "samples: params.has('balanced')?0:4");
 
   main = replace(
     main,
     'pipeline.setSize(outW, outH, ss);',
-    "pipeline.setSize(outW, outH, params.has('balanced')?.85:ss);",
+    "pipeline.setSize(outW, outH, window.mobileScale?1:params.has('balanced')?.85:ss);",
   );
   main = replace(
     main,
     'world.shadows.render(scene, camera, groundDist, {updateFar:refresh});',
-    'window.stage?.beforeShadow?.();\n  world.shadows.render(scene, camera, groundDist, {updateFar:refresh});',
+    'window.stage?.beforeShadow?.();\n  if(!window.mobileScale||refresh||shadowTick++%3===0)world.shadows.render(scene, camera, groundDist, {updateFar:refresh});',
   );
   main = replace(
     main,
@@ -352,9 +381,9 @@ export async function volume(n) {
     fs.readFileSync(dir + '/page.html', 'utf8').replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '') +
     '<style>body>*:not(#c){display:none!important}#c{width:100vw;height:100vh}</style>';
   return (
-    'export async function mount(frame,balanced){await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc=' +
+    'export async function mount(frame,balanced,mobileScale=null){await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc=' +
     JSON.stringify(html) +
-    '});const window=frame.contentWindow,document=window.document,location={search:balanced?"?balanced":""},Worker=window.Worker;' +
+    '});const window=frame.contentWindow,document=window.document,location={search:mobileScale?"?balanced&mobile":balanced?"?balanced":""},Worker=window.Worker;window.mobileScale=mobileScale;' +
     js +
     ';await window.ready;return window.stage}'
   );

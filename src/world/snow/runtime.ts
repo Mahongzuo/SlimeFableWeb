@@ -3,7 +3,7 @@ import type { SlimeCharacter } from '../../slime/character';
 import type {CollisionWorld} from '../../slime/world';
 import type { Deposit } from '../../slime/contact';
 import type { Preset } from '../../game/graphics';
-import {SIZE,clamp,key,snowAt,sweep,imprint,recover,fresh,type SnowField,type Track,type Tile} from './field';
+import {SIZE,clamp,key,pawPrint,snowAt,sweep,imprint,recover,fresh,type SnowField,type Track,type Tile} from './field';
 import {substrate,type District} from './ground';
 import {snowGround,prepareGround} from './receivers';
 import {detail,SnowSurface} from './surface';
@@ -21,7 +21,42 @@ function sampler(w:CollisionWorld,x:number,z:number){
       return Math.abs(b.max[0]+b.min[0]-2*x)<r&&Math.abs(b.max[2]+b.min[2]-2*z)<r;
     })});
 }
+export type AnimalSnow=Pick<SnowRuntime,'depth'|'footstep'>;
+type Footfall={x:number;z:number;side:number;time:number};
 export class SnowRuntime{
+  private feet=new WeakMap<object,Footfall>();
+  depth(x:number,z:number,bare:number){
+    if(!this.field.cover)return 0;
+    const eye=this.surface!.eye.value;
+    const fade=clamp((eye.z-Math.hypot(x-eye.x,z-eye.y))/3);
+    return fade*fade*(3-2*fade)*snowAt(this.field,x,z,bare);
+  }
+  // Sample only actual landings. Track distance per actor, never per rendered frame.
+  footstep(actor:object,x:number,z:number,size:number){
+    if(!this.field.cover)return;
+    const eye=this.surface!.eye.value;
+    if(Math.hypot(x-eye.x,z-eye.y)>Math.min(11,eye.z-3))return;
+    const previous=this.feet.get(actor);
+    const dx=x-(previous?.x??x),dz=z-(previous?.z??z),travel=Math.hypot(dx,dz);
+    if(!previous||travel>1.5||this.t-previous.time>1.5){
+      this.feet.set(actor,{x,z,time:this.t,side:1});return;
+    }
+    previous.time=this.t;
+    if(travel<Math.max(.16,Math.min(.52,size*.39)))return;
+    previous.x=x;previous.z=z;previous.side*=-1;
+    const ux=dx/travel,uz=dz/travel;
+    const r=Math.max(.047,Math.min(.112,size*.105)),offset=previous.side*r*1.35;
+    const px=x+uz*offset,pz=z-ux*offset,reach=r*1.3;
+    for(let i=Math.floor((px-reach)/SIZE);i<=Math.floor((px+reach)/SIZE);i++){
+      for(let j=Math.floor((pz-reach)/SIZE);j<=Math.floor((pz+reach)/SIZE);j++){
+        const id=key(i,j),tile=this.field.tiles.get(id);
+        if(!tile)continue;
+        const track=this.tracks.get(id)??fresh();
+        if(!pawPrint(tile,track,px,pz,ux,uz,r,this.t))continue;
+        this.tracks.set(id,track);tile.pressure=track.pressure;this.dirty.add(id);
+      }
+    }
+  }
   readonly field:SnowField={cover:0,tiles:new Map()};
   private surface?:SnowSurface;
   private tracks=new Map<number,Track>();
@@ -52,6 +87,7 @@ export class SnowRuntime{
   invalidate(){this.invalidateBase=true;}
   private clearTiles(){
     for(const id of this.field.tiles.keys())this.surface?.release(id);
+    this.feet=new WeakMap();
     this.field.tiles.clear();this.dirty.clear();this.missing=[];this.origin='';this.view=undefined;
     this.reset=true;this.invalidateBase=false;
   }

@@ -1,7 +1,7 @@
 import './build-studio.css';
 import {L,tx} from '../i18n/locale';
 import {handIcon, iconFromLegacy} from './hand-icons';
-import {brushPanel, escapeStudioText, expansionPanel, inspector, libraryCategories, libraryResults, paintLayoutPreview, type StudioUIState} from './build-studio';
+import {brushPanel, buildHintBar, escapeStudioText, expansionPanel, inspector, libraryCategories, libraryResults, paintLayoutPreview, type StudioUIState} from './build-studio';
 import {STUDIO_BRUSHES} from '../home/studio/terrain';
 import type {BuildTool} from '../home/builder';
 import {HOME_PRESETS} from '../home/build-catalog';
@@ -106,6 +106,9 @@ export class BuildUI {
   private shopOpen = false;
   private shopCat: ShopTab = 'all';
   private lastLife: LifeData | null = null;
+  private hintsOn = true;
+  private hintSignature = '';
+  private hintsEl: HTMLElement;
   private state: BuildUIState = {
     selectedId: '',
     demolish: false,
@@ -130,10 +133,21 @@ export class BuildUI {
   constructor(private h: BuildUIHandlers) {
     this.root = document.createElement('div');
     this.root.id = 'build-ui';
-    this.root.innerHTML = `<div class="build-dock card grain hidden"></div><div class="seed-shop-wrap hidden"></div>`;
+    this.root.innerHTML = `<div class="build-dock card grain hidden"></div><div class="seed-shop-wrap hidden"></div><div class="build-hint-slot"></div>`;
     document.body.appendChild(this.root);
     this.dock = this.root.querySelector('.build-dock')!;
     this.shopEl = this.root.querySelector('.seed-shop-wrap')!;
+    this.hintsEl = this.root.querySelector('.build-hint-slot')!;
+    try { this.hintsOn = localStorage.getItem('slimefable.build-hints.v1') !== '0'; } catch { /* Storage is optional. */ }
+    this.hintsEl.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-hints]');
+      if (!btn) return;
+      this.hintsOn = btn.dataset.hints === 'show';
+      try { localStorage.setItem('slimefable.build-hints.v1', this.hintsOn ? '1' : '0'); } catch { /* Storage is optional. */ }
+      this.hintSignature = '';
+      this.renderHints();
+    });
+    new MutationObserver(() => this.renderHints()).observe(this.root, {childList: true});
 
     this.dock.addEventListener('input', e => {
       const target=e.target as HTMLInputElement;
@@ -251,6 +265,25 @@ export class BuildUI {
     }
     this.dock.classList.toggle('hidden', !on);
     if (on) this.render();
+    else this.renderHints();
+  }
+
+  private renderHints() {
+    const workshop = !!this.root.querySelector('.house-workshop');
+    const visible = this.open && !this.shopOpen;
+    const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    const selected = this.state.studio?.selection;
+    const signature = [visible, this.hintsOn, this.tab, !!this.state.demolish, workshop, touch, selected?.id ?? '', selected?.itemId ?? '', selected?.house ? 1 : 0, this.state.studio?.selectedStroke ? 1 : 0].join('|');
+    if (signature === this.hintSignature) return;
+    this.hintSignature = signature;
+    this.hintsEl.innerHTML = visible ? buildHintBar({
+      tab: this.tab,
+      demolish: this.state.demolish,
+      workshop,
+      touch,
+      selection: selected,
+      stroke: !!this.state.studio?.selectedStroke,
+    }, this.hintsOn) : '';
   }
 
   private libraryCards() {
@@ -281,6 +314,7 @@ export class BuildUI {
     this.dock.classList.toggle('folded', this.collapsed);
     if (this.collapsed) {
       this.dock.innerHTML = '<button class="btn" data-act="collapse">展开建造</button><button class="btn small" data-studio="help">帮助</button><button class="btn small" data-act="exit">完成</button>';
+      this.renderHints();
       return;
     }
 
@@ -411,6 +445,7 @@ export class BuildUI {
     const results=this.dock.querySelector('.studio-results');
     if(results)results.scrollTop=resultsScroll;
     this.dock.scrollTop=dockScroll;
+    this.renderHints();
   }
 
   setStatus(reason: string) {
@@ -467,6 +502,7 @@ export class BuildUI {
       </div></div>`;
     };
     draw();
+    this.renderHints();
     this.shopEl.onclick = (e: Event) => {
       if ((e.target as HTMLElement).classList.contains('overlay')) { this.closeSeedShop(); onClose(); return; }
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-buy],[data-sapling],[data-sclose],[data-scat],[data-shop-help]');
@@ -524,6 +560,7 @@ export class BuildUI {
       }).join('')}</div>
     </div></div>`;
 
+    this.renderHints();
     this.shopEl.onclick = (e: Event) => {
       if ((e.target as HTMLElement).classList.contains('overlay')) { this.closeSeedShop(); onClose(); return; }
       if(shop&&(e.target as HTMLElement).closest('[data-shop]')){this.closeSeedShop();shop();return;}
@@ -548,5 +585,7 @@ export class BuildUI {
     this.shopOpen = false;
     this.shopEl.classList.add('hidden');
     this.shopEl.innerHTML = '';
+    this.hintSignature = '';
+    this.renderHints();
   }
 }

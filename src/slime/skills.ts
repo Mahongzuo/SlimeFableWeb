@@ -3,6 +3,7 @@
  * Pure simulation logic (zero Three.js imports) so combat levels & unit tests share identical rules.
  */
 
+import {TIDE} from './tide';
 export type SkillSlot = 'E' | 'R' | 'Q';
 
 export type SkillArchetype =
@@ -191,7 +192,7 @@ export const LEGACY_SKILL_KITS: readonly Record<SkillSlot, SkillDef>[] = [
 const [water, wind, fire, volt, dark, stone] = LEGACY_SKILL_KITS;
 export const SKILL_KITS: readonly Record<SkillSlot, SkillDef>[] = [
   {...water, Q: {...water.Q, name:'凝时回澜', shortName:'凝时', icon:'⌛', archetype:'time_stop',
-    duration:2.5, desc:'凝住身边的魔法现场；再按住 Q 倒放近六秒的野外变化，松手定格，再点 Q 恢复。战斗中定住近处敌人。'}},
+    duration:TIDE.duration, desc:'探索时凝住环境，长按回溯。战斗时定住敌人 2.5 秒，切换元素也能攒满四滴，自动爆发或再按水 Q 引爆。'}},
   {...wind, R: {...wind.Q, slot:'R', cooldown:9, damage:26, energyCost:0, energyGain:24,
     desc:'三道岚刃呈扇形飞出再折返，沿两段路径切过目标。'},
     Q: {...wind.R, slot:'Q', name:'天穹龙卷', shortName:'龙卷', archetype:'twister', cooldown:15, damage:50,
@@ -215,7 +216,7 @@ export function aimedSkillKit(home:boolean):readonly Record<SkillSlot,SkillDef>[
   const [water,wind,fire,volt,dark,stone]=SKILL_KITS;
   return [
     {...water,R:{...water.R,range:10,desc:'在瞄准点涌出一圈水墙，命中附近目标并挂水。'},
-      Q:home?water.Q:{...water.Q,range:10,desc:'在瞄准区域短暂凝住敌人。'}},
+      Q:home?water.Q:{...water.Q,range:TIDE.range,damage:TIDE.opening,desc:'定住敌人 2.5 秒，连击积攒至多四滴，切换元素仍有效。再按水 Q 提前引爆。'}},
     wind,
     {...fire,R:{...fire.R,range:11,desc:'在瞄准点升起火柱，熔岩弹覆盖周围。'},Q:{...fire.Q,range:12}},
     volt,
@@ -301,6 +302,7 @@ export interface SkillHudSlot {
 }
 
 export interface CombatHudSnapshot {
+  tideLeft?:number;
   element: number;
   role: string;
   switchCd: number;
@@ -351,7 +353,7 @@ export class SkillRuntime {
     const def = this.kits[el]?.[slot] ?? this.kits[0][slot];
     const cdLeft = this.getCooldown(el, slot);
     if (cdLeft > 0.01) return {ok: false, reason: 'cd', cdLeft, def};
-    if (def.energyCost > 0 && this.energy + 0.01 < def.energyCost && !this.firstCast?.available(el,slot)) {
+    if (def.energyCost > 0 && this.energy + 0.01 < def.energyCost && !(slot==='Q' && this.firstCast?.available(el,slot))) {
       return {ok: false, reason: 'energy', cdLeft: 0, def};
     }
     return {ok: true, cdLeft: 0, def};
@@ -362,12 +364,12 @@ export class SkillRuntime {
     if (!check.ok) return null;
     const def = check.def;
     // Only after native dispatch, aim and input checks. Recheck disk on spending.
-    if(this.firstCast?.available(el,slot)){
-      if(this.firstCast.spend(el,slot))return def;
-      if(this.energy+.01<def.energyCost)return null;
-    }
+    // Track every native first use, but only a first port burst waives energy.
+    const first = this.firstCast?.available(el,slot) && this.firstCast.spend(el,slot);
+    const cost = first && slot==='Q' ? 0 : def.energyCost;
+    if(this.energy+.01<cost)return null;
     this.cds.set(this.key(el, slot), def.cooldown);
-    if (def.energyCost > 0) this.energy = Math.max(0, this.energy - def.energyCost);
+    if (def.energyCost > 0) this.energy = Math.max(0, this.energy - cost);
     else if (def.energyGain > 0) this.addEnergy(def.energyGain * 0.5);
     return def;
   }
@@ -407,7 +409,7 @@ export class SkillRuntime {
       skills: slots.map(slot => {
         const d = kit[slot];
         const cd = this.getCooldown(el, slot);
-        const trial=!!this.firstCast?.available(el,slot);
+        const trial=slot==='Q' && !!this.firstCast?.available(el,slot);
         const cost=trial?0:d.energyCost;
         return {
           slot,

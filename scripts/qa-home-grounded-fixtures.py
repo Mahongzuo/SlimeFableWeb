@@ -131,27 +131,12 @@ def run(browser, base):
         for(let i=0;i<200&&s.velocity[1]>0;i++)tick();
         return {speed,rise:s.position[1]-bottom,apex:s.position[1]};
       };
-      window.crossRing=i=>{
-        const ring=sc.getObjectByName('park-ring-'+i+'-fx'),{x,y,z}=ring.position,r=ring.rotation.y;
-        const nx=Math.sin(r),nz=Math.cos(r);
-        for(const side of [-1,1]){
-          s.teleport([x+side*nx*.42,y-.26,z+side*nz*.42]);
-          tick();
-        }
-      };
       return landOnCap();
     }""")
     assert jump["speed"] > 40 and jump["rise"] > 23, jump
     page.evaluate("step(3)")
     shot(page, "mushroom-apex")
-    route = page.evaluate("""()=>{
-      crossRing(1);
-      const jump=landOnCap();
-      for(let i=2;i<=8;i++)crossRing(i);
-      return {...jump,record:g.save.data.life.records['park-rings']};
-    }""")
-    assert abs(route["speed"] - 23.5) < .05 and route["record"] > 0, route
-    assert 2.95 < jump["rise"]/route["rise"] < 3.15, (jump,route)
+    assert page.evaluate("!sc.getObjectByName('park-ring-1-fx') && !sc.getObjectByName('park-start-slab')")
     page.evaluate("""()=>{
       let time=a.pipeline.time+10;
       window.walkTick=()=>g.update(time+=1/60,1/60);
@@ -174,7 +159,7 @@ def run(browser, base):
         page.keyboard.up("w")
     assert keyboard_speed > 40, keyboard_speed
     assert not errors, errors
-    results = {"crossbeam":crossbeam,"rock":rock,"signs":signs,"freeJump":jump,"ringJump":route,
+    results = {"crossbeam":crossbeam,"rock":rock,"signs":signs,"freeJump":jump,
         "keyboardLaunchSpeed":keyboard_speed}
     (OUT / "home-grounded-results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(results, ensure_ascii=True), flush=True)

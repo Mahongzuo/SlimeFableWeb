@@ -1,3 +1,4 @@
+import {mobile} from '../game/mobile';
 import {reefMaterial} from '../home/reef-art';
 import coastalFeet from '../home/coast-rock-supports.json';
 import {MarineModels} from '../home/marine-models';
@@ -684,7 +685,7 @@ export class IslandCoastSystem {
 
     if (pebbles.length) {
       // Smooth river-worn flattened beach cobbles (Pine & Parcel look, zero faceted polygons!)
-      const pebGeo = new THREE.SphereGeometry(1, 10, 7);
+      const pebGeo = new THREE.SphereGeometry(1, mobile?6:10, mobile?4:7);
       const pos = pebGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
@@ -695,7 +696,7 @@ export class IslandCoastSystem {
 
       const pm = new THREE.InstancedMesh(pebGeo, this.pebbleMat, pebbles.length);
       pm.name = 'shoreline-pebbles';
-      pm.castShadow = true;
+      pm.castShadow = !mobile;
       pm.receiveShadow = true;
       pm.layers.set(1);
       const pebPalette = [0xcabca5, 0xd8ccb4, 0xb2b0a2, 0xc0b49e, 0x9fa399];
@@ -717,7 +718,7 @@ export class IslandCoastSystem {
     if (reeds.length) {
       const stalkGeo = new THREE.CylinderGeometry(0.015, 0.026, 0.95, 5);
       stalkGeo.translate(0, 0.475, 0);
-      const headGeo = new THREE.CapsuleGeometry(0.036, 0.14, 4, 6);
+      const headGeo = new THREE.CapsuleGeometry(0.036, 0.14, mobile?1:4, mobile?4:6);
       headGeo.translate(0, 0.84, 0);
 
       const sm = new THREE.InstancedMesh(stalkGeo, this.reedMat, reeds.length);

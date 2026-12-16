@@ -530,7 +530,7 @@ function step(rawDelta: number) {
 }
 
 const clock = new T.Clock();
-stage.renderer.setAnimationLoop(() => step(clock.getDelta()));
+stage.setAnimationLoop(() => step(clock.getDelta()));
 
 (window as any).__slime = slime;
 (window as any).__level = {

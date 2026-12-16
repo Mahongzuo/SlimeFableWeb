@@ -138,3 +138,63 @@ body:has(#build-ui .studio-dock:not(.hidden)) #life-ui .coins{visibility:hidden}
 .house-guide::backdrop{background:#15292388}
 @media(max-aspect-ratio:1/1){#build-ui .house-workshop{width:calc(100vw - 12px);max-height:51dvh;left:6px;top:auto;bottom:5px;gap:2px;padding:7px}.house-workshop header strong{font-size:15px}}
 @media(max-height:510px){#build-ui .house-workshop{top:4px;right:4px;max-height:calc(100dvh - 8px);padding:6px;gap:0;font-size:11px}.house-workshop button{padding:2px 5px;min-height:24px}}
+
+/* Shortcut slip: cold-press paper, the same keycaps as the rest of the journal. */
+#build-ui .build-hint-slot{pointer-events:none}
+#build-ui .build-hints,#build-ui .build-hint-show{
+  position:absolute;z-index:16;pointer-events:auto;
+  left:calc(14px + clamp(312px,29vw,386px) + (100% - 14px - clamp(312px,29vw,386px)) / 2);
+  bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);
+}
+#build-ui .build-hints{
+  width:max-content;max-width:min(640px,calc(100% - 14px - clamp(312px,29vw,386px) - 28px));
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:9px 12px 8px;color:var(--ink);
+  background-color:var(--paper,#f8f1e1);
+  background-image:var(--wc-paper-grain,none),radial-gradient(ellipse at 12% 0%,rgba(255,252,244,.8),transparent 58%),linear-gradient(180deg,rgba(255,251,241,.94),rgba(239,228,204,.9));
+  background-size:180px 180px,100% 100%,100% 100%;
+  border:1.6px solid rgba(58,46,37,.5);
+  border-radius:14px 16px 13px 15px;
+  box-shadow:var(--shadow-soft,0 3px 10px rgba(58,46,37,.11)),inset 0 0 16px rgba(173,142,98,.14);
+}
+#build-ui .build-hints::before{
+  content:"";position:absolute;left:22px;top:-7px;width:46px;height:13px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(235,194,112,.72),rgba(216,164,69,.48));
+  transform:rotate(-2.5deg);box-shadow:0 1px 2px rgba(58,46,37,.12);
+}
+#build-ui .build-hint-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 9px}
+#build-ui .build-hint-chip{display:inline-flex;align-items:center;gap:3px;color:var(--ink-2,#665647);font:700 12px/1 var(--sans)}
+#build-ui .build-hint-chip .key{min-width:18px;height:20px;padding:0 5px;font-size:11px}
+#build-ui .build-hint-chip em{margin-left:2px;color:var(--ink);font:800 12.5px/1 var(--serif);font-style:normal}
+#build-ui .build-hints p{margin:0;max-width:62ch;text-align:center;color:var(--ink-2,#665647);font:600 12.5px/1.45 var(--sans)}
+#build-ui .build-hint-touch{color:var(--sea-deep,#2a6660)}
+#build-ui .build-hint-hide,#build-ui .build-hint-show{
+  border:1.3px solid rgba(91,74,58,.48);border-radius:8px 10px 9px 7px;
+  background:linear-gradient(180deg,#fffcf4,#efe2c7);color:var(--ink);
+  font:800 12px/1 var(--serif);padding:5px 9px;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+#build-ui .build-hint-hide:hover,#build-ui .build-hint-show:hover{background:#fffdf8}
+#build-ui .build-hints button:focus-visible,#build-ui .build-hint-show:focus-visible{outline:2px solid var(--sea,#4c948c);outline-offset:1px}
+#build-ui:has(.build-dock.folded) .build-hints,
+#build-ui:has(.build-dock.folded) .build-hint-show,
+#build-ui:has(.house-workshop) .build-hints,
+#build-ui:has(.house-workshop) .build-hint-show,
+#build-ui:has(.studio-map-open) .build-hints,
+#build-ui:has(.studio-map-open) .build-hint-show{left:50%;max-width:min(680px,calc(100% - 28px))}
+#build-ui:has(.build-hints) .build-dock.studio-map-open{max-height:calc(100dvh - 132px)}
+body:has(.guide-modal) #build-ui .build-hints,body:has(.guide-modal) #build-ui .build-hint-show{visibility:hidden}
+@media(max-width:760px){
+  #build-ui .build-hints,#build-ui .build-hint-show{
+    left:50%;top:auto;bottom:calc(44dvh + 12px);max-width:min(640px,calc(100% - 16px));
+  }
+  #build-ui:has(.studio-map-open) .build-hints,#build-ui:has(.studio-map-open) .build-hint-show{bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #build-ui .build-hints,#build-ui .build-hint-show{
+    left:calc(6px + min(292px,38vw) + (100% - 6px - min(292px,38vw)) / 2);
+    bottom:max(8px,env(safe-area-inset-bottom));top:auto;
+    max-width:min(520px,calc(100% - 6px - min(292px,38vw) - 16px));
+  }
+  #build-ui .build-hints p{font-size:11.5px}
+}

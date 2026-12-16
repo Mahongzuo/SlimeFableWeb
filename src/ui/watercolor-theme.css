@@ -606,18 +606,31 @@ html.wc-theme #game-ui .cal button.sel { background: var(--stamp); color: #fffaf
 }
 
 #life-ui .dex {
-  width: min(820px, 94vw);
-  max-height: 85dvh;
-  padding: 20px 24px 22px;
+  width: min(1060px, 95vw);
+  height: min(84dvh, 760px);
+  max-height: 88dvh;
+  padding: 0;
   scrollbar-width: thin;
   scrollbar-color: rgba(124, 104, 84, 0.45) transparent;
   box-shadow: 0 20px 46px rgba(42, 30, 22, 0.28), inset 0 0 32px rgba(173, 142, 98, 0.18);
 }
 
-#life-ui .dex header {
+#life-ui .dex-side {
+  background: linear-gradient(180deg, rgba(244, 234, 212, 0.9), rgba(235, 221, 194, 0.86));
+  border-right: 1.5px solid rgba(91, 74, 58, 0.28);
+}
+
+#life-ui .dex-side-head {
+  border-bottom: 1.4px dashed rgba(91, 74, 58, 0.28);
+}
+
+#life-ui .dex-stat-pill {
+  background: linear-gradient(170deg, #fffdf7, #f4e8ce);
+  border-color: rgba(91, 74, 58, 0.34);
+}
+
+#life-ui .dex .dex-topbar {
   border-bottom: none;
-  padding-bottom: 12px;
-  margin-bottom: 12px;
   background: var(--wc-ink-rule) left bottom / 100% 6px no-repeat;
 }
 
@@ -635,46 +648,79 @@ html.wc-theme #game-ui .cal button.sel { background: var(--stamp); color: #fffaf
 }
 
 #life-ui .dex-tabs {
-  gap: 6px;
-  margin-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 104, 84, 0.38) transparent;
 }
 
-/* Signature Concept A Watercolor Bookmark Tabs */
+#life-ui .dex-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 104, 84, 0.42) transparent;
+}
+
+/* Watercolor Sidebar Navigation Items */
+#life-ui .dex-group-title {
+  color: #846a4d;
+}
+
 #life-ui .d-tab {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 5px;
-  border: 1.5px solid rgba(58, 46, 37, 0.62);
+  gap: 8px;
+  border: 1.3px solid transparent;
   border-radius: 9px 11px 8px 10px;
-  padding: 5px 11px;
-  background: linear-gradient(180deg, #f5ebd4, #e9d9ba);
+  padding: 5px 10px;
+  background: transparent;
   color: var(--ink);
-  font: 800 12.5px/1.2 var(--serif);
+  font: 800 12.5px/1.22 var(--serif);
   letter-spacing: 0.02em;
-  box-shadow: 0 2px 4px rgba(58, 46, 37, 0.08);
-  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: none;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
-
-#life-ui .d-tab[data-swatch="teal"] { background: linear-gradient(175deg, #dceee8, #c4e0d7); }
-#life-ui .d-tab[data-swatch="ochre"] { background: linear-gradient(175deg, #f6e8c3, #ead39f); }
-#life-ui .d-tab[data-swatch="terra"] { background: linear-gradient(175deg, #f4d9ce, #e8bfb0); }
-#life-ui .d-tab[data-swatch="sage"] { background: linear-gradient(175deg, #e2eedb, #cde0c3); }
 
 #life-ui .d-tab:hover {
-  transform: translateY(-1.5px);
-  box-shadow: 0 4px 8px rgba(58, 46, 37, 0.13);
+  background: linear-gradient(165deg, rgba(255, 252, 245, 0.92), rgba(246, 236, 214, 0.85));
+  border-color: rgba(91, 74, 58, 0.32);
+  transform: translateX(1.5px);
+  box-shadow: 0 2px 6px rgba(58, 46, 37, 0.08);
 }
 
+#life-ui .d-tab[data-swatch="teal"]:hover { background: linear-gradient(170deg, #e7f4ef, #d5eae3); }
+#life-ui .d-tab[data-swatch="ochre"]:hover { background: linear-gradient(170deg, #faf0d4, #efe0b8); }
+#life-ui .d-tab[data-swatch="terra"]:hover { background: linear-gradient(170deg, #f8e5dd, #eed1c5); }
+#life-ui .d-tab[data-swatch="sage"]:hover { background: linear-gradient(170deg, #ebf4e6, #dae8d2); }
+
 html.wc-theme #life-ui .d-tab.on {
-  background: linear-gradient(175deg, #3e8078, #2c635d);
+  background: linear-gradient(175deg, #3a7c74, #285d57);
   color: #fffaf0;
-  border-color: #264f4a;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(42, 102, 96, 0.25);
+  border-color: #214a45;
+  transform: none;
+  box-shadow: inset 3px 0 0 #f4d284, 0 4px 10px rgba(42, 102, 96, 0.24);
 }
 
 html.wc-theme #life-ui .d-tab.on .hi {
   filter: brightness(1.18);
+}
+
+@media (max-width: 640px) {
+  #life-ui .dex {
+    width: 100%;
+    height: min(92dvh, 780px);
+    max-height: 92dvh;
+  }
+  #life-ui .dex-side {
+    border-right: none;
+    border-bottom: 1.5px solid rgba(91, 74, 58, 0.28);
+  }
+  #life-ui .d-tab {
+    background: linear-gradient(180deg, rgba(255, 251, 242, 0.86), rgba(242, 231, 208, 0.82));
+    border-color: rgba(91, 74, 58, 0.28);
+  }
+  #life-ui .d-tab:hover {
+    transform: none;
+  }
+  html.wc-theme #life-ui .d-tab.on {
+    box-shadow: 0 3px 8px rgba(42, 102, 96, 0.24);
+  }
 }
 
 #life-ui .blessing-card {

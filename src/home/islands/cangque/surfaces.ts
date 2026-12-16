@@ -1,3 +1,4 @@
+import {groundGLSL,groundUniforms} from '../../foliage/meadow-ground';
 import * as T from 'three';
 import {stoneGrain,surfaceRelief} from '../../render/surface-relief';
 import placement from './placement.json';
@@ -56,7 +57,7 @@ export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,dayli
     const mat=new T.MeshStandardMaterial({fog:false,vertexColors:!horizon,side:horizon?T.FrontSide:T.DoubleSide,roughness:.8,envMapIntensity:.55});
     mat.customProgramCacheKey=()=>horizon?'cangque-mountain':'cangque-surface';
     mat.onBeforeCompile=shader=>{
-      Object.assign(shader.uniforms,uniforms,horizon?{}:islandMagicUniforms(ctx));
+      Object.assign(shader.uniforms,uniforms,horizon?{}:{...islandMagicUniforms(ctx),...groundUniforms(ctx)});
       shader.vertexShader=(horizon?'':'attribute vec4 sourceMat;varying vec4 cqMat;varying float flower;varying vec2 plantMagic;\n')+
         'varying vec3 cqPosition;\n'+shader.vertexShader;
       shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
@@ -94,7 +95,8 @@ export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,dayli
           float curtain=(1.-smoothstep(width-fwidth(edge),width+fwidth(edge)+.001,edge))*step(.37,seed);
           return mix(wall,vec3(.17,.15,.124)*(.84+.16*cos(edge*37.)),curtain*.83);
         }
-        ${islandMagicFieldShader}`}
+        ${islandMagicFieldShader}
+${groundGLSL}`}
 `+shader.fragmentShader;
       shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',horizon?
         'float heightM,finishRough;vec3 macroNormal;diffuseColor.rgb=mountain(cqPosition,inverseTransformDirection(vNormal,viewMatrix),heightM,finishRough,macroNormal);':`#include <color_fragment>
@@ -144,7 +146,9 @@ export async function islandSurfaces(mask:T.DataTexture,signal:AbortSignal,dayli
           finishRough=mix(.93,clamp(rock.g+.08,.48,.89),faceH*(1.-coverage));
           if(id==10.||id==13.)diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(turfMap,p.xz*.24).rgb*vec3(.105,.19,.043),coverage);
           if(coverage>.01){
-            vec4 env=magicField(vec2(p.x,p.z+(${placement.z})));
+            vec2 rootXZ=vec2(p.x,p.z+(${placement.z}));
+            diffuseColor.rgb=islandSod(diffuseColor.rgb,rootXZ,coverage);
+            vec4 env=magicField(rootXZ);
             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.022,.017),coverage*env.r*.92);
             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.45,.69,.81),coverage*env.g*.68);
             diffuseColor.rgb+=vec3(.40,.065,.006)*coverage*env.b;

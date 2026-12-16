@@ -68,6 +68,8 @@ export class LifeUI {
   private specialtyJournal=new SpecialtyJournal();
   private currentLife: LifeData | null = null;
   private currentDayKey = beijingDay();
+  private navScrollTop = 0;
+  private navScrollLeft = 0;
   private ctxInfo: LifeUIContext = {
     souvenirCount: 0,
     mmdd: `${String(new Date().getMonth() + 1).padStart(2, '0')}${String(new Date().getDate()).padStart(2, '0')}`,
@@ -257,7 +259,7 @@ export class LifeUI {
     overlay.classList.toggle('hidden', !life);
     el.classList.toggle('hidden', !life);
     if (!life){this.wildJournal.close();this.specialtyJournal.close(); return;}
-    this.renderDex();
+    this.renderDex(true);
   }
 
   private syntheticSave(life: LifeData): SaveData {
@@ -302,11 +304,16 @@ export class LifeUI {
     });
   }
 
-  private renderDex() {
+  private renderDex(revealActive = false) {
     this.wildJournal.close();this.specialtyJournal.close();
     const life = this.currentLife;
     if (!life) return;
     const el = this.root.querySelector('.dex') as HTMLElement;
+    const prevNav = el.querySelector<HTMLElement>('.dex-tabs');
+    if (prevNav) {
+      this.navScrollTop = prevNav.scrollTop;
+      this.navScrollLeft = prevNav.scrollLeft;
+    }
     const home = ensureHome(life);
     const nextXp = nextLevelXp(home.level);
     const buffs = getActiveBuffs(life);
@@ -314,34 +321,104 @@ export class LifeUI {
 
     const shellSm = handIcon('shell', {size: 14});
     const tapes = `<i class="wc-tape t-tl" aria-hidden="true"></i><i class="wc-tape t-br t-ochre" aria-hidden="true"></i>`;
-    const header = `${tapes}<header>
-      <div class="dex-tabs">
-        <button data-i18n-skip class="d-tab ${this.dexTab==='journey'?'on':''}" data-dextab="journey">✦ ${journeyLabel('我的旅程')}</button>
-        <button data-i18n-skip class="d-tab ${this.dexTab==='whale'?'on':''}" data-dextab="whale">✧ ${postTitle()}</button>
-        <button class="d-tab" data-swatch="ochre" data-people>${handIcon('people', {size: 15})} 历史人物</button>
-        <button class="d-tab ${this.dexTab === 'home' ? 'on' : ''}" data-swatch="teal" data-dextab="home">${handIcon('home', {size: 15})} 今日日常</button>
-        <button class="d-tab ${this.dexTab === 'museum' ? 'on' : ''}" data-swatch="ochre" data-dextab="museum">${handIcon('museum', {size: 15})} 时光博物苑</button>
-        <button class="d-tab ${this.dexTab === 'ranch' ? 'on' : ''}" data-swatch="sage" data-dextab="ranch">${handIcon('ranch', {size: 15})} 稀兽 &amp; 牧场</button>
-        <button class="d-tab ${this.dexTab === 'artisan' ? 'on' : ''}" data-swatch="terra" data-dextab="artisan">${handIcon('artisan', {size: 15})} 工坊集市</button>
-        <button class="d-tab ${this.dexTab === 'fish' ? 'on' : ''}" data-swatch="teal" data-dextab="fish">${handIcon('fish', {size: 15})} 凝露鱼谱</button>
-        <button class="d-tab ${this.dexTab === 'ecology' ? 'on' : ''}" data-swatch="sage" data-dextab="ecology">${handIcon('ecology', {size: 15})} 生态观察</button>
-        <button data-i18n-skip class="d-tab ${this.dexTab==='wild'?'on':''}" data-dextab="wild">✧ ${wildTitle()}</button>
-        <button data-i18n-skip class="d-tab ${this.dexTab==='ninth'?'on':''}" data-dextab="ninth">♫ ${trackLabel()}</button>
-        <button class="d-tab ${this.dexTab==='shadows'?'on':''}" data-dextab="shadows">◈ ${journalTitle()}</button>
-        <button class="d-tab ${this.dexTab==='specialty'?'on':''}" data-dextab="specialty">◆ 五卷风物</button>
-        <button class="d-tab ${this.dexTab==='space'?'on':''}" data-dextab="space">✦ 星球采集物</button><button class="d-tab ${this.dexTab==='aliens'?'on':''}" data-dextab="aliens">✧ 星球生物</button>
-        <button class="d-tab ${this.dexTab === 'dex' ? 'on' : ''}" data-swatch="terra" data-dextab="dex">${handIcon('codex', {size: 15})} 全图鉴</button>
-      </div>
-      <div class="dex-meta"><span>Lv.${home.level} · ${shellSm} ${life.coins} · <span class="key">B</span> 合上</span><button type="button" class="close dex-close" data-dex-close aria-label="合上手账">✕</button></div>
-    </header>`;
+    const tabMeta: Record<JournalTab, {title: string; subtitle: string; skipI18n?: boolean}> = {
+      journey: {title: journeyLabel('我的旅程'), subtitle: '目标追踪、建造灵感、首次体验与港口建设', skipI18n: true},
+      home: {title: '今日日常', subtitle: '活跃度礼盒、每日任务、委托板与贝壳账本'},
+      museum: {title: '时光博物苑', subtitle: '展厅捐献与全港永久强化祝福'},
+      ranch: {title: '稀兽 & 牧场', subtitle: '牧场伙伴、容量扩充与生态收养名录'},
+      artisan: {title: '工坊集市', subtitle: '钓具升级、港湾集市、料理增益与配方速查'},
+      whale: {title: postTitle(), subtitle: '鲸歌与失落的邮局 · 航点挑战与邮票', skipI18n: true},
+      shadows: {title: journalTitle(), subtitle: '八城借影故事、灯纸与藏景进度', skipI18n: true},
+      ninth: {title: trackLabel(), subtitle: '八城随身听 · 采音环线与磁带日记', skipI18n: true},
+      dex: {title: '全图鉴', subtitle: '总收集度、里程碑奖励与全类别检索'},
+      wild: {title: wildTitle(), subtitle: '万灵入侵魔物图鉴、升级与战宠召唤', skipI18n: true},
+      fish: {title: '凝露鱼谱', subtitle: '六类水域 64 种鱼类与垂钓线索'},
+      ecology: {title: '生态观察', subtitle: '群岛动物分布、原地追踪与观察记录'},
+      specialty: {title: '五卷风物', subtitle: '各地特色饮食与小院陈列纪念品'},
+      space: {title: '星球采集物', subtitle: '三十颗星球的矿石与奇珍标本'},
+      aliens: {title: '星球生物', subtitle: '地栖、巡游与星球居民观察图鉴'},
+    };
+    const tabBtn = (
+      id: JournalTab,
+      icon: string,
+      label: string,
+      opts?: {swatch?: string; skipI18n?: boolean},
+    ) => `<button type="button" ${opts?.skipI18n ? 'data-i18n-skip ' : ''}class="d-tab ${this.dexTab === id ? 'on' : ''}"${opts?.swatch ? ` data-swatch="${opts.swatch}"` : ''} data-dextab="${id}"><span class="d-tab-ico" aria-hidden="true">${icon}</span><span class="d-tab-label">${esc(label)}</span></button>`;
 
-    if(this.dexTab==='journey'){el.innerHTML=header;this.journey?.(el);return;}
-    if(this.dexTab==='wild'){el.innerHTML=header;this.wildJournal.mount(el,life,()=>this.ctxInfo.onMutate(),()=>this.ctxInfo.onRequestClose?.());return;}
-    if(this.dexTab==='ninth'){el.innerHTML=header;ninthJournal(el,saveData.worldAtlas,life,()=>this.ctxInfo.onMutate());return;}
-    if(this.dexTab==='shadows'){el.innerHTML=header;shadowJournal(el,saveData.worldAtlas);return;}
-    if(this.dexTab==='whale'){el.innerHTML=header;whaleJournal(el,life);return;}
-    if(this.dexTab==='specialty'){el.innerHTML=header;this.specialtyJournal.mount(el,life,()=>{this.ctxInfo.onMutate();this.refresh(life);});return;}
-    if(this.dexTab==='space'||this.dexTab==='aliens'){el.innerHTML=header;starJournal(el,life,this.dexTab==='aliens');return}
+    const navHtml = `<aside class="dex-side" aria-label="手账目录">
+      <div class="dex-side-head">
+        <div class="dex-brand-row">
+          <strong class="dex-brand">家园手账</strong>
+          <div class="dex-stats">
+            <span class="dex-stat-pill">Lv.${home.level}</span>
+            <span class="dex-stat-pill">${shellSm} ${life.coins}</span>
+          </div>
+        </div>
+        <button type="button" class="close dex-close dex-close-mobile" data-dex-close aria-label="合上手账">✕</button>
+      </div>
+      <nav class="dex-tabs" aria-label="手账分页">
+        <div class="dex-group">
+          <span class="dex-group-title">旅程与日常</span>
+          ${tabBtn('journey', '✦', journeyLabel('我的旅程'), {skipI18n: true})}
+          ${tabBtn('home', handIcon('home', {size: 15}), '今日日常', {swatch: 'teal'})}
+        </div>
+        <div class="dex-group">
+          <span class="dex-group-title">家园生活</span>
+          ${tabBtn('museum', handIcon('museum', {size: 15}), '时光博物苑', {swatch: 'ochre'})}
+          ${tabBtn('ranch', handIcon('ranch', {size: 15}), '稀兽 & 牧场', {swatch: 'sage'})}
+          ${tabBtn('artisan', handIcon('artisan', {size: 15}), '工坊集市', {swatch: 'terra'})}
+        </div>
+        <div class="dex-group">
+          <span class="dex-group-title">远行见闻</span>
+          ${tabBtn('whale', '✧', postTitle(), {skipI18n: true})}
+          ${tabBtn('shadows', '◈', journalTitle(), {skipI18n: true})}
+          ${tabBtn('ninth', '♫', trackLabel(), {skipI18n: true})}
+          <button type="button" class="d-tab d-tab-ext" data-swatch="ochre" data-people><span class="d-tab-ico" aria-hidden="true">${handIcon('people', {size: 15})}</span><span class="d-tab-label">历史人物</span><span class="d-tab-arrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L8.5 3.5M4.5 3.5h4v4"/></svg></span></button>
+        </div>
+        <div class="dex-group">
+          <span class="dex-group-title">图鉴与收集</span>
+          ${tabBtn('dex', handIcon('codex', {size: 15}), '全图鉴', {swatch: 'terra'})}
+          ${tabBtn('wild', '✧', wildTitle(), {skipI18n: true})}
+          ${tabBtn('fish', handIcon('fish', {size: 15}), '凝露鱼谱', {swatch: 'teal'})}
+          ${tabBtn('ecology', handIcon('ecology', {size: 15}), '生态观察', {swatch: 'sage'})}
+          ${tabBtn('specialty', '◆', '五卷风物')}
+          ${tabBtn('space', '✦', '星球采集物')}
+          ${tabBtn('aliens', '✧', '星球生物')}
+        </div>
+      </nav>
+    </aside>`;
+
+    const meta = tabMeta[this.dexTab];
+    el.dataset.tab = this.dexTab;
+    el.innerHTML = `${tapes}${navHtml}<div class="dex-main">
+      <header class="dex-topbar">
+        <div class="dex-heading">
+          <h2${meta.skipI18n ? ' data-i18n-skip' : ''}>${meta.title}</h2>
+          <small>${meta.subtitle}</small>
+        </div>
+        <div class="dex-meta"><span class="dex-shortcut"><span class="key">B</span> 合上</span><button type="button" class="close dex-close" data-dex-close aria-label="合上手账">✕</button></div>
+      </header>
+      <div class="dex-body"></div>
+    </div>`;
+
+    const nav = el.querySelector<HTMLElement>('.dex-tabs');
+    if (nav) {
+      nav.scrollTop = this.navScrollTop;
+      nav.scrollLeft = this.navScrollLeft;
+      if (revealActive) {
+        nav.querySelector<HTMLElement>('.d-tab.on')?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      }
+    }
+    const body = el.querySelector('.dex-body') as HTMLElement;
+    body.scrollTop = 0;
+
+    if(this.dexTab==='journey'){this.journey?.(body);return;}
+    if(this.dexTab==='wild'){this.wildJournal.mount(body,life,()=>this.ctxInfo.onMutate(),()=>this.ctxInfo.onRequestClose?.());return;}
+    if(this.dexTab==='ninth'){ninthJournal(body,saveData.worldAtlas,life,()=>this.ctxInfo.onMutate());return;}
+    if(this.dexTab==='shadows'){shadowJournal(body,saveData.worldAtlas);return;}
+    if(this.dexTab==='whale'){whaleJournal(body,life);return;}
+    if(this.dexTab==='specialty'){this.specialtyJournal.mount(body,life,()=>{this.ctxInfo.onMutate();this.refresh(life);});return;}
+    if(this.dexTab==='space'||this.dexTab==='aliens'){starJournal(body,life,this.dexTab==='aliens');return}
     if (this.dexTab === 'ecology') {
       const tracked = trackedEcology(), count = ecologyCatalog.filter(s => ecologySeen(life, s)).length;
       const groups = Object.entries(ecologyKinds).map(([kind, label]) => {
@@ -352,12 +429,12 @@ export class LifeUI {
         </li>`).join('');
         return `<section data-ecology-group><h3>${label} <small>${seen} / ${list.length}</small></h3><ul>${entries}</ul></section>`;
       }).join('');
-      el.innerHTML = header + `<div class="ecology-list">${holidayJournal(life)}<h3>群岛生态观察 <small>${count} / ${ecologyCatalog.length} · 首次发现 +2 ${shellSm}</small></h3>
+      body.innerHTML = `<div class="ecology-list">${holidayJournal(life)}<h3>群岛生态观察 <small>${count} / ${ecologyCatalog.length} · 首次发现 +2 ${shellSm}</small></h3>
         <p>选择追踪，沿方位与距离指引找到动物。靠近并在画面中观察片刻即可记入手账。</p>
         <label>查找动物或栖息地 <input type="search" data-ecology-search></label>
         <p data-ecology-empty hidden>没有找到匹配的动物。</p>${groups}
         <a href="/models/ecology/NOTICE.md" target="_blank" rel="noopener">素材作者与许可</a></div>`;
-      el.querySelector<HTMLInputElement>('[data-ecology-search]')!.value = this.ecologyFilter;
+      body.querySelector<HTMLInputElement>('[data-ecology-search]')!.value = this.ecologyFilter;
       this.filterEcology();
       return;
     }
@@ -478,13 +555,13 @@ export class LifeUI {
         }).join('')}</div>
       </section>`;
 
-      el.innerHTML = header + journal + habSec;
+      body.innerHTML = journal + habSec;
       return;
     }
 
     if (this.dexTab === 'museum') {
       const sum = museumSummary(life, {souvenirCount: this.ctxInfo.souvenirCount});
-      el.innerHTML = header + `<section>
+      body.innerHTML = `<section>
         <h3>凝露港 · 时光博物苑 <small>已修复 ${sum.restoredHalls}/${sum.totalHalls} 座展厅 · 累计捐献 ${sum.donatedSlots}/${sum.totalSlots} 项 · 修复展厅永久强化全港玩法</small></h3>
         <div class="museum-grid">${sum.halls.map(h => `<div class="museum-hall ${h.restored ? 'done' : ''}">
           <header><b>${iconFromLegacy(h.hall.icon, {size: 17})} ${h.hall.name}</b><span class="chip ${h.restored ? 'sea' : 'mute'}">${h.restored ? '✓ 已修复' : `${h.doneCount}/${h.hall.slots.length}`}</span></header>
@@ -531,7 +608,7 @@ export class LifeUI {
         </div>`;
       }).join('')}</div>`;
 
-      el.innerHTML = header + `<section>
+      body.innerHTML = `<section>
         <div class="ranch-bar">
           <span>${handIcon('home', {size: 16})} 牧场容量：<b>${ranch.animals.length} / ${cap.total}</b></span>
           <span>${capacityProgress(life).hint}</span><button class="btn small" data-companions>伙伴照料与召唤</button>
@@ -571,7 +648,7 @@ export class LifeUI {
         `<div class="task-row"><span>${iconFromLegacy(MACHINE_NAMES[r.machine].icon, {size: 16})} ${r.name}（${ITEMS[r.inputId]?.name}×${r.inputCount}）</span><b>→ ${ITEMS[r.outputId]?.name} · ${shellSm}${ITEMS[r.outputId]?.price}</b></div>`,
       ).join('');
 
-      el.innerHTML = header + `<section>
+      body.innerHTML = `<section>
         <h3>${handIcon('rod', {size: 17})} 钓具升级与特种鱼饵</h3>
         <div class="ranch-bar">
           <span>当前钓竿：<b>${curRod.name}</b>（${curRod.desc}）</span>
@@ -671,8 +748,8 @@ export class LifeUI {
       return marineHtml + residentHtml;
     })() : '';
 
-    el.innerHTML = header + overviewHtml + mainSections + extraSections;
-    const searchInput = el.querySelector<HTMLInputElement>('[data-dex-search]');
+    body.innerHTML = overviewHtml + mainSections + extraSections;
+    const searchInput = body.querySelector<HTMLInputElement>('[data-dex-search]');
     if (searchInput) {
       searchInput.value = this.dexSearch;
       this.filterDexCells();

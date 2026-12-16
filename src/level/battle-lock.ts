@@ -1,4 +1,6 @@
 import './battle-lock.css';
+import {tx} from '../i18n/locale';
+import {setAction} from '../ui/action-art';
 import {Vector3} from 'three';
 import type {SlimeCharacter} from '../slime/character';
 import {skillAimStatus, type CombatTarget} from '../slime/combat';
@@ -12,6 +14,7 @@ export function mountBattleLock(actor:SlimeCharacter, stage:Stage, notice:(text:
   toggle.type=cycle.type='button';
   toggle.textContent='锁定'; toggle.setAttribute('aria-label','锁定或解锁目标（Tab）');
   cycle.textContent='切敌'; cycle.setAttribute('aria-label','切换可见敌人（T）');
+  setAction(cycle,'cycle','aim','T','切敌');
   controls.append(toggle,cycle);
   const marker=document.createElement('div');
   marker.className='battle-lock-marker';
@@ -95,7 +98,7 @@ export function mountBattleLock(actor:SlimeCharacter, stage:Stage, notice:(text:
         aim.target=best;
       }
     }
-    toggle.setAttribute('aria-pressed',String(aim.hard));toggle.textContent=aim.hard?'解锁':'锁定';
+    toggle.setAttribute('aria-pressed',String(aim.hard));setAction(toggle,'lock','lock','Tab',aim.hard?'解锁':'锁定');
     const t=aim.target;
     if(!t){marker.hidden=true;return;}
     const status=skillAimStatus(actor.position,t.position,actor.skills.canCast(actor.element,'E').def,actor.combat.blocked);
@@ -103,8 +106,8 @@ export function mountBattleLock(actor:SlimeCharacter, stage:Stage, notice:(text:
     marker.hidden=!!actor.primaryReach&&!aim.hard||p.z>1||p.z< -1||Math.abs(p.x)>1||Math.abs(p.y)>1;
     marker.style.left=(p.x*.5+.5)*100+'%';marker.style.top=(.5-p.y*.5)*100+'%';
     marker.dataset.target=String(t.id);marker.dataset.hard=String(aim.hard);marker.dataset.status=status;
-    const name=t.name?' '+t.name:'';
-    label.textContent=(aim.hard?'锁定':'瞄向')+name+' · '+(status==='ready'?'E 范围内':status==='blocked'?'受遮挡':'E 超距');
+    const name=t.name?' '+tx(t.name):'';
+    label.textContent=tx(aim.hard?'锁定':'瞄向')+name+' · '+tx(status==='ready'?'E 范围内':status==='blocked'?'受遮挡':'E 超距');
   }
   clear();
   return {update,clear,get target(){return aim.target;},dispose(){

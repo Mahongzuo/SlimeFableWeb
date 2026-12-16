@@ -1592,7 +1592,7 @@
     "name": "瓢虫",
     "kind": "land",
     "zone": "harbor",
-    "motion": "fly",
+    "motion": "land",
     "length": 0.17,
     "legacy": [
       "critter-ladybug"

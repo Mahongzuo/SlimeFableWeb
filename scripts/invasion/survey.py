@@ -139,7 +139,7 @@ with sync_playwright() as pw:
             e("w.lose();w.act()")
             wait("w.phase==='scouts'",timeout=8000)
             for phase in ['boss','tame']:
-                e("""()=>w.pack.units.filter(u=>w.arena.slime.combat.targets.includes(u.t)).forEach(u=>w.arena.slime.combat.applyHitToTarget(u.t,10000,1,w.arena.slime.elapsed,()=>{}))""")
+                e("""()=>w.pack.units.filter(u=>(!u.major||w.phase==='boss')&&w.arena.slime.combat.targets.includes(u.t)).forEach(u=>w.arena.slime.combat.applyHitToTarget(u.t,10000,1,w.arena.slime.elapsed,()=>{}))""")
                 wait("t=>w.phase===t",arg=phase,timeout=8500)
                 if ranking and phase=='boss':
                     hp=e("w.pack.units[0].t.maxHealth")

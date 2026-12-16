@@ -139,7 +139,12 @@ export const propStructures:Record<string,Structure>={
     [0,0,2.78,2.78,3.58,4.20,'eave3'],
     [0,0,2.16,2.16,4.18,5.38,'tier4'],
   ]},
-  'waterside-shore-stones':{span:2.41,parts:[[-.01,0,2.40,1.28,0,.78,'rock']]},
+  // Six low cobbles. The thin angled twig and moss tufts carry no weight.
+  'waterside-shore-stones':{span:2.41,parts:[
+    [-.55,.24,.91,.55,0,.24,'rock'],[.14,-.25,.94,.61,0,.18,'rock'],
+    [.75,-.13,.69,.54,0,.20,'rock'],[-.92,-.29,.46,.34,0,.13,'rock'],
+    [.37,.39,.51,.36,0,.11,'rock'],[.95,.26,.38,.28,0,.11,'rock'],
+  ]},
   'tidal-rocks':{span:2.62,parts:[[.01,0,2.60,1.64,0,.54,'rock']]},
   'nature-sea-arch':{span:2.10,parts:[[-.78,0,.54,1.26,0,1.35,'pier'],[.78,0,.54,1.26,0,1.35,'pier'],[0,0,2.10,1.30,1.32,1.96,'arch']]},
 

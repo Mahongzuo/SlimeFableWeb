@@ -1,3 +1,5 @@
+import {mobile} from '../game/mobile';
+import {turfGLSL} from '../home/foliage/meadow-lod.js';
 import * as T from 'three';
 import { finishSurface, soilUniforms, soilFunctions, paintSoil } from './illustration';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -217,7 +219,7 @@ export function createPlanetLights(scene: T.Scene, planetId = 'sun'): PlanetLigh
   const sun = new T.DirectionalLight(pal.sunColor, pal.sunIntensity);
   sun.position.set(18, 35, 18);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(mobile?512:2048);
   Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 0.5, far: 180 });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.radius = 2.6;
@@ -635,6 +637,9 @@ function land(geo: T.BufferGeometry, g: PlanetSurface, mini: boolean, time: { va
     s.uniforms.planetR = { value: r };
     s.uniforms.frost = { value: ts.frost };
     s.uniforms.uGlobeZoom = globeZoom;
+    s.uniforms.uSward = {value:new T.Color(g.p.flora.grassBase).lerp(new T.Color(g.p.flora.grassTip),.49)};
+    s.uniforms.uSwardDensity={value:g.p.flora.grassDensity};
+    s.uniforms.uOasisOnly={value:ts.oasisGrassOnly?1:0};
     s.uniforms.uSunDir = light.uSunDir;
     s.uniforms.uDaylight = light.uDaylight;
     s.uniforms.uHaloWarm = { value: new T.Color(pal.haloWarm) };
@@ -651,7 +656,7 @@ function land(geo: T.BufferGeometry, g: PlanetSurface, mini: boolean, time: { va
 
     s.fragmentShader =
       OCEAN_CAUSTICS_GLSL +
-      `uniform float starTime, planetR, frost, uGlobeZoom, uDaylight, uSoftWrap, uMotifStrength;
+      turfGLSL + `uniform vec3 uSward; uniform float uSwardDensity,uOasisOnly;\n       uniform float starTime, planetR, frost, uGlobeZoom, uDaylight, uSoftWrap, uMotifStrength;
        uniform vec3 uSunDir, uHaloWarm, uHaloCool, uShoreSand, uClay, uBedDeep, uBedShallow, uPathCol, uMotifA, uMotifB;
        uniform sampler2D turf, sand, turfN;
        varying vec3 vSoil, vSoilNormalW;
@@ -705,6 +710,20 @@ function land(geo: T.BufferGeometry, g: PlanetSurface, mini: boolean, time: { va
           float trail = abs(q.x - 0.7 * sin(q.z)) + 0.12 * sin(4.0 * q.z) + 0.09 * sin(9.0 * q.x + q.z);
           float path = (1.0 - smoothstep(0.68, 1.24, trail)) * smoothstep(0.0, 3.0, q.y) * (1.0 - smoothstep(7.0, 11.0, abs(q.z))) * smoothstep(1.0, 1.4, h);
           diffuseColor.rgb *= mix(vec3(1.0), clamp(turfColor * 1.16 + 0.04, 0.74, 1.18), grassMask * (1.0 - frost * 0.75));
+          // Use the same spherical footprint, height limits and phase as scatterMeadow.
+          if(uSwardDensity>.01){
+            float px=length(fwidth(q));
+            float wave=sin(dot(q,vec3(.16,.11,.13))-starTime*1.55);
+            float strokes=dot(weights,vec3(turfBrush(q.zy,wave,.37,px),
+              turfBrush(q.xz,wave,.37,px),turfBrush(q.xy,wave,.37,px)));
+            float plant=grassMask*smoothstep(.92,1.14,h)*(1.-path)*(1.-frost);
+            plant*=1.-uOasisOnly*smoothstep(1.98,2.25,h);
+            plant*=smoothstep(2.34,2.8,length(unitQ-vec3(0.,1.,0.))*planetR);
+            float bankLight=clamp(dot(diffuseColor.rgb,vec3(.4,1.65,.22)),.5,1.12);
+            float distanceMix=smoothstep(.18,.8,length(vViewPosition)/planetR);
+            vec3 sod=mix(diffuseColor.rgb,uSward*bankLight,.28+.29*distanceMix);
+            diffuseColor.rgb=mix(diffuseColor.rgb,sod*strokes,plant*uSwardDensity*(1.-.36*uGlobeZoom));
+          }
           diffuseColor.rgb = mix(diffuseColor.rgb, uPathCol, path * 0.80);
           diffuseColor.rgb *= 0.88 + 0.26 * sandColor.r;
 

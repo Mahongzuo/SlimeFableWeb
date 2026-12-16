@@ -1,3 +1,5 @@
+import {decorateTools} from '../ui/action-art';
+import '../ui/action.css';
 import {elementForKey} from '../slime/elements';
 import {bindHelpHint,readingHelp} from './help-state';
 import './january-skirmish.css';
@@ -31,7 +33,7 @@ const ui=document.createElement('main');ui.className='js-course';ui.innerHTML=`
   <div class="js-reticle" hidden>＋</div><output hidden></output>
   <nav hidden><div class="js-pad"><button data-key="KeyW">↑</button><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div>
   <button data-do="aim">瞄准 Q</button><button data-do="fire">投射 G</button><button data-do="recall">回收 X</button><button data-do="latch">留守回路 R</button><button data-do="jump">跳跃</button><button data-do="use">互动 F</button><button data-do="pause">暂停</button></div></nav>`;
-document.body.append(ui);
+document.body.append(ui);decorateTools(ui.querySelector('nav')!);
 const get=<E extends HTMLElement=HTMLElement>(s:string)=>ui.querySelector(s) as E;
 const btn=(s:string)=>get<HTMLButtonElement>('[data-do="'+s+'"]');
 get('header small').textContent=spec.year+'　·　'+Number(spec.day.slice(0,2))+' 月 '+Number(spec.day.slice(2))+' 日';
@@ -232,5 +234,5 @@ function step(delta:number){
   art.animate(time,Math.min(finale,flight?5.65:2.4));stage.render(dt,actor);
 }
 advanceTargets();
-stage.renderer.setAnimationLoop(()=>step(clock.getDelta()));
+stage.setAnimationLoop(()=>step(clock.getDelta()));
 (window as any).__slime=actor;(window as any).__level={spec,course,stage,step,done,lanes,flight,get phase(){return phase;},get pinned(){return pinned;},get hits(){return hits;}};

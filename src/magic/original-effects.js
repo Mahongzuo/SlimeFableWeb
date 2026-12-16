@@ -129,9 +129,18 @@ export class OriginalEffects {
       ignite:noop,regrow:noop,scorch:noop,fan:noop,
     };
     const ctx = {air:this.air,world:this.world,fx:this.fx,fire:this.fire,scene:this.root,camera:this.camera};
-    this.blast=createBlast(ctx);
-    this.hole=createHole(ctx);
-    this.twister=createTwister(ctx);
+    // The three mutually exclusive fields resample their floor every frame, in local spell units.
+    // Keep that plane separate from the terrain used by hands, walls and other simultaneous casts.
+    const fieldWorld = {...this.world,
+      ground:(x,z)=>this.fieldY ?? ground(x,z),
+      wetAt:(x,z)=>this.fieldY===undefined && this.world.wetAt(x,z),
+      frostAt:(x,z)=>this.fieldY===undefined ? this.world.frostAt(x,z) : 0,
+    };
+    const fieldFire = {...this.fire,near:(x,z,r)=>this.fieldY===undefined ? this.fire.near(x,z,r) : 0};
+    const fieldCtx = {...ctx,world:fieldWorld,fire:fieldFire};
+    this.blast=createBlast(fieldCtx);
+    this.hole=createHole(fieldCtx);
+    this.twister=createTwister(fieldCtx);
     this.idleStates=[this.blast,this.hole,this.twister].map(effect=>effect.memory());
     this.clock=createTime({...ctx,blast:this.blast,hole:this.hole,twister:this.twister});
     this.cleave=createCleave(ctx);
@@ -169,12 +178,13 @@ export class OriginalEffects {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }
-  start(element,point) {
+  start(element,point,airborne=false) {
     this.root.visible=true;
     this.syncCamera();
     this.point.copy(point);
     this.activeElement=element;
     const at=local(point);
+    this.fieldY=airborne ? at.y : undefined;
     if(element===0)this.time('frozen');
     if(element===1)this.twister.begin(at);
     if(element===2)this.blast.begin(at);
@@ -191,8 +201,9 @@ export class OriginalEffects {
     if(this.activeElement===1)this.twister.release();
     if(this.activeElement===4)this.hole.release();
   }
-  steer(point,dt) {
+  steer(point,dt,airborne=false) {
     this.point.copy(point);
+    this.fieldY=airborne ? point.y/UNIT : undefined;
     if(this.twister.phase!=='idle')this.twister.steer(local(point),dt);
   }
   time(mode) {
@@ -245,17 +256,17 @@ export class OriginalEffects {
       this.stroke.earth(b,[.9,.5,1.8],{far:6,many:5});
     }
   }
-  minor(def,tip,point) {
+  minor(def,tip,point,airborne=false) {
     this.root.visible=true;
     if(def.element===3 && def.slot==='E'){
       const b=local(point), a=b.clone().add(new THREE.Vector3(0,22,0));
-      this.stroke.bolt(a,b,[1.3,.55,2.4]);this.stroke.earth(b,[1,.55,2],{far:6});
+      this.stroke.bolt(a,b,[1.3,.55,2.4]);this.stroke.earth(b,[1,.55,2],{far:6,airborne});
     }
     if(def.element===5&&def.slot==='R'){
       if(!this.world.paint)this.world.paint=createPaint(this.air);
       if(!this.walls) this.walls=createWalls({scene:this.root,world:this.world,fx:this.fx,camera:this.camera,rules:()=>({wide:8,tall:6,hp:60,lasts:2})});
       const b=local(point);
-      this.walls.raise({id:++this.wallId,who:0,x:b.x,z:b.z,yaw:Math.atan2(point.x-tip.x,point.z-tip.z)});
+      this.walls.raise({id:++this.wallId,who:0,x:b.x,z:b.z,airY:airborne?b.y:undefined,yaw:Math.atan2(point.x-tip.x,point.z-tip.z)});
     }
     if(def.element===2&&def.slot==='E'){
       this.fireballs.push({start:asHand(tip),end:asHand(point),t:0,life:Math.max(.12,tip.distanceTo(point)/15)});
@@ -283,7 +294,7 @@ export class OriginalEffects {
       const b=local(this.point).add(new THREE.Vector3(Math.cos(angle)*r,0,Math.sin(angle)*r));
       const a=b.clone().add(new THREE.Vector3(Math.sin(angle)*3,28+this.stormLeft*2,0));
       this.stroke.bolt(a,b,[1.3,.55,2.4]);
-      this.stroke.earth(b,[.9,.6,2],{far:this.stormLeft?5:18,many:this.stormLeft?4:12});
+      this.stroke.earth(b,[.9,.6,2],{far:this.stormLeft?5:18,many:this.stormLeft?4:12,airborne:this.fieldY!==undefined});
       this.lastTap=this.elapsed;
     }
     this.stroke.update(step);
@@ -325,6 +336,7 @@ export class OriginalEffects {
     }
   }
   cancel(){
+    this.fieldY=undefined;
     for(const [i,effect] of [this.blast,this.hole,this.twister].entries()){
       effect.recall(this.idleStates[i]);effect.light.power=0;
     }

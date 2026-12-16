@@ -1,3 +1,4 @@
+import {mobile} from '../game/mobile';
 import {meadowFrame} from '../meadow/panel';
 import { warpTrails } from './streaks';
 import * as T from 'three';
@@ -76,6 +77,7 @@ export class StarTravel {
   field?: Field;
   private landingField?: Field;
   private chartShadowAt = -Infinity;
+  private surfaceShadowAt = -Infinity;
   private shadowPlanet = -1;
   private chartJob?: Preparation<Chart>;
   private destinationJob?: Preparation<Destination>;
@@ -245,7 +247,7 @@ export class StarTravel {
         !this.inMapView
       ) {
         if (this.down('KeyG') && !this.field?.fight.human) this.body?.split(this.walker!, this.yaw);
-        else this.field?.fight.attack();
+        else this.field?.fight.press(e.pointerId);
         this.wantAutoLock = true;
         this.requestPlanetLook();
       }
@@ -1211,7 +1213,7 @@ export class StarTravel {
     // The chart light tracks selection, not the camera. Only the slow spin
     // and clouds move between selections. Keep surface shadows full-rate.
     rig.sun.shadow.autoUpdate = false;
-    if (this.shadowPlanet !== this.selected || this.time - this.chartShadowAt >= 1 / 20) {
+    if (this.shadowPlanet !== this.selected || this.time - this.chartShadowAt >= (mobile?1/8:1/20)) {
       rig.sun.shadow.needsUpdate = true;
       this.shadowPlanet = this.selected;
       this.chartShadowAt = this.time;
@@ -1367,6 +1369,7 @@ export class StarTravel {
         this.jumpQueued || this.down('Space'),
         this.down('KeyC'),
         this.down('KeyC') && !w.wet,
+        this.slime.element === 1,
       );
     if (dt > 0) this.jumpQueued = false;
     this.body!.recalling = this.down('KeyX') || this.time < this.recallUntil;
@@ -1454,6 +1457,13 @@ export class StarTravel {
     rig.sun.color.set(pal.sunColor);
     rig.sun.intensity = pal.sunIntensity;
     rig.sun.castShadow = true;
+    if(mobile){
+      rig.sun.shadow.autoUpdate=false;
+      if(!rig.sun.shadow.map||this.time<this.surfaceShadowAt||this.time-this.surfaceShadowAt>=.10){
+        rig.sun.shadow.needsUpdate=true;
+        this.surfaceShadowAt=this.time;
+      }
+    }
     Object.assign(rig.sun.shadow.camera, {
       left: -shadowSpan,
       right: shadowSpan,
@@ -1531,6 +1541,9 @@ export class StarTravel {
     if (paused) dt = 0;
     this.elapsed += dt;
     this.time += dt;
+    const game=(window as any).__game;
+    game?.sound?.encounter(game.wild?.phase==='boss'||this.field?.fight.forms.combat.active?'boss':
+      game.wild?.fighting?'fight':null);
     this.score?.update(this.phase === 'launch' ? this.elapsed : this.time, this.phase === 'launch', paused);
     if (this.phase === 'confirm') return false;
     if (this.phase === 'launch') {

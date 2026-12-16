@@ -6,7 +6,7 @@ import {createWindowGlass,tuneWindowGlass} from './window-glass';
 
 type Finish = 'boards' | 'cladding' | 'shingles' | 'tiles' | 'timber';
 type Mapping = 'uv' | 'box' | 'face' | 'vertical' | 'crosswise' | 'horizontal';
-interface SurfaceOptions {mapping?: Mapping; finish?: Finish; vertexColors?: boolean; side?: T.Side; weather?: boolean}
+interface SurfaceOptions {mapping?: Mapping; finish?: Finish; vertexColors?: boolean; side?: T.Side; weather?: boolean|'structure'}
 const maps = new Map<Finish, any>();
 
 export function architectureMap(T: any, finish: Finish) {
@@ -150,13 +150,13 @@ export function homeSurfaceMaterial(surface: HomeSurface, color: number, options
   const material = new T.MeshStandardMaterial({color, side, vertexColors, map: finish ? architectureMap(T, finish) : null});
   material.userData.sharedHomeSurface = true;
   applyHomeSurface(material, surface, mapping);
-  if (weather) climateMaterial(material, surface==='clay'||surface==='thatch'||surface==='plaster'?'structure':'model');
+  if (weather) climateMaterial(material, weather==='structure'||surface==='clay'||surface==='thatch'||surface==='plaster'?'structure':'model');
   materials.set(key, material);
   return material;
 }
 
 const nativeTimber = /^(?:treehouse-(?:platform|supports|ladder-(?:rails|rungs))|ranger-cabin-timbers|lake-village-timber|lake-benches|pier-(?:deck-planks|half-railings|lantern-frame)|park-(?:benches|solid-wood-stone)|slide-(?:ladder-platform|walkable-ramp)|pine-branches|cabin-(?:door-and-window-insets|window-lattice)|waterwheel-paddles-fx)$/;
-const nativeStone = /^(?:lake-village-stonework|north-pavilion-plinth|park-(?:fountain-stone|stairs-stone|start-slab)|wild-loose-rocks|creek-(?:pebbles-fx|stone-bridge)|cabin-(?:and-post-footings|doorstep)|glade-stone-lanterns|shore-(?:boulders|pebbles-fx)|east-fishing-flat-rock|washing-stone-grooves-fx)$/;
+const nativeStone = /^(?:lake-village-stonework|north-pavilion-plinth|park-fountain-stone|wild-loose-rocks|creek-(?:pebbles-fx|stone-bridge)|cabin-(?:and-post-footings|doorstep)|glade-stone-lanterns|shore-(?:boulders|pebbles-fx)|east-fishing-flat-rock|washing-stone-grooves-fx)$/;
 const nativeRoof = /^(?:blue-tile-roofs|north-pavilion-(?:ridge-caps|finial)|park-stall-clay)$/;
 
 export function nativeBuildingMaterial(z: any, name: string, color: number, options = {}) {
@@ -166,6 +166,7 @@ export function nativeBuildingMaterial(z: any, name: string, color: number, opti
   if (/^(?:treehouse-trunk|pine-trunks|fallen-logs|forest-stumps|west-fallen-log)$/.test(name)) return homeSurfaceMaterial('bark', color);
   if (/^(?:fishing-wooden-buckets|stacked-firewood|pier-supports|pier-fish-barrel|waterwheel-axle-fx)$/.test(name)) return homeSurfaceMaterial('timber', color);
   if (name === 'flowerbed-brick-border') return homeSurfaceMaterial('brick', color);
+  if (name === 'park-stairs-stone') return homeSurfaceMaterial('stone', color, {weather:'structure'});
   if (nativeStone.test(name)) return homeSurfaceMaterial('stone', color);
   if (nativeRoof.test(name)) return homeSurfaceMaterial('clay', color);
   return z.toon(color, options);

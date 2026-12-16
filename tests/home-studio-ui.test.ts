@@ -3,7 +3,8 @@ import test from 'node:test';
 import {studioItemId,studioObjects} from '../src/home/studio/model-catalog';
 import {freshLife} from '../src/life/state';
 import {bindSportSite} from '../src/world/expansion';
-import {brushPanel, expansionPanel, inspector, libraryItems} from '../src/ui/build-studio';
+import {brushPanel, buildHintBar, expansionPanel, inspector, libraryItems} from '../src/ui/build-studio';
+import type {PlacedProp} from '../src/life/state';
 
 test('地图以空选择打开，显示真实位置、运动场和连续两块的面积及阶梯价格',()=>{
   const life=freshLife();
@@ -41,6 +42,26 @@ test('全库搜索跨分类，选中实例的面板按模型能力显示参数',
   const plant=inspector({selection:{...p,itemId:'nature-willow'}});
   assert.doesNotMatch(plant,/data-studio-field="(?:width|ridgeRise|wood)"/);
   assert.match(plant,/data-studio-field="scale"/);
+});
+
+test('建造提示放在操作条上，并按当前步骤说明快捷键和改样式',()=>{
+  const placed=(itemId:string,house?:PlacedProp['house']):PlacedProp=>({id:'prop',itemId,x:0,y:0,z:0,yaw:0,scale:1,house});
+  const place=buildHintBar({tab:'library'},true);
+  assert.match(place,/class="key">Q</);
+  assert.match(place,/class="key">E</);
+  assert.match(place,/>旋转</);
+  assert.match(place,/class="key">R</);
+  assert.match(place,/>缩放</);
+  assert.match(place,/选择编辑/);
+  assert.match(place,/自由建房/);
+  assert.match(place,/data-hints="hide"/);
+  assert.match(buildHintBar({tab:'library'},false),/显示提示/);
+  assert.match(buildHintBar({tab:'library',selection:placed('cedar')},true),/雪松木屋还能改屋脊/);
+  assert.doesNotMatch(buildHintBar({tab:'library',selection:placed('alpine')},true),/屋脊/);
+  assert.match(buildHintBar({tab:'library',selection:placed('custom',{} as PlacedProp['house'])},true),/改建与装修/);
+  assert.match(buildHintBar({tab:'voxel'},true),/色点用来给新积木染色/);
+  assert.match(buildHintBar({tab:'expand'},true),/确认开垦/);
+  assert.match(buildHintBar({tab:'library',touch:true},true),/双指拖动镜头/);
 });
 
 test('水系、塑形和画路显示相应笔刷参数',()=>{

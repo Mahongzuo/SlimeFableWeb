@@ -6,7 +6,7 @@ import {record, type LifeData} from './state';
 export interface CritterKind {id: string; zone: 'forest' | 'farm' | 'lake' | 'park'; hearing: number; speed: number; night?: boolean; day?: boolean; hop?: number; fly?: number}
 export const CRITTER_KINDS: CritterKind[] = [
   {id: 'critter-butterfly', zone: 'park', hearing: 3, speed: 1.6, day: true, fly: 1.2},
-  {id: 'critter-ladybug', zone: 'farm', hearing: 2, speed: .8, day: true, fly: .6},
+  {id: 'critter-ladybug', zone: 'farm', hearing: 2, speed: .8, day: true},
   {id: 'critter-dragonfly', zone: 'lake', hearing: 4, speed: 3.2, day: true, fly: 1},
   {id: 'critter-frog', zone: 'lake', hearing: 3.5, speed: 2.4, hop: .6},
   {id: 'critter-rabbit', zone: 'forest', hearing: 6, speed: 4.5, day: true, hop: .5},

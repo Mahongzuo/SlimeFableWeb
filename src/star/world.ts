@@ -538,6 +538,9 @@ export class Walker {
   n = Y.clone();
   alt = 0;
   vy = 0;
+  combatHang = 0;
+  combatDive = false;
+  onCombatJump?:()=>boolean;
   wet = false;
   floatDepth = 0.155;
   private diveHeld = false;
@@ -551,6 +554,7 @@ export class Walker {
   impact = 0;
   jumps = 0;
   pressed = false;
+  private umbrellaCloseOnTap = false;
   clock = 0;
   onDashStart?:()=>void;
   dashTime = 0;
@@ -580,6 +584,7 @@ export class Walker {
     this.grounded = !this.wet;
     this.jumps = 0;
     this.pressed = false;
+    this.umbrellaCloseOnTap = false;
     this.dashTime = 0;
     this.umbrella.cancel(true);
   }
@@ -618,7 +623,7 @@ export class Walker {
     this.q.premultiply(rot).normalize();
     this.n.copy(next);
   }
-  step(dt: number, x: number, z: number, run: boolean, jump: boolean, dive: boolean, spread: boolean) {
+  step(dt: number, x: number, z: number, run: boolean, jump: boolean, dive: boolean, spread: boolean, allowUpdraft = false) {
     this.clock += dt;
     this.cooldown = Math.max(0, this.cooldown - dt);
     this.dashTime = Math.max(0, this.dashTime - dt);
@@ -657,22 +662,44 @@ export class Walker {
     else if (!this.diveHeld) this.diving = true;
     this.diveHeld = dive;
     if (this.wet) {
+      this.umbrellaCloseOnTap = false;
       if (!wasWet) this.vy = Math.max(-1.6, this.vy);
       const error = -this.floatDepth - this.alt;
       const desired = this.diving ? -2.7 : clamp(error * (jump ? 12 : 6), -1.6, jump ? 3.4 : 2.6);
       this.vy += (desired - this.vy) * (1 - Math.exp(-18 * dt));
     } else if (jump && !this.pressed) {
-      if (this.grounded || this.jumps < 2) {
-        this.vy = 5.8;
-        this.jumps++;
-      } else this.umbrella.toggle(false, false, false, this.jumps);
+      if (allowUpdraft && this.umbrella.open && !this.grounded) {
+        this.umbrellaCloseOnTap = true;
+      } else {
+        this.umbrellaCloseOnTap = false;
+        if (this.grounded || this.jumps < 2) {
+          this.vy = this.onCombatJump?.()?6.65:5.8;
+          this.grounded = false;
+          this.jumps++;
+        } else this.umbrella.toggle(false, false, false, this.jumps);
+      }
+    } else if (!jump && this.pressed) {
+      if (this.umbrellaCloseOnTap && !this.umbrella.holdTriggered && this.umbrella.open) {
+        this.umbrella.cancel();
+      }
+      this.umbrellaCloseOnTap = false;
     }
     this.pressed = jump;
-    this.umbrella.step(dt, this.clock, this.vy, this.grounded, false, this.wet);
-    if (!this.wet) this.vy -= 16 * g.p.gravity * dt;
+    this.umbrella.step(dt, this.clock, this.vy, this.grounded, false, this.wet, allowUpdraft && !this.wet && jump);
+    const flightTime=this.wet?dt:Math.max(0,dt-this.combatHang);
+    this.combatHang=0;
+    if (!this.wet) {
+      if (this.umbrella.lifting) {
+        this.vy = this.umbrella.applyUpdraftVelocity(this.vy, flightTime, g.p.gravity);
+      } else {
+        this.vy -= 16 * g.p.gravity * flightTime;
+        if (this.umbrella.updraft) this.vy = this.umbrella.applyUpdraftVelocity(this.vy, flightTime, g.p.gravity);
+      }
+    }
+    if(this.combatDive&&!this.wet&&!this.grounded)this.vy=Math.min(this.vy,-11*Math.sqrt(g.p.gravity));
     this.vy = this.umbrella.limitFallVelocity(this.vy, this.clock);
-    const ceiling=g.rooms?.(this.n,this.alt).ceiling??Infinity;
-    this.alt += this.vy * dt;
+    const ceiling=Math.min(g.rooms?.(this.n,this.alt).ceiling??Infinity, 32);
+    this.alt += this.vy * flightTime;
     if(this.vy>0&&this.alt+.59>ceiling){this.alt=ceiling-.59;this.vy=0}
     const followSlope =
       this.grounded && !this.wet && this.vy <= 0 && this.alt - floor < Math.min(0.22, 0.025 + this.speed * dt);

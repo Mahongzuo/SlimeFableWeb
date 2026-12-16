@@ -26,7 +26,7 @@ export const routineFacts:Partial<Record<RoutineActionKind,string>>={
  farm_water:'water',farm_element:'tend',farm_harvest:'harvest',fish_catch:'fish',
  cook_dish:'cook',orchard_action:'orchard',artisan_work:'craft',pet_care:'care',
  wildlife_meet:'animal',ecology_spot:'animal',marine_spot:'marine',people_meet:'person',
- people_duel:'duel',sport_match:'sport',park_rings:'rings',home_build:'build'
+ people_duel:'duel',sport_match:'sport',home_build:'build'
 };
 export const badges=[
  ['designer','我的第一件作品','First design'],['switch','初次变幻','First transformation'],['six','六色凝露','Six colours'],['all','小小魔法师','Little mage'],

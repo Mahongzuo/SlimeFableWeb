@@ -1,8 +1,5 @@
 import type { ShadowCity } from './city';
 import type { Vec } from '../../slime/types';
-import { workRoutes } from '../../../content/workshops/routes';
-import { slugs } from './progress';
-import { distance } from './layout';
 
 // Silhouettes, materials and gestures for the four playthings on each street.
 const shapes = [
@@ -157,59 +154,11 @@ export function playToy(c: ShadowCity, n: number, o: any, time: number, beat: nu
       o.rotation.y += beat * 1.8;
   }
 }
-// Follow the existing surveyed street outside the three interior sites. Paper swallows
-// lead to the workshop and scatter as the player goes past, never blocking the path.
+// Kept as a lightweight no-op so China city routes do not scatter low-poly
+// floating paper-box clusters across streets and plazas.
 export class Parade {
   flock: any[] = [];
   points: Vec[] = [];
-  constructor(public c: ShadowCity) {
-    const path = workRoutes[slugs[c.i]]?.path ?? [],
-      t = c.h.t;
-    let d = 0;
-    for (let j = 1; j < path.length; j++) {
-      const [x, z] = path[j];
-      d += Math.hypot(x - path[j - 1][0], z - path[j - 1][1]);
-      if (d < 28) continue;
-      d = 0;
-      const y = t.height(x, z),
-        p: Vec = [x, t.top(x, z, y, 3) + 0.1, z];
-      if (c.rooms.some((v) => distance(v, p) < 10)) continue;
-      this.points.push(p);
-      this.flock.push(
-        c.art.model(p, (q) => {
-          for (let n = 0; n < 3; n++)
-            for (let f of [-1, 1]) {
-              q.part(
-                'box',
-                Math.sin(7 * n) + f * 0.21,
-                0.75 + n * 0.24,
-                Math.sin(19 * n),
-                0.45,
-                0.052,
-                0.31,
-                n === 1 ? '#fbcc6a' : '#f4e7c4',
-                0,
-                f * 0.35,
-                0.38 * f,
-              );
-            }
-        }),
-      );
-    }
-  }
-  tick() {
-    const { s, time } = this.c.h.a;
-    this.flock.forEach((o, j) => {
-      const p = this.points[j],
-        d = distance(s.position, p);
-      o.visible = d < 53;
-      if (o.visible) {
-        const a = Math.max(0, 1 - d / 6);
-        o.position.y = p[1] + a * 3 + 0.16 * Math.sin(time * 4 + j);
-        o.position.x = p[0] + Math.sin(j + time * 0.54) * (1 + 2 * a);
-        o.rotation.y = time * 0.54 + j;
-        o.rotation.z = 0.25 * Math.sin(time * 7);
-      }
-    });
-  }
+  constructor(public c: ShadowCity) {}
+  tick() {}
 }

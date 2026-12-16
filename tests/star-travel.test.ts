@@ -161,6 +161,30 @@ test('the same jump, double jump, glide and dash sequence works on each surface'
   }
 });
 
+test('holding jump on a planet summons an updraft and lifts only when Wind updraft is allowed', () => {
+  const p = planets[0];
+  const w = new Walker(new PlanetSurface(p));
+  const startAlt = w.alt;
+  // Non-wind slime (allowUpdraft = false) cannot trigger updraft umbrella flight by holding Space
+  for (let i = 0; i < 65; i++) w.step(1 / 60, 0, 0, false, true, false, false, false);
+  assert.equal(w.umbrella.updraft, false);
+  assert.equal(w.umbrella.lifting, false);
+  assert.equal(w.umbrella.open, false);
+
+  // Wind slime (allowUpdraft = true) summons updraft, opens umbrella, and climbs upward
+  w.reset();
+  for (let i = 0; i < 65; i++) w.step(1 / 60, 0, 0, false, true, false, false, true);
+  assert.equal(w.umbrella.open, true);
+  assert.equal(w.umbrella.updraft, true);
+  assert.equal(w.umbrella.lifting, true);
+  assert.ok(w.alt > startAlt + 3.0, `expected upward umbrella flight, got alt ${w.alt} from ${startAlt}`);
+  // Switching away from Wind mid-flight stops the updraft while keeping the glide open
+  for (let i = 0; i < 15; i++) w.step(1 / 60, 0, 0, false, true, false, false, false);
+  assert.equal(w.umbrella.open, true);
+  assert.equal(w.umbrella.updraft, false);
+  assert.equal(w.umbrella.lifting, false);
+});
+
 test('swimming towards a shallow bank recovers grounded movement', () => {
   for (const p of planets.slice(0, 3)) {
     const g = new PlanetSurface(p),

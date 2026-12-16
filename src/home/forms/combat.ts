@@ -1,6 +1,8 @@
+import {playAccent,playCue} from '../../audio/effects';
+import {aim as chooseTarget,bearing,retreat,type Strike} from '../../slime/resonance';
 import {arts,nativeCommand,type Art} from './loadout';
 import {duelDamage,maxLives} from './element-profiles';
-import {DEFAULT_ELEMENT,ELEMENT_ORDER,elements} from '../../slime/elements';
+import {combos,DEFAULT_ELEMENT,ELEMENT_ORDER,elements} from '../../slime/elements';
 import {Repertoire,tiers,type Tier} from './repertoire';
 import type {SlimeCharacter} from '../../slime/character';
 import type {CombatTarget,HitVerdict} from '../../slime/combat';
@@ -15,7 +17,7 @@ type Side='player'|'foe';
 export interface FormEvent {type:string;name?:string;x:number;y:number;z:number;yaw:number;[key:string]:any}
 interface CastStage {originX:number;originZ:number;entryRadius:number;cos:number;sin:number}
 interface Action {
-  surface?:SurfaceHit;
+  surface?:SurfaceHit;follow?:CombatTarget;
   form:FormId;name:MoveName;move:Move;time:number;beat:number;origin:Vec;aim:Vec;yaw:number;
   distance:number;traveled:number;perfect:boolean;path?:Vec[];cast?:CastStage;
 }
@@ -31,6 +33,7 @@ interface Fighter {
   resources:Record<FormChoice,Resource>;
 }
 export interface FormPose {
+  strike?:Strike;landing?:number;launch?:number;
   name:string;t:number;duration:number;stun:number;guard:number;notes:number;phase:string;speed:number;strafe:number;forward:number;step:number;
   dodgeAngle?:number;target?:Vec;shotTime?:number;cutCast?:CastStage;hazards:Hazard[];broken:number;windup:number;recovery:number;
   repertoire?:Repertoire;
@@ -94,6 +97,7 @@ export class FormCombat {
   private easingOverlap=false;
   private oldAim:SlimeCharacter['battleAim'];
   private oldMultiplier:SlimeCharacter['combat']['nextHitMultiplier'];
+  private contactBatch=-1;
   private oldDefense:SlimeCharacter['combat']['resolveDefense'];
   private targetId=0;
   private center:Vec=[0,0,0];
@@ -103,6 +107,12 @@ export class FormCombat {
   elapsed=0;
   constructor(private slime:SlimeCharacter,private host:Host){
     const game=this;
+    const r=slime.resonance;
+    if(r){
+      r.onFormBeat=a=>this.formBeat(a);
+      r.onFormFollow=()=>this.command('light');
+      r.onJump=()=>this.player.combo===3&&this.player.chain>0&&this.form!=='slime';
+    }
     this.player={...fighter('player','slime',slime.position),
       get maxHp(){return Math.round(maxLives[game.element]*game.multiplier(this.form));},
       get hp(){return game.lives[game.element]*this.maxHp/maxLives[game.element];},
@@ -118,7 +128,37 @@ export class FormCombat {
   spellsFor(id:FormId){return this.personal.get(id);}
   private get own(){return this.form==='slime'?undefined:this.personal.get(this.form);}
   private assistants=new Map<FormId,{actor:Fighter;spells?:Repertoire;tail:number}>();
-  get playerPose(){return this.spellPose(this.player,this.own);}
+  get playerPose(){
+    const frame=this.spellPose(this.player,this.own),r=this.slime.resonance,a=r?.action;
+    if(a&&a.body===this.form&&this.form!=='slime'){
+      const name=a.kind==='air1'?'slash1':a.kind==='air2'?'slash2':a.kind==='plunge'?(this.form==='florolo'?'heavy':'slash4'):'slash3';
+      const m=moveFor(this.form,name);
+      const progress=a.kind==='plunge'?(a.released?.5+.5*a.t/a.duration:Math.min(.48,a.t/.31)):a.t/a.duration;
+      Object.assign(frame,{strike:a,name,phase:'playing',t:Math.min(1,progress)*m.duration,duration:m.duration});
+    }
+    frame.landing=r?.landing;frame.launch=r?.launch;
+    return frame;
+  }
+  private formBeat(a:Strike){
+    const form=a.body,p=this.player;
+    if(form==='slime'||form!==this.form||this.frozen||p.stun>0)return;
+    p.position=[...this.slime.position];p.yaw=Math.atan2(a.forward[0],a.forward[2]);
+    const moves=(['slash1','slash2','slash3',form==='florolo'?'heavy':'slash4'] as const).map(n=>moveFor(form,n));
+    const dive=a.kind==='plunge',counter=a.kind==='counter';
+    const power=counter?moves[0].damage*1.35:moves.reduce((sum,m)=>sum+m.damage,0)*(dive?.46:a.kind==='air2'?.28:.24);
+    const pressure=dive?moves[3].pressure*1.6:moves[counter?2:a.kind==='air1'?0:1].pressure;
+    this.emit(p,'resonant',{name:a.kind,target:[...a.target.position]});
+    for(const enemy of this.slime.combat.targets){
+      if(!dive&&enemy!==a.target||enemy.health<=0||this.opponent&&enemy!==this.proxy)continue;
+      const target=enemy===this.proxy?this.opponent:enemy;
+      if(!target||flatGap(p.position,target.position)>(dive?2.85:form==='phoebe'?2.55:form==='florolo'?12:18))continue;
+      if(dive&&Math.abs(target.position[1]-p.position[1])>1.15)continue;
+      const verdict=this.strike(p,target,power,pressure,a.kind,form);
+      if(!verdict)continue;
+      if(counter){p.combo=1;p.chain=.62;}
+      if(form==='florolo'&&!dive&&!counter)p.resources.florolo.notes=Math.min(3,p.resources.florolo.notes+1);
+    }
+  }
   private spellPose(actor:Fighter,r?:Repertoire){
     const frame=pose(actor);
     if(r){
@@ -167,7 +207,7 @@ export class FormCombat {
     actor.yaw=r.begin(move,actor.position,aim);
     if(borrow)this.assistants.get(a.owner)!.spells=r;
     else{
-      p.action=null;p.queued=undefined;this.personal.set(a.owner,r);this.learnedUltimate=a.ultimate;
+      this.slime.resonance?.interrupt();p.action=null;p.queued=undefined;this.personal.set(a.owner,r);this.learnedUltimate=a.ultimate;
       this.syncFootwork();
     }
     this.learnedCd.set(a.id,a.cd);
@@ -226,6 +266,7 @@ export class FormCombat {
   get hp(){return this.player.hp;}
   get maxHp(){return this.player.maxHp;}
   get foeHp(){return this.opponent?.hp??0;}
+  get foeStopped(){return !!this.proxy&&this.slime.magicFrozen(this.proxy);}
   get foeMaxHp(){return this.opponent?.maxHp??0;}
   get cooldowns(){return this.player.resources[this.form].cd;}
   get notes(){return this.player.resources[this.form].notes;}
@@ -242,7 +283,8 @@ export class FormCombat {
   setForm(form:FormChoice,force=false){
     if(form===this.form)return true;
     if(this.performance||!force&&!this.canSwitch)return false;
-    this.slimeDodge=undefined;this.player.form=form;this.player.action=null;this.player.queued=undefined;this.player.chain=0;
+    if(!force)playAccent('shift');
+    this.slime.resonance?.interrupt();this.slimeDodge=undefined;this.player.form=form;this.player.action=null;this.player.queued=undefined;this.player.chain=0;
     this.syncFootwork();
     return true;
   }
@@ -269,15 +311,20 @@ export class FormCombat {
     // Normalize the much smaller native combo hits while leaving room to read an opponent's first cast.
     this.slime.combat.nextHitMultiplier=t=>this.frozen&&t===this.proxy?0:(this.oldMultiplier?.(t)??1)*(t===this.proxy?3:1);
     this.oldDefense=this.slime.combat.resolveDefense;
-    this.slime.combat.resolveDefense=(target,damage,unreacted,direction)=>{
-      if(target!==this.proxy)return this.oldDefense?.(target,damage,unreacted,direction);
+    this.slime.combat.resolveDefense=(target,damage,unreacted,direction,pressure=1)=>{
+      if(target!==this.proxy)return this.oldDefense?.(target,damage,unreacted,direction,pressure);
       if(this.frozen||!this.opponent)return false;
       this.player.position=[...this.slime.position];
       this.player.yaw=face(this.player.position,a.position);
-      return this.strike(this.player,a,damage,Math.max(7,unreacted*.33),'element','slime',{unreacted,direction});
+      const moves=combos[this.slime.element];
+      const finalRatio=moves[3].damage/(.46*moves.reduce((sum,m)=>sum+m.damage,0));
+      const base=pressure===1?unreacted:unreacted*finalRatio;
+      return this.strike(this.player,a,damage,Math.max(7,base*.33)*pressure,'element','slime',{unreacted,direction});
     };
   }
   stop(){
+    if(this.proxy||this.wildAttacker)this.slime.tide?.reset();
+    this.slime.resonance?.reset();
     this.perfectFeedback=0;
     this.slimeDodge=undefined;
     if(this.wildAttacker){this.slime.allowElement=this.previousRule;this.wildAttacker=undefined}
@@ -298,6 +345,7 @@ export class FormCombat {
     this.syncFootwork();
   }
   private wildAttacker?:Fighter;
+  get wildActive(){return !!this.wildAttacker}
   startWild(){
     this.stop();
     this.wildAttacker=fighter('foe','slime',this.slime.position);
@@ -315,7 +363,9 @@ export class FormCombat {
       return false;
     }
     a.position=[...origin];
-    return !!this.strike(a,this.player,power,18,'wild','slime');
+    const result=this.strike(a,this.player,power,18,'wild','slime');
+    if(result&&result.damage>0)this.slime.spawnFloatingText?.(this.player.position,'−'+Math.ceil(result.damage),'#ff896e',1.18);
+    return !!result;
   }
   private relay(){
     const index=ELEMENT_ORDER.findIndex(id=>id===this.element);
@@ -341,11 +391,24 @@ export class FormCombat {
       this.own.interrupt(Infinity);
     }
     this.player.position=[...this.slime.position];
-    return this.begin(this.player,name,true);
+    const r=this.slime.resonance,p=this.player,resource=p.resources[p.form];
+    if(r&&p.form!=='slime'&&(name==='light'||name==='heavy')&&!p.stun&&!resource.windup&&!resource.broken&&
+        (!p.action||ready(p.action)||p.action.name.startsWith('slash')||p.action.name==='dodge'&&p.action.perfect)&&
+        r.start(this.slime,p.form,name==='heavy')){
+      p.action=null;p.queued=undefined;this.syncFootwork();return true;
+    }
+    const ok=this.begin(p,name,true);
+    if(ok)r?.interrupt();
+    return ok;
   }
   private target(actor:Fighter):Target|undefined {
     if(actor.side==='foe')return this.player;
     if(this.opponent)return this.opponent;
+    const r=this.slime.resonance;
+    if(actor===this.player&&r){
+      const focus=chooseTarget(this.slime,actor.form==='guardian'?18:15,r.marked);
+      if(focus)return focus;
+    }
     let closest:CombatTarget|undefined,nearest=15;
     for(const t of this.slime.combat.targets){
       const d=flatGap(actor.position,t.position);
@@ -391,6 +454,14 @@ export class FormCombat {
     const aim=offset(p,yaw,Math.min(m.reach,range));aim[1]=target?.position[1]??p[1];
     const a:Action={form:actor.form,name,move:m,time:0,beat:0,origin:[...p],aim,yaw,
       distance:cmd==='dodge'||!target?m.slide:Math.min(m.slide,Math.max(0,range-1.22)),traveled:0,perfect:false};
+    if(actor===this.player&&this.slime.resonance&&(cmd==='light'||cmd==='heavy')){
+      const r=this.slime.resonance;
+      const t=chooseTarget(this.slime,actor.form==='phoebe'?5.25:m.reach,r.marked);
+      if(t){
+        r.mark(t);a.yaw=yaw=face(p,t.position);a.aim=[...t.position];
+        if(actor.form==='phoebe'){a.follow=t;a.distance=Math.max(0,flatGap(p,t.position)-1.22);}
+      }
+    }
     // An untargeted phrase or falling seal should land at the obstruction,
     // even when the default practice point lies several metres behind it.
     if(actor.side==='player'&&!target&&(actor.form==='florolo'&&cmd!=='dodge'||
@@ -408,6 +479,7 @@ export class FormCombat {
       a.cast={originX:aim[0],originZ:aim[2],cos:Math.cos(rad),sin:Math.sin(rad),entryRadius:flatGap(aim,p)/Math.hypot(5,2.75)};
     }
     actor.action=a;actor.queued=undefined;r.cd[cmd]=m.cd??0;
+    if(actor===this.player&&cmd==='dodge')playCue('dodge');
     if(actor===this.player&&cmd==='ultimate'){
       this.performance={form:actor.form,elapsed:0,duration:playerUltimateDurations[actor.form]};
       if(this.opponent)this.heldPose=pose(this.opponent);
@@ -426,7 +498,7 @@ export class FormCombat {
       const at=actor.position,next=this.slime.world.moveCapsule(at,[dx/steps,0,dz/steps],.27,1.55).position;
       const floor=this.slime.world.support(next[0],next[2],at[1]+.24,true);
       const fluid=this.slime.world.fluid(next[0],next[2]);
-      if(floor===null||floor-at[1]>.50||at[1]-floor>1.1&&actor.side==='foe'||fluid!==null&&fluid-floor>.38)break;
+      if(floor===null||floor-at[1]>.50||at[1]-floor>1.1&&(actor.side==='foe'||this.slime.grounded)||fluid!==null&&fluid-floor>.38)break;
       next[1]=actor.side==='player'&&!this.slime.grounded?Math.max(at[1],floor):floor;
       if(actor.side==='foe'&&flatGap(next,this.center)>DUEL_RADIUS-.35)break;
       actor.position=next;
@@ -449,7 +521,7 @@ export class FormCombat {
   private perfect(a:Fighter,d:{origin:Vec;perfect:boolean}){
     if(d.perfect)return;
     d.perfect=true;
-    if(a===this.player)this.perfectFeedback=.92;
+    if(a===this.player){this.perfectFeedback=.92;this.slime.resonance?.ready();}
     const r=a.resources[a.form];r.cd.skill=Math.max(0,r.cd.skill-.65);
     if(a.form==='florolo')r.notes=Math.min(3,r.notes+1);
     const [x,y,z]=d.origin;
@@ -504,14 +576,27 @@ export class FormCombat {
       damage=Math.min(target.hp,damage);
       target.hp-=damage;
       if(target===this.player){
+        playAccent(kind==='block'?'guard':kind==='break'?'shatter':'hurt');
+        if(!guarding)this.slime.resonance?.hurtFrom(bearing(actor.position,target.position));
         this.slime.setMood('Surprised',.26,78);
         if(!target.hp)this.relay();
       }
     }else{
+      const heavy=name==='slash4'||name==='heavy'||name==='ultimate';
+      target.onPressure?.(name==='plunge'?40:name==='counter'?30:heavy?25:0,bearing(actor.position,target.position),name==='plunge'||name==='slash3');
       target.health=Math.max(0,target.health-damage);target.hits++;target.hitFlash=1;target.respawnAt=this.slime.elapsed+3;
     }
     const [x,y,z]=target.position;
     const feedback={name,damage,x,y,z,yaw:incoming+Math.PI,native:!!native};
+    if(actor===this.player&&form!=='slime'&&this.slime.combatImpact){
+      const special=this.slime.resonance?.action;
+      const heavy=name==='heavy'||name==='slash4'||name==='ultimate'||name==='plunge'||name==='counter';
+      const id=isActor(target)?this.proxy?.id:target.id;
+      const step=heavy?3:name==='slash3'?2:name==='slash2'?1:0;
+      // Negative batches are reserved for the human rig, separate from delayed slime projectiles.
+      const source={kind:'basic' as const,step,batch:this.contactBatch--,technique:special?.kind===name?special.kind:undefined};
+      this.slime.combatImpact.hit(kind==='hit'?(heavy?'heavy':'contact'):kind,this.element,[x,y+.85,z],source,id,undefined,bearing(actor.position,target.position));
+    }
     if(form==='slime'&&isActor(target))this.emit(target,kind,feedback);
     else this.emit(actor,kind,feedback,form);
     if(form!=='slime'){
@@ -673,6 +758,15 @@ export class FormCombat {
       a.time=Math.min(a.move.duration,a.time+dt);
       if(a.name.startsWith('slash'))actor.chain=.52;
       if(a.distance&&!a.path&&!a.cast&&a.name!=='technique'){
+        if(a.follow&&a.time<=a.move.impact){
+          const dir=bearing(actor.position,a.follow.position);
+          if(!a.follow.health||retreat(this.slime.resonance?.input,dir)||this.slime.combat.blocked(actor.position,a.follow.position)){
+            a.follow=undefined;a.distance=a.traveled;
+          }else{
+            actor.yaw=a.yaw=face(actor.position,a.follow.position);
+            a.distance=Math.min(4.1,a.traveled+Math.max(0,flatGap(actor.position,a.follow.position)-1.22));
+          }
+        }
         const u=bound(a.time/(a.name==='dodge'?a.move.duration:a.move.impact+.025));
         const travel=a.distance*(1-(1-u)**2),step=travel-a.traveled;a.traveled=travel;
         this.move(actor,Math.sin(a.yaw)*step,Math.cos(a.yaw)*step);
@@ -723,7 +817,7 @@ export class FormCombat {
       (Math.cos(yaw)*radial-Math.sin(yaw)*side-(at[2]-this.center[2])*edge)*speed);
   }
   private ai(actor:Fighter,dt:number){
-    if(this.proxy&&this.slime.magicFrozen(this.proxy))return;
+    if(this.foeStopped)return;
     if(this.proxy&&this.slime.combatImpact?.holding(this.proxy.id)){
       this.advanceHazards(actor,dt);
       return;
@@ -793,7 +887,9 @@ export class FormCombat {
     else player.position=[...this.slime.position];
     if(!this.performance&&!this.own?.cast&&!player.action){
       const moving=Math.hypot(this.slime.velocity[0],this.slime.velocity[2])>.16;
-      if(foe)player.yaw=face(player.position,foe.position);
+      const stroke=this.slime.resonance?.action;
+      if(stroke)player.yaw=Math.atan2(stroke.forward[0],stroke.forward[2]);
+      else if(foe)player.yaw=face(player.position,foe.position);
       else if(moving||player.form==='slime')player.yaw=Math.atan2(this.slime.forward[0],this.slime.forward[2]);
     }
     if(foe&&proxy){

@@ -6,7 +6,7 @@ import {spawnSimPondActor, type SimPondActorHandle} from '../home/simpond-assets
 /** Articulated high-detail storybook critter heights & base palettes. */
 const LOOK: Record<string, [number, number, [number, number, number]]> = {
   'critter-butterfly': [0xf2a7b5, 0xfff3d1, [.14, .05, .14]],
-  'critter-ladybug': [0xd8392b, 0x252220, [.11, .075, .13]],
+  'critter-ladybug': [0xd8392b, 0x252220, [.11, .06, .13]],
   'critter-dragonfly': [0x2fa49e, 0xd8f4ff, [.06, .045, .28]],
   'critter-frog': [0x5da846, 0xf2e8a4, [.16, .11, .18]],
   'critter-rabbit': [0xefe5d6, 0xf6c2c6, [.18, .18, .26]],
@@ -699,11 +699,13 @@ export function critterField(z: ZoneContext, root: any, zone: 'forest' | 'farm' 
         const first = logCatch(life, c.kind.id); z.save(); const item = ITEMS[c.kind.id];
         p.toast(`${item.icon} 捉到${item.name}！${first ? '图鉴新增 · ' : ''}轻轻放走了`, 2600); p.mood('Happy', 1.2);
       }
-      const y = z.ground(c.pos[0], c.pos[1]), moveDist = Math.hypot(c.pos[0] - before[0], c.pos[1] - before[1]), moving = moveDist > 0.004;
+      const y = p.terrain?.(...c.pos) ?? z.ground(...c.pos), moveDist = Math.hypot(c.pos[0] - before[0], c.pos[1] - before[1]), moving = moveDist > 0.004;
       const hop = c.kind.hop && moving ? Math.abs(Math.sin((t + it.phase) * 9)) * c.kind.hop : 0;
       const fly = c.kind.fly ? c.kind.fly + Math.sin((t + it.phase) * 2.4) * .25 : 0;
       const yBase = simpond?.ready && c.kind.id === 'critter-frog' ? 0 : LOOK[c.kind.id][2][1];
-      g.position.set(c.pos[0], y + yBase + hop + fly, c.pos[1]);
+      const depth = c.kind.fly ? 0 : p.snow?.depth(c.pos[0], c.pos[1], y) ?? 0;
+      if (depth > .003 && hop < .025 && g.visible) p.snow?.footstep(g, c.pos[0], c.pos[1], LOOK[c.kind.id][2][2]*2);
+      g.position.set(c.pos[0], y + depth + yBase + hop + fly, c.pos[1]);
       if (moving) {
         const targetYaw = Math.atan2(c.dir[0], c.dir[1]);
         let diff = targetYaw - g.rotation.y;

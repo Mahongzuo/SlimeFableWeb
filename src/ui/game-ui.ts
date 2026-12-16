@@ -144,7 +144,7 @@ export class GameUI {
         <button class="icon-btn" data-act="immersive" aria-pressed="false" title="隐藏界面进入沉浸玩法 (F3)">${handIcon('eye', {size: 16})}<span class="key">F3</span>隐藏UI</button>
       </div>
       <div class="keys card"><span class="k"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></span><span>移动 · <span class="key">Shift</span> 冲刺</span>
-        <span class="k"><span class="key">空格</span></span><span>两段跳 · 空中再按化伞</span><span class="k"><span class="key">E</span><span class="key">R</span><span class="key">Q</span></span><span>属性战技 / 连携 / 元素爆发</span>
+        <span class="k"><span class="key">空格</span></span><span>两段跳 · 空中化伞（风属性长按飞起）</span><span class="k"><span class="key">E</span><span class="key">R</span><span class="key">Q</span></span><span>属性战技 / 连携 / 元素爆发</span>
         <span class="k"><span class="key">F</span></span><span>互动 / 种植 · <span class="key">左键</span> 轻点连击 / 按住元素施法 · <span class="key">右键</span> 向前冲刺</span>
         <span class="k"><span class="key">G</span></span><span>瞄准 + <span class="key">左键</span> 发射分身 · <span class="key">X</span> 收回</span>
         <span class="k"><span class="key">F1</span> / <span class="key">F2</span> / <span class="key">F3</span></span><span>帮助教程 / 快捷菜单 / 隐藏UI</span></div>
@@ -496,6 +496,7 @@ export class GameUI {
       </article>
     `).join('')}</div>`;
 
+    const equipped = sec.id === 'quickstart' ? Array.from(this.root.querySelectorAll<HTMLElement>('.skills-dock [data-tip]'), b => esc(b.dataset.tip ?? '')).join('　') : '';
     const tipHtml = sec.tip ? `<div class="g-tip">${handIcon('sparkle', {size: 16})} ${esc(sec.tip)}</div>` : '';
 
     this.panel(`<div class="overlay"><div class="guide-modal card grain">
@@ -516,6 +517,7 @@ export class GameUI {
           <button class="close g-close" data-act="close" aria-label="关闭教程">✕</button>
         </header>
         <div class="g-scroll">
+          ${equipped ? `<div class="g-tip">${equipped}</div>` : ''}
           ${keysHtml}
           ${cardsHtml}
           ${tipHtml}
@@ -565,7 +567,7 @@ export class GameUI {
         }).join('')}
         <div class="souvenirs">${all.map(c => { const got = info.souvenirs.includes(c.id); return `<div class="souvenir ${got ? 'got' : ''}"><div class="seal">${got ? handIcon('seal', {size: 24}) : '?'}</div><b>${got ? esc(c.souvenir) : '尚未获得'}</b><small>${dayLabel(c.day)} · ${c.year}</small></div>`; }).join('')}</div></div>`;
     } else {
-      const rows: [string, string][] = [['<span class="key">F1</span>', '随时打开 / 关闭帮助与主要玩法教程（含完整按键速查）'], ['<span class="key">F2</span>', '展开 / 收起右上角快捷菜单（建造 / 天气时间 / 史书 / 手账 / 暂停）'], ['<span class="key">F3</span>', '隐藏 / 恢复全部界面，进入纯净沉浸玩法'], ['<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>', '移动；按住 <span class="key">Shift</span> 冲刺'], ['<span class="key">右键</span>', '家园探索向前冲刺突进一小段（自动防穿模、防掉地）'], ['<span class="key">空格</span>', '二段跳后，空中再按可舒展成伞形，再按收拢'], ['<span class="key">8</span>', '家园天气与时间'], ['朝墙走', '贴住墙面：推向墙往上爬，拉开往下滑，左右横移；爬到顶自动翻上去'], ['<span class="key">空格</span> / <span class="key">T</span>', '贴墙时：蹬墙跳 / 松手落下'], ['<span class="key">F</span>', '互动：翻开史书、进入时光门、种田、观察/投喂来访小动物'], ['<span class="key">V</span>', '开启 / 完成家园建造；「扩地」在全图选地，「选择编辑」修改已摆物件'], ['<span class="key">J</span>', '打开 / 合上史书'], ['<span class="key">B</span>', '图鉴、背包、栖地来客与家园成长手账'], ['公园门口', '凝露小厨：切火属性（2）用收成做料理；委托板：每天三个委托，交货换贝壳'], ['<span class="key">F</span>（地块 / 码头）', '种田：水属性浇水翻倍、火属性烧草催暖、风属性授粉变异、雷属性充能洒水泉；钓鱼：甩竿收线'], ['<span class="key">1</span>–<span class="key">6</span>', '切换风、火、水、雷、物、暗（同步切换滑翔伞造型与培育效果）'], ['<span class="key">G</span> + <span class="key">左键</span>', '过肩瞄准并炮弹发射分身（40m 射程，最多 5 团）'], ['<span class="key">X</span>', '按住收回分身（高空回程自动撑小伞）'], ['<span class="key">C</span>', '按住摊开身体，钻低矮缝隙'], ['<span class="key">左键</span>', '轻点四段连击，长按使用当前属性的野外能力'], ['<span class="key">滚轮</span>', '镜头远近'], ['<span class="key">T</span>', '卡住时回到出生点'], ['<span class="key">Esc</span>', '暂停']];
+      const rows: [string, string][] = [['动作栏','圆形图标下的键帽标明按键，鼠标图中填实的一侧是要按的键。悬停可读招式名。入水后点小地图下方的水域名选择航向，C 下潜，空格上浮。'],['<span class="key">F1</span>', '随时打开 / 关闭帮助与主要玩法教程（含完整按键速查）'], ['<span class="key">F2</span>', '展开 / 收起右上角快捷菜单（建造 / 天气时间 / 史书 / 手账 / 暂停）'], ['<span class="key">F3</span>', '隐藏 / 恢复全部界面，进入纯净沉浸玩法'], ['<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>', '移动；按住 <span class="key">Shift</span> 冲刺'], ['<span class="key">右键</span>', '家园探索向前冲刺突进一小段（自动防穿模、防掉地）'], ['<span class="key">空格</span>', '两段跳与空中开伞；风属性长按唤起上升气流并化伞飞起，松开滑翔，轻点收拢'], ['<span class="key">8</span>', '家园天气与时间'], ['朝墙走', '贴住墙面：推向墙往上爬，拉开往下滑，左右横移；爬到顶自动翻上去'], ['<span class="key">空格</span> / <span class="key">T</span>', '贴墙时：蹬墙跳 / 松手落下'], ['<span class="key">F</span>', '互动：翻开史书、进入时光门、种田、观察/投喂来访小动物'], ['<span class="key">V</span>', '开启 / 完成家园建造；「扩地」在全图选地，「选择编辑」修改已摆物件'], ['<span class="key">J</span>', '打开 / 合上史书'], ['<span class="key">B</span>', '图鉴、背包、栖地来客与家园成长手账'], ['公园门口', '凝露小厨：切火属性（2）用收成做料理；委托板：每天三个委托，交货换贝壳'], ['<span class="key">F</span>（地块 / 码头）', '种田：水属性浇水翻倍、火属性烧草催暖、风属性授粉变异、雷属性充能洒水泉；钓鱼：甩竿收线'], ['<span class="key">1</span>–<span class="key">6</span>', '切换风、火、水、雷、物、暗（同步切换滑翔伞造型与培育效果）'], ['<span class="key">G</span> + <span class="key">左键</span>', '过肩瞄准并炮弹发射分身（40m 射程，最多 5 团）'], ['<span class="key">X</span>', '按住收回分身（高空回程自动撑小伞）'], ['<span class="key">C</span>', '按住摊开身体，钻低矮缝隙'], ['<span class="key">左键</span>', '轻点四段连击，长按使用当前属性的野外能力'], ['<span class="key">滚轮</span>', '镜头远近'], ['<span class="key">T</span>', '卡住时回到出生点'], ['<span class="key">Esc</span>', '暂停']];
       left = `<div class="page" style="grid-column:1/3"><h2>操作</h2><p class="sub">${desktopGame ? '移动鼠标即可转动镜头，按住 Alt 显示光标，松开继续转向。按 F11 切换全屏。' : '鼠标转动镜头（点击画面自动锁定视角，或按住中键拖动）。'}家园里点右键可向前冲刺突进，10 月 21 日战斗中点右键闪避。</p><div class="controls-list">${rows.map(([k, v]) => `<span class="k">${k}</span><span>${v}</span>`).join('')}</div></div>`;
     }
     this.panel(`<div class="overlay"><div class="book grain"><i class="wc-tape t-tl" aria-hidden="true"></i><i class="wc-tape t-br" aria-hidden="true"></i>${tabs}${left}${right}</div></div>`);

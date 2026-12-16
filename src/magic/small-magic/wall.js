@@ -94,13 +94,14 @@ export function createWalls({ scene, world, fx, camera, rules, sound = null, sha
   return {
     list: walls,
     /** Raises one: across the way `yaw` faces, its middle at (x, z). */
-    raise({ id, who, x, z, yaw }) {
+    raise({ id, who, x, z, yaw, airY }) {
       const w = walls.find((v) => !v.on) ?? walls.reduce((a, b) => (a.t > b.t ? a : b)), U = rules();
       Object.assign(w, { on: true, solid: false, id, who, x, z, yaw, cos: Math.cos(yaw), sin: Math.sin(yaw), t: 0, hp: U.hp, state: 'up', ft: 0 });
-      w.base = floorAt(x, z); w.top = w.base + U.tall;
+      const baseAt = (px, pz) => airY ?? floorAt(px, pz);
+      w.base = baseAt(x, z); w.top = w.base + U.tall;
       w.group.position.set(x, 0, z); w.group.rotation.set(0, yaw, 0); w.group.visible = true; w.material.crack.value = 0;
-      for (const s of w.slabs) { world3(w, s.x, s.z, w2); s.y = floorAt(w2[0], w2[1]); s.tilt = s.tiltV = 0; s.out = s.set = s.gone = s.broke = s.flat = false; s.mesh.visible = true; s.mesh.position.set(s.x, s.y - s.h - 0.7, s.z); s.mesh.rotation.set(s.nod, s.twist, s.lean); }
-      for (const s of w.stones) { world3(w, s.x, s.z, w2); s.y = floorAt(w2[0], w2[1]); s.mesh.visible = true; s.mesh.position.set(s.x, s.y - 0.6, s.z); }
+      for (const s of w.slabs) { world3(w, s.x, s.z, w2); s.y = baseAt(w2[0], w2[1]); s.tilt = s.tiltV = 0; s.out = s.set = s.gone = s.broke = s.flat = false; s.mesh.visible = true; s.mesh.position.set(s.x, s.y - s.h - 0.7, s.z); s.mesh.rotation.set(s.nod, s.twist, s.lean); }
+      for (const s of w.stones) { world3(w, s.x, s.z, w2); s.y = baseAt(w2[0], w2[1]); s.mesh.visible = true; s.mesh.position.set(s.x, s.y - 0.6, s.z); }
       w.heave.position.set(0, w.base - 0.6, 0);
       sound?.cue('wall', { what: 'up', p: w.group.position });
       return w;

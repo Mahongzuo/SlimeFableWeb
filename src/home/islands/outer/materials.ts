@@ -1,3 +1,4 @@
+import {groundGLSL,groundUniforms} from '../../foliage/meadow-ground';
 import {snowFinish} from '../../../world/snow/finish';
 import * as T from 'three';
 import {SEA_LEVEL} from '../../layout';
@@ -9,6 +10,7 @@ import {IslandAssets} from './assets';
 
 import {atlantisCityGround,sourceMaterials} from './source-materials';
 import {atlantisFalls} from './atlantis-falls';
+import {marketStone,marketShade} from '../four-harbors/market-stone';
 
 export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,signal:AbortSignal,shadows:IslandShadows){
  const [raw,canopy,grain,noise,slopes,waves,visibility]=await Promise.all([assets.read('ground-mask'),texture('canopy.webp'),texture('stone.webp'),texture('terrain-noise.png'),texture('terrain-slopes.png'),texture('canal-waves.webp'),map.id==='four-harbors'?assets.read('court-occlusion'):undefined]);
@@ -23,6 +25,7 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
  canalWaves.wrapS=canalWaves.wrapT=T.RepeatWrapping;
  leaf.anisotropy=2;
  stone.wrapS=stone.wrapT=T.RepeatWrapping;
+ const quayShade=visibility?marketShade():null;
  const courtAO=visibility?new T.Data3DTexture(new Uint8Array(visibility),256,112,256):null;
  if(courtAO){courtAO.format=T.RGBAFormat;courtAO.minFilter=courtAO.magFilter=T.LinearFilter;courtAO.needsUpdate=true;}
  const terrainNoise=new T.Texture(noise),terrainSlopes=new T.Texture(slopes),dry=new T.DataTexture(new Uint8Array(4),1,1);
@@ -69,10 +72,17 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
    shader.defines={...shader.defines,[layer==='plant'?'SITE_PLANT':layer==='terrain'?'SITE_TERRAIN':'SITE_SOLID']:1};
    if(atlantis)shader.defines.SITE_ATLANTIS=1;
    Object.assign(shader.uniforms,uniforms);
+   if(layer==='terrain'){
+     Object.assign(shader.uniforms,groundUniforms(ctx));
+     shader.fragmentShader=groundGLSL+shader.fragmentShader;
+   }
    if(courtAO&&layer==='solid'){shader.defines.FOUR_COURT=1;shader.uniforms.courtAO={value:courtAO};}
    shader.vertexShader=attr+'\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+vertex);
    shader.fragmentShader='varying float siteAO; varying vec4 siteMat; varying vec3 cqPosition; varying vec4 siteTint; varying vec3 siteLocal,siteBase; uniform float siteTime;uniform sampler2D atlas,grain,mask,falls;\nvec3 landColor(){return vec3(.12,.17,.06);}\n'+(layer==='terrain'?mountainMaterial+islandMagicFieldShader+(atlantis?atlantisCityGround:''):layer==='solid'?'uniform sampler2D terrainNoise,terrainSlopes;\n'+sourceMaterials(family):'')+'\n'+shader.fragmentShader;
    if(layer==='plant')shader.fragmentShader=leafUniforms+shader.fragmentShader;
+   const market=map.id==='four-harbors'&&(layer==='terrain'||layer==='solid'&&family===6);
+   if(market&&quayShade)shader.uniforms.quayShade={value:quayShade};
+   if(market)shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+marketStone);
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`float id=floor(siteMat.x*255.+.5);vec3 wp=cqPosition+${center};
      vec2 lp=mat2(${Math.cos(map.yaw).toFixed(8)},${Math.sin(map.yaw).toFixed(8)},${(-Math.sin(map.yaw)).toFixed(8)},${Math.cos(map.yaw).toFixed(8)})*cqPosition.xz;
      float rock=texture2D(grain,lp*.085+cqPosition.yy*.061).r;
@@ -112,6 +122,9 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
          diffuseColor.rgb=mix(soil,vec3(.43,.43,.38)*(.69+.36*rock+.1*sin(cqPosition.y*.25+rock*3.)),cliff);
          if(id==10.&&cqPosition.y>22.){float h;vec3 nw=inverseTransformDirection(normalize(vNormal),viewMatrix);diffuseColor.rgb=mountain(vec3(lp.x,cqPosition.y,lp.y),nw,h,rough,macroN);}
        }
+       float sod=sodAt(wp.xz)*smoothstep(.7,.93,inverseTransformDirection(normalize(vNormal),viewMatrix).y);
+       diffuseColor.rgb=islandSod(diffuseColor.rgb,wp.xz,sod);
+       ${market?'eastQuay(lp,cqPosition.y,inverseTransformDirection(normalize(vNormal),viewMatrix).y,diffuseColor.rgb,bump);':''}
        vec4 field=magicField(wp.xz);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.036,.021,.012),field.r);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.53,.72,.81),field.g*.8);
      }
      #else
@@ -122,6 +135,7 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
        sourceNormal.xz=mat2(${Math.cos(map.yaw).toFixed(8)},${Math.sin(map.yaw).toFixed(8)},${(-Math.sin(map.yaw)).toFixed(8)},${Math.cos(map.yaw).toFixed(8)})*normalWorld.xz;
        vec3 relief;
        siteSurface(id,vec3(lp.x,cqPosition.y,lp.y),siteLocal,sourceNormal,siteMat,siteTint.rgb,diffuseColor.rgb,rough,metal,relief);
+       ${market?'if(id==4.)eastQuay(lp,cqPosition.y,normalWorld.y,diffuseColor.rgb,bump);':''}
        if(dot(relief,relief)>.000001){macroN=normalize(sourceNormal-relief);macroN.xz=mat2(${Math.cos(map.yaw).toFixed(8)},${(-Math.sin(map.yaw)).toFixed(8)},${Math.sin(map.yaw).toFixed(8)},${Math.cos(map.yaw).toFixed(8)})*macroN.xz;}
        if(id==5.){vec2 v=lp*.95+sin(lp.yx*.64+siteTime*.64)*.62;diffuseColor.rgb*=1.+.28*pow(max(0.,1.-abs(sin(v.x+siteTime*.16)+sin(v.y-siteTime*.08))),8.);}
      }
@@ -142,6 +156,9 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
      #endif
      reflectedLight.indirectDiffuse*=visibility;reflectedLight.indirectSpecular*=mix(.34,1.,visibility);`);
    patchIslandShadows(shader,shadows,true);
+   if(market&&layer==='solid')shader.fragmentShader='uniform float siteDaylight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+     outgoingLight+=diffuseColor.rgb*vec3(.49,.24,.084)*quayGlow*(1.-smoothstep(.06,.53,siteDaylight));
+     #include <opaque_fragment>`);
    if(layer==='plant')shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
      if(id>=32.&&id<64.&&sitePlantQuality>=.45){
        vec3 viewSun=normalize(mat3(viewMatrix)*siteSun);
@@ -238,6 +255,5 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
    '\nuniform vec3 uCanalCenter;uniform sampler2D tCanalNoise;uniform float uCanalQuality;\n'+mat.fragmentShader;
   mat.needsUpdate=true;
  }
- return {main,land,plant,depth,crystal,petal,glass,cascade,tintRingWater,finishCanal,canalWaves,setQuality,dispose(){courtAO?.dispose();highLeaf?.image.close();highLeaf?.dispose();for(const m of [...main,plant,depth,crystal,petal,glass,cascade,leaf,stone,mask,terrainNoise,terrainSlopes,dry,canalWaves])m.dispose();for(const b of [canopy,grain,noise,slopes,waves])b.close();}};
+ return {quayShade,main,land,plant,depth,crystal,petal,glass,cascade,tintRingWater,finishCanal,canalWaves,setQuality,dispose(){quayShade?.dispose();courtAO?.dispose();highLeaf?.image.close();highLeaf?.dispose();for(const m of [...main,plant,depth,crystal,petal,glass,cascade,leaf,stone,mask,terrainNoise,terrainSlopes,dry,canalWaves])m.dispose();for(const b of [canopy,grain,noise,slopes,waves])b.close();}};
 }
-

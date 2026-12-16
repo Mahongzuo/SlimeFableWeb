@@ -28,6 +28,77 @@ export function escapeStudioText(value: string) {
   return value.replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
 }
 
+export type BuildHintTab = 'library' | 'voxel' | 'preset' | 'expand' | 'ground' | 'snapshots';
+
+export interface BuildHintState {
+  tab: BuildHintTab;
+  demolish?: boolean;
+  workshop?: boolean;
+  touch?: boolean;
+  selection?: PlacedProp | null;
+  stroke?: boolean;
+}
+
+const HINT_MOVE: [string, string][] = [['WASD', '移动镜头'], ['右键', '转动视角'], ['滚轮', '拉近拉远']];
+
+function hintKeys(keys: [string | string[], string][]) {
+  return keys.map(([combo, label]) => {
+    const parts = typeof combo === 'string' ? combo.split(' ') : combo;
+    const caps = parts.map(key => '<span class="key">'+escapeStudioText(key)+'</span>').join('');
+    return '<span class="build-hint-chip">'+caps+'<em>'+label+'</em></span>';
+  }).join('');
+}
+
+/** Shortcut strip for the open build mode. Chinese stays in the markup so the language layer can translate it. */
+export function buildHintBar(state: BuildHintState, shown: boolean) {
+  if (!shown) return '<button type="button" class="build-hint-show" data-hints="show">显示提示</button>';
+  const selected = state.selection;
+  const caps = selected ? studioCapabilities(selected.itemId) : undefined;
+  let keys: [string | string[], string][] = [['Q E', '旋转'], ['R', '缩放'], ...HINT_MOVE, ['V', '完成']];
+  let note = '点一件素材，再轻点地面摆上。想改样式，点「选择编辑」后再点已摆物件，可调比例、朝向、面宽和进深。木屋还能换木材、前廊和烟囱。整栋自建请点「自由建房」，到构件页混搭风格。';
+  if (state.workshop) {
+    keys = [['Q E', '旋转'], ['金色手柄', '改尺寸'], ...HINT_MOVE];
+    note = '拖出地基，或轻点地面定位。金色手柄改面宽、进深和层高。构件页可以混搭风格；改过的数字会锁住，点锁就能放开。装修页先选楼层和家具，再点平面图摆放。';
+  } else if (state.demolish) {
+    keys = [['左键', '拆除'], ...HINT_MOVE, ['V', '完成']];
+    note = '点要拆掉的物件，付过的贝壳会退回。再点一次「拆除」就回到摆放。';
+  } else if (state.tab === 'voxel') {
+    keys = [['左键', '贴面堆叠'], [['Shift', '左键'], '直线拉墙'], [['Alt', '左键'], '吸取样式'], ['Q E', '旋转'], ...HINT_MOVE];
+    note = '左键贴着已有积木堆叠。按住 Shift 再拖，拉出一面直墙。按住 Alt 点一块，吸取它的种类和颜色。色点用来给新积木染色。';
+  } else if (state.tab === 'expand') {
+    keys = [...HINT_MOVE, ['V', '完成']];
+    note = '点地图上的加号，选择和已有土地相连的地块。右侧可以给新地选一套布置，再点确认开垦。';
+  } else if (state.stroke) {
+    keys = [['Delete', '删除'], ['Ctrl Z', '撤销'], ...HINT_MOVE];
+    note = '拖动控制点可以改走向。上方能改笔宽；水面还能改水位和水深。';
+  } else if (selected?.house) {
+    keys = [['Q E', '旋转'], ['Delete', '删除'], ['Ctrl Z', '撤销'], ...HINT_MOVE];
+    note = '这是自建住宅。点「改建与装修」进入自由建房，可以换风格、楼层和家具，也能再复制一栋。';
+  } else if (caps?.cabin) {
+    keys = [['Q E', '旋转'], ['R', '缩放'], ['Delete', '删除'], ['Ctrl Z', '撤销'], ...HINT_MOVE];
+    note = caps.ridge
+      ? '拖动地上的手柄，或在上方填写。这栋可以改面宽、进深、木材、前廊和烟囱，雪松木屋还能改屋脊。'
+      : '拖动地上的手柄，或在上方填写。这栋可以改面宽、进深、木材、前廊和烟囱。';
+  } else if (selected && caps?.dimensions) {
+    keys = [['Q E', '旋转'], ['R', '缩放'], ['Delete', '删除'], ['Ctrl Z', '撤销'], ...HINT_MOVE];
+    note = '拖动边缘手柄，或在上方改面宽、进深和朝向。有屋脊的建筑也能改屋脊高度。';
+  } else if (selected) {
+    keys = [['Q E', '旋转'], ['R', '缩放'], ['Delete', '删除'], ['Ctrl Z', '撤销'], ...HINT_MOVE];
+    note = '拖动地上的手柄，或在上方把比例和朝向改成任意数值，不必只用 R 的三档。';
+  } else if (state.tab === 'ground') {
+    keys = [['左键', '拖动画笔'], ...HINT_MOVE];
+    note = '在已购土地上按住拖动，松手完成一笔。要改已经画下的，点「选择编辑」再点它。铺路请打开「原有铺地」。';
+  } else if (state.tab === 'preset') {
+    note = '点一套景组，用 Q、E 转向，用 R 换大小，再点地面把整组摆下。';
+  } else if (state.tab === 'snapshots') {
+    keys = [['Ctrl Z', '撤销'], ...HINT_MOVE, ['V', '完成']];
+    note = '给布局起名再保存，最多三套。恢复时按实付贝壳补差或退还。也可以回到进入建造之前。';
+  }
+  const touch = state.touch ? '<p class="build-hint-touch">触屏用面板上的旋转和缩放。双指拖动镜头，捏合调整远近。</p>' : '';
+  return '<section class="build-hints" aria-label="建造操作提示"><div class="build-hint-row">'+hintKeys(keys)+
+    '<button type="button" class="build-hint-hide" data-hints="hide">隐藏提示</button></div><p>'+note+'</p>'+touch+'</section>';
+}
+
 export const libraryCategories = [
   ['all','全部'],['house','建筑'],['plant','植物'],['animal','动物'],['decor','景观'],['facility','设施'],['farm','农田'],
 ] as const;

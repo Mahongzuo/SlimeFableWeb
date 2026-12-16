@@ -1,5 +1,213 @@
 # 会话检查点
 
+## 2026-12-16 · 合并 12 月 12 日至 15 日的项目改动
+
+本次将凝露岛与四津岛、动物行动、传送加载、移动端优化、战斗技能、水彩手帐和音频一起纳入 main。各节的“未发布”指当时的状态。构建产物、验收截图、录像和本地报告按忽略规则留在本机。
+
+接下来由玩家确认雪面与湖岸、空中连段、水 Q、战斗生命条和音乐平衡。手机真机性能与触控体验仍待验证。
+
+## 2026-12-15 · 旅途听记与战斗音效
+
+[任务卡](../../tasks/cards/quiet-score.md) · [技术报告](../../tasks/reports/quiet-score.md) · [音轨试听](../../qa/evidence/quiet-score/index.html)
+
+- 四岛原录音保留。新增 8 首合成配乐、16 段动作与交互音效。海面、水下、世界地图、星球、历史和小游戏共用各自主题。遭遇和首领战切乐，成功闪避轮换掠风声，命中、格挡、破盾和受伤分层。菜单、建造、收支与回收补声。
+- 家园 home-CaXOzUUx.js，战斗 battle-preview-C7VxxwP4.js。项目全量 2701 项、末轮相关 31 项、检查、构建、双语与目录检查通过。独立无头会话预禁用指针锁，录得真实音频总线信号。场景切换部分直接输入声音状态，非全地图实走。
+- 待玩家试听右键触感、连续打击和音乐平衡。未真机试听，未发布。
+
+## 2026-12-15 · 水彩冒险手帐与九款战斗生命徽章
+
+[任务卡](../../tasks/cards/watercolor-journal.md) · [报告](../../tasks/reports/watercolor-journal.md) · [对照与录像](../../qa/evidence/watercolor-journal/index.html) · [生命徽章](../../qa/evidence/watercolor-journal/vitals.html)
+
+- 统一手帐 HUD、幻形与史莱姆操作栏，修正首次成功施放冷却、左右键和按压蓄力反馈。六元素及湫比、妮儿、糯糯使用独立生命徽章，战斗中显示实时生命。已补齐横屏英文与 F1 说明。
+- 最终生产包 home-CQhN_TUL.js、battle-preview-wSjs86S2.js。全量测试通过 2697 项，最后显示与文案调整后相关测试通过 84 项。check、build、i18n:check、catalog:check 通过。代表路线使用预先禁用指针锁的独立无头浏览器，四组水陆定点切换未测得位置偏移。
+- 待玩家确认九款徽章、低血量可读性和操作手感。手机仅横竖屏模拟，未逐日通关或发布。
+
+## 2026-12-15 · 跨场景史莱姆 HUD 与水陆切换
+
+- 实现见 [任务卡](../../tasks/cards/glass-hud.md) 和 [报告](../../tasks/reports/glass-hud.md)。六头像、右下动作、键帽与小地图保持固定。海上航向可展开选择，按场景切换辅助操作。统一战斗浮窗，补齐工坊与旧投射关卡的 F1 操作提示。
+- 本地构建 home-DtPrkSki.js / level-Aht3jFJG.js。五项项目检查通过，全量两轮各 2693 项通过。旧关卡补充回归 71 项，最新生产包复测五个特殊入口的三种布局、F1 读完关闭、按钮命中和键帽边界。
+- [本地对比与录像](../../qa/evidence/glass-hud/index.html) 包含六组前后对照、九段录像和触屏布局。四组各 96 帧的水陆回归记录最大偏差为 0 CSS px。证据含开发中各阶段构建，详见报告。后续由玩家确认视觉、操作手感和真机适配，未逐一实测全部章节，未发布。
+
+## 2026-12-15 · 水 Q 时停连击与水滴爆发
+
+[任务卡](../../tasks/cards/water-tide.md) · [报告](../../tasks/reports/water-tide.md) · [桌面](../../qa/evidence/water-tide/desktop.mp4) · [竖屏](../../qa/evidence/water-tide/portrait.mp4) · [横屏](../../qa/evidence/water-tide/landscape.mp4)
+
+战斗水 Q 在命中时定住敌人 2.5 秒，跨元素攒四滴，自动或二次按水 Q 引爆，基础总伤害 54–94。家园非战斗回溯保留。生产包 `home-yEtNmi31.js` 和 `level-BLtUPV_Z.js`，5180 与 5190 可用。全量 2690 项通过，首领水罩调整和新增破盾测试后复跑 71 项、类型、构建、双语和目录检查。独立无头 Chrome 已测 RPG 桌面及手机横竖屏模拟、家园入侵、木卫一和 NPC 切磋。真机、视听及操作手感待玩家确认，未发布。
+
+## 2026-12-15 · 部分空中连段与技能贴地
+
+[任务卡](../../tasks/cards/air-combat-height.md) · [报告](../../tasks/reports/air-combat-height.md) · [火第四段](../../qa/evidence/air-combat-height/after-fire-4.jpg) · [风 Q](../../qa/evidence/air-combat-height/after-wind-held.jpg)
+
+定点普攻和延迟技能保留出手高度，风 Q 引导时随角色升降，松开后停在释放高度。星球独立入口同步处理定点招式。生产包 `home-zRL8aTR-.js` 已在 5180 和 5190 就绪。全量 2685 项、类型、构建、双语及目录检查通过。独立无头 Chrome 已复核火系四段、风 Q 和另外 11 个技能的空中伤害中心及落地后的火系连段。手机真机和星球实景未测，待玩家确认手感，未发布。
+
+## 2026-12-15 · 风史莱姆自然上升气流
+
+[任务卡](../../tasks/cards/wind-lift.md) · [报告](../../tasks/reports/wind-lift.md) · [起风](../../qa/evidence/wind-lift/natural-night-clip-23.jpg) · [持续升空](../../qa/evidence/wind-lift/natural-night-clip-80.jpg) · [夜间录像](../../qa/evidence/wind-lift/natural-night.mp4) · [黄昏录像](../../qa/evidence/wind-lift/natural.mp4)
+
+玩家反馈青碧色风带不好看，按新参考图换成银白薄风、绿叶、蒲公英绒毛和微尘。风圈只在起飞时出现，持续升空时留下上行气流，松手后从下端散开。保留飞行逻辑。生产包 `home-BSHo0lWv.js` 已在 5180 和 5190 就绪。全量 2681 项通过，最后一轮着色器调整后复跑 21 项相关测试、类型检查、构建、双语检查和禁用指针锁的独立无头 Chrome 桌面及手机模拟检查。待玩家确认画面，未测手机真机及星球实景，未发布。
+
+## 2026-12-15 · 凝露岛雪坡、穿圈挑战、生物落脚与湖岸
+
+[任务卡](../../tasks/cards/ninglu-snow.md) · [检查记录](../../qa/evidence/ninglu-snow/checks.json) · [雪坡](../../qa/evidence/ninglu-snow/park.jpg) · [低机位](../../qa/evidence/ninglu-snow/slope.jpg) · [瓢虫](../../qa/evidence/ninglu-snow/ladybug.jpg) · [脚印](../../qa/evidence/ninglu-snow/dog-tracks.jpg) · [岸石](../../qa/evidence/ninglu-snow/shore.jpg)
+
+雪层区分原生地面和台阶高差，跨块共享斜率采样，风车石阶用材质薄雪。生态动物和可捕捉小动物读取雪面，近处落脚按移动距离交替压雪，伙伴和访客动物也写入足迹。两套瓢虫改为爬行，飞虫收腿振翅。叠岸景石按六块低石碰撞，树枝不承重。移除八环跑酷、入口及新日常，旧纪录兼容保留。
+
+本地生产包 `home-BE1M453G.js`。全量测试通过 2681 项，最后调整雪面法线和压痕色差后复跑相关 39 项通过。类型、构建、双语和目录检查通过。独立无头 Chrome 禁用指针锁，运行 `python scripts/qa-ninglu-snow.py` 检查横竖屏 F1、雪面落脚和入湖。待玩家确认雪坡、脚印及入水手感，未测手机真机，未发布。
+
+## 2026-12-13 · 四津岛东钟港主锚滨水集市
+
+[任务卡](../../tasks/cards/east-quay-market.md) · [改前](../../qa/evidence/east-quay-market/before-port.jpg) · [改后](../../qa/evidence/east-quay-market/after-port.jpg) · [落地](../../qa/evidence/east-quay-market/after-arrival.jpg) · [钟楼](../../qa/evidence/east-quay-market/after-clock.jpg) · [夜市](../../qa/evidence/east-quay-market/after-night.jpg) · [移动记录](../../qa/evidence/east-quay-market/walk.json)
+
+四津岛东钟港主锚与上层码头之间已铺设镶边石路，原地形和码头共用铺装函数，无额外地板。广场新增钟楼、环形花坛、14 个货摊、9 组茶座、树池、候船拱廊与灯串。14 名摊主和 14 名街坊沿用岛上人物模型和散步动作。新增摊位仅作环境演出，无交易。传送落点、邮局、工坊、上船台阶和角色逻辑保留。固定设施随外岛加载和卸载，落地镜头前留空。
+
+生产包 `home-CpJAdwZ8.js`。类型检查、构建、双语及目录检查通过。全量复测 2,676 项通过，调整花坛及夜间补光后另跑 11 项相关测试通过。用 `python scripts/qa-east-quay-market.py after --night` 独立无头复拍，禁用指针锁，检查横竖屏 F1 与主锚经摊街至下层码头的胶囊移动。下一步由玩家确认入港视线、摊位密度和夜景，手机真机帧率未测。
+
+## 2026-12-13 · 四津岛东钟港动物精修
+
+[任务卡](../../tasks/cards/four-fauna.md)覆盖东钟港草地 17 种和潮池 12 种。草地重做体型、五官、毛色和羽翼。按实际移动和转角驱动抬脚与落脚，按物种分别处理停留、觅食、警觉、退让、滑翔和漂流。潮池沿用玻璃岛的海兽和蟹等模型，调整灰海豹，补做龙虾、长棘海胆，底栖动物顺应海床坡度。保留图鉴、奖励、引导和存档，不改角色、关卡与操作。
+
+生产包 home-jtuYK1W_.js。全量 npm test 2676 项通过，末轮调整低头角度、潮池贴坡和远近步态同步后，复跑动物、导航与生态相关 34 项通过。npm run check、build、i18n:check、catalog:check 通过。独立无头 Chrome 禁用指针锁，从本地生产包读取资源，六种草地样本均完成图鉴观察，斑马两次远近切换保留行为实例，龙虾和海胆水下贴坡。下一步由玩家在东钟港外侧草地和南面潮池确认造型、步态与反应距离。
+
+[29 种模型总览](../../qa/evidence/four-fauna/gallery.jpg) · [斑马动作](../../qa/evidence/four-fauna/walk.mp4) · [非洲象](../../qa/evidence/four-fauna/elephant.jpg) · [猛犸](../../qa/evidence/four-fauna/woolly-mammoth.jpg) · [龙虾](../../qa/evidence/four-fauna/lobster.jpg) · [实测记录](../../qa/evidence/four-fauna/run.json)
+
+## 2026-12-13 · 传送加载门控：等待完整场景、远景与着色器预热完毕再揭幕
+
+针对玩家反馈“传送加载动画结束过早、进图后大片地形与建筑才陆续弹出”的问题，排查确认三处根因：(1) 原逻辑只等落点脚下 `floor !== null` 就揭幕，未等全岛地貌分块、远景（horizon）、草地、植被精度包以及水晶宫 `palace.bin.gz` / `palace-light.gz` 下载并组装完成；(2) [stream-warmup.ts](../../src/home/render/stream-warmup.ts) 在常规状态下按 `1.6 ms/帧` 限速预热着色器与 GPU 网格，导致揭幕后大量着色器才逐帧编译；(3) [atlas.ts](../../src/world-atlas/travel/atlas.ts) 在异步 `load()` 返回后立即淡出加载界面，未先跑帧预热着色器与首帧稳态。
+
+本次修复：
+1. 在 [cangque/island.ts](../../src/home/islands/cangque/island.ts)、[outer/island.ts](../../src/home/islands/outer/island.ts)、[glass/island.ts](../../src/home/islands/glass/island.ts)、[glass/exhibition.ts](../../src/home/islands/glass/exhibition.ts) 与 [voyage-islands.ts](../../src/home/voyage-islands.ts) 新增 `sceneReady()`、`flushImmediate()` 与真实 `loadingProgress()`，严格等待清零全部目标地块/地形/远景/植被分包/草地网格及水晶宫主体与夜景包，同时修复 `OuterIsland` 植被 `batch.pending` 未在加载完成/失败后清理导致误判未就绪的问题。
+2. 在 [stream-warmup.ts](../../src/home/render/stream-warmup.ts) 与 [pipeline.ts](../../src/home/render/pipeline.ts) 新增 `setTravelWarmup(on)`（传送遮罩期间将每帧着色器编译预算提至 `28 ms`、单帧批量上限提至 24）与 `streamBusy` 状态查询。
+3. 在 [ocean-adventure.ts](../../src/home/ocean-adventure.ts) 与 [atlas.ts](../../src/world-atlas/travel/atlas.ts) 改为两阶段门控：阶段一等 `sceneReady && 地面落点有效` 并实时驱动加载进度条；阶段二在遮罩背后落位并切到目标机位，调用 `prepareScenePrograms()` / `compile`，继续跑实帧直到 `sceneReady && !streamBusy` 且连续 3 帧稳态后再揭幕（并带安全兜底防死等）。同步在 [phrases.ts](../../src/i18n/phrases.ts) 补齐阶段提示双语词条。
+
+生产构建 `home-BfQPfehK.js` 已更新至 5180。`npm run check`、`npm run i18n:check`（979 项）、`npm run catalog:check`、15 项相关单元测试与 `npm run build` 全部通过。独立无头浏览器（零额外等待、在遮罩消失瞬间立即截屏）验证沧阙（8.3s）、亚特兰蒂斯（3.8s）、水晶宫（4.8s）、四津（3.1s）与世界地图册北京全部 `sceneReady: true`、无大片弹出与报错；证据见 [沧阙瞬时揭幕](../../qa/evidence/travel-and-anchors/09-arrive-cangque-instant.jpg) · [亚特兰蒂斯瞬时揭幕](../../qa/evidence/travel-and-anchors/10-arrive-atlantis-instant.jpg) · [水晶宫瞬时揭幕](../../qa/evidence/travel-and-anchors/11-arrive-palace-instant.jpg) · [四津瞬时揭幕](../../qa/evidence/travel-and-anchors/13-arrive-four-harbors-instant.jpg) · [北京瞬时揭幕](../../qa/evidence/travel-and-anchors/12-arrive-beijing-instant.jpg)。下一步待玩家刷新 5180 实机试玩确认传送节奏与零弹出观感。
+
+## 2026-12-13 · 修复凝露岛风车公园八环嵌入地面
+
+针对玩家反馈凝露岛环形跑酷圆圈嵌入地里的问题，定位根因在 [park.ts](../../src/zones/park.ts)：圆环几何外半径为 `1.50 m`（`radius = 1.4, tube = 0.1`），但环中心被写死在 `z.ground(x, zz) + 1.08`，导致全部 8 个圆环底部埋入地形约 `0.42 m`（另叠加斜坡起伏）。此前压低环心是因为穿环判定仅检测 `y + 0.3` 单点到环心距离。
+
+在 [park.ts](../../src/zones/park.ts) 新增 `parkRingCenterY()` 与 `crossedParkRing()`：沿每个圆环下半圆全弧面与管壁厚度（绕 `yaw` 旋转）采样解析地表与 1 m 地形单元双对角三角剖分上界，将圆环整体抬升至最低外缘稳定悬离地表 `0.12 m`（并标记 `skipHeightBake = true`）；同步在穿环判定中按史莱姆竖直体高区间 `[footY, footY + 0.68]` 取距环心最近点，保留双向穿环、原地普通移动即可通关、偏心走线与跳跃穿环，同时严格排除环外绕行与越顶飞过。在 [park-steps.test.ts](../../tests/park-steps.test.ts) 补齐全部 8 环顶点级地形/三角网格净空与多场景穿环单元测试。
+
+生产包 `home-lMrFp36a.js` 已就绪于 5180。`npm run check`、`npm run i18n:check`（978 项）、`npm run catalog:check`、`npm run build` 与全量 `npm test`（2,670 / 2,670 项）全部通过。独立无头浏览器（禁用指针锁）实测全部 8 环最小地形间隙与 125 条向下射线渲染网格间隙均为 `0.120–0.126 m`（零嵌入），正中（27.103 s）及左右偏心 `±0.55 m`（26.518 s）均无需跳跃完成全程，横竖屏 F1 帮助打开/冻结计时/关闭恢复正常，零页面报错。实机多角度证据见 [二环用户同角](../../qa/evidence/park-rings-clearance/03-ring2-user-angle.jpg) · [二环贴地斜视](../../qa/evidence/park-rings-clearance/04-ring2-low-oblique.jpg) · [起跑一环](../../qa/evidence/park-rings-clearance/01-ring1-normal.jpg) · [一环内史莱姆](../../qa/evidence/park-rings-clearance/10-slime-in-ring1.jpg) · [四环斜视](../../qa/evidence/park-rings-clearance/05-ring4-low-oblique.jpg) · [七环土路常规](../../qa/evidence/park-rings-clearance/07-ring7-road-normal.jpg) · [七环土路低机位](../../qa/evidence/park-rings-clearance/08-ring7-road-low.jpg) · [风车公园远景](../../qa/evidence/park-rings-clearance/09-park-overview.jpg) · [测量记录](../../qa/evidence/park-rings-clearance/run.json)。下一步待玩家刷新 5180 实机确认视觉高度与穿环手感。
+
+## 2026-12-13 · B 键家园手账改为双列分组侧边栏
+
+应玩家反馈（原顶部横向标签挤成滚动条、层级不清），将 B 键手账在 [life-ui.ts](../../src/ui/life-ui.ts)、[ui.css](../../src/ui/ui.css)、[watercolor-theme.css](../../src/ui/watercolor-theme.css)、[journey.css](../../src/journey/journey.css) 与 [phrase-journal.ts](../../src/i18n/phrase-journal.ts) 中重构为左目录右正文的双列布局。
+
+左列侧边栏顶部展示手账标题、繁荣等级与贝壳余额，下方按使用逻辑将 16 个入口归纳为四组：「旅程与日常」（我的旅程、今日日常）、「家园生活」（时光博物苑、稀兽 & 牧场、工坊集市）、「远行见闻」（外海奇遇、八城游记、第九轨、历史人物外链）、「图鉴与收集」（全图鉴、万灵图鉴、凝露鱼谱、生态观察、五卷风物、星球采集物、星球生物），在常规 1280×800 桌面视口下一屏完整露出且支持独立滚动与位置记忆；右列固定显示当前分页标题、一句话功能说明与 `[B] 合上 / ✕` 按钮，所有子分页（含「我的旅程」二级页签、万灵图鉴、外海奇遇、五卷风物等）统一挂载至右侧正文区并消除双层嵌套滚动。打开手账时同步隐藏两侧 HUD 避免压边；钓鱼浮窗模式保持单列不遮挡水面；手机横屏保留双列、超窄竖屏切换为紧凑顶部横滑分组条。
+
+终版生产包 `home-BcNO9IrB.js` 已生成。`npm run check`、`npm run i18n:check`（978 项）、`npm run build` 全部通过；全量 `npm test` 跑完 2,664 项（2,663 通过，唯独 `watercolor-ui.test.ts` 拦截外链箭头字符 `↗`），将其替换为纯矢量内联 SVG 后复跑 `watercolor-ui.test.ts` 与新增双列结构断言的 `ui-pointer-state.test.ts`（6/6 通过）。独立无头浏览器（禁用指针锁）验证桌面中/英文 16 项一屏完整可见、全 15 个内置分页切换与关闭、以及 844×390 横屏与 390×844 竖屏布局，零页面报错。实机截图见 [英文旅程](../../qa/evidence/journal-sidebar/01-desktop-en-journey.jpg) · [中文旅程](../../qa/evidence/journal-sidebar/03-desktop-zh-journey.jpg) · [中文全图鉴](../../qa/evidence/journal-sidebar/05-desktop-zh-codex.jpg) · [横屏双列](../../qa/evidence/journal-sidebar/06-landscape-zh.jpg) · [竖屏适配](../../qa/evidence/journal-sidebar/07-portrait-zh.jpg) · [测量记录](../../qa/evidence/journal-sidebar/run.json)。下一步由玩家刷新试玩确认双列手账的分组逻辑与观感。
+
+## 2026-12-13 · 修复运动场与泳池地面普通移动无湿痕
+
+排查确认并非球场双层几何冲突（五处场馆顶面与碰撞盒均在 `y = 0.79`，草地与土路在 `y = 0.65`），根因在 [surface.ts](../../src/slime/surface.ts) 两处叠加：一是 `scaleKey` 在 `spread <= 0.5` 及空中伞形滑翔时仍共用 `blob` 缓存且单调递增，移动中按 C 摊开收起或开伞会把 `high:1:blob` 永久抬升到 `cellScale = 1.749`（`cell ≈ 0.049 m`）；二是地板裁剪直接将 `wy < g - 0.004` 的体素硬置零，当体素层刚好落在 `g - 0.004` 下方几毫米时（如 `y = 0.79` 在 `cell ≈ 0.049` 或 `y = 0.672 / 0.708` 在默认精度下），Marching Cubes 底面会被抬升至 `g + 0.003` 以上，错过 [contact.ts](../../src/slime/contact.ts) 的 `floor + 0.002` 截面，导致平时走路无痕，仅跳起落地压低或按 C 走薄片路径时偶现/出现。
+
+在 [surface.ts](../../src/slime/surface.ts) 将 `scaleKey` 按 `sheet`（`spread > 0.01`）/ `blob`（着地）/ `air`（离地）分桶，并将地板下方紧邻 `cut = g - 0.004` 的体素层改为按亚体素线性插值裁剪，使着地网格底面在任意地表高度与体素步长下稳定贴合 `g - 0.004` 且不影响空中零接触判定；在 [core.test.ts](../../tests/core.test.ts) 补入高台球场摊开恢复及多高度回归测试。
+
+生产包 `home-NrnbqEep.js` 已更新至 5180。`npm run check`、`npm run i18n:check`（930 项）、`npm run build` 与全量 `npm test`（2,664 项）全部通过。独立无头浏览器实测移动中按 C 摊开收起后，篮球场（35/35）、足球场（35/35）与泳池地面（23/23）均正常留下连续湿痕；202 组不同地板高度扫频 0 漏判、空中 0 误触。实机截图见 [篮球场](../../qa/evidence/sports-court-trail/basketball.jpg) · [足球场](../../qa/evidence/sports-court-trail/football.jpg) · [泳池地面](../../qa/evidence/sports-court-trail/pool-deck.jpg) · [测量记录](../../qa/evidence/sports-court-trail/run.json)。下一步由玩家刷新 5180 试玩确认球场与泳池地面痕迹表现。
+
+## 2026-12-13 · 传送信标碰撞、大地图加载画卷、中国八城漂浮块与上海布局修复
+
+针对玩家反馈的四项问题完成全链路修复与实机验收：
+1. **传送信标碰撞与 NPC 避让**：新增共享碰撞生成器 [colliders.ts](../../src/world-atlas/anchors/colliders.ts)，为六岛 22 处（[anchor-field.ts](../../src/home/anchor-field.ts)、[game.ts](../../src/game/game.ts)）及世界地图册五卷 40 区（[terrain.ts](../../src/world-atlas/collision/terrain.ts)）的全部主/子信标补齐底座、中心柱、双侧晶灯柱与后半圈石坛立体碰撞（同时保持前方着陆点净空）。在 [home.ts](../../src/world-atlas/gameplay/home.ts) 将当前地区信标接入五卷行人避让；在 [score.ts](../../src/home/islands/glass/score.ts)、[stroll.ts](../../src/home/islands/glass/stroll.ts)、[people.ts](../../src/home/islands/glass/holiday/people.ts) 将水晶宫岛守灯人诺拉移至栈桥右侧安全位 `[3.9, 1.1, 84.5]`（距主信标 4.83m）并为双岛栈桥游客加入信标避让。
+2. **外海岛屿与五卷传送加载画卷**：用 Nano Banana 为全部 11 张大地图（凝露港、沧阙岛、亚特兰蒂斯、四津嘉年华、水晶宫岛、悬崖城堡岛与世界地图册五卷）制作专属 16:9 绘本水彩风景背景，优化存放在 `public/assets/travel-bg/`。新增统一双语传送加载界面 [travel-loading.ts](../../src/ui/travel-loading.ts)（含缓推 Ken Burns 动效、旋转金色星盘、风物副标、流光进度条、抵达柔光与 Esc/按钮取消），接入外海岛屿传送（[ocean-adventure.ts](../../src/home/ocean-adventure.ts)，先渲染 2 帧加载画面再同步岛屿流式地形，消除原地卡死观感）与五卷传送（[atlas.ts](../../src/world-atlas/travel/atlas.ts)）。
+3. **北京、济南等地图漂浮粗糙块清理**：定位根因为 [curios.ts](../../src/world-atlas/china/curios.ts) 的 `Parade` 沿中国八城路线每 28 米生成的双块扁方块 V 形漂浮集群，已彻底移除；同步精修 [life.ts](../../src/world-atlas/china/life.ts) 中北京白鸽、济南纸船与深圳纸飞机的低精度方块造型。
+4. **上海外滩建筑占道与信标穿模修复**：将 [layout.ts](../../src/world-atlas/china/layout.ts) 中原横跨外滩机动车道的滨江候船室与外滩咖啡馆移入宽敞滨江人行步道 `[1128.5, 3.24, -189]` 与 `[1110, 3.24, -297]`（距机动车道 > 4m、距江堤 > 3m）；更新 [anchor-sites.ts](../../src/world-atlas/core/anchor-sites.ts) 的上海及重庆主信标落点，并在 [terrain.ts](../../src/world-atlas/collision/terrain.ts) 的 `Terrain.place()` 自动避开中国八城 `chinaBlocks` 建筑占地。
+
+生产构建 `home-CHhchz13.js`（已同步补修大/小信标 U 形石坛双侧前伸钳角旋转碰撞盒、软体包络裕量及 `stepUp: false / climbable: false` 与启动立即同步）、`npm run check`、`npm run i18n:check`（978 项）、`npm run catalog:check` 与新增回归 [travel-and-anchors-fix.test.ts](../../tests/travel-and-anchors-fix.test.ts) 通过。独立无头浏览器实机证据见 [凝露港信标碰撞](../../qa/evidence/travel-and-anchors/01-home-anchor-collision.jpg) · [小信标前钳角碰撞](../../qa/evidence/travel-and-anchors/08-small-beacon-front-arm.jpg) · [水晶宫加载画卷](../../qa/evidence/travel-and-anchors/02-island-loading-crystal-palace.jpg) · [水晶宫诺拉与信标](../../qa/evidence/travel-and-anchors/03-crystal-palace-nora-anchor.jpg) · [北京加载画卷](../../qa/evidence/travel-and-anchors/04-atlas-loading-beijing.jpg) · [北京广场清理](../../qa/evidence/travel-and-anchors/05-beijing-clean-plaza.jpg) · [上海传送抵达](../../qa/evidence/travel-and-anchors/06-shanghai-gate-arrival.jpg) · [上海外滩俯瞰](../../qa/evidence/travel-and-anchors/07-shanghai-bund-overview.jpg)。下一步待玩家实机试玩确认画面与手感。
+
+## 2026-12-13 · 风史莱姆长按空格上升气流与变伞升空
+
+应玩家需求，在 [umbrella.ts](../../src/slime/umbrella.ts)、[updraft-vfx.ts](../../src/slime/updraft-vfx.ts)、[character.ts](../../src/slime/character.ts)、[effects.ts](../../src/audio/effects.ts)、[game.ts](../../src/game/game.ts)、触屏跳跃按钮（[controls.ts](../../src/home/forms/controls.ts) / [island.ts](../../src/home/forms/island.ts)）与星球移动（[world.ts](../../src/star/world.ts) / [travel.ts](../../src/star/travel.ts) / [body.ts](../../src/star/body.ts)）接入风史莱姆（属性 1）特有的「长按空格 → 向上气流视觉 → 变伞飞起」技能，并同步中英文 F1 帮助与操作提示。
+
+机制细节：仅风史莱姆（`element === 1`）按住空格（或触屏长按跳跃键）离地满 0.16s 先唤起螺旋上升气流（4 股双端收尖螺旋风带 + 2 层错高涡环 + 6 条弧形上升流线 + 螺旋上升空气微粒，layer 1 预乘透明无深度冲突），满 0.28s 史莱姆舒展成伞并平滑加速至 5.2 m/s 向上飞行；松开空格或空中切换为其他属性后气流平滑消散并转入普通伞形滑翔（-1.8 m/s），风属性滑翔中再次长按可继续拔高，轻点空格收拢，落地/贴墙/入水/冲刺自动收拢。其他五种属性保持原有二段跳与空中第三次按空格开伞滑翔，不可触发上升气流升空。
+
+生产包 `home-NrnbqEep.js` 已在 5180 验证。`npm run check`、`npm run i18n:check`（930 项）、`npm run build` 通过；全量 `npm test`（2,663 项）在视觉与风属性门控微调前全过，终版改动后复跑 `slime-ue-feel.test.ts` 与 `star-travel.test.ts` 共 21 项通过。独立无头浏览器禁用指针锁验证水/火/雷/暗/物五种非风属性均无法触发气流升空，风属性起风、变伞升空、空中切水停流转滑翔、短按收伞及中英文横竖屏 F1 帮助全部通过，零页面报错。实机截图见 [起风蓄流](../../qa/evidence/umbrella-updraft/01-updraft-charge.jpg) · [主视角升空](../../qa/evidence/umbrella-updraft/02-umbrella-flight-main.jpg) · [低角仰视](../../qa/evidence/umbrella-updraft/03-umbrella-flight-low.jpg) · [远景](../../qa/evidence/umbrella-updraft/04-umbrella-flight-far.jpg) · [切水转滑翔](../../qa/evidence/umbrella-updraft/05-switched-water-glide.jpg)。下一步由玩家在 5180 实机试玩确认画面与手感（手机真机未测）。
+
+## 2026-12-13 · 家园林缘碰撞、梯子和水岸
+
+[任务卡](../../tasks/cards/home-water-forest.md)。只读核对玩家暂停的林缘画面。红亭西侧 x=-30 的陡坎改为 6 米过渡，原生地表按渲染三角形取高，家园运动增加实地托底与坠落恢复。镜湖北岸亭子接入实心亭基和六级台阶，排除屋檐烘焙造成的入口阻挡。游泳保留入侵队伍与已开战的状态。树屋、滑梯、泳池两处梯子复用史莱姆贴壁操作，支持停留、上下、登台和跳离。中英文帮助已更新。
+
+生产包 home-Dk3AJZsN。check、build、i18n:check、catalog:check 通过，仍有大分包警告。全量 2661 项通过，启动于最后屋檐修正前，修正后另跑 66 项相关回归通过。5180 上用 python -X utf8 scripts/qa-home-water-forest.py 和 --en 独立无头临时档复测。四处梯子均可往返，树屋跳离通过。键盘和点击打开帮助后可回到游戏。32 组直跑均未穿地，31 组越界，z=60 向西 16 毫秒一组未抵达分界。8 组斜跳和冲刺均跨过 x=-30。坡面、石阶和亭内 189 条射线全命中。观察与开战后各往返水岸，保留同一队伍，延后出招核对双方血量未重置。
+
+[测量](../../qa/evidence/home-water-forest/run.json) · [树屋](../../qa/evidence/home-water-forest/ladder-1.jpg) · [登台](../../qa/evidence/home-water-forest/deck.jpg) · [草坡近景](../../qa/evidence/home-water-forest/slope-low.jpg) · [远景](../../qa/evidence/home-water-forest/slope-far.jpg) · [亭子](../../qa/evidence/home-water-forest/pavilion.jpg) · [低机位](../../qa/evidence/home-water-forest/pavilion-low.jpg) · [入水](../../qa/evidence/home-water-forest/fightWater.jpg) · [回岸](../../qa/evidence/home-water-forest/fightLand.jpg)。下一步由玩家复核视觉与操作手感，手机真机未测。
+
+## 2026-12-13 · 入侵落脚续修
+
+沿用 tasks/cards/wild-encounter.md。近身 15 米内的 74 种地面怪物按真实位移和转角预判落脚，支撑脚保持位置与朝向，停步时依次收脚。动画采样前还原姿态。星球切换局部坐标时按世界坐标计算，避免支撑脚重复平移。22 种脚悬空、23 种无相应脚骨，沿用原动作。战斗规则、战宠、存档和远景未改。
+
+五分钟时已留阶段记录，之后补齐实景与完整回归。生产包 home-BlINFEE7。npm test 全部 2657 项通过，启动于最后一次星球坐标修正前。修正后重新跑入侵 18 项、check、build、i18n:check、catalog:check 和 119 个真实模型探针，均通过。构建仍有既有分包告警。测试包含父节点平移旋转、原地收脚和出招释放。
+
+[半速实录](../../qa/evidence/encounter/gait/half-speed.mp4) · [湖边迎战截图](../../qa/evidence/encounter/gait/daily-9.jpg) · [测量记录与复测命令](../../qa/evidence/encounter/gait/README.md)。入侵点会在靠近后按地形调整，脚本已改从干地进入。12 月 13 日自然阵容与两段指定近景共 100 次连续支撑采样，脚骨水平位移均小于 0.01 毫米。八种短腿横移转向的落脚帧平均水平位移由上轮 54.58 降至 7.57 毫米，持续支撑平均 0.10 毫米。24 Hz 极速冲刺仍有明显跨帧摆动，斜坡贴地、连续球面实景、手机表现和视觉手感待玩家复核。
+
+## 2026-12-12 · 每日入侵怪物滑步，限时五分钟的阶段记录
+
+沿用 tasks/cards/wild-encounter.md。在 src/invasion/field-steps.ts、actor.ts、battle.ts 增加近身落脚修正。15 米内按实际移动距离与转角累计步幅，两侧交替摆腿，支撑期保留脚的空间位置和朝向，通过两段骨骼解算屈膝。适配普通腿、螳螂长足、兽爪与双足。主动出招、受击、战宠、远景与不接地的骨骼未应用。星球换坐标时重置步态，球面连续换坐标尚待专测。
+
+生产包 home-0phcb_ck。npm run check、build、i18n:check、catalog:check 和 tests/invasion-encounter.test.ts 九项通过，构建有既有分包告警。按五分钟时限未跑完整 npm test。实景见 [入侵现场](../../qa/evidence/encounter/steps-14.jpg)，[骨架探针](../../qa/evidence/encounter/steps-audit.txt) 对 119 种入侵模型加一个 gull 检查，74 种符合近地脚骨条件。每种横向移动叠加转向采样 100 帧，末行字段依次为脚数、静态脚高、腿长、未修正全周期平均位移、修正后支撑期平均位移和最大位移、最大抬脚量，单位米。两种统计区间不同，不用于计算改善百分比。
+
+未完成。jade、daisy、travertine、mercury、mars、new-orleans、indonesia、stoat 的首脚支撑期样本平均位移仍大于 1.2 厘米，含换脚当帧。下次先拆分换脚帧和持续支撑帧，再测短腿步幅、停步衔接、地形与实际围攻。剩余 45 种按悬空或未识别脚骨跳过，需逐类确认。补完整测试、手机性能和玩家视觉验收。
+
+## 2026-12-12 · 移动端固定史莱姆与自动画质
+
+手机和平板跳过流体，自动画质目标 30 FPS。电脑保留原版。生产构建和 2656 项测试通过，出生点及水晶宫首次转向有长帧。按用户要求结束长测，真机流畅度、发热和手感待玩家复核。[技术报告](../../tasks/reports/mobile-performance.md) · [试玩](http://127.0.0.1:5180/?date=0925) · [备用](http://127.0.0.1:5190/?date=0925)
+
+## 2026-12-12 · 风车步道、地面八环与三位访客转身
+
+[任务卡](../../tasks/cards/park-steps.md) · [报告](../../tasks/reports/park-steps.md) · [机位与转身视频](../../qa/evidence/park-steps/index.html)
+
+移除风车旁预设茶馆和占位，计时八环移到蘑菇外侧和台阶前的地面，F1 暂停计时。湫比、糯糯、妮儿待机时先转头，再交替抬脚和换重心。原版史莱姆用前进和转向可完成全程，脚本计时 27.10 秒。横竖屏帮助各模拟停留 61 秒后继续。三套角色在约 120° 转身中分别测到左右脚抬起约 11 厘米。独立无头生产包 home-CBVmct-o，后续 home-CvFQL7AH 英文界面偏心走线也已通过。下一步由玩家确认视觉和手感，未测实体手机。
+
+## 2026-12-12 · 六岛、五卷和星球的草甸远景
+
+修复凝露岛运动场越过旧岛边界后地表补色消失。近草保留拨草，远处共用八种交叉草簇与动态地表。五卷改构建适配层，球面改切向草簇和三向投影。独立无头复查六岛、40 地区与 30 颗星球，保留迁移、扩建地、生态区、天气及四档画质证据。四项项目检查通过，2,645 项测试通过。风车丘中、高画质各三轮合并在目标内，个别轮次有超出。下一步由用户确认草色、斜视轮廓和切换手感，手机性能待实测。
+
+[实机对照](../../qa/evidence/meadow-distance/index.html) · [录像](../../qa/evidence/meadow-distance/after/zoom.mp4) · [报告和性能记录](../../tasks/reports/meadow-distance.md)
+
+## 2026-12-12 · 全阵容贴身围攻复核
+
+[95 组实机图和明细](../../qa/evidence/encounter/index.html) · [15 秒对照片](../../qa/evidence/encounter/close-combat.mp4)。所有 119 种魔物均有移动与出招记录，正式场景 48,450 帧，额外贴边测试 21 组共 29 轮、13,260 帧。最小正分离间隙分别约 0.337 和 0.237 米。北京与印度尼西亚首次加载超时后单独重跑通过。未检测到连续折返、短时动作切回或竖直反复跳变。报告确认 95 张截图可解码、链接目标均存在。测试按脚本控场，不代表玩家实战通关或全地形保证。
+
+沿用 `tasks/cards/wild-encounter.md`。原来只测静止半径，翡翠镰螳在原比例下的水平伸展从静止时约 2.34 米增至重击时约 4.01 米。使用每条野外动作的 33 个采样姿态重新计算占地，受阻时优先延续切向移动，限制连续反向折返。分层场景按实际步幅阻止在地面与高台之间跳变。球面单独按每只怪物的新位置重采地面，不套用平地台阶限制。
+
+复现步骤见 `scripts/invasion/`。换 GLB 后用 `python scripts/invasion/hulls.py` 生成各骨骼的凸包顶点，`node scripts/invasion/sweep.mjs --write` 更新占地表。构建后用 `python scripts/invasion/crowd.py` 分别接 isles、sea、stars、atlas 运行正式场景。用 `python scripts/invasion/press.py` 加跑贴边测试，接 --reel 录制凝露岛对照短片。最后执行 `python scripts/invasion/crowd-report.py` 汇总离线截图和记录。所有浏览器测试使用独立无头会话、临时档和禁用指针锁。测试脚本控制走位、伤害、狂暴与收尾，结果只代表采样动作与地形。
+
+全量 npm test 通过 2641 项。追加地形和球面修正后，复跑相关测试 58 项，以及 check、build、i18n:check、catalog:check。构建仍有分包循环和体积警告。平地复测与贴边压测使用 home-CcYXP_uK，球面修正后使用 home-aEI2cFdA 重跑星球并补完地图册。未改存档格式、操作和胜利条件。视觉与操作手感留给玩家验收。
+
+## 2026-12-12 · 建造快捷键提示
+
+家园建造打开后，画面中下方有一条和手账同纸色的操作提示。素材库显示 Q / E 旋转、R 缩放、镜头移动，以及「选择编辑」和「自由建房」怎么改样式。积木、扩地、地形、景组、快照、拆除和自由建房会换成对应说明。点「隐藏提示」后只留一枚「显示提示」，选择记在本机。下一步由玩家看位置和字号。
+
+## 2026-12-12 · 野外入侵三敌合战、避让与动作稳定
+
+任务卡 `tasks/cards/wild-encounter.md`。迎战前仍安全。按 F 后主怪与两只小怪同场，错开预警与命中时间，三只退场后再按 F 收服。顶部主怪生命与失衡、底部出战角色生命、小怪头顶血量和读招已接入三类地图。新增环形、扇形、连续落点和支援等行为，限制反复硬直、朝向跳变与步态切换。出生、巡逻、击退、追击和跃进用模型占地约束。换 GLB 后需同步核对 `src/invasion/footprint.ts` 的静态尺寸。夜间补光作用于场上怪物材质，阵亡播放 Down 并消散。
+
+全量 npm test 2638 项通过。后续微调了巡逻、候选站位、预警高度和小屏布局，复跑相关测试 51 项、check、build、i18n:check 和 catalog:check 通过。构建仍有资源体积和分块循环警告。生产包 home-CjUuJ7gG 独立无头、禁用指针锁检查凝露岛、熔晶星和济南，含中英文 F1、竖屏触控避让、六系耗尽与重试、两种击杀顺序和收服。凝露岛开局站定首击掉 125 血，同一招右键完美闪避后保持 950/950 并成功接反击。三地逐帧记录中未出现占地范围相交。
+
+证据见 [夜战](../../qa/evidence/encounter/home-fight.jpg)、[闪避](../../qa/evidence/encounter/home-evade.jpg)、[竖屏](../../qa/evidence/encounter/io-phone.jpg) 和 [9 秒无声演示](../../qa/evidence/encounter/encounter.mp4)。复查用 `python scripts/invasion/encounter.py home io jinan`，另用 `home --evade`、`home --film`。测试加速致命伤与团灭，录像不代表正常通关时间。119 种已查配置，未逐只实战检查极限展翅、长尾和狭窄地形，待玩家验收。
+
+## 2026-12-12 · 帮助按键条
+
+寻访与幻形那一排按键已有英文：读地标、走近邀战、长按与轻按 Tab、人形重击。其余帮助章节的按键条也核对过，英文里不再留中文。请刷新 http://127.0.0.1:5180/ ，按 F1 打开 Forms and visits。
+
+## 2026-12-12 · 积木页剩余中文
+
+建造模式的积木页补上绘本染色、蓝图数量、存为蓝图和底部搭建说明。积木名本身原先已是英文。请刷新 http://127.0.0.1:5180/ ，打开建造后点 Blocks。
+
+## 2026-12-12 · 扩建选地已有英文
+
+家园建造的扩建全图：标题、指北、图例、选地说明、已选块数、合计面积和取消按钮会显示英文。地块名如镜湖北岸、风车东坡也会译。请刷新 http://127.0.0.1:5180/ ，打开建造后点 Expand。
+
+## 2026-12-12 · 群岛陆地追踪标记
+
+[任务卡](../../tasks/cards/route-glints.md) · [草地实走](../../qa/evidence/route-glints/walk.mp4) · [广场改前](../../qa/evidence/route-glints/before.jpg) · [改后](../../qa/evidence/route-glints/road.jpg) · [水岸](../../qa/evidence/route-glints/pier.jpg)
+
+陆地追踪改为浅金双翼和薄荷色星芒，宽 0.44 米，间距 2.96 米，前方 7 至 15 米渐隐，支持减少动态效果。保留航海箭头与原路线计算。5180、5190 已提供 home-Bf5Iqice。全量测试 2634 项通过，最终构建另验地图相关 7 项、类型、双语、目录、独立无头昼夜草地及石板、横竖屏、取消与到达。画面待玩家确认。
+
+## 2026-12-12 · 六相共鸣
+
+六系与三幻形已接入空中二连、落地结算、一次性反击与姿态反馈。生产包 home-C1c91iDR 在 5180、5190 可玩。改动范围见[任务卡](../../tasks/cards/resonance.md)，测试条件及剩余验收见[交付记录](../../tasks/reports/resonance.md)。[本机带声回放](../../qa/evidence/resonance/review.html)保留在本地。
+下一步由玩家确认风系追击、水系远攻、物理破盾的画面和操作手感。继续核对复杂地形、全地图不同重力、实机触屏和多人群战性能。
+
 ## 2026-12-12 · GitHub 版本整理
 
 以 `773f2da` 为基线汇总两座新岛、五卷探索、历史访客与风物、万灵入侵、自由建房、生态天气以及信标选址和受光。见 [文字更新说明](../releases/2026-12-12.md)。游戏代码沿用通过 2,627 项测试的生产构建，目录检查通过。源码、美术工程和运行时资源一起交付，本地缓存、预览包和验收目录保留在本机。后续重点为手机实测、长时间探索性能和共享分块告警。

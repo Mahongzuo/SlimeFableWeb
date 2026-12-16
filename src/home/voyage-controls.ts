@@ -1,4 +1,5 @@
-import {onLocale, tx} from '../i18n/locale';
+import {setAction,type ArtId} from '../ui/action-art';
+import {onLocale, tx,L} from '../i18n/locale';
 
 const compassArrows = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'] as const;
 
@@ -57,7 +58,23 @@ export const voyageHelp = [
     '准备返程时，循罗盘「返港」箭头与海面上发光的泊位浮标柱驶回凝露港近海。靠近家园近海或驶入泊位光环后（光环由金转绿），按 H 或点击高亮的「靠港结算」即可兑换贝壳。如果中途游回岸边、未走船梯就回到柳岸钓台，只需在码头按 F / H 点「召回并结算」，同样可以安全收回船只并领走全部贝壳。战败会自动撤回柳岸钓台，已入包的鱼保留，本趟货箱和余弹损失。',
   ],
 ];
+interface WaterNav {
+  zone:string;
+  depth?:number;
+  routes:{name:string;bearing:ReturnType<typeof formatCompassBearing>}[];
+}
+const waterActions:Record<string,[string,ArtId,string,string]>={
+  dive:['form','dive','C','潜水'],KeyC:['form','dive','C','下潜'],Space:['jump','rise','Space','上浮'],
+  board:['dodge','ladder','F','登梯'],summon:['dodge','boat','F','召船登甲板'],surface:['dodge','surface','F','浮出'],
+};
 export class VoyageControls {
+  private summary=document.createElement('button');
+  private routes=document.createElement('div');
+  private selected='';
+  private water=false;
+  private expanded=false;
+  private lastNav?:WaterNav;
+  private labels=new Map<string,string>();
   readonly el = document.createElement('section');
   private info = document.createElement('span');
   private buttons = new Map<string, HTMLButtonElement>();
@@ -76,7 +93,12 @@ export class VoyageControls {
     this.info.setAttribute('data-i18n-skip', '');
     onLocale(() => { if (this.info.dataset.zh) this.info.textContent = tx(this.info.dataset.zh); });
     this.row.className = 'voyage-actions';
-    this.el.append(this.info, this.row, this.guide);
+    this.summary.setAttribute('data-i18n-skip','');this.routes.setAttribute('data-i18n-skip','');
+    this.summary.type='button';this.summary.className='water-summary';
+    this.routes.className='water-routes';
+    this.summary.hidden=this.routes.hidden=true;
+    this.summary.onclick=()=>{this.expanded=!this.expanded;if(this.lastNav)this.renderNav(this.lastNav);};
+    this.el.append(this.info,this.summary,this.routes,this.row,this.guide);
     document.body.append(this.el);
     this.guide.className = 'voyage-guide';
     this.guide.hidden = true;
@@ -115,7 +137,7 @@ export class VoyageControls {
       btn.dataset.voyage = id;
       btn.textContent = title;
       this.row.append(btn);
-      this.buttons.set(id, btn);
+      this.buttons.set(id, btn);this.labels.set(id,title);
       if (id.startsWith('Key') || id === 'Space' || id === 'hook') {
         btn.onpointerdown = (e) => {
           e.preventDefault();
@@ -133,13 +155,68 @@ export class VoyageControls {
       } else btn.onclick = () => (id === 'help' ? this.toggleHelp() : this.action(id));
     }
   }
+  private renderNav(nav:WaterNav){
+    const index=nav.routes.findIndex(r=>r.name===this.selected);
+    const dest=nav.routes[Math.max(index,0)];
+    const caption=tx(nav.zone)+(nav.depth===undefined?'':' · '+nav.depth.toFixed(1)+' m');
+    const text=caption+(dest?'\n'+tx(dest.name)+' '+dest.bearing.label:'')+(this.expanded?'  ▴':'  ▾');
+    if(this.summary.textContent!==text)this.summary.textContent=text;
+    this.summary.setAttribute('aria-expanded',String(this.expanded));
+    this.routes.hidden=!this.expanded||this.helpOpen;
+    if(this.routes.hidden)return;
+    while(this.routes.childElementCount>nav.routes.length)this.routes.lastElementChild!.remove();
+    nav.routes.forEach(({name,bearing},i)=>{
+      let b=this.routes.children[i] as HTMLButtonElement|undefined;
+      if(!b){
+        b=document.createElement('button');b.type='button';this.routes.append(b);
+        b.onclick=()=>{this.selected=this.lastNav?.routes[i]?.name??'';this.expanded=false;this.summary.focus();};
+      }
+      const title=tx(name)+' '+bearing.label;
+      if(b.textContent!==title)b.textContent=title;
+      b.setAttribute('aria-pressed',String(name===dest.name));
+    });
+  }
+  showWater(nav:WaterNav,ids:string[]){
+    this.lastNav=nav;
+    // Anchor positioning requires the map to precede the anchored panel in the DOM.
+    if(!this.water)document.body.append(this.el);
+    this.water=true;
+    this.el.classList.add('water-nav');this.el.hidden=false;
+    this.info.hidden=true;this.summary.hidden=this.helpOpen;
+    this.renderNav(nav);
+    for(const [id,b] of this.buttons){
+      b.hidden=id!=='help'&&id!=='map'&&!ids.includes(id);
+      if(b.hidden)continue;
+      const action=waterActions[id];
+      if(action)setAction(b,...action);
+      else if(['KeyA','KeyW','KeyS','KeyD'].includes(id)){
+        const direction=id==='KeyA'?'←':id==='KeyW'?'↑':id==='KeyS'?'↓':'→';
+        if(b.textContent!==direction)b.textContent=direction;
+        b.setAttribute('aria-label',tx(L('游动','Swim'))+' '+id.slice(3));
+      }
+    }
+  }
+  private clearNav(){
+    if(!this.water)return;
+    this.water=this.expanded=false;this.lastNav=undefined;
+    this.summary.hidden=this.routes.hidden=true;
+    this.info.hidden=this.helpOpen;this.el.classList.remove('water-nav');
+    for(const [id,b] of this.buttons){
+      if(!waterActions[id]&&!id.startsWith('Key'))continue;
+      b.classList.remove('mist-action');
+      for(const attr of ['data-hud-slot','data-art','data-tip','data-zh','aria-label','data-i18n-skip'])b.removeAttribute(attr);
+      b.textContent=tx(this.labels.get(id)!);
+    }
+  }
   toggleHelp() {
     if (this.el.hidden) return;
     this.helpOpen = !this.helpOpen;
     this.setFreePointer(this.helpOpen);
     this.guide.hidden = !this.helpOpen;
     this.row.hidden = this.helpOpen;
-    this.info.hidden = this.helpOpen;
+    this.info.hidden = this.helpOpen||this.water;
+    this.summary.hidden=!this.water||this.helpOpen;
+    if(this.helpOpen)this.routes.hidden=true;
     if (this.helpOpen) {
       this.hold('clear', false);
       this.guide.scrollTop = 0;
@@ -154,6 +231,7 @@ export class VoyageControls {
     mode: 'deck' | 'sailing' = 'sailing',
     labels?: Partial<Record<'land' | 'recall', string>>,
   ) {
+    this.clearNav();
     this.el.hidden = false;
     if (this.info.dataset.zh !== info) { this.info.dataset.zh = info; this.info.textContent = tx(info); }
     for (const [id, b] of this.buttons) b.hidden = id !== 'help' && !ids.includes(id);
@@ -184,6 +262,7 @@ export class VoyageControls {
       }
   }
   hide() {
+    this.clearNav();
     if (this.helpOpen) this.setFreePointer(false);
     this.el.hidden = true;
     this.helpOpen = false;

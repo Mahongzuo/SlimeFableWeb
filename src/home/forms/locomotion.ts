@@ -95,6 +95,36 @@ export class FormLocomotion {
   readonly motion=new FormMotionState();
   private clips=new Map<string,{duration:number;tracks:BoundTrack[]}>();
   private bones:BoneBlend[]=[];
+  private accents=new Map<string,{bone:T.Object3D;rest:T.Quaternion}>();
+  // Restore the sampled pose before each mixer update, including during hitstop.
+  accent(p:FormPose|undefined,id:string){
+    if(!p||p.stun||p.broken)return;
+    const slash=p.name.startsWith('slash'),heavy=p.name==='heavy'||p.name==='slash4'||p.strike?.kind==='plunge';
+    const casting=p.phase==='windup'||p.phase==='playing'||p.phase==='recovery';
+    if(!p.strike&&!slash&&!heavy&&!casting&&!p.launch&&!p.landing)return;
+    const u=Math.min(1,p.t/Math.max(.001,p.duration)),wave=Math.sin(u*Math.PI);
+    const lunge=p.strike?.kind==='plunge'&&!p.strike.released?1:wave;
+    const sign=p.name==='slash2'?-1:1;
+    const weight=(heavy?1.45:slash?.9:.66)*(id==='guardian'?.74:id==='florolo'?.84:1);
+    const lift=p.launch?Math.sin(p.launch/.29*Math.PI):0;
+    const brace=p.landing?Math.sin(p.landing/.32*Math.PI):0;
+    const torque=sign*weight*Math.sin(u*2*Math.PI)*wave;
+    const apply=(name:string,x:number,y:number,z:number)=>{
+      const link=this.accents.get(name);if(!link)return;
+      link.rest.copy(link.bone.quaternion);
+      link.bone.rotateX(x);link.bone.rotateY(y);link.bone.rotateZ(z);
+    };
+    apply('Spine',.12*lunge*weight+.22*brace-.16*lift,.26*torque,.07*torque);
+    apply('Spine2',-.08*lunge,.21*torque,-.09*torque);
+    for(const side of ['Right','Left']){
+      const d=side==='Right'?1:-1;
+      apply(side+'Shoulder',0,.1*torque,d*.11*lunge);
+      apply(side+'Hand',d*.15*torque,.13*wave,d*.1*torque);
+      apply(side+'Foot',.19*lift-.12*brace+d*.06*lunge,0,0);
+    }
+    this.accented=true;
+  }
+  private accented=false;
   private hips:T.Object3D;
   private restHip:T.Vector3;
   private startHip=new T.Vector3();
@@ -107,6 +137,7 @@ export class FormLocomotion {
     model.traverse(node=>{
       if(!(node as T.Bone).isBone)return;
       const bind=source.getObjectByName(node.name)!.quaternion.clone();
+      if(/(Spine2?|Shoulder|Hand|Foot)$/.test(node.name))this.accents.set(node.name.replace(/^mixamorig:?/,''),{bone:node,rest:bind.clone()});
       this.bones.push({node,start:node.quaternion.clone(),bind});
     });
     this.hips=model.getObjectByName('mixamorigHips')!;
@@ -125,6 +156,7 @@ export class FormLocomotion {
     }
   }
   begin(dt:number,speed:number,p?:PoseInput,body?:MotionBody){
+    if(this.accented){for(const link of this.accents.values())link.bone.quaternion.copy(link.rest);this.accented=false}
     const s=this.motion.update(dt,speed,p,body);
     if(s.key!==this.previous){
       this.blend=this.previous?0:1;

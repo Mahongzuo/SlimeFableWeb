@@ -1,3 +1,4 @@
+import {mobile} from '../../game/mobile';
 import {hasPortrait} from '../../art/living/catalog';
 import {prepareStream} from '../render/stream-warmup';
 import * as T from 'three';
@@ -15,12 +16,14 @@ import {ecologyById, ecologyCatalog, ecologyLogKey, ecologyPoint, ecologySeen, e
 import {EcologyModels, type EcologyModel} from './models';
 import {EcologyObstacles, type AnimalEnvelope} from './obstacles';
 import {AnimalNavigation,animalYaw} from '../animal-navigation';
+import {FourBehavior,wrapAngle} from './four-behavior';
 
 interface EcologyHost {
   scene:T.Scene;
   camera:T.Camera;
   life:LifeData;
   ground:(x:number,z:number)=>number|undefined;
+  snow?: import('../../world/snow/runtime').AnimalSnow;
   terrain?:(x:number,z:number)=>number|null;
   bed:(x:number,z:number)=>number;
   isSea:(x:number,z:number)=>boolean;
@@ -32,6 +35,7 @@ interface EcologyHost {
 type Station = {species:EcologySpecies; point:EcologyPoint; phase:number};
 type Anchor = {x:number;y:number;z:number};
 interface Sighting {
+  behavior?:FourBehavior;
   previous?:Sighting;
   station:Station; anchor:Anchor; models:EcologyModel[]; group:T.Group;
   far:boolean; pending:boolean; elapsed:number; visibleFor:number;
@@ -156,7 +160,22 @@ export class ArchipelagoEcology {
       Object.assign(sighting,{models});
       for(const model of models){model.root.visible=false;group.add(model.root);}
       this.root.add(group);
-      prepareStream(group,()=>{sighting.pending=false;});
+      prepareStream(group,()=>{
+        if(species.zone==='four'||species.zone==='tide'){
+          const old=sighting.previous?.models[0], model=models[0];
+          sighting.behavior=sighting.previous?.behavior??new FourBehavior(species,anchor,station.phase);
+          if(species.motion==='bottom')model.root.rotation.order='YXZ';
+          if(old){
+            model.root.position.copy(old.root.position);
+            model.root.rotation.copy(old.root.rotation);
+            model.root.visible=old.root.visible;
+            model.navigation=old.navigation;
+            sighting.visibleFor=sighting.previous!.visibleFor;
+          }else model.root.rotation.y=station.point.heading;
+          model.update(0,time,false,sighting.behavior);
+        }
+        sighting.pending=false;
+      });
     });
   }
   private scan(t:number,pos:Vec,quality:number) {
@@ -194,7 +213,7 @@ export class ArchipelagoEcology {
       const far=canFar&&tracking!==s.id&&actualDistance>(old?.far?13:17)*Math.max(1,Math.sqrt(s.length/2));
       if(old?.pending){pending++;continue;}
       if(waiting||old&&old.far===far&&!old.models.some(m=>m.substitute))continue;
-      if(pending>=3)continue;
+      if(pending>=(mobile?1:3))continue;
       // Keep the previous animal visible while its replacement links.
       pending++;
       this.begin(station,anchor,far,t,quality<.5?2:3);
@@ -238,7 +257,8 @@ export class ArchipelagoEcology {
         }
       }
       const lift=s.motion==='fly'||s.motion==='hop'?Math.max(0,y-anchor.y):0;
-      return [x,floor+lift+(point.water?.035:0),z];
+      const depth=foot&&!point.water?this.host.snow?.depth(x,z,floor)??0:0;
+      return [x,floor+depth+lift+(s.zone==='tide'?.004:point.water?.035:0),z];
     }
     const surface=nearWater(point), floorClearance=model.height*(s.motion==='float'?.10:.55);
     if(s.motion==='float'||s.motion==='whale')return floor+floorClearance<y?[x,y,z]:undefined;
@@ -246,7 +266,7 @@ export class ArchipelagoEcology {
     return min<=max?[x,Math.max(min,Math.min(y,max)),z]:undefined;
   }
 
-  private advance(station:Station,anchor:Anchor,model:EcologyModel,aim:Vec,dt:number,player:Vec) {
+  private advance(station:Station,anchor:Anchor,model:EcologyModel,aim:Vec,dt:number,player:Vec,motion?:FourBehavior) {
     const root=model.root,s=station.species,centered=!!station.point.water&&s.motion!=='float'&&s.motion!=='bottom';
     const body:AnimalEnvelope={radius:model.radius+.07,bottom:centered?-model.height*.57:.035,
       top:Math.max(.09,model.height*(centered?.59:1.1))};
@@ -260,13 +280,13 @@ export class ArchipelagoEcology {
     if(!root.visible){
       model.recoverIn-=dt;
       if(model.recoverIn>0)return false;
-      const clear=this.clearance(station,anchor,aim,model,body,player);
+      const clear=this.clearance(station,anchor,motion?[anchor.x,aim[1],anchor.z]:aim,model,body,player);
       root.visible=!!clear;
       if(clear)root.position.fromArray(clear);
       model.recoverIn=.48;
       return false;
     }
-    const speed=Math.max(.30,Math.min(7,s.length*(s.motion==='fly'?3.1:1.42)));
+    const speed=motion?.speed??Math.max(.30,Math.min(7,s.length*(s.motion==='fly'?3.1:1.42)));
     const ground=(!station.point.water||s.motion==='bottom')&&s.motion!=='fly';
     const probe=(x:number,z:number)=>{
       if(Math.hypot(x-anchor.x,z-anchor.z)>21)return;
@@ -284,8 +304,20 @@ export class ArchipelagoEcology {
     };
     const to=model.navigation.advance(from,[aim[0],aim[2]],speed,dt,Math.max(.09,Math.min(.43,s.length*.1)),probe);
     if(to){
+      const yaw=Math.atan2(to[0]-from[0],to[2]-from[2]);
+      if(motion){
+        const delta=wrapAngle(yaw-root.rotation.y), limit=(s.length>2.5?1.65:3.3)*Math.min(dt,.055);
+        root.rotation.y+=Math.max(-limit,Math.min(limit,delta));
+        if(Math.abs(delta)>.48){
+          if(s.motion!=='fly')return false;
+          const step=speed*Math.min(dt,.055);
+          const arc=probe(from[0]+Math.sin(root.rotation.y)*step,from[2]+Math.cos(root.rotation.y)*step);
+          if(!arc)return false;
+          root.position.fromArray(arc);
+          return true;
+        }
+      }else root.rotation.y=animalYaw(root.rotation.y,yaw,dt);
       root.position.fromArray(to);
-      root.rotation.y=animalYaw(root.rotation.y,Math.atan2(to[0]-from[0],to[2]-from[2]),dt);
       return true;
     }
     const atRest=this.positionAt(station,anchor,model,from[0],from[2],s.motion==='hop'?anchor.y:aim[1]);
@@ -294,7 +326,7 @@ export class ArchipelagoEcology {
       model.navigation.reset();
       model.recoverIn=.48;
     }else{
-      atRest[1]=from[1]+(atRest[1]-from[1])*Math.min(1,dt*7);
+      if(!ground||s.motion==='hop')atRest[1]=from[1]+(atRest[1]-from[1])*Math.min(1,dt*7);
       if(!this.obstacles.blocked(from,atRest,body))root.position.fromArray(atRest);
     }
     return false;
@@ -309,7 +341,8 @@ export class ArchipelagoEcology {
     const stepYaw=Math.atan2(-Math.sin(cycle),Math.cos(cycle));
     const distance=Math.hypot(pos[0]-anchor.x,pos[2]-anchor.z);
     sighting.elapsed+=dt;
-    const refresh=sighting.elapsed>=(distance<14?.036:distance<34?.10:.22);
+    const motion=sighting.behavior;
+    const refresh=sighting.elapsed>=(distance<14?(motion?0:.036):mobile?.25:distance<34?.10:.22);
     for(let i=0;i<models.length;i++){
       const model=models[i],root=model.root;
       const scatter=i===0?0:(i%2?1:-1)*s.length*.83;
@@ -318,10 +351,53 @@ export class ArchipelagoEcology {
       let y=anchor.y+swing;
       if(s.motion==='fly')y+=1.15+s.length*.52+Math.sin(cycle*1.8)*.32;
       if(s.motion==='hop'&&!point.water)y+=Math.max(0,Math.sin(cycle*6))*s.length*.22;
-      const moving=this.advance(station,anchor,model,[ax+Math.cos(stepYaw)*scatter,y+(i?.09*((i%2)*2-1):0),
-        az-Math.sin(stepYaw)*scatter],dt,pos);
-      if(s.motion==='fly')root.rotation.z=.12*Math.sin(cycle);
-      if(refresh&&root.visible)model.update(sighting.elapsed,t,moving);
+      const {x,z}=root.position,yaw=root.rotation.y,visible=root.visible;
+      const aim:Vec=motion?motion.plan(visible?root.position:anchor,yaw,pos,t+phase,dt):
+        [ax+Math.cos(stepYaw)*scatter,y+(i?.09*((i%2)*2-1):0),az-Math.sin(stepYaw)*scatter];
+      const moving=this.advance(station,anchor,model,aim,dt,pos,motion);
+      if(root.visible&&visible&&!point.water&&s.motion!=='fly'&&this.host.snow&&distance<16){
+        const {x,y,z}=root.position;
+        const h=ecologyStationFloor(s,point,x,z,this.host);
+        if(h!==undefined){
+          const depth=this.host.snow.depth(x,z,h);
+          if(depth>.003&&Math.abs(y-h-depth)<.012)this.host.snow.footstep(root,x,z,s.length);
+        }
+      }
+      if(motion&&visible&&root.visible){
+        motion.moved(Math.hypot(root.position.x-x,root.position.z-z),root.rotation.y-yaw,dt);
+      }
+      if(s.motion==='fly')root.rotation.z=motion?motion.bank:.12*Math.sin(cycle);
+      if(refresh&&root.visible){
+        if(mobile&&distance>=14){
+          this.projected.copy(root.position).project(this.host.camera);
+          if(Math.abs(this.projected.x)>1.35||Math.abs(this.projected.y)>1.45||this.projected.z>1)continue;
+        }
+        if(motion&&s.motion==='bottom'){
+          // Resolve the slope of the island heightfield in yaw space so
+          // turning on the seabed preserves the normal.
+          const {x,z}=root.position,r=Math.max(.08,s.length*.23);
+          const bed=(a:number,b:number)=>this.host.ground(a,b)??root.position.y-.004;
+          const gx=(bed(x+r,z)-bed(x-r,z))/(2*r),gz=(bed(x,z+r)-bed(x,z-r))/(2*r);
+          const c=Math.cos(root.rotation.y),sn=Math.sin(root.rotation.y);
+          const pitch=Math.atan(-gx*sn-gz*c);
+          root.rotation.x=pitch;
+          root.rotation.z=Math.atan((gx*c-gz*sn)*Math.cos(pitch));
+        }
+        if(motion&&s.motion==='land'&&distance<14){
+          const figure=root.children[0],scale=figure.scale.x,c=Math.cos(root.rotation.y),sn=Math.sin(root.rotation.y);
+          let j=0;
+          for(const foot of figure.children)if(foot.name==='four-foot'){
+            const dx=foot.position.x*scale+figure.position.x,dz=foot.position.z*scale+figure.position.z;
+            const fx=root.position.x+c*dx+sn*dz,fz=root.position.z+c*dz-sn*dx;
+            const bare=this.host.ground(fx,fz);
+            const floor=bare===undefined?undefined:bare+(this.host.snow?.depth(fx,fz,bare)??0);
+            const height=Math.max(-.11*scale,Math.min(.11*scale,(floor??root.position.y)-root.position.y));
+            motion.feet[j]+=(height-motion.feet[j])*(1-Math.exp(-22*sighting.elapsed));
+            j++;
+          }
+        }
+        model.update(sighting.elapsed,t,moving,motion);
+      }
     }
     if(refresh)sighting.elapsed=0;
     const first=models.find(model=>model.root.visible);

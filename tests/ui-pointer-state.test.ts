@@ -10,6 +10,10 @@ test('LifeUI hand-book (B) has close button, backdrop overlay, and pointer lock 
   assert.match(lifeUi, /class="dex-overlay hidden"/);
   assert.match(lifeUi, /data-dex-close/);
   assert.match(lifeUi, /onRequestClose\?: \(\) => void/);
+  assert.match(lifeUi, /class="dex-side"/);
+  assert.match(lifeUi, /class="dex-main"/);
+  assert.match(lifeUi, /class="dex-group"/);
+  assert.match(lifeUi, /class="dex-body"/);
 
   const game = read('src/game/game.ts');
   assert.match(game, /setMenuPointer\('dex', open, restore\)/);

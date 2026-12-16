@@ -1,0 +1,230 @@
+/* Shared viewport anchors. Each scene owns input and visibility only. */
+:root {
+  --mist-right:max(30px,env(safe-area-inset-right));
+  --mist-bottom:calc(42px + env(safe-area-inset-bottom));
+  --mist-veil:var(--journal-sheet);
+  --mist-edge:1px solid #99673770;
+  --mist-shadow:0 2px 5px #57331829;
+}
+body button.mist-action[data-hud-slot]:not([hidden]),
+body :is(#game-ui,#mw-ui,#ability-ui,#january-rpg,#atlas-ui) button.mist-action[data-hud-slot]:not([hidden]) {
+  position:fixed;inset:auto calc(var(--mist-right) + var(--x)) calc(var(--mist-bottom) + var(--y)) auto;
+  width:var(--d);height:var(--d);min-width:0;min-height:0;box-sizing:border-box;
+  display:grid;place-items:center;overflow:visible;isolation:isolate;z-index:4;
+  color:#493521;background:transparent;border:0;border-radius:50%;box-shadow:none;
+  padding:0;margin:0;cursor:pointer;pointer-events:auto;touch-action:none;user-select:none;-webkit-touch-callout:none;
+  transition:scale .17s cubic-bezier(.22,1.7,.56,1),background-color .15s,opacity .2s;
+}
+.mist-action{--d:58px;--y:0px;--x:0px}
+.mist-action[data-hud-slot=attack]{--x:234px}
+.mist-action[data-hud-slot=E]{--x:158px}
+.mist-action[data-hud-slot=R]{--x:82px}
+.mist-action[data-hud-slot=Q]{--d:66px;--y:-4px}
+.mist-action:is([data-hud-slot=dodge],[data-hud-slot=jump],[data-hud-slot=form],[data-hud-slot=flat]){
+  --y:99px;--d:42px;--x:12px;
+}
+.mist-action[data-hud-slot=dodge]{--x:132px}
+.mist-action[data-hud-slot=jump]{--x:72px}
+.mist-action[data-hud-slot=flat]{--x:192px}
+body button.mist-action .sk-ico {
+  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+  border-radius:50%;background:var(--paint) var(--wash-x) var(--wash-y)/400% 300% no-repeat;
+  filter:drop-shadow(0 2px 1.5px #63371455);transition:filter .14s,scale .14s;
+
+}
+body button.mist-action .sk-ico svg{width:100%;height:100%;display:block;color:#226659}
+body button.mist-action[data-paint] .sk-ico svg{display:none}
+body button.mist-action .mist-key {
+  display:grid;place-items:center;position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  font:700 12px/1 system-ui;color:#432d22;letter-spacing:.02em;background:linear-gradient(#fffdf4,#ffefd5);
+  height:19px;box-sizing:border-box;min-width:20px;border:1px solid #965f386b;border-radius:5px;
+  box-shadow:0 1px 2px #151a295c,inset 0 -1.5px #16162830;text-shadow:none;padding:0 4px;pointer-events:none;
+}
+body button.mist-action .mist-key svg{width:13px;height:16px;display:block}
+.mist-action:disabled{opacity:.48}
+.mist-action:active:not(:disabled){scale:.91}
+.mist-action:focus-visible{outline:2px solid #fff;outline-offset:5px}
+.mist-action[data-tip]::after{
+  content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 9px);width:max-content;max-width:min(220px,60vw);
+  background:var(--journal-sheet);color:#423326;padding:6px 10px;border-radius:6px;box-shadow:var(--mist-shadow);pointer-events:none;
+  font:600 12px/1.4 system-ui;opacity:0;visibility:hidden;transition:opacity .14s .22s;z-index:11;
+}
+@media(hover:hover){
+  body button.mist-action[data-hud-slot]:hover:not(:disabled){z-index:9;scale:1.045}
+  .mist-action[data-tip]:hover::after{opacity:1;visibility:visible}
+}
+.mist-action[data-tip]:focus-visible::after{opacity:1;visibility:visible}
+.mist-action[data-skill=Q]::before,.mist-action.charging::before {
+  content:"";position:absolute;inset:-4px;border-radius:inherit;background:conic-gradient(var(--accent,#cff8ff) var(--charge,var(--energy,0%)),#ffffff30 0);
+  mask:radial-gradient(closest-side,transparent calc(100% - 3px),black calc(100% - 2px));
+}
+.mist-action.ult-full::before,.mist-action.tide-armed::before{box-shadow:0 0 8px var(--accent)}
+body button.mist-action[data-hud-slot].ult-full{box-shadow:0 0 8px color-mix(in srgb,var(--accent) 40%,transparent)}
+.mist-action.guiding::before,.mist-action.tide-armed::before{background:conic-gradient(#fff,#95eaff,#ffffff50,#fff);animation:mist-sweep 1.2s linear infinite}
+.mist-action.tide-armed.closing::before{animation:mist-close .4s ease-in both}
+@keyframes mist-sweep{to{rotate:360deg}}
+@keyframes mist-close{to{scale:.56;opacity:.3}}
+.mist-action .sk-cd{display:none}
+.mist-action:is(.cooling,.tide-armed) .sk-cd{
+  display:grid;place-items:center;position:absolute;inset:0;border-radius:50%;color:white;
+  font:700 18px/1 system-ui;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #040911;
+  background:conic-gradient(#f0e1b990 var(--cd-pct),#fffcf12e 0);color:#402819;text-shadow:0 1px 2px white,0 0 4px white;inset:2px;pointer-events:none;
+}
+.mist-action.cooling .sk-ico{opacity:.55;filter:saturate(.42)}
+.mist-action.tide-armed .sk-cd{background:linear-gradient(transparent 50%,#fff7ddeb 80%);align-items:end;padding-bottom:6px;font-size:13px}
+body .mist-action.tide-armed .sk-ico{inset:0}
+@media(max-width:700px),(max-width:1100px) and (pointer:coarse) and (hover:none){
+  :root{--mist-right:max(14px,env(safe-area-inset-right));--mist-bottom:calc(30px + env(safe-area-inset-bottom))}
+  .mist-action{--d:50px}
+  .mist-action[data-hud-slot=attack]{--d:66px;--x:56px;--y:4px}
+  .mist-action[data-hud-slot=E]{--x:0px;--y:71px}
+  .mist-action[data-hud-slot=R]{--x:72px;--y:96px}
+  .mist-action[data-hud-slot=Q]{--x:137px;--y:68px;--d:57px}
+  .mist-action:is([data-hud-slot=dodge],[data-hud-slot=jump],[data-hud-slot=form],[data-hud-slot=flat]){--d:48px;--y:0px;--x:0px}
+  .mist-action[data-hud-slot=dodge]{--x:137px}
+  .mist-action[data-hud-slot=form]{--y:143px;--x:8px}
+  .mist-action[data-hud-slot=flat]{--x:143px;--y:144px}
+  body button.mist-action .mist-key{font-size:10px;height:15px;min-width:16px;padding:0 3px;top:calc(100% + 2px)}
+  body button.mist-action .mist-key svg{height:12px;width:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  body button.mist-action[data-hud-slot]:not([hidden]),.mist-action::before{transition:none;animation:none}
+}
+
+body .battle-lock-controls:not([hidden]){display:contents}
+.mist-action:is([data-hud-slot=lock],[data-hud-slot=cycle]){--d:42px;--y:99px;--x:12px}
+.mist-action[data-hud-slot=cycle]{--x:192px}
+body .mist-action[aria-pressed=true][data-hud-slot=lock]{border-color:#ffe299;box-shadow:0 0 10px #ffd37aaa}
+@media(max-width:700px),(max-width:1100px) and (pointer:coarse) and (hover:none){
+ .mist-action:is([data-hud-slot=lock],[data-hud-slot=cycle]){--x:8px;--y:143px;--d:48px}
+ .mist-action[data-hud-slot=cycle]{--x:143px}
+}
+body :is(#battle-preview,.js-course,#january-rpg,#mw-ui,#ability-ui) :is(.bp-style-box,.bp-tool-btn,.bp-potion-btn,.bp-shield-pill,.bp-objective,.bp-boss-bar,.bp-interact,.gate-help-launch,aside:not(.bp-rpg-dock),.jr-status),
+body :is(.duel-board,.duel-note,.form-board,.form-vital-enemy,.wi-boss,.wi-hero),
+body #wild-actions:not(.in-fight) {
+ background:var(--mist-veil);border:var(--mist-edge);color:var(--journal-ink);box-shadow:var(--mist-shadow);border-radius:13px;
+}
+body :is(.form-board,.duel-board) button,body .duel-board span{background:#fffaf0;color:var(--journal-ink);border:1px solid #fff4;border-radius:9px}
+body .form-vital-enemy{padding:5px 9px}
+body .form-vital-enemy .form-cast{color:#854520}
+body #battle-preview .bp-potion-btn svg{width:18px;height:18px;flex-shrink:0}
+body #battle-preview .bp-objective{border-left:2px solid #ffdb94;border-radius:5px 12px 12px 5px}
+body #battle-preview header{top:18px;left:20px;max-width:35vw}
+body #battle-preview header h1{font-size:clamp(19px,2vw,30px)}
+body #battle-preview header .gate-help-launch{margin-top:6px;padding:4px 12px}
+body #battle-preview .bp-rpg-dock{right:20px;top:76px;bottom:auto}
+body #battle-preview .bp-boss-bar{max-width:34vw}
+body .js-course nav [data-do=pause],body .js-course nav [data-do=retry]{position:fixed;top:80px;right:14px;background:var(--mist-veil);border:var(--mist-edge);color:var(--journal-ink)}
+body .js-course nav [data-do=retry]{top:128px}
+body .js-course nav,body #january-rpg footer,body #mw-ui nav,body #ability-ui footer{background:none;border:none;box-shadow:none;transform:none}
+body #ability-ui:has(.ab-tools) aside,body #mw-ui aside{left:105px;bottom:16px;max-width:calc(100vw - 450px)}
+@media(max-width:900px),(max-height:560px){
+ body #battle-preview .bp-rpg-dock{top:55px;width:160px;gap:3px;right:10px}
+ body #battle-preview .bp-style-box{grid-template-columns:34px 1fr;gap:3px;padding:5px}
+ body #battle-preview .bp-rank{font-size:23px}
+ body #battle-preview .bp-style-box :is(b,small),body #battle-preview .bp-potion-btn{font-size:10px}
+ body #battle-preview .bp-potion-btn{padding:4px}
+ body #battle-preview header{left:12px;top:10px}
+ body #battle-preview .bp-objective{max-width:100%;font-size:11px;padding:5px 7px}
+ body #battle-preview .bp-boss-bar{top:10px;padding:6px}
+ body #ability-ui:has(.ab-tools) aside,body #mw-ui aside{left:125px;max-width:calc(100vw - 380px)}
+}
+@media(max-width:640px){
+ body #battle-preview header{max-width:47vw}
+ body #battle-preview .bp-rpg-dock{width:36vw;top:54px}
+ body #battle-preview .bp-top-tools{top:10px}
+ body #battle-preview .bp-boss-bar{top:175px;max-width:74vw;left:55%}
+ body #battle-preview .bp-interact{bottom:240px}
+ body #ability-ui:has(.ab-tools) aside,body #mw-ui aside{left:80px;max-width:calc(100vw - 100px);bottom:236px}
+}
+@media(max-height:510px){
+ body #battle-preview header{left:max(10px,env(safe-area-inset-left));top:6px;max-width:29vw}
+ body #battle-preview header h1{font-size:15px;line-height:1.05;margin:1px 0}
+ body #battle-preview header>small{font-size:10px}
+ body #battle-preview header .gate-help-launch{margin:3px 0 0 104px;padding:3px 7px;font-size:11px}
+ body #battle-preview header .bp-objective{font-size:10px;line-height:1.25;padding:4px 7px}
+ body #battle-preview .bp-rpg-dock{top:8px;right:65px;width:135px}
+ body #battle-preview .bp-boss-bar{left:54%;max-width:24vw}
+ body #battle-preview .bp-relic-row{max-height:30px;overflow:auto;pointer-events:auto}
+ body #battle-preview .bp-top-tools{top:10px;right:12px}
+ body #battle-preview .bp-interact{bottom:calc(64px + env(safe-area-inset-bottom));max-width:30vw;font-size:13px;padding:7px 12px}
+ body #battle-preview .bp-boss-head{flex-wrap:wrap}
+}
+
+
+/* Fixed slots must not inherit an old toolbar's transformed containing block. */
+body #atlas-ui .atlas-pad,body #game-ui .are-actions{transform:none;left:16px;right:auto;width:auto}
+body .jan-chapter header>div,body .jan-chapter aside,body .jan-chapter footer button:not(.mist-action),
+body #atlas-ui .atlas-status,body #january-rpg header,body .js-course header>div{
+ background:var(--mist-veil);border:var(--mist-edge);border-radius:12px;color:var(--journal-ink);box-shadow:var(--mist-shadow)
+}
+body .jan-chapter header small{color:#8d5930}
+@media(max-width:700px){
+ body .jan-chapter aside,body #january-rpg aside{bottom:230px}
+ body .jan-chapter footer{right:210px}
+ body .jump .mist-action{--y:clamp(140px,34dvh,270px)}
+}
+@media(max-height:660px){
+ body #game-ui .hud:has(.hud-party) .quest{left:122px;max-width:32vw}
+}
+
+
+
+body .js-course:not(.december-finale) header{position:relative;inset:auto;margin:3dvh 3vw 0}
+body .js-course:not(.december-finale) aside{
+ position:relative;inset:auto;margin:8px 3vw;box-sizing:border-box;width:fit-content;max-width:min(420px,calc(100vw - 130px))
+}
+body .js-course header>div{min-width:0}
+body .js-course header{gap:6px}
+body .js-course :is(header,nav) button:not(.mist-action){background:var(--journal-sheet);color:var(--journal-ink);border:var(--mist-edge);border-radius:10px}
+@media(max-height:570px){
+ body .js-course aside{font-size:12px}
+ body .js-course aside strong{font-size:14px}
+ body .js-course h1{font-size:15px;letter-spacing:.02em}
+}
+@media(pointer:coarse){
+ body .js-course nav .js-pad{grid-template-columns:repeat(3,48px)}
+ body .js-course nav .js-pad button:not(.mist-action){padding:0;min-height:48px;border-radius:50%}
+}
+@media(max-width:650px){
+ body .js-course header button{padding:6px;max-width:74px}
+ body .js-course header>div{padding:6px 10px}
+ body .js-course:not(.december-finale) aside{max-width:calc(100% - 115px)}
+ body .js-course h1{font-size:15px;letter-spacing:0}
+ body .js-course aside strong{font-size:14px}
+ body .js-course nav [data-do=pause]{top:120px}
+ body .js-course nav [data-do=retry]{top:165px;max-width:88px}
+}
+
+
+/* Hand painted stickers. The painted image never carries an input label. */
+body button.mist-action .mist-key{transition:background .1s,translate .1s;min-width:24px;padding:0 6px;font-weight:800}
+.mist-key svg path{color:#198e86}
+body button.mist-action:is(.ink-down,.ink-live,.guiding,.charging) .mist-key{
+  background:#b6e5cd;color:#104d49;translate:0 2px;border-color:#2b796b
+}
+body button.mist-action:is(.ink-down,.ink-live) .sk-ico{scale:.92;filter:drop-shadow(0 0 3px #fff) saturate(1.3)}
+body button.mist-action.ink-unavailable .sk-ico{filter:saturate(.38);opacity:.78}
+body button.mist-action[data-phase=wind] .sk-ico{filter:drop-shadow(0 -3px 3px #79e6cd)}
+body button.mist-action[data-phase=lift] .mist-key{background:#76d7b9}
+body button.mist-action[data-phase=glide] .mist-key{background:#e1f3e6}
+body button.mist-action:is(.charging,.guiding)::before{background:conic-gradient(#158575 var(--charge,75%),#fff6de84 0)}
+body button.mist-action.ult-full::before{filter:saturate(1.5)}
+body button.mist-action[data-hud-slot=dodge] .sk-cd{font-size:16px}
+@media(min-width:1101px),(min-width:701px) and (pointer:fine){
+ .mist-action{--d:66px}
+ .mist-action[data-hud-slot=attack]{--x:266px}
+ .mist-action[data-hud-slot=E]{--x:180px}
+ .mist-action[data-hud-slot=R]{--x:94px}
+ .mist-action[data-hud-slot=Q]{--d:76px;--y:-5px}
+ .mist-action:is([data-hud-slot=dodge],[data-hud-slot=jump],[data-hud-slot=form],[data-hud-slot=flat],[data-hud-slot=lock],[data-hud-slot=cycle]){--y:108px;--d:54px;--x:10px}
+ .mist-action[data-hud-slot=dodge]{--x:158px}
+ .mist-action[data-hud-slot=jump]{--x:84px}
+ .mist-action:is([data-hud-slot=flat],[data-hud-slot=cycle]){--x:232px}
+ .slime-hud .skills-dock{width:332px}
+ body button.mist-action .mist-key{min-width:28px;height:21px;top:calc(100% + 1px);font-size:13px;border-radius:6px}
+ body button.mist-action .mist-key svg{width:15px;height:18px}
+}
+@media(max-width:700px),(max-width:1100px) and (pointer:coarse) and (hover:none){
+ body button.mist-action .mist-key{padding:0 3px;min-width:19px}
+}

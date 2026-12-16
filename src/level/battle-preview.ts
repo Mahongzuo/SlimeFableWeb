@@ -1,3 +1,4 @@
+import {levelBattle} from '../audio/journal';
 import {bindHelpHint,readingHelp} from './help-state';
 import {MagicRuntime} from '../magic/runtime';
 import './battle-preview.css';
@@ -14,6 +15,7 @@ import {battleLook} from '../themes/battle-preview';
 import {rng} from '../templates/random';
 import {buildFleet,fleetWorld,fleetPoints,fleetFinalView} from '../themes/battle-fleet';
 import {fieldWorld,buildCampaignField,fieldPoints} from '../themes/battle-field';
+import {feedback,jumpFeedback} from '../ui/ink-feedback';
 import {BattleDodge,dodgeDirection,dodgeTiming} from '../templates/battle-dodge';
 import {newMission,advanceMission,objective,type Trigger,type MissionProgress} from '../templates/battle-mission';
 import {RpgBuild,StyleTracker,STYLE_PERKS,computePoiseDamage,relicById,type RelicId,type RpgBuildSnapshot} from '../templates/rpg-build';
@@ -24,6 +26,8 @@ import {SkirmishTacticalLayer,isWeakpointHit} from './skirmish-fx';
 import {EnemyActor,type EnemyKind,type EnemySnapshot} from './battle-enemies';
 import {createShipStations} from './battle-stations';
 import {mountBattleLock} from './battle-lock';
+import {tx,L} from '../i18n/locale';
+import {setAction,icon} from '../ui/action-art';
 import {mountSlimeHud} from '../ui/slime-hud';
 import {historyDetails} from '../ui/battle-history';
 
@@ -308,7 +312,7 @@ const actor=new SlimeCharacter(stage,{spawn,world:ship?fleetWorld():fieldWorld()
    }
   }else if(!ship){
    // RPG Poise damage & Style Rank progression
-   const poiseDmg=computePoiseDamage(damage,el,event?.kind,rpgBuild.poiseDamageScale()*(dodge.rewardUntil>=clock?1.35:1));
+   const poiseDmg=computePoiseDamage(damage,el,event?.kind,rpgBuild.poiseDamageScale()*(source?.kind==='basic'&&source.technique==='plunge'?1.6:1)*(dodge.rewardUntil>=clock?1.35:1));
    const justBroke=enemy.damagePoise(poiseDmg,clock);
    const rankedUp=style.registerHit(el,!!event,isCrit);
    if(rankedUp)audio.playRankUp(style.tier);
@@ -327,7 +331,7 @@ const actor=new SlimeCharacter(stage,{spawn,world:ship?fleetWorld():fieldWorld()
   else if(event)notice(event.label);
  }}).attach();
 
-const echoes=new FluidEchoes(stage.scene,actor),hud=mountSlimeHud(actor,{elements:true,skills:true,health:true});
+const echoes=new FluidEchoes(stage.scene,actor),hud=mountSlimeHud(actor,{elements:true,skills:true,health:true,primary:true});
 applyLevelQuality(stage,actor,new Save().data.quality);
 
 const ui=document.createElement('main');ui.id='battle-preview';ui.dataset.ship=String(ship);
@@ -354,7 +358,7 @@ ui.innerHTML=`
   </div>
   <div class="bp-relic-row" data-relics></div>
   <div class="bp-potion-row">
-    <button class="bp-potion-btn" data-potion title="按 H 饮用凝露葫芦，恢复 36 生命">🧪 凝露葫芦 <b data-potions>2</b> <kbd>H</kbd></button>
+    <button class="bp-potion-btn" data-potion title="${tx(L('按 H 饮用凝露葫芦，恢复 36 生命','Press H to restore 36 HP'))}">${icon('cage')} ${tx('凝露葫芦')} <b data-potions>2</b> <kbd>H</kbd></button>
     <span class="bp-shield-pill" data-shield hidden>🛡 <b>0</b></span>
   </div>
 </aside>
@@ -426,6 +430,7 @@ const linkGeometry=new T.BufferGeometry();linkGeometry.setAttribute('position',n
 const ward=new T.Line(linkGeometry,new T.LineBasicMaterial({color:'#9ff4d1',transparent:true,opacity:.84}));
 ward.frustumCulled=false;ward.visible=false;stage.scene.add(ward);
 
+actor.combat.ownsCounter=true;
 actor.combat.nextHitMultiplier=t=>{
  const counter=dodge.multiplier(clock),enemy=enemies[t.id];
  if(counter>1)notice('⚡ 闪避反击 ×1.6');
@@ -514,7 +519,7 @@ function panel(kicker:string,title:string,body:string,action:string){
  rewards.hidden=phase!=='reward'&&phase!=='relic';
  renderSummary();
  if(!primary.hidden)primary.focus({preventScroll:true});
- hud.update(false);reticleEl.hidden=true;dodgeButton.hidden=interactButton.hidden=true;
+ hud.update(false);reticleEl.hidden=true;leapButton.hidden=dodgeButton.hidden=interactButton.hidden=true;
  objectiveLabel.hidden=true;waypointEl.hidden=true;bossBar.hidden=true;rpgDock.hidden=true;topTools.hidden=true;
  get('output').textContent='';
 }
@@ -545,9 +550,11 @@ primary.onclick=()=>{
 };
 
 function clearAction(){
+ levelBattle(null);
+ if(phase!=='pause')actor.tide.reset();
  for(const slot of burstPool){slot.rim.visible=slot.drops.visible=false;slot.age=1;}
  if(actor.dodgeMotion){actor.velocity[0]=0;actor.velocity[2]=0;}
- dodge.clear();actor.dodgeMotion=null;echoes.clear();lock?.clear();audio.pause();messageUntil=0;
+ actor.resonance?.reset();dodge.clear();actor.dodgeMotion=null;echoes.clear();lock?.clear();audio.pause();messageUntil=0;
  telegraphs.beginFrame();telegraphs.endFrame();
 }
 
@@ -797,6 +804,17 @@ function input(event:KeyboardEvent){
  event.preventDefault();if(event.type==='keydown'&&!event.repeat)startDodge();
 }
 window.addEventListener('keydown',input,true);window.addEventListener('keyup',input,true);
+setAction(dodgeButton,'dodge','dodge','RMB','闪避');
+const leapButton=document.createElement('button');
+leapButton.hidden=true;
+setAction(leapButton,'jump','jump','Space','跳跃');
+ui.append(leapButton);
+leapButton.onpointerdown=e=>{
+  if(e.button!==0||actor.inputLock)return;
+  e.preventDefault();leapButton.setPointerCapture(e.pointerId);actor.setJumpHeld(true);
+};
+leapButton.onlostpointercapture=()=>actor.setJumpHeld(false);
+leapButton.onclick=e=>{if(!e.detail&&!actor.inputLock)actor.jump();};
 dodgeButton.addEventListener('pointerdown',e=>{e.preventDefault();startDodge();});
 dodgeButton.addEventListener('click',e=>{if(!e.detail)startDodge();});
 
@@ -804,6 +822,7 @@ function contact(time:number,id:number,damage:number){
  if(phase!=='play')return;
  const result=dodge.contact(time,id);lastContact=result;contactTime=time;
  if(result==='perfect'){
+  if(!ship)actor.resonance?.ready();
   perfectCount++;
   const eGain=Math.round(18*(ship?1:rpgBuild.energyGainScale(style.rank)));
   actor.skills.addEnergy(eGain);
@@ -828,6 +847,7 @@ function contact(time:number,id:number,damage:number){
   notice('✨ 完美闪避 · 下次反击 ×1.6！');
  }else if(result==='hit'){
   const dmgRes=ship?{hpLoss:damage,absorbed:0}:rpgBuild.absorbDamage(damage);
+  if(!ship&&dmgRes.hpLoss)actor.resonance?.hurtFrom([...actor.forward]);
   life=Math.max(0,life-dmgRes.hpLoss);
   audio.playPlayerHurt();
   juice.addShake(0.32);
@@ -979,19 +999,44 @@ function frame(){
  const playing=phase==='play';
  hud.update(playing,{current:life,max:ship?100:rpgBuild.maxHealth});
  topTools.hidden=!playing;
- for(const e of enemies)e.drawMarker(playing,clock);
+ // Pack nearby labels in screen space without forcing layout on every frame.
+ const plates:{x:number;y:number}[]=[];
+ const narrow=innerWidth<=900,gap=narrow?96:120;
+ for(const e of enemies){
+   e.drawMarker(playing,clock);
+   const m=e.marker;
+   if(m.hidden)continue;
+   let x=parseFloat(m.style.left)*innerWidth/100;
+   const y=parseFloat(m.style.top)*innerHeight/100;
+   const edge=gap/2,limit=innerWidth-edge;
+   x=Math.max(edge,Math.min(limit,x));
+   const near=plates.filter(p=>Math.abs(y-p.y)<60);
+   const free=(candidate:number)=>candidate>=edge&&candidate<=limit&&near.every(p=>Math.abs(candidate-p.x)>=gap-.1);
+   if(!free(x)){
+     const options=near.flatMap(p=>[p.x-gap,p.x+gap]).filter(free);
+     if(options.length)x=options.reduce((a,b)=>Math.abs(a-x)<Math.abs(b-x)?a:b);
+   }
+   m.style.left=x+'px';
+   plates.push({x,y});
+ }
  const cdScale=ship?1:rpgBuild.dodgeCooldownScale();
- dodgeButton.hidden=!playing;dodgeButton.disabled=clock-dodge.started<dodgeTiming.cooldown*cdScale;
+ leapButton.hidden=dodgeButton.hidden=!playing;dodgeButton.disabled=clock-dodge.started<dodgeTiming.cooldown*cdScale;
+ if(playing){
+   const duration=dodgeTiming.cooldown*cdScale,age=clock-dodge.started;
+   feedback(dodgeButton,{active:age<dodgeTiming.duration,cooldown:duration-age,duration});
+   jumpFeedback(leapButton,actor.jumpFeedback);
+ }
 
  // Boss top health & poise bar
  const boss=enemies[3];
  const showBoss=playing&&boss.living;
+ levelBattle(showBoss?'boss':playing?'fight':null);
  bossBar.hidden=!showBoss;
  if(showBoss){
-  get('[data-boss-name]').textContent=ship?'⚓ 船首像守卫':'🚩 阵旗守将';
-  get('[data-boss-phase]').textContent=boss.isBroken(clock)?'⚡ 架势崩溃 · 可处决'
+  get('[data-boss-name]').textContent=tx(ship?'船首像守卫':'阵旗守将');
+  get('[data-boss-phase]').textContent=tx(boss.isBroken(clock)?'⚡ 架势崩溃 · 可处决'
    :boss.enraged?(ship?'二阶段 · 怒海惊涛':'二阶段 · 松尾山变阵')
-   :(ship?(boss.exposed?'🎯 帆结外露!':'护盾闭合（用岩/爆桶破防）'):'一阶段 · 雾锁关原');
+   :(ship?(boss.exposed?'🎯 帆结外露!':'护盾闭合（用岩/爆桶破防）'):'一阶段 · 雾锁关原'));
   get('[data-boss-hp]').style.width=Math.max(0,Math.min(100,boss.target.health/boss.target.maxHealth*100)).toFixed(1)+'%';
   const poiseTrack=get('.bp-boss-poise');
   poiseTrack.hidden=ship;
@@ -1003,8 +1048,8 @@ function frame(){
  if(playing&&!ship){
   const rk=style.rank,meta=STYLE_PERKS[rk];
   const rEl=get('[data-rank]');rEl.textContent=rk;rEl.style.color=meta.color;
-  get('[data-rank-title]').textContent=meta.title+' · '+meta.perk;
-  get('[data-combo]').textContent=style.combo>0?style.combo+' 连击':'等待接敌';
+  get('[data-rank-title]').textContent=tx(meta.title)+' · '+tx(meta.perk);
+  get('[data-combo]').textContent=style.combo>0?style.combo+tx(L(' 连击',' hits')):tx('等待接敌');
   get('[data-rank-bar]').style.width=Math.round(style.progress*100)+'%';
   get('[data-rank-bar]').style.background=meta.color;
   get('[data-potions]').textContent=String(rpgBuild.potions);
@@ -1047,7 +1092,7 @@ function frame(){
    :action.kind==='supply'?'F　🧪 拾取凝露葫芦'
    :'F　'+interactions[action.trigger];
  }
- objectiveLabel.hidden=!playing;objectiveLabel.textContent=objective[progress.step];
+ objectiveLabel.hidden=!playing;objectiveLabel.textContent=tx(objective[progress.step]);
  const threat=enemies.find(e=>e.living&&e.move==='windup'&&near(e.target.position,5.5));
  get('output').textContent=!playing?'':clock<messageUntil?message
   :threat?.attackKind==='shock'?'⚠ 旗阵震地 · 闪避或跳起！'
@@ -1061,7 +1106,7 @@ function frame(){
  floats.update(realDt,stage.camera);
 }
 
-stage.renderer.setAnimationLoop(frame);
+stage.setAnimationLoop(frame);
 Object.assign(window,{__slime:actor,__level:{
  spec,enemies,points:ship?fleetPoints:fieldPoints,rpgBuild,style,
  get phase(){return phase;},get life(){return life;},

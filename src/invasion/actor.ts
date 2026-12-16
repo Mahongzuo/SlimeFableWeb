@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {FieldSteps} from './field-steps';
 import {designs} from './catalogue';
 import {bosses,type Boss} from './book';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -13,7 +14,31 @@ function featherFill(material:T.MeshStandardMaterial){
       '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.16;');
   };
 }
+// Keep authored albedo and normal maps. Lift only underlit surfaces and
+// catch grazing angles in cool light, without brightening the whole island.
+function fieldLight(mat:T.MeshStandardMaterial,fade:{value:number}){
+  mat.customProgramCacheKey=()=> 'wild-field-v1';
+  mat.onBeforeCompile=shader=>{
+    shader.uniforms.wildFade=fade;
+    shader.fragmentShader='uniform float wildFade;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 viewDir=normalize(vViewPosition);
+      float edge=pow(1.-clamp(dot(normal,viewDir),0.,1.),3.);
+      float key=.36+.5*max(0.,dot(normal,normalize(vec3(-.4,.75,.58))));
+      vec3 base=diffuseColor.rgb;
+      float dark=1.-smoothstep(.08,.6,dot(outgoingLight,vec3(.25,.6,.15)));
+      outgoingLight=max(outgoingLight,base*key*vec3(.81,.93,1.05));
+      outgoingLight+=dark*(vec3(.009,.014,.024)*key+vec3(.12,.27,.33)*edge);
+      if(wildFade>0.){
+        float fleck=fract(52.982*fract(dot(floor(gl_FragCoord.xy/2.),vec2(.06711,.00584))));
+        if(fleck<wildFade)discard;
+        outgoingLight+=vec3(.2,.83,.72)*smoothstep(.0,.16,wildFade)*(1.-smoothstep(0.,.13,fleck-wildFade));
+      }
+      #include <opaque_fragment>
+    `);
+  };
+}
 export class CreatureActor {
+  readonly fade={value:0};
   root=new T.Group();
   mixer?:T.AnimationMixer;
   model?:T.Group;
@@ -23,7 +48,8 @@ export class CreatureActor {
   dead=false;
   ready:Promise<void>;
   private elapsed=0;
-  constructor(public id:string,source?:ArrayBuffer){
+  steps?:FieldSteps;
+  constructor(public id:string,source?:ArrayBuffer,private field=false){
     let item=cache.get(id);
     if(!item){
       item={refs:0,promise:source?loader.parseAsync(source,''):loader.loadAsync('/models/invasion/'+id+'.glb')};
@@ -36,8 +62,12 @@ export class CreatureActor {
       obj.traverse((m:any)=>{
         if(!m.isMesh)return;
         m.frustumCulled=false;m.castShadow=true;
-        if(this.id.replace(/-(mid|far)$/,'') in designs&&m.material.isMeshStandardMaterial)featherFill(m.material);
+        if(this.field&&m.material.isMeshStandardMaterial){
+          m.material=m.material.clone();this.accents.push(m.material);
+          fieldLight(m.material,this.fade);
+        }else if(this.id.replace(/-(mid|far)$/,'') in designs&&m.material.isMeshStandardMaterial)featherFill(m.material);
       });
+      if(this.field)this.steps=new FieldSteps(obj);
       this.root.add(obj);this.model=obj;
       const mixer=this.mixer=new T.AnimationMixer(obj);
       for(const clip of g.animations)this.motions.set(clip.name,mixer.clipAction(clip));
@@ -47,16 +77,20 @@ export class CreatureActor {
   play(name:string,loop=true,fade=.12){
     const action=this.motions.get(name)??this.motions.get('Idle');
     if(!action||this.name===name&&loop)return;
-    if(this.action!==action)this.action?.fadeOut(fade);
+    const changed=this.action!==action;
+    if(changed&&this.action){
+      if(fade>0)this.action.fadeOut(fade);else this.action.stop();
+    }
     this.name=name;this.action=action;
-    action.reset().setLoop(loop?T.LoopRepeat:T.LoopOnce,loop?Infinity:1);
+    action.reset().setEffectiveWeight(1).setEffectiveTimeScale(1).setLoop(loop?T.LoopRepeat:T.LoopOnce,loop?Infinity:1);
     action.clampWhenFinished=!loop;
-    if(fade>0)action.fadeIn(fade);
+    if(fade>0&&changed)action.fadeIn(fade);
     action.play();
   }
   tick(dt:number,distance=0){
     this.elapsed+=dt;
     if(distance>15&&this.elapsed<(distance>30?.125:.06))return;
+    this.steps?.restore();
     this.mixer?.update(this.elapsed);this.elapsed=0;
   }
   private accents:T.MeshStandardMaterial[]=[];
@@ -65,9 +99,8 @@ export class CreatureActor {
     if(!stage)return;
     this.model?.traverse((m:any)=>{
       if(m.isMesh&&m.material.isMeshStandardMaterial){
-        const mat=m.material=m.material.clone();
-        this.accents.push(mat);
-        if(this.id in designs)featherFill(mat);
+        const mat=this.field?m.material:(m.material=m.material.clone());
+        if(!this.field){this.accents.push(mat);if(this.id in designs)featherFill(mat)}
         mat.emissive.setHex(this.id in designs?parseInt(designs[this.id as keyof typeof designs].palette[2],16):this.id==='io'?0xff661a:this.id==='jinan'?0x3efbff:0x51ffd8);
         mat.emissiveIntensity=[0,.018,.044,.086][stage]*(mat.name==='Lens'?3:1);
         mat.roughness*=1-stage*.086;

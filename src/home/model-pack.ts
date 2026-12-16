@@ -1,3 +1,4 @@
+import {mobile} from '../game/mobile';
 import {dressAsset,seatPheasantCrest} from '../art/living/finish';
 import {architectureIds, landscapeAssetUrl} from './architecture-assets';
 import {finishLandscapeMaterial, homeSurfaceMaterial} from './architecture-surfaces';
@@ -63,7 +64,7 @@ function addFoundation(T: any, id: string, root: any, floor: number) {
 }
 
 function pump(T: any) {
-  while (activeLoads < 2 && queue.length) {
+  while (activeLoads < (mobile?1:2) && queue.length) {
     const {id, resolve} = queue.shift()!;
     const generated = generatedAsset(id);
     if (generated) { cache.set(id, generated); loading.delete(id); resolve(generated); continue; }
@@ -252,10 +253,22 @@ export function spawnPackModel(
   return api;
 }
 
-export function updatePackAnimations(dt: number) {
+const animationDebt=new WeakMap<object,number>();
+export function updatePackAnimations(dt: number,camera?:any) {
   if (!activeMixers.size) return;
-  const clamped = Math.min(dt, 0.05);
+  const point=mobile&&camera?camera.position.clone():null;
   for (const m of activeMixers) {
+    let clamped=Math.min(dt,.05);
+    if(point){
+      point.setFromMatrixPosition(m.root.matrixWorld);
+      if(point.distanceToSquared(camera.position)>100){
+        point.project(camera);
+        if(!m.root.visible||Math.abs(point.x)>1.3||Math.abs(point.y)>1.4||point.z>1)continue;
+        const elapsed=(animationDebt.get(m)??0)+clamped;
+        if(elapsed<.12){animationDebt.set(m,elapsed);continue}
+        animationDebt.delete(m);clamped=elapsed;
+      }
+    }
     if (m.animator) m.animator.update(clamped * m.speed);
     else m.mixer.update(clamped * m.speed);
   }

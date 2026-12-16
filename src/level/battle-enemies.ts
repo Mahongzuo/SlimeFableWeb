@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {tx,L} from '../i18n/locale';
 import type {Vec} from '../slime/types';
 import type {CombatTarget} from '../slime/combat';
 import type {SlimeCharacter} from '../slime/character';
@@ -89,7 +90,7 @@ export class EnemyActor {
   this.rig.root.visible=false;stage.scene.add(this.rig.root);
   this.ammo=new T.IcosahedronGeometry(.17,1);
   this.marker=document.createElement('aside');this.marker.className='bp-enemy';this.marker.hidden=true;this.marker.dataset.enemy=kind;
-  const b=document.createElement('b');b.textContent=this.name;
+  const b=document.createElement('b');b.textContent=tx(this.name);
   this.bar=document.createElement('progress');this.bar.max=target.maxHealth;
   this.poiseBar=document.createElement('progress');this.poiseBar.className='bp-poise';this.poiseBar.max=this.maxPoise;this.poiseBar.value=this.maxPoise;
   this.poiseBar.hidden=this.isShipEnemy;
@@ -411,6 +412,6 @@ export class EnemyActor {
    :this.exposed?'🎯 帆结外露'
    :this.kind==='standard'?'护旗手'
    :this.enraged?(this.kind==='guardian'?'怒海二阶段':'展旗狂战'):'';
-  this.status.textContent=[tag,this.target.aura!==null?elements[this.target.aura].name+'附着':''].filter(Boolean).join(' · ');
+  this.status.textContent=[tx(tag),this.target.aura!==null?tx(elements[this.target.aura].name)+tx(L('附着',' applied')):''].filter(Boolean).join(' · ');
  }
 }

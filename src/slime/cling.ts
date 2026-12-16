@@ -1,5 +1,5 @@
 import type {CollisionWorld,WallHit} from './world';
-import type {Vec} from './types';
+import type {Vec,Ladder} from './types';
 
 /**
  * Wall cling & slow climb, after UE USlimeClingComponent: the character owns the movement mode,
@@ -8,10 +8,24 @@ import type {Vec} from './types';
  */
 export const CLING={climb:1.15,strafe:1.05,slide:.16,radius:.26,minHeight:.6,reach:.38,mantleReach:.62,mantle:2.4,jumpOut:4.4,jumpUp:5.8,cooldown:.32,graceSec:.1};
 /** frame: the wall normal the input is read against; held while strafing so a key keeps its meaning around corners. */
-export interface ClingState {point:Vec;normal:Vec;frame:Vec;top:number;mantle:Vec|null;vault?:boolean;grace:number}
+export interface ClingState {point:Vec;normal:Vec;frame:Vec;top:number;mantle:Vec|null;vault?:boolean;grace:number;ladder?:Ladder}
 export interface ClingInput {move:[number,number];jump:boolean;detach:boolean}
 export type ClingEvent='none'|'jump'|'detach'|'mantle'|'vault'|'floor'|'lost'|'corner';
 export interface ClingStep {position:Vec;velocity:Vec;state:ClingState|null;event:ClingEvent}
+
+/** Rung gaps must not break contact. Approach from below or back down over the lip. */
+export function tryLadder(world:CollisionWorld,pos:Vec,dir:[number,number]):ClingState|null{
+ for(const ladder of world.ladders??[]){
+  const {x,z,top,bottom,out,halfWidth,landingZ}=ladder;
+  if(Math.abs(pos[0]-x)>halfWidth||pos[1]<bottom-.25||pos[1]>top+.13)continue;
+  const front=(pos[2]-z)*out,up=-dir[1]*out;
+  const enter=up>.55&&front>=-.04&&front<=.48&&pos[1]<top-.08;
+  const descend=up<-.55&&pos[1]>=top-.08&&front>=-Math.abs(landingZ-z)&&front<=.3;
+  if(!enter&&!descend)continue;
+  return {...fromHit({point:[x,pos[1],z],normal:[0,0,out],top,distance:front}),ladder};
+ }
+ return null;
+}
 
 /** A wall in the push direction that is tall enough to climb (low obstacles keep stepping). */
 export function tryAttach(world:CollisionWorld,pos:Vec,dir:[number,number]):ClingState|null{
@@ -34,6 +48,25 @@ export function stepCling(world:CollisionWorld,s:ClingState,pos:Vec,input:ClingI
  if(input.detach)return {position:[pos[0]+n[0]*.06,pos[1],pos[2]+n[2]*.06],velocity:[n[0]*1.2,0,n[2]*1.2],state:null,event:'detach'};
  const t:[number,number]=[-n[2],n[0]],m=input.move,f=s.frame;
  const up=-(m[0]*f[0]+m[1]*f[2]),side=m[0]*-f[2]+m[1]*f[0];
+ if(s.ladder){
+  const {x,z,top,out,landingZ,bottom,pool}=s.ladder;
+  const toward=(a:number,b:number)=>a+Math.max(-dt*3,Math.min(dt*3,b-a));
+  const p:Vec=[toward(pos[0],x),pos[1],toward(pos[2],z+out*CLING.radius)];
+  // Move clear of the deck before descending. Letting go holds the rung.
+  const aligned=p[2]===z+out*CLING.radius&&p[0]===x;
+  const vy=aligned&&Math.abs(up)>.2?up*1.9:0;
+  p[1]=Math.min(top,p[1]+vy*dt);
+  s.point[1]=p[1];
+  if(vy<0){
+   const floor=pool?bottom:world.support(x,p[2],bottom,true)??bottom;
+   if(p[1]<=floor+.01)return {position:[x,floor,p[2]],velocity:[0,0,out],state:null,event:'floor'};
+  }
+  if(vy>0&&p[1]>=top){
+   const deck=world.support(x,landingZ,top,true);
+   if(deck!==null&&Math.abs(deck-top)<.18)s.mantle=[x,deck,landingZ];
+  }
+  return {position:p,velocity:[(p[0]-pos[0])/dt,vy,(p[2]-pos[2])/dt],state:s,event:'none'};
+ }
  const vs=Math.abs(side)>.2?CLING.strafe*side:0,vy=Math.abs(up)>.2?CLING.climb*up:vs?0:-CLING.slide,frame:Vec=vs?f:n;
  const p:Vec=[pos[0]+t[0]*vs*dt,pos[1]+vy*dt,pos[2]+t[1]*vs*dt];
  const floor=world.support(p[0],p[2],pos[1]+.05);

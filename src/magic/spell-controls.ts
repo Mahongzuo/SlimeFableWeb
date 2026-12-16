@@ -19,6 +19,10 @@ export class SpellPress {
     this.element = element;
   }
 
+  progress(now: number) {
+    return this.pointer === null ? 0 : Math.min(1, Math.max(0,(now - this.since) / CHANNEL_DELAY_MS));
+  }
+
   step(now: number, dt: number) {
     if (this.pointer === null || now - this.since < CHANNEL_DELAY_MS) return;
     if (!this.channeling) {

@@ -1,3 +1,7 @@
+import {installGateHelp} from './level-help';
+import {tx,L} from '../i18n/locale';
+import {decorateTools} from '../ui/action-art';
+import '../ui/action.css';
 import {elementForKey} from '../slime/elements';
 import {bindHelpHint,readingHelp} from './help-state';
 import './mode-world.css';
@@ -50,6 +54,7 @@ const actionLabels:Record<string,string>={fire:'投射 G',aim:'换瞄点 Q',reca
 for(const key of shot?['aim','fire','recall','use']:['spread','jump',...(life?['attack']:[]),'use']){
  const b=document.createElement('button');b.dataset.w=key;b.textContent=actionLabels[key];$('nav').append(b);
 }
+decorateTools($('nav'));
 function say(text:string){message=text;until=time+2.7;}
 function aimList(){return [...(shot?positions:[]),...layout.pads.map(receiverAim)];}
 function aimName(){
@@ -69,7 +74,7 @@ function stateHint(){
  if(!shot&&!given)return '在出生点旁的关主前按 F 接受委托';
  if(ceres){const index=visited.size;return '在 '+(index+1)+' 号「'+layout.stations[index].label+'」环内，用 G 投向游移光点　'+index+'/3';}
  if(radio)return '从馈线台分别向两座接收环投出分身，保持接通。Q 切换馈源，X 提早收回会中断记录　'+active.filter(Boolean).length+'/2';
- if(tiros)return '向遥测环留一团分身，或爬上高空观测台。Q 选云层，G 校准云图　'+visited.size+'/3';
+ if(tiros)return tx(L('向遥测环留一团分身，或爬上高空观测台。Q 选云层，G 校准云图　','Leave a clone on the ring or climb the tower. Q selects a cloud, G calibrates. '))+visited.size+'/3';
  if(life)return lower?'面向滚筒出口的卡扣，按 J 连击两次校正压辊':'爬上摄影架到取景框按 F；或按住 C 钻过印刷机，从出口松开卡扣';
  if(ink)return '自选取印顺序，到印座按 F　'+layout.stations.map((v,i)=>visited.has(i)?'✓'+v.label:v.label).join(' / ');
  return '任选一条路：走缓坡护灯，或攀上高台点灯，到灯环按 F';
@@ -78,7 +83,7 @@ function refresh(){
  progress=shot?(radio?(lockTime>=.65?1:active.filter(Boolean).length*.36):visited.size/3):!given?0:life?(upper||latched?1:0):ink?visited.size/3:Math.min(1,visited.size);
  $('aside b').textContent=shot?(ceres?'观测簿　'+visited.size+' / 3':tiros?'观测链路　'+(active[0]?'遥测在线':near(actor.position,layout.stations[0].at,1.8)?'高台直连':'等待校准'):'记录笔　'+(lockTime>=.65?'锁定信号':'等待同步')):'委托人　'+npc;
  $('aside p').textContent=stateHint();
- $('aside small').textContent='WASD 或点地移动　'+(shot?'当前瞄点：'+aimName()+'　点击目标可直接投射':'空格跳跃 · 朝墙移动可攀登');
+ $('aside small').textContent=tx(L('WASD 或点地移动　','WASD or tap to move · '))+(shot?tx(L('当前瞄点：'+aimName()+'　点击目标可直接投射','Tap a target to launch · Target '+(aim+1))):tx(L('空格跳跃 · 朝墙移动可攀登','Space to jump · Move into a wall to climb')));
  $('output').hidden=time>until||!message;$('output').textContent=message;
 }
 function showHUD(on:boolean){characterHud.update(on);$('section').hidden=on;$('aside').hidden=$('nav').hidden=button('pause').hidden=!on;}
@@ -209,6 +214,11 @@ function gameTick(dt:number){
 stage.camera.fov=53;stage.camera.updateProjectionMatrix();
 const clock=new T.Clock(),eye=new T.Vector3(),look=new T.Vector3();
 bindHelpHint(()=>phase==='intro'?s.goal:stateHint());
+installGateHelp(s.id,{
+  title:s.title,steps:[s.goal,tx(L('用 WASD 或点地移动，按照目标提示操作。','Use WASD or tap to move and follow the objective.')),stateHint(),finaleHint],
+  repair:shot?tx(L('投偏时按 X 收回分身，靠近目标后按 Q 选点再按 G 投射。','If you miss, recall with X, move closer, select with Q and launch with G.'))
+    :tx(L('靠近目标再按 F 互动。','Move closer to the target and press F to interact.')),
+});
 function step(delta:number){
   if(readingHelp())return;
  const dt=Math.min(.05,Math.max(0,delta));if(phase!=='pause'){
@@ -223,6 +233,6 @@ function step(delta:number){
  stage.camera.position.copy(eye);stage.camera.lookAt(look);stage.camera.updateMatrixWorld();
  art.update(time,progress,finale,visited,active,positions,health,pulse,given,actor.position);stage.render(dt,actor);
 }
-stage.renderer.setAnimationLoop(()=>step(clock.getDelta()));
+stage.setAnimationLoop(()=>step(clock.getDelta()));
 (window as any).__slime=actor;(window as any).__level={spec:s,layout,step,health,visited,get phase(){return phase;},get progress(){return progress;},get aim(){return aim;},get active(){return active;},get positions(){return positions;}};
 

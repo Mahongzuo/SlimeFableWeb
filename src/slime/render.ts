@@ -1,3 +1,4 @@
+import {mobile} from '../game/mobile';
 import {MeshFrame,Quality,Vec} from './types';
 import {DEFAULT_ELEMENT,elements} from './elements';
 import {CollisionWorld,flatWorld} from './world';
@@ -11,7 +12,7 @@ void main(){vWorld=position+(cluster<.5?uOffset:vec3(0.));vNormal=normalize(norm
 
 const fragment=`precision highp float;uniform mat4 projectionMatrix;
 uniform vec2 uPlanetWater;uniform vec3 uPlanetTint;
-uniform sampler2D uBackground;uniform sampler2D uDepth;uniform vec2 uResolution;uniform vec3 uCenters[6];uniform vec3 uRadii[6];uniform vec3 uColor;uniform vec3 uRim;uniform vec3 uForward;uniform vec3 uSun;uniform float uDaylight;uniform vec3 uSkyHorizon;uniform vec3 uSkyZenith;uniform vec3 uSunColor;uniform float uTime;uniform float uNear;uniform float uFar;uniform float uReflectionPass;uniform float uXray;uniform float uQuality;uniform float uElement;uniform float uBlink;uniform float uSpread;uniform float uDome;uniform vec4 uFacePose;uniform vec4 uFaceMouth;uniform vec3 uFaceExtra;uniform vec4 uBubbles[64];uniform vec2 uBubbleStates[64];
+uniform float uCombatLight;uniform sampler2D uBackground;uniform sampler2D uDepth;uniform vec2 uResolution;uniform vec3 uCenters[6];uniform vec3 uRadii[6];uniform vec3 uColor;uniform vec3 uRim;uniform vec3 uForward;uniform vec3 uSun;uniform float uDaylight;uniform vec3 uSkyHorizon;uniform vec3 uSkyZenith;uniform vec3 uSunColor;uniform float uTime;uniform float uNear;uniform float uFar;uniform float uReflectionPass;uniform float uXray;uniform float uQuality;uniform float uElement;uniform float uBlink;uniform float uSpread;uniform float uDome;uniform vec4 uFacePose;uniform vec4 uFaceMouth;uniform vec3 uFaceExtra;uniform vec4 uBubbles[64];uniform vec2 uBubbleStates[64];
 varying vec3 vWorld;varying vec3 vNormal;varying float vCluster;
 float linearDepth(float d){return uNear*uFar/(uFar+(uNear-uFar)*d);}
 float disk(vec2 p,vec2 c,vec2 size){return 1.-smoothstep(.82,1.,length((p-c)/size));}
@@ -129,12 +130,12 @@ void main(){
   vec3 reflDir=reflect(I,N);
   // Live day/night sky reflection gradient so grazing reflection stays grounded at night
   vec3 skyRefl=mix(uSkyHorizon*.52,uSkyZenith*1.15,smoothstep(-.15,.85,reflDir.y));
-  vec4 screenRefl=uReflectionPass>.5?vec4(0.):traceSSR(vWorld+N*.015,reflDir);
+  vec4 screenRefl=${mobile?'vec4(0.)':'uReflectionPass>.5?vec4(0.):traceSSR(vWorld+N*.015,reflDir)'};
   vec3 envRefl=mix(skyRefl,screenRefl.rgb*1.05,clamp(screenRefl.a*1.15,0.,1.));
 
   // Thin-film soap-bubble iridescence modulates ONLY the Fresnel surface sheen
   float opd=grazing*2.6+relH*.55+thickness*.35;
-  vec3 film=thinFilm(opd);
+  vec3 film=${mobile?'mix(uRim,vec3(1.),.65)':'thinFilm(opd)'};
   vec3 surfaceSheen=envRefl*mix(vec3(1.),film*1.55,.42*smoothstep(.15,.85,grazing));
   body=mix(body,surfaceSheen,clamp(fres*.82,0.,.68));
 
@@ -156,6 +157,32 @@ void main(){
   vec3 right=normalize(vec3(uForward.z,0.,-uForward.x));
   float scale=clamp((radii.x+radii.z)*.5,.055,.263);
   vec3 local=vWorld-center;
+  if(slot==0 && uCombatLight>.005){
+    vec3 p=local/radii;
+    float a=atan(p.z,p.x),t=uTime*5.,h=p.y;
+    float core=pow(max(0.,1.-grazing),2.1),line=0.;
+    vec3 lightColor=uRim;
+    if(uElement<.5){
+      line=pow(.5+.5*sin(h*17.+sin(a*3.+t)*2.-t),5.);
+    }else if(uElement<1.5){
+      line=pow(.5+.5*cos(a*3.-t*2.+h*9.),6.);
+    }else if(uElement<2.5){
+      line=core*(.8+.35*sin(a*4.+t)*sin(h*8.-t*2.));
+      lightColor=vec3(1.75,.36,.038);
+    }else if(uElement<3.5){
+      line=1.-smoothstep(.02,.15,abs(sin(3.*a+1.4*h+.42*sin(h*18.+t)+.25*sin(h*33.-t))));
+      lightColor=vec3(.68,.46,1.5);
+    }else if(uElement<4.5){
+      line=pow(.5+.5*sin(2.*a+11.*grazing-t),6.);
+      body*=1.-min(.56,uCombatLight*.58)*core;
+      lightColor=vec3(.67,.18,1.3);
+    }else{
+      vec2 q=vec2(a*2.8,h*4.+abs(sin(a*4.)));
+      line=1.-smoothstep(.01,.095,min(abs(fract(q.x)-.5),abs(fract(q.y)-.5)));
+      lightColor=vec3(1.6,.77,.12);
+    }
+    body+=lightColor*min(uCombatLight,1.15)*mix(.55,1.,uDaylight)*(.21*core+.56*line+.77*rimDepth);
+  }
   vec2 face=vec2(dot(local,right)/scale,local.y/min(scale,max(radii.y*1.32,.065)));
   float front=dot(normalize(vec3(local.x,0.,local.z)+vec3(.000001,0.,0.)),uForward);
   float visible=smoothstep(.45,.72,front)*(1.-smoothstep(.45,.95,uSpread));
@@ -204,7 +231,7 @@ void main(){
   }
 
   // ---- 6. Crisp Fine Carbonated Fizz Bubbles ----
-  for(int i=0;i<64;i++){
+  for(int i=0;i<${mobile?0:64};i++){
     if(uQuality<.5&&i>=32)break;
     vec4 bdata=uBubbles[i];
     vec3 bubble=center+bdata.xyz*radii;
@@ -256,8 +283,8 @@ export class SlimeRenderer {
   this.geometry.setAttribute('normal',new T.BufferAttribute(new Float32Array(27000),3).setUsage(T.DynamicDrawUsage));
   this.geometry.setAttribute('cluster',new T.BufferAttribute(new Float32Array(9000),1).setUsage(T.DynamicDrawUsage));
   this.geometry.setDrawRange(0,0);
-  const uniforms={uPlanetWater:{value:new T.Vector2()},uPlanetTint:{value:new T.Color()},uOffset:{value:new T.Vector3()},uBackground:{value:null},uDepth:{value:null},uResolution:{value:new T.Vector2()},uCenters:{value:Array.from({length:6},()=>new T.Vector3())},uRadii:{value:Array.from({length:6},()=>new T.Vector3(.3,.2,.3))},uColor:{value:new T.Color(elements[DEFAULT_ELEMENT].color)},uRim:{value:new T.Color(elements[DEFAULT_ELEMENT].rim)},uForward:{value:new T.Vector3(0,0,-1)},uSun:{value:ctx.sun.position.clone().normalize()},uDaylight:ctx.U?.uDaylight??{value:1},uSkyHorizon:ctx.U?.uSkyHorizon??{value:new T.Color().setRGB(.24,.40,.48)},uSkyZenith:ctx.U?.uSkyZenith??{value:new T.Color().setRGB(.36,.56,.68)},uSunColor:ctx.U?.uSunColor??{value:new T.Color(0xfff1d5)},uTime:{value:0},uNear:{value:.05},uFar:{value:1500},uReflectionPass:{value:0},uXray:{value:0},uQuality:{value:1},uElement:{value:DEFAULT_ELEMENT},uBlink:{value:0},uSpread:{value:0},uDome:{value:1},uFacePose:{value:new T.Vector4(1,.92,.05,0)},uFaceMouth:{value:new T.Vector4(.115,.04,.085,0)},uFaceExtra:{value:new T.Vector3(.46,0,0)}};
-  this.bubbles=new FizzBubbles(T,this.scene,uniforms);
+  const uniforms={uCombatLight:{value:0},uPlanetWater:{value:new T.Vector2()},uPlanetTint:{value:new T.Color()},uOffset:{value:new T.Vector3()},uBackground:{value:null},uDepth:{value:null},uResolution:{value:new T.Vector2()},uCenters:{value:Array.from({length:6},()=>new T.Vector3())},uRadii:{value:Array.from({length:6},()=>new T.Vector3(.3,.2,.3))},uColor:{value:new T.Color(elements[DEFAULT_ELEMENT].color)},uRim:{value:new T.Color(elements[DEFAULT_ELEMENT].rim)},uForward:{value:new T.Vector3(0,0,-1)},uSun:{value:ctx.sun.position.clone().normalize()},uDaylight:ctx.U?.uDaylight??{value:1},uSkyHorizon:ctx.U?.uSkyHorizon??{value:new T.Color().setRGB(.24,.40,.48)},uSkyZenith:ctx.U?.uSkyZenith??{value:new T.Color().setRGB(.36,.56,.68)},uSunColor:ctx.U?.uSunColor??{value:new T.Color(0xfff1d5)},uTime:{value:0},uNear:{value:.05},uFar:{value:1500},uReflectionPass:{value:0},uXray:{value:0},uQuality:{value:1},uElement:{value:DEFAULT_ELEMENT},uBlink:{value:0},uSpread:{value:0},uDome:{value:1},uFacePose:{value:new T.Vector4(1,.92,.05,0)},uFaceMouth:{value:new T.Vector4(.115,.04,.085,0)},uFaceExtra:{value:new T.Vector3(.46,0,0)}};
+  this.bubbles=new FizzBubbles(T,this.scene,uniforms);if(mobile)this.bubbles.mesh.visible=false;
   this.material=new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,depthTest:true,depthWrite:true});
   if(ctx.U?.uBodyRainHits){
     this.material.defines.HOME_RAIN_CONTACT=1;
@@ -291,7 +318,10 @@ export class SlimeRenderer {
   this.geometry.attributes.position.array.set(frame.positions.subarray(0,frame.count*3));
   this.geometry.attributes.normal.array.set(frame.normals.subarray(0,frame.count*3));
   this.geometry.attributes.cluster.array.set(frame.slots.subarray(0,frame.count));
-  for(const a of Object.values(this.geometry.attributes) as any[])a.needsUpdate=true;
+  for(const a of Object.values(this.geometry.attributes) as any[]){
+   if(mobile){a.clearUpdateRanges();a.addUpdateRange(0,frame.count*a.itemSize)}
+   a.needsUpdate=true;
+  }
   this.geometry.setDrawRange(0,frame.count);
   for(let i=0;i<6;i++){
    if(frame.centers[i]){this.material.uniforms.uCenters.value[i].fromArray(frame.centers[i]);this.material.uniforms.uRadii.value[i].fromArray(frame.radii[i])}
@@ -311,7 +341,7 @@ export class SlimeRenderer {
    }
   }
  }
- renderReflection(renderer:any,camera:any,target:any){if(!this.frame)return;const T=this.ctx.THREE,u=this.material.uniforms;if(!this.reflectionCopy){this.reflectionCopy=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false});this.reflectionCopyMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uImage:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D uImage;varying vec2 vUv;void main(){gl_FragColor=texture2D(uImage,vUv);}'});this.reflectionCopyScene=new T.Scene();this.reflectionCopyScene.add(new T.Mesh(this.compositeGeo,this.reflectionCopyMat));}if(this.reflectionCopy.width!==target.width||this.reflectionCopy.height!==target.height)this.reflectionCopy.setSize(target.width,target.height);this.reflectionCopyMat.uniforms.uImage.value=target.texture;const auto=renderer.autoClear;renderer.autoClear=true;renderer.setRenderTarget(this.reflectionCopy);renderer.render(this.reflectionCopyScene,this.compositeCamera);u.uBackground.value=this.reflectionCopy.texture;u.uResolution.value.set(target.width,target.height);u.uNear.value=camera.near;u.uFar.value=camera.far;u.uReflectionPass.value=1;this.xray.visible=false;renderer.autoClear=false;renderer.setRenderTarget(target);renderer.render(this.scene,camera);this.xray.visible=true;u.uReflectionPass.value=0;renderer.autoClear=auto;}
+ renderReflection(renderer:any,camera:any,target:any){if(mobile||!this.frame)return;const T=this.ctx.THREE,u=this.material.uniforms;if(!this.reflectionCopy){this.reflectionCopy=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false});this.reflectionCopyMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uImage:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D uImage;varying vec2 vUv;void main(){gl_FragColor=texture2D(uImage,vUv);}'});this.reflectionCopyScene=new T.Scene();this.reflectionCopyScene.add(new T.Mesh(this.compositeGeo,this.reflectionCopyMat));}if(this.reflectionCopy.width!==target.width||this.reflectionCopy.height!==target.height)this.reflectionCopy.setSize(target.width,target.height);this.reflectionCopyMat.uniforms.uImage.value=target.texture;const auto=renderer.autoClear;renderer.autoClear=true;renderer.setRenderTarget(this.reflectionCopy);renderer.render(this.reflectionCopyScene,this.compositeCamera);u.uBackground.value=this.reflectionCopy.texture;u.uResolution.value.set(target.width,target.height);u.uNear.value=camera.near;u.uFar.value=camera.far;u.uReflectionPass.value=1;this.xray.visible=false;renderer.autoClear=false;renderer.setRenderTarget(target);renderer.render(this.scene,camera);this.xray.visible=true;u.uReflectionPass.value=0;renderer.autoClear=auto;}
  setFace(face:FaceDirector){
   const u=this.material.uniforms,p=face.pose;
   u.uFacePose.value.set(p.eyeWidth,p.eyeOpen,p.eyeArc,p.gazeY);
@@ -325,7 +355,7 @@ export class SlimeRenderer {
   if(!this.frame)return;const u=this.material.uniforms,T=this.ctx.THREE;
   {const o=this.offset;u.uOffset.value.set(o[0],o[1],o[2]);for(let i=0;i<6;i++){const c=this.frame.centers[i];if(c){u.uCenters.value[i].fromArray(c);if(!i)u.uCenters.value[i].add(u.uOffset.value);}const sh=this.shadows[i],b=sh.userData.base;if(b)sh.position.set(b[0]+(i?0:o[0]),b[1],b[2]+(i?0:o[2]));sh.material.uniforms.uTint.value.set(element===1?0x22a88c:elements[element].color);}this.proxy.position.set(o[0],o[1],o[2]);}
   u.uBackground.value=pass.color;u.uDepth.value=pass.depth;this.ctx.renderer.getDrawingBufferSize(this.drawingSize);u.uResolution.value.copy(this.drawingSize);u.uForward.value.fromArray(forward);u.uColor.value.set(elements[element].color);u.uRim.value.set(elements[element].rim);u.uTime.value=pass.time;u.uNear.value=this.ctx.camera.near;u.uFar.value=this.ctx.camera.far;u.uQuality.value=quality==='high'?1:0;u.uElement.value=element;u.uSpread.value=this.frame.spread;u.uDome.value=this.frame.shapeBlend??1;if(this.ctx.U?.uSunDir?.value){const s=this.ctx.U.uSunDir.value;const flip=s.y<0?-1:1;u.uSun.value.set(s.x*flip,Math.max(.18,s.y*flip),s.z*flip).normalize();}else if(this.ctx.sun?.position){u.uSun.value.copy(this.ctx.sun.position).normalize();}
-  this.bubbles.update(pass.time,this.frame.spread,forward);
+  if(!mobile)this.bubbles.update(pass.time,this.frame.spread,forward);
   if(pass.atlas){
    u.uResolution.value.set(pass.width,pass.height);u.uNear.value=pass.camera.near;u.uFar.value=pass.camera.far;
    pass.draw(this.scene,this.mesh,this.xray);return;

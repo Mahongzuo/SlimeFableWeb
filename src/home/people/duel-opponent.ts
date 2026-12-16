@@ -49,6 +49,13 @@ export class DuelOpponent {
     this.combat.targets[0].health=this.combat.targets[0].maxHealth=duelHealth;
     this.effects=new SkillVfxSystem(stage);
     this.slashes=new SlashVfxSystem(stage);
+    let evaded=false;
+    actor.onDashStart=()=>{evaded=false};
+    this.combat.resolveDefense=()=>{
+      if(!actor.isDashing)return;
+      if(!evaded){evaded=true;actor.resonance?.ready();}
+      return false;
+    };
     this.combat.blocked=(a,b)=>actor.combat.blocked(a,b);
     this.combat.onSwingStart=ev=>this.slashes.playSwing(element,ev.comboIndex,this.target.position,ev.forward,ev.duration);
     this.warningMat=new T.MeshBasicMaterial({color:elements[element].rim,side:T.DoubleSide,transparent:true,opacity:.82,depthWrite:false});
@@ -160,6 +167,8 @@ export class DuelOpponent {
     if(b.age>duration){this.original.cancel();this.burst=undefined;}
   }
   step(dt:number){
+    // Hold the rig, ongoing spells, projectiles and the opponent's local clock together.
+    if(this.actor.magicFrozen(this.target))return;
     this.clock+=dt;
     const p=this.actor.position,t=this.target;
     this.player.position=p;
@@ -174,7 +183,7 @@ export class DuelOpponent {
     let pose='idle';
     const holding=this.actor.combatImpact?.holding(t.id);
     if(holding)pose='hit';
-    else if(!this.actor.magicFrozen(t)&&this.player.health>0&&t.health>0){
+    else if(this.player.health>0&&t.health>0){
       this.combat.update(dt,t.position,this.clock,()=>{this.actor.setMood('Surprised',.2,70);});
       this.cooldown-=dt;
       if(t.hits!==this.seenHits){this.seenHits=t.hits;if(t.hits%3===0&&!this.cast)this.dodge=.32;}

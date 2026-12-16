@@ -64,7 +64,7 @@ Capegroundsquirrel|南非地松鼠|land|0.46
 Mouflon|欧洲盘羊|land|1.12
 Rat|褐家鼠|land|0.31
 @land harbor insects
-ladybug|瓢虫|fly|0.17|ladybug|critter-ladybug
+ladybug|瓢虫|land|0.17|ladybug|critter-ladybug
 honey-bee|蜜蜂|fly|0.18
 dragonfly|蜻蜓|fly|0.26|dragonfly|critter-dragonfly
 wasp|胡蜂|fly|0.17

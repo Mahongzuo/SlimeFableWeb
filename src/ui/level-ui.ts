@@ -49,7 +49,7 @@ export class LevelUI {
   private characterHud?: ReturnType<typeof mountSlimeHud>;
   bindCharacter(actor: SlimeCharacter) {
     this.actor = actor;
-    this.characterHud = mountSlimeHud(actor, undefined, this.$('.hud'));
+    this.characterHud = mountSlimeHud(actor, {elements:true,skills:true,primary:true,jump:true}, this.$('.hud'));
   }
   hud(aiming: boolean) {
     const active = this.actor?.mode === 'play';

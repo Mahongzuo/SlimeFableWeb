@@ -405,7 +405,7 @@ function frame(dt:number){
  for(let i=0;i<displays.length;i++)displays[i].picture.visible=litScreens[i]&&finale===0;
  landmark?.update(time,shownProgress,finale,litScreens);objects?.update(performance.now()/1000,shownProgress,finale);stage.render(dt,actor);
 }
-stage.renderer.setAnimationLoop(()=>frame(clock.getDelta()));
+stage.setAnimationLoop(()=>frame(clock.getDelta()));
 (window as any).__slime=actor;
 (window as any).__level={spec,get board(){return board;},get phase(){return phase;},get machine(){return machine;},setView(v:typeof qaView){qaView=v;},hint:()=>phase==='play'?hint(board):null,step:frame};
 

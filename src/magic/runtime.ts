@@ -116,7 +116,7 @@ export class MagicRuntime {
     this.started = true;
     return this.resources();
   }
-  private aim(reach: number, ground: boolean, locked?: Vec) {
+  private aim(reach: number, ground: boolean, locked?: Vec, airborne = false) {
     const {ctx, world, position} = this.actor;
     const camera = ctx.camera;
     camera.updateMatrixWorld();
@@ -124,6 +124,12 @@ export class MagicRuntime {
     this.tip.y += .42;
     camera.getWorldDirection(this.direction);
     if (locked) this.point.fromArray(locked);
+    else if (airborne) {
+      // Steer by camera bearing without projecting the camera pitch down to the island.
+      this.direction.y = 0;
+      this.point.copy(this.tip).addScaledVector(this.direction.normalize(), reach);
+      this.point.y = position[1] + .05;
+    }
     else {
       // Aim from the actual camera, then limit spell reach from the caster. A horizontal
       // third-person camera still paints the ground at the end of the visible range.
@@ -134,7 +140,7 @@ export class MagicRuntime {
     }
     this.direction.copy(this.point).sub(this.tip);
     if (this.direction.length() > reach) this.point.copy(this.tip).addScaledVector(this.direction.normalize(), reach);
-    if (ground) {
+    if (ground && !airborne) {
       const {x,z} = this.point;
       this.point.y = Math.max(world.terrain(x,z) ?? position[1], world.fluid(x,z) ?? -Infinity) + .045;
     }
@@ -145,12 +151,19 @@ export class MagicRuntime {
   }
 
   cast(slot: SkillSlot, def: SkillDef, origin: Vec, _forward: Vec, aimPoint?: Vec) {
+    // The battle field outlives element switches and never consumes the environment clock.
+    if (def.archetype === 'time_stop' && def.range > 0 && aimPoint) {
+      if (this.timeMode !== 'idle') this.cancel();
+      this.actor.magicHit(aimPoint,def);
+      return true;
+    }
     const fx = this.effects;
-    this.aim(Math.max(2, def.range || 5), true, aimPoint);
+    const airborne = this.actor.airborneCast;
+    this.aim(Math.max(2, def.range || 5), true, aimPoint, airborne);
     if (def.feedbackBatch!==undefined && aimPoint && (def.element===0||def.element===2||def.element===4)) this.point.fromArray(aimPoint);
     if (slot !== 'Q') {
       if ((def.element === 2 && slot === 'E' && def.feedbackBatch===undefined) || (def.element === 5 && slot === 'R') || def.element === 3)
-        fx.minor(def, this.tip, this.point);
+        fx.minor(def, this.tip, this.point, airborne);
       if (def.element === 1 && slot === 'E') this.actor.ctx.pressDashGrass?.(origin,this.actor.position);
       return false;
     }
@@ -163,7 +176,7 @@ export class MagicRuntime {
     this.held = false;
     this.pulse = 0;
     this.cutting = def.element === 5;
-    fx.start(def.element, this.center);
+    fx.start(def.element, this.center, airborne);
     if (def.element === 0) {
       this.skipTimeUp = true;
       this.setTime('frozen');
@@ -188,6 +201,7 @@ export class MagicRuntime {
   }
   resumeTimeInput(phase: 'down'|'up') {
     if (this.timeMode === 'idle') return false;
+    if (this.actor.tideCombat) { this.cancel(); return false; }
     if (phase === 'down') {
       this.skipTimeUp = false;
       if (this.timePress < 0) this.timePress = 0;
@@ -317,14 +331,23 @@ export class MagicRuntime {
   }
   update(dt: number) {
     if (!this.started || !this.fx || dt <= 0) return;
+    if (this.timeMode !== 'idle' && this.actor.tideCombat) this.cancel();
     if (this.timePress >= 0) {
       this.timePress += dt;
       if (this.timePress >= .28 && this.timeMode !== 'rewind') this.setTime('rewind');
     }
     if (this.timeMode === 'idle') this.environment?.update(dt);
     else if (this.timeMode === 'rewind') this.environment?.rewind(dt);
-    this.fx.update(dt);
     const def = this.ult;
+    if (def?.element === 1 && this.held && !this.released) {
+      const airborne = this.actor.airborneCast;
+      this.aim(def.range || 7, true, undefined, airborne);
+      this.center.lerp(this.point, 1 - Math.exp(-4 * dt));
+      // Height must reach the renderer before this frame's vortex and damage are evaluated.
+      if (airborne) this.center.y = this.point.y;
+      this.fx.steer(this.center, dt, airborne);
+    }
+    this.fx.update(dt);
     if (!def) return;
     this.age += dt;
     if (def.element === 0) {
@@ -354,11 +377,6 @@ export class MagicRuntime {
         this.ult = undefined;
       }
       return;
-    }
-    if (wind && this.held) {
-      this.aim(def.range || 7,true);
-      this.center.lerp(this.point,1-Math.exp(-4*dt));
-      this.fx.steer(this.center,dt);
     }
     if (this.age > (wind ? 1.45 : .25)) {
       const p = wind ? this.center : this.center.clone().addScaledVector(THREE.Object3D.DEFAULT_UP,2.4);
@@ -391,6 +409,7 @@ export class MagicRuntime {
     this.fx?.cancel();
   }
   endExploration() {
+    this.actor.tide?.reset();
     this.cancel();
     if(this.district)return; // Boarding suspends casting without ending the atlas visit.
     this.environment?.dispose();

@@ -1,3 +1,4 @@
+import {mobile,mobileBudget} from '../../game/mobile';
 import type {Preset} from '../../game/graphics';
 import {gridSize, seeds, Shelter, step, type Surface, weatherBudget} from './field';
 
@@ -150,7 +151,7 @@ export function precipitation(T:any,scene:any,home:boolean,surface:Surface){
     else m.quaternion.identity();
     m.updateMatrixWorld(true);
     m.material.uniforms.intensity.value=Math.min(1,amount*2.6);
-    m.geometry.instanceCount=Math.ceil(count*Math.sqrt(amount));
+    m.geometry.instanceCount=Math.ceil(count*Math.sqrt(amount)*(mobile?(mobileBudget.pressure?.26:.46):1));
   }
   return {
     update(camera:any,eye:any,sector:any,height:number,preset:Preset,dt:number,wind:number,day:number,sun:any,

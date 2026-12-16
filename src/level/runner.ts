@@ -97,6 +97,6 @@ const loop = () => {
   hud -= dt; if (hud <= 0 && state === 'play') { hud = .1; ui.quest(view()); ui.hud(slime.aiming); }
   stage.render(dt, slime);
 };
-stage.renderer.setAnimationLoop(loop);
+stage.setAnimationLoop(loop);
 (window as any).__level.step = loop; // QA: drive frames when the tab is hidden
 export {};

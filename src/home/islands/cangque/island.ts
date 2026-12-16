@@ -71,6 +71,28 @@ export class CangqueIsland implements IslandMagicSite{
   }
   get hasTerrain(){return this.ground.size>0;}
   get boxes(){return this.boxesNear;}
+  flushImmediate(x:number,z:number,q:number){
+    this.flushAt=0;
+    if(this.ground.size||this.meadows.size){
+      for(let k=0;k<12;k++){
+        const before=this.meadows.size+this.emptyGrass.size;
+        this.grass(x,z,q);
+        if(this.meadows.size+this.emptyGrass.size===before)break;
+      }
+    }
+  }
+  sceneReady(x:number,z:number){
+    if(!this.manifest||this.bed(x,z)===undefined)return false;
+    if(this.queue.length>0||this.pending.size>0||this.dirty||this.horizonDirty)return false;
+    if(this.demand.size===0)return false;
+    return true;
+  }
+  loadingProgress(){
+    if(!this.manifest)return 0.15;
+    const total=Math.max(1,this.demand.size);
+    const remaining=this.queue.length+this.pending.size;
+    return Math.min(1,0.22+0.78*Math.max(0,(total-remaining)/total));
+  }
   private async start(signal:AbortSignal,low:boolean){
     const [manifest,mask,far]=await Promise.all([data<Manifest>('manifest',signal),bytes('court-mask',signal),bytes(low?'horizon-low':'horizon',signal)]);
     if(signal.aborted)return;

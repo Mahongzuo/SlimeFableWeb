@@ -114,6 +114,6 @@ function step(delta: number) {
   art.update(time, dt, view);
   stage.render(dt, slime);
 }
-const clock = new T.Clock(); stage.renderer.setAnimationLoop(() => step(clock.getDelta()));
+const clock = new T.Clock(); stage.setAnimationLoop(() => step(clock.getDelta()));
 (window as any).__slime = slime;
 (window as any).__level = {spec, stage, step, view, art, get phase() { return phase; }, get time() { return time; }, finale: () => { view.done = [true, true, true]; view.ready = true; beginFinale(); }};

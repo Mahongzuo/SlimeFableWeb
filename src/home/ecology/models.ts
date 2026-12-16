@@ -8,6 +8,7 @@ import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import type {EcologyMotion, EcologySpecies} from './catalog';
 import {makeFossilAnimal} from './fossils';
 import {AnimalNavigation} from '../animal-navigation';
+import type {FourBehavior} from './four-behavior';
 
 interface RenderAsset {
   root:T.Group;
@@ -20,7 +21,7 @@ interface RenderAsset {
 export type EcologyModel = {
   root:T.Group; height:number; radius:number; detailed:boolean;
   navigation:AnimalNavigation; recoverIn:number; substitute?:boolean;
-  update:(elapsed:number,time:number,moving:boolean)=>void; dispose:()=>void;
+  update:(elapsed:number,time:number,moving:boolean,motion?:FourBehavior)=>void; dispose:()=>void;
 };
 type Entry={promise:Promise<RenderAsset>; asset?:RenderAsset; leases:number; idle:number};
 const swimmer=['swim','school','whale','flipper','jelly','hover'];

@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { fourIds, fourPortrait, type FourPose } from './four';
+import type { FourBehavior } from '../../home/ecology/four-behavior';
 import { Atelier, portrait } from '../../home/islands/glass/holiday/fauna';
 import type { EcologySpecies } from '../../home/ecology/catalog';
 import { saurian, saurianIds } from './saurian';
@@ -13,6 +15,7 @@ const island: Record<string, number> = {
   'honey-bee': 5,
   dragonfly: 6,
   'harbour-seal': 8,
+  'grey-seal': 8,
   'california-sea-lion': 9,
   'sea-otter': 10,
   'shore-crab': 11,
@@ -22,6 +25,7 @@ const island: Record<string, number> = {
 const floor = new Set(['land', 'hop', 'bottom', 'float', 'snake', 'fly']);
 const reef = new Set(['brittle-star', 'nudibranch']);
 export const hasPortrait = (id: string) =>
+  fourIds.has(id) ||
   Object.hasOwn(island, id) ||
   insectIds.has(id) ||
   terrariumIds.has(id) ||
@@ -91,11 +95,12 @@ function seabed(root: T.Group, id: string, fine: boolean) {
 function build(s: EcologySpecies, fine: boolean, substitute: boolean) {
   const root = new T.Group(),
     id = s.id;
-  let pose: (time: number, moving: boolean) => void;
+  let pose: FourPose;
   if (Object.hasOwn(island, id)) {
     const animate = portrait(new Atelier(), root, island[id])!;
-    pose = (t, moving) => animate(fine ? 0 : 25, fine, t, !moving, moving, false, id === 'squirrel');
-  } else if (insectIds.has(id)) pose = insect(root, id, fine);
+    pose = (t, moving, motion) => animate(fine ? 0 : 25, fine, t, !moving, moving, !!motion && motion.alert>.5, id === 'squirrel');
+  } else if (fourIds.has(id)) pose = fourPortrait(root,id,fine);
+  else if (insectIds.has(id)) pose = insect(root, id, fine);
   else if (terrariumIds.has(id)) pose = terrarium(root, id, fine);
   else if (abyssIds.has(id)) pose = abyss(root, id, fine);
   else if (saurianIds.has(id)) pose = saurian(root, id, fine);
@@ -103,6 +108,11 @@ function build(s: EcologySpecies, fine: boolean, substitute: boolean) {
   else if (marineIds.has(id) || (substitute && !floor.has(s.motion))) pose = glide(root, id, fine);
   else pose = meadow(root, substitute ? (s.motion === 'fly' ? 'pigeon' : 'marmot') : id, fine);
   pose(0, false);
+  if (id === 'grey-seal') {
+    const head = root.getObjectByName('seal/head/' + (fine ? 'near' : 'far'))!;
+    head.scale.z = 1.29;
+    root.traverse(o=>{ if(o instanceof T.Mesh)o.material.color.setHex(0xb5bdce); });
+  }
   const bounds = new T.Box3().setFromObject(root),
     size = bounds.getSize(new T.Vector3()),
     center = bounds.getCenter(new T.Vector3());
@@ -149,15 +159,25 @@ export class PortraitPool {
       radius: model.radius,
       height: model.height,
       detailed: !far && !substitute,
-      update: (dt: number, t: number, moving: boolean) => {
-        model.pose(t + phase, moving);
+      update: (dt: number, t: number, moving: boolean, motion?: FourBehavior) => {
+        model.pose(t + phase, moving, motion);
+        const mix = motion && s.zone==='tide' && dt>0 ? 1-Math.exp(-14*dt) : 1;
         for (let j = 1; j < parts.length; j++) {
           const p = model.parts[j],
             q = parts[j];
-          q.position.copy(p.position);
-          q.quaternion.copy(p.quaternion);
-          q.scale.copy(p.scale);
+          if(mix===1){
+            q.position.copy(p.position);
+            q.quaternion.copy(p.quaternion);
+            q.scale.copy(p.scale);
+          }else{
+            q.position.lerp(p.position,mix);
+            q.quaternion.slerp(p.quaternion,mix);
+            q.scale.lerp(p.scale,mix);
+          }
           q.visible = p.visible;
+          if (p instanceof T.Mesh && p.morphTargetInfluences && q instanceof T.Mesh) {
+            for(let i=0;i<p.morphTargetInfluences.length;i++)q.morphTargetInfluences![i]=p.morphTargetInfluences[i];
+          }
         }
       },
       dispose: () => {

@@ -26,7 +26,7 @@ function button(label:string,action:()=>void){const el=document.createElement('b
 function appendOption(select:HTMLSelectElement,text:string,value:string){const option=document.createElement('option');option.textContent=text;option.value=value;select.append(option);}
 const dummy=new T.Object3D();
 // One textured surface keeps the luminous fill, keyline and halo together on sloping terrain.
-function routeChevron(){
+function sailingChevron(){
   const tile=document.createElement('canvas');tile.width=tile.height=128;
   const g=tile.getContext('2d')!;
   g.lineJoin='round';
@@ -39,6 +39,55 @@ function routeChevron(){
   g.fillStyle=fill;g.fill();g.strokeStyle='#8bfff1';g.lineWidth=2;g.stroke();
   const texture=new T.CanvasTexture(tile);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
   return texture;
+}
+// A pair of tapered vanes and one cut glass star, baked together so the
+// gold edge, highlight and soft halo never compete for depth on a slope.
+function trailFeather(){
+  const tile=document.createElement('canvas');tile.width=tile.height=256;
+  const g=tile.getContext('2d')!;
+  const wash=g.createRadialGradient(128,117,4,128,117,116);
+  wash.addColorStop(0,'rgba(255,232,147,.23)');wash.addColorStop(1,'rgba(255,220,130,0)');
+  g.fillStyle=wash;g.fillRect(0,0,256,256);
+  const gold=g.createLinearGradient(0,32,0,159);
+  gold.addColorStop(0,'#fffef5');gold.addColorStop(.43,'#ffe379');gold.addColorStop(1,'#ffa953');
+  const wing=new Path2D('M128 28 Q162 83 233 152 Q169 127 128 81 Q87 127 23 152 Q94 83 128 28Z');
+  const star=new Path2D('M128 112 Q135 154 170 167 Q135 178 128 227 Q121 178 86 167 Q121 154 128 112Z');
+  g.lineJoin='round';
+  for(const shape of [wing,star]){
+    g.shadowColor='rgba(19,45,53,.9)';g.shadowBlur=12;g.shadowOffsetY=5;
+    g.lineWidth=14;g.strokeStyle='rgba(30,60,65,.94)';g.stroke(shape);
+    g.shadowBlur=g.shadowOffsetY=0;
+    g.fillStyle=shape===wing?gold:'#affff5';g.fill(shape);
+    g.lineWidth=2;g.strokeStyle='#fffbd8';g.stroke(shape);
+  }
+  g.fillStyle='#fffef4';
+  g.fill(new Path2D('M128 29 L128 68 Q154 102 209 134 Q155 79 128 29 M128 29 L128 68 Q102 102 47 134 Q101 79 128 29'));
+  const texture=new T.CanvasTexture(tile);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
+  return texture;
+}
+
+// Use instance alpha for the ends of the trail and a travelling glint.
+// Animation only updates a handful of colours, never pathfinding or terrain.
+const trailStart=.85,trailEnd=15;
+class TrailLight {
+  private tint=new T.InstancedBufferAttribute(new Float32Array(32*4).fill(1),4);
+  private fade=new Float32Array(32);
+  private phase=new Float32Array(32);
+  constructor(mesh:T.InstancedMesh){
+    mesh.geometry.setAttribute('color',this.tint);
+  }
+  place(index:number,along:number,remaining:number){
+    this.fade[index]=T.MathUtils.smoothstep(along,trailStart,1.85)*(1-T.MathUtils.smoothstep(along,7,trailEnd));
+    this.phase[index]=remaining*.78;
+  }
+  update(count:number,time:number,sea:boolean){
+    if(!count)return;
+    for(let i=0;i<count;i++){
+      const glow=.5+.5*Math.cos(this.phase[i]+time*3.1);
+      this.tint.setW(i,sea?1:this.fade[i]*(.82+.18*glow*glow*glow));
+    }
+    this.tint.needsUpdate=true;
+  }
 }
 export class HistoryMap {
   readonly hud=document.createElement('aside');
@@ -55,14 +104,18 @@ export class HistoryMap {
   private region:MapRegion='home';
   private enabled=new Set(Object.values(groupOf));
   private selected='';private tracked='';private spots:MapMarker[]=[];
-  private dotMaterial=new T.MeshBasicMaterial({color:0x83fff0,toneMapped:false,fog:false,depthWrite:false});
+  private dotMaterial=new T.MeshBasicMaterial({color:0x83fff0,toneMapped:false,fog:false,depthWrite:false,vertexColors:true,transparent:true});
   private dotGeometry=new T.OctahedronGeometry(1,0);
   private dots=new T.InstancedMesh(this.dotGeometry,this.dotMaterial,32);
-  private arrowTexture=routeChevron();
-  private arrowMaterial=new T.MeshBasicMaterial({map:this.arrowTexture,transparent:true,alphaTest:.035,
+  private arrowTexture=trailFeather();
+  private seaTexture=sailingChevron();
+  private arrowMaterial=new T.MeshBasicMaterial({map:this.arrowTexture,transparent:true,alphaTest:.012,vertexColors:true,
     toneMapped:false,fog:false,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});
   private arrowGeometry=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
   private arrows=new T.InstancedMesh(this.arrowGeometry,this.arrowMaterial,32);
+  private featherLight=new TrailLight(this.arrows);
+  private dotLight=new TrailLight(this.dots);
+  private still=window.matchMedia('(prefers-reduced-motion: reduce)');
   private homeRoads?:Promise<HomeRoads>;
   private bakes=new Map<OuterId,BakedGround>();
   private loading=new Map<OuterId,Promise<BakedGround>>();
@@ -280,39 +333,51 @@ export class HistoryMap {
     const remaining=[p,...this.segments.slice(this.cursor)];
     const distance=routeLength(remaining),atSea=area==='sea';
     this.statusText.textContent=this.leg+' · '+distanceText(distance);
-    const step=atSea?3.8:.92;
+    this.arrowMaterial.map=atSea?this.seaTexture:this.arrowTexture;
+    const step=atSea?3.8:1.48,limit=atSea?Infinity:trailEnd;
     // Space from the destination so the paint stays on the road as the player walks through it.
     let next=distance%(2*step);
     let chevron=true,count=0,arrows=0;
-    while(next<(atSea?3.5:1.7)){next+=step;chevron=!chevron;}
-    for(let i=1;i<remaining.length&&arrows<32&&count<32;i++){
+    while(next<(atSea?3.5:trailStart)){next+=step;chevron=!chevron;}
+    let travelled=0;
+    for(let i=1;i<remaining.length&&arrows<32&&count<32&&travelled+next<limit;i++){
       const a=remaining[i-1],b=remaining[i],length=length3(a,b);
       if(length<.001)continue;
       const dx=b[0]-a[0],dz=b[2]-a[2],span=Math.hypot(dx,dz);
-      while(next<=length&&arrows<32&&count<32){
+      while(next<=length&&arrows<32&&count<32&&travelled+next<limit){
+        const along=travelled+next;
         const point=towards(a,b,next/length);
         if(!atSea){
           const real=this.host.world.support(point[0],point[2],point[1]+.3,true);
           if(real!==null&&Math.abs(real-point[1])<1.1)point[1]=real;
         }
         const grade=Math.atan2(b[1]-a[1],span);
-        dummy.position.set(point[0],point[1]+(atSea?1.45:chevron?.68:.46),point[2]);
+        // Keep the small star above the tall meadow blades at a low camera angle.
+        dummy.position.set(point[0],point[1]+(atSea?1.45:chevron?.67:.56),point[2]);
         // Lift the tip toward the traveller's low, behind-the-slime camera.
-        dummy.rotation.set(grade+(chevron?.55:0),Math.atan2(-dx,-dz),0,'YXZ');
+        dummy.rotation.set(grade+(chevron?(atSea?.55:.44):0),Math.atan2(-dx,-dz),0,'YXZ');
         if(chevron){
-          dummy.scale.set(atSea?3.6:1.18,1,atSea?3.8:1.32);
+          this.featherLight.place(arrows,along,distance-along);
+          dummy.scale.set(atSea?3.6:.44,1,atSea?3.8:.56);
           dummy.updateMatrix();this.arrows.setMatrixAt(arrows++,dummy.matrix);
         }else{
-          dummy.scale.set(atSea?.31:.10,atSea?.15:.065,atSea?.85:.23);
+          this.dotLight.place(count,along,distance-along);
+          dummy.scale.set(atSea?.31:.034,atSea?.15:.035,atSea?.85:.078);
           dummy.updateMatrix();this.dots.setMatrixAt(count++,dummy.matrix);
         }
         chevron=!chevron;
         next+=step;
       }
-      next-=length;
+      next-=length;travelled+=length;
     }
     this.dots.visible=count>0;this.arrows.visible=arrows>0;this.dots.count=count;this.arrows.count=arrows;
     this.dots.instanceMatrix.needsUpdate=this.arrows.instanceMatrix.needsUpdate=true;
+    this.lightTrail();
+  }
+  private lightTrail(){
+    const sea=this.area==='sea',time=this.still.matches?0:this.elapsed;
+    this.featherLight.update(this.arrows.count,time,sea);
+    this.dotLight.update(this.dots.count,time,sea);
   }
   update(dt:number){
     this.elapsed+=dt;
@@ -326,7 +391,12 @@ export class HistoryMap {
       do{const res=this.job.next();if(res.done){this.segments=res.value;this.cursor=0;this.job=undefined;this.solving=false;this.retry=this.elapsed+2;break;}}while(performance.now()<deadline);
     }
     this.lookup-=dt;if(this.lookup<=0){this.refreshSpots();this.lookup=.65;}
-    this.repaint-=dt;if(this.repaint>0)return;this.repaint=this.open?.16:.24;
+    this.repaint-=dt;
+    if(this.repaint>0){
+      if(this.tracked&&this.area!=='sea'&&!this.still.matches)this.lightTrail();
+      return;
+    }
+    this.repaint=this.open?.16:.24;
     if(this.tracked)this.routeFrame();
     if(this.open){this.drawFull();return;}
     const p=this.host.player(),region=this.current(),scale=region==='sea'?.06:region==='home'?1.65:.65;
@@ -345,6 +415,7 @@ export class HistoryMap {
       +'<p>'+tx(L(`其他访客用问号标出，带勾图标是旧识。跨岛时先前往航门，驾船时跟随航线。在追踪栏或地图中都可取消。主锚常亮。走近支锚首次点亮可领 ${BEACON_SHELLS} 贝壳。点选已点亮的锚，再点「传送至此」即可直接抵达。`,`Other visitors are question marks, and a check mark is someone you already know. To change islands, go to a harbour gate first and follow the lane at sea. Cancel from the tracker or the map. Main gates stay open. Stand beside a beacon to light it for the first time and earn ${BEACON_SHELLS} shells. Select a lit anchor, then Travel here, to go there directly.`))+'</p>';
   }
   dispose(){
+    this.seaTexture.dispose();
     this.dead=true;this.unlocale();this.resize.disconnect();this.cancel();this.close();window.removeEventListener('keydown',this.boundKey,true);this.hud.remove();this.dialog.remove();
     this.dots.removeFromParent();this.arrows.removeFromParent();this.dots.dispose();this.arrows.dispose();this.dotGeometry.dispose();this.arrowGeometry.dispose();this.dotMaterial.dispose();this.arrowMaterial.dispose();this.arrowTexture.dispose();this.bakes.clear();
   }

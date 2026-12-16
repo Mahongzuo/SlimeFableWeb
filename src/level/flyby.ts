@@ -146,7 +146,7 @@ function step(forcedDt?:number) {
   hudTime-=dt;if(hudTime<=0&&mode==='play'){hudTime=.08;updateHud();}
   stage.render(dt,slime);
 }
-stage.renderer.setAnimationLoop(()=>step());
+stage.setAnimationLoop(()=>step());
 (window as any).__slime=slime;
 /** Review cameras use a real zero-thrust replay; they do not record photos or save progress. */
 function shot(name:keyof typeof FLYBY_SHOTS) {

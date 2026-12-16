@@ -1,3 +1,4 @@
+import {mountLevelSound} from '../audio/journal';
 import '../i18n/phrases';
 import {initLocale} from '../i18n/locale';
 import {mountI18n} from '../i18n/apply';
@@ -21,6 +22,8 @@ bindDesktopShortcuts();
 const id = new URLSearchParams(location.search).get('id') ?? '';
 const mode = modeById(id);
 const spec = levels[id];
+const combatMute=!!mode&&!mode.january&&['defense','rpg','skirmish'].includes(mode.kind);
+mountLevelSound(mode?.kind,spec?.template,combatMute);
 if(mode||spec)void import('./level-help').then(({installGateHelp})=>installGateHelp(id));
 if (mode?.january && mode.kind==='defense') import('./january-defense');
 else if (mode?.kind==='skirmish' && ((mode.day>='1127' && mode.day<='1231') || (mode.day>='0102' && mode.day<='0110'))) import('./season-skirmish');

@@ -1,3 +1,4 @@
+import {JournalScore,tapeEvents,scoreFor,bindPaper,accent,type Encounter} from './journal';
 import {attachEffects} from './effects';
 import {islandTracks,trackGain} from './island-tracks';
 import {output} from './mix';
@@ -24,10 +25,42 @@ export function weatherLevels(scene:Soundscape){
 }
 
 export class ExplorationAudio {
-  private away=false;
-  travel(on:boolean){
-    this.away=on;
-    if(on){this.media?.pause();void this.ctx?.suspend().catch(()=>{})}
+  // Travel silences only the island mix. The same context carries the player's combat cues.
+  private away:'atlas'|'stars'|null=null;
+  private score?:JournalScore;
+  private combat:Encounter=null;
+  private bed?:GainNode;
+  private alternate=false;
+  private duckLevel=-1;
+  private tape=false;
+  private submerged=false;
+  private diveTimer?:number;
+  encounter(next:Encounter){
+    if(this.combat===next)return;
+    this.combat=next;this.arrange();
+  }
+  private arrange(){
+    if(!this.ctx||!this.score||!this.bed)return;
+    const song=scoreFor(this.away,!!this.scene.island,this.submerged,this.combat);
+    this.score.set(song);
+    if(this.alternate!==!!song){
+      this.alternate=!!song;
+      this.bed.gain.setTargetAtTime(song?0:1,this.ctx.currentTime,.22);
+    }
+  }
+  private islandBuses:GainNode[]=[];
+  private islandBus(ctx:AudioContext,out:AudioNode){
+    const gate=ctx.createGain();
+    gate.gain.value=this.away?0:1;
+    gate.connect(out);this.islandBuses.push(gate);
+    return gate;
+  }
+  travel(on:boolean,place:'atlas'|'stars'='atlas'){
+    this.away=on?place:null;
+    this.combat=null;
+    this.arrange();this.setDuck();
+    for(const gate of this.islandBuses)gate.gain.setTargetAtTime(on?0:1,gate.context.currentTime,.015);
+    if(on)this.media?.pause();
     else if(!document.hidden){void this.ctx?.resume().catch(()=>{});this.selectTrack()}
   }
   private ctx?:AudioContext;
@@ -45,22 +78,26 @@ export class ExplorationAudio {
   private switchTimer?:number;
 
   constructor(){
+    tapeEvents.addEventListener('playing',()=>{this.tape=true;this.setDuck();});
+    tapeEvents.addEventListener('end',()=>{this.tape=false;this.setDuck();});
     const unlock=()=>{
-      if(document.hidden||this.away)return;
+      if(document.hidden)return;
       let ctx=this.ctx;
       if(!ctx){
         if(typeof AudioContext==='undefined')return;
         ctx=new AudioContext();this.init(ctx);
       }
       if(ctx.state!=='running')void ctx.resume().catch(()=>{});
+      this.score?.resume();
       if(this.media?.paused&&this.scene.island&&this.switchTimer===undefined)this.selectTrack();
     };
-    for(const event of ['pointerup','keydown','click'])window.addEventListener(event,unlock,{capture:true,passive:true});
-    const suspend=()=>{this.media?.pause();void this.ctx?.suspend().catch(()=>{});};
+    for(const event of ['pointerdown','pointerup','keydown','click'])window.addEventListener(event,unlock,{capture:true,passive:true});
+    bindPaper((key,v)=>{if(this.ctx)accent(this.ctx,output(this.ctx,'recorded'),key,v);});
+    const suspend=()=>{this.score?.pause();this.media?.pause();void this.ctx?.suspend().catch(()=>{});};
     const resume=()=>{
-      if(!this.ctx||document.hidden||this.away)return;
+      if(!this.ctx||document.hidden)return;
       void this.ctx.resume().catch(()=>{});
-      if(this.switchTimer===undefined)this.selectTrack();
+      this.score?.resume();if(this.switchTimer===undefined)this.selectTrack();
     };
     document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
     window.addEventListener('pagehide',suspend);window.addEventListener('pageshow',resume);
@@ -68,13 +105,16 @@ export class ExplorationAudio {
   private init(ctx:AudioContext){
     this.ctx=ctx;
     this.duck=ctx.createGain();this.duck.connect(output(ctx,'music'));
-    this.trackGain=ctx.createGain();this.trackGain.connect(this.duck);
+    this.bed=ctx.createGain();this.bed.connect(this.duck);
+    this.score=new JournalScore(ctx,this.duck);
+    this.trackGain=ctx.createGain();this.trackGain.connect(this.bed);
     this.media=new Audio();this.media.loop=true;this.media.preload='auto';
     ctx.createMediaElementSource(this.media).connect(this.trackGain);
     this.water=ctx.createBiquadFilter();this.water.type='lowpass';this.water.Q.value=.5;
-    this.water.connect(output(ctx,'ambient'));
+    this.water.connect(this.islandBus(ctx,output(ctx,'ambient')));
     this.environment=new RecordingLoops(ctx,this.water,.23);
-    this.movement=new RecordingLoops(ctx,output(ctx,'recorded'),.025);
+    this.movement=new RecordingLoops(ctx,this.islandBus(ctx,output(ctx,'recorded')),.025);
+    this.arrange();this.setDuck();
     attachEffects(ctx,()=>{this.biteUntil=ctx.currentTime+.85;this.setDuck();});
   }
   private selectTrack(){
@@ -105,7 +145,9 @@ export class ExplorationAudio {
   private setDuck(){
     if(!this.ctx||!this.duck)return;
     const t=this.ctx.currentTime;
-    const level=t<this.biteUntil ? .38 : this.scene.reading ? .46 : 1;
+    const level=this.tape ? 0 : t<this.biteUntil ? .38 : !this.away&&this.scene.reading ? .46 : 1;
+    if(level===this.duckLevel)return;
+    this.duckLevel=level;
     this.duck.gain.setTargetAtTime(level,t,.14);
   }
   motion(kind:'crawl'|'swim'|null){
@@ -122,8 +164,14 @@ export class ExplorationAudio {
   }
   update(scene:Soundscape){
     const changed=scene.island!==this.scene.island;
+    if(typeof window!=='undefined'&&scene.submerged!==this.scene.submerged){
+      window.clearTimeout(this.diveTimer);
+      this.diveTimer=window.setTimeout(()=>{
+        this.submerged=this.scene.submerged;this.arrange();
+      },scene.submerged?950:550);
+    }
     this.scene=scene;
-    if(changed)this.switchTrack();
+    if(changed){this.switchTrack();this.arrange();}
     const ctx=this.ctx;if(!ctx||ctx.state!=='running')return;
     this.setDuck();
     this.water!.frequency.setTargetAtTime(scene.submerged?490:scene.sheltered?1600:16000,ctx.currentTime,.28);

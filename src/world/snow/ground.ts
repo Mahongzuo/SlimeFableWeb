@@ -1,9 +1,9 @@
 import type {CollisionWorld} from '../../slime/world';
-import {BASE,SIZE,clamp,type Tile} from './field';
+import {BASE,SIZE,clamp,landShading,type Tile} from './field';
 import {siteInfo} from '../../home/islands/glass/sites';
 import {houseRoom,HOUSE} from '../../home/ninglu-layout';
 import {snowGround,underRoof} from './receivers';
-import {pathDistance} from '../map';
+import {pathDistance,WINDMILL_STAIRS} from '../map';
 
 export type District={id:string;grass?:(x:number,z:number)=>number;land?:(x:number,z:number)=>number|undefined};
 const [px,pz]=siteInfo['crystal-palace'].center,[cx,cz]=siteInfo['cliff-house'].center;
@@ -47,6 +47,8 @@ export function substrate(w:CollisionWorld,d:District,i:number,j:number):Tile{
   w=snowGround(w);
   const n=BASE+1,m=n+2,raw=new Float32Array(m*m);
   const tile={x:i,z:j,floor:new Float32Array(n*n),depth:new Float32Array(n*n)};
+  const shading=d.id==='home'?{land:new Uint8Array(n*n),nx:new Float32Array(n*n),nz:new Float32Array(n*n)}:undefined;
+  if(shading)landShading.set(tile,shading);
   for(let v=-1;v<=n;v++)for(let u=-1;u<=n;u++){
     const x=i*SIZE+u/4,z=j*SIZE+v/4;
     raw[u+1+(v+1)*m]=w.support(x,z,Infinity,true,true)??-10000;
@@ -55,7 +57,23 @@ export function substrate(w:CollisionWorld,d:District,i:number,j:number):Tile{
     const k=u+1+(v+1)*m,h=raw[k],index=u+v*n,x=i*SIZE+u/4,z=j*SIZE+v/4;
     const rise=Math.max(Math.abs(h-raw[k+1]),Math.abs(h-raw[k-1]),Math.abs(h-raw[k+m]),Math.abs(h-raw[k-m]));
     tile.floor[index]=h;
-    tile.depth[index]=underRoof(w,x,z,h)?0:thickness(d,x,z,h,rise,w.fluid(x,z));
+    // The native terrain is a continuous triangle mesh, even where a steep
+    // hillside rises faster than a stair. Keep deck and stair edges separate.
+    const land=shading&&w.terrain(x,z);
+    const natural=land!=null&&Math.abs(land-h)<.001;
+    if(shading&&natural){
+      shading.land[index]=1;
+      // The halo is identical on either side of a tile edge, including when
+      // just one tile is refined for a print. Ignore vertical ledges.
+      const sample=(q:number)=>Math.abs(raw[q]-h)<.35?raw[q]:h;
+      shading.nx[index]=(sample(k-1)-sample(k+1))*BASE/(2*SIZE);
+      shading.nz[index]=(sample(k-m)-sample(k+m))*BASE/(2*SIZE);
+    }
+    // The narrow treads receive a dusting in their material. Sampling the
+    // risers on the 25 cm grid would leave disconnected rectangular patches.
+    const stairs=WINDMILL_STAIRS;
+    const tread=d.id==='home'&&!natural&&Math.abs(x-stairs.x)<1&&z>=stairs.front&&z<=stairs.landing;
+    tile.depth[index]=tread||underRoof(w,x,z,h)?0:thickness(d,x,z,h,natural?0:rise,w.fluid(x,z));
   }
   return tile;
 }

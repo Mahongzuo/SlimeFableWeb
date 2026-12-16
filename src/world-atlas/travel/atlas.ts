@@ -1,3 +1,4 @@
+import {setAction} from '../../ui/action-art';
 import { installClimate } from '../climate/sky';
 import { DistrictHome } from '../gameplay/home';
 import { Helicopter } from './helicopter';
@@ -25,6 +26,7 @@ import { Book, button, el } from '../ui/book';
 import { chart } from '../ui/chart';
 import { courseFor } from '../core/classic';
 import { BEACON_SHELLS, unlockBeacon } from '../../life/shell-wallet';
+import { travelLoading, volumeTheme } from '../../ui/travel-loading';
 
 export class WorldAtlas {
   local?: DistrictHome;
@@ -49,6 +51,7 @@ export class WorldAtlas {
   tour = -1;
   night = false;
   private restore?: () => void;
+  private loadingTicker?: ReturnType<typeof setInterval>;
   private center: Vec = [Infinity, 0, 0];
   private stick=[0,0];
   private held = new Set<string>();
@@ -242,6 +245,15 @@ export class WorldAtlas {
     this.frame = undefined;
     this.region = this.terrain = undefined;
   }
+  private stopLoadingUI(withFlash = false) {
+    if (this.loadingTicker) {
+      clearInterval(this.loadingTicker);
+      this.loadingTicker = undefined;
+    }
+    this.loadingUI.hidden = true;
+    if (withFlash) travelLoading.hide(true);
+    else travelLoading.hideImmediate();
+  }
   home() {
     if (this.active) this.save.write();
     this.token++;
@@ -250,7 +262,7 @@ export class WorldAtlas {
     this.restore?.();
     this.restore = undefined;
     this.active = this.loading = false;
-    this.loadingUI.hidden = true;
+    this.stopLoadingUI(false);
     document.body.classList.remove('wa-away');
     this.lock(false);
     this.game.ui.prompt(null);
@@ -329,10 +341,17 @@ export class WorldAtlas {
     document.body.classList.add('wa-away');
     const box = this.loadingUI;
     box.replaceChildren();
-    box.hidden = false;
-    el(box, 'strong', l('前往 ', 'Travelling to ') + name(r));
-    const bar = el(box, 'progress');
-    button(box, l('取消并回港', 'Cancel and return'), () => this.home());
+    box.hidden = true;
+    if (this.loadingTicker) clearInterval(this.loadingTicker);
+    travelLoading.show({
+      theme: volumeTheme(r.n),
+      title: l('前往 ', 'Travelling to ') + name(r),
+      cancelLabel: l('取消并回港', 'Cancel and return'),
+      onCancel: () => this.home(),
+      initialProgress: 0.16,
+    });
+    this.loadingTicker = setInterval(() => travelLoading.advance(0.06, 0.88), 60);
+    const minDone = performance.now() + 360;
     try {
       if (this.region?.n !== r.n) {
         this.clear();
@@ -345,6 +364,7 @@ export class WorldAtlas {
           return;
         }
         this.stage = stage;
+        travelLoading.setProgress(0.76);
         const loaded = await Promise.all(
           regions
             .filter((q) => q.n === r.n)
@@ -356,7 +376,7 @@ export class WorldAtlas {
         installActor(stage, this.s, this.ctx);
         installClimate(this);
       }
-      bar.value = 0.93;
+      travelLoading.setProgress(0.93);
       this.enter(r);
       const site = this.terrain!.sites.find((a) => a.p === p)!;
       if (!site.valid) throw Error(l('未找到安全落点', 'No safe landing'));
@@ -371,9 +391,46 @@ export class WorldAtlas {
       const k = id(r, p);
       this.data.recent = [k, ...this.data.recent.filter((x) => x !== k)].slice(0, 12);
       this.save.write();
+      // Compile shaders and render real destination frames behind the loading screen so the
+      // district, foliage, shadows, and WebGL programs are fully ready before reveal.
+      travelLoading.setStage(l('正在编译着色器与预热画面…', 'Compiling shaders and warming up the scene…'));
+      travelLoading.setProgress(0.86);
+      try {
+        this.stage.renderer?.compile?.(this.stage.scene, this.stage.camera);
+        if (this.local?.scene) this.stage.renderer?.compile?.(this.local.scene, this.stage.camera);
+      } catch {}
+      const warmStart = performance.now();
+      let warmFrames = 0;
+      let steadyFrames = 0;
+      let lastFrameAt = performance.now();
+      while (token === this.token) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        if (token !== this.token) return;
+        const now = performance.now();
+        const frameMs = now - lastFrameAt;
+        lastFrameAt = now;
+        try {
+          // Temporarily run one real frame while keeping the loading screen on top.
+          this.loading = false;
+          this.tick(1 / 60);
+          this.loading = true;
+        } catch (err) {
+          this.loading = true;
+          throw err;
+        }
+        warmFrames++;
+        if (warmFrames > 1 && frameMs < 48) steadyFrames++;
+        else steadyFrames = 0;
+        travelLoading.setProgress(Math.min(0.99, 0.86 + (warmFrames / 10) * 0.13));
+        const settled = warmFrames >= 7 && steadyFrames >= 3 && now >= minDone;
+        const capReached = warmFrames >= 24 || now - warmStart > 3000;
+        if (settled || capReached) break;
+      }
+      if (token !== this.token) return;
+      travelLoading.setStage(l('场景已就绪，即将抵达…', 'Scene ready, arriving…'));
       this.stage.arrival = performance.now();
       this.loading = false;
-      box.hidden = true;
+      this.stopLoadingUI(true);
       if (document.hasFocus()) this.resumeAfterFocus();
       this.flash();
     } catch (e) {
@@ -523,15 +580,22 @@ export class WorldAtlas {
         const i=this.local.shadows.i;
         if(i===4)keys[0][1]=l('下潜','Dive');
         if([1,2,7].includes(i))keys.push(['KeyG',l('分身','Clone')],['KeyX',l('回收','Recall')]);
-        if(i===2)keys.push(['Digit1',l('水','Water')]);
+        if(i===2)keys.push(['Digit3',l('水','Water')]);
       }
       if((classic||this.local?.shadows) && !this.flying)keys.push(['Space',l('跳跃','Jump')]);
       for(const [key,title] of keys){
         const btn=button(row,title,()=>{});
         btn.dataset.key=key;
+        if(!this.flying){
+          if(key==='Space')setAction(btn,'jump','jump','Space',title);
+          if(key==='KeyC')setAction(btn,'flat',title===l('下潜','Dive')?'dive':'flat','C',title);
+          if(key==='KeyG')setAction(btn,'clone','clone','G',title);
+          if(key==='KeyX')setAction(btn,'recall','recall','X',title);
+          if(key==='Digit3')setAction(btn,'water','wave','3',title);
+        }
         btn.onpointerdown=e=>{
           e.preventDefault();btn.setPointerCapture(e.pointerId);this.held.add(key);this.s.keys.add(key);
-          if(key==='Digit1')this.s.setElement(0);
+          if(key==='Digit3')this.s.setElement(0);
           if(!this.flying && key==='Space')this.s.jump();
         };
         btn.onlostpointercapture=()=>{this.held.delete(key);this.s.keys.delete(key);};
@@ -648,6 +712,8 @@ export class WorldAtlas {
       this.game.forms.update(step);
       this.game.wild.frame(step,this.region?.id.split('/').pop()??'atlas',this.game.forms);
     }
+    this.game.sound.encounter(this.game.wild.phase==='boss'||this.game.forms.combat.active?'boss':
+      this.game.wild.fighting?'fight':null);
     this.local?.update(dt);
     const r = this.region,
       t = this.terrain!,

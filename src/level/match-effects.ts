@@ -1,3 +1,4 @@
+import {muteLevel} from '../audio/journal';
 import {output} from '../audio/mix';
 import {specialKind,type Cascade} from '../templates/mode-match';
 
@@ -45,7 +46,7 @@ export class MatchSound{
    void this.audio?.resume().catch(()=>{});
  }
  toggle(){
-   this.muted=!this.muted;
+   this.muted=!this.muted;muteLevel(this.muted);
    try{localStorage.setItem(muteKey,this.muted?'1':'0');}catch{}
    if(this.audio&&this.humVolume)this.humVolume.gain.setTargetAtTime(this.muted?0:.01,this.audio.currentTime,.025);
    if(this.audio&&this.volume)this.volume.gain.setTargetAtTime(this.muted?0:.72,this.audio.currentTime,.008);

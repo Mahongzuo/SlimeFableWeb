@@ -1,3 +1,4 @@
+import {mobile} from '../../game/mobile';
 import {playCue} from '../../audio/effects';
 import * as T from 'three';
 import {personById,type Person} from '../../../content/people';
@@ -205,7 +206,7 @@ export class HistoryVisitors{
       const a=this.actor(visit.id,base,false,near?'near':'far');if(!a)continue;wanted.add(visit.id);
       const g=a.model.group;g.visible=true;
       a.clock-=dt;
-      if(a.clock>0)continue;a.clock=near?.04:.25;
+      if(a.clock>0)continue;a.clock=near?.04:mobile?.45:.25;
       const talking=this.panel.talking===visit.id,moving=near&&d>4&&!talking&&visit.slot%3===0;
       if(moving){
         const dx=.7*Math.sin(t*.44+visit.slot),dz=.38*Math.cos(t*.44+visit.slot);
@@ -215,6 +216,11 @@ export class HistoryVisitors{
       }else{
         if(!talking)g.position.set(base[0],floor,base[2]);
         if(d<4)this.face(a,p[0],p[2]);else g.rotation.y=visit.slot*1.73;
+      }
+      if(mobile&&!talking&&d>8){
+        const cam=this.host.slime.ctx.camera;
+        this.place.copy(g.position);this.place.y+=.9;this.place.project(cam);
+        if(Math.abs(this.place.x)>1.2||Math.abs(this.place.y)>1.3||this.place.z>1)continue;
       }
       a.model.pose(talking?'talk':moving?'walk':'idle',t+visit.slot);
     }

@@ -1,3 +1,4 @@
+import {levelBattle} from '../audio/journal';
 import './defense.css';
 import {
   DefenseGame, DEFENSE_CARDS, ELEMENT_KINDS, ENEMY_NAMES, SUPPORT_INFO, TILE_LABELS, WAVES,
@@ -307,6 +308,7 @@ function pause(value: boolean) {
 
 function drawPanel() {
   const state = paused ? 'pause' : game.phase;
+  levelBattle(state==='wave'?(game.wave===WAVES?'boss':'fight'):null);
   const play = state === 'wave' || state === 'interval';
   const token = play ? 'battle' : state;
   if (lastPanel === token) return;
@@ -522,6 +524,7 @@ function processFxFeedback() {
         }
       }
       if (fx.amount && fx.amount > 0) {
+        audio.playTowerImpact();
         floats.spawn(pos, '-' + fx.amount, fx.reaction === 'vaporize' || fx.reaction === 'overload' ? 'crit' : 'damage');
       }
     } else if (fx.kind === 'shieldBreak' && fx.lane >= 0) {
@@ -604,7 +607,7 @@ function frame(now: number) {
   }
 }
 drawPanel();
-scene.stage.renderer.setAnimationLoop(frame);
+scene.stage.setAnimationLoop(frame);
 Object.assign(window, {
   __slime: scene.actor,
   __level: {spec, game, cellScreen: scene.cellScreen, get phase() { return game.phase; }, get hover() { return hoverTile; }},

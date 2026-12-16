@@ -1,3 +1,4 @@
+import {playAccent} from '../audio/effects';
 import {Workshop} from '../home/houses/workshop';
 import {houseId} from '../home/houses/design';
 import {L,tx} from '../i18n/locale';
@@ -745,6 +746,7 @@ export class PlanetBuilder {
     this.hideGhost();
     this.f.refresh();
     this.f.save();
+    playAccent('place');
     this.render();
   }
 }

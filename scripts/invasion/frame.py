@@ -26,7 +26,7 @@ def measure(p,out):
       w.act();
       await sample('scouts');
       if(w.phase!=='scouts')throw Error('battle did not start');
-      const defeat=()=>w.pack.units.filter(u=>w.arena.slime.combat.targets.includes(u.t)).forEach(u=>w.arena.slime.combat.applyHitToTarget(u.t,10000,1,w.arena.slime.elapsed,()=>{}));
+      const defeat=()=>w.pack.units.filter(u=>(!u.major||w.phase==='boss')&&w.arena.slime.combat.targets.includes(u.t)).forEach(u=>w.arena.slime.combat.applyHitToTarget(u.t,10000,1,w.arena.slime.elapsed,()=>{}));
       const until=async f=>{for(let i=0;i<360;i++){if(f())return;await new Promise(requestAnimationFrame)}throw Error('timed out')};
       defeat();await until(()=>w.phase==='boss');
       await sample('boss');

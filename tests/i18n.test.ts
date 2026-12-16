@@ -11,6 +11,8 @@ import {CODEX_MILESTONES} from '../src/life/codex';
 import {entries} from '../src/star/species';
 import {clusters, planets} from '../src/star/catalog';
 import {MARINE_SPECIES, MARINE_ZONES} from '../src/home/ocean-life';
+import {getGuideSections} from '../src/ui/guide-catalog';
+import {islandFormsGuide} from '../src/home/forms/controls-guide';
 
 function memoryStorage() {
   const data = new Map<string, string>();
@@ -118,6 +120,43 @@ test('language switch, placeholders, and Chinese fallback', t => {
   assert.equal(tx('田园鸡舍'), 'Meadow coop');
   assert.equal(tx('25 贝壳'), '25 shells');
   assert.equal(tx('选择编辑'), 'Select');
+  assert.equal(tx('家园全图'), 'Home map');
+  assert.equal(tx('北 ↑'), 'N ↑');
+  assert.equal(tx('点地图上的加号，可连续选择相邻地块。'), 'Tap a plus on the map. You can keep choosing neighboring plots.');
+  assert.equal(tx('新地布置'), 'Layout for the new land');
+  assert.equal(tx('已选 0 块'), '0 selected');
+  assert.equal(tx('合计 0 m² · 0 贝壳'), 'Total 0 m² · 0 shells');
+  assert.equal(tx('取消选地'), 'Cancel selection');
+  assert.equal(tx('● 我的位置'), '● You');
+  assert.equal(tx('■ 已有土地'), '■ Land you own');
+  assert.equal(tx('＋ 可扩建'), '＋ Open to buy');
+  assert.equal(tx('✓ 待确认'), '✓ Waiting to confirm');
+  assert.equal(tx('与镜湖北岸、风车东坡接壤 · 40 × 40 m'), 'Borders Mirror Lake, north shore, Windmill east slope · 40 × 40 m');
+  assert.equal(tx('东岬海原 (1,0)，加入扩建'), 'East cape sea plain (1,0), add to the expansion');
+  assert.equal(tx('整景 120 贝壳，放在最后选中的地块。'), 'The scene costs 120 shells and sits on the last plot you pick.');
+  assert.equal(tx('绘本染色：'), 'Storybook dye:');
+  assert.equal(tx('存为蓝图'), 'Save blueprint');
+  assert.equal(tx('观景滑翔塔 (36)'), 'Lookout glide tower (36)');
+  assert.equal(tx('围栏放牧圈 (26)'), 'Fenced pasture ring (26)');
+  assert.equal(tx('青瓦小轩 (29)'), 'Blue-tile pavilion (29)');
+  assert.equal(tx('染色：月白'), 'Dye: Moon white');
+  assert.equal(tx('左键贴面堆叠搭建 ·'), 'Left-click a face to stack ·');
+  assert.equal(tx('旋转瓦坡阶梯 · 木栅栏围成圈自动成为牧场！'), 'rotate slopes and stairs · a closed fence becomes a pasture!');
+  assert.equal(tx('读当天的地标线索'), 'Read today’s landmark clue');
+  assert.equal(tx('走近邀战'), 'Walk up and challenge');
+  assert.equal(tx('指向幻形，松开确认'), 'Point at a form, then release');
+  assert.equal(tx('轻按 Tab'), 'Tap Tab');
+  assert.equal(tx('切回上一形态'), 'Return to the previous form');
+  assert.equal(tx('长按左键'), 'Hold left click');
+  assert.equal(tx('人形重击'), 'Heavy attack as a person');
+  for (const sec of [...getGuideSections(), islandFormsGuide]) {
+    for (const kb of sec.keybinds ?? []) {
+      for (const key of kb.keys) {
+        if (/[\u4e00-\u9fff]/.test(key)) assert.equal(/[\u4e00-\u9fff]/.test(tx(key)), false, key);
+      }
+      if (/[\u4e00-\u9fff]/.test(kb.label)) assert.equal(/[\u4e00-\u9fff]/.test(tx(kb.label)), false, kb.label);
+    }
+  }
   assert.equal(tx('爱吃黄金小麦 · 随身附两份口粮'), 'Loves Wheat · two rations come along');
   assert.equal(tx('免费领养小鸡'), 'Adopt Chick for free');
   assert.equal(tx('爱吃南瓜 · 随身附两份口粮'), 'Loves Pumpkin · two rations come along');

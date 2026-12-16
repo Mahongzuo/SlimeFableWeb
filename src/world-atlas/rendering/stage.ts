@@ -1,3 +1,4 @@
+import {mobile,mobileBudget} from '../../game/mobile';
 import { installFilm } from './film';
 import { installShadows, type SlimeTransform } from './shadow';
 import { waterEffects } from './water';
@@ -61,7 +62,7 @@ export async function loadStage(frame: HTMLIFrameElement, n: number, balanced: b
   frame.addEventListener('load', () => {
     if (frame.contentWindow) (frame.contentWindow as any).Worker = WorkerClass;
   });
-  return Promise.race([mod.mount(frame, balanced), cancelled]);
+  return Promise.race([mod.mount(frame, balanced||mobile, mobile?()=>mobileBudget.auto?mobileBudget.scale:balanced?.85:1.1:null), cancelled]);
 }
 export function releaseStage(stage: any) {
   if (!stage) return;
@@ -196,6 +197,7 @@ export function installActor(stage: any, s: SlimeCharacter, ctx: any) {
   function syncGeometryAndTransform(): SlimeTransform {
     for (const [k, a] of Object.entries(geo.attributes) as any[]) {
       a.array = mesh.geometry.attributes[k].array;
+      if(mobile){a.clearUpdateRanges();a.addUpdateRange(0,mesh.geometry.drawRange.count*a.itemSize)}
       a.needsUpdate = true;
     }
     // Scale around the feet, leaving the live fluid solver untouched.
@@ -281,7 +283,7 @@ export function installActor(stage: any, s: SlimeCharacter, ctx: any) {
     return drawn;
   }
 
-  const water = waterEffects(stage, s, ctx, cam, renderMirror),
+  const water = waterEffects(stage, s, ctx, cam, mobile?undefined:renderMirror),
     film = installFilm(stage, s, cam);
   stage.resetContact = water.reset;
   stage.disposeActor = () => {
@@ -312,7 +314,7 @@ export function installActor(stage: any, s: SlimeCharacter, ctx: any) {
     const hasBody = !s.humanoid && !!s.renderer.frame && mesh.geometry.drawRange.count > 0;
     const rw = pipeline.main.width,
       rh = pipeline.main.height;
-    if (actorTarget.width !== rw || actorTarget.height !== rh) actorTarget.setSize(rw, rh);
+    if (!mobile && (actorTarget.width !== rw || actorTarget.height !== rh)) actorTarget.setSize(rw, rh);
 
     s.render({
       atlas: true,
@@ -325,29 +327,34 @@ export function installActor(stage: any, s: SlimeCharacter, ctx: any) {
       draw: () => {
         mat.uniforms.atlasDive.value = s.submerged ? 1 : 0;
         mat.uniforms.uSun.value.copy(localSun);
-        // Step 1: Render visible slime pixels into offscreen transparent actorTarget for wet-film SSR.
-        const clear = renderer.getClearColor(new T.Color()),
-          alpha = renderer.getClearAlpha(),
-          prevAuto = renderer.autoClear;
-        renderer.autoClear = true;
-        renderer.setRenderTarget(actorTarget);
-        renderer.setClearColor(0, 0);
-        renderer.clear(true, true, false);
-        if (hasBody) {
-          mat.uniforms.atlasOcclude.value = 1;
-          mat.uniforms.atlasSceneDepth.value = pipeline.main.depthTexture;
-          renderer.render(actor, cam);
-          mat.uniforms.atlasOcclude.value = 0;
-          // The next draw writes to main. A bound sampler of its depth attachment
-          // causes a WebGL feedback loop even when the shader skips that branch.
-          mat.uniforms.atlasSceneDepth.value = null;
+        if(mobile){
+          // No SSR in the phone film. It only samples the resolved scene.
+          film.draw();
+        }else{
+          // Step 1: Render visible slime pixels into offscreen transparent actorTarget for wet-film SSR.
+          const clear = renderer.getClearColor(new T.Color()),
+            alpha = renderer.getClearAlpha(),
+            prevAuto = renderer.autoClear;
+          renderer.autoClear = true;
+          renderer.setRenderTarget(actorTarget);
+          renderer.setClearColor(0, 0);
+          renderer.clear(true, true, false);
+          if (hasBody) {
+            mat.uniforms.atlasOcclude.value = 1;
+            mat.uniforms.atlasSceneDepth.value = pipeline.main.depthTexture;
+            renderer.render(actor, cam);
+            mat.uniforms.atlasOcclude.value = 0;
+            // The next draw writes to main. A bound sampler of its depth attachment
+            // causes a WebGL feedback loop even when the shader skips that branch.
+            mat.uniforms.atlasSceneDepth.value = null;
+          }
+          renderer.setClearColor(clear, alpha);
+          renderer.autoClear = prevAuto;
+
+          // Step 2: Render wet-film trails with real scene + live slime SSR reflections onto main.
+          film.draw({ color: actorTarget.texture, depth: actorTarget.depthTexture });
+
         }
-        renderer.setClearColor(clear, alpha);
-        renderer.autoClear = prevAuto;
-
-        // Step 2: Render wet-film trails with real scene + live slime SSR reflections onto main.
-        film.draw({ color: actorTarget.texture, depth: actorTarget.depthTexture });
-
         // Step 3: Draw contact soft shadow + element caustic discs onto ground before the slime body.
         renderer.setRenderTarget(pipeline.main);
         shadows.drawContact(cam, transform);

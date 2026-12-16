@@ -37,6 +37,8 @@ addPhrases({
   '触屏操作': 'Touch controls',
   '移动 ·': 'Move ·',
   '两段跳 · 空中再按化伞': 'Double jump · press again in the air to glide',
+  '两段跳 · 空中化伞（风属性长按飞起）': 'Double jump · glide (Wind holds to fly)',
+  '气流升空': 'Updraft flight',
   '互动 / 种植 ·': 'Interact / plant ·',
   '轻点连击 / 按住元素施法 ·': 'Tap for a combo / hold for an element cast ·',
   '向前冲刺': 'Dash forward',

@@ -33,6 +33,7 @@ export interface RanchRuntimeHost {
   env: () => EncounterEnv;
   ground: (x: number, z: number) => number | null;
   fluid: (x: number, z: number) => number | null;
+  snow?: import('../world/snow/runtime').AnimalSnow;
   animalSpace: GroundAnimalSpace;
   voxelPens: () => DetectedPasturePen[];
   save: () => void;
@@ -355,6 +356,7 @@ export class RanchRuntime {
       enc.alert = distance <= (enc.alert ? 3.35 : 3);
       enc.model.setPose?.(enc.alert ? 'notice' : 'idle');
       const group = enc.model.group;
+      group.position.y=this.host.ground(enc.pos[0],enc.pos[1])??group.position.y;
       const targetYaw = enc.alert && horizontal > .12 ? Math.atan2(dx, dz) : enc.yaw;
       const delta = targetYaw - group.rotation.y;
       group.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-3.5 * dt));
@@ -500,6 +502,8 @@ export class RanchRuntime {
       pet.model.setPose?.(eating?'eat':pet.reaction>0 || seeking && dist<.45 ? 'notice' : (homeInside && dist<.18||pet.animal.following&&!swimming&&!moving&&this.rest>12) ? 'sit' : soaking ? 'float' : swimming ? (moving ? 'swim' : 'float') : moving ? (speed > 3 ? 'run' : 'walk') : 'idle');
       const wetY=swimming?Math.max(gy,y-(RANCH_SPECIES_MAP[pet.animal.speciesId].size*scale*.22)):wading?gy:soaking?y-.12:y;
       pet.model.group.position.set(pet.pos[0],indoors?end[1]+nestLift:wetY+(this.cheer>2&&pet.animal.following&&!swimming?.17*Math.abs(Math.sin((3-this.cheer)*Math.PI*2)):0),pet.pos[1]);
+      if(moving&&!indoors&&!swimming&&!wading&&!soaking&&this.cheer<=2)
+        this.host.snow?.footstep(g,pet.pos[0],pet.pos[1],size);
       pet.model.group.rotation.y = pet.yaw;
     }
   }

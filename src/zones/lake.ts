@@ -7,6 +7,7 @@ import {approachWear} from '../home/preserve-trails';
 import {lakeWater} from './lake-water';
 import {critterField} from './critter-field';
 import {fishingSpot} from './fishing-spot';
+import {pavilionFooting} from './lake-pavilion';
 
 /** Quiet mountain lake: solid resting places and walk-through water details. */
 export const lake: ZoneBuilder = z => {
@@ -124,9 +125,9 @@ export const lake: ZoneBuilder = z => {
   shoreRocksMesh.userData.skipHeightBake = true;
   instances('shore-pebbles-fx', new T.IcosahedronGeometry(1, 0), 0xb5baaa, pebbles);
 
-  const pavilionZ = 136, pavilionY = Math.max(...[-1.7, 1.7].flatMap(dx => [-1.5, 1.5].map(dz => z.ground(cx + dx, pavilionZ + dz))));
+  const footing=pavilionFooting(z.ground),pavilionZ=footing.z,pavilionY=footing.top-.30;
   const zoneBoxes: Box[] = [
-    {name: 'lake-pavilion-plinth', min: [cx - 2.3, pavilionY, pavilionZ - 2.3], max: [cx + 2.3, pavilionY + .30, pavilionZ + 2.3], camera: false},
+    ...footing.boxes,
     // Lightweight 2-tier hipped roof matching concave hexagon profile (no hovering above outer eaves)
     {name: 'lake-pavilion-roof-eave', min: [cx - 2.55, pavilionY + 3.18, pavilionZ - 2.55], max: [cx + 2.55, pavilionY + 3.52, pavilionZ + 2.55], camera: true},
     {name: 'lake-pavilion-roof-top', min: [cx - 1.35, pavilionY + 3.50, pavilionZ - 1.35], max: [cx + 1.35, pavilionY + 4.28, pavilionZ + 1.35], camera: true},
@@ -153,9 +154,21 @@ export const lake: ZoneBuilder = z => {
       width, Math.hypot(dx, dy, dz), depth, Math.atan2(-dz, dx), -Math.atan2(Math.hypot(dx, dz), dy)]);
   };
   // Hexagonal stone plinth, six columns, five bays of curved-back seating; south bay stays open.
-  instances('north-pavilion-plinth', new T.CylinderGeometry(2.35, 2.5, .3, 6), P.concrete, [[cx, pavilionY + .15, pavilionZ, 1, 1, 1]]);
+  const {radius,bottom,top,halfWidth,steps}=footing;
+  instances('north-pavilion-plinth', new T.CylinderGeometry(radius,radius,top-bottom,6), P.concrete,
+    [[cx,(bottom+top)/2,pavilionZ,1,1,1,Math.PI/6]]);
+  // One closed stone stair profile. Bury its rear face inside the foundation.
+  const stairs=new T.Shape();
+  stairs.moveTo(steps[0].near,bottom);
+  for(const {near,far,y} of steps){stairs.lineTo(near,y);stairs.lineTo(far,y);}
+  stairs.lineTo(footing.front+.04,steps[steps.length-1].y);
+  stairs.lineTo(footing.front+.04,bottom+.03);stairs.closePath();
+  const stairGeo=new T.ExtrudeGeometry(stairs,{depth:2*halfWidth,bevelEnabled:false});
+  stairGeo.rotateY(-Math.PI/2);stairGeo.translate(cx+halfWidth,0,0);
+  const entry=instances('lake-village-stonework',stairGeo,P.concreteDark,[[0,0,0,1,1,1]]);
+  entry.name='north-pavilion-entry';entry.userData.skipHeightBake=true;
   const ring = Array.from({length: 6}, (_, i) => {
-    const a = Math.PI / 6 + i * Math.PI / 3;
+    const a = i * Math.PI / 3;
     return [cx + Math.cos(a) * 2, pavilionZ + Math.sin(a) * 2];
   });
   for (let i = 0; i < 6; i++) {
@@ -163,7 +176,7 @@ export const lake: ZoneBuilder = z => {
     stone.push([x, pavilionY + .38, zz, .4, .16, .4]);
     wood.push([x, pavilionY + 1.85, zz, .19, 3, .19]);
     beam(wood, [x, pavilionY + 3.25, zz], [nx, pavilionY + 3.25, nz], .2);
-    if (i === 3) continue;
+    if (i === 4) continue;
     const mx = (x + nx) / 2, mz = (zz + nz) / 2, yaw = Math.atan2(-(nz - zz), nx - x);
     wood.push([mx, pavilionY + .78, mz, 2.05, .18, .5, yaw]);
     zoneBoxes.push({name: `lake-pavilion-seat-${i}`, min: [mx - 1.02, pavilionY + .30, mz - .25], max: [mx + 1.02, pavilionY + .87, mz + .25], yaw, camera: false});
@@ -176,12 +189,11 @@ export const lake: ZoneBuilder = z => {
     beam(wood, [x + (x - cx) * .1, pavilionY + 1.32, zz + (zz - pavilionZ) * .1],
       [nx + (nx - cx) * .1, pavilionY + 1.32, nz + (nz - pavilionZ) * .1], .16);
   }
-  for (let i = 0; i < 3; i++) stone.push([cx, pavilionY + .05 + i * .09, pavilionZ - 2.8 + i * .3, 1.65, .18, .38]);
   // Closed six-sided roof bands: concave profile with a gently raised outer eave, >= .18 m thick.
   const roofPos: number[] = [], roofIndex: number[] = [];
   const profile = [[2.85, 3.32], [2.55, 3.18], [1.95, 3.38], [1.15, 3.85], [.18, 4.35]];
   for (const offset of [0, -.18]) for (const [r, h] of profile) for (let i = 0; i < 6; i++) {
-    const a = Math.PI / 6 + i * Math.PI / 3;
+    const a = i * Math.PI / 3;
     roofPos.push(cx + Math.cos(a) * r, pavilionY + h + offset, pavilionZ + Math.sin(a) * r);
   }
   const quad = (a: number, b: number, c: number, d: number) => roofIndex.push(a, b, c, a, c, d);
@@ -194,14 +206,16 @@ export const lake: ZoneBuilder = z => {
   const roofUV: number[] = [];
   for (let i = 0; i < roofPos.length; i += 3) roofUV.push((roofPos[i] - cx) * .85, (roofPos[i + 2] - pavilionZ) * .85);
   roofGeo.setAttribute('uv', new T.Float32BufferAttribute(roofUV, 2));
-  instances('north-pavilion-hip-roof', roofGeo, P.tileRoof, [[0, 0, 0, 1, 1, 1]]);
+  // The eaves extend beyond the foundation. Baking these into the one-height
+  // field would turn the overhang above the stairs into a floor-to-roof wall.
+  instances('north-pavilion-hip-roof', roofGeo, P.tileRoof, [[0, 0, 0, 1, 1, 1]]).userData.skipHeightBake=true;
   const roofRibs: Part[] = [];
   for (let side = 0; side < 6; side++) for (let j = 0; j < 4; j++) {
-    const angle = Math.PI / 6 + side * Math.PI / 3, [r, h] = profile[j], [nr, nh] = profile[j + 1];
+    const angle = side * Math.PI / 3, [r, h] = profile[j], [nr, nh] = profile[j + 1];
     beam(roofRibs, [cx + Math.cos(angle) * r, pavilionY + h + .04, pavilionZ + Math.sin(angle) * r],
       [cx + Math.cos(angle) * nr, pavilionY + nh + .04, pavilionZ + Math.sin(angle) * nr], .15);
   }
-  instances('north-pavilion-ridge-caps', box, P.tileRoofLight, roofRibs);
+  instances('north-pavilion-ridge-caps', box, P.tileRoofLight, roofRibs).userData.skipHeightBake=true;
   instances('north-pavilion-finial', new T.SphereGeometry(1, 12, 8), P.tileRoofLight,
     [[cx, pavilionY + 4.36, pavilionZ, .3, .16, .3], [cx, pavilionY + 4.6, pavilionZ, .19, .28, .19], [cx, pavilionY + 4.88, pavilionZ, .08, .16, .08]]);
 

@@ -41,6 +41,7 @@ import {islandMargin} from './islands/cangque/island';
 import {VoyageIslands} from './voyage-islands';
 import {gateArrivals,islandGates} from './islands/cangque/portal';
 import {anchorCamera, anchorYaw, type IslandAnchor} from './anchors';
+import {islandTheme, travelLoading, warmTravelBackgrounds} from '../ui/travel-loading';
 import {HarborFlight} from './flight';
 import {VoyageSea} from './voyage-sea';
 import {DOCK, DOCK_BOLLARD, VoyageControls, formatCompassBearing} from './voyage-controls';
@@ -55,6 +56,7 @@ export interface OceanAdventureDeps {
   post?:()=>undefined|(()=>void);
   refreshOceanWorld: () => void;
   ctx: any;
+  snow?: import('../world/snow/runtime').AnimalSnow;
   slime: SlimeCharacter;
   life: LifeData;
   lifeUI: LifeUI;
@@ -84,6 +86,11 @@ export class OceanAdventure {
   readonly gates:ReturnType<typeof islandGates>;
   readonly dockSpots: Interactable[] = [];
   private gateDeadline=0;
+  private travelYieldFrames=0;
+  private travelMinUntil=0;
+  private travelLandedAt=0;
+  private travelWarmFrames=0;
+  private travelSteadyFrames=0;
   private destination?:SiteMap;
   private landing?:IslandAnchor;
   private landingHold?:Vec;
@@ -158,6 +165,7 @@ export class OceanAdventure {
     this.animalObstacles=(x,z)=>wildlifeObstacles.boxes(deps.slime.world.boxes,this.islands.magicSite.plantsNear(x,z,57),x,z);
     this.ecology = new ArchipelagoEcology({
       scene:ctx.scene,camera:ctx.camera,life:deps.life,save:deps.save,toast:deps.toast,
+      snow:deps.snow,
       seed:sailingLog(deps.life).waters,
       ground:(x,z)=>this.islands.siteBed(x,z),
       terrain:(x,z)=>deps.slime.world.terrain(x,z),
@@ -200,6 +208,14 @@ export class OceanAdventure {
     ];
 
     this.islands = new VoyageIslands(ctx.scene, true, models,()=>ctx.grassField,ctx);
+    warmTravelBackgrounds();
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Escape' && this.gateDeadline && travelLoading.active) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.cancelTravel();
+      }
+    }, true);
     this.flight=new HarborFlight({
       scene:ctx.scene,camera:ctx.camera,slime:deps.slime,berth:()=>this.berth(),
       available:()=>this.mode==='idle' && !this.gateDeadline && !deps.slime.inputLock && !this.angling.active,
@@ -615,12 +631,53 @@ export class OceanAdventure {
     this.normalCamera();
     this.keys.clear();
   }
+  private cancelTravel() {
+    if (!this.gateDeadline) return;
+    const {slime} = this.deps;
+    if (this.landingHold) {
+      slime.position = [...this.landingHold];
+      slime.velocity = [0, 0, 0];
+    }
+    this.gateDeadline = 0;
+    this.travelYieldFrames = 0;
+    this.travelMinUntil = 0;
+    this.travelLandedAt = 0;
+    this.travelWarmFrames = 0;
+    this.travelSteadyFrames = 0;
+    this.landing = undefined;
+    this.landingHold = undefined;
+    this.destination = undefined;
+    slime.inputLock = false;
+    this.deps.ctx.pipeline?.setTravelWarmup?.(false);
+    this.syncSea(slime.position[0], slime.position[2]);
+    travelLoading.hideImmediate();
+    this.deps.toast(tx(L('已取消传送', 'Travel cancelled')), 1800);
+  }
   private enterGate(toIsland:boolean,map?:SiteMap){
     this.destination=map;
     const {slime,toast,life}=this.deps;
     if(toIsland){
-      this.gateDeadline=performance.now()+45000;slime.inputLock=true;slime.keys.clear();
-      toast('正在前往'+(map?map.name+map.port:'沧阙岛南港')+'…',2500);
+      this.landing=undefined;
+      this.landingHold=[...slime.position];
+      this.gateDeadline=performance.now()+45000;
+      this.travelYieldFrames=2;
+      this.travelMinUntil=performance.now()+650;
+      this.travelLandedAt=0;
+      this.travelWarmFrames=0;
+      this.travelSteadyFrames=0;
+      slime.inputLock=true;slime.keys.clear();slime.velocity=[0,0,0];
+      this.deps.ctx.pipeline?.setTravelWarmup?.(true);
+      const theme=islandTheme(map?map.id:'cangque');
+      const title=map
+        ? tx(L('前往 '+map.name+' · '+map.port, 'Travelling to '+map.name+' · '+map.port))
+        : tx(L('前往 沧阙岛 · 南港', 'Travelling to Cangque Isle · South Quay'));
+      travelLoading.show({
+        theme,
+        title,
+        cancelLabel: tx(L('取消传送', 'Cancel travel')),
+        onCancel: () => this.cancelTravel(),
+        initialProgress: 0.14,
+      });
     }else{
       let settleMsg='';
       if(this.run){
@@ -632,10 +689,37 @@ export class OceanAdventure {
         settleMsg=payout>0?` · 已同步收回海舟，贝壳 +${payout}`:' · 史莱姆号已同步回港';
       }
       const [x,,z]=gateArrivals.home;
-      this.syncSea(x,z);
-      slime.teleport([x,(slime.world.support(x,z,Infinity,true)??0)+.08,z]);
-      slime.yaw=Math.atan2(5.7-x,9.5-z)+Math.PI;
-      toast('已回到凝露港传送门广场'+settleMsg,2800);
+      slime.inputLock=true;slime.keys.clear();slime.velocity=[0,0,0];
+      this.deps.ctx.pipeline?.setTravelWarmup?.(true);
+      travelLoading.show({
+        theme: 'home',
+        title: tx(L('返回 凝露港', 'Returning to Dewdrop Harbor')),
+        initialProgress: 0.35,
+      });
+      requestAnimationFrame(() => {
+        this.syncSea(x,z);
+        slime.teleport([x,(slime.world.support(x,z,Infinity,true)??0)+.08,z]);
+        slime.yaw=Math.atan2(5.7-x,9.5-z)+Math.PI;
+        travelLoading.setStage(tx(L('正在编译着色器与预热画面…', 'Compiling shaders and warming up the scene…')));
+        travelLoading.setProgress(0.75);
+        this.deps.ctx.pipeline?.prepareScenePrograms?.();
+        let warmFrames = 0;
+        const waitWarm = () => {
+          warmFrames++;
+          travelLoading.setProgress(Math.min(0.98, 0.75 + warmFrames * 0.05));
+          const busy = !!this.deps.ctx.pipeline?.streamBusy;
+          if (warmFrames < 6 || (busy && warmFrames < 30)) {
+            requestAnimationFrame(waitWarm);
+            return;
+          }
+          this.deps.ctx.pipeline?.setTravelWarmup?.(false);
+          slime.inputLock=false;
+          travelLoading.setProgress(1);
+          travelLoading.hide(true);
+          toast('已回到凝露港传送门广场'+settleMsg,2800);
+        };
+        requestAnimationFrame(waitWarm);
+      });
     }
   }
   travelTo(site:IslandAnchor){
@@ -652,41 +736,118 @@ export class OceanAdventure {
     }else if(this.angling.active)this.angling.stop();
     if(this.mode==='diving'){this.mode='idle';this.deps.setOceanSurfaceBuoyancy(true);slime.submerged=false;}
     this.landing=site;this.landingHold=[...slime.position];this.destination=undefined;
-    this.gateDeadline=performance.now()+45000;slime.inputLock=true;slime.keys.clear();slime.velocity=[0,0,0];
-    this.deps.toast(tx(L('正在前往'+site.zh+'…','Heading to '+site.en+'…')),2200);
+    this.gateDeadline=performance.now()+45000;
+    this.travelYieldFrames=2;
+    this.travelMinUntil=performance.now()+600;
+    this.travelLandedAt=0;
+    this.travelWarmFrames=0;
+    this.travelSteadyFrames=0;
+    slime.inputLock=true;slime.keys.clear();slime.velocity=[0,0,0];
+    this.deps.ctx.pipeline?.setTravelWarmup?.(true);
+    travelLoading.show({
+      theme: islandTheme(site.island),
+      title: tx(L('前往 '+site.zh, 'Travelling to '+site.en)),
+      cancelLabel: tx(L('取消传送', 'Cancel travel')),
+      onCancel: () => this.cancelTravel(),
+      initialProgress: 0.14,
+    });
   }
-  private finishLanding(){
-    const site=this.landing;
-    if(!site){this.gateDeadline=0;this.landingHold=undefined;return;}
-    const {slime,toast}=this.deps;
-    if(this.landingHold){slime.position=[...this.landingHold];slime.velocity=[0,0,0];}
-    const [x,y,z]=site.land;
+  private warmSettled(islandId:string,x:number,z:number,dt:number){
+    const q=this.deps.ctx.U?.uGrassDensity?.value??1;
     this.syncSea(x,z);
-    const outer=this.islands.outer.find(i=>i.map.id===site.island);
-    const loaded=site.island==='home'||(site.island==='cangque'?!!this.islands.cangque?.hasTerrain:outer?.bed(x,z)!==undefined);
+    const sceneDone=this.islands.sceneReady(islandId,x,z,q);
+    const pipeline=this.deps.ctx.pipeline;
+    if(sceneDone && this.travelWarmFrames===1)pipeline?.prepareScenePrograms?.();
+    this.travelWarmFrames++;
+    if(dt<0.055)this.travelSteadyFrames++;
+    else this.travelSteadyFrames=0;
+    const elapsed=performance.now()-this.travelLandedAt;
+    const streamBusy=!!pipeline?.streamBusy;
+    const progress=0.76+0.23*Math.min(1,this.travelWarmFrames/10);
+    travelLoading.setProgress(streamBusy||!sceneDone?Math.min(0.94,progress):progress);
+    const ready=(sceneDone&&!streamBusy&&this.travelWarmFrames>=6&&this.travelSteadyFrames>=3&&performance.now()>=this.travelMinUntil)
+      || (elapsed>8000&&this.travelWarmFrames>=6);
+    if(ready)travelLoading.setStage(tx(L('场景已就绪，即将抵达…','Scene ready, arriving…')));
+    return ready;
+  }
+  private finishLanding(dt:number){
+    const site=this.landing;
+    if(!site){this.gateDeadline=0;this.landingHold=undefined;this.deps.ctx.pipeline?.setTravelWarmup?.(false);travelLoading.hideImmediate();return;}
+    const {slime,toast}=this.deps;
+    const [x,y,z]=site.land;
+    // Let the browser paint the illustrated loading screen first before heavy island streaming begins.
+    if(this.travelYieldFrames>0){this.travelYieldFrames--;travelLoading.advance(dt,0.2);return;}
+    if(this.travelLandedAt){
+      if(this.warmSettled(site.island,x,z,dt)){
+        this.deps.ctx.pipeline?.setTravelWarmup?.(false);
+        slime.inputLock=false;
+        this.gateDeadline=0;this.landing=undefined;this.landingHold=undefined;this.travelLandedAt=0;
+        travelLoading.hide(true);
+        toast(tx(L('已抵达'+site.zh,'Arrived at '+site.en)),2400);
+      }
+      return;
+    }
+    if(this.landingHold){slime.position=[...this.landingHold];slime.velocity=[0,0,0];}
+    const q=this.deps.ctx.U?.uGrassDensity?.value??1;
+    this.syncSea(x,z);
+    const sceneLoaded=this.islands.sceneReady(site.island,x,z,q);
+    const loadPct=this.islands.loadingProgress(site.island);
+    travelLoading.setProgress(0.16+loadPct*0.58);
     const floor=slime.world.support(x,z,y+2,true,true);
     const wet=slime.world.fluid(x,z);
-    if(loaded&&floor!==null&&Math.abs(floor-site.y)<.6&&!(wet!==null&&wet>floor-.05)){
+    if(sceneLoaded&&floor!==null&&Math.abs(floor-site.y)<.6&&!(wet!==null&&wet>floor-.05)){
       slime.yaw=anchorYaw(site.approach);slime.pitch=.08;slime.arm=anchorCamera(site.kind);
-      slime.atlasMove([x,(slime.world.support(x,z,y+2,true)??floor)+.08,z]);slime.grounded=true;slime.inputLock=false;
-      this.gateDeadline=0;this.landing=undefined;this.landingHold=undefined;
-      toast(tx(L('已抵达'+site.zh,'Arrived at '+site.en)),2400);
+      slime.atlasMove([x,(slime.world.support(x,z,y+2,true)??floor)+.08,z]);slime.grounded=true;
+      this.travelLandedAt=performance.now();
+      this.travelWarmFrames=0;
+      this.travelSteadyFrames=0;
+      travelLoading.setStage(tx(L('正在编译着色器与预热画面…','Compiling shaders and warming up the scene…')));
+      travelLoading.setProgress(0.76);
+      this.deps.ctx.pipeline?.prepareScenePrograms?.();
+      this.travelMinUntil=Math.max(this.travelMinUntil,this.travelLandedAt+320);
     }else if(performance.now()>this.gateDeadline){
-      slime.inputLock=false;this.gateDeadline=0;this.landing=undefined;this.landingHold=undefined;
-      this.syncSea(slime.position[0],slime.position[2]);toast('锚点还没载入好，可以再试一次',3200);
+      this.deps.ctx.pipeline?.setTravelWarmup?.(false);
+      slime.inputLock=false;this.gateDeadline=0;this.landing=undefined;this.landingHold=undefined;this.travelLandedAt=0;
+      this.syncSea(slime.position[0],slime.position[2]);
+      travelLoading.hideImmediate();
+      toast(tx(L('锚点还没载入好，可以再试一次','Beacon did not finish loading. Please try again.')),3200);
     }
   }
-  private arriveAtQuay(){
+  private arriveAtQuay(dt:number){
     const {slime,toast}=this.deps,m=this.destination,[x,y,z]=m?toWorld(m,m.arrival[0],m.arrival[1],m.arrival[2]):gateArrivals.island;
+    const islandId=m?m.id:'cangque';
+    if(this.travelYieldFrames>0){this.travelYieldFrames--;travelLoading.advance(dt,0.2);return;}
+    if(this.travelLandedAt){
+      if(this.warmSettled(islandId,x,z,dt)){
+        this.deps.ctx.pipeline?.setTravelWarmup?.(false);
+        slime.inputLock=false;this.gateDeadline=0;this.landingHold=undefined;this.travelLandedAt=0;
+        travelLoading.hide(true);
+        toast(m?m.name+' · '+m.port+'　沿台阶进城，身旁的凝露港门可回家':'沧阙岛 · 南港码头　沿石道向北进城，身旁的凝露港门可回家',4200);
+      }
+      return;
+    }
+    const q=this.deps.ctx.U?.uGrassDensity?.value??1;
     this.syncSea(x,z);
+    const sceneLoaded=this.islands.sceneReady(islandId,x,z,q);
+    const loadPct=this.islands.loadingProgress(islandId);
+    travelLoading.setProgress(0.16+loadPct*0.58);
     const floor=slime.world.support(x,z,y+.25,true,true);
-    if(floor!==null && Math.abs(floor-y)<.15 && (m?this.islands.outer.find(i=>i.map===m)?.readyAt(x,z):this.islands.cangque?.hasTerrain)){
+    if(sceneLoaded&&floor!==null && Math.abs(floor-y)<.15){
       slime.teleport([x,(slime.world.support(x,z,y+.25,true)??floor)+.08,z]);slime.yaw=m?(m.id==='four-harbors'?Math.PI/2:m.yaw):0;
-      slime.swimming=slime.submerged=slime.inputLock=false;this.gateDeadline=0;
-      toast(m?m.name+' · '+m.port+'　沿台阶进城，身旁的凝露港门可回家':'沧阙岛 · 南港码头　沿石道向北进城，身旁的凝露港门可回家',4200);
+      slime.swimming=slime.submerged=false;
+      this.travelLandedAt=performance.now();
+      this.travelWarmFrames=0;
+      this.travelSteadyFrames=0;
+      travelLoading.setStage(tx(L('正在编译着色器与预热画面…','Compiling shaders and warming up the scene…')));
+      travelLoading.setProgress(0.76);
+      this.deps.ctx.pipeline?.prepareScenePrograms?.();
+      this.travelMinUntil=Math.max(this.travelMinUntil,this.travelLandedAt+320);
     }else if(performance.now()>this.gateDeadline){
-      slime.inputLock=false;this.gateDeadline=0;
-      this.syncSea(slime.position[0],slime.position[2]);toast('码头未能载入，可再次使用航图或传送门',3200);
+      this.deps.ctx.pipeline?.setTravelWarmup?.(false);
+      slime.inputLock=false;this.gateDeadline=0;this.landingHold=undefined;this.travelLandedAt=0;
+      this.syncSea(slime.position[0],slime.position[2]);
+      travelLoading.hideImmediate();
+      toast(tx(L('码头未能载入，可再次使用航图或传送门','Quay did not finish loading. Try the sea chart or gate again.')),3200);
     }
   }
   private normalCamera() {
@@ -916,14 +1077,14 @@ export class OceanAdventure {
     this.ecology.update(t,dt,playing&&!this.gateDeadline&&!this.controls.helpOpen?slime.position:null,
       this.deps.ctx.U?.uGrassDensity?.value??1,!slime.inputLock||this.onBoard);
     if (!playing) {
-      if(this.gateDeadline||this.landing){this.gateDeadline=0;this.landing=undefined;this.landingHold=undefined;slime.inputLock=false;}
+      if(this.gateDeadline||this.landing){this.gateDeadline=0;this.travelYieldFrames=0;this.travelLandedAt=0;this.travelWarmFrames=0;this.travelSteadyFrames=0;this.landing=undefined;this.landingHold=undefined;slime.inputLock=false;this.deps.ctx.pipeline?.setTravelWarmup?.(false);travelLoading.hideImmediate();}
       this.berthBeacon.visible = false;
       this.controls.hide();
       this.keys.clear();
       return;
     }
     this.flight.parkNear(slime.position[0],slime.position[2]);
-    if(this.gateDeadline){this.landing?this.finishLanding():this.arriveAtQuay();return;}
+    if(this.gateDeadline){this.landing?this.finishLanding(dt):this.arriveAtQuay(dt);return;}
     if (this.controls.helpOpen) return;
     const [px, py, pz] = slime.position,
       bed = this.bed(px, pz),
@@ -954,7 +1115,7 @@ export class OceanAdventure {
       this.syncSea(onDeck ? run.x : px, onDeck ? run.z : pz);
       inWater = !onDeck && this.atWater();
       if (!onDeck) this.resolveHullContact(inWater);
-      document.body.classList.toggle('sailing-voyage', onDeck || inWater);
+      document.body.classList.toggle('sailing-voyage', onDeck);
       run.reload[0]=Math.max(0,run.reload[0]-dt);
       run.reload[1]=Math.max(0,run.reload[1]-dt);
       if (this.onBoard) {
@@ -1040,25 +1201,23 @@ export class OceanAdventure {
       this.controls.hide();
       return;
     }
+    const waterNav=(zone:string,depth?:number)=>{
+      const course=(name:string,x:number,z:number)=>({name,bearing:formatCompassBearing(px,pz,slime.yaw+Math.PI,x,z)});
+      const routes=[course('返港',berth.x,berth.z),...this.islandTargets.map(t=>course(t.label,t.x,t.z))];
+      if(run)routes.unshift(course('回船梯',run.x,run.z));
+      return {zone,depth,routes};
+    };
     if (this.mode === 'diving') {
       this.updateDivingControl(t, dt, bed, surface);
       if (this.mode !== 'diving') { this.controls.hide(); return; }
       const acts = ['KeyA', 'KeyW', 'KeyS', 'KeyD', 'Space', 'KeyC'];
       if (this.currentDepth < 2.2) acts.push('surface');
-      this.controls.show(
-        marineZoneForDepth(this.currentDepth).label + ' · 深度 ' + this.currentDepth.toFixed(1) + 'm',
-        acts,
-      );
+      this.controls.showWater(waterNav(marineZoneForDepth(this.currentDepth).label,this.currentDepth),acts);
       return;
     }
     if (this.nearBoat(inWater)) {
-      this.controls.show('史莱姆号 · 舷侧船梯', [
-        'board',
-        ...(this.canDiveFree ? ['dive'] : []),
-        'KeyA',
-        'KeyW',
-        'KeyS',
-        'KeyD',
+      this.controls.showWater(waterNav('史莱姆号 · 舷侧船梯'),[
+        'board',...(this.canDiveFree&&!run?.enemy?['dive']:[]),'KeyA','KeyW','KeyS','KeyD',
       ]);
       return;
     }
@@ -1085,13 +1244,9 @@ export class OceanAdventure {
     }
     if (run ? inWater : this.canDiveFree && this.atWater()) {
       const ids = run ? ['KeyA', 'KeyW', 'KeyS', 'KeyD', 'map'] : ['map'];
-      if (this.canDiveFree) ids.push('dive');
+      if (this.canDiveFree&&!run?.enemy) ids.push('dive');
       if (!run && this.inDeepWater) ids.push('summon');
-      const waterYaw = slime.yaw + Math.PI;
-      const waterNav = run
-        ? '回船梯 ' + formatCompassBearing(px, pz, waterYaw, run.x, run.z).label + ' ｜ ' + this.compassSummary(px, pz, waterYaw, false)
-        : '开放海域 · 可自由下潜 ｜ ' + this.compassSummary(px, pz, waterYaw);
-      this.controls.show(waterNav, ids);
+      this.controls.showWater(waterNav('开放海域'),ids);
       return;
     }
     this.controls.hide();

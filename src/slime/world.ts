@@ -1,5 +1,5 @@
 import {snowAt,type SnowField} from '../world/snow/field';
-import {Box,Vec,clamp} from './types';
+import {Box,Vec,clamp,type Ladder} from './types';
 import {WaterPatch} from './water-mask';
 import {TriangleWorld} from './mesh-collision';
 import {HeightAtlas,HeightField,HeightFieldData} from './height-field';
@@ -23,11 +23,11 @@ export function inSurfaceFootprint(f:SurfaceFootprint,x:number,z:number){
  const [left0,left1,right0,right1]=f.edges;
  return x>=left0+(left1-left0)*t && x<=right0+(right1-right0)*t;
 }
-export interface GroundSurface extends SurfaceFootprint {height:number;slope?:[number,number];grid?:{width:number;height:number;values:number[]}}
+export interface GroundSurface extends SurfaceFootprint {height:number;slope?:[number,number];grid?:{width:number;height:number;values:number[];triangles?:boolean}}
 /** Open water the body floats on: XZ rectangle, surface height, and how deep the jelly sits in it. */
 export interface FluidVolume extends SurfaceFootprint {level:number;sink?:number;circle?:boolean}
 export interface WorldDefinition {snow?:SnowField;magicFloor?:MagicFloor;indexBoxes?:boolean;boxes:Box[];surfaces:GroundSurface[];triangles?:number[];height?:HeightFieldData;heights?:HeightFieldData[];water?:WaterPatch[];fluids?:FluidVolume[];bounds?:{min:Vec;max:Vec}}
-export interface CollisionWorld {refreshBoxes:()=>void;definition:WorldDefinition;boxes:Box[];terrain:(x:number,z:number)=>number|null;support:(x:number,z:number,footY?:number,ignoreFluid?:boolean,bare?:boolean)=>number|null;projectPoint:(p:Vec,r:number,ignoreFluid?:boolean)=>void;moveCapsule:(p:Vec,d:Vec,r?:number,height?:number)=>{position:Vec;squeezed:boolean};cast:(a:Vec,b:Vec,r?:number,camera?:boolean)=>{point:Vec;t:number}|null;fluid:(x:number,z:number)=>number|null;
+export interface CollisionWorld {ladders?:Ladder[];refreshBoxes:()=>void;definition:WorldDefinition;boxes:Box[];terrain:(x:number,z:number)=>number|null;support:(x:number,z:number,footY?:number,ignoreFluid?:boolean,bare?:boolean)=>number|null;projectPoint:(p:Vec,r:number,ignoreFluid?:boolean)=>void;moveCapsule:(p:Vec,d:Vec,r?:number,height?:number)=>{position:Vec;squeezed:boolean};cast:(a:Vec,b:Vec,r?:number,camera?:boolean)=>{point:Vec;t:number}|null;fluid:(x:number,z:number)=>number|null;
  /** First climbable wall from p along a horizontal direction: contact point at p's height, outward normal (XZ), wall top. */
  wall:(p:Vec,dir:[number,number],reach:number)=>WallHit|null}
 export interface WallHit {point:Vec;normal:Vec;top:number;distance:number}
@@ -37,6 +37,7 @@ export function createWorld(definition:WorldDefinition):CollisionWorld {
  // so particle/surface collision runs with zero Math.cos/sin and zero tuple allocations per query.
  interface CachedBox{b:Box;cx:number;cz:number;cos:number;sin:number;x0:number;x1:number;z0:number;z1:number;hasYaw:boolean}
  const cachedBoxes:CachedBox[]=[];
+ const ladders:Ladder[]=[];
  const grid=new Map<number,Map<number,CachedBox[]>>(),empty:CachedBox[]=[];
  function makeCached(b:Box):CachedBox{
   const cx=(b.min[0]+b.max[0])*.5,cz=(b.min[2]+b.max[2])*.5;
@@ -48,8 +49,10 @@ export function createWorld(definition:WorldDefinition):CollisionWorld {
  }
  function refreshBoxes(){
   cachedBoxes.length=0;
+  ladders.length=0;
   grid.clear();
   for(const box of boxes){
+   if(box.ladder)ladders.push(box.ladder);
    const cb=makeCached(box);
    cachedBoxes.push(cb);
    if(!definition.indexBoxes)continue;
@@ -68,7 +71,23 @@ export function createWorld(definition:WorldDefinition):CollisionWorld {
  const offset=(x:number,z:number)=>pitOffset(definition.magicFloor,x,z);
  const column=(x:number,z:number)=>(hf?.raw(x,z)??-1e4)+offset(x,z);
  const wall=(x:number,z:number,y:number,r:number)=>{if(!hf)return false;if(column(x,z)>y+STEP)return true;for(const [dx,dz] of DIRS)if(column(x+dx*r,z+dz*r)>y+STEP)return true;return false};
- function terrain(x:number,z:number):number|null {let result:number|null=null;for(const s of definition.surfaces){if(!inSurfaceFootprint(s,x,z))continue;let y=s.height+(x-s.min[0])*(s.slope?.[0]??0)+(z-s.min[1])*(s.slope?.[1]??0);if(s.grid){const g=s.grid,gx=(x-s.min[0])/(s.max[0]-s.min[0])*(g.width-1),gz=(z-s.min[1])/(s.max[1]-s.min[1])*(g.height-1),ix=Math.min(g.width-2,Math.floor(gx)),iz=Math.min(g.height-2,Math.floor(gz)),tx=gx-ix,tz=gz-iz;const at=(a:number,b:number)=>g.values[a+b*g.width];y+=(at(ix,iz)*(1-tx)+at(ix+1,iz)*tx)*(1-tz)+(at(ix,iz+1)*(1-tx)+at(ix+1,iz+1)*tx)*tz;}result=y;}return result===null?null:result+offset(x,z);}
+ function terrain(x:number,z:number):number|null {
+   let result:number|null=null;
+   for(const s of definition.surfaces){
+     if(!inSurfaceFootprint(s,x,z))continue;
+     let y=s.height+(x-s.min[0])*(s.slope?.[0]??0)+(z-s.min[1])*(s.slope?.[1]??0);
+     if(s.grid){
+       const g=s.grid,gx=(x-s.min[0])/(s.max[0]-s.min[0])*(g.width-1),gz=(z-s.min[1])/(s.max[1]-s.min[1])*(g.height-1);
+       const ix=Math.min(g.width-2,Math.floor(gx)),iz=Math.min(g.height-2,Math.floor(gz)),tx=gx-ix,tz=gz-iz;
+       const i=ix+iz*g.width,a=g.values[i],b=g.values[i+1],c=g.values[i+g.width],d=g.values[i+g.width+1];
+       // Match the diagonal used by the rendered PlaneGeometry on native land.
+       if(g.triangles)y+=tx+tz<=1?a*(1-tx-tz)+b*tx+c*tz:d*(tx+tz-1)+b*(1-tz)+c*(1-tx);
+       else y+=(a*(1-tx)+b*tx)*(1-tz)+(c*(1-tx)+d*tx)*tz;
+     }
+     result=y;
+   }
+   return result===null?null:result+offset(x,z);
+ }
 function inFluid(f:FluidVolume,x:number,z:number){
  if(!inSurfaceFootprint(f,x,z))return false;
  if(!f.circle)return true;
@@ -200,6 +219,6 @@ function wallHit(p:Vec,dir:[number,number],reach:number):WallHit|null{
  }
  return best;
 }
-return {refreshBoxes,definition,boxes,terrain,support,projectPoint,moveCapsule,cast,fluid,wall:wallHit};
+return {refreshBoxes,definition,boxes,ladders,terrain,support,projectPoint,moveCapsule,cast,fluid,wall:wallHit};
 }
 export const flatWorld=createWorld({boxes:[],surfaces:[{min:[-100,-100],max:[100,100],height:0}]});

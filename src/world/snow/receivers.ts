@@ -17,7 +17,7 @@ function exposedTerrain(triangles?:number[]){
     if(!omit.has(i))for(let k=i;k<i+9;k++)out.push(triangles[k]);
   return out;
 }
-export const walkMesh=/^(?:creek-stone-bridge|pier-deck-planks|terrace-stairs|park-stairs-stone|park-start-slab|drying-yard|cabin-doorstep|treehouse-platform|fishing-pier-deck|walkway-planks)$/;
+export const walkMesh=/^(?:creek-stone-bridge|pier-deck-planks|terrace-stairs|park-stairs-stone|drying-yard|cabin-doorstep|treehouse-platform|fishing-pier-deck|walkway-planks)$/;
 const groundPart=/(?:^|[-_:])(?:bridge|floor|deck|planks|stair[s]?|step[s]?|paving|road|path|quay|pier|platform|landing)(?:-?\d+)?$/;
 const roof=/(?:^|[-_:])roof(?:-top)?(?:$|-)/;
 function receives(b:Box){

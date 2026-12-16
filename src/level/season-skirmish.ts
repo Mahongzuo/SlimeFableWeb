@@ -1,3 +1,5 @@
+import {decorateTools} from '../ui/action-art';
+import '../ui/action.css';
 import {bindHelpHint,readingHelp} from './help-state';
 // 五日实体接应场。分身以真实粒子落点确认，玩家从场内进入对应史事的独立收尾。
 import './january-skirmish.css';
@@ -29,14 +31,14 @@ ui.innerHTML=`<header><div><small></small><h1></h1></div><button data-do="home">
 <aside hidden><strong></strong><p></p><div class="relay-meter"><i></i></div><small></small></aside>
 <nav hidden><div class="js-pad"><button data-key="KeyW">↑</button><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div class="relay-tools">
 <button data-do="aim">选环 Q</button><button data-do="fire">投分身 G</button><button data-do="recall">回收 X</button><button data-do="jump">跳跃</button>${newyear&&newyear.day>='0109'?'<button data-key="KeyC">按住摊开</button>':''}<button data-do="retry">回到本段</button><button data-do="pause">暂停</button></div></nav>`;
-document.body.append(ui);
+document.body.append(ui);decorateTools(ui.querySelector('nav')!);
 const find=<E extends HTMLElement=HTMLElement>(q:string)=>ui.querySelector<E>(q)!;
 const btn=(k:string)=>find<HTMLButtonElement>('[data-do="'+k+'"]');
 find('header small').textContent=spec.year+'　·　'+spec.day.slice(0,2)+' 月 '+spec.day.slice(2)+' 日';
 find('h1').textContent=course.spec.name;find('h2').textContent=spec.title;find('article p').textContent=spec.fact;
 const instructions=find('.js-instructions');instructions.textContent=course.spec.lesson+' 移动用方向键或 WASD；选环后投分身，也可轻点地上的亮环。';
 exhibit.preview(find('article'));
-const spawn:Vec=[0,0,6.25],actor=new SlimeCharacter(stage,{world:art.world,spawn,input:false,ui:false,battleTargets:[],onReady(){if(phase==='intro')act('start');else{btn('start').disabled=false;btn('start').textContent='继续';}}}).attach();
+const spawn:Vec=[0,0,6.25],actor=new SlimeCharacter(stage,{world:art.world,spawn,input:false,ui:false,battleTargets:[],onFire:()=>audio.playCloneFire(actor.element),onReady(){if(phase==='intro')act('start');else{btn('start').disabled=false;btn('start').textContent='继续';}}}).attach();
 applyLevelQuality(stage,actor,new Save().data.quality);
 let lastBeat=0;
 let phase:'intro'|'play'|'pause'|'finale'|'done'='intro',aim=0,time=0,end=0,hitTime=-8,hits=0,view='play',previousHud='';
@@ -68,7 +70,7 @@ function act(k:string){
  if(k==='fire'){
    select();if(aim<0)return;
    if((actor.latest?.shots.length??0)>=5){course.hint='先回收已完成任务的分身。';feedbackEnd=time+2;return;}
-   if(course.cast(aim,actor.position)){actor.launch([...course.pads[aim]]);actor.setMood('Spit',.3);audio.playCloneFire(actor.element);}
+   if(course.cast(aim,actor.position)){actor.launch([...course.pads[aim]]);actor.setMood('Spit',.3);}
    feedbackEnd=time+2.4;
  }
 }
@@ -207,5 +209,5 @@ function step(delta:number){
  frameCamera();art.animate(time,aim,end);if(course.spec.kind==='crossing')art.syncCars(syncCar);stage.render(dt,actor);
 }
 function syncCar(i:number){actor.syncBox(i);}
-stage.renderer.setAnimationLoop(()=>step(clock.getDelta()));
+stage.setAnimationLoop(()=>step(clock.getDelta()));
 (window as any).__slime=actor;(window as any).__level={spec,course,stage,step,done:course.done,lanes:course.lanes,get phase(){return phase;},get finalSeconds(){return end;},get hits(){return hits;},get aim(){return aim;},setView(v:'play'|'low'|'far'){view=v;}};

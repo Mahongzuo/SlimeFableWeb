@@ -147,7 +147,7 @@ export function createStrokes(scene, ground = null) {
       A.copy(s.at); B.set(s.at.x + Math.cos(a) * far, s.at.y, s.at.z + Math.sin(a) * far);
       const run = strand(9, { w: [0.1, 0.04], p: [0.85, 0], thin: 0.007 });
       jag(run.pts, A, B, 3, far * 0.2, r, r, 0, 0);
-      for (let i = 0; i < 9; i++) run.pts[i * 3 + 1] = (ground ? ground(run.pts[i * 3], run.pts[i * 3 + 2]) : s.at.y) + 0.07 + 0.1 * r();
+      for (let i = 0; i < 9; i++) run.pts[i * 3 + 1] = (ground && !s.airborne ? ground(run.pts[i * 3], run.pts[i * 3 + 2]) : s.at.y) + 0.07 + 0.1 * r();
       s.strands.push(run);
     }
   }
@@ -197,8 +197,8 @@ export function createStrokes(scene, ground = null) {
       crawlOver(s); all.push(s);
     },
     /** It runs out along the ground from a place. */
-    earth(at, colour, { far = 1.5, lasts = 0.3, many = 5 } = {}) {
-      const s = { kind: 'earth', at: at.clone(), colour, far, lasts, many, seed: 1 + Math.floor(Math.random() * 1e6), t: 0, struck: 0, every: 0.06, strands: [] };
+    earth(at, colour, { far = 1.5, lasts = 0.3, many = 5, airborne = false } = {}) {
+      const s = { kind: 'earth', at: at.clone(), colour, far, lasts, many, airborne, seed: 1 + Math.floor(Math.random() * 1e6), t: 0, struck: 0, every: 0.06, strands: [] };
       earth(s); all.push(s);
     },
     update(dt) {

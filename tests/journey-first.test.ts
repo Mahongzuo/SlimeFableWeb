@@ -20,7 +20,12 @@ test('18 native trials, free burst at zero energy, repeat cost and cooldown, no 
   const hud=runtime.snapshot(id).skills.find(v=>v.slot===key)!;
   assert.equal(hud.ready,true);assert.equal(hud.energyCost,0);
   const def=runtime.cast(id,key)!;assert.equal(def.slot,key);
-  assert.equal(runtime.getCooldown(id,key),0);assert.equal(runtime.energy,0);
+  assert.equal(hud.trial,key==='Q');
+  assert.equal(runtime.getCooldown(id,key),def.cooldown);
+  assert.equal(runtime.energy,key==='Q'?0:def.energyGain*.5);
+  assert.equal(runtime.cast(id,key),null);
+  runtime.step(def.cooldown);
+  runtime.energy=0;
   if(key==='Q')assert.equal(runtime.cast(id,key),null);
   runtime.energy=100;
   assert.equal(runtime.cast(id,key),def);

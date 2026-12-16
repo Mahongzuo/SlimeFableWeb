@@ -3,6 +3,9 @@ import {resolveElementReaction, type ReactionResult, type SkillDef, type SkillSl
 import {Pose,Vec,clamp,idlePose,smooth} from './types';
 type DamageKind='primary'|SkillSlot|'clone';
 export interface CombatTarget {
+ /** Horizontal size for effects on larger field creatures. Does not change hit tests. */
+ visualRadius?:number;
+ onPressure?:(amount:number,direction:Vec,launch:boolean)=>void;
  /** Optional encounter tuning. Use the element that launched the hit, even after switching. */
  damageByElement?:readonly Record<Exclude<DamageKind,'clone'>,number>[];
  id:number;name?:string;position:Vec;health:number;maxHealth:number;hitFlash:number;hits:number;respawnAt:number;lastElement:number;aura:number|null;auraUntil:number;recoil?:{direction:Vec;strength:number}}
@@ -31,10 +34,11 @@ export function stopAtMeleeTarget(move:Vec, origin:Vec, target:Vec) {
 export class Combat {
  index=-1;age=0;active=false;private queued?:{element:number;forward:Vec};idle=0;element=DEFAULT_ELEMENT;direction:Vec=[0,0,-1];hitTargets=new Set<number>();areaDispatched=false;totalHits=0;lastName='';
  targets:CombatTarget[];
+ ownsCounter=false;
  nextHitMultiplier?:(target:CombatTarget)=>number;
  attackOrigin?:()=>Vec;
  swingHold=0;
- resolveDefense?:(target:CombatTarget,damage:number,unreacted:number,direction:Vec)=>HitVerdict|false|undefined;
+ resolveDefense?:(target:CombatTarget,damage:number,unreacted:number,direction:Vec,pressure?:number)=>HitVerdict|false|undefined;
  nextSwingDirection?:(element:number)=>Vec|undefined;
  onSwingStart?:(ev:SwingStartEvent)=>void;
  onSwingArea?:(ev:SwingAreaEvent,damage:number)=>void;
@@ -43,19 +47,20 @@ export class Combat {
 
  reset(){this.active=false;this.clearQueuedAttack();this.index=-1;this.age=0;this.idle=0;this.areaDispatched=false;for(const t of this.targets){t.health=t.maxHealth;t.hitFlash=0;t.respawnAt=0;t.hits=0;t.aura=null;t.auraUntil=0}this.totalHits=0}
  /** Applies damage + elemental aura + 11 UE elemental reactions to a single target. */
- applyHitToTarget(t:CombatTarget,baseDamage:number,element:number,time:number,onHit:TargetHitCallback,from?:Vec,kind:DamageKind='primary'){
+ applyHitToTarget(t:CombatTarget,baseDamage:number,element:number,time:number,onHit:TargetHitCallback,from?:Vec,kind:DamageKind='primary',technique?:import('./resonance').Technique){
   if(t.health<=0)return false;
   if(kind!=='clone')baseDamage*=t.damageByElement?.[element]?.[kind]??1;
   const curAura=t.aura!==null&&time<=t.auraUntil?t.aura:null;
   let reaction=resolveElementReaction(curAura,element);
   const reacted=reaction?baseDamage*reaction.multiplier+reaction.extraDamage:baseDamage;
-  const multiplier=this.nextHitMultiplier?.(t)??1;
+  const bonus=this.nextHitMultiplier?.(t)??1;
+  const multiplier=technique==='counter'&&!this.ownsCounter?1.35*bonus:bonus;
   const totalDmg=Math.round(reacted*multiplier);
   let origin=from;
   if(!origin||Math.hypot(origin[0]-t.position[0],origin[2]-t.position[2])<.02)origin=this.attackOrigin?.();
   const dx=t.position[0]-(origin?.[0]??t.position[0]),dz=t.position[2]-(origin?.[2]??t.position[2]);
   const len=Math.hypot(dx,dz)||1,direction:Vec=[dx/len,0,dz/len];
-  const verdict=this.resolveDefense?.(t,totalDmg,Math.round(baseDamage*multiplier),direction);
+  const verdict=this.resolveDefense?.(t,totalDmg,Math.round(baseDamage*multiplier),direction,technique==='plunge'?1.6:1);
   if(verdict===false)return false;
   const result:ResolvedContact={kind:'hit',damage:totalDmg,...verdict,direction};
   if(result.kind==='block')reaction=null;
@@ -71,12 +76,12 @@ export class Combat {
   return true;
  }
  /** Hits all living targets within a spherical radius (used by E / R / Q ARPG skills). */
- hitTargetsInRadius(center:Vec,radius:number,element:number,damage:number,time:number,onHit:TargetHitCallback,respectCover=false,kind:DamageKind='primary'):number{
+ hitTargetsInRadius(center:Vec,radius:number,element:number,damage:number,time:number,onHit:TargetHitCallback,respectCover=false,kind:DamageKind='primary',accept?:(target:CombatTarget)=>boolean):number{
   let count=0;
   for(const t of this.targets){
    if(t.health<=0)continue;
    const d=Math.hypot(t.position[0]-center[0],t.position[2]-center[2]);
-   if(d<=radius+.45&&Math.abs(t.position[1]-center[1])<2.4&&(!respectCover||!this.blocked(center,t.position))){
+   if(d<=radius+.45&&Math.abs(t.position[1]-center[1])<2.4&&(!respectCover||!this.blocked(center,t.position))&&(!accept||accept(t))){
     if(this.applyHitToTarget(t,damage,element,time,onHit,center,kind))count++;
    }
   }

@@ -362,6 +362,27 @@ export class VoyageIslands {
     if(changed)this.syncBoxes();
     return changed;
   }
+  sceneReady(islandId:string,x:number,z:number,q:number){
+    if(islandId==='home')return true;
+    if(islandId==='cangque'){
+      if(!this.cangque)return false;
+      this.cangque.flushImmediate(x,z,q);
+      if(this.cangque.update(x,z,q))this.syncBoxes();
+      return this.cangque.sceneReady(x,z);
+    }
+    const site=this.outer.find(i=>i.map.id===islandId);
+    if(!site)return false;
+    if(site instanceof OuterIsland){
+      site.flushImmediate(x,z,q);
+      if(site.update(x,z,q))this.syncBoxes();
+    }
+    return site.sceneReady(x,z);
+  }
+  loadingProgress(islandId:string){
+    if(islandId==='home')return 1;
+    if(islandId==='cangque')return this.cangque?.loadingProgress()??0.1;
+    return this.outer.find(i=>i.map.id===islandId)?.loadingProgress()??0.1;
+  }
   readonly magicSite={
     bed:(x:number,z:number)=>this.siteBed(x,z),
     plantsNear:(x:number,z:number,r:number)=>this.importedAt(x,z)?.plantsNear(x,z,r)??[],

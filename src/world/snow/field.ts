@@ -4,6 +4,8 @@ import type { Deposit } from '../../slime/contact';
 // Matches the diagonal used by the visible triangle mesh. Coordinates in metres.
 export const SIZE=3, BASE=12, FINE=60;
 export type Tile={x:number;z:number;floor:Float32Array;depth:Float32Array;pressure?:Int8Array};
+// Render-only samples stay on the main thread when sending pressure to the worker.
+export const landShading=new WeakMap<Tile,{land:Uint8Array;nx:Float32Array;nz:Float32Array}>();
 export type SnowField={cover:number;tiles:Map<number,Tile>};
 export type SnowDelta={cover:number;set:Tile[];remove:number[];reset:boolean};
 export const key=(i:number,j:number)=>i+65536*j;
@@ -16,7 +18,7 @@ export function applyDelta(old:SnowField|undefined,d:SnowDelta){
   for(const tile of d.set)field.tiles.set(key(tile.x,tile.z),tile);
   return field;
 }
-export function interpolate(a:Float32Array|Int8Array,n:number,x:number,z:number){
+export function interpolate(a:Float32Array|Int8Array|Uint8Array,n:number,x:number,z:number){
   const u=clamp(x)*n,v=clamp(z)*n,i=Math.min(n-1,Math.floor(u)),j=Math.min(n-1,Math.floor(v));
   const k=i+j*(n+1),dx=u-i,dz=v-j;
   return dx+dz<=1?a[k]*(1-dx-dz)+a[k+1]*dx+a[k+n+1]*dz:
@@ -82,4 +84,22 @@ export function sweep(prev:Deposit|undefined,d:Deposit,impact:number,turn:number
   if(prev&&(Math.hypot(dx,dz)>2.4||Math.abs(prev.center[1]-y)>.46))dx=dz=0;
   const len=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(len/.075));
   for(let i=1;i<=n;i++)emit({x:x-dx*(1-i/n),z:z-dz*(1-i/n),body:d,impact,turn,dx:dx/(len||1),dz:dz/(len||1)});
+}
+
+// An individual contact is smaller and shallower than the slime's continuous trail.
+export function pawPrint(tile:Tile,track:Track,x:number,z:number,dx:number,dz:number,r:number,time:number){
+  const scale=FINE/SIZE,cx=(x-tile.x*SIZE)*scale,cz=(z-tile.z*SIZE)*scale,reach=r*1.3*scale;
+  let changed=false;
+  for(let j=Math.max(0,Math.ceil(cz-reach));j<=Math.min(FINE,cz+reach);j++){
+    for(let i=Math.max(0,Math.ceil(cx-reach));i<=Math.min(FINE,cx+reach);i++){
+      const a=(i-cx)/(r*scale),b=(j-cz)/(r*scale);
+      const d2=((a*dx+b*dz)/1.3)**2+(a*dz-b*dx)**2;
+      if(d2>=1||interpolate(tile.depth,BASE,i/FINE,j/FINE)<.004)continue;
+      const k=i+j*(FINE+1),value=Math.round((12+230*r)*clamp(1-d2)**1.25);
+      if(value<=track.pressure[k])continue;
+      track.pressure[k]=track.peak[k]=value;track.last[k]=time;
+      track.expires=time+72;changed=true;
+    }
+  }
+  return changed;
 }

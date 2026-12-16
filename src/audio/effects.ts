@@ -1,3 +1,4 @@
+import {accent,bodyHit,type Accent} from './journal';
 import {playElementSound,warmElementSounds} from './element-audio';
 import {output,preferences} from './mix';
 import type {CombatCue} from '../slime/combat-impact';
@@ -8,6 +9,7 @@ type Rustle=[hz:number,seconds:number,level:number];
 interface Effect {hits?:Hit[]; rustle?:Rustle; gap:number}
 const cues={
   jump:{gap:.09},land:{gap:.18},splash:{gap:.20},dodge:{gap:.16},shot:{gap:.08},
+  updraft:{hits:[[240,540,.28,.09],[360,720,.24,.06,.05]],rustle:[1350,.36,.20],gap:.42},
   hull:{hits:[[118,86,.22,.12],[182,126,.16,.055,.05]],gap:3},
   cast:{rustle:[1550,.21,.22],gap:.3},
   combatBlock:{hits:[[1180,810,.095,.16],[1730,1380,.13,.065,.009]],rustle:[3200,.04,.12],gap:.065},
@@ -31,8 +33,12 @@ const cues={
   friend:{hits:[[330,338,.18,.14],[415,425,.18,.13,.12],[493,501,.25,.12,.23]],gap:.8},
 } satisfies Record<string,Effect>;
 export type Cue=keyof typeof cues;
+export function playAccent(key:Accent,level=1){
+  if(context)accent(context,output(context,'recorded'),key,level);
+}
 export function playCombatCue(cue:CombatCue) {
   if(!context||preferences.muted||!preferences.effects)return;
+  bodyHit(context,output(context,'recorded'),cue);
   if(playElementSound(context,output(context,'effects'),cue))return;
   const {weight,element,source}=cue;
   if(weight==='block'){playCue('combatBlock');return;}

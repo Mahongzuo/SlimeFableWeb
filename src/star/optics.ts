@@ -1,3 +1,4 @@
+import {mobile} from '../game/mobile';
 import * as T from 'three';
 import { GTAOPass } from '../home/render/gtao';
 import { ISLAND_FILMIC } from '../home/render/filmic';
@@ -642,7 +643,7 @@ export class PlanetOptics {
     const samples: number[] = Array.from(
       gl.getInternalformatParameter?.(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) ?? [],
     );
-    const cap = navigator.maxTouchPoints > 1 ? 2 : 4;
+    const cap = mobile?0:navigator.maxTouchPoints > 1 ? 2 : 4;
     const msaa = Math.max(0, ...samples.filter((n) => n <= cap));
 
     this.target = new T.WebGLRenderTarget(1, 1, { ...baseOpts, samples: msaa });
@@ -859,7 +860,7 @@ export class PlanetOptics {
     r.autoClear = true;
 
     // Pass 3: GTAO (skip on star chart where depth range is huge, keep on planet walk & landing)
-    const runAO = state.gtaoEnabled && !state.isChart;
+    const runAO = !mobile && state.gtaoEnabled && !state.isChart;
     if (runAO) {
       this.ao.render(r, camera, this.target.depthTexture, 1.35, 0.86);
     }
@@ -875,7 +876,7 @@ export class PlanetOptics {
     this.blitQuad(r, this.gaussMat, this.bloomA);
 
     // Pass 5: Dew Island Filmic / Ghibli split-tone & underwater optical pass
-    const wcWeight = getRenderStyle() === 'watercolor' ? 1 : 0;
+    const wcWeight = !mobile && getRenderStyle() === 'watercolor' ? 1 : 0;
     const gu = this.gradeMat.uniforms;
     gu.tAO.value = runAO ? this.ao.texture : this.dummyTex;
     gu.uUseAO.value = runAO ? 1 : 0;

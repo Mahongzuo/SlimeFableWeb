@@ -1,3 +1,4 @@
+import {mobile} from '../../game/mobile';
 import {StreamWarmup} from './stream-warmup';
 import {activeMagicScreen} from '../../magic/contracts';
 import * as THREE from 'three';
@@ -190,13 +191,13 @@ export class HomeRenderPipeline {
   gtaoEnabled = true;
   shaftsEnabled = true;
   painterlyTier: 0 | 1 | 2 = 2;
-  msaaSamples = 4;
+  msaaSamples = mobile?0:4;
   reflScale = 0.42;
   reflEvery = 1;
   time = 0;
   /** Current scene render scale; adjusted by the dynamic-resolution controller within [min, max]. */
   sceneScale = 1;
-  dynamicRes = {enabled: true, min: 0.7, max: 1};
+  dynamicRes = {enabled: !mobile, min: 0.7, max: 1};
 
   private size = new THREE.Vector2();
   private quadScene: THREE.Scene;
@@ -237,7 +238,7 @@ export class HomeRenderPipeline {
       antialias: false,
       powerPreference: 'high-performance',
     }));
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    r.setPixelRatio(mobile?.7:Math.min(window.devicePixelRatio || 1, 1.5));
     r.setSize(window.innerWidth, window.innerHeight);
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -668,13 +669,22 @@ export class HomeRenderPipeline {
     this.scene.traverse(o => {
       if (!(o as THREE.Mesh).isMesh) return;
       this.stream.observe(o as THREE.Mesh);
-      this.scanMirrorSkip(o as THREE.Mesh);
+      if(!mobile)this.scanMirrorSkip(o as THREE.Mesh);
       this.scanDetail(o as THREE.Mesh);
     });
     if (this.detailHidden.length < this.detail.length) {
       this.detailHidden = new Uint8Array(this.detail.length * 2);
       this.detailPx = new Float32Array(this.detail.length * 2);
     } else this.detailHidden.fill(0);
+  }
+
+  get streamBusy() {
+    return this.stream.busy;
+  }
+
+  setTravelWarmup(on: boolean) {
+    this.stream.boost = on;
+    if (on) this.refreshCullLists();
   }
 
   // Explicit boot/loading-screen preparation only. Streaming never recompiles the world.
@@ -1009,7 +1019,7 @@ export class HomeRenderPipeline {
 
     // 2. One shared mirror for the most prominent water plane
     this.cullDetail();
-    const level = this.pickMirrorLevel();
+    const level = mobile?null:this.pickMirrorLevel();
     const inPreserves=this.prepareGroves?.(this.camera,this.frustum,level,dt)??false;
     if (level === null) {
       w.uUsePlanar.value = 0;
@@ -1028,7 +1038,7 @@ export class HomeRenderPipeline {
       w.uUsePlanar.value = 1;
     }
 
-    const wcEnabled = getRenderStyle() === 'watercolor';
+    const wcEnabled = !mobile && getRenderStyle() === 'watercolor';
     setWatercolorMaterialWeight(wcEnabled ? this.params.watercolorGrade * (1 - islandLook) : 0);
 
     // 3. Main HDR pass; the first water draw captures the opaque copy mid-pass

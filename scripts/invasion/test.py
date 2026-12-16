@@ -70,7 +70,7 @@ with sync_playwright() as pw:
         if trial and place=='home':
             from trial import exercise
             exercise(p,out)
-        e("""()=>{window.winWave=()=>w.pack.units.filter(u=>w.arena.slime.combat.targets.includes(u.t)).forEach(u=>w.arena.slime.combat.applyHitToTarget(u.t,10000,1,w.arena.slime.elapsed,()=>{}));winWave()}""")
+        e("""()=>{window.winWave=()=>w.pack.units.filter(u=>(!u.major||w.phase==='boss')&&w.arena.slime.combat.targets.includes(u.t)).forEach(u=>w.arena.slime.combat.applyHitToTarget(u.t,10000,1,w.arena.slime.elapsed,()=>{}));winWave()}""")
         wait("w.phase==='boss'",timeout=6500)
         if dodge:
             from perfect import check

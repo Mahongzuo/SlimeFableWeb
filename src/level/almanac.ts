@@ -1,3 +1,6 @@
+import {setAction} from '../ui/action-art';
+import '../ui/action.css';
+import {mobile,mobileBudget} from '../game/mobile';
 import './almanac.css';
 import {seasonExhibit} from './season-entry';
 import {drawInstrument} from './almanac-instrument';
@@ -25,7 +28,7 @@ find('h1').textContent=spec.title;
 for(const d of Object.values(days).filter(d=>d.day.startsWith('11')).sort((a,b)=>a.day.localeCompare(b.day))){
  for(const c of d.chapters.filter(c=>c.status==='web')){const op=new Option('11/'+d.day.slice(2)+'　'+c.quest,c.id);select.add(op);}}
 select.value=id;select.onchange=()=>location.assign('./level.html?id='+select.value);
-const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!mobile});renderer.setPixelRatio(mobile?.7:Math.min(devicePixelRatio,1.6));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.setClearColor(0,0);const scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,.08,160);
 camera.layers.enable(1);
@@ -41,7 +44,7 @@ const slime=new SlimeCharacter({
 slime.forward=[0,0,1];
 const preset=applyLevelQuality({renderer,sun:art.sun},slime,save.data.quality);
 // The liquid samples the lit stage for refraction and its depth for occlusion.
-const backdrop=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:preset==='low'?0:2});
+const backdrop=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:mobile||preset==='low'?0:2});
 backdrop.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
 const screenScene=new T.Scene(),screenCamera=new T.Camera(),bufferSize=new T.Vector2();
 const copyBackdrop=new T.ShaderMaterial({
@@ -129,7 +132,8 @@ function home(){location.assign('./?from='+id+'&date='+day);}
 function pause(){if(state==='finale'||state==='done')return;paused=!paused;keys.clear();pressed=false;panel();}
 find('[data-pause]').onclick=pause;
 function leap(){if(state==='walk'&&jump===0)jump=1;}
-btn('弹跳',leap,find('.jump'));btn('摊开',()=>{spread=!spread;},find('.jump'));
+setAction(btn('弹跳',leap,find('.jump')),'jump','jump','Space','弹跳');
+setAction(btn('摊开',()=>{spread=!spread;},find('.jump')),'dodge','flat','C','摊开');
 function key(e:KeyboardEvent){
  if(e.target===select||e.ctrlKey||e.metaKey)return;
  if(e.code==='Escape'&&!e.repeat){pause();return;}if(paused)return;
@@ -208,6 +212,13 @@ function step(delta:number){
  renderer.setRenderTarget(null);renderer.render(screenScene,screenCamera);
  slime.render({color:backdrop.texture,depth:backdrop.depthTexture,time});
 }
-panel();const timer=new T.Clock();renderer.setAnimationLoop(()=>step(timer.getDelta()));
+panel();const timer=new T.Clock();let shadowFrame=0;
+renderer.setAnimationLoop((now:number)=>{
+ if(mobile){
+  if(!mobileBudget.due(now,()=>{renderer.setPixelRatio(mobileBudget.scale);resize()}))return;
+  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=shadowFrame++%4===0;
+ }
+ step(timer.getDelta());
+});
 (window as any).__slime=slime;
 (window as any).__level={spec,step,get state(){return state;},get station(){return station;},get value(){return value;},get goal(){return goal;},get stable(){return stable;},get velocity(){return velocity;}};

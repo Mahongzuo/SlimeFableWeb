@@ -1,3 +1,4 @@
+import {EncounterHud} from './encounter-hud';
 import * as T from 'three';
 import type {Vec} from '../slime/types';
 import {beijingDay} from '../life/clock';
@@ -27,6 +28,8 @@ export class InvasionDirector{
  distance=Infinity;
  selected=0;
  lastHUD='';
+ private meters=new EncounterHud();
+ private camera?:T.Camera;
  check=0;
  summonCd=0;
  used=false;
@@ -61,10 +64,10 @@ export class InvasionDirector{
  get book(){return journal(this.g.save.data.life)}
  get busy(){return this.phase!=='watch'}
  get fighting(){return this.phase==='scouts'||this.phase==='boss'}
- get canAct(){return !!this.pack&&(this.phase==='lost'||this.phase==='tame'||!this.busy&&this.distance<6)}
+ get canAct(){return !!this.pack&&!this.arena?.slime.swimming&&(this.phase==='lost'||this.phase==='tame'||!this.busy&&this.distance<6)}
  help(){
    if(this.dialog.open)return;
-   this.dialog.innerHTML='<h2>'+l('万灵入侵','Wild incursions')+'</h2><p>'+guide()+'</p><button>'+l('返回','Back')+'</button>';
+   this.dialog.innerHTML='<h2>'+l('万灵入侵','Wild incursions')+'</h2><p>'+guide()+'</p><p>'+l('水 Q 定住对手 2.5 秒，切元素也能攒 4 滴，时间到或再按水 Q 引爆。','Water Q stops a foe for 2.5 s. Build up to 4 drops across elements. Tap Water Q again to burst early.')+'</p><button>'+l('返回','Back')+'</button>';
    this.dialog.querySelector('button')!.onclick=()=>this.dialog.close();
    this.arena?.slime.keys.clear();this.arena?.slime.setMenuPointer('wild',true);this.dialog.showModal();
  }
@@ -116,11 +119,12 @@ export class InvasionDirector{
  }
  clearFight(){
    if(this.busy&&this.arena){
-     for(const u of this.pack?.units??[]){u.leave();u.death=false;u.t.health=u.t.maxHealth;u.t.position=[...u.home]}
+     for(const u of this.pack?.units??[])u.reset();
      this.arena.slime.battleAim=undefined;
      this.arena.forms.combat.stop();
    }
    if(this.pet&&this.busy){this.pet.step=0;this.pet.clearSpell();this.pet.cd=0}
+   this.meters.clear();this.hud.classList.remove('in-fight');this.lastHUD='';
    this.phase='watch';this.away=0;this.used=false;this.fallen=false;
  }
  act(){
@@ -146,8 +150,8 @@ export class InvasionDirector{
    this.phase='scouts';a.forms.combat.startWild();
    if(this.pet){this.pet.t.health=this.pet.t.maxHealth;this.pet.step=0;this.pet.cd=1;this.pet.clearSpell()}
    for(const [i,u] of this.pack.units.entries()){
-     u.cd=1.24+i*.31;u.t.aura=null;u.t.hitFlash=0;u.step=0;u.t.position=[...u.home];
-     if(i)u.join();
+     u.cd=[.18,.75,1.27][i];u.t.aura=null;u.t.hitFlash=0;u.step=0;
+     u.join();
    }
  }
  lose(){
@@ -157,7 +161,7 @@ export class InvasionDirector{
  toggle(){
    if(this.pet){this.recall();return}
    const a=this.arena,id=this.book.chosen;
-   if(!id||!a||this.fallen||this.g.state!=='play'||a.forms.busy)return;
+   if(!id||!a||a.slime.swimming||this.fallen||this.g.state!=='play'||a.forms.busy)return;
    const level=this.book.pages[id]?.level;if(!level)return;
    const pet=this.pet=new Unit(a,id,[...a.slime.position] as Vec,490+level*24,true);
    pet.cd=1.1;pet.actor.ready.then(()=>{if(this.pet===pet){pet.actor.growth(level);pet.actor.play('Call',false)}}).catch(()=>{if(this.pet===pet)this.recall()});
@@ -176,7 +180,7 @@ export class InvasionDirector{
      pet.fx.update(1-Math.max(0,pet.cd)/(pet.step<0?2.4:2.12));
      if(pet.cd<=0)pet.clearSpell();
    }
-   const target=this.fighting?this.pack?.units.find((u,i)=>u.t.health>0&&((i===0)===(this.phase==='boss'))):undefined;
+   const target=this.fighting?this.pack?.units.filter(u=>u.t.health>0).sort((u,v)=>gap(u.p,pet.p)-gap(v.p,pet.p))[0]:undefined;
    const goal:Vec=target?target.p:[s.position[0]-1.32,s.position[1],s.position[2]+.78];
    const d=gap(pet.p,goal);
    let motion=pet.actor.name||'Idle';
@@ -200,8 +204,9 @@ export class InvasionDirector{
  }
  frame(dt:number,place:string,forms:any,star?:any){
    const h=forms.host,s=h.slime;
+   this.camera=star?.f.t.camera??(this.g.atlas?.active?this.g.atlas.stage?.camera:undefined)??h.camera;
    if(this.owner!==forms||place!==this.place){this.reset();this.owner=forms;this.place=place;this.day='';this.root.name='wild';h.scene.add(this.root)}
-   if(this.g.state!=='play'||h.special()||forms.busy||s.swimming||this.g.atlas?.flying||this.g.atlas?.heli||this.g.atlas?.local?.builder.active||star?.f.ui.fish||star?.f.builder.busy){
+   if(this.g.state!=='play'||h.special()||forms.busy||this.g.atlas?.flying||this.g.atlas?.heli||this.g.atlas?.local?.builder.active||star?.f.ui.fish||star?.f.builder.busy){
      if(this.busy)this.clearFight();this.hud.hidden=true;this.root.visible=false;this.recall();return;
    }
    if(this.last&&gap(s.position,this.last)>9&&!star){this.clearFight();this.recall()}
@@ -263,7 +268,7 @@ export class InvasionDirector{
      if(!site)return;
      const normal=new T.Vector3(...site.n);
      const pos=star.local(star.f.g.point(normal,star.f.g.floor(normal)));
-     if(this.pack){const delta=pos.clone().sub(new T.Vector3(...a.center));for(const u of this.pack.units){u.home=new T.Vector3(...u.home).add(delta).toArray();u.t.position=new T.Vector3(...u.p).add(delta).toArray()}}
+     if(this.pack){const delta=pos.clone().sub(new T.Vector3(...a.center));for(const u of this.pack.units){u.translate(delta)}}
      a.center=pos.toArray();
    }
    this.distance=enabled&&(star||a.center.some(Boolean))?new T.Vector3(...a.center).distanceTo(new T.Vector3(...s.position)):Infinity;
@@ -291,37 +296,28 @@ export class InvasionDirector{
  battle(dt:number){
    const a=this.arena!,pack=this.pack!,s=a.slime;
    if(!this.busy){for(const u of pack.units)u.roam(dt);return}
-   if(!this.fighting){for(const u of pack.units)u.actor.tick(dt);return}
+   if(!this.fighting){for(const u of pack.units)if(!u.death)u.actor.tick(dt);return}
    this.seconds+=dt;
    this.away=this.distance>(this.island&&beach.some(b=>b===a.boss)?Math.min(13,this.island.r*.58):13)?this.away+dt:0;
-   if(this.away>2.5||a.forms.combat.hp<=0){this.lose();return}
+   if((this.away>2.5&&pack.units.some(u=>u.t.health>0))||a.forms.combat.hp<=0){this.lose();return}
    const [main,...small]=pack.units;
-   const live=this.phase==='boss'?[main]:small;
+   const live=pack.units;
    const closest=live.filter(u=>u.t.health>0).sort((u,v)=>gap(u.p,s.position)-gap(v.p,s.position))[0];
-   if(closest)s.battleAim={target:closest.t,hard:false,duel:true,denied:(t:string)=>s.toast(t)};
-   if(this.phase==='scouts')main.render(dt,'Alert');
-   else for(const u of small)u.actor.tick(dt);
-   for(const u of live)if(!s.magicFrozen?.(u.t)||!u.t.health)u.advance(dt,live,this.pet);
-   if(live.every(u=>!u.t.health)){
-     if(this.phase==='scouts'){this.phase='boss';main.join();main.cd=1}
-     else{this.phase='tame';s.battleAim=undefined}
+   if(closest)s.battleAim={target:closest.t,hard:false,duel:false,denied:(t:string)=>s.toast(t)};
+   for(const u of live)if(!u.t.health||!s.magicFrozen?.(u.t))u.advance(dt,live,this.pet);
+   if(!small.some(u=>u.t.health>0)&&main.t.health>0)this.phase='boss';
+   if(!live.some(u=>u.t.health>0)){
+     s.battleAim=undefined;
+     if(live.every(u=>u.downTime>=1.8))this.phase='tame';
    }
  }
  refresh(){
-   const a=this.arena!,pet=this.pet,id=this.book.chosen;
+   const a=this.arena!,pet=this.pet,id=a.slime.swimming&&!pet?undefined:this.book.chosen;
    const show=this.busy||this.canAct||!!id;
    this.hud.hidden=!show;if(!show)return;
    const button=(key:string,txt:string)=>'<button data-wild="'+key+'">'+txt+'</button>';
    const icon=(key:string)=>'<img width="28" height="28" alt="" src="/models/invasion/'+key+'.webp">';
    let msg='';
-   if(this.fighting){
-     const active=this.pack!.units.filter((_,i)=>(i===0)===(this.phase==='boss'));
-     msg=stars(a.boss)+' '+active.map(u=>name(u.id)+' '+Math.ceil(100*u.t.health/u.t.maxHealth)+'%').join(' · ');
-     if(a.forms.combat.perfectFeedback>0)msg+=' <strong class="wild-dodge">✦ '+l('完美闪避','Perfect dodge')+'</strong>';
-     if(this.pack!.units[0].phase==='chain')msg+=' · '+l('连招','Chain');
-     if(this.pack!.units[0].rage)msg+=' · '+l('狂暴','Enraged');
-     msg+='　'+(this.away?l('请回到战场','Return to battle'):this.pack!.cue)+'<br>♥ '+a.forms.combat.healthByElement.map(Math.ceil).join(' / ');
-   }
    if(this.canAct)msg+=button('go',icon(a.boss)+'F · '+(this.phase==='tame'?l('收服并结算','Tame & finish'):this.phase==='lost'?l('再战','Retry'):l('迎战入侵','Challenge')+' · '+name(a.boss)+' '+stars(a.boss)));
    const local=regionOf(a.boss),guest=guestOf(local);
    if(!this.busy&&this.canAct&&guest&&this.book.pages[local]?.days.includes(this.day)){
@@ -332,6 +328,12 @@ export class InvasionDirector{
    if(this.busy)msg+=button('quit',l('退出','Exit'));
    if(id&&!this.fallen)msg+=button('pet','Y · '+(pet?l('收回','Recall'):l('召唤','Call'))+' '+name(id));
    if(pet&&this.fighting)msg+=button('ult',icon(pet.id)+'✦ '+Math.ceil(pet.t.health)+' '+(this.petLevel<20?'Lv.20':this.used?'✓':l('终技','Ultimate')));
+   this.hud.classList.toggle('in-fight',this.fighting);
+   if(this.fighting&&this.pack&&this.camera){
+     this.meters.show(this.hud,this.pack,this.camera,this.seconds,this.away,msg);
+     this.lastHUD='';return;
+   }
+   this.meters.clear();
    if(this.lastHUD!==msg){this.hud.innerHTML=msg;this.lastHUD=msg}
  }
 }

@@ -1,3 +1,4 @@
+import {mobile,mobileBudget} from '../game/mobile';
 import {
   darkCreep, darkFieldRifts, darkRend, fireBreath, fireEruption, fireExplosion, fireball, rockFissure, rockFist, rockMeteor,
   waterDome, waterOrb, waterPrison, waterRing, windBoomerang, windTornado, type SkillHost,
@@ -638,7 +639,13 @@ export class SkillVfxSystem {
     this.kit.release(g);
   }
 
+  private particleBudget=0;
   private emit(o: ParticleSpawnOpts) {
+    if(mobile){
+      this.particleBudget+=mobileBudget.pressure?.28:.40;
+      if(this.particleBudget<1)return;
+      this.particleBudget-=1;
+    }
     const i = this.pCursor;
     this.pCursor = (this.pCursor + 1) % NIAGARA_MAX;
     this.pPos[i * 3] = o.x;

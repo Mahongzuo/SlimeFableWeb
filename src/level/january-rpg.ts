@@ -1,3 +1,9 @@
+import {levelBattle,levelAccent} from '../audio/journal';
+import {bindVital} from '../ui/vital';
+import {locale} from '../i18n/locale';
+import {feedback as showActionState} from '../ui/ink-feedback';
+import {setAction} from '../ui/action-art';
+import '../ui/action.css';
 import {bindHelpHint,readingHelp} from './help-state';
 import * as T from 'three';
 import {session} from './mode-session';
@@ -69,6 +75,9 @@ let started=false,paused=false,time=0,finale=0,closed=false,guardUntil=0,dashUnt
 let dashOrigin:Vec|null=null;
 let destination:Vec|null=null;
 const walking=['KeyW','KeyA','KeyS','KeyD'];
+const vitality=document.createElement('label');
+vitality.className='chapter-vital';vitality.hidden=true;
+vitality.innerHTML='<span></span><progress max="3"></progress>';ui.append(vitality);
 const panel=$('section'),startButton=$<HTMLButtonElement>('[data-start]');
 exhibit.preview(panel);
 const hintBody=$('aside p'),hintTitle=$('aside strong'),status=$('.jr-status');
@@ -76,9 +85,17 @@ const statusName=$('.jr-status b'),statusNumbers=$('.jr-status span'),meter=$<HT
 const choices=battle.rules.routes.join('　／　');
 let warmStart:Vec|null=null,warmCorner:Vec|null=null,slid=false,resetShotAt=0;
 function updatePanel(){
+  levelBattle(started&&!paused&&!winter&&!expedition&&battle.phase==='duel'?'fight':null);
   const modal=!started||battle.phase==='lost'||paused;
   panel.hidden=!modal;$('aside').hidden=modal;$('footer').hidden=modal||battle.phase==='curtain';
   status.hidden=modal||battle.phase!=='duel';
+  vitality.hidden=status.hidden||!!peaceful||!!expedition;
+  if(!vitality.hidden){
+    bindVital(vitality,actor.element);
+    vitality.querySelector('span')!.textContent=(locale()==='en'?'HP':'体力')+'　'+battle.health+' / 3';
+    vitality.querySelector('progress')!.value=battle.health;
+    vitality.classList.toggle('critical',battle.health<=1);
+  }
   if(modal){
     $('h2').textContent=!started?spec.title:paused?'暂停':'再试这一轮';
     const opening=config.opening??spec.fact;
@@ -97,7 +114,7 @@ function updatePanel(){
     phase==='finale'?'到远端的光圈按 F，亲手完成收尾。':'';
   if(phase==='duel'){
     statusName.textContent=battle.rules.boss+'　·　'+battle.rules.routes[battle.route===-1?0:1];
-    statusNumbers.textContent='体力 '+battle.health+'/3　　'+Math.min(battle.round,battle.rules.rounds)+' / '+battle.rules.rounds;
+    statusNumbers.textContent=(vitality.hidden?'体力 '+battle.health+'/3　　':'')+Math.min(battle.round,battle.rules.rounds)+' / '+battle.rules.rounds;
     meter.value=battle.clock;meter.max=1;
   }
   if(winter){
@@ -135,11 +152,12 @@ function guard(){if(active()){
     else warmed=true;
   }
 }}
+function dashDelay(){return arena==='ice'&&battle.route===-1?.65:1.15;}
 function dash(){
-  if(!active()||time-lastDash<(arena==='ice'&&battle.route===-1?.65:1.15))return;
+  if(!active()||time-lastDash<dashDelay())return;
   const dx=actor.keys.has('KeyA')?-1:actor.keys.has('KeyD')?1:Math.sign(actor.forward[0]);
   const dz=dx?0:actor.forward[2]||-1;
-  lastDash=time;dashUntil=time+.48;actor.setMood('Happy',.3);
+  levelAccent('dash');lastDash=time;dashUntil=time+.48;actor.setMood('Happy',.3);
   if(expedition)dashOrigin=[...actor.position];
   if(!expedition&&arena==='field'&&battle.route===-1&&battle.phase==='duel'&&battle.cue==='open')hit();
   actor.position=actor.world.moveCapsule(actor.position,[dx*1.25,0,dz*1.25]).position;
@@ -157,7 +175,7 @@ function hit(){
   if(newyear?.day==='0103'&&newyear.route>0&&newyear.fill<1&&newyear.near(contact,newyear.source,1.36)&&!newyear.anchorHeld){
     actor.launch([...newyear.anchorSpot]);newyear.anchorShots++;
   }
-  if(battle.strike(contact,{guard:actor.spread>.32,airborne:!actor.grounded,dashing:time<dashUntil})){art?.shot(actor.position[0],actor.position[2]);actor.setMood('Happy',.8);}
+  if(battle.strike(contact,{guard:actor.spread>.32,airborne:!actor.grounded,dashing:time<dashUntil})){levelAccent(winter||expedition?'ink':'crush');art?.shot(actor.position[0],actor.position[2]);actor.setMood('Happy',.8);}
   else if(winter){
     art?.shot(actor.position[0],actor.position[2],false);
     battle.missedShot();resetShotAt=time+.82;feedback('冰球擦开了。回到门前，再试这一次出手。');
@@ -169,6 +187,7 @@ function interact(){
   if(!active())return;
   if(battle.phase==='warmup'&&!warmed){feedback(winter?'在蓝线附近摊开滑行，再松开收身。':'在前方热身圈弹跳或摊开一次。');return;}
   if(!battle.interact(actor.position)){feedback('先走进对应的光环。');return;}
+  levelAccent(battle.phase==='curtain'?'prize':'ink');
   if(battle.phase==='curtain'){
     actor.keys.clear();destination=null;actor.mode='observe';
     if(!expedition)recordRoute();
@@ -181,13 +200,18 @@ function recordRoute(){
     if(!battle.errors)records[key+'-clean']=1;
     save.write();
 }
+setAction($('[data-leap]'),'jump','jump','Space','弹跳');
+setAction($('[data-dash]'),'dodge','dodge','Shift',peaceful?'滑步':'闪避');
+setAction($('[data-guard]'),'E','flat','C','摊开');
+setAction($('[data-hit]'),'attack','attack','J',battle.rules.verb);
+setAction($('[data-act]'),'attack','interact','F','确认');
 $('[data-leap]').onclick=leap;
 $('[data-guard]').onclick=()=>{
   if(!newyear?.chapter&&(!winter||battle.phase!=='warmup')){guard();return;}
   if(!active())return;
   guardHeld=!guardHeld;
   if(guardHeld)guard();else guardUntil=time;
-  $('[data-guard]').textContent=guardHeld?'收身':'摊开';
+  setAction($('[data-guard]'),'E',guardHeld?'jump':'flat','C',guardHeld?'收身':'摊开');
 };
 $('[data-dash]').onclick=dash;$('[data-act]').onclick=interact;$('[data-hit]').onclick=hit;
 addEventListener('keydown',e=>{
@@ -216,6 +240,12 @@ function frame(delta:number){
   const dt=Math.min(.06,Math.max(0,delta));
   if(!paused)time+=dt;
   if(!guardHeld&&time>guardUntil)actor.keys.delete('KeyC');
+  if(active()){
+    showActionState($<HTMLButtonElement>('[data-dash]'),{active:time<dashUntil,cooldown:dashDelay()-(time-lastDash),duration:dashDelay()});
+    const hitDelay=winter?.91:.3;
+    showActionState($<HTMLButtonElement>('[data-hit]'),{cooldown:hitDelay-(time-lastHit),duration:hitDelay,unavailable:!!resetShotAt});
+    showActionState($<HTMLButtonElement>('[data-guard]'),{active:guardHeld||time<guardUntil});
+  }
   if(destination&&active()){
     const dx=destination[0]-actor.position[0],dz=destination[2]-actor.position[2];
     for(const key of walking)actor.keys.delete(key);
@@ -241,7 +271,9 @@ function frame(delta:number){
       if(resetShotAt&&time>=resetShotAt){
         actor.teleport([0,0,battle.z+1.1]);destination=null;actor.keys.clear();resetShotAt=0;
       }
+      const health=battle.health;
       if(!resetShotAt)battle.advance(dt,actor.position,actor.spread>.32,time<dashUntil);
+      if(!expedition&&!winter&&battle.health<health)levelAccent('hurt');
       if(actor.position[1]<-1.8){
         const worktop=newyear||monthend||yearend||midwinter&&(midwinter.day==='1212'||midwinter.day==='1214');
         const checkpoint=worktop&&battle.phase==='duel'?peaceful!.nextSpot:worktop&&battle.phase==='finale'?battle.layout.end:battle.layout.spawn;
@@ -341,5 +373,5 @@ function frame(delta:number){
   stage.render(dt,actor);
 }
 stage.camera.fov=52;stage.camera.updateProjectionMatrix();updatePanel();
-const timer=new T.Clock();stage.renderer.setAnimationLoop(()=>frame(timer.getDelta()));
+const timer=new T.Clock();stage.setAnimationLoop(()=>frame(timer.getDelta()));
 window.__slime=actor;(window as any).__level={spec,battle,stage,step:frame,get phase(){return battle.phase;},get warmed(){return warmed;},choices};

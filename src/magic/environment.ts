@@ -244,8 +244,12 @@ export class MagicEnvironment{
     }
     if(['pull','orbit','throw','burst','twister'].includes(kind))this.movePieces(kind,point,radius,strength,direction);
     this.registerPreserves();
-    if(kind==='volt')this.conduct(point,radius);
+    // Terrain reactions use an XZ grid. A spell passing high overhead cannot reach that grid.
+    const surface=Math.max(this.actor.world.terrain(point.x,point.z)??-Infinity,this.water(point.x,point.z)??-Infinity);
+    const touchesSurface=point.y<=surface+radius;
+    if(kind==='volt'&&touchesSurface)this.conduct(point,radius);
     if(kind==='twister'){
+      if(!touchesSurface)return;
       const s=this.sample(point.x,point.z);
       if(s.fire>.18)this.air.uniforms.uTwist.value.set(point.x,point.z,radius,1);
       else if(s.frost>.2)kind='frost';else return;
@@ -266,6 +270,7 @@ export class MagicEnvironment{
     for(let z=Math.ceil(point.z-radius);z<=point.z+radius;z++)for(let x=Math.ceil(point.x-radius);x<=point.x+radius;x++){
       const w=1-Math.hypot(x-point.x,z-point.z)/(radius+.12);if(w<=0)continue;
       const cover=this.cover(x,z),water=this.water(x,z),ground=this.actor.world.terrain(x,z)??point.y;
+      if(point.y>Math.max(ground,water??-Infinity)+radius)continue;
       const bed=water===undefined?ground:Math.max(ground,this.actor.world.support(x,z,water+.01,true)??ground);
       const existing=this.cells.get(floorKey(x,z));
       const crop=!!this.ctx.magicCropAt?.(x,z),fuel=this.fuel(x,z);
@@ -289,7 +294,7 @@ export class MagicEnvironment{
     }
     this.syncFloor();
   }
-  private syncFloor(){if(this.floorDirty){this.actor.world.definition.magicFloor=this.floor;this.actor.worker.postMessage({magicFloor:this.floor});this.floorDirty=false;}}
+  private syncFloor(){if(this.floorDirty){this.actor.world.definition.magicFloor=this.floor;this.actor.worker?.postMessage({magicFloor:this.floor});this.floorDirty=false;}}
   private conduct(point:T.Vector3,radius:number){
     const wet=(x:number,z:number)=>this.water(x,z)!==undefined||this.fuel(x,z)>.34&&(this.ctx.U?.uRain?.value>.12||(this.cells.get(floorKey(x,z))?.frost??0)>.12);
     const x=Math.round(point.x),z=Math.round(point.z);

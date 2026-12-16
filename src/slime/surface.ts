@@ -132,7 +132,8 @@ export class SurfaceBuilder {
   const started=performance.now(),positions=buffers?.positions??new Float32Array(this.maxVertices*3),normals=buffers?.normals??new Float32Array(this.maxVertices*3),slots=buffers?.slots??new Float32Array(this.maxVertices);let count=0,overflow=false;
   const centers:Vec[]=[],radii:Vec[]=[],clusterIds:number[]=[];const clusters=new Map<number,Particle[]>();clusters.set(0,[]);const merging=new Set(solver.shots.filter(s=>s.phase==='merging'||s.phase==='separating').map(s=>s.id));
   for(const p of solver.particles){const id=merging.has(p.group)?0:p.group;let list=clusters.get(id);if(!list)clusters.set(id,list=[]);list.push(p)}
-  const scaleKey=quality+':'+clusters.size+':'+(solver.spread>.5?'sheet':'blob');if(attempt===0)this.cellScale=this.scales.get(scaleKey)??1;
+  const form=solver.spread>.01?'sheet':solver.grounded?'blob':'air';
+  const scaleKey=quality+':'+clusters.size+':'+form;if(attempt===0)this.cellScale=this.scales.get(scaleKey)??1;
   const domeWeight=smooth(solver.shapeBlend);
   const iso=1.05;
   let slot=0;
@@ -220,7 +221,7 @@ export class SurfaceBuilder {
    // Per-cell floors retain contact on slopes and permit supported edge sag.
    const shot=solver.shots.find(s=>s.id===id);
    // The buoyancy plane is not a solid floor while diving. Keep clipping against the actual bed.
-   if(!id||shot?.grounded){for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const g=solver.world.support(ox+x*cell,oz+z*cell,center[1],!id&&submerged);if(g===null)continue;for(let y=0;y<ny&&oy+y*cellY<g-.004;y++)field[x+nx*y+stride*z]=0}}
+   if(!id||shot?.grounded){for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const g=solver.world.support(ox+x*cell,oz+z*cell,center[1],!id&&submerged);if(g===null)continue;const cut=g-.004;for(let y=0;y<ny;y++){const wy=oy+y*cellY;if(wy>=cut)break;const j=x+nx*y+stride*z;if(y+1<ny&&oy+(y+1)*cellY>=cut){const above=field[j+nx];if(above>iso){const t=(cut-wy)/cellY;const keep=t>=1?0:Math.min(iso-1e-4,Math.max(0,(iso-t*above)/(1-t)));if(field[j]>keep)field[j]=keep;}else field[j]=0;}else field[j]=0;}}}
    if(!id&&solver.ridePlane){const rp=solver.ridePlane,n=rp.normal,pt=rp.point;for(let z=0;z<nz;z++){const wz=oz+z*cell;for(let x=0;x<nx;x++){const wx=ox+x*cell;for(let y=0;y<ny;y++){const wy=oy+y*cellY;if((wx-pt[0])*n[0]+(wy-pt[1])*n[1]+(wz-pt[2])*n[2]<-.002)field[x+nx*y+stride*z]=0}}}}
 
    // Zero-allocation Marching Cubes extraction with inlined finite-difference gradients

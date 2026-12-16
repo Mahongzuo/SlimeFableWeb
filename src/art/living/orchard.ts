@@ -29,6 +29,7 @@ export function insect(root: T.Group, id: string, fine: boolean) {
     stag = id === 'stag-beetle',
     rhino = id === 'rhinoceros-beetle',
     lady = id === 'ladybug';
+  const airborne = wasp || fly || cicada || fire;
   const beetle = stag || rhino || lady || fire,
     emerald = mantis || hopper,
     leg = emerald ? base : wasp ? 0xa85919 : 0x372026;
@@ -390,7 +391,7 @@ export function insect(root: T.Group, id: string, fine: boolean) {
             body,
             'plume',
             (f) => {
-              const folded = emerald || cicada || fire;
+              const folded = emerald;
               const line = (u: number, v: number): [number, number, number] => [
                 s * ((folded ? 0.098 : 0.412) * u + (0.056 + 0.158 * sin(pi * u) ** 0.7) * v),
                 0.065 * sin(u * pi) + 0.031 * u - 0.056 * v,
@@ -428,11 +429,16 @@ export function insect(root: T.Group, id: string, fine: boolean) {
         })
       : [];
   return (t: number, moving: boolean) => {
-    const phase = t * (moving ? 12 : 3);
+    const phase = t * (airborne ? 15 : moving ? 12 : 3);
     head.rotation.y = 0.14 * sin(phase * 0.39);
     head.rotation.x = 0.078 * cos(phase * 0.52);
     belly.rotation.x = 0.076 * sin(t * 4);
     legs.forEach((m, i) => {
+      if (airborne) {
+        m.rotation.y = sides[i] * 0.18;
+        m.position.y = 0.036;
+        return;
+      }
       m.rotation.y = sides[i] * sin(phase) * (moving ? 0.21 : 0.018);
       m.position.y = Math.max(0, sides[i] * cos(phase)) * (moving ? 0.03 : 0.001);
     });
@@ -440,7 +446,7 @@ export function insect(root: T.Group, id: string, fine: boolean) {
       (m, i) =>
         (m.rotation.z =
           sides[i] *
-          (emerald || cicada ? 0.046 * sin(phase) : 0.17 + (moving ? 0.64 : 0.095) * sin(phase * 2))),
+          (emerald ? 0.046 * sin(phase) : 0.17 + 0.64 * sin(phase * 2))),
     );
   };
 }

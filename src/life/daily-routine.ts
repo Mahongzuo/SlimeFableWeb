@@ -44,7 +44,6 @@ export const ROUTINE_TASK_POOL: readonly TaskTemplate[] = [
   {track: 'companion', kind: 'wildlife_meet', title: '投喂栖地来客或结识 1 只野外动物', hint: '在港区/北部自然区靠近微光小动物赠礼，或投喂栖地访客', target: 1, rewardCoins: 14, rewardXp: 22, activity: 20},
   // Sports & Park
   {track: 'sport', kind: 'sport_match', title: '在东岸运动公园完赛 1 场任意运动', hint: '沿风车公园东侧步道前往足球/篮球/网球/羽毛球/泳池', target: 1, rewardCoins: 16, rewardXp: 25, activity: 20},
-  {track: 'sport', kind: 'park_rings', title: '完成 1 圈风车公园蘑菇环形跑酷', hint: '到风车公园起点按顺序穿过全部亮环', target: 1, rewardCoins: 16, rewardXp: 25, activity: 20},
   // Archipelago & Ecology
   {track: 'explore', kind: 'ecology_spot', title: '在群岛实地观察登记 1 种生态动物', hint: '在 B 手账「生态观察」中追踪动物，靠近注视片刻即可登记', target: 1, rewardCoins: 16, rewardXp: 25, activity: 20},
   {track: 'explore', kind: 'voyage_sail', title: '驾驶史莱姆号出海或潮燕号起飞 1 次', hint: '从柳岸钓台登船，或在一号门旁外海航图登机', target: 1, rewardCoins: 16, rewardXp: 25, activity: 20},
@@ -115,6 +114,10 @@ export function ensureCheckIn(life: LifeData): CheckInState {
 /** Deterministically selects 5 daily non-gate tasks from 5 distinct tracks for the given Beijing day. */
 export function ensureDailyRoutine(life: LifeData, day = beijingDay()): DailyRoutineState {
   if (life.dailyRoutine && life.dailyRoutine.day === day && Array.isArray(life.dailyRoutine.tasks) && life.dailyRoutine.tasks.length === 5) {
+    // Keep the original task ID and reward state when loading today's older save.
+    for (const task of life.dailyRoutine.tasks) {
+      if (task.kind === 'park_rings') Object.assign(task, ROUTINE_TASK_POOL.find(t => t.kind === 'sport_match'));
+    }
     life.dailyRoutine.claimedTiers ??= [];
     life.dailyRoutine.requestActivity ??= 0;
     life.dailyRoutine.shardBuckets ??= 0;

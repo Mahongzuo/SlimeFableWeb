@@ -12,3 +12,69 @@
 .wild-journal canvas{display:block;width:100%;height:min(34vh,340px);border-radius:13px;touch-action:none;background:radial-gradient(ellipse,#f7f0da,#97aba6)}
 .wild-journal button:disabled{opacity:.5;cursor:default}
 @media(max-width:650px){#wild-actions{top:15%;font-size:11px;padding:4px;max-width:91vw}#wild-actions button{font-size:11px;padding:6px}.wild-journal{max-height:52dvh}}
+
+/* Keep the centre clear. Only the controls receive input over the game. */
+#wild-actions.in-fight{inset:0;transform:none;max-width:none;width:auto;padding:0;border:0;background:none;box-shadow:none;pointer-events:none;user-select:none;font:600 14px/1.25 system-ui,sans-serif;letter-spacing:.025em;color:#fff9ea;text-shadow:0 1px 3px #091621,0 1px 5px #091621}
+.wi *{box-sizing:border-box}
+.wi [hidden]{display:none!important}
+.wi-boss,.wi-hero{position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#0b1624ab 16%,#101929b8 50%,#0b1624ab 84%,transparent);padding:4px 20px 5px}
+.wi-boss{top:max(1.6vh,env(safe-area-inset-top));width:clamp(400px,37vw,930px);--ink:linear-gradient(90deg,#bf3444,#ef5247 55%,#ff8862);--gem:#ffb197}
+.wi-hero{bottom:max(7.4vh,env(safe-area-inset-bottom));width:clamp(280px,28vw,650px);--ink:linear-gradient(90deg,#24aa88,#75e5ab 70%,#bcf9ca);--gem:#b7ffe0}
+.wi-hero.critical,.wi-boss.rage{--ink:linear-gradient(90deg,#ae243b,#ff4157,#ff8065);--gem:#ff8a71}
+.wi header,.wi footer{display:flex;align-items:center;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.wi-boss header{margin-bottom:5px;min-height:22px}
+.wi-boss strong{font:800 clamp(15px,1.14vw,23px)/1.15 var(--serif,serif);letter-spacing:.08em}
+.wi-boss em,.wi-boss header span{width:72px;color:#ffdda0;font:700 13px/1 system-ui;text-align:left}
+.wi-boss header span{text-align:right;color:#fff5de;font-size:15px}
+.wi-track{position:relative;background:#201d28;box-shadow:0 0 0 1px #1f181e,0 1px 6px #0009;height:12px;border:1px solid #f1ce9d}
+.wi-track:before,.wi-track:after{content:"";width:9px;height:9px;position:absolute;top:50%;left:0;transform:translate(-68%,-50%) rotate(45deg);background:var(--gem);border:2px solid #453c3a;box-shadow:0 0 0 1px #f7dfbf;z-index:1}
+.wi-track:after{left:100%;transform:translate(-32%,-50%) rotate(45deg)}
+.wi-track i,.wi-track b,.wi-balance i{position:absolute;inset:0;transform-origin:left;transform:var(--hp);background:#ffdc99;transition:transform .42s .14s ease-out}
+.wi-track b{background:var(--ink);box-shadow:inset 0 2px #ffffff4a;transition:transform .09s linear}
+.wi-balance{position:relative;margin:4px 1% 3px;height:3px;background:#101320c9}
+.wi-balance i{transform:scaleX(var(--stagger));background:#ffdc7e;transition:transform .15s}
+.wi footer{font-size:12px;color:#fff1d0}
+.wi footer b,.wi-enemy small{color:#ffe09f}
+.wi-hero header{margin-bottom:6px;font-size:14px}
+.wi-hero .wi-track{height:10px;border-color:#e3ffe8}
+.wi-hero.hurt .wi-track{box-shadow:0 0 10px #ff6148}
+.wi-hero output{position:absolute;top:-20px;left:50%;transform:translateX(-50%);color:#ff9982;font:bold 18px/1 system-ui;white-space:nowrap}
+.wi-enemy{position:absolute;top:0;left:0;width:108px;--ink:linear-gradient(90deg,#dc4951,#ff9168);will-change:transform}
+.wi-enemy span,.wi-enemy small{display:block;font-size:12px;white-space:nowrap;text-shadow:0 0 4px #111,0 1px 3px #111,0 1px 3px #111;margin:2px -18px}
+.wi-enemy small{position:absolute;top:100%;left:0;right:0;font-size:11px}
+.wi-enemy .wi-track{height:6px;border-color:#ffd4af}
+.wi-enemy .wi-track:before,.wi-enemy .wi-track:after{display:none}
+.wi-tools{position:absolute;top:calc(max(1.6vh,env(safe-area-inset-top)) + 76px);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#wild-actions .wi-tools button{pointer-events:auto;padding:4px 11px;color:#fff5dc;background:#132632bf;border:1px solid #ffedbb7d;border-radius:16px;font-size:12px;min-height:28px}
+#wild-actions .wi-tools button:hover{background:#34665d}
+@media(max-width:1350px){
+ body:has(#wild-actions.in-fight:not([hidden])) :is(#game-ui .hud-day,#game-ui .hud-buttons,.history-map-hud,.wa-mini-wrap,#life-ui .coins,#orchard-ui){display:none!important}
+ .wi-boss{width:min(52vw,540px)}
+ .wi-hero{width:min(34vw,360px)}
+}
+@media(max-width:700px),(max-height:510px){
+ .wi-boss{width:min(70vw,380px)}
+ .wi-boss header{min-height:16px;margin-bottom:3px}
+ .wi-boss strong{font-size:13px;letter-spacing:0}
+ .wi-boss em,.wi-boss header span{width:50px;font-size:10px}
+ .wi-boss .wi-track{height:8px}
+ .wi footer,.wi-hero header,.wi-enemy span{font-size:11px}
+ .wi-tools{top:calc(max(1.6vh,env(safe-area-inset-top)) + 55px)}
+ .wi-hero{bottom:14px;width:min(47vw,264px);padding:5px 12px}
+ .wi-hero .wi-track{height:8px}
+ .wi-enemy{width:86px}
+ #wild-actions .wi-tools button{font-size:11px;padding:3px 8px}
+}
+@media(max-width:520px){
+ .wi-boss{width:92vw}
+ .wi-hero{width:62vw;bottom:calc(7px + env(safe-area-inset-bottom))}
+ .wi-hero output{top:-15px;font-size:14px}
+}
+@media(max-width:620px) and (orientation:portrait){
+ body:has(#wild-actions.in-fight:not([hidden])){--action-bottom:68px}
+
+ .wi-tools{width:100%;flex-wrap:wrap}
+ .wi-tools img{max-width:20px;max-height:20px}
+
+}
+@media(prefers-reduced-motion:reduce){.wi-track i,.wi-track b,.wi-balance i{transition:none}}

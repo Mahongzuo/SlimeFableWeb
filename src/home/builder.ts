@@ -1,3 +1,4 @@
+import {playAccent} from '../audio/effects';
 import {souvenir} from './islands/glass/holiday/craft';
 import {decor as whaleDecor} from '../whale-post/secrets';
 import {Station,stationKind} from '../meadow/stations';
@@ -78,6 +79,7 @@ export interface HomeBuilderHost {
   ground: (x: number, z: number) => number | null;
   fluid: (x: number, z: number) => number | null;
   animalObstacles: (x:number,z:number)=>Iterable<Box>;
+  snow?: import('../world/snow/runtime').AnimalSnow;
   animalGround: (x:number,z:number)=>number|null;
   syncCollision: (boxes: Box[]) => void;
   syncExpansions?: (expansions: ExpandedTile[]) => void;
@@ -242,6 +244,7 @@ export class HomeBuilder {
       dayKey: host.dayKey,
       env: () => host.env?.() ?? {season: 0, weather: 'clear', hour: new Date().getHours(), historyDay: true},
       ground: host.animalGround,
+      snow: host.snow,
       fluid: host.fluid,
       animalSpace: this.animalSpace,
       voxelPens: () => this.voxels.fencedPastures,
@@ -1225,7 +1228,7 @@ export class HomeBuilder {
   }
 
   private finishEdit(before: ReturnType<BuildHistory['begin']>) {
-    this.history.commit(this.host.life, before); this.syncAfterMutation();
+    this.history.commit(this.host.life, before); this.syncAfterMutation();playAccent('place');
   }
 
   private unmount(id: string) {
@@ -1819,7 +1822,7 @@ export class HomeBuilder {
   }
 
   update(time: number, dt: number) {
-    updatePackAnimations(dt);
+    updatePackAnimations(dt,this.host.ctx.camera);
 
     for (const live of this.props.values()) {
       const p=live.data;
@@ -1867,6 +1870,8 @@ export class HomeBuilder {
       const end=next??start;
       v.pos=[end[0],end[2]];
       group.position.set(...end);
+      if(next&&this.host.snow?.depth(end[0],end[2],this.host.ground(end[0],end[2])??end[1]))
+        this.host.snow.footstep(group,end[0],end[2],v.evalData.species.size);
       group.rotation.y=v.yaw;
       v.model.setMotion?.(!!next);
     }

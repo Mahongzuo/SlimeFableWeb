@@ -1,9 +1,12 @@
+import {L,tx} from '../../i18n/locale';
 import {personById} from '../../../content/people';
 import {playCombatCue,playCue} from '../../audio/effects';
 import {MagicRuntime} from '../../magic/runtime';
 import {SlimeCharacter} from '../../slime/character';
 import {elementForKey,elements} from '../../slime/elements';
 import {SKILL_KITS} from '../../slime/skills';
+import {feedback,jumpFeedback,paint,basicArt} from '../../ui/ink-feedback';
+import {setAction} from '../../ui/action-art';
 import {mountSlimeHud} from '../../ui/slime-hud';
 import {DuelStage,duelWorld} from './duel-stage';
 import {DuelOpponent} from './duel-opponent';
@@ -45,6 +48,7 @@ export class HistoryDuel {
   private lastBoard='';
   constructor(private host:Host){}
   get active(){return !!this.pane;}
+  get fighting(){return this.active&&this.phase==='fight';}
   open(id:string,element:number){
     const person=personById.get(id);
     if(this.active||!person||!Number.isInteger(element)||!elements[element])return;
@@ -63,7 +67,7 @@ export class HistoryDuel {
       this.stage=new DuelStage(root);
       this.actor=new SlimeCharacter(this.stage,{
         mount:root,world:duelWorld(),spawn:[0,0,3],battleTargets:[[0,0,-2.5]],ui:false,input:false,
-        elementCombat:true,onCombatCue:playCombatCue,onAction:action=>playCue(action),
+        elementCombat:true,homeDash:true,onCombatCue:playCombatCue,onAction:action=>playCue(action),
         onFire:()=>playCue('shot'),onLand:speed=>{if(speed>1.2)playCue('land');},
         createMagic:a=>new MagicRuntime(a),onToast:msg=>{if(this.phase==='fight')this.toast(msg);},
       }).attach();
@@ -74,7 +78,7 @@ export class HistoryDuel {
       this.foe.target.health=this.foe.target.maxHealth=duelHealth;this.foe.target.name=person.name;
       this.actor.battleAim={target:this.foe.target,hard:false,duel:true,denied:s=>this.toast(s)};
       this.stage.camera.position.set(2.1,2.2,5.6);this.stage.camera.lookAt(0,.85,-1.1);
-      this.hud=mountSlimeHud(this.actor,{elements:true,skills:true,health:true},root);
+      this.hud=mountSlimeHud(this.actor,{elements:true,skills:true,health:true,primary:false},root);
       this.bindings=new AbortController();
       this.bindInput();
       this.paintPanel();
@@ -103,6 +107,7 @@ export class HistoryDuel {
   private settle(won:boolean){
     if(this.phase!=='fight'||this.seq===null)return;
     this.phase='result';
+    this.actor?.tide.reset();
     const n=this.host.finishMatch(this.id,this.seq,won);this.seq=null;
     this.result=won?'切磋胜利 · 贝壳 +'+n:'切磋落败 · 贝壳 +0';
     this.clearInput();this.actor!.mode='paused';this.foe!.model.pose('bow',this.time);
@@ -125,10 +130,11 @@ export class HistoryDuel {
     card.replaceChildren();
     const title=document.createElement('h2'),sub=document.createElement('p');card.append(title,sub);
     if(this.help){
-      title.textContent='切磋帮助';
-      sub.textContent='点击场地或「普攻」打四段连击。水、火、暗可留在中距离瞄准对手，定点招式出手后敌人可以躲开。风、雷、物用 WASD 或左摇杆接近到约三米，再连续点按扑向对手。数字 1–6 或元素按钮切换属性，下次普攻从新属性第一段起手。E、R 蓄能，Q 满能量时施放。按住 G 并点击场地可发射分身，X 收回。';
-      const tip=document.createElement('p');tip.textContent='看见对方的起手或地面提示圈，先侧移，再趁空当反击。水 Q 可在前方区域短暂停住对手，物 Q 用鼠标或手指划线。任一方生命归零结束；每个胜局获得 8 贝壳，退出后回到邀约地点。';
-      card.append(tip,button('回到现场',()=>this.toggleHelp()));return;
+      title.textContent=tx(L('切磋帮助','Sparring guide'));
+      sub.textContent=tx(L('点击场地或「普攻」打四段连击。水、火、暗保持中距离。风、雷、物可从 5.2、5.8、4.2 米内追击，反向移动或闪避脱离。数字 1–6 或元素按钮切属性。E、R 蓄能，Q 满能量时施放。按住 G 并点击场地发射分身，X 收回。','Click the field or tap Attack for a four-hit combo. Water, Fire and Dark fight at range. Wind, Volt and Stone close from 5.2, 5.8 and 4.2 meters. Move away or dodge to disengage. Switch elements with 1–6 or the element buttons. Charge with E and R, then cast Q at full energy. Hold G and click to launch a clone. Press X to recall it.'));
+      const tip=document.createElement('p');
+      tip.textContent=tx(L('第三击按空格或点跳跃，空中点两次普攻，再点一下或长按下砸。观察预警圈，命中前按右键或点闪避，完美闪避后 0.8 秒内普攻可反击。水 Q 定住对手 2.5 秒，切元素也能攒 4 滴，时间到或再按水 Q 引爆。物 Q 用鼠标或手指划线。任一方生命归零结束，每胜一局得 8 贝壳，退出回到邀约地点。','Press Space or tap Jump on hit three. Tap Attack twice in the air, then tap again or hold for a plunge. Right-click or tap Dodge just before impact. Attack within 0.8 seconds of a perfect dodge to counter. Water Q stops a foe for 2.5 s. Build up to 4 drops across elements. Tap Water Q again to burst early. Draw a line for Stone Q. A bout ends at zero HP. A win earns 8 shells. Exit to return to the invitation point.'));
+      card.append(tip,button(tx(L('回到现场','Resume')),()=>this.toggleHelp()));return;
     }
     if(this.phase==='result'){
       title.textContent=this.result;sub.textContent=person.name+' · '+el.name+'系　｜　可在原地再切磋一场。';
@@ -144,7 +150,7 @@ export class HistoryDuel {
   }
   private bindInput(){
     const signal=this.bindings!.signal,actor=this.actor!,canvas=this.stage!.renderer.domElement;
-    const controls=this.actions=document.createElement('div');controls.className='duel-controls';this.pane!.append(controls);
+    const controls=this.actions=document.createElement('div');controls.className='duel-controls';this.pane!.querySelector('.slime-hud')!.append(controls);
     const pad=document.createElement('div');pad.className='duel-stick';pad.setAttribute('aria-label','移动摇杆');pad.append(document.createElement('i'));controls.append(pad);
     let thumb:number|undefined;
     const stick=(e:PointerEvent)=>{
@@ -158,8 +164,21 @@ export class HistoryDuel {
     };
     pad.onpointerdown=e=>{if(thumb!==undefined)return;thumb=e.pointerId;pad.setPointerCapture(thumb);stick(e);};pad.onpointermove=stick;
     pad.onlostpointercapture=()=>{thumb=undefined;for(const key of this.thumbKeys)actor.keys.delete(key);this.thumbKeys.clear();pad.firstElementChild!.removeAttribute('style');};
-    const primary=button('普攻',()=>{if(!actor.inputLock)actor.attack();}),jump=button('跳跃',()=>{if(!actor.inputLock)actor.jump();}),cluster=document.createElement('div');
-    cluster.className='duel-moves';cluster.append(primary,jump);controls.append(cluster);
+    let heldAir=false;
+    const primary=button('普攻',()=>{if(!heldAir&&!actor.inputLock)actor.attack();heldAir=false;}),jump=button('跳跃',()=>{if(!actor.inputLock)actor.jump();}),cluster=document.createElement('div');
+    const dodge=button('闪避',()=>actor.startHomeDash());
+    setAction(primary,'attack','attack','LMB','普攻');
+    setAction(jump,'jump','jump','Space','跳跃');
+    setAction(dodge,'dodge','dodge','RMB','闪避');
+    cluster.className='duel-moves';cluster.append(primary,jump,dodge);
+    primary.onpointerdown=e=>{
+      heldAir=!actor.inputLock&&!!actor.resonance?.canAir(actor);
+      if(heldAir){
+        primary.setPointerCapture(e.pointerId);actor.beginPrimary(e.pointerId);
+      }
+    };
+    primary.onpointerup=e=>actor.endPrimary(e.pointerId);
+    primary.onpointercancel=e=>actor.cancelPrimary(e.pointerId);controls.append(cluster);
     const key=(e:KeyboardEvent)=>{
       if(!this.active)return;
       e.stopImmediatePropagation();
@@ -191,6 +210,7 @@ export class HistoryDuel {
     };
     canvas.oncontextmenu=e=>e.preventDefault();
     canvas.onpointerdown=e=>{
+      if(e.button===2&&this.phase==='fight'&&!this.help){actor.startHomeDash();return;}
       if(drag||this.phase!=='fight'||this.help||actor.inputLock)return;
       drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,cut:!!actor.magic?.cutting,attack:e.button===0};
       canvas.setPointerCapture(e.pointerId);
@@ -220,6 +240,7 @@ export class HistoryDuel {
         a.update(this.time,dt);
         const health=f.player.health;
         if(f.target.health>0)f.step(dt);
+        if(f.player.health<health)a.resonance?.hurtFrom([...a.forward]);
         if(f.player.health<health)a.combatImpact?.hit('contact',this.element,[a.position[0],a.position[1]+.52,a.position[2]]);
         if(f.target.health<=0||f.player.health<=0)this.settle(f.target.health<=0);
       }else if(this.phase==='intro'){
@@ -230,6 +251,12 @@ export class HistoryDuel {
     }
     if(this.phase==='fight'&&!this.help){
       this.hud?.update(true,{current:f.player.health,max:duelHealth});
+      if(this.actions){
+        const btn=(slot:string)=>this.actions!.querySelector<HTMLButtonElement>('[data-hud-slot='+slot+']')!;
+        feedback(btn('dodge'),a.dashFeedback);
+        jumpFeedback(btn('jump'),a.jumpFeedback);
+        paint(btn('attack'),basicArt[a.element]);
+      }
       const hp=Math.ceil(f.target.health),label=personById.get(this.id)!.name+' · '+elements[this.element].name+'系';
       const board=label+hp;
       if(this.lastBoard!==board){

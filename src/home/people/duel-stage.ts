@@ -1,3 +1,4 @@
+import {mobile,mobileBudget} from '../../game/mobile';
 import * as T from 'three';
 import {activeMagicScreen} from '../../magic/contracts';
 import type {SlimeCharacter} from '../../slime/character';
@@ -45,7 +46,7 @@ function courtTexture(){
 
 export class DuelStage {
   readonly THREE=T;
-  readonly renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
+  readonly renderer=new T.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:'low-power'});
   readonly camera=new T.PerspectiveCamera(57,1,.04,115);
   readonly scene=new T.Scene();
   readonly controls={enabled:false,target:new T.Vector3(),update(){}};
@@ -60,7 +61,7 @@ export class DuelStage {
   private environment=new T.Group();
   private floorMap=courtTexture();
   constructor(mount:HTMLElement){
-    this.renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));
+    this.renderer.setPixelRatio(mobile?mobileBudget.scale:Math.min(1.5,devicePixelRatio));
     this.renderer.domElement.setAttribute('aria-label','切磋练习场');
     mount.prepend(this.renderer.domElement);
     this.camera.layers.enable(1);

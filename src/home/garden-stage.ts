@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {mobile,mobileBudget} from '../game/mobile';
 import { anchorShade } from '../world-atlas/anchors/finishes';
 import {gardenLanterns} from './lantern-light';
 import {setHorizonQuality} from './islands/horizon';
@@ -212,7 +213,7 @@ export function createGardenStage() {
   const weatherLoad=new WeatherLoad();
 
   // Meadow-inspired drifting sunlit pollen (day) & soft firefly dust (night)
-  const motes = new AtmosphereMotes(420);
+  const motes = new AtmosphereMotes(mobile?150:420);
   scene.add(motes.points);
 
   const fogDay = new T.Color(0x9bc8e2);
@@ -339,7 +340,8 @@ export function createGardenStage() {
 
   function run() {
     let last = performance.now();
-    renderer.setAnimationLoop(() => {
+    renderer.setAnimationLoop((stamp:number) => {
+      if(mobile&&!mobileBudget.due(stamp,()=>ctx.adjustMobile?.()))return;
       const now = performance.now();
       step(Math.min(0.05, (now - last) / 1000));
       last = now;

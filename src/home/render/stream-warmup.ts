@@ -1,3 +1,4 @@
+import {mobile,mobileBudget} from '../../game/mobile';
 import * as T from 'three';
 
 // The owner stays in its normal scene graph, including while a previous LOD is on screen.
@@ -28,6 +29,8 @@ export class StreamWarmup {
   private background:[T.Mesh,T.Material][]=[];
   private linked=new Set<Program>();
   private stage=new T.Group();
+  boost=false;
+  get busy(){return this.jobs.length>0||this.background.length>0||this.linked.size>0;}
 
   // The reverse view can suddenly expose the whole harbor. Collect only new or
   // invalidated variants during the existing cull scan, then submit small batches.
@@ -47,7 +50,8 @@ export class StreamWarmup {
   }
   private advanceBackground(r:T.WebGLRenderer,cam:T.Camera,hdr:T.WebGLRenderTarget){
     const stage=this.stage;
-    while(this.background.length&&stage.children.length<12){
+    const limit=this.boost?24:mobile?2:12;
+    while(this.background.length&&stage.children.length<limit){
       const [mesh,mat]=this.background.shift()!;
       if(top(mesh)!==this.scene||this.managed.has(mesh))continue;
       if(Array.isArray(mesh.material)?!mesh.material.includes(mat):mesh.material!==mat)continue;
@@ -68,7 +72,7 @@ export class StreamWarmup {
       if(!p.program||this.initialized.has(p)){this.linked.delete(p);continue;}
       if(!p.isReady())continue;
       p.getUniforms();this.initialized.add(p);this.linked.delete(p);
-      break;
+      if(!this.boost)break;
     }
   }
   // ANGLE can specialize a linked skinning program for its actual vertex layout on the
@@ -116,11 +120,11 @@ export class StreamWarmup {
   }
   tick(r:T.WebGLRenderer,cam:T.Camera,mirror:T.Camera,hdr:T.WebGLRenderTarget,refl:T.WebGLRenderTarget){
     if(!this.jobs.length&&!this.background.length&&!this.linked.size)return;
-    const previous=r.getRenderTarget(),deadline=performance.now()+1.6;
+    const previous=r.getRenderTarget(),deadline=performance.now()+(this.boost?28:mobile?(mobileBudget.pressure?.45:.85):1.6);
     // Poll link completion first. Three r170 also queries driver logs and uniforms on first use.
     // Unlike compileAsync this holds no timer or disposed material after a stream cancellation.
     try{
-      let visits=this.jobs.length;
+      let visits=mobile?Math.min(this.jobs.length,2):this.jobs.length;
       this.drawCooldown=Math.max(0,this.drawCooldown-1);
       while(visits-->0 && this.jobs.length){
         const job=this.jobs.shift()!;
@@ -142,7 +146,7 @@ export class StreamWarmup {
               }
             };
             link(cam,hdr);
-            if(mesh.layers.test(mirror.layers))link(mirror,refl);
+            if(!mobile&&mesh.layers.test(mirror.layers))link(mirror,refl);
             if(mesh.castShadow&&r.shadowMap.enabled){
               const depth=this.depth,source=mat as T.MeshStandardMaterial;
               depth.side=mat.shadowSide??(mat.side===T.FrontSide?T.BackSide:mat.side===T.BackSide?T.FrontSide:T.DoubleSide);
@@ -168,10 +172,10 @@ export class StreamWarmup {
               if(!texture){
                 for(const [program,part] of job.draws){
                   if(!program.program||this.drawn.has(program)){job.draws.delete(program);continue;}
-                  if(this.drawCooldown)break;
-                  this.prime(r,cam,...part);this.drawCooldown=3;
+                  if(!this.boost&&this.drawCooldown)break;
+                  this.prime(r,cam,...part);this.drawCooldown=this.boost?0:3;
                   this.drawn.add(program);job.draws.delete(program);
-                  break;
+                  if(!this.boost)break;
                 }
                 if(!job.draws.size)job.ready();else this.jobs.push(job);
                 if(this.drawCooldown===3)return;

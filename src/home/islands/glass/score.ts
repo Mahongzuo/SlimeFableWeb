@@ -2,7 +2,7 @@
 import type {LifeData} from '../../../life/state';
 import {changeShells} from '../../../life/shell-wallet';
 
-export const crew=[[2.6,1.1,88],[22.25,4.8,25.3],[1.9,7.4,-22]] as const;
+export const crew=[[3.9,1.1,84.5],[22.25,4.8,25.3],[1.9,7.4,-22]] as const;
 export const pressure=[2,1,3];
 export const melody=[2,1,3,2,3];
 export const progressKey='palace/nocturne';

@@ -1,3 +1,5 @@
+import {setAction} from '../ui/action-art';
+import '../ui/action.css';
 import {bindHelpHint,readingHelp} from './help-state';
 import './jan01-chapter.css';
 import * as T from 'three';
@@ -51,7 +53,15 @@ export function openChapter(meta:ChapterMeta,build:(stage:Stage)=>ChapterGame){
   function act(key:string){if(phase!=='play')return;if(key==='Space')actor.jump();else game.action(actor,key);}
   function hud(){const [headline,hint]=game.hint();if(headline+hint!==lastHint){get('aside b').textContent=headline;get('aside span').textContent=hint;lastHint=headline+hint;}
     const list=game.buttons(),sig=JSON.stringify(list);if(sig===lastTools)return;lastTools=sig;get('footer').replaceChildren();
-    for(const [key,label] of list)btn(get('footer'),label,()=>act(key),'data-'+key.toLowerCase());
+    for(const [key,label] of list){
+      const b=btn(get('footer'),label,()=>act(key),'data-'+key.toLowerCase());
+      // Narrative confirmations retain the verb so that the required final action stays clear.
+      if(key==='Space')setAction(b,'jump','jump','Space',label);
+      if(key==='KeyC')setAction(b,'dodge',label.startsWith('收身')?'jump':'flat','C',label.replace(/ C$/,''));
+      if(key==='KeyG')setAction(b,'attack','clone','G',label.replace(/ G$/,''));
+      if(key==='KeyX')setAction(b,'E','recall','X',label.replace(/ X$/,''));
+      if(key==='KeyR')setAction(b,'R','wave','R',label.replace(/ R$/,''));
+    }
   }
   get('[data-pause]').onclick=pause;addEventListener('blur',()=>{if(phase==='play')pause();});
   addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Escape'&&!e.repeat){pause();return;}
@@ -80,6 +90,6 @@ function frame(raw:number){
     eye.lerp(target.fromArray(from),blend);aim.lerp(target.fromArray(to),blend);stage.camera.position.copy(eye);stage.camera.lookAt(aim);first=false;
     stage.render(dt,actor);
   }
-  stage.camera.fov=47;stage.camera.updateProjectionMatrix();panel();const clock=new T.Clock();stage.renderer.setAnimationLoop(()=>frame(clock.getDelta()));
+  stage.camera.fov=47;stage.camera.updateProjectionMatrix();panel();const clock=new T.Clock();stage.setAnimationLoop(()=>frame(clock.getDelta()));
   Object.assign(window,{__slime:actor,__level:{spec:meta,stage,game,get phase(){return phase;},step:frame}});
 }

@@ -1,5 +1,8 @@
+import {mobile} from '../game/mobile';
+import {MobileBody} from '../slime/mobile-body';
 import * as T from 'three';
 import { SlimeRenderer } from '../slime/render';
+import { UpdraftVfx } from '../slime/updraft-vfx';
 import { FaceDirector } from '../slime/face';
 import { idlePose, type FrameInput, type MeshFrame, type Quality, type Vec } from '../slime/types';
 import { BodySurface, WaterContact, samplePatch } from './contact';
@@ -9,9 +12,13 @@ import { PlanetOptics, type PlanetOpticsState } from './optics';
 // The PBF chamber moves with the foot. Transport its entire basis, including all
 // particle positions and velocities, by applying the inverse frame to the camera and sun.
 export class PlanetBody {
-  worker = new Worker(new URL('../slime/sim.worker.ts', import.meta.url), { type: 'module' });
+  readonly mobileBody = mobile ? new MobileBody() : undefined;
+  worker = mobile ? undefined : new Worker(new URL('../slime/sim.worker.ts', import.meta.url), { type: 'module' });
   camera = new T.PerspectiveCamera();
   actor: SlimeRenderer;
+  private readonly updraftScene = new T.Scene();
+  private readonly updraft: UpdraftVfx;
+  private lastDrawTime = 0;
   face = new FaceDirector();
   private readonly chamberU = {
     uSunDir: { value: new T.Vector3(0.5, 0.75, -0.25).normalize() },
@@ -42,7 +49,9 @@ export class PlanetBody {
       scene: new T.Scene(),
       U: this.chamberU,
     });
+    this.updraft = new UpdraftVfx(T, this.updraftScene, 0);
 
+    if(!this.worker)return;
     this.worker.onerror = (e) => (this.error = e.message);
     this.worker.onmessage = (e) => {
       this.busy = false;
@@ -86,7 +95,7 @@ export class PlanetBody {
   step(w: Walker, dt: number, quality: Quality = 'balanced') {
     this.elapsed += dt;
     const patch = samplePatch(w, Math.max(w.spread, this.frame?.spread ?? 0));
-    if (this.frame) {
+    if (this.frame && !this.mobileBody) {
       const { position, normal, cluster } = this.actor.geometry.attributes;
       this.surface.fit(w, patch, position.array, normal.array, cluster.array, this.frame.count, this.frame.spread);
       position.needsUpdate = normal.needsUpdate = true;
@@ -120,6 +129,15 @@ export class PlanetBody {
       jumpStretch: Math.max(0, vy / 6),
       supportPatch: patch,
     };
+    if(this.mobileBody){
+      this.frame=this.mobileBody.frame(input);
+      this.actor.receive(this.frame);
+      this.surface.capture(this.frame.positions,this.frame.normals,this.frame.count);
+      const {position,normal,cluster}=this.actor.geometry.attributes;
+      this.surface.fit(w,patch,position.array,normal.array,cluster.array,this.frame.count,this.frame.spread);
+      this.contact.measure(w,position.array,cluster.array,this.frame.count,dt);
+      return;
+    }
     // The chamber stores heights above local support. BodySurface maps them back to the current planet.
     const world = this.first
       ? {
@@ -130,7 +148,7 @@ export class PlanetBody {
       : undefined;
     const old = this.frame;
     const recycle = old ? { positions: old.positions, normals: old.normals, slots: old.slots } : undefined;
-    this.worker.postMessage(
+    this.worker!.postMessage(
       { input, world, recycle },
       old ? [old.positions.buffer, old.normals.buffer, old.slots.buffer] : [],
     );
@@ -172,10 +190,21 @@ export class PlanetBody {
       element,
       quality,
     );
+    const drawDt = this.lastDrawTime > 0 ? Math.min(0.05, Math.max(0, time - this.lastDrawTime)) : 1 / 60;
+    this.lastDrawTime = time;
+    this.updraft.update(drawDt, [0, 0, 0], w.umbrella.updraftAmount, w.umbrella.openAmount, element, !w.wet);
+    if (this.updraft.root.visible) {
+      const auto = this.renderer.autoClear;
+      this.renderer.autoClear = false;
+      this.renderer.setRenderTarget(null);
+      this.renderer.render(this.updraftScene, this.camera);
+      this.renderer.autoClear = auto;
+    }
   }
 
   dispose() {
-    this.worker.terminate();
+    this.worker?.terminate();
+    this.updraft.dispose();
     this.actor.dispose();
   }
 }

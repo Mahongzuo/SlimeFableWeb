@@ -1,3 +1,4 @@
+import {cardFragment,tuftAtlas} from '../home/foliage/meadow-lod.js';
 import { finishSurface } from './illustration';
 import { botanicalDetails, crownSize } from './botany';
 import { scatterMeadow, type MeadowData, type MeadowLayer } from './bake';
@@ -135,12 +136,15 @@ function createSphericalGrassMaterial(g: PlanetSurface, light: PlanetLightUnifor
 
   const uniforms = {
     ...T.UniformsUtils.clone(T.UniformsLib.lights),
+    ...T.UniformsUtils.clone(T.UniformsLib.fog),
     uTime: light.uTime,
     uSunDir: light.uSunDir,
     uSunColor: light.uSunColor,
     uDaylight: light.uDaylight,
     uSlimePos: motion ? motion.uniforms.uSlimePos : { value: defaultFoot },
     uSlimeTrail: motion ? motion.uniforms.uSlimeTrail : { value: defaultTrail },
+    uTuftAtlas: { value: tuftAtlas(T) },
+    uPatchScale: { value: Math.min(1,g.r/48) },
     uBaseTint: { value: baseTint },
     uTipTint: { value: tipTint },
     uQualityScale: { value: 1.0 },
@@ -152,11 +156,14 @@ function createSphericalGrassMaterial(g: PlanetSurface, light: PlanetLightUnifor
     uniforms,
     side: T.DoubleSide,
     lights: true,
+    fog: true,
     vertexShader: `
+      #include <fog_pars_vertex>
       #include <shadowmap_pars_vertex>
       attribute vec4 aRoot;
       attribute vec4 aMeta;
-      uniform float uTime, uDaylight, uQualityScale, uGlobeFade, uFloorMin;
+      uniform float uTime, uDaylight, uQualityScale, uGlobeFade, uFloorMin, uPatchScale;
+      varying vec3 vTuft;
       uniform vec3 uSunDir, uSunColor, uBaseTint, uTipTint;
       uniform vec4 uSlimePos;
       uniform vec4 uSlimeTrail[${MEADOW_TRAIL_SLOTS}];
@@ -164,6 +171,7 @@ function createSphericalGrassMaterial(g: PlanetSurface, light: PlanetLightUnifor
       varying float vTip;
 
       void main() {
+        vTuft=vec3(-1.);
         vec3 root = aRoot.xyz;
         float baseScale = aRoot.w;
         float yaw = aMeta.x;
@@ -192,12 +200,26 @@ function createSphericalGrassMaterial(g: PlanetSurface, light: PlanetLightUnifor
         vec3 Tx = T * cy + B * sy;
         vec3 Bx = -T * sy + B * cy;
 
-        float t = uv.y;
+        // The root is in planet coordinates. Rotate the two cards around
+        // the radial normal, never around a global up vector.
+        float stepD=camD*clamp(1.85/projectionMatrix[1][1],.84,1.18)/uPatchScale;
+        bool card=stepD>18.+12.*fract(seed*43.1);
+        int strip=gl_VertexID/5;
+        if(card&&strip>=2){gl_Position=vec4(2.,2.,2.,1.);vColor=vec3(0.);vTip=0.;return;}
+        float t = card?min(1.,uv.y*2.):uv.y;
         vTip = t;
         float widthComp = min(2.45, pow(1.0 / max(0.09, keep), 0.42));
         vec3 lp = position;
         lp.xz *= baseScale * widthComp * mix(0.85, 1.0, grow);
         lp.y *= baseScale * grow;
+        if(card){
+          float up=abs(dot(N,normalize(cameraPosition-root)));
+          float retire=1.-.76*smoothstep(34.,78.,stepD);
+          float halfWidth=(.22+.18*seed)*baseScale*min(1.,grow*2.)*mix(1.,.56,up)*retire;
+          lp.xz=(strip==0?vec2(1.,0.):vec2(0.,1.))*halfWidth*(2.*uv.x-1.);
+          lp.y=t*(.37+.2*seed)*baseScale*grow*(1.-.58*up)*retire;
+          vTuft=vec3(uv.x,t,floor(seed*8.));
+        }
 
         // Spherical slime grass-parting (current body + decaying spring-back trail)
         float pressure = 0.0;
@@ -233,7 +255,9 @@ function createSphericalGrassMaterial(g: PlanetSurface, light: PlanetLightUnifor
         }
 
         vec3 wp = root + Tx * lp.x + Bx * lp.z + N * lp.y + bendWorld;
-        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+        vec4 mvPosition=viewMatrix*vec4(wp,1.);
+        gl_Position=projectionMatrix*mvPosition;
+        #include <fog_vertex>
 
         #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
           vDirectionalShadowCoord[0] = directionalShadowMatrix[0] * vec4(wp + N * 0.055, 1.0);
@@ -257,6 +281,10 @@ function createSphericalGrassMaterial(g: PlanetSurface, light: PlanetLightUnifor
 
         // Soft ambient lift on shadow hemisphere so far ridges never turn muddy black
         col += uBaseTint * vec3(0.08, 0.15, 0.18) * (1.0 - sunDot) * (0.35 + 0.65 * uDaylight);
+        if(card){
+          vec3 mean=mix(rootCol,tipCol,.52)*mix(.52,1.,canopyAO)*(.26+.74*uDaylight);
+          col=mix(col,mean,.57+.30*smoothstep(26.,67.,stepD));
+        }
         vColor = col;
       }`,
     fragmentShader: `
@@ -267,6 +295,8 @@ function createSphericalGrassMaterial(g: PlanetSurface, light: PlanetLightUnifor
       #endif
       varying vec3 vColor;
       varying float vTip;
+      #include <fog_pars_fragment>
+      ${cardFragment}
       void main() {
         vec3 shade = vec3(1.0);
         #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -276,7 +306,8 @@ function createSphericalGrassMaterial(g: PlanetSurface, light: PlanetLightUnifor
             shade = mix(vec3(0.50, 0.60, 0.72), vec3(1.0), light);
           }
         #endif
-        gl_FragColor = vec4(vColor * shade, 1.0);
+        gl_FragColor = vec4(vColor * shade * tuftLight(), 1.0);
+        #include <fog_fragment>
       }`,
   });
 }
@@ -511,6 +542,9 @@ export function meadows(root: T.Group, g: PlanetSurface, light: PlanetLightUnifo
 
         for (const l of patch.layers) {
           const count = Math.ceil(l.total * (l.isFlower ? flowerBudget : grassBudget));
+          // All instances in a distant patch have switched to the two
+          // leading strips, so skip the other nine before vertex shading.
+          if(!l.isFlower)l.geo.setDrawRange(0,dCam*.84>30*Math.min(1,g.r/48)?18:Infinity);
           l.geo.instanceCount = Math.min(l.total, count);
           l.mesh.visible = count > 0;
         }

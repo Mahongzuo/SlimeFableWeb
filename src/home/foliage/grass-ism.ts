@@ -1,6 +1,9 @@
+import {mobile,mobileBudget} from '../../game/mobile';
 import * as THREE from 'three';
 import {lampUniforms,lampShader} from '../lantern-light';
 import {plantSightline} from './plant-sightline';
+import {GroundMeadow} from './meadow-ground';
+import {tuftAtlas,cardFragment} from './meadow-lod.js';
 import {meadowPalette} from './meadow-palette';
 import {groundCover, groundCoverShader} from '../procgen/ground-cover';
 import type {ZoneContext} from '../../zones/types';
@@ -450,8 +453,8 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
 const DENSITY_NEAR = 5.4;
 const DENSITY_FAR = 96;
 const BAND_END = [7,14,24,40,64,104];
-const BAND_DENSITY = [176,65,32,15,8,4];
-const BAND_SEGMENTS = [5,3,2,2,1,1];
+const BAND_DENSITY = [176,65,32,14,5,2];
+const BAND_SEGMENTS = [5,3,2,2,2,2];
 export function grassDensityAt(distance:number) {
   return Math.min(1,Math.pow(DENSITY_NEAR/Math.max(DENSITY_NEAR,Math.min(DENSITY_FAR,distance)),1.3));
 }
@@ -506,7 +509,9 @@ function bladeShape(segments:number){
 }
 
 function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE.Color, blade:[number,number],approachTint?:THREE.Color,island=false) {
-  const geo=bladeShape(BAND_SEGMENTS[band]);
+  const geo=bladeShape(mobile?(band===0?3:2):BAND_SEGMENTS[band]);
+  // Reuse the first two leaf strips as crossed quads, without a second draw.
+  if(band>=4)geo.setDrawRange(0,18);
   const rows=Math.max(1,Math.ceil(surface.cells.length/32));
   const data=new Float32Array(32*rows*4);
   const cells=new THREE.DataTexture(data,32,rows,THREE.RGBAFormat,THREE.FloatType);
@@ -519,6 +524,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
     uTrail:U.uMeadowTrail??{value:Array.from({length:4},()=>new THREE.Vector4(0,-999,0,0))},
     uSunDir:U.uSunDir??{value:new THREE.Vector3(.4,.8,.2)},uSunColor:U.uSunColor??{value:new THREE.Color(0xfff1cd)},
     ...lampUniforms(),
+    uTuftAtlas:{value:tuftAtlas(THREE)},uSodLimit:{value:0},
     uBudget:{value:1},uQuality:U.uGrassDensity??{value:1},uTint:{value:tint},uEntranceTint:{value:approachTint??tint},
     ...(island?islandMagicUniforms(z.ctx):{uWildMagic:{value:magicTexture(z.ctx)}}),
     uBlade:{value:new THREE.Vector2(...blade)},
@@ -538,35 +544,59 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
       ${MEADOW_WIND_GLSL}
       #include <shadowmap_pars_vertex>
       attribute float aRank;
+      varying vec3 vTuft;
+      uniform float uSodLimit;
       uniform sampler2D uPattern,uCells;
       uniform vec4 uSlimePos,uTrail[4]; uniform vec3 uTint,uEntranceTint,uSunDir,uSunColor;
       uniform float uQuality,uAlbedo,uSeason,uSnow,uWet;uniform int uBudget;
       uniform vec2 uBlade;
       varying vec3 vColor;
       void main(){
+        vTuft=vec3(-1.);
         int ci=gl_InstanceID/uBudget, id=gl_InstanceID-ci*uBudget;
         vec4 cell=texelFetch(uCells,ivec2(ci%32,ci/32),0);
         vec4 p=texelFetch(uPattern,ivec2(id%128,id/128),0);
         vec2 o=p.xy;
         if(fract(cell.z*7.)>.5)o.x=8.-o.x;
         if(fract(cell.z*13.)>.5)o=vec2(8.-o.y,o.x);
-        float seed=fract(p.z+aRank*.381+cell.z);
+        float tuftSeed=fract(p.z+cell.z);
+        float seed=fract(tuftSeed+aRank*.381);
         vec2 wild=vec2(cos(seed*31.),sin(seed*31.));
         vec2 root=cell.xy+o+wild*(.025+.055*seed);
         vec4 field=meadowSample(root);vec4 magic=magicField(root);field.x-=magic.a*1.5;
         float camD=length(root-cameraPosition.xz);
         float nearD=min(camD,length(root-uSlimePos.xz));
         float keep=pow(5.4/max(5.4,nearD),1.30)*mix(.50,1.,uQuality);
+        // Envelope reaches the next cell budget before its centroid
+        // crosses the boundary. Budget clipping then removes only hidden roots.
+        float cap=mix(176.,12.,smoothstep(13.,18.,nearD));
+        cap=mix(cap,4.25,smoothstep(18.,34.,nearD));
+        cap=mix(cap,1.7,smoothstep(34.,58.,nearD));
+        keep=min(keep,cap/176.*mix(.50,1.,uQuality));
         float rank=float(id)/11264.;
         float grow=clamp((keep*1.15-rank)/max(.15*keep,.0001),0.,1.)*field.y*field.z*smoothstep(.23,.72,field.w);
         if(grow<.04){gl_Position=vec4(2.,2.,2.,1.);vColor=vec3(0.);return;}
         float tall=step(1.,p.w), t=position.y;
+        vec3 viewDelta=cameraPosition-vec3(root.x,field.x,root.y);
+        float viewD=max(.01,length(viewDelta));
+        float tilt=abs(viewDelta.y)/viewD;
+        float lodD=min(viewD,nearD+8.)*clamp(1.8/projectionMatrix[1][1],.9,1.1);
+        float blend=smoothstep(20.,30.,lodD);
+        bool card=${band>=4?'true':band>=2?'blend>fract(tuftSeed*61.93)':'false'};
+        float fadeOut=1.-smoothstep(uSodLimit*.72,uSodLimit,nearD);
+        if(card){
+          if(aRank>1.5){gl_Position=vec4(2.,2.,2.,1.);return;}
+          t=min(1.,2.*t);
+          vTuft=vec3(uv.x,t,floor(tuftSeed*8.));
+        }
         float h=mix(mix(.19,.37,fract(p.w)),mix(.42,.73,fract(p.w)),tall)*grow;
         // Broad, wind-swept banks alternate with short lawns. World coordinates
         // keep the silhouette stable across cells and distance bands.
         float bank=meadowBank(root);
         float home=${island?'0.':'1.'}*(1.-smoothstep(120.,155.,root.y));
         h*=mix(1.,mix(.38,1.04,smoothstep(.18,.82,bank)),home);
+        if(card)h=(.37+.24*fract(tuftSeed*27.)+.16*tall)*grow*(1.-.48*smoothstep(.48,.96,tilt));
+        h*=fadeOut;
         vec2 part=sightlineLean(vec3(root.x,field.x,root.y),uSlimePos,.04,h);
         float pressure=0., totalWeight=0.;
         vec2 awaySum=vec2(0.);
@@ -595,7 +625,14 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         float width=mix(.011,.020,seed)*min(4.6,pow(1./max(.008,keep),.58));
         width*=mix(1.,mix(1.30,.82,smoothstep(6.,36.,camD)),home);
         vec3 wp=vec3(root.x,field.x-.018,root.y);
-        wp.xz+=lean*h*t*mix(t,1.,.78*clearance)+right*position.x*width*uBlade.y*pow(1.-t,.72);
+        if(card){
+          float angle=tuftSeed*6.283185+aRank*1.570796;
+          float halfSpan=mix(.265,.405,smoothstep(22.,68.,camD))*(.85+.3*fract(13.*tuftSeed));
+          wp.xz+=vec2(cos(angle),sin(angle))*position.x*halfSpan*fadeOut*min(1.,grow*2.);
+          wp.xz+=h*t*(.12*wild+vec2(.22,.14)*gust);
+        }else{
+          wp.xz+=lean*h*t*mix(t,1.,.78*clearance)+right*position.x*width*uBlade.y*pow(1.-t,.72);
+        }
         wp.y+=h*t*(1.-.33*dot(lean,lean)*t);
         gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
         #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -621,6 +658,10 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         sage*=mix(vec3(.46,.67,.78),vec3(1.),cover.r);
         sage*=mix(vec3(1.),vec3(.74,.95,1.15),cover.g);
         col=mix(col,sage,home*.92);
+        if(card){
+          vec3 tuftColor=mix(uTint*mix(.72,1.05,sunPatch),sage,home);
+          col=mix(col,tuftColor,.8)*mix(.79,1.09,t)*(1.+gust*.08);
+        }
         float day=smoothstep(-.06,.40,uSunDir.y);
         vec3 nightGrass=vec3(.052,.088,.135)*(0.82+0.35*t);
         col*=mix(nightGrass,vec3(.75,.89,.83)+uSunColor*.18,day)+lanternIrradiance(wp)*.8;
@@ -635,6 +676,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
       uniform sampler2D directionalShadowMap[NUM_DIR_LIGHT_SHADOWS];
       varying vec4 vDirectionalShadowCoord[NUM_DIR_LIGHT_SHADOWS];
     #endif
+    ${cardFragment}
     varying vec3 vColor;void main(){
       vec3 shade=vec3(1.);
       #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -644,7 +686,7 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
           shade=mix(vec3(.45,.56,.67),vec3(1.),light);
         }
       #endif
-      gl_FragColor=vec4(vColor*shade,1.);
+      gl_FragColor=vec4(vColor*shade*tuftLight(),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
@@ -655,8 +697,9 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
   mesh.userData.walkThrough=true;mesh.layers.set(3);
   let lastOrder='';
   return {mesh, update(visible:THREE.Vector3[],quality:number){
-    const budget=Math.round(64*BAND_DENSITY[band]*(.5+.5*quality));
+    const budget=Math.round(64*BAND_DENSITY[band]*(.5+.5*quality)*(mobile?(band===0?.66:band===1?.53:mobileBudget.pressure?.28:.42):1));
     uniforms.uBudget.value=budget;
+    uniforms.uSodLimit.value=mobile?(mobileBudget.pressure?23:35):meadowViewDistance(quality);
     geo.instanceCount=budget*visible.length;
     mesh.visible=geo.instanceCount>0;
     const order=visible.map(c=>c.x+','+c.z).join(';');
@@ -760,7 +803,7 @@ function scatterFlowers(z:ZoneContext,surface:MeadowSurface,count:number,theme:s
         near.count=0;far.count=0;
         for(let i=0;i<list.length;i++){
           const [x,y,zz,a,s]=list[i],d=Math.hypot(p.x-x,p.z-zz);
-          if(d>limit|| (d>18 && i%5>Math.round(4*q)))continue;
+          if(d>limit||mobile&&d>(mobileBudget.pressure?23:35)|| (d>18 && i%5>Math.round(4*q)))continue;
           const target=d<12+12*q?near:far;
           matrix.makeRotationY(a);matrix.multiplyScalar(s);matrix.elements[15]=1;matrix.setPosition(x,y,zz);
           target.setMatrixAt(target.count++,matrix);
@@ -824,7 +867,7 @@ function makeField(z:ZoneContext, count:number, area:MeadowArea,
         const bank=banks.get(c);
         if(bank?!frustum.intersectsBox(bank):!frustum.intersectsSphere(sphere))continue;
         const dist=Math.min(Math.hypot(c.x-cam.x,c.z-cam.z),Math.hypot(c.x-actor.x,c.z-actor.z));
-        if(dist>limit+3)continue;
+        if(dist>limit+3||mobile&&dist>(mobileBudget.pressure?23:35))continue;
         const band=BAND_END.findIndex(v=>dist<v);
         if(band>=0)visible[band].push(c);
       }
@@ -839,6 +882,7 @@ function makeField(z:ZoneContext, count:number, area:MeadowArea,
 
 /** Shared service for the five native fields and the currently owned frontier. */
 export class HomeMeadows {
+  readonly groundMask=new GroundMeadow();
   private native:FieldHandle[]=[];
   private frontier=new Map<string,FieldHandle>();
   private expansions:ExpandedTile[]=[];
@@ -930,6 +974,7 @@ export class HomeMeadows {
   update(camera:THREE.Camera, actor:THREE.Vector4,q:number){
     camera.updateMatrixWorld();
     this.frustum.setFromProjectionMatrix(this.vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    this.groundMask.sync(camera.position.x,camera.position.z,this.native,this.frontier);
     const s=this.stats;
     s.fields=0;s.expansions=this.frontier.size;s.cells=0;s.activeTufts=0;s.flowerCount=0;
     s.contactRadius=actor.w;s.range=meadowViewDistance(q);

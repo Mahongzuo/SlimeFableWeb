@@ -1,3 +1,4 @@
+import {identity,counterNames} from '../../slime/resonance';
 import {FluidEchoes,type EchoFrame} from './fluid-echo';
 import {locale} from '../../i18n/locale';
 import {prepareStream} from '../render/stream-warmup';
@@ -36,6 +37,7 @@ export class IslandForms {
   private readonly shots:FormCamera;
   private visual?:FormVisuals;
   private initializing?:Promise<FormVisuals>;
+  private mark=new T.Mesh(new T.RingGeometry(.085,.11,4),new T.MeshBasicMaterial({color:0xffedaf,transparent:true,depthWrite:false,side:T.DoubleSide}));
   private npcs=new Map<Fighter,ActorSlot>();
   get cookingActor(){return this.combat.form==='slime'?undefined:this.bodies.get(this.combat.form)?.actor?.root}
   private bodies=new Map<Fighter,ActorSlot>();
@@ -63,7 +65,9 @@ export class IslandForms {
     if(!pool.get(a.owner)?.actor){
       void this.load(a.owner,pool);this.host.toast('正在准备'+names[a.owner]+'，请稍后再试');return true;
     }
-    if(!this.combat.castArt(a)&&this.combat.remaining(a)<=0&&!a.native)this.host.toast('收招后可施放'+a.name);
+    if(this.combat.castArt(a)){
+      if(this.combat.form==='slime')this.host.slime.resonateBorrow?.(slot);
+    }else if(this.combat.remaining(a)<=0&&!a.native)this.host.toast('收招后可施放'+a.name);
     return true;
   }
   private locations=new Map<Fighter,Vec>();
@@ -82,6 +86,7 @@ export class IslandForms {
   private readonly restoreRender:()=>void;
   constructor(private host:Host){
     const s=host.slime;
+    this.mark.visible=false;this.mark.layers.set(host.spherical?0:3);host.scene.add(this.mark);
     this.fluidEcho=new FluidEchoes(host.scene,s,host.spherical?0:3,host.echoFrame);
     this.shots=new FormCamera(host.camera,s.world);
     this.combat=new FormCombat(s,{
@@ -133,9 +138,9 @@ export class IslandForms {
         else this.combat.command(commands[a]);
       },
       pointerMenu:open=>s.setMenuPointer('forms',open),clearMovement:()=>{s.keys.clear();s.cancelMagicInput();s.setGardenWalk(null);},
-      look:()=>s.requestMouseLook(),jump:()=>s.jump(),
+      look:()=>s.requestMouseLook(),jump:()=>s.jump(),jumpHold:held=>s.setJumpHeld(held),
       walk:(x,forward)=>s.setGardenWalk(x||forward?[Math.cos(s.yaw)*x-Math.sin(s.yaw)*forward,-Math.sin(s.yaw)*x-Math.cos(s.yaw)*forward]:null),
-      element:id=>{if(this.available()&&(this.match||this.combat.form==='slime')&&!this.controls.modalOpen&&!this.combat.frozen)s.setElement(id);},
+      element:id=>{if((this.available()||s.swimming&&this.host.available())&&(this.match||this.combat.form==='slime')&&!this.controls.modalOpen&&!this.combat.frozen)s.setElement(id);},
       preview:id=>this.npcs.get(id)?.actor?.prepareElements(),
       start:(id,tier)=>this.start(id,false,tier),yield:()=>this.finish(false,this.combat.elapsed),
       retry:id=>this.start(id,true),dismiss:()=>{this.checkIn=0;},
@@ -186,6 +191,7 @@ export class IslandForms {
       const actor=slot.actor as any;objects.push(actor.root,actor.fxRoot,actor.trailsRoot);
     }
     if(this.fluidEcho.root.children.length)objects.push(this.fluidEcho.root);
+    if(this.mark.visible)objects.push(this.mark);
     if(this.ring)objects.push(this.ring);
     return objects.filter(Boolean);
   }
@@ -413,7 +419,9 @@ export class IslandForms {
     const special=this.host.special()||s.swimming;
     if(special&&!this.suspended){
       this.suspended=true;this.loadingChoice=undefined;this.changing=undefined;
-      this.combat.stop();this.match=undefined;this.removeBoundary();this.controls.close();this.clearEffects();
+      // Swimming puts away the human form, but does not end a shore encounter.
+      if(!this.combat.wildActive||this.host.special())this.combat.stop();
+      this.match=undefined;this.removeBoundary();this.controls.close();this.clearEffects();
       this.combat.setForm('slime',true);s.setHumanoid(false);
       for(const slot of this.bodies.values())if(slot.actor)slot.actor.root.visible=false;
     }
@@ -430,6 +438,7 @@ export class IslandForms {
     if(enabled && this.checkIn<=0 && !this.busy){this.checkIn=3;this.refresh();}
     const step=enabled&&!this.controls.paused?dt:0;
     const priorUltimate=c.frozen;
+    if(!enabled&&s.swimming&&c.wildActive&&this.host.available()&&!this.host.special()&&!this.controls.paused)c.update(dt);
     if(enabled)this.warmProfile();
     if(step>0){
       this.restoreAfter-=step;
@@ -462,8 +471,14 @@ export class IslandForms {
         if(at&&slot.returning&&!foe){
           this.returnToClearing(slot,actor,at,this.controls.paused?0:step);
         }else if(at){
-          actor.root.position.fromArray(at);this.faceSurface(actor.root,foe?.yaw??Math.atan2(s.position[0]-at[0],s.position[2]-at[2]));
-          if(step&&!(foe&&(priorUltimate||c.frozen)))actor.pose(step,foe?.pose?.speed??0,foe?.pose);
+          actor.root.position.fromArray(at);
+          if(foe){
+            this.faceSurface(actor.root,foe.yaw);
+            if(step&&!priorUltimate&&!c.frozen&&!c.foeStopped)actor.pose(step,foe.pose?.speed??0,foe.pose);
+          }else if(step){
+            const watch=distance>.4&&distance<12&&Math.abs(s.position[1]-at[1])<4;
+            actor.pose(step,0,undefined,undefined,watch?Math.atan2(s.position[0]-at[0],s.position[2]-at[2]):null);
+          }
           const v=this.book.visits[id];
           if(!this.inAtlas&&!this.host.spherical&&v&&!v.found&&enabled&&distance<10&&Math.abs(s.position[1]-at[1])<4 &&
             !s.world.cast([s.position[0],s.position[1]+1,s.position[2]],[at[0],at[1]+1,at[2]],.04)){
@@ -501,18 +516,29 @@ export class IslandForms {
     const cds:Partial<Record<FormAction,number>>={};
     for(const a of Object.keys(commands) as FormAction[])cds[a]=c.cooldowns[commands[a]];
     const labels:Partial<Record<FormAction,string>>={};
+    const resonance=this.host.slime.resonance,enemy=resonance?.marked;
+    if(resonance?.counter)labels.light=counterNames[identity(c.form,this.host.slime.element)][locale()==='en'?1:0];
+    this.mark.visible=!!enemy&&enemy.health>0&&this.host.slime.combat.targets.includes(enemy);
+    if(enemy&&this.mark.visible){
+      this.mark.position.fromArray(enemy.position);this.mark.position.y+=2.08;
+      this.mark.quaternion.copy(this.host.camera.quaternion);
+      this.mark.material.opacity=Math.min(.92,resonance!.focus*4);
+    }
+    const owners:Partial<Record<Slot,Fighter>>={},durations:Partial<Record<Slot,number>>={};
     for(const slot of slots){
       const a=this.art(slot);if(!a)continue;
+      owners[slot]=a.owner;durations[slot]=a.cd;
       labels[slot]=a.name;cds[slot]=c.remaining(a);
     }
-    this.controls.update({labels,fighting:!!this.match,opponent:this.match?.id,health:c.hp,maxHealth:c.maxHp,
-      lives:c.healthByElement,switchCd:s.skills.switchCd,element:c.element,tier:c.tier,cast:c.repertoire?.cast?.move.name,
+    this.controls.update({labels,owners,durations,dash:s.dashFeedback,jump:s.jumpFeedback,swimming:s.swimming&&this.host.available(),fighting:!!this.match,opponent:this.match?.id,health:c.hp,maxHealth:c.maxHp,
+      lives:c.healthByElement,switchCd:s.skills.switchCd,element:s.swimming?s.element:c.element,tier:c.tier,cast:c.repertoire?.cast?.move.name,
       foeHealth:c.foeHp,foeMaxHealth:c.foeMaxHp,foeGuard:c.foeGuard,foeBroken:c.foe?.pose.broken,cooldowns:cds,
       resource:c.form==='florolo'?'花音 '+c.notes+' / 3':c.form==='guardian'?'钟盾 '+Math.ceil(c.guard):undefined});
   }
   dispose(){
     this.shots.reset();
     if(this.dead)return;this.dead=true;this.restoreRender();this.controls.dispose();this.combat.stop();this.removeBoundary();
+    this.mark.removeFromParent();this.mark.geometry.dispose();this.mark.material.dispose();
     this.host.slime.onDashStart=undefined;this.fluidEcho.dispose();
     this.host.slime.islandSkills=undefined;
     for(const slot of [...this.bodies.values(),...this.npcs.values(),...this.echoes.values()])slot.actor?.dispose();

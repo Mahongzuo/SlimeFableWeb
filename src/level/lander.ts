@@ -175,7 +175,7 @@ function step(forcedDt?: number) {
   hud -= dt; if (hud <= 0 && (state === 'play' || state === 'transmit')) { hud = .12; updateHud(); }
   stage.render(dt,slime);
 }
-stage.renderer.setAnimationLoop(() => step());
+stage.setAnimationLoop(() => step());
 (window as any).__slime = slime;
 (window as any).__level = {spec, layout, check, step, stage, shots, stats: () => ({state, elapsed, battery, bounces, collected: [...collected], hidden, transmission, baked: {meshes: baked.meshes, triangles: baked.triangles}})};
 export {};
