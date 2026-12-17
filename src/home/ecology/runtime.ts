@@ -16,6 +16,7 @@ import {ecologyById, ecologyCatalog, ecologyLogKey, ecologyPoint, ecologySeen, e
 import {EcologyModels, type EcologyModel} from './models';
 import {EcologyObstacles, type AnimalEnvelope} from './obstacles';
 import {AnimalNavigation,animalYaw} from '../animal-navigation';
+import {waterBirdDraft} from '../ranch-models';
 import {FourBehavior,wrapAngle} from './four-behavior';
 
 interface EcologyHost {
@@ -85,7 +86,7 @@ export function resolveEcologyAnchor(s:EcologySpecies,p:EcologyPoint,world:Ecolo
         Math.abs(ecologyStationFloor(s,p,a,b,world)!-floor)>Math.max(.6,s.length*.42)))continue;
       return {x,y:floor+.025,z};
     }
-    const y=s.motion==='float'?surface-.055:Math.max(floor+Math.max(.26,s.length*.28),surface-p.depth);
+    const y=s.motion==='float'?surface-(waterBirdDraft[s.id]?s.length*waterBirdDraft[s.id]:.055):Math.max(floor+Math.max(.26,s.length*.28),surface-p.depth);
     return {x,y,z};
   }
   return undefined;
@@ -161,7 +162,7 @@ export class ArchipelagoEcology {
       for(const model of models){model.root.visible=false;group.add(model.root);}
       this.root.add(group);
       prepareStream(group,()=>{
-        if(species.zone==='four'||species.zone==='tide'){
+        if(species.zone==='four'||species.zone==='tide'||species.motion==='land'||species.motion==='hop'||waterBirdDraft[species.id]){
           const old=sighting.previous?.models[0], model=models[0];
           sighting.behavior=sighting.previous?.behavior??new FourBehavior(species,anchor,station.phase);
           if(species.motion==='bottom')model.root.rotation.order='YXZ';
@@ -308,7 +309,8 @@ export class ArchipelagoEcology {
       if(motion){
         const delta=wrapAngle(yaw-root.rotation.y), limit=(s.length>2.5?1.65:3.3)*Math.min(dt,.055);
         root.rotation.y+=Math.max(-limit,Math.min(limit,delta));
-        if(Math.abs(delta)>.48){
+        const tolerance=s.zone==='four'||s.zone==='tide' ? .48 : .23;
+        if(Math.abs(delta)>tolerance){
           if(s.motion!=='fly')return false;
           const step=speed*Math.min(dt,.055);
           const arc=probe(from[0]+Math.sin(root.rotation.y)*step,from[2]+Math.cos(root.rotation.y)*step);
@@ -350,10 +352,13 @@ export class ArchipelagoEcology {
         point.water&&s.motion!=='bottom'?Math.sin(cycle*1.43+i)*Math.min(.28,s.length*.22):0;
       let y=anchor.y+swing;
       if(s.motion==='fly')y+=1.15+s.length*.52+Math.sin(cycle*1.8)*.32;
-      if(s.motion==='hop'&&!point.water)y+=Math.max(0,Math.sin(cycle*6))*s.length*.22;
       const {x,z}=root.position,yaw=root.rotation.y,visible=root.visible;
       const aim:Vec=motion?motion.plan(visible?root.position:anchor,yaw,pos,t+phase,dt):
         [ax+Math.cos(stepYaw)*scatter,y+(i?.09*((i%2)*2-1):0),az-Math.sin(stepYaw)*scatter];
+      if(motion&&s.motion==='hop'){
+        const stride=motion.travel/(s.length*.82);
+        aim[1]+=s.length*.19*motion.walk*Math.sin(Math.PI*stride)**2;
+      }
       const moving=this.advance(station,anchor,model,aim,dt,pos,motion);
       if(root.visible&&visible&&!point.water&&s.motion!=='fly'&&this.host.snow&&distance<16){
         const {x,y,z}=root.position;
@@ -383,7 +388,7 @@ export class ArchipelagoEcology {
           root.rotation.x=pitch;
           root.rotation.z=Math.atan((gx*c-gz*sn)*Math.cos(pitch));
         }
-        if(motion&&s.motion==='land'&&distance<14){
+        if(motion&&s.zone==='four'&&s.motion==='land'&&distance<14){
           const figure=root.children[0],scale=figure.scale.x,c=Math.cos(root.rotation.y),sn=Math.sin(root.rotation.y);
           let j=0;
           for(const foot of figure.children)if(foot.name==='four-foot'){
@@ -396,7 +401,7 @@ export class ArchipelagoEcology {
             j++;
           }
         }
-        model.update(sighting.elapsed,t,moving,motion);
+        model.update(sighting.elapsed,t,moving||Math.abs(motion?.pivot??0)>.1,motion);
       }
     }
     if(refresh)sighting.elapsed=0;

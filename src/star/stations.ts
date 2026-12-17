@@ -1,3 +1,4 @@
+import {fairy} from '../audio/fairy';
 import type { Field } from './field';
 import { offset, type Site } from './settlement';
 import * as T from 'three';
@@ -141,7 +142,7 @@ export class StationUI {
         RECIPES.map((r) => [r.id, ITEMS[r.id].name + ' · ' + (canCook(l, r.id) ? '可制作' : '缺材料')]),
       );
       this.button('烹饪', () => {
-        const v = cook(l, s.value, el);
+        const v = cook(l, s.value, el);if(v.ok)fairy('cook');
         this.done(v.ok ? '料理已放入背包' : '需要火元素和对应食材', v.ok ? 'cook_dish' : undefined);
       });
     }

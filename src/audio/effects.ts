@@ -1,5 +1,6 @@
+import {fairy,type FairyCue} from './fairy';
 import {accent,bodyHit,type Accent} from './journal';
-import {playElementSound,warmElementSounds} from './element-audio';
+import {playElementSound,playFormSound,warmElementSounds,type FormSound} from './element-audio';
 import {output,preferences} from './mix';
 import type {CombatCue} from '../slime/combat-impact';
 import {isSlimeCue,playSlimeSample,warmSlimeSamples} from './slime-samples';
@@ -36,10 +37,15 @@ export type Cue=keyof typeof cues;
 export function playAccent(key:Accent,level=1){
   if(context)accent(context,output(context,'recorded'),key,level);
 }
+export function playFormCue(cue:FormSound){
+  if(!context)return false;
+  if(preferences.muted||!preferences.effects)return true;
+  return playFormSound(context,output(context,'recorded'),cue);
+}
 export function playCombatCue(cue:CombatCue) {
   if(!context||preferences.muted||!preferences.effects)return;
   bodyHit(context,output(context,'recorded'),cue);
-  if(playElementSound(context,output(context,'effects'),cue))return;
+  if(playElementSound(context,output(context,'recorded'),cue))return;
   const {weight,element,source}=cue;
   if(weight==='block'){playCue('combatBlock');return;}
   if(weight==='break'){playCue('combatBreak');return;}
@@ -62,6 +68,8 @@ export function noiseBuffer(ctx:BaseAudioContext){
   return buffer;
 }
 const last=new Map<Cue,number>();
+const recorded=new Set<string>(['updraft','hull','cast','float','bite','reel','caught','football','basketball',
+  'tennis','badminton','rim','net','wall','shell','plant','harvest','portal','friend'] satisfies FairyCue[]);
 export function playCue(name:Cue,strength=1){
   const ctx=context;
   if(!ctx||ctx.state!=='running'||preferences.muted||preferences.effects===0||document.hidden)return;
@@ -70,6 +78,7 @@ export function playCue(name:Cue,strength=1){
   last.set(name,t);
   if(name==='bite')onBite?.();
   const gain=Math.max(.18,Math.min(1.25,strength));
+  if(recorded.has(name)){fairy(name as FairyCue,gain,.96+.04*gain);return;}
   if(isSlimeCue(name)){playSlimeSample(ctx,output(ctx,'recorded'),name,gain);return;}
   const out=output(ctx,'effects');
   function envelope(start:number,length:number,level:number){

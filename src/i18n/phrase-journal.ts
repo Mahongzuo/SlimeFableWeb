@@ -1,6 +1,21 @@
 import {addPhrases} from './locale';
 
 addPhrases({
+  '试试萝卜种子。播种后切换到水属性，亲手给幼苗浇水。':'Try radish seeds. After sowing, switch to Water and water the sprout.',
+  '点选种子即可播种并浇水。梯田入口或星球商店可以补种。':'Pick seeds to sow and water them. Restock at the terraces or a planet shop.',
+  '备粮':'Food','成年':'Adult','幼年':'Baby','成长期':'Growing','少年期':'Young',
+  '拖动旋转，点它摸摸':'Drag to rotate · Tap to pet',
+  '摸摸':'Pet','打盹':'Nap','吃东西':'Eat','发呆':'Idle','小跑':'Run','嗅嗅':'Sniff','伸懒腰':'Stretch',
+  '打招呼':'Greet','坐下':'Sit','散步':'Walk','漂浮':'Float','游泳':'Swim',
+  '近看':'Close-up','回到伙伴列表':'My companions','动作预览不消耗口粮，也不计入照料。':'Preview only. No food used or care recorded.',
+  '领养时拖动可旋转，点幼宠可摸摸。领养后在「我的伙伴」点「近看」试播动作，不消耗口粮。':'Drag to rotate and tap to pet before adoption. Later, choose Close-up in My Companions to preview actions without using food.',
+  '拖动旋转查看':'Drag to rotate',
+  '同行任务和照料每天首次分别加速 24 和 8 小时。断粮休养后，补喂即可归队。':'First outing and care each day add 24 and 8 hours of growth. Feed resting friends to bring them back.',
+  '首只附两份粮。自然成长七天，每天首次同行任务加速一天，照料加速八小时，最快满三天成年。':'Your first pet has two meals. Growth takes seven days. The first trip and care each day add 24 and 8 hours. Adulthood takes at least three days.',
+  '断粮一天后回家休养，暂停跟随与产出，补喂即可恢复。':'After a day without food, friends rest at home. Feed them to resume following and producing.',
+  '伙伴不会因断粮离世。旧纪念册保留，满五星可看纪念页。':'Hunger is never fatal. Past memories remain. Five hearts unlock a keepsake page.',
+  '休养':'Resting',
+
   '当前瞄准　试样格':'Target · Sample cell','当前瞄准　试绳环':'Target · Test loop','回到本段':'Retry stage',
   '硫磺钙华阶池 · 碧翠热泉火山':'Travertine pools · Emerald hot springs',
   '检修桥':'Service bridge','瞄准远岸铜盘投射分身，趁灯亮沿中央桥过岸':'Launch a clone at the far plate and cross the bridge while the light is on.',

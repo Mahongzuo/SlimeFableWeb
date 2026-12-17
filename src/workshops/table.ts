@@ -1,3 +1,4 @@
+import {fairy} from '../audio/fairy';
 import * as T from 'three';
 import {activity,seed,type Worker} from '../../content/workshops';
 import {tr as l} from '../world-atlas/core/catalog';
@@ -47,6 +48,7 @@ export function workTable(parent:HTMLElement,p:Worker,step:number,apply:(value:n
     if(finished)return;
     if(Math.abs(value-target)>7){message.textContent=value<target?l('还差一点，向右移动手柄。','Short of the mark. Move the handle right.'):l('越过刻线了，向左回一点。','Past the mark. Ease the handle left.');return;}
     finished=true;
+    fairy(p.work==='photo'&&step===2?'camera':step===2?'craft':step===1?'lock':'tool');
     if(p.work==='lamps'&&step===2){const start=performance.now();submit.disabled=true;
       const sail=(t:number)=>{const v=Math.min(1,(t-start)/850);set(v*100);if(v<1)releaseFrame=requestAnimationFrame(sail);else complete();};
       releaseFrame=requestAnimationFrame(sail);return;

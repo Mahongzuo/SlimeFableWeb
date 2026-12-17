@@ -59,8 +59,8 @@ with sync_playwright() as pw:
  def load():
   p.wait_for_function("window.__slime?.ready&&__game.state==='play'",timeout=115000)
   e("Object.assign(window,{g:__game,s:__slime,d:__game.journey,v:__game.stars,a:__game.atlas});void 0")
-  later=p.get_by_text('暂时不养' if lang=='zh-CN' else 'Not yet',exact=True)
-  if later.is_visible():later.click()
+  wait(550)
+  if e('g.companions.visible'):tap('[data-action=close]')
   wait(950)
  try:
   p.goto(os.getenv('JOURNEY_BASE','http://127.0.0.1:5180/'),wait_until='domcontentloaded')
@@ -70,7 +70,7 @@ with sync_playwright() as pw:
    pt=e("site=>d.markers().find(v=>v.id==='site-'+site).position",site)
    goto([pt[0],pt[1]+.14,pt[2]+.83]);info();action()
   if mode=='walk':
-   key('b');tap('[data-goal=wind]')
+   key('b');tap('[data-journal-page=trails]');tap('[data-trail=wind]');tap('[data-lesson=chime]')
    p.wait_for_function("d.aim?.[0]===5.1")
    walk(5.1,24.3);p.wait_for_function("d.aim?.[0]===3");walk(3,26.95);action()
    assert e('d.j.steps===1')
@@ -85,18 +85,18 @@ with sync_playwright() as pw:
    print('walk seconds',legs)
   if mode=='home':
    shot('spawn')
-   if touch:p.set_viewport_size(dict(width=410,height=844));wait(500);shot('portrait');tap('.jr-objective')
+   if touch:p.set_viewport_size(dict(width=410,height=844));wait(500);shot('portrait');tap('[data-ad=go]')
    else:key('b')
    p.wait_for_selector('.jr-body')
    shot('journal')
-   tap('.jr-tools button:first-child');key('b');wait(530)
+   tap('[data-guide-toggle]');key('b');wait(530)
    assert e('d.hidden')
-   key('b');tap('.jr-tools button:first-child');key('b');wait(500)
+   key('b');tap('[data-guide-toggle]');key('b');wait(500)
    assert not e('d.hidden')
    if touch:tap('[data-act=guide]')
    else:key('F1')
    tap('[data-guide-sec=journey]');shot('help');key('F1');wait(430)
-   key('b');tap('[data-goal=wind]');goto([3,.15,25.85],3.14);info();action()
+   key('b');tap('[data-journal-page=trails]');tap('[data-trail=wind]');tap('[data-lesson=chime]');goto([3,.15,25.85],3.14);info();action()
    assert e('d.j.steps===1')
    for n,pt in [(1,[5.6,.05,21.75]),(2,[4.6,.06,17.3])]:
     goto(pt);p.wait_for_function('s.grounded');info()
@@ -121,7 +121,7 @@ with sync_playwright() as pw:
     key('b');shot('landscape');key('b')
     tap('[data-act=guide]');tap('[data-guide-sec=journey]');shot('help-wide');key('F1')
   if mode=='palace':
-   key('b');tap('.jr-tabs button:nth-child(5)');tap('[data-goal=crystal-palace]')
+   key('b');tap('[data-journal-page=trails]');tap('[data-subpage=news]');tap('[data-goal=crystal-palace]')
    p.wait_for_function("d.region==='crystal-palace'");wait(1700);info();shot('arrival')
    for i in range(3):
     pos=e('i=>g.nocturne.spots[i].position',i)
@@ -142,7 +142,7 @@ with sync_playwright() as pw:
    opt_site('music');tap('[data-build=music]');wait(900);shot('stage')
    assert e('d.j.levels.music===1')
   if mode=='beijing':
-   key('b');tap('.jr-tabs button:nth-child(5)');tap('[data-goal="world-slices/vol03/beijing"]')
+   key('b');tap('[data-journal-page=trails]');tap('[data-subpage=news]');tap('[data-goal="world-slices/vol03/beijing"]')
    p.wait_for_function("a.local?.shadows&&!a.loading",timeout=120000)
    e("window.c=a.local.shadows;void 0");wait(1000);info();shot('arrival')
    for i in range(3):
@@ -158,7 +158,7 @@ with sync_playwright() as pw:
    assert e('c.main.state.completions>0')
    key('b');tap('[data-goal=home]');p.wait_for_function("d.region==='home'");wait(700);shot('kite')
   if mode=='sun':
-   key('b');tap('.jr-tabs button:nth-child(5)');tap('[data-goal=sun]');tap('[data-a=go]')
+   key('b');tap('[data-journal-page=trails]');tap('[data-subpage=news]');tap('[data-goal=sun]');tap('[data-a=go]')
    goto(e('v.spot.position'));e('v.open()');tap('[data-star=go]');e('v.elapsed=9.99')
    p.wait_for_function("v.phase==='chart'",timeout=80000)
    e("""async()=>{v.atlasUI.open('sun');let preset=v.atlasUI.g.p;v.atlasUI.action('close');await v.land(preset);v.elapsed=5.99}""")

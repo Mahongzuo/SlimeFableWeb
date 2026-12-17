@@ -1,4 +1,6 @@
+import {fairy,celebrate} from '../audio/fairy';
 import * as T from 'three';
+import {travelPose,waterBirdDraft} from './ranch-models';
 import {spawnPackModel,type SpawnedPackModel} from './model-pack';
 import {personById} from '../../content/people';
 import {createPersonModel} from './people/model';
@@ -119,7 +121,7 @@ export class SportsSession {
       const person=p.athlete.personId && personById.get(p.athlete.personId);
       const human=person?createPersonModel(person):undefined;
       if(human){human.group.traverse(o=>o.layers.set(3));this.peopleModels.set(i+1,human);}
-      const m=human??spawnPackModel(T,p.athlete.asset,Math.max(.65,Math.min(1.4,p.athlete.size)),{outline:false,castShadow:true});
+      const m=human??spawnPackModel(T,p.athlete.asset,Math.max(.65,Math.min(1.4,p.athlete.size)),{companion:true,outline:false,castShadow:true});
       const ring=new T.Mesh(new T.RingGeometry(.44,.52,28),new T.MeshBasicMaterial({color:p.team===0?0x33bfc1:0xe98c53,side:T.DoubleSide}));
       ring.rotation.x=-Math.PI/2;ring.position.y=.035;m.group.add(ring);m.group.userData.sportRing=ring;
       this.group.add(m.group);this.models.push(m);
@@ -210,6 +212,7 @@ export class SportsSession {
     if(!this.active||!this.match||document.hidden)return;
     if(this.help){this.camera(dt);return;}
     if(!this.result){
+      if(this.intro>0&&this.intro<=dt)fairy('whistle',.64);
       this.intro=Math.max(0,this.intro-dt);
       if(this.intro===0){
         if(this.held)this.charge+=dt;
@@ -241,7 +244,8 @@ export class SportsSession {
     m.players.forEach((p,i)=>{
       const dive=swim&&p.wet?Math.min(1,p.distance/1.1):0;
       const x=c.x+p.x-(swim&&p.wet?.55*(1-dive):0),z=c.z+p.z,wet=swim&&p.wet&&dive>=1;
-      const draft=i?.24:.17;
+      const length=Math.max(.65,Math.min(1.4,p.athlete.size));
+      const draft=i?(waterBirdDraft[p.athlete.asset.slice(6)]*length||.24):.17;
       const swimY=wet?-draft+.033*Math.sin(t*6+i):.84-(.84+draft)*dive+.55*Math.sin(Math.PI*dive);
       const liftArc=p.lift>0?Math.sin(Math.PI*Math.min(1,p.lift/.52))*p.liftPeak:0;
       const diveDrop=p.dive>0?-.14*Math.sin(Math.PI*Math.min(1,p.dive/.52)):0;
@@ -265,7 +269,8 @@ export class SportsSession {
         if(moving)g.rotation.y=Math.atan2(dx,dz);
         else if(m.net)g.rotation.y=-Math.PI/2;
         g.position.set(wx,y,wz);g.userData.sportRing.visible=!wet;
-        model.setPose?.(wet?(p.finish?'float':'swim'):moving?'run':'idle');
+        const pace=Math.hypot(dx,dz)/Math.max(.001,dt*length);
+        model.setPose?.(wet&&p.finish?'float':travelPose(pace,wet),pace);
         const human=this.peopleModels.get(i);
         if(human){
           const strike=m.lastHit===i && m.flight && m.flight.age<.45;
@@ -389,6 +394,7 @@ export class SportsSession {
     if(!this.result){this.stop();return;}
     recordRoutineAction(this.host.life,'sport_match',1,this.host.day());
     this.host.save();this.resetInputs();const r=this.result;
+    if(r.rank===1)celebrate('victory');else fairy('result',.72);
     this.host.slime.setMood(r.rank===1?'Happy':'Surprised',1.4);
     this.panel.className='sports-panel';this.title(sportsNames[sport]+' · '+(sport==='swim'?'第 '+r.rank+' 名':r.rank===1?'获胜':'完赛'));
     this.paragraph('贝壳 +'+r.shells+'　运动能力 '+r.before+' → '+r.after);

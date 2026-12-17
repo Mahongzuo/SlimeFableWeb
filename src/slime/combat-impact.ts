@@ -6,7 +6,11 @@ import type {Vec} from './types';
 import type {CollisionWorld} from './world';
 
 export type ImpactWeight = 'cast'|'contact'|'block'|'heavy'|'reaction'|'break'|'execute';
-export type CombatCue = {weight:ImpactWeight; element:number; source?:AttackSource; reaction?:ReactionKind;tide?:import('./tide').TideSound};
+export type CombatCue = {
+  weight:ImpactWeight; element:number; source?:AttackSource; reaction?:ReactionKind;
+  tide?:import('./tide').TideSound;
+  magic?:'channel'|'throw'|'smash'|'fall'|'release';
+};
 const weights:Record<ImpactWeight,{priority:number;kick:number;hold:number;radius:number}> = {
   cast:{priority:0,kick:.023,hold:0,radius:0},
   contact:{priority:1,kick:.063,hold:0,radius:.28},

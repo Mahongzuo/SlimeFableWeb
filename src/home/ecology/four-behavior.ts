@@ -1,3 +1,4 @@
+import {waterBirdDraft} from '../ranch-models';
 import type { Vec } from '../../slime/types';
 import type { EcologySpecies } from './catalog';
 
@@ -99,7 +100,8 @@ export class FourBehavior {
       else this.pause();
     }
     const still=this.state==='watch'||this.state==='rest'||this.state==='forage';
-    const cruise=this.air?2.6:this.drifting?.15:s.motion==='bottom'?
+    const waterBird=!!waterBirdDraft[s.id];
+    const cruise=this.air ? 2.6 : waterBird ? .46 : this.drifting ? .15 : s.motion==='bottom'?
       (/sea-cucumber|nudibranch/.test(s.id)?.048:.21):this.heavy?.74:min(1.12,.45+.31*s.length);
     const desired=still&&!this.air?0:cruise*(this.state==='retreat'?1.82:this.state==='glide'?.82:1);
     this.speed=damp(this.speed,desired,still?10:4,dt);
@@ -109,7 +111,7 @@ export class FourBehavior {
     this.glide=damp(this.glide,this.state==='glide'?1:0,5,dt);
     this.beat+=dt*(this.state==='retreat'?31:22);
     const y=this.home.y+(this.air?1.58+.31*sin(t*1.49)+.51*this.alert:
-      s.motion==='whale'?.43*sin(t*.84+this.heading*.01):s.motion==='float'?.052*sin(t*1.85):0);
+      s.motion==='whale'?.43*sin(t*.84+this.heading*.01):s.motion==='float'?(waterBird ? .012*s.length : .052)*sin(t*1.85):0);
     const stop=still&&!this.air&&this.speed<.055;
     return [stop?p.x:this.goal[0],y,stop?p.z:this.goal[2]] as Vec;
   }

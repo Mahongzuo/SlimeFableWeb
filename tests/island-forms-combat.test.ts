@@ -24,6 +24,23 @@ function setup(position:Vec=[0,0,3],bonus?:(id:FormId)=>number){
   return {game,actor,world,events,results,tick,freeze:()=>{frozen=true;}};
 }
 const ids:FormId[]=['phoebe','guardian','florolo'];
+test('普通和高难度追击绕过横在开场位置的长椅',()=>{
+  for(const tier of ['normal','nightmare'] as const){
+    const {game,tick,world}=setup([0,0,10]);
+    world.boxes.push({name:'bench',min:[-1.1,0,.5],max:[1.1,1.4,1]});world.refreshBoxes();
+    game.start('phoebe',[0,0,0],[0,0,0],tier);
+    if(game.repertoire)game.repertoire.wait=5;
+    let side=0;
+    for(let i=0;i<110;i++){
+      tick(1/60);
+      const [x,,z]=game.foe!.position;
+      if(z>.5&&z<1){assert.ok(Math.abs(x)>=1.369);side=Math.sign(x);}
+      assert.ok(Math.hypot(x,z)<=DUEL_RADIUS-.35);
+      if(z>1.5)break;
+    }
+    assert.ok(side&&game.foe!.position[2]>1.5,tier);
+  }
+});
 test('三人普攻和技能只在命中拍反馈，打墙不算敌人命中或花音',()=>{
   for(const id of ids)for(const cmd of ['light','skill','technique','ultimate'] as const){
     const {actor,game,world,tick,events}=setup(),hits:Vec[]=[];

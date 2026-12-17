@@ -1,5 +1,5 @@
 import {companionSpecies,starterIds} from './companion-catalog';
-import {newCare,feedNow} from './companion-care';
+import {newCare,feedNow,awardCare,restoreFollow,mealState} from './companion-care';
 import {capacityProgress} from './shell-wallet';
 import {changeShells} from './shell-wallet';
 import {ITEMS} from './catalog';
@@ -340,7 +340,7 @@ export function careForAnimal(
     petted = true;
   }
   if (feedFavorite && a.lastFedDay !== dayKey && takeItem(life, sp.favoriteItem, 1)) {
-    feedNow(a);
+    feedNow(a);restoreFollow(life,a);
     a.lastFedDay = dayKey;
     gain += 45;
     a.mood = 100;
@@ -349,6 +349,7 @@ export function careForAnimal(
   if (isMuseumHallRestored(life, 'ranch')) {
     a.mood = 100;
   }
+  if(fed||petted)awardCare(a,'tending',dayKey);
   a.affection = Math.min(500, a.affection + gain);
 
   if (!petted && !fed) {
@@ -374,6 +375,7 @@ export function collectAnimalProduct(
   if (!a) return {ok: false, items: [], reason: 'missing'};
   const sp = RANCH_SPECIES_MAP[a.speciesId];
   if (!sp) return {ok: false, items: [], reason: 'missing'};
+  if (mealState(a,now)==='休养')return {ok:false,items:[],reason:'resting'};
   if (a.lastProduceDay === dayKey) return {ok: false, items: [], reason: 'collected'};
 
   a.lastProduceDay = dayKey;
@@ -402,6 +404,7 @@ export function toggleAnimalFollow(life: LifeData, animalId: string): boolean {
   const home = ensureHome(life);
   const a = home.ranch?.animals.find(x => x.id === animalId);
   if (!a) return false;
+  if(a.care?.resting)return false;
   const next = !a.following;
   for (const other of home.ranch!.animals) other.following = false;
   a.following = next;

@@ -7,6 +7,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import type {EcologyMotion, EcologySpecies} from './catalog';
 import {makeFossilAnimal} from './fossils';
+import {makeRanchAnimator,travelPose,waterBirdDraft} from '../ranch-models';
 import {AnimalNavigation} from '../animal-navigation';
 import type {FourBehavior} from './four-behavior';
 
@@ -49,8 +50,14 @@ function releaseTree(root:T.Object3D) {
   for(const item of geometries)item.dispose();
 }
 function readAsset(root:T.Group, clips:T.AnimationClip[], species:EcologySpecies):RenderAsset {
+  // Size local rigs in the same folded, standing pose as the ranch. The bind pose
+  // can have fully extended wings and an unrelated footprint.
+  const idle=clips.find(c=>/^(idle|survey)$/i.test(c.name));
+  const sample=idle&&species.axis==='+z'&&species.motion!=='fly'?new T.AnimationMixer(root):undefined;
+  if(sample&&idle){sample.clipAction(idle).play();sample.update(0);}
   root.updateMatrixWorld(true);
-  const bounds=new T.Box3().setFromObject(root), size=bounds.getSize(new T.Vector3());
+  const bounds=new T.Box3().setFromObject(root,!!sample), size=bounds.getSize(new T.Vector3());
+  sample?.stopAllAction();sample?.uncacheRoot(root);
   if(!Number.isFinite(size.length())||size.length()<=1e-6)throw new Error('Empty ecology model '+species.id);
   const yaw=species.axis==='auto'&&size.x>size.z*1.22&&species.motion!=='fly' ? -Math.PI/2:0;
   const turn=new T.Matrix4().makeRotationY(yaw);
@@ -185,37 +192,54 @@ export class EcologyModels {
       orient.rotation.y=data.yaw;
       orient.position.copy(data.center).multiplyScalar(-1/data.measures);
       orient.scale.setScalar(1/data.measures);
+      const native=!!waterBirdDraft[species.id]||
+        ((species.motion==='land'||species.motion==='hop')&&data.clips.some(c=>/^walk$/i.test(c.name)));
       const names=useful[species.motion];
       const find=(name:string)=>data.clips.find(c=>c.name.toLowerCase().replace(/[\s_-]+/g,'')===name);
       const chosen=names.map(find).find(Boolean);
-      const isNativeMotion=chosen&&(chosen.name.toLowerCase()!=='idle'||!swimmer.includes(species.motion));
+      const isNativeMotion=chosen&&chosen.name.toLowerCase()!=='idle';
       const clock={value:phase};
       const rests=['land','hop','bottom'].includes(species.motion);
       const weight={value:rests?0:1};
-      const owned=isNativeMotion?[]:animatedMaterials(root,body,species,clock,weight);
+      const owned=native||isNativeMotion?[]:animatedMaterials(root,body,species,clock,weight);
       root.scale.setScalar(species.length);
       root.traverse(obj=>{
         obj.layers.set(1);
         if((obj as T.SkinnedMesh).isSkinnedMesh)obj.frustumCulled=false;
       });
       const mixer=new T.AnimationMixer(source);
-      const base=chosen&&isNativeMotion?mixer.clipAction(chosen):null;
+      const gait=native?makeRanchAnimator(source,data.clips,mixer,phase):undefined;
+      const length=species.length*data.size.z/data.measures;
+      let lastTravel=0,lastTurn=0,started=false;
+      const base=!native&&chosen&&isNativeMotion?mixer.clipAction(chosen):null;
       if(base){base.time=phase%1*base.getClip().duration;base.play();}
       const idleClip=rests?(find('idle')??find('survey')):undefined;
-      const idle=idleClip&&idleClip!==chosen?mixer.clipAction(idleClip).setEffectiveWeight(1).play():null;
+      const idle=!native&&idleClip&&(!base||idleClip!==chosen)?mixer.clipAction(idleClip).setEffectiveWeight(1).play():null;
       let movingWeight=rests?0:1;
       const event=species.zone==='lane'?(find('blow')??find('leap')):undefined;
       const special=event?mixer.clipAction(event).setLoop(T.LoopOnce,1):null;
       let nextEvent=7+phase,eventTime=0;
       if(special)special.clampWhenFinished=true;
       return {root,height:data.size.y*species.length/data.measures,radius:species.length*Math.hypot(data.size.x,data.size.z)*.58/data.measures,detailed:true,
-        navigation:new AnimalNavigation(),recoverIn:0,update:(elapsed,time,moving)=>{
+        navigation:new AnimalNavigation(),recoverIn:0,update:(elapsed,time,moving,motion)=>{
+        if(gait){
+          // Behaviour accumulates distance across skipped LOD frames, excluding respawns.
+          const travel=motion?.travel??0,turn=motion?.turning??0;
+          const pace=started&&elapsed>0&&motion?
+            ((travel-lastTravel)/length+.16*(turn-lastTurn))/elapsed:moving?.7:0;
+          lastTravel=travel;lastTurn=turn;started=true;
+          const walking=travelPose(pace,!!waterBirdDraft[species.id]);
+          const pose=walking!=='idle'?walking:motion?.state==='watch'?'notice':motion?.state==='forage'?'eat':'idle';
+          gait.setPose(pose,pace);
+          gait.update(elapsed);
+          return;
+        }
         clock.value=time+phase;
         if(rests){
           movingWeight+=((moving?1:0)-movingWeight)*(1-Math.exp(-8*elapsed));
           weight.value=movingWeight;
           if(chosen!==idleClip)base?.setEffectiveWeight(movingWeight);
-          idle?.setEffectiveWeight(1-movingWeight);
+          idle?.setEffectiveWeight(base?1-movingWeight:1);
         }
         if(special&&base&&time>nextEvent){
           eventTime=time+special.getClip().duration-.25;nextEvent=time+16+phase;

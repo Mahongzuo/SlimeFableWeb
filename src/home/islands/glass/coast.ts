@@ -65,7 +65,7 @@ export function coast(b:Build){
     }
   }
   b.ramp(0,67,84,deck+.17,quay,12,0xc08b56);
-  for(let i=0;i<42;i++)b.box(i%3?0xaf744a:0xbc895c,0,quay-.14,84.25+i*.5,12,.28,.5);
+  for(let i=0;i<42;i++)b.part('deck',i%3?0xaf744a:0xbc895c,0,quay-.14,84.25+i*.5,12,.28,.5);
   b.floor(0,quay,94.5,12,21);
   b.ramp(0,105,111,quay,-.95,12,0xad7852,false);
   for(const s of [-1,1]){

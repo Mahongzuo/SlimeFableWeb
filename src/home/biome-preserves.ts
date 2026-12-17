@@ -1,3 +1,4 @@
+import {playWildlife} from '../audio/fairy';
 import {prepareStream} from './render/stream-warmup';
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -5,6 +6,8 @@ import {preserveLayout,preserveHeight,preserveRects,type PreserveRect} from '../
 import {landscapeAssetUrl} from './architecture-assets';
 import {finishLandscapeMaterial, homeSurfaceMaterial} from './architecture-surfaces';
 import {meadowGroundMaterial,sampleInlandGrassColor} from '../world/terrain-mesh';
+import {animalYaw} from './animal-navigation';
+import {travelPose} from './ranch-models';
 import {animalWaterHeight,waterBirdAnchor} from './preserve-water';
 import {disturbAnimalWater} from './water-waves';
 import {valleyWater} from '../zones/lake-water';
@@ -165,6 +168,7 @@ const plantPalettes:Record<string,[string,number,number][]> = {
  alpine:[['redwood-tree',11,8],['tidal-rocks',16,1.75],['meadow-patch',42,.32]],
 };
 export class BiomePreserves {
+ private nextVoice=4;
  readonly boxes:Box[]=[];
  readonly fluids:FluidVolume[]=[];
  readonly root=new T.Group();surfaces:GroundSurface[]=[];rects:PreserveRect[]=[];
@@ -338,7 +342,8 @@ export class BiomePreserves {
      const sprite={asset:slug,height:sp.size,x,z,y:preserveHeight(r,x,z),yaw:0,weight:1};silhouettes.push(sprite);
      const model=new WildlifeLod(sprite,rand.next(),!['red-panda','pheasant'].includes(slug));this.root.add(model.group);
      const motes=makeEncounterMotes(sp.tier,sp.size,rand.next()*17,this.mote);model.group.add(motes.points);
-     this.wildlife.push({id:sp.id,r,key,model,motes,x,z,baseX:x,baseZ:z,phase:rand.next()*6,contact:rand.next(),step:1,flying:slug==='golden-eagle'});
+     const phase=rand.next()*6;
+     this.wildlife.push({id:sp.id,r,key,model,motes,x:x+Math.sin(phase)*2.8,z:z+Math.cos(phase)*1.65,baseX:x,baseZ:z,phase,contact:rand.next(),step:1,flying:slug==='golden-eagle'});
    });
  }
  private sign(group:T.Group,r:PreserveRect,label:string,x:number,z:number){
@@ -370,13 +375,20 @@ export class BiomePreserves {
    const cam:T.Vector3=this.ctx.camera.position;
    for(const a of this.wildlife){const r=a.r;
      const d=Math.hypot(pos[0]-a.x,pos[2]-a.z);
-     if(d>3)a.phase+=dt*.22;
-     const q=a.phase;
+     const yaw=a.model.group.rotation.y;
+     const heading=d<=3?Math.atan2(pos[0]-a.x,pos[2]-a.z):Math.atan2(2.8*Math.cos(a.phase),-1.65*Math.sin(a.phase));
+     const facing=animalYaw(yaw,heading,dt);
+     if(d>3&&(d>65||Math.cos(heading-facing)>.97))a.phase+=dt*.22;
+     const q=a.phase,prevX=a.x,prevZ=a.z;
      if(d>3){a.x=a.baseX+Math.sin(q)*2.8;a.z=a.baseZ+Math.cos(q)*1.65;}
      const fly=a.flying && Math.sin(q)>.28 && d>6;
      const sprite=a.model.sprite,water=animalWaterHeight(r,sprite.asset,a.x,a.z,sprite.height,this.time+q);
+     if(this.time>this.nextVoice&&d<28&&Math.hypot(cam.x-a.x,cam.z-a.z)<36){
+       playWildlife(fly||water.swim?'wings':a.flying?'bird':'rustle',.52*(1-d/32));
+       this.nextVoice=this.time+7+Math.random()*9;
+     }
      a.model.group.position.set(a.x,water.y+(fly?3*(Math.sin(q)-.28):0),a.z);
-     a.model.group.rotation.y=d<=3?Math.atan2(pos[0]-a.x,pos[2]-a.z):Math.atan2(2.8*Math.cos(q),-1.65*Math.sin(q));
+     a.model.group.rotation.y=facing;
      sprite.x=a.x;sprite.z=a.z;sprite.y=a.model.group.position.y;sprite.yaw=a.model.group.rotation.y;
      const viewDistance=Math.hypot(cam.x-a.x,cam.z-a.z);
      if(water.wet && !fly && viewDistance<40 && (d>3 || water.swim)){
@@ -387,7 +399,9 @@ export class BiomePreserves {
          a.step=-a.step;a.contact=d<=3?1.45:water.swim?.69:.60;
        }
      }
-     a.model.update(viewDistance,dt,d<=3?'notice':fly?'fly':water.swim?'swim':'walk');
+     const distance=Math.hypot(a.x-prevX,a.z-prevZ);
+     const pace=(distance?distance/sprite.height:.16*Math.abs(facing-yaw))/Math.max(.001,dt);
+     a.model.update(viewDistance,dt,fly?'fly':d<=3&&!water.swim&&pace<.01?'notice':travelPose(pace,water.swim),pace);
      if(viewDistance<36)a.motes.update(this.time,dt,d);else a.motes.points.visible=false;
    }
  }

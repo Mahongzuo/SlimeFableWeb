@@ -7,6 +7,8 @@ import {climateMaterial} from './climate-material';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {clone as cloneSkeleton} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {isRanchModel, makeRanchAnimator, ranchModelUrl, type RanchPose} from './ranch-models';
+import {companionAsset} from './pet-studio/behavior';
+import {capybaraDetails,poseCompanion,type PetAnimator} from './pet-studio/pose';
 import {generatedAsset} from './generated-assets';
 
 interface CachedAsset {
@@ -36,7 +38,7 @@ function releaseAnimalAsset(id:string){
   });
   for(const resource of resources)resource.dispose();
 }
-const activeMixers = new Set<{mixer: any; root: any; speed: number; animator?: ReturnType<typeof makeRanchAnimator>}>();
+const activeMixers = new Set<{mixer: any; root: any; speed: number; animator?: PetAnimator}>();
 let activeLoads = 0;
 let sharedLoader: GLTFLoader | null = null;
 
@@ -74,7 +76,7 @@ function pump(T: any) {
     sharedLoader.loadAsync(animal ? ranchModelUrl(id, 'glb') : landscapeAssetUrl(id, 'glb')).then(gltf => {
       const root = gltf.scene;
       if(id==='ranch-pheasant')seatPheasantCrest(root);
-      if((animal||id.startsWith('fauna-'))&&!id.endsWith('-far'))dressAsset(root,/hen|duck|bird|owl|eagle/.test(id)?'plume':'pelt');
+      if(!id.startsWith('ranch-buddy-')&&(animal||id.startsWith('fauna-'))&&!id.endsWith('-far'))dressAsset(root,/hen|duck|bird|owl|eagle/.test(id)?'plume':'pelt');
       if (!animal && !id.startsWith('fauna-')) {
         const plant=/^(nature-|pack-ginkgo|waterside-reeds|waterside-lily)/.test(id);
         root.traverse((node:any)=>{
@@ -131,11 +133,13 @@ export function loadPackAsset(T: any, id: string): Promise<CachedAsset | null> {
 }
 
 export interface SpawnedPackModel {
+  advance?:(dt:number)=>void;
+  setAge?:(stage:number)=>void;
   setAnimating?:(active:boolean)=>void;
   group: any;
   dispose: () => void;
   setMotion?: (walking: boolean) => void;
-  setPose?: (pose: RanchPose) => void;
+  setPose?: (pose: RanchPose, pace?:number) => void;
 }
 
 /**
@@ -146,15 +150,18 @@ export function spawnPackModel(
   T: any,
   assetId: string,
   targetWidth: number,
-  opts: {clip?: string; castShadow?: boolean; outline?: boolean; placeholder?:boolean; phaseOffset?: number; onLoaded?: (group: any) => void; onError?:()=>void} = {},
+  opts: {companion?: boolean; manual?: boolean; clip?: string; castShadow?: boolean; outline?: boolean; placeholder?:boolean; phaseOffset?: number; visitor?: boolean; onLoaded?: (group: any) => void; onError?:()=>void} = {},
 ): SpawnedPackModel {
+  if(opts.companion)assetId=companionAsset(assetId);
+  const articulated=assetId.startsWith('ranch-buddy-');
+  let stage=0;
   const group = new T.Group();
   group.name = `dw-${assetId}`;
   let disposed = false;
   const animal = isRanchModel(assetId);
   if(animal)animalUsers.set(assetId,(animalUsers.get(assetId)??0)+1);
-  let pose: RanchPose = 'idle';
-  let mixerEntry: {mixer: any; root: any; speed: number; actions?: Record<string, any>; animator?: ReturnType<typeof makeRanchAnimator>} | null = null;
+  let pose: RanchPose = 'idle', pace:number|undefined;
+  let mixerEntry: {mixer: any; root: any; speed: number; actions?: Record<string, any>; animator?: PetAnimator} | null = null;
   const api: SpawnedPackModel = {
     group,
     dispose: () => {
@@ -174,13 +181,15 @@ export function spawnPackModel(
       group.removeFromParent();
       if(animal){const left=(animalUsers.get(assetId)??1)-1;if(left)animalUsers.set(assetId,left);else{animalUsers.delete(assetId);releaseAnimalAsset(assetId);}}
     },
+    setAge: value=>{stage=value;mixerEntry?.animator?.age?.(stage);},
+    advance: dt=>{if(opts.manual)mixerEntry?.animator?.update(dt);},
     setAnimating: (active:boolean) => {
-      if(!mixerEntry)return;
+      if(!mixerEntry||opts.manual)return;
       if(active)activeMixers.add(mixerEntry);else activeMixers.delete(mixerEntry);
     },
-    setPose: (next: RanchPose) => { pose = next; mixerEntry?.animator?.setPose(next); },
+    setPose: (next, speed) => { pose = next; pace = speed; mixerEntry?.animator?.setPose(next,speed); },
     setMotion: (walking: boolean) => {
-      if (animal) { api.setPose!(walking ? 'walk' : 'idle'); return; }
+      if (animal || opts.visitor) { api.setPose!(walking ? 'walk' : 'idle'); return; }
       if (!mixerEntry?.actions) return;
       const {Walk, Idle} = mixerEntry.actions;
       if (Walk && Idle) {
@@ -223,13 +232,17 @@ export function spawnPackModel(
     });
     group.add(clone);
 
-    if (animal && entry.animations.length) {
+    if (articulated || (animal || opts.visitor) && entry.animations.length) {
       const mixer = new T.AnimationMixer(clone);
-      const animator = makeRanchAnimator(clone, entry.animations, mixer, opts.phaseOffset ?? Math.random());
-      animator.setPose(pose);
+      const phase=opts.phaseOffset ?? Math.random();
+      let animator:PetAnimator=articulated?poseCompanion(clone,assetId.slice(12),phase)
+        :makeRanchAnimator(clone,entry.animations,mixer,phase);
+      if(opts.companion&&assetId==='ranch-capybara')animator=capybaraDetails(clone,animator,phase);
+      animator.age?.(stage);
+      animator.setPose(pose,pace);
       animator.update(0);
       mixerEntry = {mixer, root: clone, speed: 1, animator};
-      activeMixers.add(mixerEntry);
+      if(!opts.manual)activeMixers.add(mixerEntry);
     } else if (entry.animations.length) {
       const mixer = new T.AnimationMixer(clone);
       const actions: Record<string, any> = {};
@@ -274,4 +287,4 @@ export function updatePackAnimations(dt: number,camera?:any) {
   }
 }
 
-export const packThumbUrl = (assetId: string) => isRanchModel(assetId) ? ranchModelUrl(assetId, 'png') : landscapeAssetUrl(assetId, 'png');
+export const packThumbUrl = (assetId: string) => isRanchModel(assetId) ? ranchModelUrl(companionAsset(assetId), 'png') : landscapeAssetUrl(assetId, 'png');

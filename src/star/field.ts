@@ -14,6 +14,8 @@ import { FarmRegistry } from '../zones/farm-registry';
 import { GroundWorks, assetOf, footprint } from './grading';
 import { PlanetBuilder } from './builder';
 import { BUILD_ITEMS } from '../home/build-catalog';
+import {travelPose} from '../home/ranch-models';
+import {petAsset,maturity} from '../life/companion-care';
 import { spawnPackModel, updatePackAnimations } from '../home/model-pack';
 import { buildProceduralFacility } from '../home/poi-visuals';
 import { buildChunkGeometryData } from '../home/voxel-mesher';
@@ -64,7 +66,10 @@ export class Field {
     this.wildSite=n?{id:'wild-'+this.g.p.id,kind:l('入侵','Incursion'),name:(window as any).__game.wild.title(this.g.p.id),n:n.toArray()}:undefined;
   }
   fight: OrbitCombat;
-  pet: any;
+  pet?: ReturnType<typeof spawnPackModel>;
+  private petYaw=0;
+  private petDelta=new T.Vector3();
+  private petInverse=new T.Quaternion();
   petN: any;
   get w() {
     return this.t.walker!;
@@ -169,7 +174,7 @@ export class Field {
       p.dispose();
     }
     this.packs = [];
-    this.pet = null;
+    this.pet = undefined;
     this.objects = [];
     for (const n of [...this.root.children]) if (n !== this.farms.root) disposePieces(n);
   }
@@ -232,18 +237,22 @@ export class Field {
     for (const a of ensureHome(this.l).ranch?.animals ?? []) {
       const home = this.s.built.find((b) => this.key(b) === a.homeId);
       if (!home || a.following) continue;
-      const pack = spawnPackModel(T, a.speciesId, 0.96, { outline: false });
+      const pack = spawnPackModel(T, petAsset(a), 0.96, { companion: true, outline: false });
+      pack.setAge?.(maturity(a));
       this.packs.push(pack);
       this.root.add(pack.group);
       this.place(pack.group, offset(new V(...home.n), this.g.r, 1.5, 0));
     }
     const pet = ensureHome(this.l).ranch?.animals.find((a) => a.following);
     if (pet) {
-      const pack = spawnPackModel(T, pet.speciesId, 1, { outline: false });
+      const pack = spawnPackModel(T, petAsset(pet), 1, { companion: true, outline: false });
+      pack.setAge?.(maturity(pet));
       this.packs.push(pack);
-      this.pet = pack.group;
-      this.root.add(this.pet);
+      this.pet = pack;
+      this.root.add(pack.group);
+      this.petYaw=0;
       this.petN = this.w.n.clone();
+      this.place(pack.group,offset(this.petN,this.g.r,1.1,0));
     }
   }
   facility(b: Site, preview?: any[]) {
@@ -416,7 +425,14 @@ export class Field {
     this.fight.update(dt);
     if (this.pet) {
       this.petN.lerp(w.n, Math.min(1, dt * 1.6)).normalize();
-      this.place(this.pet, offset(this.petN, g.r, 1.1, 0));
+      const normal=offset(this.petN,g.r,1.1,0),group=this.pet.group;
+      const delta=this.petDelta.copy(group.position).negate();
+      this.place(group,normal);
+      delta.add(group.position).applyQuaternion(this.petInverse.copy(group.quaternion).invert());
+      const pace=Math.hypot(delta.x,delta.z)/Math.max(dt,.001);
+      if(pace>.01)this.petYaw=Math.atan2(delta.x,delta.z);
+      group.rotateY(this.petYaw);
+      this.pet.setPose?.(travelPose(pace,false),pace);
     }
     const previous = this.nearest;
     let near = Infinity;
@@ -433,14 +449,15 @@ export class Field {
           greet = o.greet > t;
         const v = offset(n, g.r, Math.cos(a) * (0.65 + i * 0.46), Math.sin(a) * (0.67 + i * 0.46));
         if (d < 4 && d > 0.05) v.lerp(w.n, w.speed > 4 ? -0.58 : greet ? 0 : 0.23).normalize();
-        if (g.height(v) > 0.07 && !g.blocked(v)) {
+        const traveling=move&&g.height(v)>.07&&!g.blocked(v);
+        if (traveling) {
           const old = node.position.clone().normalize();
-          n = old.lerp(v, Math.min(1, dt * (move ? 3 : 0.22))).normalize();
+          n = old.lerp(v,Math.min(1,dt*3)).normalize();
           this.place(node, n);
-          const dir = (d < 4 ? w.n : v).clone().applyQuaternion(align(n).invert());
+          const dir = v.clone().applyQuaternion(align(n).invert());
           node.rotateY(Math.atan2(dir.x, dir.z));
-        }
-        node.userData.animate(t + i, move, greet, d);
+        }else n.copy(node.position).normalize();
+        node.userData.animate(t + i, traveling, greet, d);
       } else if (b.item) node.userData.animate(t);
       const dist = n.distanceTo(w.n) * g.r - (previous === b ? 0.25 : 0),
         range = Math.max(2.8, (b.r ?? 1) + 1.65);

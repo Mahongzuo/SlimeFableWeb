@@ -186,7 +186,8 @@ function coat(b:Build,mat:T.MeshStandardMaterial,map:T.Texture,kind:string){
         #include <opaque_fragment>
       `);
   };
-  if(packed||ground||glazed||kind==='roof')snowFinish(mat,glazed);
+  if(packed||ground||glazed||kind==='roof')snowFinish(mat,glazed,'true',
+    ground?'true':packed?'abs(hotelPos.y-10.4)<.06':'false');
 }
 
 export function waterfront(b:Build){

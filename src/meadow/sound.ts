@@ -1,3 +1,4 @@
+import {playFairy,type FairyCue} from '../audio/fairy';
 import { output } from '../audio/mix';
 import { noiseBuffer } from '../audio/effects';
 let audio: AudioContext | undefined;
@@ -9,6 +10,8 @@ export function wake() {
 }
 export function cue(beat: string, fry = false) {
   if (!audio) return;
+  const sounds:Record<string,FairyCue>={'切配':'chop','下锅':fry?'fry':'boil','掌勺':'stir','揭盖':'boil','装盘':'dish',ripen:'ripe',giant:'ripe','鸡':'chick'};
+  if(sounds[beat]){playFairy(audio,output(audio,'recorded'),sounds[beat],.87,beat==='giant'?1.22:1);return;}
   score(audio, output(audio, 'effects'), audio.currentTime, beat, fry);
 }
 export function score(ctx: BaseAudioContext, bus: AudioNode, t: number, beat: string, fry: boolean) {

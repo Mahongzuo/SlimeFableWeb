@@ -1,3 +1,4 @@
+import type {FourBehavior} from '../../home/ecology/four-behavior';
 import * as T from 'three';
 import { blend, carve, cos, ink, milk, pi, sides, sin, tau, type Form } from './studio';
 // Profiles are measured in a common local frame, +Z is the nose. The island
@@ -503,16 +504,22 @@ export function meadow(root: T.Group, id: string, fine = true) {
   );
   tail.position.set(0, 0.046, -0.302);
   tail.visible = !is('koala', 'gorilla', 'mole', 'marmot');
-  return (t: number, moving: boolean) => {
-    const gait = sin(t * (small ? 10 : 6));
-    body.position.y = h + (moving ? 0.022 * Math.abs(gait) : 0.006 * sin(2.54 * t));
+  return (t: number, moving: boolean, motion?:FourBehavior) => {
+    const phase=motion?tau*motion.stridePhase(root.scale.x,h*1.55):t*(small?10:6);
+    const gait=sin(phase),walk=motion?.walk??Number(moving);
+    body.position.y=h+.013*walk*Math.abs(gait)+.006*(1-walk)*sin(2.54*t);
     face.rotation.set(
       moving ? 0.04 * gait : 0.071 + 0.13 * cos(t * 1.86),
       0.18 * sin(t * 1.23),
       0.048 * sin(t * 2.7),
     );
     tail.rotation.y = 0.42 * sin(t * (cat ? 2 : 3.7));
-    legs.forEach((l, j) => (l.rotation.x = moving ? (j === 0 || j === 3 ? 1 : -1) * gait * 0.42 : 0));
+    legs.forEach((leg,j)=>{
+      const side=j===0||j===3?1:-1;
+      const swing=side*gait;
+      leg.rotation.x=walk*.4*swing;
+      leg.position.y=h*Math.cos(leg.rotation.x)-body.position.y+walk*.16*h*Math.max(0,-side*cos(phase));
+    });
   };
 }
 
@@ -560,7 +567,11 @@ function avian(root: T.Group, id: string, fine: boolean) {
             -j * 0.106,
             0.14,
           );
-      for (const s of sides) {
+    },
+    fine,
+  );
+  const feet=sides.map(s=>{
+    const foot=carve(body,'plume',f=>{
         f.stem(0x9d5a36, [
           [s * 0.079, 0, 0.01, 0.023],
           [s * 0.079, -h * 0.65, -0.027, 0.019],
@@ -572,10 +583,9 @@ function avian(root: T.Group, id: string, fine: boolean) {
             [s * 0.079 + j * 0.027, -h + 0.014, 0.072, 0.009],
             [s * 0.079 + j * 0.045, -h + 0.009, 0.107, 0],
           ]);
-      }
-    },
-    fine,
-  );
+    },fine);
+    return foot;
+  });
   body.position.y = h;
   const head = carve(
     body,
@@ -712,8 +722,15 @@ function avian(root: T.Group, id: string, fine: boolean) {
     wing.position.set(0.11 * s, 0.049, 0.02);
     return wing;
   });
-  return (t: number, moving: boolean) => {
-    const flap = !ostrich && (moving || bat);
+  return (t: number, moving: boolean, motion?:FourBehavior) => {
+    const ground=id==='quail'||ostrich;
+    const flap = !ground && (moving || bat);
+    const phase=motion?tau*motion.stridePhase(root.scale.x,h*1.55):t*10;
+    feet.forEach((foot,i)=>{
+      const walk=ground?(motion?.walk??Number(moving)):0;
+      foot.rotation.x=flap?.96:.4*sides[i]*sin(phase)*walk;
+      foot.position.y=ground?walk*(.15*h*Math.max(0,-sides[i]*cos(phase))-h*(1-cos(foot.rotation.x))):0;
+    });
     wings.forEach((m, i) => {
       m.rotation.y = sides[i] * (flap ? 0.07 : 1.26);
       m.rotation.z = sides[i] * (flap ? 0.69 * sin(7.6 * t) : -0.42 + 0.036 * sin(t * 4));

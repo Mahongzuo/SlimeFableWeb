@@ -475,6 +475,17 @@ export class OrbitCombat {
       dir = new V(Math.sin(w.heading), 0, Math.cos(w.heading)).applyQuaternion(w.q).applyQuaternion(q);
     this.camera.position.copy(this.local(t.camera.position));
     this.camera.quaternion.copy(q).multiply(t.camera.quaternion);
+    this.camera.aspect=t.camera.aspect;
+    if(this.forms.presenting){
+      // Render the duel in the island rig's tangent frame, then return to planet coordinates.
+      this.forms.prepare(dt);
+      this.forms.update(0);
+      t.camera.position.copy(this.camera.position).applyQuaternion(this.scene.quaternion).add(this.scene.position);
+      t.camera.quaternion.copy(this.scene.quaternion).multiply(this.camera.quaternion);
+      t.camera.fov=this.camera.fov;t.camera.updateProjectionMatrix();t.camera.updateMatrixWorld();
+      return;
+    }
+    this.camera.fov=t.camera.fov;
     a.position = p.toArray();
     a.forward = dir.toArray();
     a.velocity = [dir.x * w.speed, w.vy, dir.z * w.speed];

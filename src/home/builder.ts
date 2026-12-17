@@ -1,4 +1,5 @@
-import {playAccent} from '../audio/effects';
+import {report as reportLesson} from '../journey/signals';
+import {fairy,type FairyCue} from '../audio/fairy';
 import {souvenir} from './islands/glass/holiday/craft';
 import {decor as whaleDecor} from '../whale-post/secrets';
 import {Station,stationKind} from '../meadow/stations';
@@ -18,7 +19,7 @@ import {createStudioVisual,updateStudioVisual,studioItemId,studioCapabilities,st
 import {makeStroke,moveFencePoint,studioStrokeAt,STUDIO_BRUSHES,type StudioStroke,type BrushPoint} from './studio/terrain';
 import {BuildHistory} from './build-history';
 import {groundTile} from './jiangnan';
-import {AnimalNavigation,GroundAnimalSpace,animalYaw,groundAnimalBody} from './animal-navigation';
+import {AnimalNavigation,GroundAnimalSpace,facingStep,groundAnimalBody} from './animal-navigation';
 import {updateGrassExclusions, type GrassExcludeBox} from './foliage/grass-ism';
 import {nativeLane, quayPavilion} from './layout';
 import {allOrchardTrees,TREE_SPECIES} from '../life/orchard';
@@ -32,6 +33,7 @@ import {spawnPackModel, updatePackAnimations, type SpawnedPackModel} from './mod
 import {FrontierRenderer} from './frontier';
 import {VoxelEngine} from './voxel-engine';
 import {BUILTIN_VOXEL_BLUEPRINTS, VOXEL_ITEMS} from './voxel-catalog';
+import {travelPose} from './ranch-models';
 import {RanchRuntime} from './ranch-runtime';
 import {addItem, ensureHome, type ExpandedTile, type ExpansionThemeId, type LifeData, type PlacedProp} from '../life/state';
 import {addHomeXp, grantStarterHomeFunds, isBuildItemUnlocked, isPresetUnlocked} from '../life/unlocks';
@@ -509,6 +511,9 @@ export class HomeBuilder {
     const saved=home.placed.find(p=>p.id===draft.id);
     if(!saved)return;
     const before=this.history.begin(this.host.life);
+    if(Math.hypot(saved.x-draft.x,saved.z-draft.z)>.01)reportLesson(this.host.life,'move-prop');
+    if(saved.scale!==draft.scale)reportLesson(this.host.life,'scale');
+    if(saved.yaw!==draft.yaw)reportLesson(this.host.life,'rotate');
     this.unmount(saved.id);Object.assign(saved,draft);this.mountProp(saved);this.drawHandles();this.finishEdit(before);
   }
   studioAction(action:string,value?:any){
@@ -533,7 +538,7 @@ export class HomeBuilder {
     }else if(action==='delete'){
       if(stroke){this.clearSelection();this.writeStroke(null,stroke.id);return;}
       if(live){
-        const before=this.history.begin(this.host.life);this.removeProp(live.data);this.clearSelection();this.finishEdit(before);return;
+        const before=this.history.begin(this.host.life);this.removeProp(live.data);this.clearSelection();this.finishEdit(before,'remove');return;
       }
     }else if(action==='edit' && live && value){
       if(live.data.house&&value.scale!==undefined){this.openWorkshop('remodel');return}
@@ -582,12 +587,12 @@ export class HomeBuilder {
         }
         if (e.code === 'KeyQ') {
           if (this.voxelMode) { this.voxelRot = (this.voxelRot + 1) % 4; this.host.toast(`积木朝向：${this.voxelRot * 90}°`, 1000); }
-          else this.previewYaw += Math.PI / 12;
+          else {this.previewYaw += Math.PI / 12;fairy('rotate',.64);reportLesson(this.host.life,'rotate');}
         } else if (e.code === 'KeyE') {
           if (this.voxelMode) { this.voxelRot = (this.voxelRot + 3) % 4; this.host.toast(`积木朝向：${this.voxelRot * 90}°`, 1000); }
-          else this.previewYaw -= Math.PI / 12;
+          else {this.previewYaw -= Math.PI / 12;fairy('rotate',.64);reportLesson(this.host.life,'rotate');}
         } else if (e.code === 'KeyR' && !this.voxelMode) {
-          this.previewScaleIdx = (this.previewScaleIdx + 1) % this.scales.length;
+          this.previewScaleIdx = (this.previewScaleIdx + 1) % this.scales.length;reportLesson(this.host.life,'scale');
           this.host.toast(`缩放档位：${Math.round(this.currentScale * 100)}%`, 1400);
         }
       }
@@ -1010,17 +1015,19 @@ export class HomeBuilder {
       if(p)this.studioAction('edit',scale?{scale:this.scales[(this.scales.indexOf(p.scale)+1)%this.scales.length]}:{yaw:p.yaw+Math.PI/12});
       return;
     }
+    if(scale)reportLesson(this.host.life,'scale');
     if (scale) this.previewScaleIdx = (this.previewScaleIdx + 1) % this.scales.length;
-    else this.previewYaw += Math.PI / 12;
+    else {this.previewYaw += Math.PI / 12;fairy('rotate',.64);reportLesson(this.host.life,'rotate');}
   }
 
   restore(redo: boolean) {
     if (!this.active || !this.history.restore(this.host.life, redo)) return;
+    if(!redo)reportLesson(this.host.life,'undo');
     this.resetTool(); this.rebuildFromSave(); this.host.save(); this.host.onChange?.();
   }
 
   saveSnapshot(name: string) {
-    const res = saveLayoutSnapshot(this.host.life, name);
+    const res = saveLayoutSnapshot(this.host.life, name);if(res.ok)reportLesson(this.host.life,'snapshot');
     if (res.ok && res.snapshot) {
       this.host.save();
       this.host.toast(`已保存布局快照「${res.snapshot.name}」`, 2400);
@@ -1194,7 +1201,7 @@ export class HomeBuilder {
       if (live) {
         this.removeProp(live.data);
       } else { home.paving.splice(home.paving.indexOf(tile!), 1); this.syncTiles(); }
-      this.finishEdit(before); return;
+      this.finishEdit(before,'remove'); return;
     }
     if (this.tool !== 'place' && this.tool !== 'move') {
       const {x, z, reason} = this.cell();
@@ -1202,7 +1209,7 @@ export class HomeBuilder {
       const before = this.history.begin(this.host.life);
       const tile = home.paving.find(t => t.x === x && t.z === z);
       if (tile) tile.finish = this.tool; else home.paving.push({x, z, finish: this.tool});
-      this.syncTiles(); this.finishEdit(before); return;
+      this.syncTiles(); this.finishEdit(before,'brick'); return;
     }
     const plan = this.propPlan();
     if (plan.reason) { this.host.toast(plan.reason); return; }
@@ -1224,11 +1231,11 @@ export class HomeBuilder {
     const placed=plan.items.length===1 ? plan.items[0].id : '';
     this.resetTool();
     if(placed){this.selectedProp=placed;this.tool='move';this.drawHandles();}
-    this.finishEdit(before);
+    this.finishEdit(before,/stone|brick|rock/.test(plan.items[0]?.itemId)?'brick':/wood|fence|cedar|house|pine/.test(plan.items[0]?.itemId)?'wood':'place');
   }
 
-  private finishEdit(before: ReturnType<BuildHistory['begin']>) {
-    this.history.commit(this.host.life, before); this.syncAfterMutation();playAccent('place');
+  private finishEdit(before: ReturnType<BuildHistory['begin']>,sound:FairyCue='place') {
+    this.history.commit(this.host.life, before); this.syncAfterMutation();fairy(sound);
   }
 
   private unmount(id: string) {
@@ -1442,7 +1449,7 @@ export class HomeBuilder {
       if (!ev.ready || !ev.anchor) continue;
       wanted.add(ev.species.id);
       if (!this.visitors.has(ev.species.id)) {
-        const model = spawnPackModel(this.T, ev.species.asset, ev.species.size, {
+        const model = spawnPackModel(this.T, ev.species.asset, ev.species.size, {visitor:true,
           outline: false, phaseOffset: Math.random(),
         });
         const [ax, az] = ev.anchor;
@@ -1797,6 +1804,7 @@ export class HomeBuilder {
             if (this.host.life.bag[sp.favoriteCrop] <= 0) delete this.host.life.bag[sp.favoriteCrop];
             fed = true;
           }
+          reportLesson(this.host.life,'visitor');
           const res = recordVisitorInteraction(this.host.life, sp.id, dayKey, fed);
           const xp = addHomeXp(this.host.life, fed ? 18 : 10);
           const ev = recordRoutineAction(this.host.life, 'wildlife_meet', 1, dayKey);
@@ -1857,9 +1865,12 @@ export class HomeBuilder {
       group.visible=!!from;
       if(!from)continue;
       const start=from;
-      const next=v.navigation.advance(start,v.target,.72,dt,.14,(px,pz)=>this.animalSpace.probe(start,px,pz,body,height));
+      let next=v.navigation.advance(start,v.target,.72,dt,.14,(px,pz)=>this.animalSpace.probe(start,px,pz,body,height));
+      const oldYaw=v.yaw;
       if(next){
-        v.yaw=animalYaw(v.yaw,Math.atan2(next[0]-start[0],next[2]-start[2]),dt);
+        const turn=facingStep(start,next,v.yaw,dt);
+        v.yaw=turn.yaw;
+        if(!turn.aligned)next=undefined;
         v.wait=2.5;
       }else if((v.wait-=dt)<=0){
         v.wait=2.4+Math.random()*3.2;
@@ -1873,7 +1884,8 @@ export class HomeBuilder {
       if(next&&this.host.snow?.depth(end[0],end[2],this.host.ground(end[0],end[2])??end[1]))
         this.host.snow.footstep(group,end[0],end[2],v.evalData.species.size);
       group.rotation.y=v.yaw;
-      v.model.setMotion?.(!!next);
+      const pace=(next?Math.hypot(end[0]-start[0],end[2]-start[2])/v.evalData.species.size:.16*Math.abs(v.yaw-oldYaw))/Math.max(.001,dt);
+      v.model.setPose?.(travelPose(pace,false),pace);
     }
 
     if (!this.active || this.heldInput) return;

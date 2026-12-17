@@ -1,3 +1,4 @@
+import {celebrate,warmFairy} from '../../../audio/fairy';
 // Fictional residents of the palace. Only story milestones are persisted.
 import {tx,L} from '../../../i18n/locale';
 import type {LifeData} from '../../../life/state';
@@ -27,6 +28,7 @@ export class Nocturne {
   private who=0;
   private lastBeat=-1;
   private playing=0;
+  private orchestra=false;
   readonly spots:Interactable[];
   constructor(ctx:object,life:LifeData,save:()=>void,private lock:(open:boolean)=>void,
               private bell:(tone:number)=>void,private toast:(text:string)=>void){
@@ -63,6 +65,7 @@ export class Nocturne {
   get open(){return this.dialog.open;}
   toggleHelp(){this.help=!this.help;this.draw();}
   private talk(i:number){
+    warmFairy('nocturne');
     if(this.open)return;
     this.lock(true);this.help=false;this.who=i;
     document.body.append(this.dialog);
@@ -83,7 +86,7 @@ export class Nocturne {
   private conduct(){
     const amount=this.score.conduct();
     if(amount===undefined)return;
-    this.playing=9;this.lastBeat=-1;this.close();
+    this.orchestra=celebrate('nocturne',()=>{this.orchestra=false;});this.playing=9;this.lastBeat=-1;this.close();
     this.toast(amount?tx(L('花园夜曲 · 首演成功  ＋12 贝壳','Garden Nocturne · Debut  +12 shells')):
       tx(L('花园夜曲 · 返场','Garden Nocturne · Encore')));
   }
@@ -153,7 +156,7 @@ export class Nocturne {
     q.show=this.playing;
     if(this.playing>0){
       const beat=Math.floor((9-this.playing)*2);
-      if(beat!==this.lastBeat){this.lastBeat=beat;this.bell([1,0,2,1,2,3,4,2,0][beat%9]);}
+      if(beat!==this.lastBeat){this.lastBeat=beat;if(!this.orchestra)this.bell([1,0,2,1,2,3,4,2,0][beat%9]);}
     }
     q.music.value=Math.max(q.hit,Math.min(1,this.playing)*(.68+.32*Math.cos(this.playing*12.566)));
     for(let i=0;i<3;i++){

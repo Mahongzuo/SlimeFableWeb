@@ -1,3 +1,4 @@
+import {fairy} from '../audio/fairy';
 import {playCue} from '../audio/effects';
 import {trainingFactors,type Athlete,type Sport} from '../life/sports';
 
@@ -118,7 +119,7 @@ export class SportsMatch {
     this.message=(this.server===0?'我方':'对方')+'发球 · 对角发入发球区';this.decision=1.55;this.trackOwner();
   }
   private point(team:Team,value=1){
-    this.score[team]+=value;this.flight=null;this.passed=-1;this.prepared=null;
+    this.score[team]+=value;fairy('point',.7);this.flight=null;this.passed=-1;this.prepared=null;
     const [a,b]=this.score,hi=Math.max(a,b);
     const won=this.sport==='football'?this.time>=180&&a!==b:this.sport==='basketball'?hi>=11:
       this.sport==='tennis'?hi>=7&&Math.abs(a-b)>=2:hi===15||hi>=11&&Math.abs(a-b)>=2;
@@ -230,6 +231,7 @@ export class SportsMatch {
       else if(shotKind==='lob')duration=clamp(d/7.8,1.28,1.55)/speedMod;
       else duration=clamp(d/12.2,.76,1.12)/speedMod;
     }
+    if(i===0&&perfect)fairy('perfect',.62);
     this.launch(i,to,'rally',duration,height,0,serving,drag,shotKind,perfect);
     if(!serving){
       this.flight!.from={x:contact.x,z:contact.z};this.flight!.startY=contact.y;
@@ -366,7 +368,7 @@ export class SportsMatch {
       p.energy=clamp(p.energy-dt*.018*f.fatigue*(1-.07*(p.athlete.traits[1]-3))+(i===0&&!input.held?dt*.015:0),.18,1);
       const next=Math.min(p.split?50:25,p.distance+dt*speed);
       if(p.distance<1.1&&next>=1.1)this.splash.push(i);
-      if(!i && ((next===25 && p.distance<25)||next===50))playCue('wall');
+      if(!i && ((next===25 && p.distance<25)||next===50))fairy('turn');
       if(next===50)p.finish=this.time-dt+(50-p.distance)/speed;
       p.x=-12.5+(next<=25?next:50-next);p.distance=next;
     }

@@ -1,3 +1,4 @@
+import {fairy} from '../audio/fairy';
 import * as T from 'three';
 import type {Interactable} from '../zones/types';
 import {gateArrivals} from './islands/cangque/portal';
@@ -79,7 +80,7 @@ export class HarborFlight {
     if(index===0){const berth=this.world.berth();port.x=berth.x;port.z=berth.z-58;}
     this.dock=index;this.controls.destination.value=String(this.pickDefaultDestination(index));this.survey=false;this.viewBlend=0;
     this.orbitYaw=this.orbitPitch=this.smoothYaw=this.smoothPitch=0;
-    this.motion=new FlightMotion(port,this.world.water(port.x,port.z));
+    fairy('start');this.motion=new FlightMotion(port,this.world.water(port.x,port.z));
     this.airframe().root.visible=true;this.firstView=true;this.savedFov=this.world.camera.fov;
     const s=this.world.slime;
     this.world.stream(port.x,port.z);s.teleport([port.x,this.motion.y+.84,port.z]);
@@ -94,7 +95,7 @@ export class HarborFlight {
       this.smoothYaw=angleDelta(this.smoothYaw,0);this.orbitYaw=this.orbitPitch=0;
       this.controls.showCenter(false);
     }
-    if(id==='launch')f.takeoff();
+    if(id==='launch'){const prev=f.phase;f.takeoff();if(f.phase!==prev)fairy('accelerate');}
     if(id==='land')f.toggleGuide();
     if(id==='shore'&&f.phase==='moored'){
       const port=this.ports[this.dock];this.stop();this.world.goAshore(port.island,port.map);
@@ -110,7 +111,11 @@ export class HarborFlight {
     const previous=f.phase;
     if(tick>0){
       f.step(tick,{turn:axis('KeyA','KeyD'),climb:axis('KeyW','KeyS'),throttle:axis('KeyR','KeyF')},port,this.world.ground,this.world.water);
-      if(previous==='approach'&&f.phase==='moored')this.dock=index;
+      if(previous!==f.phase){
+        if(f.phase==='cruise')fairy('lift');
+        if(f.phase==='approach')fairy('land');
+        if(previous==='approach'&&f.phase==='moored'){this.dock=index;fairy('skid');}
+      }
     }
     this.world.stream(f.x,f.z);
     const {root,propeller}=this.plane;

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SlimeFable · 星露留声室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,#e0e1f6,transparent 60%),#faf7ee;color:#2d3453;font:15px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:1120px;margin:32px auto;padding:0 22px}header{position:relative;isolation:isolate;overflow:hidden;padding:32px 38px;border-radius:28px;background:linear-gradient(107deg,#24325c,#504e88 72%,#847bbc);color:#fff9e3}
+small{letter-spacing:3px;font:bold 12px Georgia;color:#f3cd86}h1{font:600 34px serif;letter-spacing:4px;margin:10px 0}p{margin:7px 0 20px;color:#e2e8ff}svg{position:absolute;z-index:-1;right:1%;top:0;height:100%;width:46%}
+button,input{font:inherit;cursor:pointer}button{background:#fffdf7;border:1px solid #dfdfeb;border-radius:12px;color:inherit;padding:9px 16px;transition:.16s}button:hover{border-color:#9782c6;color:#7360a8}button:focus-visible{outline:3px solid #e9ad42}
+#reel{font-weight:bold;background:#ffdd94;color:#49352d;border:none}#controls{display:flex;align-items:center;gap:16px;margin:14px 0 25px;padding:13px 16px;border:1px solid #ffffff;background:#ffffffcc;position:sticky;top:8px;z-index:3;border-radius:17px;box-shadow:0 6px 25px #3b35690a}
+#status{min-width:160px;font-weight:600}#seek{flex:1;width:85px}input{accent-color:#6963a3}#vol{width:90px}#stop{padding:5px 12px}
+section{display:grid;grid-template-columns:195px 1fr;gap:26px}nav{display:flex;flex-direction:column;gap:4px}nav button{text-align:left;background:none;border:none;display:flex;align-items:center;justify-content:space-between;padding:7px 15px}nav span{font:14px Georgia;opacity:.67}
+nav .on,nav .on:hover{background:#424979;color:white}h2{font-size:21px;margin:0 0 15px;display:flex;align-items:center;gap:14px}h2 button{font-size:13px;font-weight:normal;padding:5px 13px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:11px}
+article{display:flex;align-items:center;gap:4px;background:#fffdf8;border:1px solid #e6e1d8;border-radius:15px;padding:9px;box-shadow:0 3px 9px #543a5506}article button{font-size:13px;padding:4px 9px}article button:first-child{background:none;display:flex;align-items:center;gap:12px;border:none;text-align:left;flex:1;font-weight:600;font-size:15px}
+i{color:#5f5889;background:#e8e7fa;border-radius:50%;font:13px/35px sans-serif;width:35px;text-align:center;flex-shrink:0}article.active{border-color:#9e84d3;background:#f4ecff}em{display:block;color:#8a8596;font:12px/1.5 monospace;margin-top:2px}aside{color:#797890;margin:20px 0;font-size:13px}
+@media(max-width:720px){main{padding:0 12px;margin:12px auto}section{display:block}nav{flex-direction:row;overflow:auto;margin-bottom:14px}nav button{white-space:nowrap;gap:6px}header{padding:22px}svg{opacity:.3;width:75%}#controls{flex-wrap:wrap;gap:7px}#status{min-width:0;flex:1}#seek{order:8;flex-basis:100%}#vol{width:60px}h1{font-size:26px}}
+</style>
+<main>
+<header><small>SLIMEFABLE　 /　 SOUND COLLECTION</small><h1>星露留声室</h1>
+<p>听一听伙伴的问候，从花园港飞向群岛。<br>3 首配乐　·　6 组短乐段　·　159 段音效　·　7 段环境声</p>
+<button id="reel">▶　连续场景试听　 1′13″</button>
+<svg viewBox="0 0 440 225" aria-hidden="true"><defs><linearGradient id="mist" x2="0" y2="1"><stop stop-color="#faf2ff"/><stop offset="1" stop-color="#a5beed"/></linearGradient></defs>
+<g fill="#ffdf9e"><path d="M289 31a54 54 0 1 0 58 82 58 58 0 0 1-58-82"/><path id="star" d="M0 -11Q1 0 8 0Q0 1 0 11Q-1 0-8 0Q0-1 0-11" transform="translate(104 64)"/><path d="M331 49l3 10 7 3-7 3-3 10-3-10-7-3 7-3zM211 29l2 7 6 2-6 2-2 7-2-7-6-2 6-2z"/></g>
+<path d="M0 219Q121 99 248 180Q365 124 440 153V225H0" fill="#8f8dc7"/><path d="M0 225Q95 145 200 200Q311 143 440 183V225" fill="#b0b8e1"/>
+<path d="M164 198V135L183 106L202 135V148H215V101L238 62L261 101V150H271V127L286 104L301 127V198" fill="url(#mist)"/><path fill="#f9d58e" d="M155 135L183 97L209 135M209 101L238 55L267 101M264 128L286 97L309 128"/><path d="M226 198V167Q238 140 250 167V198M231 125V114Q238 101 245 114V125" fill="#665d98"/>
+<path fill="#d1e1fa" d="M0 225Q56 169 114 201Q175 182 240 202Q380 153 440 192V225"/>
+<g fill="#fff5c7" font-size="34"><text x="85" y="151">♫</text><text x="360" y="135">♪</text></g></svg>
+</header>
+<div id="controls"><span id="status">选择一段声音</span><input id="seek" aria-label="播放进度" type="range" min="0" max="1000" value="0"><span id="clock">0:00</span><button id="stop">■ 停止</button>音量<input id="vol" aria-label="音量" type="range" min="0" max="100" value="64"></div>
+<section><nav></nav><div><h2><span></span><button id="all">▶　整组连播</button></h2><div id="cards"></div><aside>点击名称播放新版。可对比的条目提供旧版按钮。环境声和配乐单独播放时会循环。<br>串烧为剪辑混音，游戏内会按场景、距离和动作调整音量。</aside></div></section>
+</main>
+<script>
+const groups=@@GROUPS,rows=@@ROWS,clips=@@REGIONS,files=@@FILES,old=@@OLD;
+const $=s=>document.querySelector(s),player=new Audio(),folder='../../../public/audio/fairy/';
+let ctx,bus,node,current,queue=[],version=0,offset=0,began=0,duration=0,selected,original=false;
+const cache=new Map();
+function ensure(){
+ if(!ctx){ctx=new AudioContext();bus=ctx.createGain();bus.connect(ctx.destination)}
+ ctx.resume();volume()
+}
+function volume(){player.volume=Number($('#vol').value)/100;if(bus)bus.gain.value=player.volume}
+function stop(){
+ version++;player.pause();player.onended=null;player.onerror=null;
+ if(node){node.onended=null;node.stop();node.disconnect();node=null}
+ current=null;$('#status').textContent='选择一段声音';$('.active')?.classList.remove('active')
+}
+function next(){stop();if(queue.length)setTimeout(()=>{if(!current&&queue.length)play(queue.shift(),false,0,true)},200)}
+function legacy(k){
+ const a=old[k],c=new OfflineAudioContext(1,44100,44100),lp=c.createBiquadFilter();lp.frequency.value=3700;lp.Q.value=.55;lp.connect(c.destination);
+ function envelope(t,d,l){const env=c.createGain();env.gain.setValueAtTime(.00001,t);env.gain.linearRampToValueAtTime(l,t+.009);env.gain.exponentialRampToValueAtTime(.00001,t+d);env.connect(lp);return env}
+ for(const [hz,end,d,l,t=0] of a.hits||[]){const s=c.createOscillator();s.frequency.setValueAtTime(hz,t);s.frequency.exponentialRampToValueAtTime(end,t+d);s.connect(envelope(t,d,l));s.start(t);s.stop(t+d+.005)}
+ if(a.rustle){const [hz,d,l]=a.rustle,s=c.createBufferSource(),f=c.createBiquadFilter(),b=c.createBuffer(1,44100,44100),v=b.getChannelData(0);let seed=39531;
+ for(let i=0;i<v.length;i++){seed=(Math.imul(1664525,seed)+1013904223)>>>0;v[i]=seed/2147483648-1}
+ s.buffer=b;f.type='bandpass';f.frequency.value=hz;f.Q.value=.66;s.connect(f).connect(envelope(0,d,l));s.start(0);s.stop(d+.01)}
+ return c.startRendering()
+}
+async function play(k,before=false,pos=0,series=false){
+ stop();if(!series)queue=[];ensure();current=k;original=before;const v=version;
+ $('#status').textContent=(before?'旧版 · ':'')+(rows[selected][k]||'群岛串烧');
+ $('#sound-'+k)?.classList.add('active');
+ try{
+ if(!clips[k]){
+   player.src=k==='storybook'?'storybook.mp3':folder+k+(rows.music[k]?'.mp3':'.ogg');
+   player.loop=!series&&k!=='storybook';player.currentTime=pos;player.onended=next;player.onerror=()=>{$('#status').textContent='请从项目目录打开试听页'};await player.play();return
+ }
+ const [b,t,d]=clips[k],id=before?'old'+k:b;
+ if(!cache.has(id))cache.set(id,before?legacy(k):ctx.decodeAudioData(Uint8Array.from(atob(files[b]),c=>c.charCodeAt(0)).buffer));
+ const buffer=await cache.get(id);if(v!==version)return;
+ node=ctx.createBufferSource();node.buffer=buffer;node.connect(bus);
+ duration=before?buffer.duration:d;began=ctx.currentTime;offset=pos;
+ node.onended=next;node.start(0,(before?0:t)+pos,Math.max(.001,duration-pos))
+ }catch(e){if(version===v)$('#status').textContent='播放失败，请检查音频文件'}
+}
+function render(key){
+ selected=key;$('h2 span').textContent=groups[key];$('nav').replaceChildren();$('#cards').replaceChildren();
+ for(const [k,v] of Object.entries(groups)){
+ const link=document.createElement('button');link.innerHTML=v+'<span>'+Object.keys(rows[k]).length+'</span>';link.onclick=()=>{queue=[];stop();render(k)};
+ link.className=k===key?'on':'';$('nav').append(link)}
+ for(const [k,label] of Object.entries(rows[key])){
+ const el=document.createElement('article');el.id='sound-'+k;
+ el.innerHTML='<button><i>▶</i><span>'+label+'<em>'+k+'　'+(clips[k]?.[2]??({palace:105,cliff:106,flight:102}[k]??12.1))+' s</em></span></button>'+(old[k]?'<button>旧版</button>':'');
+ el.firstChild.onclick=()=>play(k);if(old[k])el.lastChild.onclick=()=>play(k,true);$('#cards').append(el)}
+}
+$('#all').onclick=()=>{queue=Object.keys(rows[selected]);play(queue.shift(),false,0,true)};
+$('#stop').onclick=()=>{queue=[];stop()};$('#vol').oninput=volume;$('#reel').onclick=()=>play('storybook');
+$('#seek').onchange=()=>{const f=Number($('#seek').value)/1000;if(node)play(current,original,duration*f);else if(current&&player.duration)player.currentTime=f*player.duration};
+setInterval(()=>{if($('#seek').matches(':active'))return;const t=!current?0:node?ctx.currentTime-began+offset:player.currentTime;
+ $('#seek').value=1000*t/((node?duration:player.duration)||1);$('#clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')},60);
+render('pets')
+</script></html>

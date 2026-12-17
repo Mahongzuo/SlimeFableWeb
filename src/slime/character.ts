@@ -45,7 +45,8 @@ export interface SlimeOptions {
   gravityScale?:number;world:WorldDefinition;spawn:Vec;mount?:HTMLElement;ui?:boolean;input?:boolean;title?:string;trainingTargets?:Vec[];showCollisionBoxes?:boolean;sceneStats?:()=>unknown;
   /** Game-layer hooks. The legacy HUD stays hidden when ui is false; toasts and landings are forwarded here. */
   onToast?:(text:string)=>void;onLand?:(speed:number,swimming:boolean)=>void;onReady?:()=>void;onCling?:(on:boolean)=>void;
-  onPracticeHit?:()=>void;
+  onPracticeHit?:(basic:boolean,element:number,id:number,air:boolean,step:number)=>void;
+  onNativeCast?:()=>void;
   onSwitch?:(id:number)=>void;
   onRecall?:()=>void;onFire?:()=>void;onAction?:(action:'jump'|'dodge')=>void;onUpdraft?:()=>void;
   /** Encounter targets supply foot positions. The level draws their models and HUD. */
@@ -534,6 +535,7 @@ export class SlimeCharacter {
   }
   const skill=this.skills.cast(this.element,slot);
   if(!skill)return null;
+  this.options.onNativeCast?.();
   const castDef=battleTide?check.def:skill;
   const def=this.combatImpact?{...castDef,feedbackBatch:++this.attackBatch}:castDef;
   const origin:Vec=[...this.position];
@@ -1580,7 +1582,7 @@ export class SlimeCharacter {
   this.options.onElementAttack?.({...event,origin:point,range:0,radius:event.isFinisher?.76:.42,shape:'Sphere',exec:'AoE',contact:true});
  };
  private hit(target:CombatTarget,damage:number,el:number,reaction:ReactionResult|null,point:Vec,source:AttackSource|undefined,result:ResolvedContact){
-  if(this.options.trainingTargets&&target.id<this.options.trainingTargets.length&&damage>0)this.options.onPracticeHit?.();
+  if(this.options.trainingTargets&&target.id<this.options.trainingTargets.length&&damage>0)this.options.onPracticeHit?.(source?.kind==='basic',el,target.id,!this.grounded,source?.kind==='basic'?source.step:0);
   const {kind,direction}=result;
   const guard=kind==='block',broken=kind==='break';
   const anchored=point===target.position||guard||broken;

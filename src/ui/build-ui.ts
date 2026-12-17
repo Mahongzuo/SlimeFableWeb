@@ -1,4 +1,5 @@
 import './build-studio.css';
+import {teachingSowing} from '../journey/signals';
 import {L,tx} from '../i18n/locale';
 import {handIcon, iconFromLegacy} from './hand-icons';
 import {brushPanel, buildHintBar, escapeStudioText, expansionPanel, inspector, libraryCategories, libraryResults, paintLayoutPreview, type StudioUIState} from './build-studio';
@@ -527,6 +528,7 @@ export class BuildUI {
     this.shopOpen = true;
     this.shopEl.classList.remove('hidden');
     const home = ensureHome(life);
+    const manual=teachingSowing.get(life)?.();
     const ownedSeeds = Object.keys(life.bag)
       .filter(id => !!CROPS[id] && (life.bag[id] ?? 0) > 0)
       .sort((a, b) => CROPS[a].growMs - CROPS[b].growMs);
@@ -534,7 +536,7 @@ export class BuildUI {
 
     this.shopEl.innerHTML = `<div class="overlay"><div class="seed-shop seed-picker card grain">
       <header>
-        <div><h2>${handIcon('sprout', {size: 22})} 选择要种下的作物</h2><small>开局每种种子各送 5 份，点选即播种浇水。补种可去梯田入口或星球种子商店。</small></div>
+        <div><h2>${handIcon('sprout', {size: 22})} 选择要种下的作物</h2><small>${tx(manual?'试试萝卜种子。播种后切换到水属性，亲手给幼苗浇水。':'点选种子即可播种并浇水。梯田入口或星球商店可以补种。')}</small></div>
         <div class="row">
           ${shop?'<button class="btn small" data-shop>种子商店</button>':''}
           ${lastSeed ? `<button class="btn small primary" data-pick="${lastSeed}">${handIcon('sparkle', {size: 14})} 再种${ITEMS[lastSeed].name}</button>` : ''}
@@ -546,7 +548,7 @@ export class BuildUI {
         const crop = CROPS[id];
         const meta = CROP_META[id];
         const elTag = EL_BADGES[meta?.preferredElement ?? 0];
-        return `<button class="seed-item seed-pick-btn" data-pick="${id}">
+        return `<button class="seed-item seed-pick-btn${manual&&id==='seed-radish'?' ad-seed':''}" data-pick="${id}">
           <div class="s-top">
             <b>${iconFromLegacy(def.icon, {size: 15})} ${def.name}</b>
             <span class="s-tags">

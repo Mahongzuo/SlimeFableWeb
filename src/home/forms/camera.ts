@@ -3,12 +3,14 @@ import type {Vec} from '../../slime/types';
 import type {CollisionWorld} from '../../slime/world';
 import type {FormChoice,FormId} from './moves';
 import type {FormEvent,FormPose} from './combat';
+import type {DuelScene} from './duel-scene';
 import {frameCamera} from './vendor/camera.js';
 import {samplePath} from './vendor/shot-path.js';
 
 export interface CameraFighter {form:FormChoice;position:Vec;pose:FormPose}
 interface Shot {form:FormId;id:string;caster:CameraFighter;other?:CameraFighter;target:Vec}
 const up=new T.Vector3(0,1,0);
+const identity=new T.Quaternion();
 const clamp=T.MathUtils.clamp;
 const smooth=T.MathUtils.smoothstep;
 const ease=(rate:number,dt:number)=>1-Math.exp(-rate*dt);
@@ -55,6 +57,12 @@ export class FormCamera {
   private points:T.Vector3[]=[];
   private numPoints=0;
   private strength=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches?0:1;
+  get reducedMotion(){return !this.strength;}
+  private startAngle=0;
+  private endAngle=0;
+  private arc=0;
+  private startOffset=new T.Quaternion();
+  private endOffset=new T.Quaternion();
   constructor(private camera:T.PerspectiveCamera,private world:Pick<CollisionWorld,'cast'|'support'>){}
   private apply(eye:T.Vector3,rotation:T.Quaternion,fov:number){
     const cam=this.camera;
@@ -68,6 +76,59 @@ export class FormCamera {
   reset(){
     this.beforeFrame();
     this.owner=this.phase='';this.returnTime=0;this.handoffAge=.26;this.hasFrame=false;this.kick=0;
+  }
+  beginScene(scene:DuelScene){
+    const cam=this.camera;
+    // A finishing Q still owns the last displayed frame. Preserve it before releasing its rig.
+    this.returnEye.copy(this.hasFrame?this.shownEye:cam.position);
+    this.returnRotation.copy(this.hasFrame?this.shownRotation:cam.quaternion);
+    this.returnFov=this.hasFrame?this.shownFov:cam.fov;
+    this.reset();
+    this.normalEye.copy(cam.position);this.normalRotation.copy(cam.quaternion);this.normalFov=cam.fov;
+    const p=scene.focus;
+    this.startAngle=Math.atan2(this.returnEye.x-p.x,this.returnEye.z-p.z);
+    const home=Math.atan2(cam.position.x-p.x,cam.position.z-p.z);
+    const side=delta(scene.direction,home)<0?-1:1;
+    // Follow one continuous azimuth, including when either end straddles -π.
+    const shoulder=scene.body!=='slime'?.85:scene.id==='guardian'?.38:.49;
+    const bearing=scene.direction+side*(scene.result?2.47:shoulder);
+    this.arc=this.startAngle+delta(this.startAngle,bearing);
+    this.endAngle=this.arc+delta(this.arc,home);
+    this.reference.position.copy(this.returnEye);this.reference.lookAt(p);
+    this.startOffset.copy(this.reference.quaternion).invert().multiply(this.returnRotation);
+    this.reference.position.copy(this.normalEye);this.reference.lookAt(p);
+    this.endOffset.copy(this.reference.quaternion).invert().multiply(this.normalRotation);
+    this.frameScene(scene);
+  }
+  frameScene(scene:DuelScene){
+    if(scene.done){this.reset();return;}
+    const t=scene.progress,p=scene.focus,w=scene.reduced?0:scene.weight;
+    const settle=scene.result?Math.max(smooth(t,scene.reduced?0:.41,scene.reduced?.86:.57),1-scene.fadeWeight):1;
+    const slime=scene.result&&scene.body==='slime';
+    const flower=scene.id==='florolo',ice=scene.id==='guardian';
+    const sweep=(smooth(t,.12,.88)-.5)*(flower?1.04:ice?.37:-.78)*(!scene.result&&scene.body!=='slime'?.55:1);
+    const radius=(slime?1.89:ice?2.86:2.73)*clamp(.69/this.camera.aspect,1,1.45);
+    const distance=Math.hypot(this.returnEye.x-p.x,this.returnEye.z-p.z);
+    const home=Math.hypot(this.normalEye.x-p.x,this.normalEye.z-p.z);
+    const angle=T.MathUtils.lerp(T.MathUtils.lerp(this.startAngle,this.endAngle,settle),this.arc+sweep,w);
+    const reach=T.MathUtils.lerp(T.MathUtils.lerp(distance,home,settle),radius*(1.12-.26*t),w);
+    const lift=slime?.84:ice?-.53+1.25*t:flower?.58-.66*t:-.24+.42*t;
+    this.eye.set(p.x+Math.sin(angle)*reach,T.MathUtils.lerp(
+      T.MathUtils.lerp(this.returnEye.y,this.normalEye.y,settle),p.y+lift,w),p.z+Math.cos(angle)*reach);
+    this.aim.copy(p);
+    this.shownEye.copy(this.eye);
+    this.protect(this.aim,this.eye,false);
+    // Ease collision correction at the original eye, whose own boom is already protected.
+    this.shownEye.lerp(this.eye,Math.min(1,w*3+4*settle*(1-settle)));
+    this.reference.position.copy(this.shownEye);this.reference.lookAt(this.aim);
+    // Dampen the framing offset, not the orbit rotation. Otherwise the subject drifts
+    // outside the phone viewport while the lens catches up around the arc.
+    this.shownRotation.slerpQuaternions(this.startOffset,this.endOffset,settle);
+    this.shownRotation.slerp(identity,w);
+    this.shownRotation.premultiply(this.reference.quaternion);
+    const base=T.MathUtils.lerp(this.returnFov,this.normalFov,settle);
+    this.shownFov=T.MathUtils.lerp(base,slime?41:40+4*t,w);
+    this.apply(this.shownEye,this.shownRotation,this.shownFov);this.hasFrame=true;
   }
   impact(side:string,form:FormChoice,e:FormEvent){
     if(!this.owner||this.owner!==side+':'+form||e.name!=='ultimate')return;

@@ -1,3 +1,5 @@
+import {fairy} from '../audio/fairy';
+import {report as reportLesson} from '../journey/signals';
 import {L,tx} from '../i18n/locale';
 import {post as postalPier, l as postLabel} from '../whale-post/book';
 import type {MarineModels} from './marine-models';
@@ -115,6 +117,7 @@ export class OceanAdventure {
   private boatPos = new THREE.Vector3();
   private boatYaw = 0;
   private boatSpeed = 0;
+  get sailingSpeed(){return Math.abs(this.boatSpeed);}
   private deckFoot = new THREE.Vector3();
   private deckHeading = 0;
   private deckWalkSpeed = 0;
@@ -132,6 +135,8 @@ export class OceanAdventure {
   readonly angling: HarborAngling;
   private inDeepWater = false;
   private canDiveFree = false;
+  get diveAvailable(){return this.onBoard?!this.run?.enemy:this.canDiveFree}
+  get atSeaSurface(){return this.mode==='idle'&&this.atWater()}
   private currentDepth = 0;
   private currentWaterColumn = 0;
   private lastWaveTime = 0;
@@ -493,7 +498,7 @@ export class OceanAdventure {
     }
   }
   private enterHelm() {
-    this.mode = 'boat';
+    this.mode = 'boat';fairy('depart');
     this.deps.slime.arm = 9.7;
     this.deps.slime.pitch = .32;
     this.deps.slime.yaw = this.boatYaw + Math.PI + .47;
@@ -504,6 +509,7 @@ export class OceanAdventure {
     return Math.hypot(run.x - p.x, run.z - p.z) < 45 || (this.coast(run.x, run.z) < 28 && run.z < 55);
   }
   private standOnDeck(x: number, z: number) {
+    if(this.mode==='boat')reportLesson(this.deps.life,'deck');
     this.mode = 'deck';
     this.deckWalkSpeed = 0;
     this.deckFoot.set(x, deckHeight(x, z), z);
@@ -521,6 +527,11 @@ export class OceanAdventure {
     slime.cling = null;
     if (fromDock) slime.yaw = this.boatYaw;
     this.deckHeading = Math.PI + slime.yaw - this.boatYaw;
+    if(!fromDock){
+      if(this.mode==='diving'){reportLesson(this.deps.life,'surface');fairy('surface');}
+      reportLesson(this.deps.life,'board');
+    }
+    fairy('board',.83);
     this.standOnDeck(fromDock ? .36 : side * 1.05, fromDock ? -.72 : .25);
   }
   private begin(x: number, z: number, yaw: number, startAtHelm = false) {
@@ -659,7 +670,7 @@ export class OceanAdventure {
     if(toIsland){
       this.landing=undefined;
       this.landingHold=[...slime.position];
-      this.gateDeadline=performance.now()+45000;
+      this.gateDeadline=performance.now()+45000;fairy('portal');
       this.travelYieldFrames=2;
       this.travelMinUntil=performance.now()+650;
       this.travelLandedAt=0;
@@ -679,6 +690,7 @@ export class OceanAdventure {
         initialProgress: 0.14,
       });
     }else{
+      fairy('portal');
       let settleMsg='';
       if(this.run){
         if(this.run.enemy)endEncounter(this.run,false);
@@ -698,7 +710,7 @@ export class OceanAdventure {
       });
       requestAnimationFrame(() => {
         this.syncSea(x,z);
-        slime.teleport([x,(slime.world.support(x,z,Infinity,true)??0)+.08,z]);
+        fairy('through');slime.teleport([x,(slime.world.support(x,z,Infinity,true)??0)+.08,z]);
         slime.yaw=Math.atan2(5.7-x,9.5-z)+Math.PI;
         travelLoading.setStage(tx(L('正在编译着色器与预热画面…', 'Compiling shaders and warming up the scene…')));
         travelLoading.setProgress(0.75);
@@ -715,7 +727,7 @@ export class OceanAdventure {
           this.deps.ctx.pipeline?.setTravelWarmup?.(false);
           slime.inputLock=false;
           travelLoading.setProgress(1);
-          travelLoading.hide(true);
+          travelLoading.hide(true);fairy('exit');
           toast('已回到凝露港传送门广场'+settleMsg,2800);
         };
         requestAnimationFrame(waitWarm);
@@ -736,7 +748,7 @@ export class OceanAdventure {
     }else if(this.angling.active)this.angling.stop();
     if(this.mode==='diving'){this.mode='idle';this.deps.setOceanSurfaceBuoyancy(true);slime.submerged=false;}
     this.landing=site;this.landingHold=[...slime.position];this.destination=undefined;
-    this.gateDeadline=performance.now()+45000;
+    this.gateDeadline=performance.now()+45000;fairy('portal');
     this.travelYieldFrames=2;
     this.travelMinUntil=performance.now()+600;
     this.travelLandedAt=0;
@@ -782,7 +794,8 @@ export class OceanAdventure {
         this.deps.ctx.pipeline?.setTravelWarmup?.(false);
         slime.inputLock=false;
         this.gateDeadline=0;this.landing=undefined;this.landingHold=undefined;this.travelLandedAt=0;
-        travelLoading.hide(true);
+        travelLoading.hide(true);fairy('exit');
+        reportLesson(this.deps.life,'warp');
         toast(tx(L('已抵达'+site.zh,'Arrived at '+site.en)),2400);
       }
       return;
@@ -798,7 +811,7 @@ export class OceanAdventure {
     if(sceneLoaded&&floor!==null&&Math.abs(floor-site.y)<.6&&!(wet!==null&&wet>floor-.05)){
       slime.yaw=anchorYaw(site.approach);slime.pitch=.08;slime.arm=anchorCamera(site.kind);
       slime.atlasMove([x,(slime.world.support(x,z,y+2,true)??floor)+.08,z]);slime.grounded=true;
-      this.travelLandedAt=performance.now();
+      this.travelLandedAt=performance.now();fairy('through');
       this.travelWarmFrames=0;
       this.travelSteadyFrames=0;
       travelLoading.setStage(tx(L('正在编译着色器与预热画面…','Compiling shaders and warming up the scene…')));
@@ -821,7 +834,7 @@ export class OceanAdventure {
       if(this.warmSettled(islandId,x,z,dt)){
         this.deps.ctx.pipeline?.setTravelWarmup?.(false);
         slime.inputLock=false;this.gateDeadline=0;this.landingHold=undefined;this.travelLandedAt=0;
-        travelLoading.hide(true);
+        travelLoading.hide(true);fairy('exit');
         toast(m?m.name+' · '+m.port+'　沿台阶进城，身旁的凝露港门可回家':'沧阙岛 · 南港码头　沿石道向北进城，身旁的凝露港门可回家',4200);
       }
       return;
@@ -835,7 +848,7 @@ export class OceanAdventure {
     if(sceneLoaded&&floor!==null && Math.abs(floor-y)<.15){
       slime.teleport([x,(slime.world.support(x,z,y+.25,true)??floor)+.08,z]);slime.yaw=m?(m.id==='four-harbors'?Math.PI/2:m.yaw):0;
       slime.swimming=slime.submerged=false;
-      this.travelLandedAt=performance.now();
+      this.travelLandedAt=performance.now();fairy('through');
       this.travelWarmFrames=0;
       this.travelSteadyFrames=0;
       travelLoading.setStage(tx(L('正在编译着色器与预热画面…','Compiling shaders and warming up the scene…')));
@@ -857,6 +870,8 @@ export class OceanAdventure {
   private returnHome(safe: boolean) {
     const {slime, life} = this.deps;
     const payout = finishVoyage(life, safe);
+    if(safe){reportLesson(life,'dock');fairy('dock');}
+    this.lessonDistance=0;this.lessonTurn=0;this.lessonBraked=false;
     this.resetBoatState();
     slime.teleport([DOCK.x, (slime.world.support(DOCK.x, DOCK.z) ?? 0) + 0.1, DOCK.z]);
     this.deps.save();
@@ -893,7 +908,8 @@ export class OceanAdventure {
     if (this.run?.enemy) return;
     if (fromBoat) this.normalCamera();
     if (this.mode === 'fishing') this.stopBoatFishing();
-    this.mode = 'diving';
+    if(this.onBoard)reportLesson(this.deps.life,'boatdive');
+    this.mode = 'diving';reportLesson(this.deps.life,'dive');fairy('dive');
     slime.inputLock = false;
     slime.releaseDeck();
     slime.submerged = true;
@@ -928,6 +944,7 @@ export class OceanAdventure {
 
   exitDiving(preferBoardBoat = false) {
     const {slime, toast, setOceanSurfaceBuoyancy} = this.deps;
+    if(this.mode==='diving'){reportLesson(this.deps.life,'surface');fairy('surface');}
     if (preferBoardBoat && this.nearBoat()) {
       this.board();
       slime.setMood('Happy', 0.9, 60);
@@ -979,6 +996,8 @@ export class OceanAdventure {
     const rx = Math.cos(run.yaw) * side,
       rz = -Math.sin(run.yaw) * side;
     const hit = result === 'hit' || result === 'won';
+    fairy('cannon');
+    window.setTimeout(()=>fairy(result==='won'?'navalWin':hit?'damage':'miss',.82),420);
     this.sea.shoot(
       run.x + rx * 1.9,
       run.z + rz * 1.9,
@@ -1018,6 +1037,7 @@ export class OceanAdventure {
       e.aim.remaining -= dt;
       if (e.aim.remaining <= 0) {
         const hit = Math.hypot(run.x - e.aim.x, run.z - e.aim.z) < 4.5;
+        fairy(hit?'damage':'miss');
         if (hit) run.hp--;
         e.aim = null;
         e.reload = Math.max(2.5, 5.6 - run.cleared * 0.35);
@@ -1030,6 +1050,7 @@ export class OceanAdventure {
       }
     } else if ((e.reload -= dt) <= 0 && range < 63) {
       e.aim = {x: run.x, z: run.z, remaining: 1.8};
+      fairy('cannon',Math.max(.3,1-range/90),.91);
       this.sea.shoot(e.x, e.z, run.x, run.z, 1.8);
     }
   }
@@ -1139,6 +1160,7 @@ export class OceanAdventure {
       }
       const e = run.enemy,
         wind = 2 + 8 * (this.deps.ctx.weather?.wind ?? 0.4);
+      if(e&&!this.rival.group.visible)fairy('enemy');
       this.rival.group.visible = !!e;
       if (e) {
         this.rockHull(this.rival.group, e.x, e.z, e.yaw, t);
@@ -1336,6 +1358,9 @@ export class OceanAdventure {
     const speed = this.mode === 'deck' ? this.deckWalkSpeed : 0;
     slime.velocity = [slime.forward[0] * speed, 0, slime.forward[2] * speed];
   }
+  private lessonDistance=0;
+  private lessonTurn=0;
+  private lessonBraked=false;
   private updateBoatControl(run: Voyage, dt: number) {
     const steering = this.mode === 'boat';
     const fwd = steering ? Number(this.keys.has('KeyW')) - Number(this.keys.has('KeyS')) : 0;
@@ -1346,13 +1371,25 @@ export class OceanAdventure {
     this.deps.slime.yaw += dy;
     const depth = SEA_LEVEL - this.bed(run.x, run.z);
     const target = fwd * (fwd < 0 ? 4 : Math.min(24, Math.max(5, depth * 2.8)));
-    this.boatSpeed = approachSailingSpeed(this.boatSpeed, target, dt);
+    const before=this.boatSpeed;
+    this.boatSpeed = approachSailingSpeed(before, target, dt);
+    if(steering&&Math.abs(before)>1&&this.lessonTurn<.22){
+      this.lessonTurn+=Math.abs(dy);
+      if(this.lessonTurn>=.22)reportLesson(this.deps.life,'turn');
+    }
+    if(!this.lessonBraked&&fwd<0&&before>1&&this.boatSpeed<before){
+      this.lessonBraked=true;reportLesson(this.deps.life,'brake');
+    }
     const fx = Math.sin(run.yaw),
       fz = Math.cos(run.yaw);
     const nx = run.x + fx * this.boatSpeed * dt,
       nz = run.z + fz * this.boatSpeed * dt;
     const end = this.boatSpeed < 0 ? -3.7 : 4.1;
     if (this.hullClear(nx + fx * end, nz + fz * end) && this.hullClear(nx,nz)) {
+      if(steering&&this.lessonDistance<10){
+        this.lessonDistance+=Math.hypot(nx-run.x,nz-run.z);
+        if(this.lessonDistance>=10)reportLesson(this.deps.life,'sail');
+      }
       run.x = nx;
       run.z = nz;
     } else this.boatSpeed = 0;

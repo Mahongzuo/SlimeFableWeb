@@ -2,7 +2,7 @@ import { gardenLod } from './garden';
 import { wake, cue } from './sound';
 import * as T from 'three';
 import { ITEMS, RECIPES } from '../life/catalog';
-import { playCue } from '../audio/effects';
+import {fairy} from '../audio/fairy';
 import { adult, begin, combine, data, edible, finish, minute, pen, tend, timeHeat } from './life';
 import { poseChef, releaseChef } from './chef';
 import { animateStations, station, type Station } from './stations';
@@ -136,7 +136,7 @@ class Panel {
       if (begin(l, key, t, this.mode === 'free' ? this.ingredients : this.recipe, this.n, this.fry)) {
         this.ingredients = [];
         this.save();
-        playCue('plant');
+        fairy('chop');
       } else this.msg = '请检查食材和份数';
     }
     this.draw();
@@ -300,7 +300,7 @@ export function meadowFrame(
       if (a?.s.key === k) {
         a.msg = '已装盘 · ' + name(done.food) + ' ×' + done.n;
         a.draw();
-        playCue('harvest');
+        fairy('cook');
       }
     }
   }

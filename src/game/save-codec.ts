@@ -9,7 +9,7 @@ import {mergeStars,readStars} from '../star/settlement';
 import {beijingDay} from '../life/clock';
 import {readBook,mergeBook} from '../invasion/book';
 import {mergeForms, readJournal} from '../home/forms/journal';
-import {initializeCare} from '../life/companion-care';
+import {initializeCare,mergeCompanions} from '../life/companion-care';
 import {BEACON_REWARD_PREFIX, changeShells, ensureLedger} from '../life/shell-wallet';
 import {ensureHome, freshLife, LEGACY_CRITTER_ALIAS, RANCH_TO_CRITTER_DEX, type LifeData} from '../life/state';
 import type {DayId} from './calendar';
@@ -36,6 +36,7 @@ export interface SaveMeta {
 
 import {travelSave,type TravelSave} from '../star/world';
 import {atlasSave,mergeAtlas,type AtlasSave} from '../world-atlas/persistence/state';
+import {mergeRequests} from '../life/requests';
 import {mergeJourney,readJourney,type JourneyState} from '../journey/state';
 export interface SaveData {
   journey?:JourneyState;
@@ -231,6 +232,7 @@ function isMinRecordKey(key: string) {
  */
 export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
   const merged = structuredClone(local);
+  mergeCompanions(merged.life,incoming.life);
   if(local.journey||incoming.journey)merged.journey=mergeJourney(local.journey,incoming.journey);
   if(local.worldAtlas||incoming.worldAtlas)merged.worldAtlas=mergeAtlas(local.worldAtlas,incoming.worldAtlas);
   const stars=merged.starTravel=travelSave(local.starTravel),other=travelSave(incoming.starTravel);
@@ -324,10 +326,11 @@ export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
   mergeStars(merged.life,incoming.life);
   // A kitchen reservation and its ingredients, or a shipped bird and its meat,
   // must travel together. Never union live animals or pending jobs across revisions.
+  let bagReplaced=false;
   if((incoming.life.meadow?.revision??0)>(local.life.meadow?.revision??0) && (incoming.meta?.revision??0)>(local.meta?.revision??0)){
     const newer=structuredClone(incoming.life);
     merged.life.meadow=newer.meadow;
-    merged.life.bag=newer.bag;
+    merged.life.bag=newer.bag;bagReplaced=true;
     merged.life.plots=newer.plots;
     if(merged.life.home&&newer.home)merged.life.home.activeBuffs=newer.home.activeBuffs;
   }
@@ -345,7 +348,7 @@ export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
     }
     if((incoming.life.cropHarvestRevision??0)>(local.life.cropHarvestRevision??0)){
       merged.life.cropHarvestRevision=incoming.life.cropHarvestRevision;
-      merged.life.bag=structuredClone(incoming.life.bag);
+      merged.life.bag=structuredClone(incoming.life.bag);bagReplaced=true;
     }
   }
   // Merge dex entries
@@ -369,6 +372,7 @@ export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
     }
   }
 
+  mergeRequests(merged.life,incoming.life,bagReplaced);
   mergePantry(merged.life,local.life,incoming.life);
   merged.meta = {
     createdAt: Math.min(merged.meta?.createdAt ?? Date.now(), incoming.meta?.createdAt ?? Date.now()),

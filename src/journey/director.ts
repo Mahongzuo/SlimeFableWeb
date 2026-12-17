@@ -1,3 +1,4 @@
+import {celebrate} from '../audio/fairy';
 import {type Save} from '../game/save';
 import type {SlimeCharacter} from '../slime/character';
 import type {Vec} from '../slime/types';
@@ -34,6 +35,8 @@ import {inland} from '../world/map';
 import {BUILD_ITEMS} from '../home/build-catalog';
 
 export type Host={
+  session:()=>{state:string;sport?:string;playing:boolean;mode:string;canDive:boolean;seaSurface:boolean;flight?:string;fish?:string;building:boolean;reading:boolean;pet:boolean;ally:boolean;manual:boolean};
+  help:()=>void;
   focused:()=>boolean;driving:()=>boolean;racing:()=>boolean;native:()=>boolean;summoned:()=>boolean;adopt:()=>void;pets:()=>void;react:()=>void;build:()=>void;
 
   scene:any;save:Save;s:SlimeCharacter;ui:GameUI;atlas:WorldAtlas;stars:StarTravel;map:HistoryMap;
@@ -77,7 +80,10 @@ export class JourneyDirector{
   private failed=0;
   private blip=0;
   private next=0;
-  private intro:OnboardingDirector;
+  readonly intro:OnboardingDirector;
+  get hunting(){return !!this.hunt}
+  get pinId(){return this.pin}
+  practice(basic:boolean,el:number,id:number,air:boolean,step:number){this.intro.practice(basic,el,id,air,step)}
   action(id:string){this.intro.action(id)}
   switched(id:number){this.intro.switched(id)}
   onMainland(){return !this.star.active&&!this.atlas.active&&mapRegion(this.actor)==='home'}
@@ -101,10 +107,6 @@ export class JourneyDirector{
     return [...this.h.markers(),...fixedMarkers,{id:'practice',label:l('练习场','Training'),position:[10.2,inland(10.2,48),48] as Vec,kind:'activity' as const,island:'home' as const}];
   }
   startBuild(id:string){choose(this.j,'design',id);this.h.save.write();this.h.close();this.h.build()}
-  greet(){
-    if(!this.intro.inviting||!this.h.available()||this.hidden)return false;
-    this.intro.stop();this.h.adopt();return true;
-  }
   pets(){this.h.close();this.h.pets()}
   startWind(){this.follow(goal('wind',wind(this.j.steps),''))}
   private visibleProject(p:Project){
@@ -131,13 +133,13 @@ export class JourneyDirector{
     this.locateSites();
     if(mark(this.j,'free-start')&&this.pin==='wind'&&!this.j.steps)choose(this.j,'pin/home','');
     this.world=new WorldReactions(h.scene);
-    this.intro=new OnboardingDirector(this,h);
+    this.intro=new OnboardingDirector(this,h,fresh);
     this.note=h.ui.root.querySelector('.objective')!;
     this.note.classList.add('jr-objective');
     this.note.setAttribute('role','button');this.note.tabIndex=0;
     this.line=document.createElement('span');this.line.className='jr-line';this.line.dataset.i18nSkip='';
     this.note.append(this.line);
-    this.note.onclick=()=>{if(h.available()){if(this.intro.inviting){this.intro.stop();h.adopt()}else this.open()}};
+    this.note.onclick=()=>{if(h.available()){this.open()}};
     this.note.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();this.note.click()}};
     help();onLocale(()=>{help();this.dirty=true});
   }
@@ -170,7 +172,7 @@ export class JourneyDirector{
     const j=this.j;
     if(p==='porch'&&j.steps===4&&j.levels.porch){this.hang();return}
     if(!build(j,p,this.out))return;
-    this.unpin(false);this.commit();chime(4);
+    this.unpin(false);this.commit();celebrate('build');
     this.world.perform(p,j,this.out);
     this.h.lead([pads[p][0]+.81,0,pads[p][2]-.43]);this.blip=7;
     this.h.close();
@@ -219,7 +221,8 @@ export class JourneyDirector{
   spots():Interactable[]{
     if(!this.onMainland())return [];
     const spot=(id:string,position:Vec,text:string,act:()=>void,radius=1.85):Interactable=>({id,position,radius,prompt:()=>({title:text,sub:l('F · 互动','F · Interact')}),act});
-    const list=projects.filter(p=>this.visibleProject(p)&&!(this.wind&&p==='porch')).map(p=>spot('site-'+p,pads[p],title(p),()=>this.open(p),reach(p)));
+    const list:Interactable[]=projects.filter(p=>this.visibleProject(p)&&!(this.wind&&p==='porch')).map(p=>spot('site-'+p,pads[p],title(p),()=>this.open(p),reach(p)));
+    list.unshift(...this.intro.spots());
     if(this.wind&&(!this.pin||this.pin==='wind')){
       const n=this.j.steps;
       if(n===0)list.unshift(spot('wind',pads.porch,l('风从哪里来 · 追纸鸢','Where the wind starts · Follow'),()=>this.advance()));
@@ -238,7 +241,7 @@ export class JourneyDirector{
     const pins=projects.filter(p=>this.visibleProject(p)).map((p):MapMarker=>({id:'site-'+p,kind:'activity',island:'home',label:title(p),position:pads[p],radius:1.7}));
     if(this.j.steps<5&&this.pin==='wind'&&!this.hidden)pins.push({id:'wind',kind:'activity',island:'home',label:wind(this.j.steps),position:path[this.j.steps],radius:1.7});
     if(this.pin==='practice')pins.push({id:'practice',kind:'activity',island:'home',position:[10.2,inland(10.2,48),48],label:l('练习场','Training')});
-    return pins;
+    return [...pins,...this.intro.markerList];
   }
   private advance(){
     if(!this.wind)return;
@@ -360,6 +363,7 @@ export class JourneyDirector{
     this.h.visit('home');
   }
   follow(g:Goal){
+    if(this.intro.current&&g.id!=='wind'&&!g.id.startsWith('site-')&&g.id!=='treasure'&&!g.action)this.intro.pause();
     this.h.close();
     if(g.id==='treasure')return;
     this.stopHunt();this.cancelAuto();
@@ -410,17 +414,13 @@ export class JourneyDirector{
     const free=h.available()&&!h.busy();
     const manual=!!tracked&&tracked!==this.auto;
     const passive=this.region==='home'&&!this.pin&&!this.hunt&&!this.world.performing;
-    const lesson=this.intro.tick(dt,passive&&free&&!this.hidden&&!manual);
+
     const regional=this.region!=='home'&&!this.pin;
-    const show=!!g&&free&&!this.hidden&&!manual&&(!passive||!!lesson)&&(!regional||this.regionTip>0);
+    const show=!!g&&free&&!this.hidden&&!manual&&!passive&&(!this.intro.guiding||this.hunting)&&(!regional||this.regionTip>0);
     if(show&&regional)this.regionTip-=dt;
     this.note.classList.toggle('jr-muted',!h.busy()&&!show);
     this.note.toggleAttribute('data-guide',show);
     if(!show)return;
-    if(lesson){
-      if(this.line.textContent!==lesson)this.line.textContent=lesson;
-      this.note.title=lesson;return;
-    }
     const performing=this.world.performing;
     if(performing&&!this.pin&&!this.hunt&&this.at(performing)){
       const summary=title(performing)+'  ›\n'+(this.world.liveDisplay??selected(this.j,this.out,performing)?.name??this.activity(performing));
@@ -460,18 +460,17 @@ export class JourneyDirector{
   }
   frame(t:number,dt:number){
     const h=this.h,s=h.s,r=this.regionId();
-    if(!r||this.atlas.loading||this.star.active&&this.star.phase!=='walk'){this.world.hide();this.intro.stop();return}
+    if(!r||this.atlas.loading||this.star.active&&this.star.phase!=='walk'){this.world.hide();return}
     const home=r==='home';
     if(this.blip>0&&(this.blip-=dt)<=0&&!this.hunt)this.h.lead();
     if(this.region!==r){
-      this.intro.stop();
+
       if(this.auto&&this.h.map.trackedId===this.auto)this.h.map.cancel();
       this.auto='';this.stopHunt();this.region=r;this.dirty=true;this.failed=0;this.stamp='';
     }
-    this.intro.frame(dt,home&&this.intro.inviting&&!this.hidden&&h.available()&&!h.busy());
     if(home){
       const pet=!!this.s.life.home?.ranch?.animals.some(a=>a.following);
-      this.world.frame(t,h.available()?dt:0,s.position,this.j,this.guiding,pet,this.hunt?caches[this.cache]:undefined);
+      this.world.frame(t,h.available()?dt:0,s.position,this.j,this.guiding,pet,this.hunt?caches[this.cache]:this.intro.guideTarget);
       if(this.guiding&&!this.prevGround&&s.grounded&&[1,2].includes(this.j.steps))this.failed++;
       this.prevGround=s.grounded;
       if(this.hunt&&Math.hypot(s.position[0]-8,s.position[2]-17)>24)this.stopHunt();
@@ -482,11 +481,12 @@ export class JourneyDirector{
     }else this.world.hide();
     this.timer-=dt;this.elapsed+=dt;
     if(!this.dirty&&this.timer>0)return;
-    this.timer=.26;this.intro.observe();
+    this.timer=.26;
     const j=this.j;
     this.zone=home?zoneAt(s.position[0],s.position[2]):'';
     if(h.available()){
       const fresh=mark(j,'visit/'+r);
+      if(fresh&&islandIds.includes(r))celebrate('discover');
       const moved=!isHome(r)&&j.choices.last?.value!==r;
       if(moved)choose(j,'last',r);
       if(fresh||moved){this.h.save.write();this.dirty=true}

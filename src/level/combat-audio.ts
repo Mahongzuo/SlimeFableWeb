@@ -1,3 +1,4 @@
+import {playFairy,type FairyCue} from '../audio/fairy';
 /**
  * Procedural WebAudio synthesizer shared by Defense (Gate 3), Skirmish (Gate 5) and RPG (Gate 6).
  * Recorded player actions and synthesized challenge cues; safe in headless & SSR environments; includes throttle & persistent mute.
@@ -168,21 +169,14 @@ export class CombatAudio {
 
   // ---- Defense SFX ----
 
-  playPlant(kind: string) {
-    const base = ({water: 420, wind: 520, fire: 340, thunder: 620, dark: 260, physical: 190, dew: 580} as Record<string, number>)[kind] ?? 400;
-    this.tone(base * 0.72, base * 1.12, 0.13, 'triangle', 0.16);
-    this.tone(base * 1.5, base * 1.65, 0.11, 'sine', 0.08, 0.045);
+  private towerCue(key:FairyCue,volume:number,rate=1){
+    const ctx=this.ensure();
+    if(ctx&&this.recordedVolume)playFairy(ctx,this.recordedVolume,key,volume,rate);
   }
-
-  playUpgrade(level: number) {
-    const notes = level >= 3 ? [523, 659, 784, 1046] : [440, 554, 659];
-    notes.forEach((n, i) => this.tone(n, n * 1.02, 0.20, 'triangle', 0.13, i * 0.055));
-  }
-
-  playSalvage() {
-    this.tone(540, 320, 0.14, 'triangle', 0.12);
-    this.tone(420, 260, 0.12, 'sine', 0.08, 0.05);
-  }
+  playPlant(kind:string){this.towerCue('deploy',.81,kind==='physical'?.88:1);}
+  playUpgrade(level:number){this.towerCue('upgrade',.82,level>=3?1.18:1);}
+  playSalvage(){this.towerCue('salvage',.74);}
+  playDestroy(){if(this.gate('destroy',210))this.towerCue('destroy',.69);}
 
   playDewPickup() {
     if (!this.gate('dew', 55)) return;
@@ -191,33 +185,10 @@ export class CombatAudio {
     this.tone(1120 * j, 1480 * j, 0.12, 'sine', 0.07, 0.05);
   }
 
-  playTowerShot(kind: string) {
-    if (!this.gate('tshot-' + kind, 65)) return;
-    const j = 0.93 + Math.random() * 0.14;
-    switch (kind) {
-      case 'water':
-        this.tone(520 * j, 290 * j, 0.10, 'sine', 0.08);
-        break;
-      case 'wind':
-        this.noise(0.11, 0.10, 1450 * j, 2.2);
-        break;
-      case 'fire':
-        this.tone(240 * j, 96 * j, 0.14, 'sawtooth', 0.085, 0, 900);
-        this.noise(0.11, 0.10, 520, 0.9);
-        break;
-      case 'thunder':
-        this.tone(920 * j, 340 * j, 0.09, 'triangle', 0.055, 0, 1600);
-        this.noise(0.08, 0.08, 2800, 1.8);
-        break;
-      case 'dark':
-        this.tone(210 * j, 310 * j, 0.13, 'sawtooth', 0.065, 0, 720);
-        break;
-      case 'physical':
-        this.tone(145 * j, 62 * j, 0.14, 'triangle', 0.14);
-        break;
-      default:
-        this.tone(600 * j, 820 * j, 0.11, 'sine', 0.07);
-    }
+  playTowerShot(kind:string){
+    if(!this.gate('tshot-'+kind,95))return;
+    const shots:Record<string,FairyCue>={water:'waterShot',wind:'wind',fire:'fire',thunder:'thunder',dark:'dark',physical:'physical'};
+    this.towerCue(shots[kind]??'dew',.54);
   }
 
   playReaction(kind?: string) {
@@ -291,7 +262,7 @@ export class CombatAudio {
   }
 
   playTowerImpact(){
-    if(this.gate('towerHit',155))this.impactAccent('tap',.48);
+    if(this.gate('towerHit',155))this.towerCue('impact',.46);
   }
 
   playHitmarker(isCrit=false){
@@ -324,7 +295,7 @@ export class CombatAudio {
     const ctx=this.ensure();
     if(!ctx||!this.master)return;
     if(this.recordedVolume)bodyHit(ctx,this.recordedVolume,cue);
-    if(playElementSound(ctx,this.master,cue))return;
+    if(this.recordedVolume&&playElementSound(ctx,this.recordedVolume,cue))return;
     switch(cue.weight){
       case 'cast': this.playAction('combatCast',cue.source?.kind==='basic'&&cue.source.step===3?1.1:.92);break;
       case 'block': this.tone(1180,810,.095,'triangle',.13);this.tone(1730,1380,.13,'sine',.065,.009);break;

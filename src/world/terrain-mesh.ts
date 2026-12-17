@@ -234,7 +234,7 @@ export function meadowGroundMaterial(ctx:any) {
       // contact shade, surface relief, weather, paths and the original shore.
       float openSun=clamp(reflectedLight.directDiffuse.g/max(.01,diffuseColor.g),0.,1.);
       float lawn=grassW*lawnZone*(1.-sW)*(1.-plazaCoverage)*(1.-bareW)*(1.-wetW*.8)
-                 *(1.-snowCover)*(1.-smoothstep(.01,.3,wild.a))*smoothstep(.06,.44,uLawnSun.y);
+                 *(1.-mantle)*(1.-smoothstep(.01,.3,wild.a))*smoothstep(.06,.44,uLawnSun.y);
       vec3 undergrowth=sodSeason(turfWash)*mix(vec3(.38,.50,.65),vec3(.94,1.,.97),openSun);
       undergrowth*=mix(.45,1.,cover.r)*(.81+.19*patchN+.12*brushDab)*(1.-.07*surfaceWet);
       outgoingLight=mix(outgoingLight,undergrowth,.94*lawn);
@@ -242,13 +242,14 @@ export function meadowGroundMaterial(ctx:any) {
       // Soft contact and moss under planted borders, integrated into the
       // same surface as the path. Snow and fresh excavation cover the wash.
       float bed=texture2D(uGardenShade,(lawnXZ-vec2(-32.,2.))/64.).r;
-      bed*=1.-max(snowCover,smoothstep(.01,.30,wild.a));
+      bed*=1.-max(mantle,smoothstep(.01,.30,wild.a));
       outgoingLight*=mix(vec3(1.),vec3(.43,.51,.57),bed*(.86+.14*brushDab));
       outgoingLight=mix(outgoingLight,outgoingLight.g*vec3(.91,.84,.52),bed*grassW*.38);
       `)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
       roughnessFactor=mix(roughnessFactor,stoneFinish,finishWeight);
-      roughnessFactor=mix(roughnessFactor,.58,wetW*grassW*.7);`)
+      roughnessFactor=mix(roughnessFactor,.58,wetW*grassW*.7);
+      roughnessFactor=mix(roughnessFactor,.87,mantle);`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       // 3D world-space normal bevels for flagstones, meadow turf & beach sand
       vec3 tN = texture2D(uTurfNorm, vTurfWorld.xz * 0.28).xyz * 2.0 - 1.0;
@@ -260,13 +261,13 @@ export function meadowGroundMaterial(ctx:any) {
       slopeXZ = mix(slopeXZ, sN.xy * 0.32, nSandW);
       vec3 wPerturb = normalize(vec3(slopeXZ.x, 1.0, slopeXZ.y));
       vec3 vPerturb = normalize((viewMatrix * vec4(wPerturb, 0.0)).xyz);
-      normal = normalize(mix(normal, vPerturb, .65 * (1. - .72 * smoothstep(.02,.48,wild.a))));
-      normal=normalFromHeight(normal,-vViewPosition,reliefHeight*(1.-sW));`)
+      normal = normalize(mix(normal, vPerturb, .65 * (1.-mantle) * (1. - .72 * smoothstep(.02,.48,wild.a))));
+      normal=normalFromHeight(normal,-vViewPosition,reliefHeight*(1.-sW)*(1.-mantle));`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
       // Sky visibility dims sky light everywhere, and stands in for sun shadow beyond the shadow map's reach
-      float skyOpen = mix(.50, 1., cover.r);
+      float skyOpen = mix(.50, 1., mix(cover.r,1.,mantle));
       reflectedLight.indirectDiffuse *= skyOpen;
-      reflectedLight.directDiffuse *= mix(1., mix(.56, 1., cover.r), smoothstep(48., 96., groundDist));`);
+      reflectedLight.directDiffuse *= mix(1., mix(.56, 1., cover.r), (1.-mantle)*smoothstep(48., 96., groundDist));`);
   };
   mat.customProgramCacheKey = () => prevKey + '-pbr-splat-wild-v10';
   mat.needsUpdate = true;

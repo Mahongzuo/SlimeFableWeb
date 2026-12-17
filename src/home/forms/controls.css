@@ -1,3 +1,30 @@
+.duel-scene {
+  --glint:#ffe7a3;position:fixed;inset:0;z-index:90;isolation:isolate;
+  display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;
+  padding:max(15px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right));
+  user-select:none;touch-action:none;color:#fffaf0;font-family:var(--sans,system-ui,sans-serif);
+}
+.duel-scene[data-fighter=florolo]{--glint:#ffb9cc}
+.duel-scene[data-fighter=guardian]{--glint:#aff4ff}
+.duel-scene::before{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:var(--beat);
+  background:linear-gradient(0deg,#101721ba,transparent 29%,transparent 82%,#1017217d);
+}
+.duel-scene button{
+  font:500 14px var(--sans,system-ui,sans-serif);color:inherit;cursor:pointer;
+  border:1px solid #fff7da7a;background:#132030a6;border-radius:24px;padding:9px 16px;
+}
+.duel-scene button:hover,.duel-scene button:focus-visible{background:#142132}
+.duel-caption{
+  position:absolute;left:max(7vw,env(safe-area-inset-left));bottom:7%;
+  opacity:var(--beat);transform:translateY(calc((1 - var(--beat))*14px));
+  text-shadow:0 2px 7px #1b1122,0 0 18px #1b1122;
+}
+.duel-caption small{display:flex;align-items:center;gap:12px;color:var(--glint);font-size:clamp(14px,2.4vmin,21px);letter-spacing:.12em}
+.duel-caption small::after{content:"";width:9vmin;height:1px;background:linear-gradient(90deg,currentColor,transparent)}
+.duel-caption strong{font:600 clamp(32px,6.5vmin,66px)/1.35 var(--serif,serif);letter-spacing:.08em}
+body:has(.duel-scene) :is(#game-ui,.form-controls,.history-map-hud,#orchard-ui,.arpg-target-label,
+  #life-ui .coins,.floating-damage,.wa-hud,.wa-mini-wrap,.planet-tools){visibility:hidden!important}
 .form-ultimate-screen {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
 .form-ultimate-screen[hidden] {display:none!important}
 .form-controls,.form-dialog {
@@ -114,6 +141,12 @@
 }
 .form-dialog[open] {display:flex;flex-direction:column}
 .form-dialog::backdrop {background:#172d2b70}
+@media (prefers-reduced-motion:no-preference){
+  .form-dialog.duel-won[open]{animation:duel-reveal .32s ease-out}
+  .form-dialog.duel-won[open]::backdrop{animation:duel-shade .28s ease-out}
+}
+@keyframes duel-reveal{from{opacity:0;transform:translateY(12px) scale(.985)}}
+@keyframes duel-shade{from{background:#172d2b00}}
 .form-dialog-head,.form-dialog-foot {display:flex;flex:none;align-items:center;gap:10px;padding:13px 17px}
 .form-dialog-head {border-bottom:1px dashed #b3aa92}
 .form-dialog-head .form-portrait {width:48px;height:48px;border-radius:50%;border:2px solid #d3b47c}

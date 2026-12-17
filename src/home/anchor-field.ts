@@ -1,3 +1,4 @@
+import {report as reportLesson} from '../journey/signals';
 import type { Scene } from 'three';
 import type { Box, Vec } from '../slime/types';
 import { ensureHome, type LifeData } from '../life/state';
@@ -70,6 +71,7 @@ export class IslandAnchors {
           changed = true;
         } else if (d < 7 && !this.host.busy() && player.grounded && !player.swimming && !player.submerged &&
             unlockBeacon(this.host.life, lit, site.id)) {
+          reportLesson(this.host.life,'anchor');
           const name = anchorName(site);
           this.burst.set(site.id, 1);
           this.host.toast(tx(L(`${name}已点亮 · 贝壳 +${BEACON_SHELLS}`, `${name} lit · +${BEACON_SHELLS} shells`)));

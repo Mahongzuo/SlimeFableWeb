@@ -13,6 +13,13 @@ export function animalYaw(current:number,target:number,dt:number) {
   return current+Math.max(-limit,Math.min(limit,turn));
 }
 
+// Turn on the spot before committing a probed step, especially on reversals.
+export function facingStep(from:Vec,to:Vec,yaw:number,dt:number) {
+  const heading=Math.atan2(to[0]-from[0],to[2]-from[2]);
+  const next=animalYaw(yaw,heading,dt);
+  return {yaw:next,aligned:Math.cos(heading-next)>.97};
+}
+
 /** Holds a short detour until reached, keeping the same side around a corner. */
 export class AnimalNavigation {
   private waypoint:Goal|undefined;

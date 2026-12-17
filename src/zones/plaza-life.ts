@@ -1,17 +1,13 @@
-import {tx} from '../i18n/locale';
+import {tx,L} from '../i18n/locale';
 import {Station} from '../meadow/stations';
 import {openStation} from '../meadow/panel';
-import {beijingDay} from '../life/clock';
-import {ITEMS} from '../life/catalog';
 
 
-import {deliver, requester, today} from '../life/requests';
 import {SERIF, paperCard, tagTexture} from '../home/paper';
 import {homeSurfaceMaterial} from '../home/architecture-surfaces';
 import type {Box} from '../slime/types';
 import type {PlayerHandle, ZoneContext} from './types';
 import {signPostFoot} from './kit';
-const dayKey = () => beijingDay();
 
 /**
  * 凝露小厨 (shared animated kitchen) and the 委托板
@@ -52,12 +48,8 @@ export function plazaLife(z: ZoneContext, root: any, stove: [number, number], bo
     [[40, 90, -.05], [190, 96, .04], [340, 88, -.02]].forEach(([x, y, r]) => { g.save(); g.translate(x + 60, y + 70); g.rotate(r); g.fillStyle = '#fbf6ea'; g.fillRect(-62, -70, 124, 140); g.fillStyle = '#c8553d'; g.beginPath(); g.arc(0, -62, 7, 0, 7); g.fill(); g.fillStyle = '#5b5249'; for (let k = 0; k < 5; k++) g.fillRect(-46, -38 + k * 20, 70 + (k * 23) % 22, 6); g.restore(); }); }, 512, 256);
   const face = new T.Mesh(new T.PlaneGeometry(1.8, .9), new T.MeshStandardMaterial({map: boardTex, alphaTest: .5, roughness: .92})); face.position.set(0, 1.45, .094); face.receiveShadow = true; b.add(face);
   z.interact({id: 'request-board', position: [board[0], z.ground(board[0], board[1]), board[1]], radius: 2.4,
-    prompt: () => { const list = today(life, dayKey()), open = list.filter(q => !q.done); if (!open.length) return {title: '今天的委托都完成了', sub: '明天再来看看'};
-      const ready = open.find(q => (life.bag[q.item] ?? 0) >= q.count), q = ready ?? open[0];
-      return {title: ready ? `交付：${ITEMS[q.item].icon}${ITEMS[q.item].name}×${q.count} → ${q.reward} 🐚` : `委托 ${3 - open.length + 1}/3 · ${requester(q)}`, sub: ready ? `${requester(q)}的委托` : `想要 ${ITEMS[q.item].icon}${ITEMS[q.item].name}×${q.count} · 报酬 ${q.reward} 🐚（背包里有 ${life.bag[q.item] ?? 0}）`}; },
-    act: () => { const day = dayKey(), open = today(life, day).filter(q => !q.done), q = open.find(x => (life.bag[x.item] ?? 0) >= x.count);
-      if (!q) { player?.toast(open.map(x => `${ITEMS[x.item].icon}${ITEMS[x.item].name}×${x.count}`).join('　') || '今天的委托都完成了', 3600); return; }
-      const r = deliver(life, day, q.id); if (r.ok) { z.save(); player?.mood('Happy', 1.4); player?.toast(`${requester(q)}：谢谢你！收到 ${r.reward} 🐚`, 3000); } }});
+    prompt:()=>({title:tx(L('岛民委托','Resident requests')),sub:tx(L('F · 选单、查看材料或确认交付','F · Choose an order, check supplies or deliver'))}),
+    act:()=>window.dispatchEvent(new Event('journey-requests'))});
   return (t: number, dt: number, p: PlayerHandle) => {
     player=p;
   };

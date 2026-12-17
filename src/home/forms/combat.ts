@@ -7,6 +7,7 @@ import {Repertoire,tiers,type Tier} from './repertoire';
 import type {SlimeCharacter} from '../../slime/character';
 import type {CombatTarget,HitVerdict} from '../../slime/combat';
 import type {Vec} from '../../slime/types';
+import {VisitorRoute} from './visitor-route';
 import type {SurfaceHit} from '../../slime/scenery-contact';
 import {spells} from './vendor/guardian-combat.js';
 import {stagedPath} from './vendor/shot-path.js';
@@ -77,6 +78,7 @@ const isActor=(t:Target):t is Fighter=>'side' in t;
 
 /** Shared simulation for island visitors, the controllable forms and the live slime combat target. */
 export class FormCombat {
+  private readonly route=new VisitorRoute();
   private player:Fighter;
   private readonly lives=[...maxLives];
   private previousRule?:SlimeCharacter['allowElement'];
@@ -323,6 +325,7 @@ export class FormCombat {
     };
   }
   stop(){
+    this.route.reset();
     if(this.proxy||this.wildAttacker)this.slime.tide?.reset();
     this.slime.resonance?.reset();
     this.perfectFeedback=0;
@@ -813,8 +816,12 @@ export class FormCombat {
     const preferred=!next?1.6:actor.form==='phoebe'?2.4:4.3;
     const radial=Math.max(-.85,Math.min(1,(d-preferred)*.95)),side=r.side*(d>preferred+1?.25:.76);
     const speed=r.tuning.speed*dt,edge=flatGap(at,this.center)>9?.15:0;
-    this.move(actor,(Math.sin(yaw)*radial+Math.cos(yaw)*side-(at[0]-this.center[0])*edge)*speed,
-      (Math.cos(yaw)*radial-Math.sin(yaw)*side-(at[2]-this.center[2])*edge)*speed);
+    this.steer(actor,(Math.sin(yaw)*radial+Math.cos(yaw)*side-(at[0]-this.center[0])*edge)*speed,
+      (Math.cos(yaw)*radial-Math.sin(yaw)*side-(at[2]-this.center[2])*edge)*speed,dt);
+  }
+  private steer(actor:Fighter,dx:number,dz:number,dt:number){
+    actor.position=this.route.steer(this.slime.world,actor.position,this.player.position,dx,dz,dt,
+      {center:this.center,radius:DUEL_RADIUS-.35});
   }
   private ai(actor:Fighter,dt:number){
     if(this.foeStopped)return;
@@ -824,6 +831,7 @@ export class FormCombat {
     }
     const p=this.player.position,yaw=face(actor.position,p),d=flatGap(actor.position,p);
     const old:Vec=[...actor.position];
+    if(actor.action||actor.stun||this.repertoire?.cast)this.route.reset();
     this.advanceActor(actor,dt);
     actor.think-=dt;
     if(this.repertoire)this.advancedAI(actor,this.repertoire,dt);
@@ -854,7 +862,7 @@ export class FormCombat {
         const radial=actor.form==='phoebe'?Math.min(4.9,Math.max(0,(d-1.15)*2.6)):
           d<(actor.form==='guardian'?4.4:3.2)?-2.65:d>6.3?2.7:0;
         const side=actor.form==='phoebe'?0:(Math.floor(actor.pattern/2)%2?1:-1)*1.25;
-        this.move(actor,(Math.sin(yaw)*radial+Math.cos(yaw)*side)*dt,(Math.cos(yaw)*radial-Math.sin(yaw)*side)*dt);
+        this.steer(actor,(Math.sin(yaw)*radial+Math.cos(yaw)*side)*dt,(Math.cos(yaw)*radial-Math.sin(yaw)*side)*dt,dt);
       }
     }
     const gap=flatGap(actor.position,p);

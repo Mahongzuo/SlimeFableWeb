@@ -3,6 +3,7 @@ import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {refineRidges,shadeRidges} from './ridge-wash';
 import baked from './horizon.generated.json';
 import albedo from './horizon-albedo.generated.json';
+import {snowFinish} from '../../world/snow/finish';
 import {SEA_LEVEL} from '../layout';
 
 export type HorizonId=keyof typeof baked;
@@ -63,6 +64,7 @@ export class IslandHorizon {
   constructor(private scene:T.Scene,id:HorizonId,x:number,z:number,yaw=0){
     const material=new T.MeshStandardMaterial({map:diffuseMap(id),roughness:.85,fog:false,envMapIntensity:id==='cangque'?.55:1});
     material.color.setScalar(diffuseVisibility[id]);
+    snowFinish(material,false,'true','true');
     this.coarse=horizonGeometry(id);
     this.mesh=new T.Mesh(this.coarse,material);
     this.mesh.name=id+' · 常驻远景';this.mesh.position.set(x,SEA_LEVEL,z);this.mesh.rotation.y=yaw;

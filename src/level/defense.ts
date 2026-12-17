@@ -528,7 +528,7 @@ function processFxFeedback() {
         floats.spawn(pos, '-' + fx.amount, fx.reaction === 'vaporize' || fx.reaction === 'overload' ? 'crit' : 'damage');
       }
     } else if (fx.kind === 'shieldBreak' && fx.lane >= 0) {
-      audio.playPoiseBreak();
+      audio.playDestroy();
       juice.addShake(0.24);
       floats.spawn(defenseCellWorld(fx.lane, fx.x, 1.05), '🛡 护盾击破!', 'break');
     } else if (fx.kind === 'bossPulse' && fx.lane >= 0) {

@@ -169,7 +169,10 @@ export async function islandMaterials(map:SiteMap,assets:IslandAssets,ctx:any,si
      }
      #include <opaque_fragment>`);
  };
- return layer==='plant'?main:snowFinish(main);
+ // Imported quay slabs share a material batch with vertical architecture.
+ const quayY=(map.arrival[1]+SEA_LEVEL).toFixed(3);
+ return layer==='plant'?main:snowFinish(main,false,'true',
+   layer==='terrain'?'true':`abs(frostPoint.y-${quayY})<.06`);
  }
  const land=surfaceMaterial('terrain'),plant=surfaceMaterial('plant');
  const main=[...Array.from({length:7},(_,family)=>surfaceMaterial('solid',family)),land];

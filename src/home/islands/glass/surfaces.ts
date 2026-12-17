@@ -300,7 +300,7 @@ export function palaceSurfaces(time:{value:number},day:{value:number},lantern:{v
           `);
       }
     };
-    return snowFinish(mat,glass);
+    return snowFinish(mat,glass,'true',garden?'true':glass?'false':'id==7.||id==8.||id==3.');
   }
   const garden=finish('garden');
   garden.addEventListener('dispose',()=>{map.dispose();contact.dispose();shadows.dispose();volume.dispose();});

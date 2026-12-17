@@ -24,6 +24,23 @@ export function today(life: LifeData, day: string) {
   if (life.requests?.day !== day) life.requests = {day, list: dailyRequests(day)};
   return life.requests.list;
 }
+// A request is a unique receipt for one Beijing day. Apply only the missing
+// deduction and reward when merging independent tabs of the same save.
+export function mergeRequests(life:LifeData,other:LifeData,bagReplaced=false){
+  const source=other.requests;
+  if(!source||!/^\d{4}-\d{2}-\d{2}$/.test(source.day)||!Array.isArray(source.list))return;
+  if(life.requests&&life.requests.day>source.day)return;
+  for(const req of today(life,source.day)){
+    const remote=source.list.find(r=>r?.id===req.id);
+    if(!remote?.done||req.done)continue;
+    if(!bagReplaced){
+      const left=(life.bag[req.item]??0)-req.count;
+      if(left>0)life.bag[req.item]=left;else delete life.bag[req.item];
+    }
+    req.done=true;
+    changeShells(life,req.reward,'earn','request');
+  }
+}
 export function deliver(life: LifeData, day: string, id: string): {ok: boolean; reward?: number} {
   const req = today(life, day).find(q => q.id === id); if (!req || req.done || (life.bag[req.item] ?? 0) < req.count) return {ok: false};
   takeItem(life, req.item, req.count); req.done = true; changeShells(life, req.reward, 'earn', 'request'); return {ok: true, reward: req.reward};

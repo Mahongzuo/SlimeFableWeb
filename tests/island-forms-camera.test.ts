@@ -2,12 +2,61 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from 'three';
 import {FormCamera,type CameraFighter} from '../src/home/forms/camera';
+import {DuelScene} from '../src/home/forms/duel-scene';
 import {shotTime,type FormId} from '../src/home/forms/moves';
 import type {FormPose} from '../src/home/forms/combat';
 import {stagedPath} from '../src/home/forms/vendor/shot-path.js';
 import type {Vec} from '../src/slime/types';
 
 const idle:FormPose={name:'idle',t:0,duration:1,phase:'idle',speed:0,forward:0,strafe:0,step:0,notes:0,guard:100,stun:0,broken:0,windup:0,recovery:0,hazards:[]};
+for(const id of ['guardian','phoebe','florolo'] as const){
+  test(id+' 开场、胜利保持主体入镜，横竖屏和跳过都归还原视角',()=>{
+    for(const aspect of [16/9,9/19])for(const won of [true,false])for(const skip of [true,false]){
+      const cam=new PerspectiveCamera(60,aspect,.04,500);
+      cam.position.set(10,5.6,-6.8);cam.lookAt(10,4.8,-2);cam.updateMatrixWorld();
+      const eye=cam.position.clone(),rotation=cam.quaternion.clone();
+      const rig=new FormCamera(cam,{support:()=>4,cast:()=>null});
+      const scene=new DuelScene(id,won?'win':undefined,'slime',[10,4,0],[10,4,-2],false);
+      rig.beginScene(scene);
+      assert.ok(cam.position.distanceTo(eye)<1e-6&&cam.quaternion.angleTo(rotation)<1e-6);
+      for(let i=0;i<180&&!scene.done;i++){
+        const prior=cam.quaternion.clone();
+        rig.beforeFrame();scene.advance(1/60);rig.frameScene(scene);
+        assert.ok(cam.position.y>4.15&&Number.isFinite(cam.fov));
+        if(!skip)assert.ok(cam.quaternion.angleTo(prior)<.085);
+        if(i===71){
+          const center=scene.focus.clone().project(cam);
+          assert.ok(Math.abs(center.x)<.01&&Math.abs(center.y)<.01&&Math.abs(center.z)<1);
+          assert.ok(scene.sparks.visible);
+          if(skip)scene.skip();
+        }
+      }
+      assert.ok(scene.done&&!scene.sparks.visible);
+      assert.ok(cam.position.distanceTo(eye)<1e-6&&cam.quaternion.angleTo(rotation)<1e-6);
+      assert.equal(cam.fov,60);
+      scene.dispose();
+    }
+  });
+}
+test('人形终式结束接胜利首帧，减少动态效果时保留探索镜头',()=>{
+  const cam=new PerspectiveCamera(60,1,.04,500);
+  cam.position.set(0,2,6);cam.lookAt(0,1,0);
+  const rig=new FormCamera(cam,{support:()=>0,cast:()=>null});
+  const hero:CameraFighter={form:'florolo',position:[0,0,2],pose:{...idle,name:'ultimate',t:2,duration:3,target:[0,0,0]}};
+  const foe:CameraFighter={form:'phoebe',position:[0,0,0],pose:idle};
+  for(let i=0;i<30;i++){rig.beforeFrame();rig.update(1/60,hero,foe,4.8);}
+  const eye=cam.position.clone(),rotation=cam.quaternion.clone(),fov=cam.fov;
+  rig.beforeFrame();
+  const victory=new DuelScene('phoebe','win','florolo',foe.position,hero.position,false);
+  rig.beginScene(victory);
+  assert.ok(cam.position.distanceTo(eye)<1e-6&&cam.quaternion.angleTo(rotation)<1e-6);
+  assert.equal(cam.fov,fov);
+  rig.reset();victory.dispose();
+  const reduced=new DuelScene('guardian',undefined,'slime',foe.position,hero.position,true);
+  rig.beginScene(reduced);reduced.advance(.3);rig.frameScene(reduced);
+  assert.ok(!reduced.sparks.visible&&cam.position.distanceTo(new Vector3(0,2,6))<1e-6);
+  reduced.dispose();
+});
 function film(id:FormId,enemy:boolean,aspect:number,at:Vec,wall=false){
   const [x,y,z]=at,cam=new PerspectiveCamera(60,aspect,.04,8000);
   const mark:Vec=[x+2.5,y+.18,z-3.8],origin=new Vector3(...at);

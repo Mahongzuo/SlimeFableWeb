@@ -115,7 +115,7 @@ export class WildlifeLod{
     this.group.add(model.group);return rig;
   }
   private drop(r?:Rig){if(r){r.model.dispose();r.materials.forEach(m=>m.dispose());}}
-  update(d:number,dt:number,pose:RanchPose){
+  update(d:number,dt:number,pose:RanchPose,pace?:number){
     this.retry=Math.max(0,this.retry-dt);
     const tier:Tier=this.hasFar && d>(this.current?.tier==='near'?29:23)?'far':'near';
     if(this.spare&&(this.spareAge+=dt)>12){this.drop(this.spare);this.spare=undefined;}
@@ -141,7 +141,7 @@ export class WildlifeLod{
       const group=rig.model.group,visible=rig.ready&&rig.range.value.y>rig.range.value.x;
       if(visible){
         if(!group.parent)this.group.add(group);
-        rig.model.setPose?.(pose);
+        rig.model.setPose?.(pose,pace);
       }else if(rig.ready)group.removeFromParent();
       group.visible=visible;
       rig.model.setAnimating?.(visible);

@@ -1,6 +1,7 @@
 import type {Box} from '../../slime/types';
 import type {HeightFieldData} from '../../slime/height-field';
 import {createWorld,type CollisionWorld,type WorldDefinition} from '../../slime/world';
+import {BASE,SIZE} from './field';
 
 // The general height atlas includes trees, furniture, jumping mushrooms and
 // roof colliders. Only opt-in paths from the bake can raise the snow floor.
@@ -29,9 +30,21 @@ function receives(b:Box){
     ? b.min[1]<-1 && b.max[1]<=(b.name==='沧阙岛建筑'?10:2.5) && Math.max(b.max[0]-b.min[0],b.max[2]-b.min[2])>2
     : false;
 }
-const shelters=new WeakMap<CollisionWorld,Box[]>();
+// The painted courts sit only 14 cm above the turf. Their own finish shows
+// the snow, so even a full-depth drift must stay below the playing surface.
+const courtFloor=/^sport-\w+-(Ground|Deck)$/;
+type Shelter={box:Box;court:boolean};
+const shelters=new WeakMap<CollisionWorld,Shelter[]>();
 export function underRoof(w:CollisionWorld,x:number,z:number,y:number){
-  for(const b of shelters.get(w)??[]){
+  for(const {box:b,court} of shelters.get(w)??[]){
+    if(court){
+      if(b.max[1]<y)continue;
+      // Include the adjoining vertices so interpolation cannot lift the
+      // snow through a corner between samples on the 25 cm grid.
+      const pad=SIZE/BASE;
+      if(x>=b.min[0]-pad&&x<=b.max[0]+pad&&z>=b.min[2]-pad&&z<=b.max[2]+pad)return true;
+      continue;
+    }
     if(b.max[1]<y+.25)continue;
     const dx=x-(b.min[0]+b.max[0])*.5,dz=z-(b.min[2]+b.max[2])*.5;
     const c=Math.cos(b.yaw??0),s=Math.sin(b.yaw??0);
@@ -47,6 +60,11 @@ export function prepareGround(d:WorldDefinition){
   const triangles=d.heights?.flatMap(h=>deckFaces.get(h)??[])??exposedTerrain(d.triangles);
   const view=createWorld({...d,snow:undefined,heights:undefined,triangles:triangles?.length?triangles:undefined,
     boxes:d.boxes.filter(receives),indexBoxes:true});
-  shelters.set(view,d.boxes.filter(b=>roof.test(b.name)&&!/(portal|stall)/.test(b.name)));
+  const covers:Shelter[]=[];
+  for(const box of d.boxes){
+    const court=courtFloor.test(box.name);
+    if(court||roof.test(box.name)&&!/(portal|stall)/.test(box.name))covers.push({box,court});
+  }
+  shelters.set(view,covers);
   return view;
 }

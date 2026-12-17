@@ -102,7 +102,10 @@ export class CangqueIsland implements IslandMagicSite{
     this.shadows=shadows;
     const surfaces=await islandSurfaces(this.mask,signal,this.ctx.U.uDaylight,this.ctx,shadows);
     if(signal.aborted){surfaces.dispose();return;}
-    snowFinish(surfaces.main,false,'id<32.&&id!=7.');snowFinish(surfaces.mountain);
+    // The south quay is part of the masonry batch, 10.12 m above sea level.
+    snowFinish(surfaces.main,false,'id<32.&&id!=7.',
+      'id==10.||id==13.||abs(frostPoint.y-9.74)<.06');
+    snowFinish(surfaces.mountain,false,'true','true');
     this.skyline.bind(surfaces.main);this.skyline.bind(surfaces.mountain);
     this.surfaces=surfaces;this.material=surfaces.main;
     const [count,numIndices]=new Uint32Array(far,0,2);

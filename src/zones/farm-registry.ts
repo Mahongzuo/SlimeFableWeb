@@ -1,3 +1,5 @@
+import {fairy} from '../audio/fairy';
+import {report as reportLesson,teachingSowing} from '../journey/signals';
 import {ripeningFx,garden,animateBed,clearBed,burst,special} from '../meadow/garden';
 import {stage,stages,estimate,decideGiant} from '../life/farming';
 import {playCue} from '../audio/effects';
@@ -194,10 +196,12 @@ export class FarmRegistry {
     if (!live) return false;
     const t = Date.now();
     if (!plant(this.host.life, plotId, seedId, t)) return false;
+    const manual=teachingSowing.get(this.host.life)?.();
+    reportLesson(this.host.life,'plant',plotId);
     playCue('plant');
     const home = ensureHome(this.host.life);
     home.lastSeed = seedId;
-    water(this.host.life, plotId, t, this.player?.element ?? 1, () => 1);
+    if(!manual)water(this.host.life, plotId, t, this.player?.element ?? 1, () => 1);
     if (home.sprinklerChargedUntil > t && this.host.life.plots[plotId]) {
       this.host.life.plots[plotId]!.watered = Math.max(this.host.life.plots[plotId]!.watered, home.sprinklerChargedUntil);
     }
@@ -457,7 +461,7 @@ export class FarmRegistry {
         return;
       }
       if (this.host.openSeedPicker) {
-        this.host.openSeedPicker(spec.id, seedId => this.plantSeed(spec.id, seedId));
+        fairy('dig',.62);this.host.openSeedPicker(spec.id, seedId => this.plantSeed(spec.id, seedId));
         return;
       }
       this.plantSeed(spec.id, list[0]);
@@ -465,7 +469,7 @@ export class FarmRegistry {
     }
 
     if (ph === 'ripe' && !s!.dailyRipe && !s!.pollinated && this.player?.element === 1) {
-      const res = pollinatePlot(this.host.life, spec.id, t, Math.random);
+      const res = pollinatePlot(this.host.life, spec.id, t, Math.random);fairy('pollen');reportLesson(this.host.life,'pollen',spec.id);
       recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast(res.rare ? '🍃✨ 风属性授粉成功！催生出金色稀有变异植株！' : '🍃 风拂过花田完成了授粉，下次再试试变异吧', 3000);
       if (res.rare) this.player?.mood('Happy', 1.2);
@@ -477,6 +481,7 @@ export class FarmRegistry {
         (l.cropChanges??={})[spec.id]=l.cropRevision;
       }
       if (r && r.n) {
+        reportLesson(this.host.life,'harvest',spec.id);
         if(special(s?.crop))burst(live,true);playCue('harvest');
         addHomeXp(this.host.life, r.rare ? 16 : 8);
         const ev = recordRoutineAction(this.host.life, 'farm_harvest', 1, this.host.dayKey());
@@ -487,16 +492,18 @@ export class FarmRegistry {
         this.player?.mood('Happy', 1.2);
       }
     } else if (this.player?.element === 2 && (s!.weeds || !s!.warmBoost)) {
+      fairy(s!.weeds?'weed':'warm');
       if (s!.weeds) burnWeeds(this.host.life, spec.id, t);
-      applyWarmBoost(this.host.life, spec.id, t);
+      applyWarmBoost(this.host.life, spec.id, t);reportLesson(this.host.life,'warm',spec.id);
       recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast('🔥☀️ 火属性暖阳已激活，成长速度 +35%！', 2800);
     } else if (this.player?.element === 1 && !s!.pollinated) {
-      const res = pollinatePlot(this.host.life, spec.id, t, Math.random);
+      const res = pollinatePlot(this.host.life, spec.id, t, Math.random);fairy('pollen');reportLesson(this.host.life,'pollen',spec.id);
       recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast(res.rare ? '🍃✨ 授粉成功！植株泛起金色星光（变异）！' : '🍃 已用微风授粉', 2800);
     } else if (t >= s!.watered) {
       if(special(s?.crop))burst(live,false);water(this.host.life, spec.id, t, this.player?.element ?? 1, spec.noWeeds ? () => 1 : Math.random);
+      fairy('water');reportLesson(this.host.life,'water',spec.id);
       recordRoutineAction(this.host.life, 'farm_water', 1, this.host.dayKey());
       if (this.player?.element === 0) recordRoutineAction(this.host.life, 'farm_element', 1, this.host.dayKey());
       this.player?.toast(this.player?.element === 0 ? '💧 水属性浇透了（湿润翻倍）' : '💧 浇好水了');

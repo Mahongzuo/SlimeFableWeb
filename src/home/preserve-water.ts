@@ -1,4 +1,5 @@
 import {preserveHeight,type PreserveRect} from '../world/expansion';
+import {waterBirdDraft} from './ranch-models';
 import {trailX} from './preserve-trails';
 
 export const wetlandLevel=.18;
@@ -24,7 +25,7 @@ export function animalWaterHeight(r:PreserveRect,slug:string,x:number,z:number,s
   const ground=preserveHeight(r,x,z);
   const depth=r.biome==='marsh'||r.biome==='bamboo'?wetlandLevel-ground:0;
   const swim=swimmers.has(slug)&&depth>.11;
-  const draft=size*(slug==='mute-swan'?.24:.17);
+  const draft=size*(waterBirdDraft[slug]??.17);
   const y=swim?Math.max(ground,wetlandLevel-draft+.016*Math.sin(time*1.75)):ground;
   return {y,swim,wet:depth>.025};
 }

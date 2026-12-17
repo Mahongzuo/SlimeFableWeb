@@ -68,9 +68,8 @@ with sync_playwright() as pw:
  def load():
   p.wait_for_function("window.__slime?.ready&&__game.state==='play'",timeout=115000)
   e("Object.assign(window,{g:__game,s:__slime,d:__game.journey,v:__game.stars,a:__game.atlas});void 0")
-  later=p.get_by_text('暂时不养' if lang=='zh-CN' else 'Not yet',exact=True)
-  if later.is_visible():
-   assert mode=='before';later.click()
+  wait(550)
+  if e('g.companions.visible'):tap('[data-action=close]')
   wait(950)
  try:
   p.goto(os.getenv('JOURNEY_BASE','http://127.0.0.1:5180/'),wait_until='domcontentloaded')
@@ -80,7 +79,7 @@ with sync_playwright() as pw:
   if mode!='before':
    assert e("!g.companions.visible&&!d.spots().some(x=>x.id.startsWith('site-'))&&!g.historyMap.trackedId")
    print(e("()=>d.localMarkers().filter(x=>/^(sports-|farm-|fish-|star-pad|harbor-dock|practice)/.test(x.id)).map(x=>[x.id,x.position])"))
-   e("""()=>{window.log=[];const t=performance.now();const record=()=>{if(d.note.hasAttribute('data-guide')&&log.at(-1)?.[1]!==d.line.textContent)log.push([(performance.now()-t)/1000,d.line.textContent])};record();new MutationObserver(record).observe(d.note,{attributes:true,childList:true,subtree:true})}""")
+   e("""()=>{window.log=[];const t=performance.now();const record=()=>{const card=d.intro.coach.root;if(!card.hidden&&log.at(-1)?.[1]!==card.innerText)log.push([(performance.now()-t)/1000,card.innerText])};record();new MutationObserver(record).observe(d.intro.coach.root,{attributes:true,childList:true,subtree:true})}""")
    start=time.monotonic()
    if mode=='home':
     e('s.pitch=.35;s.arm=5;void 0');wait(470);shot('plaza')
@@ -93,11 +92,11 @@ with sync_playwright() as pw:
      key('e');wait(500);key('2')
     wait(750);print(e('[s.element,d.j.marks,g.state,s.skills.getCooldown(1,"E")]'));shot('switch')
     assert e("d.j.marks.includes('first/cast/1/E')&&d.j.marks.includes('first/switch')")
-    key('b');wait(350);tap('.jr-tabs button:nth-child(3)');shot('first')
+    key('b');wait(350);tap('[data-journal-page=memories]');tap('[data-subpage=first]');shot('first')
     key('Escape');wait(450);key('F1');wait(580);tap('[data-guide-sec=journey]');shot('help');key('Escape');wait(350)
     if touch:
      p.set_viewport_size({'width':844,'height':390});tap('[data-act=guide]');tap('[data-guide-sec=journey]');shot('help-wide');key('F1');wait(350)
-    key('b');tap('.jr-tabs button:nth-child(2)');shot('ideas');tap('[data-design=garden]');wait(860);shot('build')
+    key('b');tap('[data-journal-page=trails]');tap('[data-subpage=design]');shot('ideas');tap('[data-design=garden]');wait(860);shot('build')
     print(e('[g.state,g.builder.active,document.querySelector(".jr-design").innerText]'))
     assert e("g.builder.active&&!!document.querySelector('[data-piece]')")
     if not touch:
@@ -110,9 +109,9 @@ with sync_playwright() as pw:
       p.mouse.click(*xy);wait(700)
       assert e('id=>d.s.life.home.placed.some(v=>v.itemId===id)',id)
      shot('garden');key('v');wait(900);assert e("d.j.marks.includes('first/designer')")
-     key('b');tap('.jr-tools button:first-child');key('b');wait(750)
+     key('b');tap('[data-guide-toggle]');key('b');wait(750)
      assert e("d.hidden&&!d.note.hasAttribute('data-guide')")
-     key('b');tap('.jr-tools button:first-child');key('b');wait(450)
+     key('b');tap('[data-guide-toggle]');key('b');wait(450)
      assert not e('d.hidden')
    if mode=='sites':
     # Recovered save. Check that built projects leave the plaza and disappear when unbuilt.
@@ -134,11 +133,11 @@ with sync_playwright() as pw:
       if(s.magic?.cutting)s.magic.cut('cancel',0,0);s.skills.energy=100;const second=s.castSkill(k);a.push([id,k,ok,cd,energy,!!second,s.skills.getCooldown(id,k),s.skills.energy])
      }return a}""")
     print(trials);assert all(v[2] and not v[3] and not v[4] and v[5] and v[6] for v in trials)
-    wait(800);key('b');tap('.jr-tabs button:nth-child(3)');tap('[data-title=six]');wait(350);shot('titles')
+    wait(800);key('b');tap('[data-journal-page=memories]');tap('[data-subpage=first]');tap('[data-title=six]');wait(350);shot('titles')
     p.reload(wait_until='domcontentloaded');load();assert e("d.j.choices.title.value==='six'&&d.j.marks.filter(x=>x.startsWith('first/cast/')).length===18")
    if mode=='pet':
-    key('r');wait(450);key('2');p.wait_for_function('d.intro.inviting',timeout=18000);wait(1500);shot('encounter')
-    tap('.jr-objective');tap('[data-action=claim]');wait(1400);shot('friend')
+    key('b');tap('[data-adopt-free]');wait(1000);shot('encounter')
+    tap('[data-action=claim]');wait(1400);shot('friend')
     assert e('!g.companions.visible&&!!d.s.life.home.ranch.animals.find(x=>x.following)')
     print(e("g.builder.ranch.getInteractables().map(x=>x.id).slice(0,12)"))
    if mode in ('life','ocean','combat','sports','stars','pet'):

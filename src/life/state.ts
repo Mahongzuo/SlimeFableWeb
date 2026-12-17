@@ -137,7 +137,7 @@ export interface AdoptedAnimal {
   homeId?: string;
   /** True when the animal is currently set to follow the slime around Home. */
   following?: boolean;
-  care?: {born: number; due: number; reserve: number; rescueMs: number; notified: boolean};
+  care?: {born: number; due: number; reserve: number; rescueMs: number; notified: boolean; outings?: string[]; tending?: string[]; resting?: boolean; resumeFollow?: boolean; lastTrip?: string};
   station?: [number, number];
 }
 

@@ -15,7 +15,7 @@ export function readJourney(raw?:Partial<JourneyState>):JourneyState{
   for(const id of projects)if(raw?.levels?.[id])j.levels[id]=cap(raw.levels[id],3);
   if(Array.isArray(raw?.marks))j.marks=[...new Set(raw.marks.filter(safe))].slice(0,4096);
   for(const [id,x] of Object.entries(raw?.choices??{})){
-    if(safe(id)&&/^(pin\/|show\/|hide$|skip$|title$|design$|theme$|program$|decoration$|last$)/.test(id) && x && (x.value===''||safe(x.value)))
+    if(safe(id)&&/^(learn\/|pin\/|show\/|hide$|skip$|title$|design$|theme$|program$|decoration$|last$)/.test(id) && x && (x.value===''||safe(x.value)))
       j.choices[id]={value:x.value,at:cap(x.at,Number.MAX_SAFE_INTEGER-1)};
   }
   return j;

@@ -9,6 +9,8 @@ import {tx} from '../i18n/locale';
 import {designs,layout} from './design';
 import {BUILD_ITEMS} from '../home/build-catalog';
 import './journey.css';
+import {renderAdventure} from './adventure';
+import {caption,cursor} from './lessons';
 
 function node<K extends keyof HTMLElementTagNameMap>(e:HTMLElement,key:K,text='',cl=''){
   const n=document.createElement(key);n.textContent=text;n.className=cl;e.append(n);return n;
@@ -16,8 +18,13 @@ function node<K extends keyof HTMLElementTagNameMap>(e:HTMLElement,key:K,text=''
 function button(el:HTMLElement,label:string,fn:()=>void,cl=''){
   const b=node(el,'button',label,cl);b.type='button';b.onclick=fn;return b;
 }
-export function help(){
+export function help(d?:JourneyDirector){
+  const q=d?.intro.current;
   registerGuideSection({id:'journey',order:1.2,icon:'✦',title:l('远行与归港','Out and home'),subtitle:l('按 B 或点目标换路线。所有地图随时开放。','Press B or tap the goal to change route. All maps stay open.'),cards:[
+    ...(d&&q?[{icon:'✦',title:caption(q),summary:l(...q.tip),bullets:q.steps.map(([,a,b],i)=>(i===cursor(d.j,q)?'→ ':'')+l(a,b))}]:[]),
+    {icon:'✦',title:l('我的冒险','My adventure'),summary:l('移动、转向、靠近金色碎片，到临水亭读信。按 B 或点手账，选一件想做的事。','Move, look around, collect a golden shard and read the letter at the pavilion. Press B or tap Journal for your next adventure.'),bullets:[
+      l('键鼠按住 Alt 点击。× 收起，跳过后在稍后再做继续。关闭全部引导后可在手账恢复。','Hold Alt to click. Minimise with × or skip to Later. Restore guidance in the journal.'),
+      l('在岛民委托选单，备齐后到公园木牌确认。缺材料先去田里、钓台或小厨。','Accept a request, gather supplies and confirm at the park board. Try farming, fishing or cooking.') ]},
     {icon:'✦',title:l('六种属性','Six elements'),summary:l('数字 1–6 或点头像切换风、火、水、雷、物、暗。点技能或按 E、R、Q。','Use 1–6 or portraits for Wind, Fire, Water, Lightning, Physical and Dark. Tap skills or use E, R, Q.'),bullets:[
       l('在凝露港自由探索时，每种原生 Q 首次施放免能量，所有技能正常冷却。手账里的「我的第一次」记录试招和可佩戴称号。','In free exploration at the port, your first native Q per element costs no energy. All cooldowns apply. Firsts in the journal tracks your trials and titles.'),
       l('先移动，再试疾风步。想换玩法就走开，或在手账隐藏引导。伙伴可随时从伙伴菜单免费领养。','Move, then try Gale Step. Walk away or hide tips in the journal. Adopt whenever you like from Companions.')]},
@@ -34,14 +41,16 @@ export function help(){
   ]});
 }
 export class JourneyJournal {
-  private page='near';
+  private page='adventure';
+  contextHelp(){help(this.d)}
+  tab(page:string){this.selected=undefined;this.page=page;this.detail=false;this.count=0;}
   private selected?:Project;
   private el?:HTMLElement;
   private detail=false;
   private count=0;
   constructor(private d:JourneyDirector){}
   open(p?:Project){
-    this.selected=p;this.page=p?'port':'near';this.detail=false;this.count=0;
+    this.selected=p;this.page=p?'port':'adventure';this.detail=false;this.count=0;
   }
   mount(el:HTMLElement){
     this.el=el;el.scrollTop=0;this.render();
@@ -54,8 +63,8 @@ export class JourneyJournal {
     el.querySelector('.jr')?.remove();
     const root=node(el,'div','','jr');root.dataset.i18nSkip='';
     const tabs=node(root,'div','','jr-tabs');
-    for(const [id,name] of [['near',l('这里值得探索','Nearby')],['design',l('建造灵感','Design ideas')],['first',l('我的第一次','Firsts')],['port',l('我的凝露港','My port')],['news',l('新的邀请','Invitations')],['log',l('旅行足迹','Footprints')]]){
-      button(tabs,name,()=>{this.page=id;this.selected=undefined;this.render()},this.page===id?'on':'');
+    for(const [id,name] of [['adventure',l('继续冒险','Adventure')],['trails',l('探索兴趣','Explore')],['later',l('稍后再做','Later')],['orders',l('岛民委托','Requests')],['pets',l('我的伙伴','Companions')],['port',l('我的凝露港','My port')],['memories',l('冒险回忆','Memories')]]){
+      button(tabs,name,()=>{this.page=id;this.selected=undefined;this.render()},this.page===id?'on':'').dataset.journalPage=id;
     }
     const body=node(root,'div','','jr-body');
     const row=(parent:HTMLElement,cl='')=>node(parent,'div','','jr-row '+cl);
@@ -65,7 +74,9 @@ export class JourneyJournal {
       node(text,'strong',g.text);node(text,'p',g.clue);
       button(box,d.verb(g),()=>d.follow(g),'go').dataset.goal=g.id;
     };
-    if(this.page==='near'){
+    if(renderAdventure(body,this.page,d,page=>{this.tab(page);this.render()})){
+      // Current overview and route detail share the same scroll container.
+    }else if(this.page==='near'){
       if(worn(j))node(body,'strong',l('我的称号 · ','My title · ')+worn(j));
       if(d.current)card(d.current,true);
       const prefs=node(body,'div','','jr-tools');
@@ -73,7 +84,7 @@ export class JourneyJournal {
         const yes=j.choices[key]?.value==='1';
         button(prefs,yes?off:on,()=>{choose(j,key,yes?'':'1');if(key==='hide'&&!yes)d.cancelAuto();d.commit();this.render()});
       };
-      toggle('hide',l('隐藏目标','Hide guide'),l('恢复目标','Show guide'));
+      button(prefs,d.intro.hidden?l('恢复引导','Show guide'):l('关闭全部引导','Turn off tips'),()=>{d.intro.hide();this.render()});
       if(d.onMainland()){
         button(prefs,l('开始建造','Build'),()=>d.startBuild(j.choices.design?.value??''));
         button(prefs,l('伙伴','Companions'),()=>d.pets());
@@ -157,6 +168,7 @@ export class JourneyJournal {
       for(const p of projects)node(body,'p',title(p)+'   ·   '+out[p].length+'   '+out[p].slice(-4).map(v=>v.name).join(' / '));
       node(body,'small',place(d.region));
     }
+    const current=tabs.querySelector<HTMLElement>('.on');if(current)tabs.scrollLeft=Math.max(0,current.offsetLeft-tabs.offsetLeft-12);
     if(!reset)body.scrollTop=scroll;
   }
 }

@@ -1,5 +1,6 @@
 import {BASE,FINE,SIZE,interpolate,landShading,type Tile,type Impression} from './field';
 import type {Preset} from '../../game/graphics';
+import {groundSnowGLSL,snowWindowGLSL} from './coverage';
 
 export const detail:Record<Preset,[number,number]>={
   low:[8,24],medium:[12,36],high:[18,48],ultra:[24,60]
@@ -34,7 +35,7 @@ export function grid(tile:Tile,n:number){
   }
   return {position,index,layer,normal};
 }
-const frost=`
+const frost=groundSnowGLSL+`
  varying vec3 vFlake; varying vec2 vTrack;
  float crystal(vec2 v){
    vec3 p=fract(vec3(v.xyx)*vec3(.1031,.11369,.13787));
@@ -43,19 +44,23 @@ const frost=`
  vec3 powder(vec3 eye){
    if(vTrack.x<.0035)discard;
    vec2 uv=vFlake.xz;
+   #ifdef ISLAND_SNOW
+     // The ground itself draws the thin, partially exposed margins.
+     if(groundSnow(uv,mantle)<.98)discard;
+   #endif
    float pack=clamp(vTrack.y,0.,1.);
    float grain=crystal(floor(uv*128.));
    float glint=smoothstep(.955,1.,grain)*pow(max(0.,cos(dot(eye,vec3(4.,6.,1.))+31.*grain)),8.);
    float aa=1.-smoothstep(.006,.033,length(fwidth(uv)));
    float ripple=sin(uv.x*31.+uv.y*18.+sin(uv.y*6.));
-   vec3 ice=mix(vec3(.715,.84,.978),vec3(.226,.38,.571),pack);
+   vec3 ice=mix(powderColor,vec3(.226,.38,.571),pack);
    ice*=1.-.20*smoothstep(.6,.87,pack);
    ice*=1.-.23*smoothstep(.018,.24,pack)*(1.-smoothstep(.28,.62,pack));
    return ice+vec3(.009*ripple+aa*((grain-.5)*.057+glint*.52)-.58*min(0.,vTrack.y));
  }`;
-const vertex=`attribute vec2 layer; varying vec2 vTrack; varying vec3 vFlake; uniform float mantle;uniform vec3 snowEye;
+const vertex=snowWindowGLSL+`attribute vec2 layer; varying vec2 vTrack; varying vec3 vFlake; uniform float mantle;
  vec3 snowVertex(){
-   float border=1.-smoothstep(snowEye.z-3.,snowEye.z,distance(position.xz,snowEye.xy));
+   float border=snowWindow(position.xz);
    vTrack=vec2(layer.x*mantle*(1.-layer.y)*border,layer.y);
    vFlake=position+vec3(0.,vTrack.x,0.);
    return vFlake;
@@ -81,7 +86,7 @@ function material(T:any,cover:{value:number},atlas:any,eye:any){
   mat.onBeforeCompile=(s:any)=>{
     s.uniforms.mantle=cover;s.uniforms.snowEye=eye;
     s.vertexShader=vertex+'\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=snowVertex();');
-    s.fragmentShader=frost+'\n'+s.fragmentShader.replace('#include <color_fragment>',
+    s.fragmentShader='#define ISLAND_SNOW\nuniform float mantle;\n'+frost+'\n'+s.fragmentShader.replace('#include <color_fragment>',
       'diffuseColor.rgb=powder(normalize(vViewPosition));')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=.87-.39*max(0.,vTrack.y);')
       .replace('#include <normal_fragment_maps>',`
@@ -89,7 +94,7 @@ function material(T:any,cover:{value:number},atlas:any,eye:any){
         normal=normalize(mix(normal,facet,.07+.51*smoothstep(.08,.60,abs(vTrack.y)))+
           vec3(.018*sin(vFlake.x*59.),.018*cos(vFlake.z*57.),0.));`);
   };
-  mat.customProgramCacheKey=()=> 'packed-snow-3';
+  mat.customProgramCacheKey=()=> 'packed-snow-islands';
   return mat;
 }
 

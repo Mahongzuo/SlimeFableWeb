@@ -13,6 +13,7 @@ import shapes from './sports-collision.json';
 import {meadowGroundMaterial,sampleInlandGrassColor} from '../world/terrain-mesh';
 import {sportsTrailWear} from './sports-trails';
 import {plantSportsLandscape} from './sports-landscape';
+import {climateMaterial} from './climate-material';
 
 export interface Court {sport:Sport;x:number;z:number;y:number;w:number;d:number;gate:Vec}
 const layouts:[Sport,number,number,number,number][]=[
@@ -85,6 +86,7 @@ export class SportsPark {
             // Paint receives the goals' and stands' shadows. The solid plinth
             // underneath casts the silhouette; a second flat caster self-shadows.
             o.castShadow=false;
+            if(o.material.name==='Painted floor 0')climateMaterial(o.material,'court');
             o.material.map.anisotropy=Math.min(8,ctx.renderer.capabilities.getMaxAnisotropy());
           }
           if(/_Water$|_MatchBall$/.test(o.name))o.visible=false;

@@ -1,3 +1,4 @@
+import {sandNormals} from '../world/snow/coverage';
 import {snowFinish} from '../world/snow/finish';
 import {GlassIsland} from './islands/glass/island';
 import {glassMaps} from './islands/glass/sites';
@@ -213,17 +214,17 @@ function buildTile(i: SeaIsland, seed: number, height: Height, near: boolean, sa
   const decor = models?.island(root, near ? layout : layout.filter(p => !p.name.startsWith('shrub')));
   root.userData.decor = decor;
   root.userData.resources = decor ? [geo,decor] : [geo];
+  const solid:GroundSurface={
+    min: [i.x - span, i.z - span],max: [i.x + span, i.z + span],height: 0,
+    grid: {width: steps + 1, height: steps + 1, values},
+  };
+  if(near)sandNormals.set(solid,geo.attributes.normal.array);
   return {
     island: i,
     mesh: root,
     ground:groundAt,
     outcrops: near && layout.length ? outcropSurfaces(i,layout,groundAt) : undefined,
-    solid: {
-      min: [i.x - span, i.z - span],
-      max: [i.x + span, i.z + span],
-      height: 0,
-      grid: {width: steps + 1, height: steps + 1, values},
-    },
+    solid,
   };
 }
 /** Split a cell along a neighbouring mesh boundary. The shoreline and mountain own their interiors. */
@@ -428,7 +429,7 @@ export class VoyageIslands {
   ) {
     if(meadow){this.cangque=new CangqueIsland(scene,meadow,ctx);for(const map of maps)this.outer.push(new OuterIsland(map,scene,meadow,ctx));
       for(const m of glassMaps)this.outer.push(new GlassIsland(m,scene,ctx));}
-    snowFinish(this.sandMat);
+    snowFinish(this.sandMat,false,'true','true');
     const splat = scenery ? getTerrainSplatTextures() : null;
     if (models) {
       const load = (file: string) => {

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as cloneRig} from 'three/addons/utils/SkeletonUtils.js';
 import {output} from '../../audio/mix';
+import {playFormCue} from '../../audio/effects';
 import type {Vec} from '../../slime/types';
 import {swordMoves,type FormId,type FormChoice,type MoveName} from './moves';
 import type {FormPose,FormEvent} from './combat';
@@ -223,6 +224,37 @@ export class FormActor {
         dash:dodge?Math.max(0,.27-t):0,dx:vx/(speed||1),dz:vz/(speed||1),phaseTime:t}
     },dt);
   }
+  private armAxis=new T.Vector3();
+  private shoulderFrame=new T.Quaternion();
+  /** Raise the arm in actor space, independent of the different local axes of the three rigs. */
+  private liftArm(arm:T.Object3D,forward:number,outward:number){
+    const angle=Math.hypot(forward,outward);
+    if(!angle)return;
+    this.armAxis.set(-forward,0,outward).normalize().applyQuaternion(this.root.quaternion);
+    arm.parent!.getWorldQuaternion(this.shoulderFrame);
+    this.armAxis.applyQuaternion(this.shoulderFrame.invert());
+    arm.quaternion.premultiply(this.shoulderFrame.setFromAxisAngle(this.armAxis,angle));
+  }
+  /** Layer a greeting over the freshly sampled idle clip. The feet remain on their marks. */
+  salute(t:number,weight:number,bow:boolean){
+    const model=this.rig.model,spine=model.getObjectByName('mixamorigSpine')!;
+    const chest=model.getObjectByName('mixamorigSpine2')!,head=model.getObjectByName('mixamorigHead')!;
+    const right=model.getObjectByName('mixamorigRightArm')!,left=model.getObjectByName('mixamorigLeftArm')!;
+    if(bow){
+      spine.rotateX(.26*weight);chest.rotateX(.16*weight);head.rotateX(.18*weight);
+    }else if(this.id==='florolo'){
+      const beat=Math.sin(12*t)*weight;
+      chest.rotateY(.32*beat);head.rotateZ(-.17*beat);
+      this.liftArm(left,.36*weight,.58*weight);
+      this.liftArm(right,(1.16+.36*Math.sin(15*t))*weight,-.36*weight);
+    }else if(this.id==='guardian'){
+      chest.rotateX(-.14*weight);head.rotateX(.22*weight);
+      this.liftArm(left,.45*weight,.25*weight);this.liftArm(right,.86*weight,-.17*weight);
+    }else{
+      chest.rotateY(-.47*weight);head.rotateY(.34*weight);
+      this.liftArm(right,.82*weight,-.57*weight);this.liftArm(left,.14*weight,.21*weight);
+    }
+  }
   pose(dt:number,speed:number,p?:FormPose,body?:MotionBody,watchYaw?:number|null){
     if(this.disposed)return;
     if(watchYaw===undefined)this.standingTurn=undefined;
@@ -363,7 +395,8 @@ export class FormActor {
     }
     if(type==='perfect'){this.ghosts?.show(e);sig?.flash(x,1.1,z,0xc7d9ff,1.5);}
     const sound=type==='ultimateCue'?e.sound:type==='returnCut'?'cut':type==='bellCharge'?'warning':type==='bellRelease'?'block':type==='bellLand'?'wave':type==='bellHit'?'hurt':type;
-    if(!e.native)this.host.play({...e,type:sound,index:e.index??1},this.id==='florolo');
+    if(!e.native&&!playFormCue({form:this.id,type,name,index:e.index,sound:e.sound,finale:e.finale,voices:e.voices}))
+      this.host.play({...e,type:sound,index:e.index??1},this.id==='florolo');
   }
   /** Keep released projectiles and ground effects alive after swapping. */
   private paintSpells(r?:FormPose['repertoire']){

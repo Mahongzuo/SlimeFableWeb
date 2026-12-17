@@ -1,9 +1,10 @@
+import {detailedSound,playFairy,type Theme,type FairyCue} from './fairy';
 import {loadRecording,playRecording} from './recordings';
 import {output,preferences} from './mix';
 import type {CombatCue} from '../slime/combat-impact';
 
 export const songs=['ocean','deep','atlas','stars','story','grove','pursuit','tempest'] as const;
-export type Song=typeof songs[number];
+export type Song=typeof songs[number]|Theme;
 export type Encounter='fight'|'boss'|null;
 export function scoreFor(away:'stars'|'atlas'|null,island:boolean,submerged:boolean,combat:Encounter):Song|null {
   return combat==='boss'?'tempest':combat?'pursuit':away??(submerged?'deep':island?null:'ocean');
@@ -59,7 +60,7 @@ export class JournalScore {
     if(reuse)this.live=reuse;
     else{
       const audio=new Audio();
-      audio.loop=true;audio.preload='auto';audio.src='./audio/journal/'+song+'.mp3';
+      audio.loop=true;audio.preload='auto';audio.src='./audio/'+(song==='flight'||song==='palace'||song==='cliff'?'fairy/':'journal/')+song+'.mp3';
       const offset=this.offsets.get(song);
       if(offset)audio.currentTime=offset;
       const source=this.ctx.createMediaElementSource(audio),gain=this.ctx.createGain();
@@ -111,8 +112,9 @@ export function bindPaper(play:(key:Accent,volume:number)=>void){
     if(!(event.target instanceof Element))return;
     const b=event.target.closest('button,summary,[role="tab"]');
     if(!b||b.matches(':disabled,[aria-disabled=true]')||b.closest('.mist-action,.form-party,.slime-hud,[data-element],[data-mute],.audio-settings'))return;
+    if(detailedSound())return;
     play(b.matches('summary,[role="tab"],[data-tab],[data-action="close"],[data-home]')?'paper':'select',.58);
-  },true);
+  });
   window.addEventListener('keydown',e=>{
     if(!e.repeat&&['F1','F2','Escape'].includes(e.code))play('paper',.55);
   },true);
@@ -138,6 +140,9 @@ export function muteLevel(value:boolean){
     const {ctx,music,effects}=levelMix;
     for(const bus of [music,effects])bus.gain.setTargetAtTime(value?0:1,ctx.currentTime,.02);
   }
+}
+export function levelFairy(key:FairyCue,volume=1){
+  if(levelMix&&!muted)playFairy(levelMix.ctx,levelMix.effects,key,volume);
 }
 export function levelAccent(key:Accent,volume=1){
   if(levelMix&&!muted)accent(levelMix.ctx,levelMix.effects,key,volume);

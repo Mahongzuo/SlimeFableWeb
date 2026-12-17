@@ -7,6 +7,7 @@ import {SIZE,clamp,key,pawPrint,snowAt,sweep,imprint,recover,fresh,type SnowFiel
 import {substrate,type District} from './ground';
 import {snowGround,prepareGround} from './receivers';
 import {detail,SnowSurface} from './surface';
+import {homeSnowEye,islandSnowEye,islandGrassDepth,shadeSand} from './coverage';
 
 type Config={district:District;parent:any;stage?:any;cover:number;preset:Preset;flying:boolean;crunch:(level:number)=>void};
 type Stroke={body:Deposit;dx:number;dz:number;time:number;start:number};
@@ -20,6 +21,11 @@ function sampler(w:CollisionWorld,x:number,z:number){
       const w=b.max[0]-b.min[0],h=b.max[2]-b.min[2],r=84+w+h;
       return Math.abs(b.max[0]+b.min[0]-2*x)<r&&Math.abs(b.max[2]+b.min[2]-2*z)<r;
     })});
+}
+function snowTile(view:CollisionWorld,d:District,i:number,j:number){
+  const tile=substrate(view,d,i,j);
+  if(d.id==='sea')shadeSand(tile,view.definition.surfaces);
+  return tile;
 }
 export type AnimalSnow=Pick<SnowRuntime,'depth'|'footstep'>;
 type Footfall={x:number;z:number;side:number;time:number};
@@ -93,6 +99,8 @@ export class SnowRuntime{
   }
   clear(s:SlimeCharacter){
     if(!this.surface)return;
+    if(this.region==='home')homeSnowEye.value.fill(0);
+    else {islandSnowEye.value.fill(0);islandGrassDepth.value=0;}
     this.clearTiles();this.surface.dispose();this.surface=undefined;this.strokes.clear();this.tracks.clear();
     this.field.cover=0;this.region='';this.impact=this.lastFall=0;
     this.lastCheck=-1;this.edits='';this.seq=this.epoch=-1;this.outline=undefined;
@@ -140,6 +148,10 @@ export class SnowRuntime{
     if(!this.surface){
       this.region=c.district.id;
       this.surface=new SnowSurface(c.stage?.T??T,c.parent,c.stage);
+      // Match the undisturbed lawn depths in ground.ts. Outer islands with
+      // a grass mask evaluate their varying depth at each root instead.
+      islandGrassDepth.value=this.region==='crystal-palace'?.136:this.region==='cliff-house'?.154:
+        this.region==='cangque'?.165:0;
       this.reset=true;
     }
     this.t+=dt;
@@ -170,7 +182,7 @@ export class SnowRuntime{
             for(let j=Math.floor((pz-1.3)/SIZE);j<=Math.floor((pz+1.3)/SIZE);j++){
               const id=key(i,j);
               if(!f.tiles.has(id))continue;
-              const tile=substrate(this.view??w,c.district,i,j),previous=f.tiles.get(id)!;
+              const tile=snowTile(this.view??w,c.district,i,j),previous=f.tiles.get(id)!;
               // Do not project an old track onto a newly conjured platform.
               if(tile.floor.some((h,k)=>Math.abs(h-previous.floor[k])>.105))this.tracks.delete(id);
               tile.pressure=this.tracks.get(id)?.pressure;
@@ -183,6 +195,7 @@ export class SnowRuntime{
     if(this.invalidateBase)this.clearTiles();
     const radius=detail[c.preset][0],u=Math.floor(x/SIZE),v=Math.floor(z/SIZE);
     this.surface.eye.value.set(x,z,radius+3);
+    if(!c.stage)this.surface.eye.value.toArray(this.region==='home'?homeSnowEye.value:islandSnowEye.value);
     const origin=[u,v,radius].join('/'),remove:number[]=[];
     if(origin!==this.origin){
       this.origin=origin;this.missing=[];
@@ -204,7 +217,7 @@ export class SnowRuntime{
         this.view=sampler(w,x,z);this.viewX=x;this.viewZ=z;
       }
       for(let k=0;this.missing.length&&(k<4||this.missing.at(-1)![2]<1.5);k++){
-        const [i,j]=this.missing.pop()!,id=key(i,j),tile=substrate(this.view,c.district,i,j);
+        const [i,j]=this.missing.pop()!,id=key(i,j),tile=snowTile(this.view,c.district,i,j);
         tile.pressure=this.tracks.get(id)?.pressure;f.tiles.set(id,tile);this.dirty.add(id);
       }
     }

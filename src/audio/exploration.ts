@@ -1,3 +1,4 @@
+import {attachFairy,type Theme,type Habitat} from './fairy';
 import {JournalScore,tapeEvents,scoreFor,bindPaper,accent,type Encounter} from './journal';
 import {attachEffects} from './effects';
 import {islandTracks,trackGain} from './island-tracks';
@@ -6,6 +7,7 @@ import {playRecording,RecordingLoops} from './recordings';
 import type {Island} from './score';
 
 interface Soundscape {
+  special?:Theme; habitat?:Habitat; boatSpeed?:number; planeSpeed?:number;
   island:Island|null; shore:number; river:number; rain:number; snow:number; wind:number; sandy:boolean;
   submerged:boolean; sheltered:boolean; reading:boolean;
 }
@@ -33,6 +35,8 @@ export class ExplorationAudio {
   private alternate=false;
   private duckLevel=-1;
   private tape=false;
+  private phrase=false;
+  private habitats?:RecordingLoops;
   private submerged=false;
   private diveTimer?:number;
   encounter(next:Encounter){
@@ -41,7 +45,7 @@ export class ExplorationAudio {
   }
   private arrange(){
     if(!this.ctx||!this.score||!this.bed)return;
-    const song=scoreFor(this.away,!!this.scene.island,this.submerged,this.combat);
+    const song=!this.away&&!this.combat&&!this.submerged&&this.scene.special||scoreFor(this.away,!!this.scene.island,this.submerged,this.combat);
     this.score.set(song);
     if(this.alternate!==!!song){
       this.alternate=!!song;
@@ -112,6 +116,8 @@ export class ExplorationAudio {
     ctx.createMediaElementSource(this.media).connect(this.trackGain);
     this.water=ctx.createBiquadFilter();this.water.type='lowpass';this.water.Q.value=.5;
     this.water.connect(this.islandBus(ctx,output(ctx,'ambient')));
+    this.habitats=new RecordingLoops(ctx,this.islandBus(ctx,output(ctx,'ambient')),.48);
+    attachFairy(ctx,on=>{this.phrase=on;this.setDuck();});
     this.environment=new RecordingLoops(ctx,this.water,.23);
     this.movement=new RecordingLoops(ctx,this.islandBus(ctx,output(ctx,'recorded')),.025);
     this.arrange();this.setDuck();
@@ -145,7 +151,7 @@ export class ExplorationAudio {
   private setDuck(){
     if(!this.ctx||!this.duck)return;
     const t=this.ctx.currentTime;
-    const level=this.tape ? 0 : t<this.biteUntil ? .38 : !this.away&&this.scene.reading ? .46 : 1;
+    const level=this.tape ? 0 : this.phrase ? .22 : t<this.biteUntil ? .38 : !this.away&&this.scene.reading ? .46 : 1;
     if(level===this.duckLevel)return;
     this.duckLevel=level;
     this.duck.gain.setTargetAtTime(level,t,.14);
@@ -170,13 +176,22 @@ export class ExplorationAudio {
         this.submerged=this.scene.submerged;this.arrange();
       },scene.submerged?950:550);
     }
+    const transition=scene.special!==this.scene.special;
     this.scene=scene;
-    if(changed){this.switchTrack();this.arrange();}
+    if(changed)this.switchTrack();
+    if(changed||transition)this.arrange();
     const ctx=this.ctx;if(!ctx||ctx.state!=='running')return;
     this.setDuck();
     this.water!.frequency.setTargetAtTime(scene.submerged?490:scene.sheltered?1600:16000,ctx.currentTime,.28);
     for(const [name,level] of Object.entries(weatherLevels(scene)))
       this.environment!.set('environment/'+name+'.ogg',level);
+    for(const key of ['woods','garden','night','field']){
+      this.habitats!.set('fairy/'+key+'.ogg',scene.habitat===key&&!scene.submerged&&!scene.sheltered?.22*(1-.7*scene.rain):0);
+    }
+    this.habitats!.set('fairy/under.ogg',scene.submerged?.38:0);
+    this.habitats!.set('fairy/prop.ogg',scene.planeSpeed===undefined?0:.16+Math.min(.28,scene.planeSpeed*.005),
+      .8+Math.min(.46,(scene.planeSpeed??0)*.008));
+    this.habitats!.set('fairy/wake.ogg',Math.min(.68,(scene.boatSpeed??0)*.055),.86+Math.min(.41,(scene.boatSpeed??0)*.03));
     if(scene.sandy&&scene.wind>.52&&!scene.sheltered&&!scene.submerged&&ctx.currentTime>=this.nextSandAt){
       this.surface('sand',scene.wind*.32);
       this.nextSandAt=ctx.currentTime+3+Math.random()*5;

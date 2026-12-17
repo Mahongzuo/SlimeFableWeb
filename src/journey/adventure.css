@@ -1,0 +1,31 @@
+.seed-picker .ad-seed{box-shadow:inset 0 0 0 3px #40866e;background:#e0efdb}
+#life-ui .jr .ad-title,#life-ui .jr .ad-lead h3,#life-ui .jr .ad-letter h3{font:800 21px/1.3 var(--journal-title);color:#21564f;margin:12px 0 6px}
+#life-ui .jr .ad-lead,#life-ui .jr .ad-letter{padding:15px 19px;border-radius:7px 17px 8px 15px;background:linear-gradient(108deg,#dcece4eb,#fff3d9b5),var(--journal-sheet);box-shadow:inset 0 0 0 1px #52715a44;color:#294f47}
+#life-ui .jr .ad-lead h3,#life-ui .jr .ad-letter h3{margin:3px 0}
+#life-ui .jr .ad-letter small{display:block;text-align:right;color:#8d512c}
+#life-ui .jr .ad-lead small{color:#406958}
+#life-ui .jr .ad-cards{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+#life-ui .jr .ad-cards button{display:flex;align-items:center;flex-direction:column;gap:2px;min-width:0;padding:8px 6px 12px;color:#3c493f;background:linear-gradient(8deg,#fff8ea 15%,transparent 85%),radial-gradient(ellipse at 45% 2%,color-mix(in srgb,var(--ink-wash),white 45%) 20%,#fff9eb 82%);box-shadow:0 2px 2px #603f241a;transition:transform .15s}
+#life-ui .jr .ad-cards button:hover,#life-ui .jr .ad-cards button:focus-visible{border-color:#427868;transform:translateY(-2px);box-shadow:0 3px 7px #25463922}
+.ad-picture{display:grid;place-items:center;position:relative;isolation:isolate;min-height:54px;width:80%}
+.ad-picture:before,.ad-picture:after{content:"";position:absolute;z-index:-1;bottom:3px;height:68%;width:84%;border-radius:67% 36% 48% 29%;background:var(--ink-wash);opacity:.42;transform:rotate(-5deg)}
+.ad-picture:after{bottom:9px;transform:rotate(4deg);height:36%;opacity:.28}
+.ad-picture svg{width:46px;height:46px;filter:drop-shadow(1px 2px 2px #523b1724)}
+.ad-picture svg.ad-scene{width:min(118px,96%);height:58px}
+@media(max-width:620px),(max-height:500px){.ad-picture svg.ad-scene{height:39px}}
+.ad-cards strong{font:800 17px/1.4 var(--journal-title);color:#264e45}
+.ad-cards small{font:500 12px/1.4 var(--sans);color:#6b5339;white-space:normal}
+#life-ui .ad-row>div{flex:1}
+#life-ui .ad-row button{max-width:34%;white-space:normal}
+#life-ui .jr .ad-row strong{color:#294e47}
+#life-ui .jr .ad-row small{color:#80562d}
+#life-ui .jr .ad-row p{color:#4f4130}
+#life-ui .jr .jr-row.lead :is(strong,p,small){color:#f9fff7}
+@media(max-width:760px){
+ #life-ui .jr .ad-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+ #life-ui .jr .ad-lead,#life-ui .jr .ad-letter{padding:9px 12px}
+ .ad-cards strong{font-size:15px}.ad-picture{min-height:40px}.ad-picture svg{width:35px;height:35px}
+ #life-ui .jr .ad-cards button{padding:6px}
+ #life-ui .ad-row img{width:44px}
+}
+@media(max-height:500px){#life-ui .jr .ad-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}

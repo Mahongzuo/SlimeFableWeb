@@ -1,3 +1,4 @@
+import {output} from '../../audio/mix';
 import type { DistrictHome } from '../gameplay/home';
 import type { Vec, Box } from '../../slime/types';
 import { tr } from '../core/catalog';
@@ -164,7 +165,7 @@ export class ShadowCity {
       v.gain.exponentialRampToValueAtTime(0.044, a.currentTime + 0.024);
       v.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d);
       o.connect(v);
-      v.connect(a.destination);
+      v.connect(output(a,'effects'));
       o.start();
       o.stop(a.currentTime + d + 0.02);
     } catch {}

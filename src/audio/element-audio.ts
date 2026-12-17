@@ -6,68 +6,50 @@ const elements=['water','wind','fire','volt','dark','stone'] as const;
 const combos=['basic1','basic2','basic3','basic4'] as const;
 const file=(element:string)=>'elements/'+element+'.ogg';
 
+function region(bank:keyof typeof regions,name:string){
+  const clips:Record<string,number[]>=regions[bank];
+  const range=clips[name];
+  if(range)return {path:file(bank),name,offset:range[0],duration:range[1]};
+}
+
 export function elementClip(cue:CombatCue){
   const element=elements[cue.element];
   if(!element)return;
-  const {weight,source}=cue;
-  if(weight==='block'||weight==='break'||weight==='execute')return;
-  let name:string;
+  const {weight,source,tide,magic}=cue;
+  if(tide)return region('water',typeof tide==='number'?'drop'+tide:tide);
+  if(magic)return region(element,magic);
+  // Physical swings and their contacts keep the player's original recording path.
+  if(element==='stone'&&source?.kind!=='skill')return;
+  if(weight==='block'||weight==='break')return region('forms',weight==='block'?'guard':'shatter');
+  if(weight==='execute')return region(element,'heavy');
   if(weight==='cast'){
-    if(source?.kind==='skill')name=source.slot;
-    else if(source?.kind==='basic'&&combos[source.step])name=combos[source.step];
-    else return;
-  }else{
-    name=weight==='contact'?'contact':weight==='reaction'?'reaction':'heavy';
+    if(source?.kind==='skill')return region(element,source.slot);
+    if(source?.kind==='basic')return region(element,combos[source.step]);
+    return;
   }
-  const clips:Record<string,number[]>=regions[element];
-  const range=clips[name];
-  if(range)return {path:file(element),name,offset:range[0],duration:range[1]};
+  return region(element,weight);
 }
 
 export function warmElementSounds(ctx:AudioContext){
-  for(const element of elements)void loadRecording(ctx,file(element));
+  for(const bank of Object.keys(regions))void loadRecording(ctx,file(bank));
 }
 
 interface Voice {source:AudioBufferSourceNode;gain:GainNode;cast:boolean}
 const mixers=new WeakMap<AudioNode,{voices:Set<Voice>;lastContact:number}>();
+type Clip=NonNullable<ReturnType<typeof region>>;
 
-/** Return true for a handled cue, including one intentionally quieted during a hit flurry. */
-export function playElementSound(ctx:AudioContext,out:AudioNode,cue:CombatCue){
-  if(cue.tide){
-    if(ctx.state!=='running'||document.hidden)return true;
-    const tone=(hz:number,end:number,length:number,level:number,delay=0)=>{
-      const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+delay;
-      osc.frequency.setValueAtTime(hz,at);osc.frequency.exponentialRampToValueAtTime(end,at+length);
-      gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(level,at+.008);
-      gain.gain.exponentialRampToValueAtTime(.0001,at+length);
-      osc.connect(gain).connect(out);osc.start(at);osc.stop(at+length+.01);
-      osc.onended=()=>{osc.disconnect();gain.disconnect();};
-    };
-    if(cue.tide==='open'){
-      tone(587,587,.94,.13);tone(1176,1174,.76,.064);tone(1740,1760,.62,.035,.045);
-    }else if(cue.tide==='burst'){
-      tone(184,47,.65,.23);tone(114,54,.48,.12,.055);
-      for(let i=0;i<7;i++)tone(1290+281*i,850+281*i,.24+i*.04,.042,i*.012);
-    }else{
-      const hz=[659,784,988,1175][cue.tide-1];
-      tone(hz*.89,hz,.28,.102);tone(hz*2,hz*2,.32,.036,.02);
-    }
-    return true;
-  }
-  const clip=elementClip(cue);
-  if(!clip)return false;
-  if(ctx.state!=='running'||document.hidden)return true;
+function play(ctx:AudioContext,out:AudioNode,clip:Clip,cast:boolean,level:number,rate:number){
+  if(ctx.state!=='running'||document.hidden)return;
   let mixer=mixers.get(out);
   if(!mixer){mixer={voices:new Set(),lastContact:-Infinity};mixers.set(out,mixer);}
-  const cast=cue.weight==='cast',now=ctx.currentTime;
   if(!cast){
-    if(cue.weight==='contact'&&now-mixer.lastContact<.095)return true;
-    mixer.lastContact=now;
+    if(clip.name==='contact'&&ctx.currentTime-mixer.lastContact<.095)return;
+    mixer.lastContact=ctx.currentTime;
   }
   const {voices}=mixer,requested=performance.now();
   void loadRecording(ctx,clip.path).then(buffer=>{
     if(!buffer||document.hidden||ctx.state!=='running'||performance.now()-requested>350)return;
-    if(voices.size>=4){
+    if(voices.size>=5){
       const oldestHit=Array.from(voices).find(voice=>!voice.cast);
       if(!cast&&!oldestHit)return;
       const old=oldestHit??voices.values().next().value!;
@@ -76,23 +58,73 @@ export function playElementSound(ctx:AudioContext,out:AudioNode,cue:CombatCue){
     }
     const source=ctx.createBufferSource(),gain=ctx.createGain();
     const voice={source,gain,cast};voices.add(voice);
-    source.buffer=buffer;gain.gain.value=cast?1:.78;
+    source.buffer=buffer;gain.gain.value=level;
+    source.playbackRate.value=rate;
     source.connect(gain).connect(out);
     source.onended=()=>{voices.delete(voice);source.disconnect();gain.disconnect();};
     source.start(0,clip.offset,clip.duration);
-    const special=cue.source?.kind==='basic'&&cue.source.technique;
-    if(special&&cue.weight!=='block'){
-      const tone=ctx.createOscillator(),env=ctx.createGain(),now=ctx.currentTime;
-      const dive=special==='plunge',counter=special==='counter';
-      const length=cast?.09:dive?.24:.14;
-      tone.type=counter?'triangle':'sine';
-      tone.frequency.setValueAtTime(cast?220:dive?143:counter?990:510,now);
-      tone.frequency.exponentialRampToValueAtTime(cast?660:dive?37:counter?440:165,now+length);
-      env.gain.setValueAtTime(0,now);env.gain.linearRampToValueAtTime(cast?.025:dive?.17:.06,now+.005);
-      env.gain.exponentialRampToValueAtTime(.0001,now+length);
-      tone.connect(env).connect(out);tone.onended=()=>{tone.disconnect();env.disconnect()};
-      tone.start(now);tone.stop(now+length);
-    }
   });
+}
+
+/** Return true for a handled cue, including one intentionally quieted during a hit flurry. */
+export function playElementSound(ctx:AudioContext,out:AudioNode,cue:CombatCue){
+  const clip=elementClip(cue);
+  if(!clip)return false;
+  const cast=cue.weight==='cast'||!!cue.tide;
+  const basic=cue.source?.kind==='basic'?cue.source:undefined;
+  const technique=basic?.technique;
+  const pitch=technique==='plunge'?.82:technique==='counter'?1.19:technique?1.09:1;
+  // Slight variation on repeated strokes only. Keep spell timing and the four drop notes fixed.
+  const vary=!cue.tide&&(basic||!cast||cue.magic==='channel');
+  play(ctx,out,clip,cast,cast?1:.78,pitch*(vary?.965+Math.random()*.07:1));
+  return true;
+}
+
+export interface FormSound {
+  form:'phoebe'|'guardian'|'florolo';type:string;name?:string;
+  index?:number;sound?:string;finale?:boolean;voices?:number;
+}
+
+export function formClip({form,type,name='',index=0,sound,finale,voices=0}:FormSound){
+  const pick=(key:keyof typeof regions.forms,rate=1,level=1)=>({clip:region('forms',key)!,rate,level});
+  const step=['slash1','slash2','slash3','slash4'].indexOf(name);
+  const beat=step>=0?step:index;
+  const scale=[1,1.189,1.498,1.782,2];
+  if(type==='resonant')return pick(form==='guardian'?'icicle':form==='florolo'?'petal':'cut',name==='plunge'?.73:1.12);
+  if(type==='enemyRelease'){
+    // Borrowed repertoires also use the visitor's release events. Keep the windup warning.
+    return pick(form==='guardian'?'icicle':form==='phoebe'?'cut':'note',scale[beat%5],.65);
+  }
+  if(form==='florolo'){
+    if(type==='move'&&name!=='dodge')return pick(name==='ultimate'?'seal':'petal',1+beat*.06,.78);
+    if(type==='scoreBeat'){
+      if(finale)return pick('finale');
+      if(name==='heavy'&&voices>0)return pick(voices===1?'chord1':voices===2?'chord2':'chord3');
+      return pick('note',scale[beat%5]);
+    }
+    if(type==='flowerReturn')return pick('petal',.84);
+  }
+  if(form==='guardian'){
+    if(type==='bellCharge')return pick(name==='ultimate'?'seal':'frost',step<0?.85:1+step*.07,.76);
+    if(type==='bellRelease')return pick(name==='ultimate'?'break':'icicle',name==='heavy'?.73:1);
+    if(type==='bellLand')return pick('fall',name==='ultimate'?.8:1);
+  }
+  if(form==='phoebe'){
+    if(type==='move'&&name!=='dodge'){
+      if(step>=0)return pick((['slash1','slash2','slash3','slash4'] as const)[step]);
+      return pick(name==='ultimate'?'seal':name==='heavy'?'slash4':'draw');
+    }
+    if(type==='returnCut'||type==='cut')return pick('cut',.94+.08*index);
+    if(type==='ultimateCue'){
+      if(sound==='cut')return pick('slash4',1.14-.08*index);
+      return pick(sound==='move'?'draw':sound==='block'?'seal':'break');
+    }
+  }
+}
+
+export function playFormSound(ctx:AudioContext,out:AudioNode,cue:FormSound){
+  const voice=formClip(cue);
+  if(!voice)return false;
+  play(ctx,out,voice.clip,true,voice.level,voice.rate);
   return true;
 }

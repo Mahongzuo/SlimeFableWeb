@@ -325,7 +325,7 @@ function buildCritterMesh(z: ZoneContext, kind: CritterKind) {
         leg.position.set(side * 0.095, -0.035, 0.055 - li * 0.058);
         leg.rotation.z = side * 0.85;
         leg.rotation.x = (li - 1) * 0.25;
-        g.add(leg);
+        leg.userData.stride=side*(li===1?-1:1); g.add(leg);
       }
     }
   } else if (kind.id === 'critter-dragonfly') {
@@ -454,11 +454,11 @@ function buildCritterMesh(z: ZoneContext, kind: CritterKind) {
       const haunch = new T.Mesh(new T.SphereGeometry(0.088, 12, 10), bodyMat);
       haunch.scale.set(0.75, 0.95, 1.15);
       haunch.position.set(side * 0.13, -0.02, -0.10);
-      g.add(haunch);
+      haunch.userData.stride=-side; g.add(haunch);
       const paw = new T.Mesh(new T.SphereGeometry(0.036, 10, 8), whiteMat);
       paw.scale.set(0.85, 0.55, 1.35);
       paw.position.set(side * 0.072, -0.105, 0.145);
-      g.add(paw);
+      paw.userData.stride=side; g.add(paw);
     }
     // Fluffy cotton tail
     const tail = new T.Mesh(new T.SphereGeometry(0.082, 14, 10), whiteMat);
@@ -488,7 +488,7 @@ function buildCritterMesh(z: ZoneContext, kind: CritterKind) {
       g.add(ear);
       const paw = new T.Mesh(new T.SphereGeometry(0.030, 8, 6), bodyMat);
       paw.position.set(side * 0.065, -0.085, 0.12);
-      g.add(paw);
+      paw.userData.stride=side; g.add(paw);
     }
     // Lush multi-segment S-curved bushy tail
     const tailPts: [number, number, number, number][] = [
@@ -526,6 +526,14 @@ function buildCritterMesh(z: ZoneContext, kind: CritterKind) {
       ear.scale.set(0.85, 1.0, 0.45);
       ear.position.set(side * 0.075, 0.078, 0.115);
       g.add(ear);
+    }
+    const footShape=new T.SphereGeometry(.032,8,6);
+    for(const side of [-1,1])for(const end of [-1,1]){
+      const paw=new T.Mesh(footShape,faceMat);
+      paw.position.set(side*.078,-.099,end*.085);
+      paw.scale.z=1.45;
+      paw.userData.stride=side*end;
+      g.add(paw);
     }
     // Layered dorsal quills
     const qGeo = new T.ConeGeometry(0.022, 0.095, 6);
@@ -565,7 +573,7 @@ function buildCritterMesh(z: ZoneContext, kind: CritterKind) {
         const leg = new T.Mesh(new T.CylinderGeometry(0.007, 0.005, 0.085, 5), darkMat);
         leg.position.set(side * 0.105, -0.032, 0.06 - li * 0.06);
         leg.rotation.z = side * 0.85;
-        g.add(leg);
+        leg.userData.stride=side*(li===1?-1:1); g.add(leg);
       }
     }
     addEyes(T, g, 0.044, 0.022, 0.138, 0.013, darkMat, glintMat);
@@ -687,7 +695,10 @@ export function critterField(z: ZoneContext, root: any, zone: 'forest' | 'farm' 
       g.add(simpond.group);
     }
     group.add(g);
-    return {c, g, simpond, phase: Math.random() * 6};
+    const feet=g.children.filter((o:any)=>o.userData.stride).map((o:any)=>({
+      node:o,y:o.position.y,z:o.position.z,angle:o.rotation.x,side:o.userData.stride
+    }));
+    return {c,g,simpond,feet,phase:Math.random()*6,stride:0,walk:0};
   });
   return (t: number, dt: number, p: PlayerHandle) => {
     const hour = new Date().getHours(), speed = Math.hypot(p.velocity[0], p.velocity[2]);
@@ -699,8 +710,18 @@ export function critterField(z: ZoneContext, root: any, zone: 'forest' | 'farm' 
         const first = logCatch(life, c.kind.id); z.save(); const item = ITEMS[c.kind.id];
         p.toast(`${item.icon} 捉到${item.name}！${first ? '图鉴新增 · ' : ''}轻轻放走了`, 2600); p.mood('Happy', 1.2);
       }
-      const y = p.terrain?.(...c.pos) ?? z.ground(...c.pos), moveDist = Math.hypot(c.pos[0] - before[0], c.pos[1] - before[1]), moving = moveDist > 0.004;
-      const hop = c.kind.hop && moving ? Math.abs(Math.sin((t + it.phase) * 9)) * c.kind.hop : 0;
+      const y = p.terrain?.(...c.pos) ?? z.ground(...c.pos), moveDist = Math.hypot(c.pos[0] - before[0], c.pos[1] - before[1]), moving = moveDist > .001*dt && g.visible;
+      const stride=c.kind.hop?c.kind.speed*.38:LOOK[c.kind.id][2][2]*.93;
+      if(moving)it.stride+=Math.min(5*dt,moveDist/stride)*Math.PI*2;
+      it.walk+=(Number(moving)-it.walk)*(1-Math.exp(-19*dt));
+      const wave=Math.sin(it.stride),swing=Math.cos(it.stride);
+      const hop=(c.kind.hop??0)*it.walk*(1-swing)*.5;
+      for(const foot of it.feet){
+        const amount=foot.side*it.walk;
+        foot.node.rotation.x=foot.angle+amount*wave*.48;
+        foot.node.position.z=foot.z-amount*wave*Math.min(.043,stride*.18);
+        foot.node.position.y=foot.y+Math.max(0,-amount*swing)*Math.min(.026,.10*stride);
+      }
       const fly = c.kind.fly ? c.kind.fly + Math.sin((t + it.phase) * 2.4) * .25 : 0;
       const yBase = simpond?.ready && c.kind.id === 'critter-frog' ? 0 : LOOK[c.kind.id][2][1];
       const depth = c.kind.fly ? 0 : p.snow?.depth(c.pos[0], c.pos[1], y) ?? 0;
@@ -714,7 +735,7 @@ export function critterField(z: ZoneContext, root: any, zone: 'forest' | 'farm' 
         g.rotation.y += diff * Math.min(1, dt * 8);
       }
       // Subtle walking waddle for ground bugs/animals (never shake rigged frogs while idling)
-      g.rotation.z = !c.kind.fly && moving && !simpond?.ready ? Math.sin((t + it.phase) * 14) * 0.06 : 0;
+      g.rotation.z = !c.kind.fly && moving && !simpond?.ready ? wave*it.walk*.045 : 0;
       const targetScale = c.mood === 'alert' && !simpond?.ready ? 1.12 : 1;
       g.scale.setScalar(targetScale);
       if (simpond) {

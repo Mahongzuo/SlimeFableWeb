@@ -1,3 +1,4 @@
+import {fairy} from '../audio/fairy';
 import {playCue} from '../audio/effects';
 import * as T from 'three';
 import { OtterCompanion } from './fishing-reference.js';
@@ -50,6 +51,7 @@ export class HarborAngling {
   private otterAnchor = new T.Vector3();
   private castTime = 0;
   private held = false;
+  private struggleAt=0;
   private pullPointer:number|null=null;
   private leanPointer:number|null=null;
   private lean = 0;
@@ -499,6 +501,9 @@ export class HarborAngling {
       s?.update(dt, this.held, this.lean);
       if(previous==='cast'&&s?.phase==='wait')playCue('float');
       if(previous==='wait'&&s?.phase==='bite')playCue('bite');
+      if(s?.phase==='reel'&&s.tension>.67&&performance.now()>this.struggleAt){
+        this.struggleAt=performance.now()+1130;fairy('struggle',s.tension);
+      }
       if(s?.phase==='reel'&&this.held)playCue('reel');
       this.castTime += dt;
       if (s?.phase === 'cast') this.deps.slime.fishingCastPose(this.castTime);
@@ -506,6 +511,7 @@ export class HarborAngling {
     if (!this.finished && (s?.phase === 'caught' || s?.phase === 'escaped')) {
       this.finished = true;
       this.held = false;
+      if(s.phase==='escaped')fairy('escape');
       if (s.settle(this.deps.life)) {
         recordRoutineAction(this.deps.life, 'fish_catch');
         playCue('caught');

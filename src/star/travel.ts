@@ -1,3 +1,4 @@
+import {fairy} from '../audio/fairy';
 import {mobile} from '../game/mobile';
 import {meadowFrame} from '../meadow/panel';
 import { warpTrails } from './streaks';
@@ -223,7 +224,7 @@ export class StarTravel {
       'wheel',
       (e) => {
         if (!this.active||document.getElementById('meal')) return;
-        if (!this.panel.hidden || (this.native.active && this.native.paused)) return;
+        if (!this.panel.hidden || (this.native.active && this.native.paused) || this.field?.fight.forms.presenting) return;
         e.preventDefault();
         this.scale(Math.exp(clamp(e.deltaY, -150, 150) * 0.002));
       },
@@ -231,7 +232,7 @@ export class StarTravel {
     );
     this.ui.oncontextmenu = (e) => e.preventDefault();
     this.ui.onpointerdown = (e) => {
-      if (this.native.active && this.native.paused) return;
+      if (this.native.active && (this.native.paused||this.field?.fight.forms.presenting)) return;
       if (e.button === 1) e.preventDefault();
       if (this.native.active && e.button === 2) {
         if (this.field?.fight.human) this.field.fight.forms.combat.command('dodge');
@@ -419,7 +420,7 @@ export class StarTravel {
       const fight = field.fight,
         controls = fight.forms.controls;
       if (
-        controls.modalOpen ||
+        controls.modalOpen || fight.forms.presenting ||
         e.code === 'Tab' ||
         (fight.human && ['KeyK', 'KeyE', 'KeyR', 'KeyQ'].includes(e.code)) ||
         (fight.forms.combat.active && ['Escape', 'F1', 'KeyM', 'KeyV', 'KeyB', 'KeyF', 'KeyT', 'F2'].includes(e.code))
@@ -814,7 +815,7 @@ export class StarTravel {
   }
   select(i: number) {
     if (this.selected !== i) {
-      this.selected = i;
+      this.selected = i;fairy('star');
       this.labels();
     }
   }
@@ -1116,7 +1117,7 @@ export class StarTravel {
       version: w.ground.p.version,
     };
     this.save.write();
-    this.phaseTo('walk');
+    this.phaseTo('walk');fairy('arrive');
     this.field = this.landingField;
     this.landingField = undefined;
     this.native.enter();
@@ -1151,13 +1152,13 @@ export class StarTravel {
   }
   fly(i: number) {
     if (this.phase !== 'chart') return;
-    this.selected = i;
+    this.selected = i;fairy('star');
     this.depart = {
       position: this.camera.position.clone(),
       rotation: this.camera.quaternion.clone(),
       ship: this.craft.position.clone(),
     };
-    this.phaseTo('cruise');
+    this.phaseTo('cruise');fairy('travel');
     try {
       this.prepareDestination(planets[i]);
     } catch (e) {
@@ -1360,7 +1361,8 @@ export class StarTravel {
       b = +this.down('KeyS') - +this.down('KeyW') + this.native.stick[1],
       co = Math.cos(this.yaw),
       si = Math.sin(this.yaw);
-    if (!landing && dt > 0 && !this.field?.fight.forms.combat.frozen&&!(window as any).__game.wild?.dialog.open)
+    const presenting=this.field?.fight.forms.presenting;
+    if (!landing && dt > 0 && !presenting&&!this.field?.fight.forms.combat.frozen&&!(window as any).__game.wild?.dialog.open)
       w.step(
         dt,
         a * co + b * si,
@@ -1373,7 +1375,7 @@ export class StarTravel {
       );
     if (dt > 0) this.jumpQueued = false;
     this.body!.recalling = this.down('KeyX') || this.time < this.recallUntil;
-    if (dt) this.body!.step(w, dt, slimeQuality);
+    if (dt&&!presenting) this.body!.step(w, dt, slimeQuality);
     if (this.body!.error) throw Error(this.body!.error);
 
     const foot = g.point(w.n, w.alt),

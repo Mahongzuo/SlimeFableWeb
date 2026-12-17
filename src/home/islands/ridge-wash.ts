@@ -116,7 +116,7 @@ export function shadeRidges(shader:any,coverage:{value:number}){
     vec3 mountain=mix(night,day,clamp(uRidgeDay,0.,1.));
     // Preserve the ports and their captured colours at the waterline.
     float land=smoothstep(2.,55.,p.y);
-    outgoingLight=mix(outgoingLight,mountain,vRidgeWeight*land*(.60+.37*high));
+    outgoingLight=mix(outgoingLight,mountain,vRidgeWeight*land*(.60+.37*high)*(1.-dusting));
     #include <opaque_fragment>
   `);
 }

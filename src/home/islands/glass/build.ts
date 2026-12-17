@@ -10,7 +10,7 @@ import {siteInfo,type GlassId} from './sites';
 import {ivory, bronze, green, iron} from './palette';
 export {ivory, bronze, green, iron};
 const up=new T.Vector3(0,1,0);
-type Part='block'|'ball'|'stem'|'spire'|'glass'|'globe'|'stone'|'roof';
+type Part='block'|'deck'|'ball'|'stem'|'spire'|'glass'|'globe'|'stone'|'roof';
 export class Build {
   readonly finishSurface?:ReturnType<typeof waterfront>;
   readonly root=new T.Group();
@@ -82,7 +82,7 @@ export class Build {
   }
   ramp(x:number,z:number,end:number,high:number,low:number,width:number,c:number,rails=true){
     const depth=end-z,angle=Math.atan2(high-low,depth);
-    this.part('block',c,x,(high+low)/2-.12/Math.cos(angle),(z+end)/2,width,.24,Math.hypot(depth,high-low),angle);
+    this.part('deck',c,x,(high+low)/2-.12/Math.cos(angle),(z+end)/2,width,.24,Math.hypot(depth,high-low),angle);
     this.floor(x,high,(z+end)/2,width,depth,(low-high)/depth);
     if(rails)for(const s of [-1,1]){
       const xx=x+s*(width/2-.11);
@@ -105,7 +105,8 @@ export class Build {
         transparent:glass,opacity:glass?.28:1,depthWrite:!glass,
         roughness:glass?.16:.78,metalness:glass?.18:.03,
       });
-      if(mat instanceof T.MeshStandardMaterial)this.finishSurface?.(mat,key);
+      if(mat instanceof T.MeshStandardMaterial)this.finishSurface?.(mat,key==='deck'?'block':key);
+      if(key==='deck')snowFinish(mat,false,'true','true');
       if(key==='roof'||glass||key==='spire')snowFinish(mat,glass);
       const mesh=new T.InstancedMesh(geo,mat,parts.length);
       parts.forEach(({matrix,color},i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color);});

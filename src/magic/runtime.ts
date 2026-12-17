@@ -274,6 +274,7 @@ export class MagicRuntime {
         previous=point;
       }
     }
+    this.actor.options.onCombatCue?.({element:5,weight:'cast',magic:'release'});
     this.environment?.cut(plane,this.tip,reach,withinStroke);
     this.actor.magicCutHit(plane,this.ult,asVec(this.tip),reach,withinStroke);
     this.cutDragging = this.cutting = false;
@@ -288,8 +289,14 @@ export class MagicRuntime {
     }
     const fx = this.effects;
     this.aim(element === 5 ? 2.8 : element === 2 ? 4.5 : 7, true);
-    if (phase === 'start') { this.channelTime = this.channelPulse = 0; return; }
+    if (phase === 'start') {
+      this.channelTime = this.channelPulse = 0;
+      this.actor.options.onCombatCue?.({element,weight:'cast',magic:'channel'});
+      return;
+    }
     if (phase === 'release') {
+      if(element===4||element===5)
+        this.actor.options.onCombatCue?.({element,weight:'cast',magic:element===4?'throw':'smash'});
       if (element === 5) {
         const power = Math.min(1,this.channelTime / 1.15);
         this.actor.scenery?.area(asVec(this.point),1.15+power,element,true);
@@ -300,6 +307,10 @@ export class MagicRuntime {
       this.channelTime = this.channelPulse = 0;
       return;
     }
+    // Match lightning pulses. Other breaths overlap briefly to avoid gaps while held.
+    const interval=element===3?.38:.41;
+    if(Math.floor((this.channelTime+dt)/interval)>Math.floor(this.channelTime/interval))
+      this.actor.options.onCombatCue?.({element,weight:'cast',magic:'channel'});
     this.channelTime += dt;
     this.channelPulse -= dt;
     const width = 1 + Math.min(.6,this.channelTime * .32);
@@ -349,6 +360,7 @@ export class MagicRuntime {
     }
     this.fx.update(dt);
     if (!def) return;
+    const previousAge=this.age;
     this.age += dt;
     if (def.element === 0) {
       if (!this.actor.options.homeDash && this.age > 2.5) { this.setTime('idle'); this.ult = undefined; }
@@ -356,7 +368,11 @@ export class MagicRuntime {
     }
     if (def.element === 5) return;
     if (def.element === 2) {
+      const fallCue=this.fx.blast.windup-1.5;
+      if(previousAge<fallCue&&this.age>=fallCue)
+        this.actor.options.onCombatCue?.({element:2,weight:'cast',magic:'fall'});
       if (this.fx.blast.phase === 'boom' && !this.pulseCount) {
+        this.actor.options.onCombatCue?.({element:2,weight:'cast',magic:'release'});
         this.pulseCount++;
         this.environment?.apply('smash',this.center,def.radius,.85);
         this.environment?.apply('fire',this.center,def.radius,1.4);
@@ -370,6 +386,7 @@ export class MagicRuntime {
     if (this.released) {
       if (wind ? this.age >= this.pulse : this.fx.hole.phase==='burst') {
         if (!wind) {
+          this.actor.options.onCombatCue?.({element:4,weight:'cast',magic:'release'});
           this.environment?.apply('burst',this.center,4,1);
           if (this.collapseDamage>0)
             this.pulseHit({...def, damage:this.collapseDamage, feedbackBeat:'finish'});

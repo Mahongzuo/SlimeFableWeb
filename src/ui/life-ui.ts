@@ -1,3 +1,4 @@
+import {report as reportLesson} from '../journey/signals';
 import {journal as holidayJournal} from '../home/islands/glass/holiday/journal';
 import {journal as ninthJournal,trackLabel} from '../world-atlas/ninth/deck';
 import {shadowJournal,journalTitle} from '../world-atlas/china/journal';
@@ -173,6 +174,7 @@ export class LifeUI {
         const [hallId, slotId] = t.dataset.donate.split(':');
         const res = donateToMuseum(life, hallId as MuseumHallId, slotId, {souvenirCount: this.ctxInfo.souvenirCount});
         if (res.ok) {
+          reportLesson(life,'museum');
           recordRoutineAction(life, 'stargaze_or_museum', 1, this.currentDayKey);
           this.ctxInfo.toast(res.hallRestored ? `展厅全面修复！获得 ${res.rewardCoins} 贝壳与永久港湾奇迹祝福！` : `捐献成功！获赠 ${res.rewardCoins} 贝壳与繁荣经验`, 3800);
           this.ctxInfo.onMutate();

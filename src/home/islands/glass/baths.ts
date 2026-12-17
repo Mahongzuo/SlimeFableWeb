@@ -11,9 +11,9 @@ function castle(b:Build){
   b.floor(62,y,-8,54,42);
   if(b.ctx)mountHeadland(b);
   b.ramp(62,13,42.1,y,deck+.18,10,ivory);
-  b.box(ivory,64.5,2.46,45.1,5,.24,6);
+  b.part('deck',ivory,64.5,2.46,45.1,5,.24,6);
   b.floor(64.5,deck+.18,45.1,5,6);
-  b.box(ivory,34,2.46,45.1,56,.24,6);
+  b.part('deck',ivory,34,2.46,45.1,56,.24,6);
   b.floor(34,deck+.18,45.1,56,6);
   for(let x=7;x<26;x+=3)for(const z of [42.55,47.65])b.part('stem',0x574339,x,-2,z,.3,8.7,.3);
   for(const s of [-1,1]){

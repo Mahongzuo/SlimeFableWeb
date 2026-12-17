@@ -1,3 +1,4 @@
+import {playFairy} from '../audio/fairy';
 import {muteLevel} from '../audio/journal';
 import {output} from '../audio/mix';
 import {specialKind,type Cascade} from '../templates/mode-match';
@@ -12,11 +13,6 @@ export const powers={
 
 const muteKey='slimefable-match-muted-v1';
 type Cue='pick'|'swap'|'reject'|'burst'|'fall'|'clone'|'sweep'|'blast'|'rainbow'|'objective'|'finish';
-const notes:Record<Cue,number[]>={
- pick:[462],swap:[310,478],reject:[290,196],burst:[523,659,784],fall:[370,440],
- clone:[494,622,831,988],sweep:[247,370,554,831],blast:[196,131,98],rainbow:[392,494,587,740,880],objective:[587,740,880],finish:[523,659,784,1047]
-};
-
 /** One gesture-unlocked mix for board sounds, the studio hum and the broadcast cue. */
 export class MatchSound{
  muted=false;
@@ -53,20 +49,8 @@ export class MatchSound{
  }
  play(cue:Cue,chain=0){
    const audio=this.audio;if(!audio||!this.volume||this.muted)return;
-   const pitch=2**(Math.min(chain,5)*1.35/12),tones=notes[cue],time=audio.currentTime;
-   tones.forEach((hz,i)=>{
-     const osc=audio.createOscillator(),amp=audio.createGain();
-     const t=time+i*(cue==='finish'?.092:cue==='sweep'?.045:.031);
-     const end=t+(cue==='finish'?.36:cue==='objective'?.23:.13);
-     osc.type=cue==='reject'||cue==='sweep'?'triangle':'sine';
-     osc.frequency.setValueAtTime(hz*pitch*(cue==='burst'?1.07:1),t);
-     osc.frequency.exponentialRampToValueAtTime(hz*pitch*(cue==='reject'?.75:1),end);
-     amp.gain.setValueAtTime(.0001,t);
-     amp.gain.exponentialRampToValueAtTime(cue==='pick'||cue==='fall'?.022:.065,t+.012);
-     amp.gain.exponentialRampToValueAtTime(.0001,end);
-     osc.connect(amp).connect(this.volume!);osc.start(t);osc.stop(end+.01);
-     osc.onended=()=>{osc.disconnect();amp.disconnect();};
-   });
+   const key=cue==='burst'&&chain>=2?(chain>=4?'cascade':'combo'):cue;
+   playFairy(audio,this.volume,key,cue==='pick'||cue==='fall'?.47:1,2**(Math.min(chain,6)*.72/12));
  }
  finish(){
    this.hum?.stop();this.hum=undefined;this.play('finish');

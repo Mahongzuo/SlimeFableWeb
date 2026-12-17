@@ -1,3 +1,4 @@
+import {fairy,detailedSound} from '../audio/fairy';
 import {post as whalePier,nameOf} from '../whale-post/book';
 import {Holiday} from '../home/islands/glass/holiday/manager';
 import {Nocturne} from '../home/islands/glass/nocturne';
@@ -10,7 +11,7 @@ import {riverDistance} from '../home/waterway';
 import {ExplorationAudio} from '../audio/exploration';
 import {playCombatCue,playCue,playAccent} from '../audio/effects';
 import type {Island} from '../audio/score';
-import {coastMargin,maps} from '../home/islands/outer/maps';
+import {coastMargin,voyageMaps} from '../home/islands/outer/maps';
 import {islandMargin} from '../home/islands/cangque/island';
 import {collectTerritoryRects,territoryBoxSDF,coastBeachWeight,coastExtensionAt} from '../world/island-coast';
 import {MagicRuntime} from '../magic/runtime';
@@ -34,7 +35,7 @@ import {beginPractice,finishPractice} from '../life/people';
 import {bindSportSite} from '../world/expansion';
 import {BiomePreserves} from '../home/biome-preserves';
 import {CompanionPanel} from '../ui/companion-panel';
-import {advanceRescue} from '../life/companion-care';
+import {settleRest} from '../life/companion-care';
 import {HomeOrchard} from '../home/orchard';
 import {buildHomeWorld} from '../world/home-world';
 import {inland, WORLD} from '../world/map';
@@ -127,9 +128,6 @@ export class Game {
   readonly preserves:BiomePreserves;
   readonly companions:CompanionPanel;
   private guideFromCompanions=false;
-  private careAt=0;
-  private carePlayed=0;
-  private lastPlayable=false;
   private lastCareSave=0;
   private currentExpansions: ExpandedTile[] = [];
   private coastalSurfaces: GroundSurface[] = [];
@@ -142,7 +140,11 @@ export class Game {
   private soundRects=collectTerritoryRects();
   private soundElapsed=0;
   private stepDistance=0;
-  private audioIsland:Island|null='home';
+  private heardUmbrella=false;
+  private heardCling=false;
+  private climbDistance=0;
+  private bubbleAt=0;
+  private audioIsland:Island|'palace'|'cliff'|null='home';
   private soundWet=false;
   private shardLayoutDirty=false;
   readonly orchard: HomeOrchard;
@@ -231,11 +233,12 @@ export class Game {
     this.slime = new SlimeCharacter(ctx, {
       world, spawn: homeSpawn, ui: false, trainingTargets, showCollisionBoxes: false, title: '凝露港', homeDash: true,
       elementCombat:true,onCombatCue:playCombatCue,
-      onAction:action=>{playCue(action);if(action==='jump')this.journey?.action('jump')},
+      onAction:action=>{playCue(action);this.journey?.action(action)},
       onUpdraft:()=>playCue('updraft'),
-      onRecall:()=>playAccent('recall'),
+      onRecall:()=>{playAccent('recall');this.journey?.action('recall')},
       onFire:()=>{playCue('shot');this.journey?.action('clone')},
-      onPracticeHit:()=>this.journey?.action('practice'),
+      onPracticeHit:(basic,el,id,air,step)=>this.journey?.practice(basic,el,id,air,step),
+      onNativeCast:()=>this.journey?.action('spell'),
       onSwitch:id=>{playAccent('shift');this.journey?.switched(id)},
       createMagic: actor => new MagicRuntime(actor, owner => new MagicEnvironment(owner)),
       rescueGroundAt:(x,z)=>x>=WORLD.min[0]&&x<=WORLD.max[0]&&z>=WORLD.min[1]&&z<=WORLD.max[1]
@@ -398,13 +401,13 @@ export class Game {
     });
     ctx.magicIsland=this.oceanAdventure.islands.magicSite;
     const near=()=>Math.hypot(this.slime.position[0]-HOUSE.x,this.slime.position[2]-HOUSE.z)<9;
-    this.companions=new CompanionPanel({life:this.save.data.life,biomes:this.preserves,ranch:this.builder.ranch,near,
+    this.companions=new CompanionPanel({sync:()=>this.save.syncFromStorage(),life:this.save.data.life,biomes:this.preserves,ranch:this.builder.ranch,near,
       help:()=>{this.guideFromCompanions=true;this.openGuide('companions');},
       position:()=>this.slime.position,change:()=>{this.save.write();this.builder.ranch.sync();this.life.refresh(this.save.data.life);},
       furniture:()=>{this.cottage.sync();this.syncHomeBoxes();},toast:s=>this.ui.toast(s,3500),lock:on=>{this.slime.setMenuPointer('companions',on);this.slime.inputLock=on||!!this.oceanAdventure.companionDeck;if(on)this.slime.keys.clear();}});
     window.addEventListener('home-companions',()=>{this.closeDex(false);this.companions.open();});
-    document.addEventListener('visibilitychange',()=>{this.lastPlayable=false;if(document.hidden)this.flushPetTime();});
-    window.addEventListener('pagehide',()=>this.flushPetTime());
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.save.write();});
+    window.addEventListener('pagehide',()=>this.save.write());
     window.addEventListener('pagehide', () => this.slime.magic?.endExploration());
     (window as any).__ocean = this.oceanAdventure;
     this.graphics = new Graphics(ctx, this.slime, this.zones.roots); this.graphics.set(this.save.data.quality);
@@ -473,7 +476,12 @@ export class Game {
       native:()=>this.state==='play'&&this.slime.mode==='play'&&!this.slime.humanoid&&!this.slime.inputLock&&
         !this.wild?.busy&&this.canToggleWorldOverlay()&&this.oceanAdventure.mode==='idle'&&!this.oceanAdventure.companionDeck&&
         !this.life.dexOpen&&!this.ui.quickMenuOpen&&this.orchard.state.mode==='idle',
-      focused:()=>!!this.focus||!!this.wild?.canAct,driving:()=>this.oceanAdventure.mode==='boat'&&(this.save.data.life.sailing?.run?.farthest??0)>0,racing:()=>this.sports.court?.sport==='swim',
+      session:()=>({state:this.state,sport:this.sports.court?.sport,playing:this.sports.active,mode:this.oceanAdventure.mode,
+        canDive:this.oceanAdventure.diveAvailable,seaSurface:this.oceanAdventure.atSeaSurface,
+        flight:this.oceanAdventure.flight.motion?.phase,fish:this.oceanAdventure.angling.session?.phase??(this.oceanAdventure.angling.active?'aim':undefined),
+        building:this.builder.active,reading:this.life.dexOpen,pet:this.companions.visible,
+        ally:this.slime.humanoid,manual:this.ui.immersive||this.ui.quickMenuOpen||this.forms.busy||this.duel.active}),
+      help:()=>this.openGuide('journey'),focused:()=>!!this.focus||!!this.wild?.canAct,driving:()=>this.oceanAdventure.mode==='boat'&&(this.save.data.life.sailing?.run?.farthest??0)>0,racing:()=>this.sports.court?.sport==='swim',
       summoned:()=>!!this.wild?.pet,react:()=>this.builder.ranch.celebrate(),adopt:()=>this.companions.open('starter'),
       pets:()=>this.companions.open(),build:()=>this.toggleBuildMode(true),
       open:()=>this.openDexTab('journey'),close:()=>this.closeDex(true),
@@ -491,6 +499,7 @@ export class Game {
         goal('time-gate-'+(i+1),journeyText(gateTitle(g)),journeyText(gateSummary(g)),'porch',!!this.save.data.homeDaily?.gates.includes(i+1))]:[]),
       lead:v=>{this.builder.ranch.journeyTarget=v;}
     });
+    window.addEventListener('journey-requests',()=>this.journey.intro.open('orders'));
     const design=new BuildCoach(this.journey,this.builder,this.buildUI.root);
     let receipt=this.save.data.life.wallet?.recent[0];
     ctx.onUpdate((t:number)=>{
@@ -498,12 +507,19 @@ export class Game {
       const next=this.save.data.life.wallet?.recent[0];
       if(!next||receipt===next)return;
       receipt=next;
-      if(['build','shard','fish','sport'].includes(next.source))return;
+      if(detailedSound()||['build','shard','fish','sport'].includes(next.source))return;
       if(next.kind==='spend')playAccent('ink',.75);
-      else if(next.kind==='earn')playAccent(next.source==='anchor'?'wake':'prize',.75);
+      else if(next.kind==='earn'){
+        if(next.source==='anchor')playAccent('wake',.75);
+        else fairy('reward',.74);
+      }
     });
     this.life.journey=el=>this.journey.journal.mount(el);
-    ctx.journeyFrame=(t:number,dt:number)=>this.journey.frame(t,dt);
+    // The atlas and the star renderer bypass garden-stage's normal update hooks.
+    ctx.journeyFrame=(t:number,dt:number)=>{
+      this.journey.intro.pulse(dt);
+      this.journey.frame(t,dt);
+    };
     const atlasTab=this.historyMap.addAtlas(atlasText('世界地图册','World atlas'),()=>this.atlas.book.open());
     onAtlasLocale(()=>{atlasTab.textContent=atlasText('世界地图册','World atlas');if(this.atlas.book.dialog.open)this.atlas.book.paint();if(this.atlas.stage)this.atlas.controls()});
     window.addEventListener('history-journal',()=>{if(this.state==='play'&&!this.duel.active&&!this.sports.active){this.closeDex(false);this.people.panel.list();}});
@@ -513,7 +529,7 @@ export class Game {
     this.shards=new Shards(ctx);this.refreshShards();
     this.shards.onCollect=(spot,n)=>{
       if(!this.save.collectShard(spot.id))return;
-      playCue('shell');
+      this.journey.action('shard');playCue('shell');
       this.slime.setMood('Happy',1,70);this.life.refresh(this.save.data.life);
       this.ui.toast(`✦ 今日碎片 ${n}/${SHARD_COUNT} · ${spot.hint} · 贝壳 +${SHARD_SHELLS}`);
     };
@@ -532,7 +548,7 @@ export class Game {
       }
     },s=>this.stars.active?this.stars.field?.say(s):this.ui.toast(s,2400));
     ctx.updateCropBoost=boost;
-    ctx.onUpdate((t: number, dt: number) => {this.update(t,dt);if(this.state==='play'&&!this.atlas.active&&!this.stars.active)this.journey.frame(t,dt);boost();if(!this.stars.active)meadowFrame(ctx.scene,ctx.camera,this.save.data.life,()=>this.save.write(),this.slime,this.forms.cookingActor,undefined,boxes=>{this.kitchenStep=boxes;this.syncHomeBoxes(false)})}); ctx.renderSlime = (pass: any) => {if(this.stars.phase!=='launch')this.slime.render(pass)};
+    ctx.onUpdate((t: number, dt: number) => {this.update(t,dt);this.journey.intro.pulse(dt);if(this.state==='play'&&!this.atlas.active&&!this.stars.active)this.journey.frame(t,dt);boost();if(!this.stars.active)meadowFrame(ctx.scene,ctx.camera,this.save.data.life,()=>this.save.write(),this.slime,this.forms.cookingActor,undefined,boxes=>{this.kitchenStep=boxes;this.syncHomeBoxes(false)})}); ctx.renderSlime = (pass: any) => {if(this.stars.phase!=='launch')this.slime.render(pass)};
     ctx.renderCombat=(draw:()=>void)=>this.slime.renderCombat(draw);
     this.save.onQuotaWarn = bytes => this.ui.toast(`⚠️ 存档已占用 ${(bytes / 1024).toFixed(0)} KB，建议在暂停菜单导出备份`, 4800);
     this.save.onWriteError = err => this.ui.toast(`❌ ${err}`, 4800);
@@ -603,6 +619,18 @@ export class Game {
   private refreshShards(){
     const daily=this.save.daily();
     const spots=dailyLocations(daily,this.save.data.life.home?.expansions??[],this.slime.world);
+    // On a new island only, put the first real daily piece on the route to the pavilion.
+    // Existing daily placements, rewards and the following day's seed remain untouched.
+    if(!daily.spots.length&&!daily.shards.length&&this.journey.intro.current?.id==='welcome'&&!this.journey.j.marks.includes('learn/v1')){
+      const first=spots.find(v=>v.id==='piece-1'),world=this.slime.world;
+      for(const [x,z] of [[5.4,21],[5.1,23.6],[4.8,19.4]]){
+        const y=world.support(x,z),ground=world.terrain(x,z);
+        if(!first||y===null||ground===null||Math.abs(ground-y)>.35||(world.fluid(x,z)??-Infinity)>ground+.06)continue;
+        if(spots.some(v=>v!==first&&Math.hypot(x-v.x,z-v.z)<2))continue;
+        if([[.45,0],[-.45,0],[0,.45],[0,-.45]].some(([dx,dz])=>Math.abs((world.support(x+dx,z+dz)??Infinity)-y)>.34))continue;
+        Object.assign(first,{x,y,z});break;
+      }
+    }
     daily.spots=spots;this.shards.arrange(spots,daily.shards);this.shardLayoutDirty=false;this.save.write();
   }
 
@@ -816,30 +844,19 @@ export class Game {
     }
     const city=new URLSearchParams(location.search).get('city');
     const classic=new URLSearchParams(location.search).get('classic');
+    this.journey.intro.ready();
     const scenic=new URLSearchParams(location.search).get('scenic');
     if(scenic && this.atlas.visitCourse(scenic))return;
     if(classic && this.atlas.visitClassic(classic))return;
     if(city && this.atlas.visitCity(city))return;
     const preview=new URLSearchParams(location.search).get('meadow');
     if(preview&&['island','sun','gallery'].includes(preview)){void import('../meadow/sample').then(m=>m.sample(this,preview));return}
-    // First encounters are offered in play. Entering the port never opens a modal.
-  }
-  private flushPetTime(){
-    if(this.carePlayed>0)advanceRescue(this.save.data.life,Date.now(),this.carePlayed);
-    this.carePlayed=0;this.save.write();
   }
   private updatePets(now:number){
-    const playable=this.orchardPlaying()&&!this.companions.visible&&!document.hidden;
-    if(playable && this.lastPlayable)this.carePlayed+=Math.max(0,performance.now()-this.careAt);
-    this.careAt=performance.now();this.lastPlayable=playable;
+    this.builder.ranch.viewYaw=this.slime.yaw;
     if(now-this.lastCareSave<2000)return;
     this.lastCareSave=now;
-    const life=this.save.data.life,animals=life.home?.ranch?.animals??[],before=animals.length;
-    const tracked=animals.some(a=>a.care && (now>=a.care.due || a.care.notified));
-    const ids=advanceRescue(life,now,this.carePlayed);this.carePlayed=0;
-    if(tracked || before!==animals.length)this.save.write();
-    if(before!==animals.length)this.ui.toast('有伙伴离世，名字已留在手账纪念册。',5000);
-    if(ids.length&&playable)this.companions.open('rescue');
+    if(settleRest(this.save.data.life,now))this.save.write();
     this.builder.ranch.sync();
   }
   private resume(lockPointer = true) { if (this.state === 'door') this.stepOutOfDoor(); if (this.state === 'shop') this.buildUI.closeSeedShop(); if (this.state === 'title' || this.state === 'loading') { this.ui.panel(null); this.state = 'title'; return; } this.ui.panel(null); this.slime.play(lockPointer); this.state = 'play'; this.ui.showHud(true); this.refreshHud(); }
@@ -873,7 +890,8 @@ export class Game {
     if (this.panelFrom === 'shop') this.buildUI.setShopHelpOpen(true);
     this.state = 'guide';
     if (this.slime.mode === 'play') this.slime.pause();
-    this.ui.guide(section ?? (this.orchard?.state.mode !== 'idle' || this.panelFrom === 'shop' ? 'orchard' : undefined));
+    this.journey?.journal.contextHelp();
+    this.ui.guide(section ?? (this.journey?.intro.guiding?'journey':undefined) ?? (this.orchard?.state.mode !== 'idle' || this.panelFrom === 'shop' ? 'orchard' : undefined));
   }
   private saveSummary(): SaveManagerSummary {
     const st = this.save.stats();
@@ -1094,7 +1112,7 @@ export class Game {
       return;
     }
     if (e.code === 'KeyF' && !e.repeat) {
-      if(!this.focus&&this.journey.greet())return;
+
       this.useFocusedSpot();
       return;
     }
@@ -1108,6 +1126,15 @@ export class Game {
     this.soundWet=wet;
     const speed=Math.hypot(s.velocity[0],s.submerged?s.velocity[1]:0,s.velocity[2]);
     const moving=exploring&&speed>.55&&(wet||s.grounded);
+    if(exploring){
+      if(s.umbrellaOpen!==this.heardUmbrella)fairy(s.umbrellaOpen?'open':'close',.71);
+      if(s.cling?.ladder){
+        this.climbDistance+=Math.abs(s.velocity[1])*dt;
+        if(this.climbDistance>.76){this.climbDistance=0;fairy('ladder',.47);}
+      }else if(s.cling&&!this.heardCling)fairy('cling',.64);
+      if(moving&&s.submerged&&performance.now()>this.bubbleAt){fairy('bubble',.36);this.bubbleAt=performance.now()+1450;}
+    }
+    this.heardUmbrella=s.umbrellaOpen;this.heardCling=!!s.cling;
     this.sound.motion(moving?(wet?'swim':'crawl'):null);
     if(moving&&!wet)this.stepDistance+=Math.min(speed,7)*dt;
     else this.stepDistance=0;
@@ -1115,15 +1142,17 @@ export class Game {
     if(this.soundElapsed<.16)return;
     this.soundElapsed=0;
     const mainland=territoryBoxSDF(x,z,this.soundRects),extension=coastExtensionAt(x,z),home=mainland-extension;
-    let margin=home,nearest:Island='home';
+    let margin=home,nearest:Island|'palace'|'cliff'='home';
     const north=islandMargin(x,z);
     if(north<margin){margin=north;nearest='cangque';}
-    for(const map of maps){
+    for(const map of voyageMaps){
       const d=coastMargin(map,x,z);
-      if(d<margin){margin=d;nearest=map.id==='atlantis'?'atlantis':'four-harbors';}
+      if(d<margin){margin=d;nearest=map.id==='crystal-palace'?'palace':map.id==='cliff-house'?'cliff':map.id==='atlantis'?'atlantis':'four-harbors';}
     }
     // A hysteresis band keeps a turning boat from restarting songs at the harbour mouth.
-    this.audioIsland=margin<(nearest===this.audioIsland?46:24)?nearest:null;
+    const plane=this.oceanAdventure.flight?.motion,boatSpeed=deck?this.oceanAdventure.sailingSpeed:0;
+    const passing=!!plane&&plane.phase!=='moored'||boatSpeed>2;
+    this.audioIsland=plane?.phase==='cruise'?null:margin<(nearest===this.audioIsland?46:passing?-1:24)?nearest:null;
     const camera=this.app.ctx.camera.position,fluid=s.world.fluid(camera.x,camera.z);
     const weather=this.app.director.weather;
     const sheltered=this.cottage.inside||((s.world.support(x,z,Infinity,true)??y)>y+1.3);
@@ -1133,7 +1162,12 @@ export class Game {
       &&!wet&&weather.wet<.27&&weather.cover<.24&&Math.abs(y-(s.world.terrain(x,z)??-Infinity))<.22;
     this.sound.encounter(this.wild?.phase==='boss'||this.forms.combat.active?'boss':
       this.wild?.fighting||this.duel.fighting?'fight':null);
-    this.sound.update({island:this.audioIsland,shore,river,sandy,snow:weather.snow,
+    const area=this.audioIsland,outer=area==='palace'||area==='cliff';
+    const woods=this.app.ctx.magicPreserveRects?.some(r=>x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ);
+    const habitat=!area||deck||plane||wet||margin>0?undefined:this.app.ctx.U.uDaylight.value<.24?'night':
+      woods?'woods':area==='palace'?'garden':'field';
+    this.sound.update({island:outer?null:area,habitat,boatSpeed,planeSpeed:plane?.speed,
+      special:plane?.phase==='cruise'?'flight':outer?area:undefined,shore,river,sandy,snow:weather.snow,
       rain:weather.rain,wind:weather.wind,submerged:camera.y<(fluid??(margin>0?SEA_LEVEL:-Infinity)),
       sheltered,reading:this.state!=='play'||this.nocturne.open||this.people.panel.open||this.life.dexOpen||this.sports.active});
     if(deck&&this.state==='play')playCue('hull',.65);
@@ -1142,6 +1176,7 @@ export class Game {
     if(weather.cover>.024)return; // Contact-driven audio is emitted by SnowRuntime.
     else if(weather.wet>.55)this.sound.surface('puddle');
     else if(sandy)this.sound.surface('sand');
+    else fairy(Math.abs(y-(s.world.terrain(x,z)??-Infinity))<.26?'grass':'stone',Math.min(.31,speed*.042));
   }
   private update(t: number, dt: number) {
     this.updateSnow(dt);

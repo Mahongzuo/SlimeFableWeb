@@ -38,7 +38,7 @@ export const badges=[
  ['animal','林间相遇','Wild encounter'],['gate','穿越时光','Through time']
 ] as const;
 export const titles=[
- ['designer','小小建筑师','Junior architect'],['six','六属性达人','Elementalist'],['harvest','小小农场主','Little farmer'],['fish','凝露港钓手','Harbour angler'],
+ ['designer','小小建筑师','Junior architect'],['six','六色凝露','Six colours'],['harvest','小小农场主','Little farmer'],['fish','凝露港钓手','Harbour angler'],
  ['sail','海洋探险家','Ocean explorer'],['care','伙伴训练师','Companion trainer'],['sport','球场新星','Rising star'],['planet','星际旅行家','Star traveller']
 ] as const;
 export function worn(j:JourneyState){

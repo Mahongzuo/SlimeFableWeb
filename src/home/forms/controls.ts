@@ -38,6 +38,7 @@ export interface FormHud {
   labels?:Partial<Record<FormAction,string>>;cooldowns?:Partial<Record<FormAction,number>>;resource?:string;
 }
 interface ControlHost {
+  skip():void;
   book():FormJournal;profile():Profile;nativeName:(el:number,slot:Slot)=>string;
   save:(kits:Partial<Record<Profile,Kit>>)=>boolean;quick():void;dash():void;
   canvas:HTMLCanvasElement;
@@ -81,6 +82,22 @@ function portrait(id:FormId){
 }
 
 export class FormControls {
+  private scene=node('div','duel-scene');
+  startScene(id:FighterId,won:boolean){
+    this.finishWheel(false);
+    const caption=node('div','duel-caption');
+    caption.append(node('small','',tx(won?names[this.host.form()]:titles[id])),node('strong','',tx(won?'挑战胜利':names[id])));
+    const help=button(tx(L('F1 帮助','F1 Help')),()=>this.openHelp());
+    const skip=button(tx(L('跳过','Skip'))+'  »',()=>this.host.skip());
+    this.scene.replaceChildren(caption,help,skip);
+    this.scene.dataset.fighter=id;
+    this.sceneFrame(0);
+    const host=this.destination?document.getElementById('star-trip'):null;
+    (host??document.body).append(this.scene);
+    this.pointer();
+  }
+  sceneFrame(weight:number){this.scene.style.setProperty('--beat',weight.toFixed(3));}
+  endScene(){this.scene.remove();this.pointer();}
   private readonly ultimateScreen:UltimateScreen;
   private readonly root=node('div','form-controls');
   private readonly launcher=button('幻形',()=>{});
@@ -214,7 +231,7 @@ export class FormControls {
   get modalOpen(){return this.wheelOpen||this.paused;}
   private canAct(){return this.host.enabled()&&!this.modalOpen&&this.host.form()!=='slime';}
   private pointer(){
-    const release=this.modalOpen;
+    const release=this.modalOpen||this.scene.isConnected;
     if(release===this.pointerReleased)return;
     this.pointerReleased=release;
     if(release){releaseInputs();this.cancelPress();this.host.clearMovement();this.endStick();}
@@ -307,6 +324,13 @@ export class FormControls {
       e.stopImmediatePropagation();
       if(!e.repeat&&e.code==='F1'){e.preventDefault();this.openHelp();}
       if(!e.repeat&&e.code==='Escape'){e.preventDefault();this.back();}
+      return;
+    }
+    if(this.scene.isConnected){
+      if(e.code==='Tab'||e.code==='Enter')return;
+      stop(e);
+      if(!e.repeat&&e.code==='F1')this.openHelp();
+      if(!e.repeat&&(e.code==='Space'||e.code==='Escape'))this.host.skip();
       return;
     }
     if(!this.host.enabled()||(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable="true"],dialog[open]')))return;
@@ -510,11 +534,12 @@ export class FormControls {
     this.pointer();this.modal.replaceChildren();
     const head=node('header','form-dialog-head'),title=node('h2',''),body=node('section','form-dialog-body'),foot=node('footer','form-dialog-foot');
     const p=this.panel;
+    this.modal.classList.toggle('duel-won',p?.kind==='result'&&p.won&&!this.help&&!this.editor);
     this.modal.classList.toggle('outfit',!!this.editor&&!this.help);
     if(this.help){
       title.textContent='寻访与幻形';
       body.append(node('p','',tx(L('水 Q 定住对手 2.5 秒，切元素也能攒 4 滴，时间到或再按水 Q 引爆。','Water Q stops a foe for 2.5 s. Build up to 4 drops across elements. Tap Water Q again to burst early.'))));
-      for(const c of islandFormsGuide.cards){body.append(node('h3','',c.title),node('p','',c.summary));}
+      for(const c of islandFormsGuide.cards){body.append(node('h3','',tx(c.title)),node('p','',tx(c.summary)));}
       foot.append(button('返回',()=>this.back()));
     }else if(this.editor){
       title.textContent='技能装配';
@@ -561,6 +586,7 @@ export class FormControls {
     this.cancelPress();this.editor=undefined;this.help=false;this.panel=undefined;this.finishWheel(false);if(this.modal.open)this.modal.close();this.pointer();
   }
   dispose(){
+    this.scene.remove();
     this.ultimateScreen.dispose();
     this.close();this.endStick();this.abort.abort();this.root.remove();this.modal.remove();
     document.body.classList.remove('island-form-active','island-form-fighting','island-form-exploring');

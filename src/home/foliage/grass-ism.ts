@@ -7,7 +7,7 @@ import {tuftAtlas,cardFragment} from './meadow-lod.js';
 import {meadowPalette} from './meadow-palette';
 import {groundCover, groundCoverShader} from '../procgen/ground-cover';
 import type {ZoneContext} from '../../zones/types';
-import {climateMaterial} from '../climate-material';
+import {climateMaterial,surfaceClimate} from '../climate-material';
 import {sampleInlandGrassColor, sampleTerrainRoadWeight} from '../../world/terrain-mesh';
 import {magicTexture,magicFieldShader,islandMagicUniforms,islandMagicFieldShader} from '../../magic/environment-surfaces';
 import {MeadowSurface, triangleGround, FIELD_GLSL, meadowViewDistance, CANDIDATES_PER_METRE, CELL_METRES, type MeadowArea} from './meadow-field';
@@ -15,7 +15,7 @@ import {EXPANSION_THEMES, expansionGroundAt, expansionSurfaceWeights, slotForTil
 import {rng} from '../../templates/random';
 import {LAKE, lakeEdge, pathDistance} from '../../world/map';
 import type {ExpandedTile} from '../../life/state';
-import {surfaceClimate} from '../climate-material';
+import {homeSnowEye,islandSnowEye,islandGrassDepth,snowWindowGLSL} from '../../world/snow/coverage';
 import {MEADOW_WIND_GLSL} from './meadow-motion';
 import {bloomSuitability, habitats, preserveCover, type FieldFlower} from './preserve-habitat';
 import {approachWear} from '../preserve-trails';
@@ -443,7 +443,7 @@ function createWildflowerMaterial(z: ZoneContext, surface: MeadowSurface): THREE
       );
   };
   mat.customProgramCacheKey = () => 'meadow-wildflower-3d-v4';
-  climateMaterial(mat, 'terrain');
+  climateMaterial(mat, 'flowers');
   return mat;
 }
 
@@ -531,11 +531,14 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
     uMeadowField:{value:surface.texture}, uFieldRect:{value:new THREE.Vector4(...surface.area.min,...surface.area.max)},
     uPattern:{value:grassPattern()},uCells:{value:cells},uAlbedo:U.uGrassAlbedoScale??{value:1},
     uSeason:surfaceClimate.season,uSnow:surfaceClimate.snow,uWet:surfaceClimate.wet,
+    snowEye:island?islandSnowEye:homeSnowEye,islandGrassDepth,
     uGroundCover:groundCover.uniform,uGroundCoverRect:{value:groundCover.rect},
   };
   const mat=new THREE.ShaderMaterial({uniforms,side:THREE.DoubleSide,lights:true,
     vertexShader:`
       ${FIELD_GLSL}
+      ${snowWindowGLSL}
+      uniform float islandGrassDepth;
       ${groundCoverShader}
       ${lampShader}
       ${meadowPalette}
@@ -625,6 +628,12 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
         float width=mix(.011,.020,seed)*min(4.6,pow(1./max(.008,keep),.58));
         width*=mix(1.,mix(1.30,.82,smoothstep(6.,36.,camD)),home);
         vec3 wp=vec3(root.x,field.x-.018,root.y);
+        // Replace the missing depth of the local snow mesh at grass roots.
+        // The same offset on cards and blades keeps the exposed tips continuous.
+        if(uSnow>0.){
+          float depth=${island?'islandGrassDepth>0.?islandGrassDepth:.085+.101*min(1.,field.y*3.)':'.18'};
+          wp.y-=depth*uSnow*(1.-snowWindow(root));
+        }
         if(card){
           float angle=tuftSeed*6.283185+aRank*1.570796;
           float halfSpan=mix(.265,.405,smoothstep(22.,68.,camD))*(.85+.3*fract(13.*tuftSeed));
@@ -662,6 +671,8 @@ function grassBand(z:ZoneContext, surface:MeadowSurface, band:number, tint:THREE
           vec3 tuftColor=mix(uTint*mix(.72,1.05,sunPatch),sage,home);
           col=mix(col,tuftColor,.8)*mix(.79,1.09,t)*(1.+gust*.08);
         }
+        // Muted winter tips keep the broad clump cards from reading as bare green turf.
+        col=mix(col,vec3(.32,.43,.41)*(.74+.26*t),.56*smoothstep(.04,.38,uSnow));
         float day=smoothstep(-.06,.40,uSunDir.y);
         vec3 nightGrass=vec3(.052,.088,.135)*(0.82+0.35*t);
         col*=mix(nightGrass,vec3(.75,.89,.83)+uSunColor*.18,day)+lanternIrradiance(wp)*.8;
