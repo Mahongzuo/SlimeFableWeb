@@ -70,7 +70,7 @@ export function renderAdventure(body:HTMLElement,page:string,d:JourneyDirector,g
     adoption();
     const t=tools();
     btn(t,l('继续原旅程','Continue my journey'),()=>{clearReturn();go('adventure')},'go');
-    btn(t,l('从头学习','Start the tour'),()=>{clearReturn();a.start('welcome',true)});
+    btn(t,l('从头学习','Start the tour'),()=>{clearReturn();a.start('arrival',true)});
     cards();
   }else if(page==='adventure'){
     const step=a.step;
@@ -117,6 +117,8 @@ export function renderAdventure(body:HTMLElement,page:string,d:JourneyDirector,g
     btn(extra,l('附近玩法','Nearby'),()=>go('near'));
     btn(extra,l('建造灵感','Design ideas'),()=>go('design')).dataset.subpage='design';
     btn(extra,l('新的邀请','Invitations'),()=>go('news')).dataset.subpage='news';
+    btn(extra,l('重学基础操作','Practise controls'),()=>a.start('arrival',true));
+    btn(extra,l('去临水亭读信','Visit the pavilion'),()=>a.start('welcome',complete(j,lesson('welcome')!)));
     btn(extra,l('重读阿海叔的信','Read Hai’s letter'),()=>go('invites'));
   }else if(page.startsWith('trail/')){
     const id=page.slice(6),t=trails.find(t=>t[0]===id)!;

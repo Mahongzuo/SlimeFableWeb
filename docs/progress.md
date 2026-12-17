@@ -1,5 +1,11 @@
 # SlimeFable Web 项目进度与试玩目录
 
+## 2026-12-17 · 初到凝露岛
+
+[本地试玩](http://127.0.0.1:5180/) · [任务卡](../tasks/cards/arrival-guide.md) · [引导回归脚本](../scripts/qa-adventure-guide.py)
+
+选完伙伴或稍后领养后，按住 Alt 显示鼠标，松开继续转向。跟随顶部引导走动、转向、跳跃、换属性和放技能，再选读信、种田或建造。建造引导会跟随素材库和扩地报价栏。旧档可在 B 手账 → 探索兴趣 → 重学基础操作里体验。画面与手感待试玩确认。
+
 ## 2026-12-17 · 外岛雪天远景
 
 [本机试玩](http://127.0.0.1:5180/) · [群岛雪景对照](../qa/evidence/island-snow-distance/index.html) · [技术记录](../tasks/reports/island-snow-distance.md)

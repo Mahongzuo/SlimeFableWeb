@@ -119,6 +119,7 @@ addPhrases({
   '按 F 寻找隐藏金唱片': 'Press F to look for the hidden gold disc',
 
   '鼠标转动镜头（点击画面自动锁定视角，或按住中键拖动）。家园里点右键可向前冲刺突进，10 月 21 日战斗中点右键闪避。': 'Move the mouse to turn the camera (click to lock the view, or hold the middle button). At home, right-click lunges forward. In the October 21 battle, right-click dodges.',
+  '点击画面后移动鼠标转向，按住 Alt 显示光标，松开继续转向。也可按住中键拖动。家园里点右键可向前冲刺突进，10 月 21 日战斗中点右键闪避。': 'Click the scene and move the mouse to look. Hold Alt to show the cursor and release to look again. You can also drag with the middle button. At home, right-click lunges forward. In the October 21 battle, right-click dodges.',
   '移动鼠标即可转动镜头，按住 Alt 显示光标，松开继续转向。按 F11 切换全屏。家园里点右键可向前冲刺突进，10 月 21 日战斗中点右键闪避。': 'Move the mouse to turn the camera. Hold Alt to show the cursor, and release it to keep turning. Press F11 to toggle fullscreen. At home, right-click lunges forward. In the October 21 battle, right-click dodges.',
   '随时打开 / 关闭帮助与主要玩法教程（含完整按键速查）': 'Open or close Help and the main tutorials, including the full key list',
   '展开 / 收起右上角快捷菜单（建造 / 天气时间 / 史书 / 手账 / 暂停）': 'Open or close the shortcut menu (Build / Weather and time / Chronicle / Journal / Pause)',

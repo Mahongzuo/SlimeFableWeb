@@ -35,7 +35,7 @@ import {inland} from '../world/map';
 import {BUILD_ITEMS} from '../home/build-catalog';
 
 export type Host={
-  session:()=>{state:string;sport?:string;playing:boolean;mode:string;canDive:boolean;seaSurface:boolean;flight?:string;fish?:string;building:boolean;reading:boolean;pet:boolean;ally:boolean;manual:boolean};
+  session:()=>{state:string;sport?:string;playing:boolean;mode:string;canDive:boolean;seaSurface:boolean;flight?:string;fish?:string;building:boolean;buildGuide?:HTMLElement;reading:boolean;pet:boolean;ally:boolean;manual:boolean};
   help:()=>void;
   focused:()=>boolean;driving:()=>boolean;racing:()=>boolean;native:()=>boolean;summoned:()=>boolean;adopt:()=>void;pets:()=>void;react:()=>void;build:()=>void;
 

@@ -10,6 +10,7 @@ import {designs,layout} from './design';
 import {BUILD_ITEMS} from '../home/build-catalog';
 import './journey.css';
 import {renderAdventure} from './adventure';
+import {arrivalHelp} from './arrival';
 import {caption,cursor} from './lessons';
 
 function node<K extends keyof HTMLElementTagNameMap>(e:HTMLElement,key:K,text='',cl=''){
@@ -19,16 +20,18 @@ function button(el:HTMLElement,label:string,fn:()=>void,cl=''){
   const b=node(el,'button',label,cl);b.type='button';b.onclick=fn;return b;
 }
 export function help(d?:JourneyDirector){
-  const q=d?.intro.current;
+  const q=d?.intro.current,touch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
   registerGuideSection({id:'journey',order:1.2,icon:'✦',title:l('远行与归港','Out and home'),subtitle:l('按 B 或点目标换路线。所有地图随时开放。','Press B or tap the goal to change route. All maps stay open.'),cards:[
-    ...(d&&q?[{icon:'✦',title:caption(q),summary:l(...q.tip),bullets:q.steps.map(([,a,b],i)=>(i===cursor(d.j,q)?'→ ':'')+l(a,b))}]:[]),
-    {icon:'✦',title:l('我的冒险','My adventure'),summary:l('移动、转向、靠近金色碎片，到临水亭读信。按 B 或点手账，选一件想做的事。','Move, look around, collect a golden shard and read the letter at the pavilion. Press B or tap Journal for your next adventure.'),bullets:[
-      l('键鼠按住 Alt 点击。× 收起，跳过后在稍后再做继续。关闭全部引导后可在手账恢复。','Hold Alt to click. Minimise with × or skip to Later. Restore guidance in the journal.'),
+    ...(d&&q?[{icon:'✦',title:caption(q),summary:l(...q.tip),bullets:q.steps.map(([id,a,b],i)=>(i===cursor(d.j,q)?'→ ':'')+(q.id==='arrival'&&touch?arrivalHelp(id,true,true):l(a,b)))}]:[]),
+    {icon:'✦',title:l('我的冒险','My adventure'),summary:l('先移动、转向、跳跃、换属性、试放技能，再选读信、种田或建造。点手账 → 探索兴趣可重学。','Walk, look around, jump, switch elements and cast a skill. Choose the letter, farming or building. Replay from Journal → Explore.'),bullets:[
+      touch?l('推动左摇杆移动，拖空白处转向，点跳跃、另一头像和亮起的技能。','Walk with the left stick. Drag to look, tap Jump, another portrait and a ready skill.'):l('按住 Alt 显示鼠标并点击，松开继续转向。用 WASD 移动、空格跳跃、1–6 换属性、E 放技能。','Hold Alt to show the cursor and click. Release to look. Walk with WASD, jump with Space, switch with 1–6 and cast with E.'),
+      l('× 收起，跳过后在稍后再做继续。关闭全部引导后可在手账恢复。','Minimise with × or skip to Later. Restore guidance in the journal.'),
       l('在岛民委托选单，备齐后到公园木牌确认。缺材料先去田里、钓台或小厨。','Accept a request, gather supplies and confirm at the park board. Try farming, fishing or cooking.') ]},
     {icon:'✦',title:l('六种属性','Six elements'),summary:l('数字 1–6 或点头像切换风、火、水、雷、物、暗。点技能或按 E、R、Q。','Use 1–6 or portraits for Wind, Fire, Water, Lightning, Physical and Dark. Tap skills or use E, R, Q.'),bullets:[
       l('在凝露港自由探索时，每种原生 Q 首次施放免能量，所有技能正常冷却。手账里的「我的第一次」记录试招和可佩戴称号。','In free exploration at the port, your first native Q per element costs no energy. All cooldowns apply. Firsts in the journal tracks your trials and titles.'),
       l('先移动，再试疾风步。想换玩法就走开，或在手账隐藏引导。伙伴可随时从伙伴菜单免费领养。','Move, then try Gale Step. Walk away or hide tips in the journal. Adopt whenever you like from Companions.')]},
     {icon:'⌂',title:l('做一座自己的小院','Design your courtyard'),summary:l('按 V 或点建造，选「建造灵感」。平移到开阔草地，点方案里的物件，再点场地摆放。','Press V or tap Build, then Design ideas. Pan to open grass, select a piece and tap the ground.'),bullets:[
+      l('扩地时点相邻的＋，核对面积、贝壳和新地布置，点「确认开垦并布置」。贝壳不足可减少地块，等级不足先用净地。','In Expand, tap an adjacent +, check size, shells and layout, then confirm. Pick fewer plots if short on shells or empty land if a layout is locked.'),
       l('用 Q、E 或旋转按钮转向，R 缩放。受阻就换位置。相邻作品请放在 10 米内，可用移动工具调整，点撤销重来。','Rotate with Q, E or Rotate. Scale with R. Move away from obstacles. Keep the pieces within 10 m, reposition with Move or Undo and retry.'),
       l('贝壳不够可开启免费创造。拼好后可以保存布局快照，再用方块、地形和小路装饰。随时点完成离开。','Enable Creative if short of shells. Save a snapshot, then decorate with blocks, terrain and paths. Finish at any time.')]},
     {icon:'◇',title:l('风从哪里来','Where the wind starts'),summary:l('手账选「风从哪里来」，绕过蓝花坛，到临水亭按 F 或点互动。','Choose Where the wind starts in the journal. Walk around the flowers to the pavilion. Press F or tap.'),bullets:[

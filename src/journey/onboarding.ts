@@ -20,6 +20,7 @@ import {l,night,surveyed} from './projects';
 import {islandIds,wind} from './guide';
 import {pads,bend,windTarget} from './places';
 import {layout,designs} from './design';
+import {expansionTip} from './arrival';
 import {Coach} from './coach';
 import type {Host,JourneyDirector} from './director';
 
@@ -89,7 +90,7 @@ export class OnboardingDirector{
     if(!j.marks.includes('learn/v1')){
       this.opening=true;
       this.backfill();
-      if(!this.legacy)track(j,'welcome');
+      if(!this.legacy)track(j,'arrival');
     }else if(!home?.ranch?.starter&&!home?.ranch?.animals.length&&!home?.ranch?.memorials?.length){
       // Reloading before choosing a pet is not an explicit deferral.
       this.legacy=false;this.opening=true;
@@ -97,6 +98,12 @@ export class OnboardingDirector{
   }
   get j(){return this.d.j}
   get current(){return active(this.j)}
+  get page(){return this.current?cursor(this.j,this.current):0}
+  get cursorLearned(){return done(this.j,'cursor')}
+  learnCursor(){
+    if(!mark(this.j,'learn/cursor'))return false;
+    this.h.save.write();return true;
+  }
   get hidden(){return this.j.choices.hide?.value==='1'}
   get folded(){return !!this.j.choices['learn/fold']?.value}
   get reviewing(){return !!this.current&&this.j.choices['learn/repeat']?.value===this.current.id&&!!this.step&&done(this.j,this.step[0])}
@@ -255,7 +262,7 @@ export class OnboardingDirector{
     const q=this.current;if(!q)return;
     this.pause();
     if(!this.h.available())return;
-    if(q.id==='welcome'){this.open('invites');return}
+    if(q.trail==='welcome'){this.open('invites');return}
     const next=suggest(this.j,q)[0];if(next&&next.trail===q.trail)this.start(next.id);
     else if(this.h.available())this.open('trails');
   }
@@ -387,7 +394,8 @@ export class OnboardingDirector{
     const life=this.d.s.life;
     const touch=matchMedia('(pointer:coarse)').matches;
     if(touch&&touchHints[id])line=l(...touchHints[id]);
-    if(!touch&&id==='look')line=l('移动鼠标看看四周。按住 Alt 可以点按钮。','Move the mouse to look around. Hold Alt to use buttons.');
+    if(!touch&&id==='look')line=l('移动鼠标，看看四周。','Move the mouse to look around.');
+    if(touch&&q.id==='arrival'&&id==='spell')line=l('点右下角亮起的 E 试放技能。','Tap the glowing E at the lower right.');
     if(id==='lift'&&this.h.s.element!==1)light='wind';
     if(id==='water'&&this.h.s.element!==0)light='water';
     if(id==='warm'&&this.h.s.element!==2)light='fire';
@@ -437,8 +445,9 @@ export class OnboardingDirector{
     if(v.playing&&q.trail==='play'){key='';line=l(...q.tip)}
     if(v.building){
       key='';light='';
-      if(id==='expand')line=l('扩地 → 相邻的＋ → 确认报价','Expand → adjacent + → confirm price');
-      else if(id==='place'||id==='garden')line=l('按上方菜园清单摆放，红色时换位置。','Follow the garden list. Move red previews.');
+      if(v.buildGuide&&(id==='expand'||v.buildGuide.dataset.buildGuide==='land'))line=expansionTip(v.buildGuide);
+      else if(id==='place')line=l('点选素材，再点空地摆放。预览变红时换个位置。','Choose a piece, then tap open ground. Move red previews away from obstacles.');
+      else if(id==='garden')line=l('按菜园清单摆齐田、花圃和茅屋，间距在十米内。','Place the bed, flowers and hut within 10 m of one another.');
     }
     if(key==='bed'){
       const p=life.plots[this.selectPlot||this.j.choices['learn/plot']?.value];
@@ -490,9 +499,6 @@ export class OnboardingDirector{
     if(this.elapsed<.11)return;
     dt=this.elapsed;this.elapsed=0;this.clock+=dt;
     const {h,d,j}=this,v=h.session();
-    // Planet walks hide all top-level surfaces except the game HUD.
-    const parent=h.stars.active||h.atlas.active?h.ui.root:document.body;
-    if(this.coach.root.parentNode!==parent)parent.append(this.coach.root);
     if(this.opened&&this.opening&&d.onMainland()&&h.available()&&h.s.ready&&!v.pet){
       this.opening=false;mark(j,'learn/v1');
       if(this.legacy&&!this.hidden)choose(j,'learn/return','1');
@@ -511,9 +517,12 @@ export class OnboardingDirector{
     }
     const q=this.current;
     if((this.hidden||this.folded||!q||d.hunting)&&this.marker)this.release();
-    if(!this.opened||this.opening||d.hunting||this.hidden||h.stars.active&&(h.stars.phase!=='walk'||!h.stars.panel.hidden||h.stars.inMapView)||h.atlas.loading||v.reading||v.pet||v.manual||h.busy()||!['build','play'].includes(v.state)||document.hidden){
+    if(h.map.open||document.querySelector('dialog[open]')||v.building&&(!v.buildGuide||q?.trail!=='home')||
+      !this.opened||this.opening||d.hunting||this.hidden||h.stars.active&&(h.stars.phase!=='walk'||!h.stars.panel.hidden||h.stars.inMapView)||h.atlas.loading||v.reading||v.pet||v.manual||h.busy()||!['build','play'].includes(v.state)||document.hidden){
       this.coach.clear();return;
     }
+    const parent=v.buildGuide??(h.stars.active||h.atlas.active?h.ui.root:document.body);
+    if(this.coach.root.parentNode!==parent)parent.append(this.coach.root);
     const plot=this.selectPlot||j.choices['learn/plot']?.value,plant=d.s.life.plots[plot];
     if(plot&&plant&&phase(plant,Date.now())==='ripe'&&this.ripe!==plot&&!this.folded&&h.available()){
       this.ripe=plot;fairy('ripe');h.react();h.ui.toast(l('田里的作物成熟了，手账中可继续收获。','Your crop is ready. Resume the harvest in the journal.'));
@@ -524,14 +533,13 @@ export class OnboardingDirector{
       else this.coach.small(false);
       return;
     }
-    const i=cursor(j,q),stamp=q.id+'/'+i;
+    const i=cursor(j,q),stamp=[q.id,i,v.buildGuide?.dataset.buildGuide,v.buildGuide?.dataset.reason].join('/');
     if(stamp!==this.stamp){this.release();this.timer=0;this.stamp=stamp;this.retry=0}
     if(this.folded){this.coach.small(true);return}
     const mode=v.building?'build':v.playing||v.fish||v.mode!=='idle'||v.flight?'activity':h.stars.active?'star':'walk';
-    if(v.playing&&q.trail!=='play'||v.fish&&q.trail!=='lake'||v.building&&q.trail!=='home'||v.mode!=='idle'&&!['lake','ocean'].includes(q.trail)||h.stars.active&&q.id!=='space'||h.atlas.active&&q.trail!=='stars'){
+    if(v.playing&&q.trail!=='play'||v.fish&&q.trail!=='lake'||v.mode!=='idle'&&!['lake','ocean'].includes(q.trail)||h.stars.active&&q.id!=='space'||h.atlas.active&&q.trail!=='stars'){
       this.coach.small(true);return;
     }
-    if(h.map.open||document.querySelector('dialog[open]')){this.coach.clear();return}
     if(!this.step){
       if(h.available())this.coach.finish(q,mode);else this.coach.clear();
       return;
@@ -542,7 +550,7 @@ export class OnboardingDirector{
     const distance=aim?Math.round(near(aim,p)):0;
     const arrows='↑↗→↘↓↙←↖';
     const bearing=aim&&distance>2?arrows[(Math.round((Math.atan2(aim[0]-p[0],p[2]-aim[2])+h.s.yaw)*4/Math.PI)+16)%8]+' '+distance+' m':'';
-    this.coach.draw(q,i,line,bearing,light,mode,this.timer>=30||this.retry>=2?2:this.timer>=12?1:0);
+    this.coach.draw(q,i,line,bearing,light,mode,this.timer>=20||this.retry>=2?2:this.timer>=8?1:0);
   }
   primary(){
     if(!this.h.available()){this.fold();return}

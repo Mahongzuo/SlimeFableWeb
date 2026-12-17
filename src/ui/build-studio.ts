@@ -189,7 +189,7 @@ export function expansionPanel(life: LifeData, state:StudioUIState, zoom=1) {
   return '<div class="studio-expansion"><div class="studio-map"><div class="studio-map-caption"><b>家园全图</b><div><small>北 ↑</small><button type="button" data-map-zoom="out" aria-label="缩小地图" '+(zoom<=1?'disabled':'')+'>−</button><button type="button" data-map-zoom="in" aria-label="放大地图" '+(zoom>=4?'disabled':'')+'>＋</button></div></div>'+
     territoryMap(regions,state.player??[0,13],zoom)+
     '<div class="studio-map-key"><span>● 我的位置</span><span>■ 已有土地</span><span>＋ 可扩建</span><span>✓ 待确认</span></div></div>'+
-    '<div class="studio-order"><h3>'+(last?escapeStudioText(last.name):'选择相邻土地')+'</h3><p>'+(last?'与'+escapeStudioText(adjacent)+'接壤 · '+(last.max[0]-last.min[0])+' × '+(last.max[1]-last.min[1])+' m':'点地图上的加号，可连续选择相邻地块。')+'</p>'+
+    '<div class="studio-order"><div data-build-guide="land" data-reason="'+(!last?'pick':locked.length?'level':needs>0?'cost':'ready')+'" data-level="'+requiredLevel+'" data-missing="'+Math.max(0,needs)+'"></div><h3>'+(last?escapeStudioText(last.name):'选择相邻土地')+'</h3><p>'+(last?'与'+escapeStudioText(adjacent)+'接壤 · '+(last.max[0]-last.min[0])+' × '+(last.max[1]-last.min[1])+' m':'点地图上的加号，可连续选择相邻地块。')+'</p>'+
     '<label class="studio-field">新地布置<select data-studio-field="layout">'+layoutOpts+'</select></label>'+layoutPreview+
     (layout?'<small>整景 '+studioLayoutCost(layout,creative)+' 贝壳，放在最后选中的地块。</small>':'')+
     (home.sandboxFreeExpand&&!creative?'<button class="btn small" data-act="sandbox-expand" title="恢复养成模式的逐块定价">旧档免费扩地已开启 · 关闭</button>':'')+

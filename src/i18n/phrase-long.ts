@@ -53,6 +53,7 @@ addPhrases({
   '快捷菜单（V建造 / 8天气 / J史书 / B手账）': 'Quick menu (V build / 8 weather / J chronicle / B journal)',
   '普攻是折线电光斩。精准落雷与多目标电链，清场效率极高。': 'Basic attacks are jagged light cuts. Aimed bolts and chain arcs clear a crowd quickly.',
   '鼠标转动镜头（点击画面自动锁定视角，或按住中键拖动）。': 'Move the mouse to turn the camera (click to lock the view, or hold the middle button).',
+  '点击画面后移动鼠标转向，按住 Alt 显示光标，松开继续转向。也可按住中键拖动。': 'Click the scene and move the mouse to look. Hold Alt to show the cursor and release to look again. You can also drag with the middle button.',
   '影尖会移动；摊开或起跳前先跟上它，再校准最后一点距离。': 'The shadow tip moves. Catch up with it before you flatten or jump, then fix the last bit of distance.',
   '在亮窗下放慢并停住，等纸鸽跟上。它抵达后再去下一扇窗。': 'Slow and stop under a lit window until the paper pigeon catches up. Then go to the next window.',
   '在落点上空展开符文环，坠火穿过法阵，引爆五米内的地面。': 'A rune ring opens over the landing. Falling fire passes through it and bursts the ground within five meters.',

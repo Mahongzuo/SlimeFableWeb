@@ -479,7 +479,7 @@ export class Game {
       session:()=>({state:this.state,sport:this.sports.court?.sport,playing:this.sports.active,mode:this.oceanAdventure.mode,
         canDive:this.oceanAdventure.diveAvailable,seaSurface:this.oceanAdventure.atSeaSurface,
         flight:this.oceanAdventure.flight.motion?.phase,fish:this.oceanAdventure.angling.session?.phase??(this.oceanAdventure.angling.active?'aim':undefined),
-        building:this.builder.active,reading:this.life.dexOpen,pet:this.companions.visible,
+        building:this.builder.active,buildGuide:this.builder.active?this.buildUI.guideSlot:undefined,reading:this.life.dexOpen,pet:this.companions.visible,
         ally:this.slime.humanoid,manual:this.ui.immersive||this.ui.quickMenuOpen||this.forms.busy||this.duel.active}),
       help:()=>this.openGuide('journey'),focused:()=>!!this.focus||!!this.wild?.canAct,driving:()=>this.oceanAdventure.mode==='boat'&&(this.save.data.life.sailing?.run?.farthest??0)>0,racing:()=>this.sports.court?.sport==='swim',
       summoned:()=>!!this.wild?.pet,react:()=>this.builder.ranch.celebrate(),adopt:()=>this.companions.open('starter'),
@@ -621,7 +621,7 @@ export class Game {
     const spots=dailyLocations(daily,this.save.data.life.home?.expansions??[],this.slime.world);
     // On a new island only, put the first real daily piece on the route to the pavilion.
     // Existing daily placements, rewards and the following day's seed remain untouched.
-    if(!daily.spots.length&&!daily.shards.length&&this.journey.intro.current?.id==='welcome'&&!this.journey.j.marks.includes('learn/v1')){
+    if(!daily.spots.length&&!daily.shards.length&&['arrival','welcome'].includes(this.journey.intro.current?.id??'')&&!this.journey.j.marks.includes('learn/v1')){
       const first=spots.find(v=>v.id==='piece-1'),world=this.slime.world;
       for(const [x,z] of [[5.4,21],[5.1,23.6],[4.8,19.4]]){
         const y=world.support(x,z),ground=world.terrain(x,z);

@@ -118,6 +118,10 @@ body:has(#build-ui .studio-dock:not(.hidden)) #life-ui .coins{visibility:hidden}
   #build-ui .studio-map-open .studio-order p,#build-ui .studio-map-open .studio-order small{font-size:10px}
 }
 
+/* Keep neighbouring island names separate on the small, unzoomed chart. */
+@media(max-width:510px),(max-height:500px){
+  #build-ui .studio-map-port{font-size:9px;line-height:1.08;white-space:normal;text-align:center;width:max-content;max-width:19%;transform:translate(-50%,-28%)}
+}
 #build-ui:has(.house-workshop) .build-dock{display:none!important}
 #build-ui .house-workshop,.house-guide{background:#fcf6e7;color:#403a30;border:2px solid #68563d;border-radius:18px;box-shadow:0 10px 32px #23362a44;font:600 13px/1.45 var(--sans);padding:12px;pointer-events:auto}
 #build-ui .house-workshop{position:fixed;right:14px;top:16px;z-index:30;width:min(336px,44vw);max-height:calc(100dvh - 32px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;overflow:auto}

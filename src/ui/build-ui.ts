@@ -269,6 +269,10 @@ export class BuildUI {
     else this.renderHints();
   }
 
+  get guideSlot(){
+    return this.dock.querySelector<HTMLElement>('[data-build-guide]')??undefined;
+  }
+
   private renderHints() {
     const workshop = !!this.root.querySelector('.house-workshop');
     const visible = this.open && !this.shopOpen;
@@ -414,6 +418,7 @@ export class BuildUI {
           : this.tab === 'ground' ? (this.brushFamily==='paving'?'点地面铺设一块。':'在扩建地拖画，松手完成一笔。')
             : hasSelection?'拖动场景手柄，或输入数值调整。':'点素材后轻点地面摆放。双指移动、缩放视野。';
 
+    const guide=this.guideSlot?.firstElementChild;
     this.dock.innerHTML = `
       <div class="b-head">
         <div class="b-title">
@@ -421,6 +426,7 @@ export class BuildUI {
           <span class="chip" title="现有贝壳">${handIcon('shell', {size: 14})} ${life.coins}</span>
           <button class="studio-mode" data-studio="creative" aria-pressed="${!!studio.creative}" title="切换养成与免费创造">${studio.creative?'创造 · 免费':'养成 · Lv.'+home.level} ⇄</button>
         </div>
+        ${this.tab==='expand'||planet?'':'<div data-build-guide="tools"></div>'}
         <div class="b-tabs" aria-label="建造分类">${tabs}</div>
         <div class="b-actions">
           <button class="btn small primary" data-studio="house">${tx(L('自由建房','Design a home'))}</button>
@@ -439,6 +445,7 @@ export class BuildUI {
       ${bodyHtml}
       <div class="b-foot">${planet?escapeStudioText(planet.hint):footText}</div><output class="b-status"></output>
     `;
+    if(guide)this.guideSlot?.append(guide);
     const preview=this.dock.querySelector<HTMLCanvasElement>('[data-preview-layout]');
     if(preview)paintLayoutPreview(preview);
     const map=this.dock.querySelector('.studio-map-scroll');

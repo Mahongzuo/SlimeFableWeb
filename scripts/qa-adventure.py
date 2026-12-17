@@ -88,6 +88,12 @@ def run():
  tap('[data-action=claim]')
  p.wait_for_timeout(2100)
  shot('friend');stamp()
+ if case in ('arrival','walk'):
+  p.keyboard.down('w');wait("d.j.marks.includes('learn/move')");p.keyboard.up('w')
+  e('s.yaw+=.5');wait("d.j.marks.includes('learn/look')")
+  key('Space');wait("d.j.marks.includes('learn/jump')")
+  key('2');wait("d.j.marks.includes('learn/switch')")
+  key('e');tap('[data-route=welcome]')
  if case=='arrival':
   # Walk with W and real collisions. Only the camera yaw is steered by the test.
   def walk(x,z,r):
@@ -113,7 +119,7 @@ def run():
   tap('[data-invite=garden]');p.wait_for_timeout(2000)
   tap('[data-ad=go]');p.wait_for_timeout(1400)
   tap('.jr-tabs button:nth-child(3)');p.wait_for_timeout(1300)
-  tap('[data-lesson=welcome]');p.wait_for_timeout(1600)
+  tap('[data-lesson=arrival]');p.wait_for_timeout(1600)
   saveFilm()
  elif case=='start':
   tap('[data-ad=close]');wait('a.folded');tap('[data-ad=close]');wait('!a.folded')
@@ -127,9 +133,9 @@ def run():
   tap('[data-ad=go]')
   tap('[data-guide-toggle]');key('b');p.wait_for_timeout(450);assert e('a.hidden&&a.coach.root.hidden')
   key('b');tap('[data-guide-toggle]');key('b')
-  e("a.open('later')");shot('later');tap('[data-lesson=welcome]');stamp()
+  e("a.open('later')");shot('later');tap('[data-lesson=arrival]');stamp()
   load();p.wait_for_timeout(750);stamp()
-  assert e('!g.companions.visible&&a.current?.id==="welcome"&&g.save.data.life.home.ranch.animals.length===1')
+  assert e('!g.companions.visible&&a.current?.id==="arrival"&&g.save.data.life.home.ranch.animals.length===1')
  elif case=='walk':
   p.keyboard.down('w');p.wait_for_timeout(410);p.keyboard.up('w')
   e('s.yaw+=.5');p.wait_for_timeout(700);stamp();shot('shard')

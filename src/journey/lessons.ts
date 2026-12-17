@@ -55,12 +55,19 @@ export function suggest(j:JourneyState,q?:Lesson){
   return [...new Set([...(q?.next??[]).map(lesson),...list.filter(v=>v.trail===q?.trail),...list].filter(ready))].slice(0,3);
 }
 
+add('welcome','arrival','初到凝露岛','First steps',[
+ ['move','用 WASD 走几步。','Walk a few steps with WASD.','','move'],
+ ['look','移动鼠标，看看四周。','Move the mouse to look around.'],
+ ['jump','按空格跳起来。','Press Space to jump.','','jump'],
+ ['switch','按 1–6 切换到另一种属性。','Press 1–6 to switch elements.','','switch'],
+ ['spell','按 E 试放技能。','Press E to cast a skill.','','skill']
+],'走动、转向、跳跃、换属性，再试一个技能。完成后可去读信、种田或建造。','Walk, look around, jump, switch elements and cast a skill. Then read the letter, farm or build.','welcome','sow','yard');
 add('welcome','welcome','一封来自岛上的信','An island invitation',[
  ['move','用 WASD 或左摇杆走几步。','Walk a few steps with WASD or the stick.','','move'],
  ['look','移动鼠标或拖动画面，看看四周。','Move the mouse or drag to look around.'],
  ['shard','靠近金色碎片，自动拾取。','Walk up to the golden shard to collect it.','piece'],
  ['letter','到临水亭按 F 或点互动，取信。','Press F or tap at the pavilion to read the letter.','letter','interact']
-],'跟着伙伴或海鸥走。按住 Alt 可以点击按钮。绕过花坛，沿石径去亭子。','Follow your friend or gull around the flowers. Hold Alt for the cursor. Follow the stones to the pavilion.','basics','sow','beacon');
+],'跟着方向箭头靠近金色碎片。绕过花坛，沿石径去亭子读信。','Follow the arrow to a golden shard. Go around the flower bed and follow the stones to the pavilion.','basics','sow','beacon');
 add('school','basics','迈出第一步','Finding your feet',[
  ['move','WASD 或左摇杆移动，鼠标或拖屏转向。','Walk with WASD or the stick. Drag to turn.','','move'],
  ['jump','轻按空格或跳跃，越过小障碍。','Tap Space or Jump to hop.','','jump'],
@@ -126,7 +133,7 @@ add('garden','market','请街坊试吃','A tasting for everyone',[
  ['market','收获后在我的凝露港选风物集市，亲手建设并试吃。','Build the Market in My port and host a tasting.','site-market','book']
 ],'带回一种收成或料理，追踪标牌。建设后再互动，选择展品并试吃。','Bring one crop or meal. Track the sign and build. Interact again to pick an exhibit and host a tasting.','party');
 add('home','yard','我的第一座小院','My first courtyard',[
- ['expand','V 或建造 → 扩地，选择相邻的＋并确认报价。','Build (V) → Expand. Choose an adjacent + and confirm the price.','','build'],
+ ['expand','打开建造 → 扩地，点相邻的＋，核对报价后点「确认开垦并布置」。','Build → Expand. Choose an adjacent +, check the price and confirm the expansion.','','build'],
  ['place','在开阔处摆放一件物品。','Place a piece on open ground.','','build'],
  ['garden','选窗下菜园，在十米内摆齐田、花圃和茅屋。','Place a bed, flowers and a hut within 10 m.','','build']
 ],'打开建造灵感「窗下菜园」。红色预览时移开障碍，首块净地免费。已有地块可直接使用。','Pick Kitchen garden in Design ideas. Move red previews clear. The first empty plot is free. Existing land counts.','decor','trees','sow');
