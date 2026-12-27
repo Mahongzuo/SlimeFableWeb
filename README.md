@@ -4,7 +4,7 @@
 
 **[▶ 飞向星球 · 1:25](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/stars.mp4)**　　**[▶ 史莱姆号远航 · 1:08](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/islands.mp4)**　　**[▶ 造一栋小屋，种一畦番茄 · 1:01](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/home.mp4)**
 
-[![极光星的夜晚，火箭停靠在亮着暖灯的雪地小屋前](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/aurora.jpg)](docs/media/aurora.jpg)
+[![极光星的夜晚，火箭停靠在亮着暖灯的雪地小屋前](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/aurora.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/aurora.jpg)
 
 [开始试玩](#怎么开始玩)　·　[浏览高清原图](docs/media)　·　GitHub 备用下载　[星球](docs/media/stars.mp4) / [远航](docs/media/islands.mp4) / [建房](docs/media/home.mp4)
 
@@ -12,19 +12,19 @@
 
 | 柳岸钓台 · 和水獭一起等鱼 | 史莱姆号 · 海鸥伴航 |
 | :---: | :---: |
-| [![柳树下，史莱姆在木栈台上抛竿，水獭仰面浮在鱼漂旁](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/willow.jpg)](docs/media/willow.jpg) | [![浅蓝海湾里，海鸥贴着史莱姆号的白帆飞过](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/at-sea.jpg)](docs/media/at-sea.jpg) |
+| [![柳树下，史莱姆在木栈台上抛竿，水獭仰面浮在鱼漂旁](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/willow.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/willow.jpg) | [![浅蓝海湾里，海鸥贴着史莱姆号的白帆飞过](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/at-sea.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/at-sea.jpg) |
 | **悬崖城堡岛 · 红顶城堡与帆影** | **四津岛 · 金色穹顶与高塔** |
-| [![史莱姆号驶过悬崖城堡岛，城堡倒映在海面上](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/castle.jpg)](docs/media/castle.jpg) | [![越过四津岛的拱门、穹顶与山间高塔](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/harbors.jpg)](docs/media/harbors.jpg) |
+| [![史莱姆号驶过悬崖城堡岛，城堡倒映在海面上](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/castle.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/castle.jpg) | [![越过四津岛的拱门、穹顶与山间高塔](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/harbors.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/harbors.jpg) |
 | **水晶宫岛 · 雪山下的玻璃长廊** | **潜入海底 · 水母与珊瑚礁** |
-| [![隔着碧色海水望向雪山下的水晶宫和花园](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/crystal.jpg)](docs/media/crystal.jpg) | [![发光的水母和条纹小鱼游过珊瑚礁](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/reef.jpg)](docs/media/reef.jpg) |
+| [![隔着碧色海水望向雪山下的水晶宫和花园](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/crystal.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/crystal.jpg) | [![发光的水母和条纹小鱼游过珊瑚礁](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/reef.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/reef.jpg) |
 
 ## 火箭升空以后
 
 | 凝露港 · 海岸在脚下变小 | 梦露星 · 粉色星环 |
 | :---: | :---: |
-| [![火箭从海岸起飞，身后留下白色尾迹](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/launch.jpg)](docs/media/launch.jpg) | [![粉蓝色的星环环绕着开满花树的梦露星](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/dream.jpg)](docs/media/dream.jpg) |
+| [![火箭从海岸起飞，身后留下白色尾迹](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/launch.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/launch.jpg) | [![粉蓝色的星环环绕着开满花树的梦露星](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/dream.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/dream.jpg) |
 | **镇星 · 金色环带** | **星菇星 · 极光下的蘑菇林** |
-| [![从太空俯瞰镇星的金色地表与宽阔星环](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/rings.jpg)](docs/media/rings.jpg) | [![巨大的蓝紫色蘑菇在极光下发亮](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/mushrooms.jpg)](docs/media/mushrooms.jpg) |
+| [![从太空俯瞰镇星的金色地表与宽阔星环](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/rings.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/rings.jpg) | [![巨大的蓝紫色蘑菇在极光下发亮](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/mushrooms.jpg)](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/mushrooms.jpg) |
 
 这是 UE 原项目 SlimeFable 的 Web 版。你可以在海边盖房、种菜，驾船或开水上飞机探访外岛，也可以翻开世界地图册，探索五卷 40 个地区。
 
