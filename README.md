@@ -1,24 +1,32 @@
 # 史莱姆寓言 · Web 版（SlimeFable Web）
 
-在江南水乡 **凝露港**，做一只会摊开、跳跃和滑翔的史莱姆。沿着花径去找橘猫，在海边盖间小屋，或是穿过广场上的六扇时光门，走进「历史上的今天」。
+在凝露港，做一只会远行的史莱姆。清早和水獭在柳岸等鱼咬钩，午后驾驶史莱姆号追着海鸥出海。等天黑了，乘火箭去极光星，看看雪地小屋里亮起的灯。
 
-**[▶ 一只史莱姆的旅程 · 1:10](https://github.com/Mahongzuo/SlimeFableWeb/raw/refs/heads/main/docs/media/voyage.mp4)**　·　**[▶ 造一栋小屋，种一畦番茄 · 1:01](https://github.com/Mahongzuo/SlimeFableWeb/raw/refs/heads/main/docs/media/home.mp4)**　·　[开始试玩](#怎么开始玩)
+**[▶ 飞向星球 · 1:25](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/stars.mp4)**　　**[▶ 史莱姆号远航 · 1:08](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/islands.mp4)**　　**[▶ 造一栋小屋，种一畦番茄 · 1:01](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/home.mp4)**
 
-![凝露港的花径上，橘猫低头蹭了蹭蓝色史莱姆](docs/media/harbor-cat.jpg)
+[![极光星的夜晚，火箭停靠在亮着暖灯的雪地小屋前](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/aurora.jpg)](docs/media/aurora.jpg)
 
-## 游戏实景
+[开始试玩](#怎么开始玩)　·　[浏览高清原图](docs/media)　·　GitHub 备用下载　[星球](docs/media/stars.mp4) / [远航](docs/media/islands.mp4) / [建房](docs/media/home.mp4)
 
-| 足球场 · 进球时看台上摇起了小旗 | 篮球场 · 史莱姆跃过海浪投篮 |
+## 从凝露港到外海
+
+| 柳岸钓台 · 和水獭一起等鱼 | 史莱姆号 · 海鸥伴航 |
 | :---: | :---: |
-| [![小动物散坐在足球看台上挥旗欢呼](docs/media/football.jpg)](docs/media/football.jpg) | [![篮球场长椅后的海岛投篮壁画](docs/media/basketball.jpg)](docs/media/basketball.jpg) |
-| **凝露港 · 风车下的花田** | **外岛 · 驾水上飞机掠过海湾** |
-| [![风车公园的花田与小径](docs/media/windmill.jpg)](docs/media/windmill.jpg) | [![水上飞机飞向远处的海岛](docs/media/seaplane.jpg)](docs/media/seaplane.jpg) |
-| **历史故事 · 齐白石的案头** | **每日塔防 · 京广高铁行李转运** |
-| [![史莱姆在笔墨和印章间探索画稿](docs/media/brush.jpg)](docs/media/brush.jpg) | [![俯瞰车站前的塔防路线和布阵位置](docs/media/defense.jpg)](docs/media/defense.jpg) |
+| [![柳树下，史莱姆在木栈台上抛竿，水獭仰面浮在鱼漂旁](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/willow.jpg)](docs/media/willow.jpg) | [![浅蓝海湾里，海鸥贴着史莱姆号的白帆飞过](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/at-sea.jpg)](docs/media/at-sea.jpg) |
+| **悬崖城堡岛 · 红顶城堡与帆影** | **四津岛 · 金色穹顶与高塔** |
+| [![史莱姆号驶过悬崖城堡岛，城堡倒映在海面上](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/castle.jpg)](docs/media/castle.jpg) | [![越过四津岛的拱门、穹顶与山间高塔](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/harbors.jpg)](docs/media/harbors.jpg) |
+| **水晶宫岛 · 雪山下的玻璃长廊** | **潜入海底 · 水母与珊瑚礁** |
+| [![隔着碧色海水望向雪山下的水晶宫和花园](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/crystal.jpg)](docs/media/crystal.jpg) | [![发光的水母和条纹小鱼游过珊瑚礁](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/reef.jpg)](docs/media/reef.jpg) |
 
-两段视频均为 720p MP4，可直接下载。旅程篇录制于运动公园更新前，第一排截图展示了新看台和壁画。
+## 火箭升空以后
 
-这是 UE 原项目 SlimeFable 的 Web 版。除了家园生活和每日挑战，还可以造船出海，或翻开世界地图册，探索五卷 40 个地区。
+| 凝露港 · 海岸在脚下变小 | 梦露星 · 粉色星环 |
+| :---: | :---: |
+| [![火箭从海岸起飞，身后留下白色尾迹](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/launch.jpg)](docs/media/launch.jpg) | [![粉蓝色的星环环绕着开满花树的梦露星](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/dream.jpg)](docs/media/dream.jpg) |
+| **镇星 · 金色环带** | **星菇星 · 极光下的蘑菇林** |
+| [![从太空俯瞰镇星的金色地表与宽阔星环](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/rings.jpg)](docs/media/rings.jpg) | [![巨大的蓝紫色蘑菇在极光下发亮](https://cdn.jsdelivr.net/gh/Mahongzuo/SlimeFableWeb@16898472c146f5a36ab019d5f941f2f7fc2b32f8/docs/media/mushrooms.jpg)](docs/media/mushrooms.jpg) |
+
+这是 UE 原项目 SlimeFable 的 Web 版。你可以在海边盖房、种菜，驾船或开水上飞机探访外岛，也可以翻开世界地图册，探索五卷 40 个地区。
 
 [项目进度与试玩入口](docs/progress.md) · [会话检查点](docs/session/active.md) · [全年关卡总表](docs/level-catalog.json) · [12 月 12 日更新说明](docs/releases/2026-12-12.md)
 
