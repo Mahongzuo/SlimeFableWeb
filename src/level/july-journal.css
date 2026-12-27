@@ -1,0 +1,28 @@
+/* Use the harbor's paper stock, ink, decorative binding and seals. */
+body.july-play .jan-chapter footer button:last-child,
+body.july-play #jan-defense .jd-tools button.opportunity,
+body.july-play #jan-defense [data-action].opportunity{
+  color:#fff9df!important;background:var(--journal-sea)!important;
+  border:2px solid #e7c188!important;box-shadow:var(--journal-lift)!important;
+}
+body.july-play .jan-chapter footer button{min-height:42px;padding:5px 15px;font-family:var(--journal-title);font-weight:700}
+body.july-play .jan-chapter aside{max-width:min(420px,94vw);bottom:75px;pointer-events:none}
+body.july-play .jan-chapter header>div{max-width:54vw}
+body.july-play .jan-chapter header{gap:6px}
+body.july-play .jan-chapter [data-pause]{margin-left:auto}
+body.july-play .jan-chapter button.dec-point{touch-action:manipulation;z-index:6}
+body.july-play #jan-defense .jd-tools button[data-suggest]:disabled{opacity:.55}
+body.july-play #match-lab .ml-cell[data-demo]:before{font-size:clamp(13px,2.1vh,22px)}
+@media(max-width:650px){
+ body.july-play .jan-chapter aside{left:3vw;bottom:66px;font-size:13px}
+ body.july-play.january-journal .jan-chapter footer{left:3vw;right:3vw;max-width:94vw;width:auto;bottom:11px;gap:6px;justify-content:center}
+ body.july-play .jan-chapter footer button{padding:5px 10px}
+ body.july-play .jan-chapter header>div{max-width:48vw}
+ body.july-play .jan-chapter header h1{line-height:1.25}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.july-play .jan-chapter aside{left:8px;bottom:9px;max-width:45vw;font-size:12px;padding:6px 12px}
+ body.july-play .jan-chapter aside b{font-size:14px}
+ body.july-play .jan-chapter footer{left:auto;right:8px;bottom:10px}
+ body.july-play .jan-chapter footer button{font-size:13px;padding:4px 9px}
+}

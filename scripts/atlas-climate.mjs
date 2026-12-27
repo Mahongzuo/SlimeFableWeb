@@ -1,4 +1,4 @@
-import {atlasGrass,atlasTurf} from './atlas-meadow.mjs';
+import {atlasGrass,atlasTurf,touchVertex,touchFragment} from './atlas-meadow.mjs';
 import {atmosphereWeather} from '../src/world/weather/air.mjs';
 // Kept outside the five read-only snapshots. G is shared by all shader variants.
 const field = `
@@ -86,8 +86,9 @@ export function adaptClimate(name,source,replace) {
       patch('uNight: {value:0}',`uNight: {value:0},
         uSkyTier:{value:1},uFront:{value:new THREE.Vector4(1,0,0,0)}, uWeather:{value:new THREE.Vector4()},
         uBreeze:{value:new THREE.Vector4()}, uAtlasGrid:{value:new THREE.Vector4(1,0,1e7,1e7)},
+        uTouchWindow:{value:new THREE.Vector4(0,0,0,0)},uTouchMap:{value:null},
         uAtlasField:{value:null},uOldSun:{value:null},uSunBlend:{value:1}`);
-      patch('uNight:G.uNight','uSkyTier:G.uSkyTier,uFront:G.uFront,uWeather:G.uWeather,uAtlasField:G.uAtlasField,uAtlasGrid:G.uAtlasGrid,uBreeze:G.uBreeze,uOldSun:G.uOldSun,uSunBlend:G.uSunBlend,uNight:G.uNight');
+      patch('uNight:G.uNight','uTouchWindow:G.uTouchWindow,uTouchMap:G.uTouchMap,uSkyTier:G.uSkyTier,uFront:G.uFront,uWeather:G.uWeather,uAtlasField:G.uAtlasField,uAtlasGrid:G.uAtlasGrid,uBreeze:G.uBreeze,uOldSun:G.uOldSun,uSunBlend:G.uSunBlend,uNight:G.uNight');
       break;
     case 'terrain.js':
       // Two rotating targets. Reuse the previous occlusion while fading to the new one.
@@ -180,12 +181,20 @@ float snowReceiver=0.;
       patch('uniform vec4 uLod;',`uniform vec4 uLod;
 #ifdef ATLAS_LEAF
 uniform vec4 uBreeze;
+${touchVertex}
 varying vec3 vPlant;
 #endif`);
       patch('float wind = vMat.w;',`float wind = vMat.w;
 #ifdef ATLAS_LEAF
   float code=floor(iTint.w+.5);
   vPlant=vec3(floor(code/65536.),mod(floor(code/256.),256.)/255.,mod(code,256.)/255.);
+  vec2 bend=plantBend(iPos.xz);
+  float softPlant=step(4.5,vPlant.x);
+  float freeTip=clamp(vObj.y,.0,1.)*min(1.,wind*3.);
+  float flexible=1.-.86*vPlant.z;
+  p.xz+=bend*freeTip*mix(.13,.48,softPlant)*flexible;
+  p.y-=softPlant*min(.52,max(0.,p.y-iPos.y))*.74*flattenPlant()*flexible*freeTip;
+  wind*=flexible;
   float gustPower=uBreeze.w*(1.-smoothstep(.3,4.5,distance(iPos.xz,uBreeze.yz)));
   p.xz+=vec2(.84,.54)*gustPower*wind*min(1.4,.23*max(0.,vObj.y));
   wind*=.64+1.2*uBreeze.x+2.*gustPower;
@@ -199,7 +208,7 @@ bool leafGone(vec2 uv){
   return uFront.x>2.5 && vPlant.x<2.5 && fract(sin(dot(floor(uv*70.),vec2(31.,71.)))*429.14)>.22;
 }
 `;
-      patch('uniform sampler2D uLeaf;',thinning+'uniform sampler2D uLeaf;');
+      patch('uniform sampler2D uLeaf;',touchFragment+thinning+'uniform sampler2D uLeaf;');
       patch('float ign(vec2 p)', 'uniform vec4 uFront;'+thinning+'float ign(vec2 p)');
       patch('if (alpha < 0.02)', 'if (leafGone(vUv)||alpha < 0.02)');
       patch('&& texture(uLeaf, vUv).a < 0.42','&& (leafGone(vUv)||texture(uLeaf, vUv).a < 0.42)');
@@ -214,6 +223,7 @@ bool leafGone(vec2 uv){
   }
   col=mix(col,col*.07+vec3(.015,.01,.006),smoothstep(0.,.73,vPlant.y));
   col=mix(col,vec3(.5,.76,.95)*(.25+uSunColor*.22),smoothstep(0.,.87,vPlant.z));
+  if(id!=\${M.BARK})col=plantLight(col,vW,min(1.,vMat.w*2.));
   gl_FragColor = vec4(applyFog(col, vW), alpha);`);
       break;
     }

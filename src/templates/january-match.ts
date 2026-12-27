@@ -11,7 +11,7 @@ import {buildSeptemberMatches} from './september-match';
 import {buildNovemberMatches} from './november-match';
 import {buildDecemberMatches} from './december-match';
 export type JanuaryBoardTheme = 'titan' | 'press' | 'stage' | 'aurora' | 'print' | 'coast' | 'music' | 'craft';
-export type JanuaryMatchMechanic = 'clear' | 'press';
+export type JanuaryMatchMechanic = 'clear' | 'press' | 'sink' | 'queue' | 'mirror';
 interface Tableau {
   mask: string[];
   targets: number[];
@@ -286,6 +286,27 @@ export const januaryMatches: Readonly<Record<string, JanuaryMatch | undefined>> 
   }),
 };
 
+// Each cargo chute has three open supports. Stage two unlocks both stays.
+for(const day of ['0114','0120','0125']){
+  const config=januaryMatches[day]!;
+  config.mechanic='sink';config.rules='先消除五角舱下方的支撑。中段解开两个金框，末段先横移舱体对准底部箭头再消下方。';
+  config.tableaux=config.tableaux.map((t,i)=>i===1?t:{
+    mask:t.mask.map((r,y)=>y>=4?'........':r),targets:[i===0?58:61]
+  }) as JanuaryMatch['tableaux'];
+}
+for(const day of ['0111','0113','0121']){
+  const config=januaryMatches[day]!;
+  config.mechanic='queue';config.rules='消除编号 1 所在的格。若先碰到 2，两格会交换次序。按当前编号清空队列。';
+  config.tableaux=[T_FAN[1],T_WINGS[1],T_WINGS[2]];
+}
+for(const day of ['0116','0117','0129']){
+  const config=januaryMatches[day]!;
+  config.mechanic='mirror';config.rules='双翼各有一格。横消穿过任一格会同时照亮镜像格，纵消只点亮一侧。';
+  config.tableaux=[T_WINGS[1],T_FAN[1],{...T_WINGS[2],targets:[25,30]}];
+}
+export function cargo(day:string,stage:number){
+  return day==='0101'||(januaryMatches[day]?.mechanic==='sink'&&stage!==1);
+}
 export function isPressMatch(config: JanuaryMatch | undefined) {
   return !!config && (config.mechanic === 'press' || config.theme === 'press');
 }

@@ -1,0 +1,117 @@
+/* Use the harbour's shared stationery. Keep the coloured play surfaces and
+   the illustrated action buttons, including their touch hit areas. */
+body.april-journal.december-play main:is(#atlas-ui,#ability-ui,#match-lab,#jan-defense,.js-course,#january-rpg)
+ :is(header>div:not(.ml-actions),aside,.atlas-card,.atlas-message,.atlas-status,.jr-status,.jd-panel,.jd-readout,.ml-console,.ml-guide,article,section:not(.ml-grid),output,.ml-top){
+ --journal-ink:#422f24;
+ background:var(--journal-sheet);border:var(--journal-rule);border-radius:6px 13px 9px 7px;
+ color:var(--journal-ink);text-shadow:none;box-shadow:var(--journal-lift),inset 0 0 0 3px #fff9e890,inset 0 0 0 4px #97603133
+}
+body.april-journal.december-play main:is(#atlas-ui,#ability-ui,#match-lab,#jan-defense,.js-course,#january-rpg)
+ :is(header,aside,.atlas-card,.jd-panel,article,section) :is(h1,h2,p,small,strong,b:not(.sk-ico),.jd-tip){
+ color:var(--journal-ink);text-shadow:none
+}
+body.april-journal.december-play main:is(#atlas-ui,#ability-ui,#match-lab,#jan-defense,.js-course,#january-rpg) :is(h1,h2,strong,aside b){
+ font-family:var(--journal-title);letter-spacing:.02em
+}
+body.april-journal.december-play main:is(#atlas-ui,#ability-ui,#match-lab,#jan-defense,.js-course,#january-rpg)
+ :is(header,aside,.atlas-card,.jd-panel,article,section) :is(small,.jd-tip,aside strong){color:var(--journal-sea);letter-spacing:.02em}
+body.april-journal.december-play main:is(#atlas-ui,#ability-ui,#match-lab,#jan-defense,.js-course,#january-rpg) header>div:first-child{
+ position:relative;padding:7px 15px 7px 34px;box-sizing:border-box;min-width:0;margin-right:auto
+}
+body.april-journal main header>div:first-child:before{
+ content:"";position:absolute;pointer-events:none;top:-8px;left:-10px;width:52px;height:70px;
+ background:url('/journal-art/decor.webp') 0 0/200% 200% no-repeat;transform:rotate(-10deg)
+}
+body.april-journal.december-play main:is(#atlas-ui,#ability-ui,#match-lab,#jan-defense,.js-course,#january-rpg) h1{
+ font-size:clamp(16px,2vw,24px);margin:0;line-height:1.22
+}
+body.april-journal.december-play main:is(#atlas-ui,#ability-ui,#match-lab,#jan-defense,.js-course,#january-rpg) :is(button:not(.mist-action,.ml-cell,[data-pad]),summary,a,select),body.april-journal .mode-keepsake button{
+ background:var(--journal-sheet);color:var(--journal-ink);border:var(--journal-rule);box-shadow:var(--journal-lift);border-radius:6px 9px 7px 5px;
+ font-family:var(--journal-title);font-weight:700;pointer-events:auto;flex-shrink:0
+}
+body.april-journal.december-play main:is(#atlas-ui,#ability-ui,#match-lab,#jan-defense,.js-course,#january-rpg)
+ :is(button[aria-pressed=true],button[data-action]:not(.mist-action),button[data-plan],button[data-start],button[data-match-keep],.atlas-actions button:first-child,button[data-do=start]){
+ background:#bae1c7;color:#134c42;border-color:#497961aa;box-shadow:inset 0 -2px #49796130
+}
+body.april-journal main button:not(:disabled):focus-visible{outline:3px solid #d57732}
+body.april-journal main .mist-action.april-next{filter:drop-shadow(0 0 6px #ffd06a);outline:3px solid #ffa82f;outline-offset:2px;border-radius:50%}
+body.april-journal.december-play main:is(#ability-ui,.js-course,#january-rpg) button.dec-point{
+ z-index:2;pointer-events:auto;touch-action:manipulation;background:none;border:0;padding:0;box-shadow:none;cursor:pointer
+}
+body.april-journal.december-play main:is(#ability-ui,.js-course,#january-rpg) button.dec-point b{padding:6px 13px}
+body.april-journal main .dec-point b{background:var(--journal-sheet);border:1px dashed #ac5f31;color:#7e3822;white-space:nowrap}
+body.april-journal main .dec-point.lit b{background:#ffdf89;color:#392d19}
+body.april-journal main .dec-point i{background:#785543;box-shadow:0 0 0 2px #fff0c9}
+body.april-journal main .dec-point span{background:#e7ae26}
+body.april-journal #atlas-ui .atlas-status{top:104px;right:3%}
+body.april-journal #atlas-ui .atlas-message{top:28%}
+body.april-journal #atlas-ui header{gap:8px}
+body.april-journal #atlas-ui nav{background:var(--journal-sheet);color:var(--journal-ink)}
+body.april-journal #jan-defense .jd-tools,body.april-journal #jan-defense .jd-tip,
+body.april-journal #match-lab :is(.ml-message,.ml-instrument,.ml-status){background:none;box-shadow:none;border:none}
+body.april-journal #jan-defense [data-plan]{flex:1.2;white-space:nowrap}
+body.april-journal #jan-defense .jd-tools{flex-wrap:nowrap}
+body.april-journal #jan-defense [data-pad].nearby{outline:3px solid #ffbd45;box-shadow:0 0 0 5px #673c2a80}
+body.april-journal #match-lab .ml-moves{color:var(--journal-sea);background:#d7ead7}
+body.april-journal #match-lab .ml-cell[data-demo]:after{
+ content:attr(data-demo);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ background:#fff1bf;color:#793b24;border:2px solid #aa512c;border-radius:50%;width:1.35em;line-height:1.35em;font:bold 16px/1.35 Georgia;z-index:4
+}
+body.april-journal #match-lab .ml-cell[data-demo]{outline:2px dashed #fff0a0;outline-offset:-3px}
+body.april-journal #match-lab .ml-cell.dec-contact{outline:3px solid #ffca49}
+body.april-journal #match-lab .ml-cell.dec-swap{outline:3px solid #68efcc}
+body.april-journal.december-play #match-lab .ml-top,body.april-journal.december-play #january-rpg header{background:none;box-shadow:none;border:0;padding:0;gap:6px}
+body.april-journal #match-lab .ml-actions{gap:5px}
+body.april-journal #match-lab .ml-caption h2{font-size:clamp(18px,2.2vw,30px)}
+body.april-journal .js-course header{gap:5px}
+body.april-journal #gate-help .gh-current{border-left:3px solid var(--journal-sea);background:#d1e7d580}
+body.april-journal #gate-help h3{color:var(--journal-sea)}
+body.april-journal .mode-keepsake article{background:transparent;color:var(--journal-ink)}
+body.april-journal.december-play #match-lab header.ml-top{
+ background:none!important;box-shadow:none!important;border:none!important;top:12px;align-items:start
+}
+@media(min-width:760px){
+ body.april-journal.december-play #match-lab .ml-console{width:min(42vw,calc(100dvh - 295px),510px);top:54%}
+ body.april-journal.december-play #match-lab header.ml-top{display:flex;justify-content:space-between}
+ body.april-journal.december-play #match-lab header.ml-top>div:first-child{max-width:47%;flex-shrink:1}
+ body.april-journal.december-play #match-lab header.ml-top h1{font-size:clamp(15px,1.7vw,22px);white-space:normal;overflow-wrap:anywhere}
+ body.april-journal.december-play #match-lab .ml-actions{max-width:51%;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+ body.april-journal.december-play #match-lab .ml-actions button{padding:5px 7px;font-size:13px}
+}
+@media(max-width:759px){
+ body.april-journal.december-play #match-lab header.ml-top{display:flex;flex-flow:column;gap:5px;top:auto}
+ body.april-journal.december-play #match-lab header.ml-top>div:first-child{display:block;width:100%;padding-left:23px}
+ body.april-journal.december-play #match-lab .ml-top .ml-actions{display:flex;max-width:100%;flex-wrap:nowrap}
+ body.april-journal.december-play #match-lab .ml-top .ml-actions button{font-size:11px!important;padding:5px!important}
+ body.april-journal.december-play #match-lab .ml-caption{bottom:auto;padding:6px 9px;width:53vw}
+ body.april-journal.december-play #match-lab .ml-caption p{font-size:11px}
+ body.april-journal.december-play #match-lab .ml-caption h2{font-size:14px}
+}
+@media(max-height:575px) and (orientation:landscape){
+ body.april-journal.december-play #match-lab header.ml-top{display:flex;flex-direction:column;width:46vw;gap:6px}
+ body.april-journal.december-play #match-lab .ml-top .ml-actions{max-width:100%;flex-wrap:wrap}
+ body.april-journal.december-play #match-lab .ml-console{top:50%;bottom:auto;transform:translateY(-50%);width:min(41vw,calc(100dvh - 185px));padding:7px}
+ body.april-journal.december-play #match-lab .ml-caption{position:absolute;bottom:2%;width:43vw}
+}
+@media(max-width:760px),(max-height:510px){
+ body.april-journal.december-play main:is(#atlas-ui,#ability-ui,#match-lab,#jan-defense,.js-course,#january-rpg) header>div:first-child{padding:5px 7px 5px 20px}
+ body.april-journal main header>div:first-child:before{width:31px;height:42px;top:-3px;left:-5px}
+ body.april-journal.december-play main:is(#atlas-ui,#ability-ui,#match-lab,#jan-defense,.js-course,#january-rpg) h1{font-size:14px;line-height:1.23;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ body.april-journal main header button:not(.mist-action),body.april-journal main header summary{font-size:12px!important;padding:5px 7px!important}
+ body.april-journal main header small{font-size:10px!important}
+ body.april-journal #atlas-ui .atlas-status{top:83px;max-width:95%;font-size:12px}
+ body.april-journal #jan-defense .jd-tools button{white-space:normal;padding:4px!important;font-size:11px!important}
+ body.april-journal #jan-defense .jd-readout{top:80px}
+ body.april-journal #match-lab .ml-actions{flex-wrap:wrap;justify-content:flex-end;max-width:44%;gap:3px}
+ body.april-journal #ability-ui:has(.ab-tools) aside{top:85px;bottom:auto;height:fit-content;left:12px;max-width:calc(100vw - 24px);padding:6px 12px}
+ body.april-journal #ability-ui aside p{font-size:13px}
+ body.april-journal #january-rpg header{max-width:96vw}
+}
+@media(max-height:480px){
+ body.april-journal #jan-defense .jd-panel{max-width:94vw;padding:4px 10px}
+ body.april-journal #jan-defense .jd-panel h2{display:none}
+ body.april-journal #jan-defense .jd-panel[data-phase=finale] h2{display:block}
+ body.april-journal #jan-defense .jd-readout{top:55px}
+ body.april-journal #atlas-ui .atlas-status{top:54px}
+ body.april-journal #ability-ui:has(.ab-tools) aside{top:auto;bottom:8px;left:88px;max-width:38%}
+}

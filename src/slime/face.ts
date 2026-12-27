@@ -24,9 +24,22 @@ const poses:Record<Mood,Partial<Pose>>={
   Wicked:{eyeOpen:1,eyeArc:.20,wink:.98,mouthWidth:.14,mouthOpen:.16,smile:.075,doubleSmile:1,blush:.73},
   Surprised:{eyeOpen:1.28,eyeWidth:1.13,gazeY:.05,mouthWidth:.080,mouthOpen:.87,smile:0,blush:.6},
 };
+const reactions=['Focus','Spit','Surprised','Sleep'] as const;
 const keys=Object.keys(neutral) as (keyof Pose)[];
 
 export class FaceDirector {
+  // Separate chibi accents leave the glass face's existing poses intact.
+  readonly action=[0,0,0,0];
+  readonly reaction=[0,0,0,0];
+  skill(slot:'E'|'R'|'Q'){
+    this.strike(slot==='Q'?3:slot==='R'?1:0,slot==='Q'?.72:.48);
+  }
+  private accent=-1;
+  private accentTime=0;
+  strike(step:number,duration:number){
+    this.accent=step;
+    this.accentTime=Math.max(.39,duration);
+  }
   mood:Mood='Idle';
   pose={...neutral};
   blink=0;
@@ -40,7 +53,7 @@ export class FaceDirector {
     if(this.remaining>0 && priority<this.priority)return;
     this.mood=mood;this.remaining=duration;this.priority=priority;
   }
-  update(dt:number,velocity:Vec,grounded:boolean,aiming:boolean,attacking:boolean,gliding=false){
+  update(dt:number,velocity:Vec,grounded:boolean,aiming:boolean,attacking:boolean,gliding=false,charging=false){
     this.remaining-=dt;
     const moving=Math.hypot(velocity[0],velocity[2])>.4;
     this.still=grounded&&!moving&&!aiming&&!attacking?this.still+dt:0;
@@ -49,7 +62,16 @@ export class FaceDirector {
       this.mood=attacking?'Attack':aiming?'Focus':!grounded?(gliding?'Glide':'Jump'):
         moving?'Move':this.still>=10?'Sleep':'Idle';
     }
+    this.accentTime-=dt;
+    if(this.mood==='Hurt'||this.priority>65)this.accentTime=0;
+    const active=this.accentTime>0?this.accent:-1;
+    for(let i=0;i<4;i++){
+      const on=active===i;
+      this.action[i]=mix(this.action[i],on?1:0,-Math.expm1(-dt*(on?28:active>=0?24:16)));
+    }
     const target=poses[this.mood],blend=-Math.expm1(-dt*16);
+    const reaction=charging&&this.priority<=52?'Focus':this.mood;
+    for(let i=0;i<4;i++)this.reaction[i]=mix(this.reaction[i],active<0&&reaction===reactions[i]?1:0,blend);
     for(const key of keys)this.pose[key]=mix(this.pose[key],target[key]??neutral[key],blend);
     this.blinkIn-=dt;
     if(this.blinkIn<=0){this.blinkAge=0;this.blinkIn=2.6+Math.random()*2.8;}
@@ -57,6 +79,7 @@ export class FaceDirector {
     this.blink=this.blinkAge<.16?Math.sin(this.blinkAge/.16*Math.PI)**2:0;
   }
   reset(){
+    this.accentTime=0;this.action.fill(0);this.reaction.fill(0);
     this.mood='Idle';Object.assign(this.pose,neutral);this.remaining=0;this.priority=0;
     this.still=0;this.blink=0;this.blinkIn=3;this.blinkAge=1;
   }

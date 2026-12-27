@@ -148,7 +148,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0), functools.partial(Quiet,di
     base=f'http://127.0.0.1:{server.server_port}'
     context,p,errors=start(browser,base)
     total=p.evaluate('e.snapshot.length')
-    assert total==(24 if args.pilot else 200), total
+    assert total==(24 if args.pilot else 216), total
     assert p.evaluate("g.save.data.life.dex['fish-carp'].n") == 3
     if not args.pilot:
         obstacles(p)

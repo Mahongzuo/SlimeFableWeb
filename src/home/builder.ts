@@ -1,3 +1,5 @@
+import {nearby} from '../audio/close-wildlife';
+import {activeAnimal,field} from './ecology/seasons';
 import {report as reportLesson} from '../journey/signals';
 import {fairy,type FairyCue} from '../audio/fairy';
 import {souvenir} from './islands/glass/holiday/craft';
@@ -10,20 +12,27 @@ import {changeShells} from '../life/shell-wallet';
 import {bindStudioPointer} from './studio/pointer';
 import {connectedSelection,landQuote,lockedLayoutItems,toggleParcel} from './studio/land';
 import {createStudioLayout,STUDIO_LAYOUTS} from './studio/layouts';
+import {LivingHomes,type LivingSite} from './houses/living';
 import {Workshop} from './houses/workshop';
 import {houseVisual} from './houses/visual';
-import {houseId,type HouseInstance} from './houses/design';
+import {BuildEffects} from './studio/build-effects';
+import {YardPanel,eligibleStroke,say,scatter,exportYard,readYard,transformPoint} from './studio/yard-kit';
+import {houseId,validFoundation,price as housePrice,type HouseInstance} from './houses/design';
 import {L as houseL,tx as houseTx} from '../i18n/locale';
 import {editModel} from './studio/model-catalog';
+import {fieldAt,sourceObject} from './studio/model-collision';
+import {resolveCabinLayout} from '../world/linqi/studio/cabin-layout.js';
 import {createStudioVisual,updateStudioVisual,studioItemId,studioCapabilities,studioDimensionLimits,propDimensions} from './studio/models';
-import {makeStroke,moveFencePoint,studioStrokeAt,STUDIO_BRUSHES,type StudioStroke,type BrushPoint} from './studio/terrain';
+import {fenceType,pathType,gates,platformCells,yardCharge,yardItem} from './studio/courtyard';
+import {makeStroke,moveFencePoint,studioStrokeAt,ALL_BRUSHES as STUDIO_BRUSHES,type StudioStroke,type BrushPoint} from './studio/terrain';
 import {BuildHistory} from './build-history';
+import {crossesWater,hitsTrunk,nativeTrunks,type Trunk} from './build-clearance';
 import {groundTile} from './jiangnan';
 import {AnimalNavigation,GroundAnimalSpace,facingStep,groundAnimalBody} from './animal-navigation';
 import {updateGrassExclusions, type GrassExcludeBox} from './foliage/grass-ism';
 import {nativeLane, quayPavilion} from './layout';
 import {allOrchardTrees,TREE_SPECIES} from '../life/orchard';
-import {isInsideHomeTerritory} from '../world/expansion';
+import {slotForTile,isInsideHomeTerritory} from '../world/expansion';
 import type {GroundFinish} from '../life/state';
 import {isInPlazaNoBuild} from './build-catalog';
 export type BuildTool = 'place' | 'move' | GroundFinish;
@@ -36,11 +45,13 @@ import {BUILTIN_VOXEL_BLUEPRINTS, VOXEL_ITEMS} from './voxel-catalog';
 import {travelPose} from './ranch-models';
 import {RanchRuntime} from './ranch-runtime';
 import {addItem, ensureHome, type ExpandedTile, type ExpansionThemeId, type LifeData, type PlacedProp} from '../life/state';
-import {addHomeXp, grantStarterHomeFunds, isBuildItemUnlocked, isPresetUnlocked} from '../life/unlocks';
+import {freeYardItem,spendYardGift} from '../life/welcome';
+import {addHomeXp, isBuildItemUnlocked, isPresetUnlocked} from '../life/unlocks';
 import {recordRoutineAction} from '../life/daily-routine';
 import {captureAutoBackup, deleteLayoutSnapshot, restoreLayoutSnapshot, saveLayoutSnapshot} from '../life/home-snapshots';
 import {evaluateHabitats, recordVisitorInteraction, type HabitatEvaluation} from '../life/habitat';
 import {chargeHomeSprinkler} from '../life/cultivation';
+import {grantBuff} from '../life/cooking';
 import {
   MACHINE_NAMES,
   PROP_TO_MACHINE,
@@ -55,7 +66,7 @@ import {
 } from '../life/artisan';
 import {collectFishPond, fulfillPondWish, stepFishPond, stockFishPond} from '../life/fishpond';
 import {claimDriftBottle, getDailyHistoryBlessing, maxDailyDriftBottles} from '../life/daily-history-link';
-import {type EncounterEnv, generateDailyEncounters, RANCH_SPECIES_MAP} from '../life/ranch';
+import {type EncounterEnv, RANCH_SPECIES_MAP} from '../life/ranch';
 import {ITEMS} from '../life/catalog';
 import {
   computeDynamicFrontier,
@@ -77,9 +88,10 @@ export interface HomeBuilderHost {
   souvenirs: () => string[];
   dayKey: () => string;
   mmdd?: () => string;
-  env?: () => EncounterEnv;
+  env: () => EncounterEnv;
   ground: (x: number, z: number) => number | null;
   fluid: (x: number, z: number) => number | null;
+  livingSite?:LivingSite;
   animalObstacles: (x:number,z:number)=>Iterable<Box>;
   snow?: import('../world/snow/runtime').AnimalSnow;
   animalGround: (x:number,z:number)=>number|null;
@@ -127,6 +139,8 @@ function souvenirNameById(id: string): string {
  * live habitat visitors, dynamic collision synchronization, and V-key Build Mode.
  */
 export class HomeBuilder {
+  bathVisit?:(site:PlacedProp,element:number)=>boolean;
+  quietSpring='';
   active = false;
   selectedItemId: string = BUILD_CATALOG[0].id;
   demolishMode = false;
@@ -142,11 +156,13 @@ export class HomeBuilder {
   previewScaleIdx = 1;
   readonly frontier: FrontierRenderer;
   readonly voxels: VoxelEngine;
+  readonly living?:LivingHomes;
   readonly ranch: RanchRuntime;
   private readonly animalSpace: GroundAnimalSpace;
 
   private lastFrontierFocus: [number, number] = [-30, 142];
   private readonly scales = [0.85, 1.0, 1.2];
+  private effects:BuildEffects;
   private root: any;
   private props = new Map<string, LiveProp>();
   private visitors = new Map<string, LiveVisitor>();
@@ -162,6 +178,7 @@ export class HomeBuilder {
   private pointerHit = true;
   private ghostPos: Vec = [0, 0, 48];
   private ghostValid = false;
+  private readonly trunks:Trunk[];
   private ghostReason = '';
   private ghostMesh: SpawnedPackModel | null = null;
   private ghostAssetKey = '';
@@ -208,8 +225,10 @@ export class HomeBuilder {
 
   constructor(private host: HomeBuilderHost) {
     this.T = host.ctx.THREE;
+    this.trunks=host.localPlacement?[]:nativeTrunks(host.ctx.scene);
     this.root = new this.T.Group();
     this.root.name = 'home-builder-root';
+    this.effects=new BuildEffects(this.root);
     host.ctx.scene.add(this.root);
 
     this.raycaster = new this.T.Raycaster();
@@ -221,6 +240,7 @@ export class HomeBuilder {
       new this.T.MeshBasicMaterial({color: 0x45c49e, transparent: true, opacity: 0.85, side: this.T.DoubleSide, depthWrite: false}),
     );
     this.ghostRing.position.y = 0.06;
+    this.ghostRing.renderOrder = 35;
     this.ghostRing.layers.set(1);
     this.ghostGroup.add(this.ghostRing);
     this.root.add(this.ghostGroup);
@@ -236,6 +256,11 @@ export class HomeBuilder {
       ctx: host.ctx,
       life: host.life,
       ground: host.ground,
+      siteProblem: host.localPlacement?undefined:(x,y,z)=>{
+        if(this.hitsTrees(x,z,.5,.5,0))return '树干占地';
+        if(crossesWater(host.ground,host.fluid,x,z,1,1,0,y))return '需要连续的陆地';
+        return '';
+      },
       souvenirs: host.souvenirs,
     });
 
@@ -244,7 +269,8 @@ export class HomeBuilder {
       ctx: host.ctx,
       life: host.life,
       dayKey: host.dayKey,
-      env: () => host.env?.() ?? {season: 0, weather: 'clear', hour: new Date().getHours(), historyDay: true},
+      env: host.env,
+      islandEncounters: !host.localPlacement,
       ground: host.animalGround,
       snow: host.snow,
       fluid: host.fluid,
@@ -255,6 +281,7 @@ export class HomeBuilder {
       onChange: host.onChange,
     });
 
+    if(host.livingSite)this.living=new LivingHomes(host.livingSite,this.ranch,this.root,host);
     this.rebuildFromSave();
     this.bindEvents();
   }
@@ -274,7 +301,7 @@ export class HomeBuilder {
       strength:this.strength,level:this.level,bed:this.bed,creative:!!home.creative,player:this.playerXZ};
   }
   private get selectedStroke(){return this.host.life.home?.strokes?.find(s=>s.id===this.selectedStrokeId);}
-  suspendInput(suspend:boolean){this.heldInput=suspend;this.keys.clear();this.pointer?.reset();}
+  suspendInput(suspend:boolean){this.heldInput=suspend;this.kit?.suspend(suspend);this.keys.clear();this.pointer?.reset();}
   private clearSelection(){
     this.selectedProp='';this.selectedStrokeId='';this.toolsGroup.clear();this.trace.visible=false;
   }
@@ -315,7 +342,7 @@ export class HomeBuilder {
       if(cap?.ridge)add('ridge',p.x,p.y+3.25+(p.ridgeRise??size.width*.37),p.z);
     }else if(this.selectedStroke){
       const stroke=this.selectedStroke;
-      if(stroke.type==='fence')stroke.p.forEach(([x,z],i)=>add('knot'+i,x,(this.host.ground(x,z)??0)+.65,z));
+      if(fenceType(stroke.type))stroke.p.forEach(([x,z],i)=>add('knot'+i,x,(this.host.ground(x,z)??0)+.65,z));
       this.line(stroke.p);
     }
     this.toolsGroup.updateMatrixWorld(true);
@@ -338,8 +365,14 @@ export class HomeBuilder {
     const live=mode==='house'?undefined:this.props.get(this.selectedProp),p=live?.data;
     const copy=mode==='copyHouse',old=copy?undefined:p;
     this.setTool('move');this.ghostGroup.visible=false;
+    // Keep an empty plot live while the first house and island finishes load.
+    const hasHouses=this.host.life.home?.placed.some(t=>t.house);
     this.workshop=new Workshop({
-      life:this.host.life,scene:this.root,camera:this.host.ctx.camera,save:()=>this.host.save(),
+      life:this.host.life,scene:this.root,camera:this.host.ctx.camera,canvas:this.host.ctx.renderer.domElement,save:()=>this.host.save(),
+      previewContext:this.host.ctx,
+      dragPreview:(root,floors=0)=>{
+        this.host.ctx.houseDrag=hasHouses||floors>1?root:undefined;
+      },
       point:new this.T.Vector3(...(p?[p.x,p.y,p.z]:this.camFocus)),orientation:()=>new this.T.Quaternion(),
       ground:v=>v.setY(this.host.ground(v.x,v.z)??0),
       mask:(pos,d,yaw)=>this.syncGrassExclusionMask({x:pos.x,z:pos.z,hx:d.width/2+.28,hz:d.depth/2+(d.shape===0&&d.porch?1.65:.28),yaw}),
@@ -362,11 +395,411 @@ export class HomeBuilder {
           candidate.id=crypto.randomUUID();h.placed.push(candidate);
           if(!h.creative){addHomeXp(this.host.life,16);recordRoutineAction(this.host.life,'home_build',1,this.host.dayKey())}
         }
-        this.mountProp(candidate);this.selectedProp=candidate.id;this.finishEdit(before);return '';
+        this.mountProp(candidate);if(!old)this.effects.pop(this.props.get(candidate.id)!.model.group);this.selectedProp=candidate.id;this.finishEdit(before);return '';
       }
     });
   }
+  private kit?: YardPanel;
+  private grid = 0.25;
+  private batchMode = 'select';
+  private groupIds = new Set<string>();
+  private yardMarks: any[] = [];
+  private pendingYard?: { items: PlacedProp[]; paths: StudioStroke[]; move: boolean; cost: number };
+  private importPlan?: ReturnType<typeof readYard>;
+  private turnYard = 0;
+  private centerYard?: BrushPoint;
+  private clearMarks() {
+    for (const mark of this.yardMarks) {
+      mark.removeFromParent();
+      mark.dispose();
+    }
+    this.yardMarks = [];
+  }
+  private markYard(items: PlacedProp[], valid = true) {
+    this.clearMarks();
+    for (const p of items) {
+      const d = BUILD_ITEMS[p.itemId];
+      if (!d) continue;
+      const { width, depth } = propDimensions(d, p),
+        height = p.house ? p.house.design.height * p.house.design.floors : d.height * p.scale;
+      const mark = new this.T.Box3Helper(
+        new this.T.Box3(
+          new this.T.Vector3(-width / 2, 0.06, -depth / 2),
+          new this.T.Vector3(width / 2, height, depth / 2)
+        ),
+        valid ? 0xffb32e : 0xff4526
+      );
+      const parent = new this.T.Group();
+      parent.add(mark);
+      parent.position.set(p.x, p.y, p.z);
+      parent.rotation.y = p.yaw;
+      this.root.add(parent);
+      parent.dispose = () => mark.dispose();
+      this.yardMarks.push(parent);
+    }
+  }
+  private closeKit() {
+    this.kit?.close();
+    this.kit = undefined;
+    this.clearMarks();
+    this.groupIds.clear();
+    this.turnYard = 0;
+    this.centerYard = undefined;
+    this.pendingYard = undefined;
+    this.importPlan = undefined;
+    this.points = [];
+    this.trace.visible = false;
+  }
+  private yardAction(cmd: string) {
+    const home = this.host.life.home!;
+    if (cmd === 'help') {
+      document.querySelector<HTMLButtonElement>('#build-ui [data-studio=help]')?.click();
+      return;
+    }
+    if (cmd === 'motion') {
+      this.effects.enabled = !this.effects.enabled;
+      this.kit?.note(this.effects.enabled ? say('已开动效', 'Motion on') : say('已关动效', 'Motion off'));
+      return;
+    }
+    if (cmd === 'exit') {
+      this.closeKit();
+      return;
+    }
+    if (cmd === 'open') {
+      this.setTool('move');
+      this.kit = new YardPanel((op) => this.yardAction(op));
+      cmd = 'select';
+    }
+    const ui = this.kit;
+    if (!ui) return;
+    if (cmd === 'grid') {
+      this.grid = this.grid === 0.25 ? 1 : this.grid ? 0 : 0.25;
+      this.voxels.snapToHouse = this.grid === 1;
+      ui.note(
+        this.grid === 1
+          ? say('1 m · 体素对齐外墙', '1 m · Snap blocks to walls')
+          : this.grid
+          ? this.grid + ' m'
+          : say('自由移动', 'Free move')
+      );
+      return;
+    }
+    const selected = home.placed.filter((p) => this.groupIds.has(p.id));
+    if (cmd === 'apply') {
+      const batch = this.pendingYard;
+      if (!batch) return ui.note(say('先选择目标地面', 'Pick a destination first'));
+      this.stageYard(batch.items, batch.paths, batch.move, true);
+      return;
+    }
+    if (cmd === 'reset' || cmd === 'select' || cmd === 'pick' || cmd === 'paint' || cmd === 'import') {
+      this.turnYard = 0;
+      this.centerYard = undefined;
+      this.pendingYard = undefined;
+      this.groupIds.clear();
+      this.clearMarks();
+      this.importPlan = undefined;
+      this.batchMode = cmd === 'reset' ? 'select' : cmd;
+      if (cmd === 'import') {
+        try {
+          this.importPlan = readYard(ui.raw);
+        } catch {
+          this.batchMode = 'select';
+          return ui.note(say('无效或超限的蓝图', 'Invalid or oversized plan'));
+        }
+      }
+      if (cmd === 'paint' && !['plant', 'decor'].includes(BUILD_ITEMS[this.selectedItemId]?.category)) {
+        this.batchMode = 'select';
+        return ui.note(
+          say(
+            '先在素材库选植物或小景，再打开庭院工具',
+            'Select a plant or decoration first, then reopen Yard tools'
+          )
+        );
+      }
+      ui.note(
+        cmd === 'pick'
+          ? say('点物件或笔迹取样', 'Pick an object or brush stroke')
+          : cmd === 'paint'
+          ? say('按住拖出一条种植带', 'Drag a planting strip')
+          : cmd === 'import'
+          ? say('点落点，转向后确认', 'Pick a site, rotate and confirm')
+          : say(
+              '点选或拖框选择房屋与花木，也可点选围墙、路和栈台',
+              'Tap or box-select homes and plants. Tap walls, paths or platforms to include.'
+            )
+      );
+      return;
+    }
+    const paths = (home.strokes ?? []).filter((s) => this.groupIds.has(s.id));
+    if (!this.importPlan && !selected.length && !paths.length)
+      return ui.note(say('请先多选', 'Select objects first'));
+    const pts = selected.map((p) => [p.x, p.z]).concat(paths.flatMap((s) => s.p));
+    const cx = pts.reduce((a, p) => a + p[0], 0) / Math.max(1, pts.length),
+      cz = pts.reduce((a, p) => a + p[1], 0) / Math.max(1, pts.length);
+    if (cmd === 'export') {
+      if (selected.filter((p) => p.house).length > 1)
+        return ui.note(say('每张蓝图限一栋住宅', 'One home per plan'));
+      ui.raw = exportYard(selected, paths, cx, cz);
+      ui.note(say('已选中蓝图文本，可复制保存', 'Plan text selected. Copy to save.'));
+      return;
+    }
+    if (cmd === 'move' || cmd === 'copy') {
+      if (this.importPlan) return;
+      this.pendingYard = undefined;
+      this.batchMode = cmd;
+      this.centerYard = undefined;
+      ui.note(say('点地面放置整组中心', 'Tap the ground for the group centre'));
+      return;
+    }
+    if (cmd === 'rotate') {
+      this.turnYard = (this.turnYard + 1) % 24;
+      if (this.batchMode === 'select') {
+        this.batchMode = 'move';
+        this.centerYard = [cx, cz];
+      }
+    }
+    if (!this.centerYard) return ui.note(say('先点落点', 'Tap a destination first'));
+    const move = this.batchMode === 'move';
+    if (move && paths.length)
+      return ui.note(say('含笔迹的组合请用复制', 'Use Copy for selections with paths'));
+    const [x, z] = this.centerYard,
+      yaw = (this.turnYard * Math.PI) / 12;
+    try {
+      const plan = this.importPlan ?? (move ? null : readYard(exportYard(selected, paths, cx, cz)));
+      const items = (plan?.props ?? selected).map((p) => {
+        const [u, v] = transformPoint([p.x - (move ? cx : 0), p.z - (move ? cz : 0)], x, z, yaw);
+        return { ...p, x: u, z: v, yaw: p.yaw + yaw };
+      });
+      const strokes = (plan?.strokes ?? []).map((s) => {
+        const next = makeStroke(
+          s.type,
+          s.p.map((a) => transformPoint(a, x, z, yaw)),
+          { width: s.w },
+          home.expansions,
+          this.host.ground
+        );
+        if (!next) throw Error('bounds');
+        return next;
+      });
+      this.stageYard(items, strokes, move);
+    } catch {
+      this.pendingYard = undefined;
+      ui.note(say('检查蓝图尺寸、笔迹边界和住宅数量', 'Check bounds, paths and house count'));
+    }
+  }
+  private endYard(moved: boolean) {
+    const [x, , z] = this.ghostPos,
+      ui = this.kit!,
+      home = this.host.life.home!;
+    if (!this.pointerHit) {
+      this.pendingYard = undefined;
+      return;
+    }
+    if (this.batchMode === 'paint') {
+      const itemId = this.selectedItemId,
+        d = BUILD_ITEMS[itemId];
+      const items = scatter(
+        [...this.points, [x, z]],
+        Math.hypot(d.width, d.depth) * 1.2 + 0.55,
+        Math.floor(2000 * x + z)
+      ).map((p) => ({ ...p, itemId, id: crypto.randomUUID(), y: 0 }));
+      this.points = [];
+      this.trace.visible = false;
+      this.stageYard(items, [], false);
+      return;
+    }
+    if (this.batchMode === 'select' || this.batchMode === 'pick') {
+      const source = this.pickProp()?.data,
+        stroke = studioStrokeAt(home.strokes ?? [], x, z);
+      if (this.batchMode === 'pick') {
+        this.closeKit();
+        if (source?.house) {
+          this.selectedProp = source.id;
+          this.openWorkshop('copyHouse');
+        } else if (source) {
+          this.selectItem(source.itemId);
+          this.duplicateTemplate = { ...source };
+          this.previewYaw = source.yaw;
+          this.previewScaleIdx = 1;
+          this.ghostAssetKey = '';
+          this.refreshGhostModel();
+        } else if (stroke) {
+          this.studioAction('brush', stroke.type);
+          this.brushWidth = stroke.w;
+        }
+        return;
+      }
+      const [a, , b] = this.actionStart;
+      const ids = moved
+        ? home.placed.filter((p) => (p.x - a) * (p.x - x) <= 0 && (p.z - b) * (p.z - z) <= 0).map((p) => p.id)
+        : [source?.id ?? (stroke && eligibleStroke(stroke) ? stroke.id : '')];
+      for (const id of ids) if (id) this.groupIds.has(id) ? this.groupIds.delete(id) : this.groupIds.add(id);
+      this.markYard(home.placed.filter((p) => this.groupIds.has(p.id)));
+      ui.note(say('已选 ', 'Selected ') + this.groupIds.size);
+      return;
+    }
+    this.centerYard = [x, z];
+    this.yardAction('stage');
+  }
+  private stageYard(items: PlacedProp[], paths: StudioStroke[], move: boolean, apply = false) {
+    const life = this.host.life,
+      home = life.home!,
+      ui = this.kit!;
+    const prev = this.pendingYard;
+    this.pendingYard = undefined;
+    const fail = (s: string) => {
+      ui.note(s);
+      this.markYard(items, false);
+    };
+    if (!items.length && !paths.length) return;
+    const set = new Set(items.map((p) => p.id)),
+      existing = [
+        ...(this.host.nativeFootprints ?? []),
+        ...home.placed.filter((p) => !move || !set.has(p.id)),
+      ];
+    const strokes = structuredClone([...(home.strokes ?? []), ...paths]);
+    let cost = 0;
+    for (const p of items) {
+      if (!Object.hasOwn(BUILD_ITEMS, p.itemId)) return fail(say('未知素材', 'Unknown object'));
+      const def = BUILD_ITEMS[p.itemId],
+        old = home.placed.find((a) => a.id === p.id);
+      if (
+        def.farmBed ||
+        def.category === 'animal' ||
+        def.category === 'facility' ||
+        (move && (!old || old.itemId !== p.itemId || old.house !== p.house || old.paidShells !== p.paidShells)) ||
+        (!move && !!old) ||
+        (!move && !p.house && !isBuildItemUnlocked(life, p.itemId, home))
+      )
+        return fail(
+          say('请单独操作功能物件，或检查解锁', 'Use functional objects separately or check unlocks')
+        );
+      if (!move && !p.house) {
+        const clean = editModel(
+          def,
+          { id: p.id, itemId: p.itemId, x: p.x, y: 0, z: p.z, yaw: p.yaw, scale: p.scale },
+          { ...p }
+        );
+        if (clean.width !== p.width || clean.depth !== p.depth || clean.ridgeRise !== p.ridgeRise)
+          return fail(say('素材尺寸无效', 'Invalid dimensions'));
+      }
+      p.y = this.propHeight(p);
+      const reason = this.placementProblem(p, existing);
+      if (reason) return fail(reason.split(' · ').map((part) => houseTx(part)).join(' · '));
+      if (!move) {
+        p.paidShells = home.creative ? 0 : p.house ? housePrice(p.house) : def.price;
+        cost += p.paidShells;
+      }
+      existing.push(p);
+    }
+    const occupied = platformCells(home.strokes ?? []);
+    for (const path of strokes.slice((home.strokes ?? []).length)) {
+      if (path.type === 'yard-platform') {
+        const [x, z] = path.p[0],
+          base = occupied.get(Math.floor(x) + ',' + Math.floor(z)),
+          g = this.host.ground(x, z);
+        if (g === null || (!base && (this.host.fluid(x, z) ?? -Infinity) > g))
+          return fail(say('栈台请从岸边起笔', 'Start on dry land'));
+        path.level = base?.level ?? g + 0.14;
+      }
+      for (const [key, cell] of platformCells([path])) {
+        if (
+          !isInsideHomeTerritory(cell.x, cell.z, home.expansions, 0.49) ||
+          existing.some((p) => {
+            if (!p.house) return false;
+            const dx = cell.x - p.x,
+              dz = cell.z - p.z,
+              c = Math.cos(p.yaw),
+              s = Math.sin(p.yaw),
+              pad = (Math.abs(c) + Math.abs(s)) * 0.5;
+            return (
+              Math.abs(dx * c - dz * s) < p.house.design.width / 2 + pad &&
+              Math.abs(dx * s + dz * c) < p.house.design.depth / 2 + pad
+            );
+          })
+        )
+          return fail(say('栈台请避开地基和地块边界', 'Keep platforms clear of foundations and lot edges'));
+        occupied.set(key, cell);
+        const g = this.host.ground(cell.x, cell.z),
+          water = this.host.fluid(cell.x, cell.z);
+        if (g === null || g > cell.level - 0.02 || Math.max(g, water ?? -Infinity) < cell.level - 2.5)
+          return fail(say('栈台高度无效', 'Check platform height'));
+      }
+      if (fenceType(path.type)) {
+        for (let i = 1; i < path.p.length; i++) {
+          const [x, z] = path.p[i - 1],
+            [u, v] = path.p[i],
+            n = Math.max(1, Math.ceil(Math.hypot(x - u, z - v) / 0.25));
+          for (let j = 0; j <= n; j++)
+            if (
+              existing.some((p) => {
+                const def = BUILD_ITEMS[p.itemId];
+                if (!def) return false;
+                const { width, depth } = propDimensions(def, p),
+                  dx = x + ((u - x) * j) / n - p.x,
+                  dz = z + ((v - z) * j) / n - p.z,
+                  c = Math.cos(p.yaw),
+                  s = Math.sin(p.yaw);
+                return (
+                  Math.abs(dx * c - dz * s) < width / 2 + 0.16 && Math.abs(dx * s + dz * c) < depth / 2 + 0.16
+                );
+              })
+            )
+              return fail(say('院墙与物件重合', 'Wall crosses an object'));
+        }
+      }
+    }
+    cost += yardCharge(home.strokes ?? [], strokes, !!home.creative);
+    if (cost > life.coins) return fail(say('贝壳不足', 'Not enough shells'));
+    this.markYard(items);
+    if (!apply || prev?.cost !== cost) {
+      this.pendingYard = { items, paths, move, cost };
+      if (paths.length) this.line(paths[0].p);
+      const spacing =
+        this.batchMode === 'paint' && items.length > 1
+          ? say(' · 最小间距 ', ' · Min gap ') +
+            Math.min(
+              ...items.flatMap((p, i) => items.slice(i + 1).map((q) => Math.hypot(p.x - q.x, p.z - q.z)))
+            ).toFixed(2) +
+            ' m'
+          : '';
+      ui.note(
+        say('物件 / 笔迹 ', 'Objects / paths ') +
+          items.length +
+          ' / ' +
+          paths.length +
+          ' · ' +
+          cost +
+          ' 🐚' +
+          spacing
+      );
+      return;
+    }
+    const before = this.history.begin(life);
+    if (cost && !changeShells(life, -cost, 'spend', 'build')) return;
+    if (move)
+      for (const item of items) {
+        const saved = home.placed.find((p) => p.id === item.id)!;
+        this.unmount(saved.id);
+        Object.assign(saved, item);
+        this.mountProp(saved);
+      }
+    else
+      for (const item of items) {
+        home.placed.push(item);
+        this.mountProp(item);
+      }
+    // Capturing history calls ensureHome, which replaces the outer home object.
+    if (paths.length) {
+      life.home!.strokes = strokes;
+      this.syncTerrain();
+    }
+    if (!move) for (const p of items) this.effects.pop(this.props.get(p.id)!.model.group);
+    this.closeKit();
+    this.finishEdit(before, items.some((p) => BUILD_ITEMS[p.itemId].category === 'plant') ? 'plant' : 'wood');
+  }
   private beginGesture(){
+    if(this.kit){this.actionStart=[...this.ghostPos];this.points=[[this.ghostPos[0],this.ghostPos[2]]];return}
     if(this.workshop){if(this.pointerHit)this.workshop.begin(new this.T.Vector3(...this.ghostPos),this.raycaster);return}
     this.actionStart=[...this.ghostPos];this.turnHeight=0;this.handle='';this.draftProp=null;this.picked=undefined;
     if(this.expandMode||this.voxelMode||!this.pointerHit)return;
@@ -384,7 +817,13 @@ export class HomeBuilder {
     live.model.group.position.set(draft.x,draft.y,draft.z);
   }
   private dragGesture(dx:number,dy:number){
-    if(this.workshop){if(this.pointerHit)this.workshop.drag(new this.T.Vector3(...this.ghostPos),dy);return}
+    if(this.kit){
+      const [x,,z]=this.ghostPos,[a,,b]=this.actionStart;
+      if(this.batchMode==='paint'&&this.points.length<2048){this.points.push([x,z]);this.line(this.points)}
+      if(this.batchMode==='select')this.line([[x,z],[x,b],[a,b],[a,z],[x,z]]);
+      return;
+    }
+    if(this.workshop){if(this.pointerHit)this.workshop.drag(new this.T.Vector3(...this.ghostPos),dy,this.raycaster);return}
     if(this.expandMode||this.voxelMode||!this.pointerHit)return;
     const [x,,z]=this.ghostPos;
     if(this.brush){
@@ -412,7 +851,21 @@ export class HomeBuilder {
     }else if(this.handle.startsWith('depth')){
       draft.depth=Math.max(limits.minDepth,Math.min(limits.maxDepth,size.depth+2*Number(this.handle.slice(5))*((x-this.actionStart[0])*s+(z-this.actionStart[2])*c)));
     }else{
-      draft.x=p.x+x-this.actionStart[0];draft.z=p.z+z-this.actionStart[2];draft.y=this.propHeight(draft);
+      draft.x=p.x+x-this.actionStart[0];draft.z=p.z+z-this.actionStart[2];
+      if(this.grid){
+        let dx=.18,dz=.18;
+        let tx=draft.x,tz=draft.z;
+        for(const q of this.host.life.home!.placed){
+          if(q.id===draft.id||Math.hypot(q.x-draft.x,q.z-draft.z)>18)continue;
+          if(Math.abs(q.x-draft.x)<dx){dx=Math.abs(q.x-draft.x);tx=q.x}
+          if(Math.abs(q.z-draft.z)<dz){dz=Math.abs(q.z-draft.z);tz=q.z}
+        }
+        draft.x=tx;draft.z=tz;
+        if(dx<.18)this.line([[tx,tz-6],[tx,tz+6]]);
+        else if(dz<.18)this.line([[tx-6,tz],[tx+6,tz]]);
+        else this.trace.visible=false;
+      }
+      draft.y=this.propHeight(draft);
     }
     this.draftProp=draft;
     this.draftScale(p,draft);
@@ -428,6 +881,7 @@ export class HomeBuilder {
   }
   private cancelGesture(){
     if(this.workshop){this.workshop.cancel();return}
+    if(this.kit){this.points=[];this.trace.visible=false;return}
     this.shapePreview?.dispose();this.shapePreview=null;this.redrawAt=0;
     if(this.draftProp){
       const live=this.props.get(this.draftProp.id);
@@ -437,6 +891,10 @@ export class HomeBuilder {
     this.trace.visible=false;this.drawHandles();
   }
   private endGesture(e:PointerEvent,moved:boolean){
+    if(this.kit){this.trace.visible=false;this.endYard(moved);return}
+    if(e.altKey&&!moved&&!this.workshop&&!this.voxelMode&&!this.expandMode){
+      this.yardAction('open');this.yardAction('pick');this.endYard(false);return;
+    }
     if(this.workshop){if(this.pointerHit)this.workshop.end(new this.T.Vector3(...this.ghostPos),moved);else this.workshop.cancel();return}
     const [x,,z]=this.ghostPos;
     if(this.brush){
@@ -444,7 +902,21 @@ export class HomeBuilder {
       if(this.pointerHit)this.points.push([x,z]);
       const home=this.host.life.home!;
       const stroke=this.pointerHit&&makeStroke(this.brush,this.points,{width:this.brushWidth,strength:this.strength,level:this.level,bed:this.bed},home.expansions,this.host.ground);
+      const mainland=!stroke&&this.pointerHit&&!this.host.localPlacement&&
+        ['stonepath','dirtpath','flowers'].includes(this.brush)&&this.points.every(([u,v])=>isInsideHomeTerritory(u,v,[],1.5));
+      const cells=mainland?Array.from(new Map(this.points.map(([u,v])=>{const cell=this.cell(u,v);return [cell.x+','+cell.z,cell]})).values()):[];
       this.cancelGesture();
+      if(mainland&&cells.length){
+        if(cells.some(({x,z,reason})=>reason||[...home.placed,...(this.host.nativeFootprints??[])].some(p=>{
+          const def=BUILD_ITEMS[p.itemId],size=p.nativeFootprint??(def?propDimensions(def,p):{width:0,depth:0});
+          return Math.hypot(x-p.x,z-p.z)<Math.hypot(size.width,size.depth)/2+1.48
+        })))return this.host.toast(say('请避开建筑、水面、树木与公共道路','Keep clear of buildings, water, trees and public paths'));
+        const before=this.history.begin(this.host.life),finish=this.brush==='flowers'?'border':this.brush==='stonepath'?'stone':'earth';
+        for(const {x,z} of cells){
+          const tile=home.paving.find(t=>t.x===x&&t.z===z);if(tile)tile.finish=finish;else home.paving.push({x,z,finish});
+        }
+        this.syncTiles();this.finishEdit(before,finish==='border'?'plant':'brick');return;
+      }
       if(stroke)this.writeStroke(stroke);
       else this.host.toast('笔刷须完整落在已购扩建地内；湖泊请圈出面积');
       return;
@@ -478,15 +950,75 @@ export class HomeBuilder {
     const ground=this.host.ground(p.x,p.z)??p.y,water=this.host.fluid(p.x,p.z);
     return BUILD_ITEMS[p.itemId].waterAllowed&&water!==null?Math.max(water,ground):ground;
   }
-  private writeStroke(stroke:StudioStroke|null,removeId=''){
+  private writeStroke(stroke:StudioStroke|null,removeId='',approved=false){
     const before=this.history.begin(this.host.life),home=this.host.life.home!;
-    const strokes=home.strokes??(home.strokes=[]),id=stroke?.id??removeId;
+    const strokes=structuredClone(home.strokes??[]),id=stroke?.id??removeId;
+    const say=(zh:string,en:string)=>houseTx(houseL(zh,en));
+    if(stroke?.type==='yard-platform'){
+      const [x,z]=stroke.p[0],water=this.host.fluid(x,z),ground=this.host.ground(x,z);
+      const old=platformCells(strokes),start=old.get(Math.floor(x)+','+Math.floor(z));
+      if(ground===null||(!start&&water!==null&&water>ground))return this.host.toast(say('从干燥岸边或已有栈台起笔','Start on dry land or an existing platform'));
+      stroke.level=start?.level??ground+.14;
+      const cells=platformCells([stroke]);
+      if(!cells.size)return;
+      for(const {x,z} of cells.values()){
+        const y=this.host.ground(x,z);
+        if(y===null||!isInsideHomeTerritory(x,z,home.expansions,.49)||y>stroke.level-.02||Math.max(y,this.host.fluid(x,z)??-Infinity)<stroke.level-2.5)
+          return this.host.toast(say('栈台超出地块或地面高差过大','Platform out of bounds or slope too steep'));
+        for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
+          const t=old.get(Math.floor(x+a)+','+Math.floor(z+b));if(t&&Math.abs(t.level-stroke.level)<.3)stroke.level=t.level;
+        }
+      }
+    }
     const index=strokes.findIndex(s=>s.id===id);
     if(stroke && index<0)strokes.push(stroke);
     else if(index>=0)strokes.splice(index,1,...(stroke?[stroke]:[]));
     else return;
-    this.syncTerrain();
     const changed=stroke??before.strokes?.find(s=>s.id===removeId);
+    const charge=yardCharge(before.strokes??[],strokes,!!home.creative),cells=platformCells(strokes);
+    const yard=strokes.filter(s=>yardItem(s.type));
+    for(const s of yard){
+      const [x,z]=s.p[0];
+      if(yard.some(t=>t!==s&&Math.hypot(t.p[0][0]-x,t.p[0][1]-z)<(s.w+t.w)/2+.08))
+        return this.host.toast(say('请给家具留出空间','Leave space around furniture'));
+    }
+    const affectedGates=(list:StudioStroke[])=>list.filter(s=>fenceType(s.type)).flatMap(s=>gates(s,list).map(g=>[s.id,g.from,g.to]));
+    const updated=affectedGates(strokes),prior=affectedGates(before.strokes??[]);
+    const gateEdit=JSON.stringify(updated)!==JSON.stringify(prior);
+    if(!approved&&(charge||gateEdit)){
+      const notice=document.createElement('dialog');notice.className='house-guide';notice.dataset.i18nSkip='';
+      const price=charge?say('贝壳变化 ','Shell change ')+(-charge>0?'+':'')+(-charge):'';
+      const summary=document.createElement('p');summary.textContent=(gateEdit?say('院门数量 ','Garden gates ')+prior.length+' → '+updated.length+'  ':'')+price;
+      notice.append(summary);const confirm=document.createElement('button'),cancel=document.createElement('button');
+      confirm.textContent=say('确认','Confirm');cancel.textContent=say('取消','Cancel');notice.append(confirm,cancel);
+      const original=home.strokes;
+      confirm.onclick=()=>{notice.close();if(this.active&&original===this.host.life.home?.strokes)this.writeStroke(stroke,removeId,true)};
+      cancel.onclick=()=>notice.close();notice.onclose=()=>notice.remove();document.body.append(notice);notice.showModal();return;
+    }
+    home.strokes=strokes;this.syncTerrain();
+    // syncExpansions calls ensureHome, which replaces the outer home object.
+    // Always roll back through the current save, including its rendered terrain.
+    const reject=(zh:string,en:string)=>{
+      this.host.life.home!.strokes=before.strokes;
+      this.syncTerrain();
+      this.host.toast(say(zh,en));
+    };
+    for(const s of yard){
+      const [x,z]=s.p[0],g=this.host.ground(x,z),water=this.host.fluid(x,z);
+      if(g===null||water!==null&&water>g&&!cells.has(Math.floor(x)+','+Math.floor(z)))return reject('家具需要干地或栈台','Furniture needs dry ground or a platform');
+    }
+    for(const p of home.placed)if(p.house){
+      const d=p.house.design,c=Math.cos(p.yaw),s=Math.sin(p.yaw),base=this.host.ground(p.x,p.z);
+      if(d.slope&&this.editProblem(p))return reject('改地后坡地基不稳','The slope no longer supports this house');
+      if(base===null)return reject('住宅地基不可悬空','Keep the foundation supported');
+      for(let i=0;i<=Math.ceil(d.width);i++)for(let j=0;j<=Math.ceil(d.depth);j++){
+        const a=d.width*(i/Math.ceil(d.width)-.5),b=d.depth*(j/Math.ceil(d.depth)-.5);
+        const x=p.x+c*a+s*b,z=p.z-s*a+c*b,g=this.host.ground(x,z),water=this.host.fluid(x,z);
+        if(g===null||!validFoundation(g-base,b,d)||water!==null&&g<water-.04||cells.has(Math.floor(x)+','+Math.floor(z))||yard.some(t=>Math.hypot(x-t.p[0][0],z-t.p[0][1])<.76))
+          return reject('请避开住宅地基，保持干燥平整','Keep foundations dry, clear and level');
+      }
+    }
+    if(charge&&!changeShells(this.host.life,-charge,charge>0?'spend':'refund','build'))return reject('贝壳不足','Not enough shells');
     if(changed){
       const affected=[changed,before.strokes?.find(s=>s.id===changed.id)].filter((s):s is StudioStroke=>!!s);
       const extents=affected.map(s=>({
@@ -502,11 +1034,15 @@ export class HomeBuilder {
         this.unmount(p.id);p.y=y;this.mountProp(p);
       }
     }
-    this.drawHandles();this.finishEdit(before);
+    const family=STUDIO_BRUSHES.find(t=>t.id===stroke?.type)?.category;
+    this.drawHandles();this.finishEdit(before,!stroke?'remove':family==='water'?'water':family==='grass'?'plant':pathType(stroke.type)?'brick':'wood');
+  }
+  private editProblem(draft:PlacedProp){
+    return this.placementProblem(draft,[...(this.host.nativeFootprints??[]),...this.host.life.home!.placed.filter(p=>p.id!==draft.id)]);
   }
   private commitProp(draft:PlacedProp){
     const home=this.host.life.home!;
-    const reason=this.placementProblem(draft,[...(this.host.nativeFootprints??[]),...home.placed.filter(p=>p.id!==draft.id)]);
+    const reason=this.editProblem(draft);
     if(reason){this.host.toast(reason);return;}
     const saved=home.placed.find(p=>p.id===draft.id);
     if(!saved)return;
@@ -518,9 +1054,13 @@ export class HomeBuilder {
   }
   studioAction(action:string,value?:any){
     if(!this.active || this.heldInput)return;
+    if(action==='kit'){this.yardAction('open');return}
     if(['house','remodel','copyHouse'].includes(action)){this.openWorkshop(action);return}
     const home=ensureHome(this.host.life),live=this.props.get(this.selectedProp),stroke=this.selectedStroke;
-    if(action==='creative'){home.creative=value===undefined?!home.creative:!!value;this.host.save();}
+    if(action==='gateLock'&&stroke&&fenceType(stroke.type)){
+      this.writeStroke({...stroke,gates:stroke.gates?undefined:gates(stroke,home.strokes??[])});return;
+    }
+    if(action==='creative'){window.dispatchEvent(new Event('island-library'));return;}
     else if(action==='layout')this.layout=STUDIO_LAYOUTS.some(l=>l.id===value)?value:'';
     else if(action==='cancelExpand'){this.pending=[];this.selectedSlotId=null;this.layout='';this.setExpandMode(false);}
     else if(action==='brush'){
@@ -551,7 +1091,7 @@ export class HomeBuilder {
         level:0},home.expansions,this.host.ground);
       if(!next){this.host.toast('调整后笔刷超出领地');return;}
       const water=Number.isFinite(value.level)?value.level:stroke.level;
-      this.writeStroke({...next,id:stroke.id,level:water,target:stroke.target,p:stroke.p,knots:stroke.knots});return;
+      this.writeStroke({...next,gates:stroke.gates,id:stroke.id,level:water,target:stroke.target,p:stroke.p,knots:stroke.knots});return;
     }
     this.host.onChange?.();
   }
@@ -562,6 +1102,17 @@ export class HomeBuilder {
     delete home.souvenirSlots[p.id];delete this.host.life.plots['home-plot-'+p.id];
     if(home.machines)delete home.machines[p.id];if(home.fishing?.ponds)delete home.fishing.ponds[p.id];
     changeShells(this.host.life,p.paidShells??BUILD_ITEMS[p.itemId].price,'refund','build');
+  }
+
+  gamepadAim(x:number,y:number,place:boolean){
+    if(!this.active||this.heldInput)return;
+    const r=this.host.ctx.renderer.domElement.getBoundingClientRect();
+    this.pointerNDC.set((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);
+    this.updatePointerWorld();
+    if(place){
+      this.beginGesture();
+      this.endGesture(new PointerEvent('pointerup',{clientX:x,clientY:y,button:0}),false);
+    }
   }
 
   private bindEvents() {
@@ -623,6 +1174,7 @@ export class HomeBuilder {
   enter(playerPos: Vec) {
     if (this.active) return;
     this.history.clear();
+    this.living?.clear();
     captureAutoBackup(this.host.life);
     this.toolsGroup.visible=true; this.active = true;
     this.keys.clear();
@@ -636,10 +1188,6 @@ export class HomeBuilder {
     const startX = playerPos[0], startZ = this.host.localPlacement?playerPos[2]:Math.max(playerPos[2], 32);
     this.camFocus = [startX, this.host.ground(startX, startZ) ?? 0, startZ];
     this.ghostPos = [...this.camFocus];
-    if (!this.host.localPlacement&&grantStarterHomeFunds(this.host.life)) {
-      this.host.save();
-      this.host.toast('欢迎开启家园建造！已发放 40 🐚 开垦启动金', 3800);
-    }
     this.refreshGhostModel();
     this.ghostGroup.visible = !this.demolishMode && !this.expandMode && !this.voxelMode;
     this.frontier.setPreviewVisible(this.expandMode);
@@ -781,16 +1329,7 @@ export class HomeBuilder {
   }
 
   toggleSandboxFreeExpand() {
-    const home = ensureHome(this.host.life);
-    home.sandboxFreeExpand = !home.sandboxFreeExpand;
-    this.host.save();
-    this.host.toast(
-      home.sandboxFreeExpand
-        ? '🏖️ 已开启创意沙盒扩建：无限领土 0 贝壳自由开垦'
-        : '🐚 已切回常规养成模式（攒贝壳开垦领土与采买 POI）',
-      3000,
-    );
-    this.host.onChange?.();
+    window.dispatchEvent(new Event('island-library'));
   }
 
   get frontierFocus(): [number, number] {
@@ -820,7 +1359,7 @@ export class HomeBuilder {
     const ground=(x:number,z:number)=>expansionGroundAt(x,z,slot,theme??'farmland');
     const design=this.layout?createStudioLayout(this.layout,slot,ground):null;
     const before=this.history.begin(this.host.life);
-    if(!changeShells(this.host.life,-cost,'spend'))return false;
+    if(!changeShells(this.host.life,-cost,'spend','build'))return false;
     for(const id of pending){
       const s=resolveExpansionSlot(id)!;
       home.expansions.push({id,gx:s.gx,gz:s.gz,theme:theme??'farmland',blank:!theme,unlockedAt:Date.now()});
@@ -988,10 +1527,12 @@ export class HomeBuilder {
       }
       prevDiff = diff;
     }
-    this.ghostPos = [Math.round(hitX * 4) / 4, hitY, Math.round(hitZ * 4) / 4];
+    const snap=(n:number)=>this.grid?Math.round(n/this.grid)*this.grid:n;
+    this.ghostPos = [snap(hitX), hitY, snap(hitZ)];
   }
 
   private resetTool() {
+    if(this.kit)this.closeKit();
     this.clearSelection(); this.brush=''; this.duplicateTemplate=null;
     this.presetId = ''; this.tool = 'place';
     for (const preview of this.groupPreview) preview.dispose();
@@ -1078,46 +1619,60 @@ export class HomeBuilder {
     });
   }
 
-  private hitsOrchard(x:number,z:number,hx:number,hz:number,yaw:number){
+  private hitsTrees(x:number,z:number,hx:number,hz:number,yaw:number){
     const c=Math.cos(yaw),s=Math.sin(yaw);
-    return allOrchardTrees(this.host.life).some(t=>{
-      const dx=t.x-x,dz=t.z-z;
-      const ax=Math.max(0,Math.abs(dx*c-dz*s)-hx),az=Math.max(0,Math.abs(dx*s+dz*c)-hz);
-      return Math.hypot(ax,az)<TREE_SPECIES[t.species].trunkRadius+.12;
-    });
+    return this.trunks.some(t=>hitsTrunk(t,x,z,hx,hz,c,s)) ||
+      allOrchardTrees(this.host.life).some(t=>hitsTrunk({x:t.x,z:t.z,radius:TREE_SPECIES[t.species].trunkRadius+.12},x,z,hx,hz,c,s));
+  }
+
+  private siteProblem(x:number,z:number,width:number,depth:number,yaw:number,waterAllowed=false){
+    if(!this.host.localPlacement&&!waterAllowed&&crossesWater(this.host.ground,this.host.fluid,x,z,width,depth,yaw))
+      return '地基需要连续陆地';
+    return this.hitsTrees(x,z,width/2,depth/2,yaw)?'树干占地':'';
   }
 
   private placementProblem(p:PlacedProp,existing:PlacedProp[]){
     const def=BUILD_ITEMS[p.itemId],size=propDimensions(def,p),{x,z,yaw}=p;
     const ground=this.host.ground(x,z),fluid=this.host.fluid(x,z);
+    const c=Math.cos(yaw),s=Math.sin(yaw),front=p.house?.design.shape===0&&(p.house.design.porch||p.house.design.balcony)?1.45:0;
+    const cx=x+s*front/2,cz=z+c*front/2,depth=size.depth+front;
+    const site=this.siteProblem(cx,cz,size.width,depth,yaw,def.waterAllowed);
+    if(site)return site;
+    if(!this.host.localPlacement&&def.sourceId==='cedar'){
+      // The landing and each stair extend past the cabin walls. Use the actual slope-dependent flight.
+      const field=fieldAt(this.host.ground,this.host.fluid,p.y);
+      const layout=resolveCabinLayout(sourceObject(def,p),{strokes:[]},field);
+      for(const part of layout.walkable){
+        const issue=this.siteProblem(x+c*part.x+s*part.z,z-s*part.x+c*part.z,part.w,part.d,yaw+part.a);
+        if(issue)return issue;
+      }
+    }
     if(p.house){
-      const c=Math.cos(yaw),s=Math.sin(yaw),front=p.house.design.shape===0&&(p.house.design.porch||p.house.design.balcony)?1.45:0;
-      const n=Math.ceil(size.width),m=Math.ceil(size.depth+front);
+      const slope=p.house.design.slope,slots=slope?this.host.life.home!.expansions.map(slotForTile):[];
+      const n=Math.ceil(size.width),m=Math.ceil((size.depth+front)*(slope?4:1));
       for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
         const a=size.width*(i/n-.5),b=(size.depth+front)*j/m-size.depth/2;
         const px=x+c*a+s*b,pz=z-s*a+c*b,g=this.host.ground(px,pz),water=this.host.fluid(px,pz);
-        if(g===null||ground===null||water!==null&&g<water-.04||Math.abs(g-ground)>.24)
-          return houseTx(houseL('地基需要连续平地，请整平或换个位置','Choose flat, dry ground or grade the site first'));
+        if(g===null||ground===null||water!==null&&g<water-.04||!validFoundation(g-ground,b,p.house.design)||
+          slope&&(this.host.localPlacement||!slots.some(r=>r&&px>=r.min[0]&&px<=r.max[0]&&pz>=r.min[1]&&pz<=r.max[1])))
+          return slope?houseTx(houseL('前廊需朝扩建地缓坡下方，平地请关闭坡地基','Face the porch downhill on an expanded lot, or disable Slope base on flat land')):
+          houseTx(houseL('地基需要连续平地，请整平或换个位置','Choose flat, dry ground or grade the site first'));
       }
       if(front){
-        const extra=canPlaceProp({...def,width:size.width,depth:size.depth+front},x+s*front/2,z+c*front/2,1,existing,ground,fluid,this.host.life.home!.expansions,yaw,!!this.host.localPlacement);
+        const extra=canPlaceProp({...def,width:size.width,depth},cx,cz,1,existing,ground,fluid,this.host.life.home!.expansions,yaw,!!this.host.localPlacement);
         if(!extra.ok)return extra.reason??'';
-        const projection={...p,x:x+s*front/2,z:z+c*front/2};
         if(this.host.localPlacement){
-          const message=this.host.localPlacement(projection,size.width,size.depth+front);
+          const message=this.host.localPlacement({...p,x:cx,z:cz},size.width,depth);
           if(message)return message;
         }
-        if(this.hitsParcelFence(projection.x,projection.z,size.width/2,(size.depth+front)/2,yaw))return '地块栅栏占地';
-        if(this.hitsOrchard(projection.x,projection.z,size.width/2,(size.depth+front)/2,yaw))return '树干占地';
+        if(this.hitsParcelFence(cx,cz,size.width/2,depth/2,yaw))return '地块栅栏占地';
       }
     }
     const check=canPlaceProp({...def,...size},x,z,1,existing,ground,fluid,this.host.life.home!.expansions,yaw,!!this.host.localPlacement);
     if(!check.ok)return p.house?houseTx(check.reason??''):def.name+' · '+check.reason;
     if(this.host.localPlacement){const reason=this.host.localPlacement(p,size.width,size.depth);if(reason)return reason}
     if(this.hitsParcelFence(x,z,size.width/2,size.depth/2,yaw))return '地块栅栏占地';
-    if(this.hitsOrchard(x,z,size.width/2,size.depth/2,yaw))return '树干占地';
     if(!def.waterAllowed){
-      const c=Math.cos(yaw),s=Math.sin(yaw);
       for(const side of [-.5,.5])for(const end of [-.5,.5]){
         const dx=side*size.width,dz=end*size.depth,px=x+dx*c+dz*s,pz=z-dx*s+dz*c;
         const floor=this.host.ground(px,pz),water=this.host.fluid(px,pz);
@@ -1158,7 +1713,8 @@ export class HomeBuilder {
     const preset = HOME_PRESETS.find(p => p.id === this.presetId);
     const entries = preset?.items ?? [{itemId: this.selectedItemId, dx: 0, dz: 0, yaw: 0, scale: 1}];
     const items: PlacedProp[] = [];
-    const cost = home.creative ? 0 : (preset?.discountPrice ?? BUILD_ITEMS[this.selectedItemId].price);
+    const gifted=!preset&&freeYardItem(this.host.life,this.selectedItemId);
+    const cost = home.creative||gifted ? 0 : (preset?.discountPrice ?? BUILD_ITEMS[this.selectedItemId].price);
     let reason = cost > this.host.life.coins ? '贝壳不足' : '';
     if (!preset && !isBuildItemUnlocked(this.host.life, this.selectedItemId,home)) reason = '物件尚未解锁';
     const existing = [...(this.host.nativeFootprints ?? []), ...home.placed];
@@ -1214,7 +1770,8 @@ export class HomeBuilder {
     const plan = this.propPlan();
     if (plan.reason) { this.host.toast(plan.reason); return; }
     const before = this.history.begin(this.host.life);
-    changeShells(this.host.life, -(plan.cost), 'spend', 'build');
+    if(!changeShells(this.host.life,-plan.cost,'spend','build'))return;
+    if(!this.presetId&&!home.creative&&plan.cost===0)spendYardGift(this.host.life,this.selectedItemId);
     const listTotal = plan.items.reduce((sum, item) => sum + BUILD_ITEMS[item.itemId].price, 0);
     let listSpent = 0, allocated = 0;
     for (const item of plan.items) {
@@ -1222,7 +1779,7 @@ export class HomeBuilder {
       const paid = Math.round(plan.cost * listSpent / Math.max(1, listTotal));
       item.paidShells = paid - allocated; allocated = paid;
       item.id = crypto.randomUUID(); home.placed.push(item);
-      this.mountProp(item);
+      this.mountProp(item);this.effects.pop(this.props.get(item.id)!.model.group);
     }
     if (!home.creative) {
       addHomeXp(this.host.life, this.presetId ? 28 : BUILD_ITEMS[this.selectedItemId].category === 'house' ? 16 : 8);
@@ -1231,11 +1788,11 @@ export class HomeBuilder {
     const placed=plan.items.length===1 ? plan.items[0].id : '';
     this.resetTool();
     if(placed){this.selectedProp=placed;this.tool='move';this.drawHandles();}
-    this.finishEdit(before,/stone|brick|rock/.test(plan.items[0]?.itemId)?'brick':/wood|fence|cedar|house|pine/.test(plan.items[0]?.itemId)?'wood':'place');
+    this.finishEdit(before,BUILD_ITEMS[plan.items[0].itemId].category==='plant'?'plant':/stone|brick|rock/.test(plan.items[0]?.itemId)?'brick':/wood|fence|cedar|house|pine/.test(plan.items[0]?.itemId)?'wood':'place');
   }
 
   private finishEdit(before: ReturnType<BuildHistory['begin']>,sound:FairyCue='place') {
-    this.history.commit(this.host.life, before); this.syncAfterMutation();fairy(sound);
+    this.history.commit(this.host.life, before); this.syncAfterMutation();this.effects.play(sound,this.ghostPos);
   }
 
   private unmount(id: string) {
@@ -1243,8 +1800,8 @@ export class HomeBuilder {
     live?.disposeFarmPlot?.(); live?.model.dispose(); this.props.delete(id);
   }
 
-  private cell() {
-    const home = ensureHome(this.host.life), x = Math.round(this.ghostPos[0] / 2) * 2, z = Math.round(this.ghostPos[2] / 2) * 2;
+  private cell(px=this.ghostPos[0],pz=this.ghostPos[2]) {
+    const home = ensureHome(this.host.life), x = Math.round(px / 2) * 2, z = Math.round(pz / 2) * 2;
     let reason = '';
     if (this.host.localPlacement?!!this.host.localPlacement({id:'tile',itemId:'',x,z,y:0,scale:1,yaw:0},2,2):!isInsideHomeTerritory(x, z, home.expansions, 1.1)) reason = '超出领土';
     if (isInPlazaNoBuild(x, z, 1.42, false) || (x === nativeLane.x && z >= nativeLane.firstZ && z <= nativeLane.lastZ)) reason = '公共石埠与岸路';
@@ -1256,7 +1813,8 @@ export class HomeBuilder {
     }
     if (Math.max(...heights) - Math.min(...heights) > .7) reason = '坡差太大';
     if(this.hitsParcelFence(x,z,1,1,0))reason='地块栅栏占地';
-    if(this.hitsOrchard(x,z,1,1,0))reason='树干占地';
+    if(!this.host.localPlacement&&crossesWater(this.host.ground,this.host.fluid,x,z,2,2,0))reason='需要连续的陆地';
+    if(this.hitsTrees(x,z,1,1,0))reason='树干占地';
     if (home.paving.some(t => t.x === x && t.z === z && t.finish === this.tool)) reason = '已经铺设';
     return {x, z, reason};
   }
@@ -1343,6 +1901,13 @@ export class HomeBuilder {
         yaw: p.yaw,
       });
     }
+    for(const s of home.strokes??[]){
+      if(s.type==='yard-platform'){
+        const [a,b]=s.p[0],[c,d]=s.p.at(-1)!;
+        exclusions.push({x:(Math.floor(a)+Math.floor(c)+1)/2,z:(Math.floor(b)+Math.floor(d)+1)/2,
+          hx:Math.abs(Math.floor(a)-Math.floor(c))/2+.55,hz:Math.abs(Math.floor(b)-Math.floor(d))/2+.55,yaw:0});
+      }else if(yardItem(s.type))exclusions.push({x:s.p[0][0],z:s.p[0][1],hx:s.w/2+.08,hz:s.w/2+.08,yaw:0});
+    }
     // 3. Player-placed paving tiles (stone & dirt paths suppress grass cleanly)
     for (const t of home.paving) {
       if (t.finish === 'border') continue;
@@ -1354,11 +1919,12 @@ export class HomeBuilder {
         if(p===cottage)continue;
         const def = BUILD_ITEMS[p.itemId];
         if (!def?.solid || def.id.startsWith('nature-') || def.id.startsWith('waterside-')) continue;
+        const millPad=p.id.startsWith('native-mill-')?p.nativeFootprint:undefined;
         exclusions.push({
           x: p.x,
           z: p.z,
-          hx: def.width * p.scale * 0.5 + 0.20,
-          hz: def.depth * p.scale * 0.5 + 0.20,
+          hx: (millPad?.width ?? def.width * p.scale) * 0.5 + 0.20,
+          hz: (millPad?.depth ?? def.depth * p.scale) * 0.5 + 0.20,
           yaw: p.yaw,
         });
       }
@@ -1380,6 +1946,7 @@ export class HomeBuilder {
   }
 
   private syncCollisionAndHabitats() {
+    this.living?.load();
     // Note: quayPavilion is already registered in base world boxes by buildQuay() with its exact width scale.
     const boxes: Box[] = [];
     for (const live of this.props.values()) boxes.push(...live.boxes);
@@ -1410,9 +1977,20 @@ export class HomeBuilder {
           this.host.onFloatText?.([prop.x, prop.y + 1.6, prop.z], res.goldStar ? `✨ 金标加速 ${pct}%` : `⚡ 加速 ${pct}%`, res.goldStar ? '#ffd166' : '#7ef0c4');
         }
       } else if (prop.itemId === 'poi-hotspring' && (ev.element === 2 || ev.element === 0)) {
+        if(this.bathVisit?.(prop,ev.element)===false&&(home.hotSpringUntil??0)>now)continue;
         home.hotSpringUntil = now + 6 * 3600_000;
+        grantBuff(this.host.life, 'move_speed', '♨️ 温泉活力 +10%', 10 * 60_000, 'poi-hotspring', now);
+        grantBuff(this.host.life, 'artisan_speed', '♨️ 温泉工坊加速', 10 * 60_000, 'poi-hotspring', now);
         changed = true;
-        this.host.onFloatText?.([prop.x, prop.y + 1.4, prop.z], '♨️ 温泉已注满暖意！', '#ffae52');
+      } else if (prop.itemId === 'facility-flowerbed' && ev.element === 1) {
+        let boostedHive = 0;
+        for (const other of home.placed) {
+          if (other.itemId === 'poi-beehive' && home.machines?.[other.id] && Math.hypot(other.x - prop.x, other.z - prop.z) <= 9.5) {
+            if (boostMachineWithElement(this.host.life, other.id, 1, now).ok) boostedHive++;
+          }
+        }
+        changed = true;
+        this.host.onFloatText?.([prop.x, prop.y + 1.1, prop.z], boostedHive ? `🌸 花瓣随风起舞 · 加速 ${boostedHive} 座蜂箱！` : '🌸 花瓣随清风漫舞！', '#ff9ec4');
       }
     }
     if (changed) {
@@ -1425,8 +2003,17 @@ export class HomeBuilder {
 
   /** Called each play frame to drive bounce-pad voxels & ranch pets following the slime. */
   stepPlayer(player: PlayerHandle, time: number, dt: number) {
-    for(const {data,model} of this.props.values())if(data.house)model.group.userData.showHouse(this.host.ctx.camera.position,player.position);
+    const visitor=this.living?.visitorPosition;
+    for(const {data,model} of this.props.values())if(data.house){
+      model.group.userData.playHouse(this.host.ctx.camera.position,player.position,dt,visitor,this.active ? undefined : this.host.ctx.camera);
+      model.group.userData.lightWindows?.(Math.min(1,Math.max(0,(.52-(this.host.ctx.U?.uDaylight?.value??1))*3)));
+    }
     this.ranch.update(time, dt, player.position);
+    for(const v of this.visitors.values()){
+      const group=v.model.group;
+      if(group.visible)nearby(v.speciesId,group.position,player.position,this.host.ctx.camera);
+    }
+    this.living?.update(dt,[...player.position]);
     this.bounceCooldown = Math.max(0, this.bounceCooldown - dt);
     if (this.bounceCooldown <= 0 && player.grounded) {
       const [px, py, pz] = player.position;
@@ -1442,11 +2029,16 @@ export class HomeBuilder {
     }
   }
 
+  private visitorActivity = -1;
+  private activeVisitors(){
+    return (field.season*2+Number(field.snow))*2+Number(field.hour>=6&&field.hour<19);
+  }
   private refreshVisitors() {
+    this.visitorActivity=this.activeVisitors();
     const evals = evaluateHabitats(this.host.life);
     const wanted = new Set<string>();
     for (const ev of evals) {
-      if (!ev.ready || !ev.anchor) continue;
+      if (!ev.ready || !ev.anchor || !activeAnimal(ev.species.id)) continue;
       wanted.add(ev.species.id);
       if (!this.visitors.has(ev.species.id)) {
         const model = spawnPackModel(this.T, ev.species.asset, ev.species.size, {visitor:true,
@@ -1473,7 +2065,7 @@ export class HomeBuilder {
 
   /** Dynamic interactables for all Living POIs, Artisan Machines, Fish Ponds, Ranch Pets & Encounters. */
   getInteractables(player: PlayerHandle): Interactable[] {
-    const out: Interactable[] = [];
+    const out: Interactable[] = this.living?.spots([...player.position])??[];
     const home = ensureHome(this.host.life);
     const now = Date.now();
     const dayKey = this.host.dayKey();
@@ -1509,8 +2101,10 @@ export class HomeBuilder {
             if (!craftable.length) {
               return {title: `${meta.icon}${meta.name}（空闲）`, sub: `背包缺少原料 · ${meta.elementHint}`};
             }
-            const best = craftable[0];
-            return {title: `${meta.icon} 投入加工：${best.name}`, sub: `消耗 ${ITEMS[best.inputId]?.icon ?? ''}${ITEMS[best.inputId]?.name ?? ''}×${best.inputCount} → ${ITEMS[best.outputId]?.icon ?? ''}${ITEMS[best.outputId]?.name ?? ''}×${best.outputCount}`};
+            const pickIdx = (this.host.life.records['machine-pick-' + prop.id] ?? 0) % craftable.length;
+            const chosen = craftable[pickIdx];
+            const cycleHint = craftable.length > 1 ? ` · 共 ${craftable.length} 种可做（蹲下 C 按 F 切换配方）` : '';
+            return {title: `${meta.icon} 投入加工：${chosen.name}`, sub: `消耗 ${ITEMS[chosen.inputId]?.icon ?? ''}${ITEMS[chosen.inputId]?.name ?? ''}×${chosen.inputCount} → ${ITEMS[chosen.outputId]?.icon ?? ''}${ITEMS[chosen.outputId]?.name ?? ''}×${chosen.outputCount}${cycleHint}`};
           },
           act: () => {
             const cur = home.machines?.[prop.id];
@@ -1553,33 +2147,74 @@ export class HomeBuilder {
               this.host.toast(`${meta.name}需要对应作物、渔获或牧场原料（可在 B 键「工坊集市」查看配方）`, 3200);
               return;
             }
-            const res = startMachine(this.host.life, prop.id, craftable[0].id, now);
+            const pickKey = 'machine-pick-' + prop.id;
+            const curIdx = (this.host.life.records[pickKey] ?? 0) % craftable.length;
+            if (craftable.length > 1 && player.spread > 0.35) {
+              const nextIdx = (curIdx + 1) % craftable.length;
+              this.host.life.records[pickKey] = nextIdx;
+              const nextR = craftable[nextIdx];
+              this.host.save();
+              this.host.toast(`${meta.icon} 已切换加工配方为「${nextR.name}」（松开 C 按 F 开始加工）`, 2600);
+              return;
+            }
+            const chosen = craftable[curIdx];
+            const res = startMachine(this.host.life, prop.id, chosen.id, now);
             if (res.ok) {
               recordRoutineAction(this.host.life, 'artisan_work', 1, dayKey);
               this.host.save();
-              this.host.toast(`${meta.icon} 已开始「${craftable[0].name}」，再按 F 或挥砍元素可主动提速！`, 3000);
+              this.host.toast(`${meta.icon} 已开始「${chosen.name}」，再按 F 或挥砍元素可主动提速！`, 3000);
               this.host.onChange?.();
             }
           },
         });
       } else if (prop.itemId === 'poi-hotspring') {
         const warm = (home.hotSpringUntil ?? 0) > now;
+        if(warm&&this.quietSpring===prop.id)continue;
         out.push({
           id: `home-hotspring-${prop.id}`,
           position: [prop.x, prop.y, prop.z],
           radius: 3.0,
           prompt: () => warm
             ? {title: '♨️ 泡露天温泉（暖意融融）', sub: '放松身心，水豚会自动来泡澡并产出双倍温泉暖露！'}
-            : {title: '♨️ 露天温泉池（微凉）', sub: '切火属性(3)或水属性(1)按 F 注入热泉水'},
+            : {title: '♨️ 露天温泉池（微凉）', sub: houseTx(houseL('切火或水属性按 F 注入热泉水','Switch to Fire or Water and press F to fill the spring'))},
           act: () => {
             if (!warm && player.element !== 2 && player.element !== 0) {
-              this.host.toast('切火属性(3)或水属性(1)即可为露天温泉注入热泉！', 2600);
+              this.host.toast(houseTx(houseL('切火或水属性按 F 注入热泉水','Switch to Fire or Water and press F to fill the spring')), 1800);
               return;
             }
+            this.bathVisit?.(prop,player.element);
             home.hotSpringUntil = now + 6 * 3600_000;
+            grantBuff(this.host.life, 'move_speed', '♨️ 温泉活力 +10%', 10 * 60_000, 'poi-hotspring', now);
+            grantBuff(this.host.life, 'artisan_speed', '♨️ 温泉工坊加速', 10 * 60_000, 'poi-hotspring', now);
             this.host.save();
             player.mood('Happy', 1.6);
-            this.host.toast('♨️ 温泉水汽氤氲！水豚们闻讯而来，家园充满惬意暖意～', 3200);
+            this.host.toast('♨️ 泡温泉获 10 分钟「温泉活力」（移速与工坊加速）！水豚也会来享暖～', 3400);
+          },
+        });
+      } else if (prop.itemId === 'facility-flowerbed') {
+        out.push({
+          id: `home-flowerbed-${prop.id}`,
+          position: [prop.x, prop.y, prop.z],
+          radius: 2.3,
+          prompt: () => player.element === 1
+            ? {title: houseTx(houseL('🌸 吹拂花圃起风', '🌸 Breeze Over Flowerbed')), sub: houseTx(houseL('按 F 扬起花瓣雨，加速 9.5m 内蜂箱产蜜', 'Press F for petal shower & +beehive speed'))}
+            : {title: houseTx(houseL('🌸 霓裳花圃', '🌸 Ribbon Flowerbed')), sub: houseTx(houseL('切风属性(2)吹拂花瓣并加速周边蜂箱', 'Switch to Wind (2) to scatter petals & boost hives'))},
+          act: () => {
+            if (player.element !== 1) {
+              this.host.toast(houseTx(houseL('切风属性(2)即可吹起满园花瓣雨！', 'Switch to Wind (2) to scatter petals!')), 2400);
+              return;
+            }
+            let boostedHive = 0;
+            for (const other of home.placed) {
+              if (other.itemId === 'poi-beehive' && home.machines?.[other.id] && Math.hypot(other.x - prop.x, other.z - prop.z) <= 9.5) {
+                if (boostMachineWithElement(this.host.life, other.id, 1, now).ok) boostedHive++;
+              }
+            }
+            grantBuff(this.host.life, 'glide_lift', '🌸 花风轻盈', 5 * 60_000, 'facility-flowerbed', now);
+            this.host.save();
+            player.mood('Happy', 1.3);
+            this.host.onFloatText?.([prop.x, prop.y + 1.1, prop.z], boostedHive ? `🌸 花风催蜜 ×${boostedHive}` : '🌸 花瓣漫舞', '#ff9ec4');
+            this.host.toast(boostedHive ? `🌸 花风拂过！加速 ${boostedHive} 座蜂箱并获「花风轻盈」滑翔祝福！` : '🌸 花瓣随风漫舞，获 5 分钟「花风轻盈」滑翔祝福！', 3000);
           },
         });
       } else if (prop.itemId === 'poi-observatory') {
@@ -1594,17 +2229,17 @@ export class HomeBuilder {
             sub: `${blessing.icon} ${blessing.title} · 按 F 查看今日稀兽出没方位`,
           }),
           act: () => {
-            const spots = generateDailyEncounters(this.host.life, dayKey, this.host.env?.() ?? {season: 0, weather: 'clear', hour: new Date().getHours(), historyDay: true});
-            const list = spots.map(s => `${RANCH_SPECIES_MAP[s.speciesId]?.icon ?? ''}${RANCH_SPECIES_MAP[s.speciesId]?.name ?? ''}(${s.zone})`).join('、');
+            const spots = this.ranch.availableEncounters();
+            const list = this.host.localPlacement ? houseTx(houseL('当地有自己的野生动物，回凝露港可结识牧场稀兽。','Local wildlife lives here. Visit Ninglu Harbor to meet wild ranch animals.')) : spots.map(s => `${RANCH_SPECIES_MAP[s.speciesId]?.icon ?? ''}${RANCH_SPECIES_MAP[s.speciesId]?.name ?? ''}(${s.zone})`).join('、');
             if (!claimed) {
               home.lastStargazeDay = dayKey;
               addItem(this.host.life, 'seed-starlight', 1);
               addHomeXp(this.host.life, 18);
               recordRoutineAction(this.host.life, 'stargaze_or_museum', 1, dayKey);
               this.host.save();
-              this.host.toast(`🔭 观星获赠 🌟星露荧光花种子 ×1！今日野外稀兽：${list || '已被你全部结识！'}`, 4800);
+              this.host.toast(`🔭 观星获赠 🌟星露荧光花种子 ×1！今日野外稀兽：${list || houseTx(houseL('当前暂无出没','No sightings right now'))}`, 4800);
             } else {
-              this.host.toast(`🔭 ${blessing.title} · 今日尚未结识的野外稀兽：${list || '已全部结识！'}`, 4400);
+              this.host.toast(`🔭 ${blessing.title} · 今日尚未结识的野外稀兽：${list || houseTx(houseL('当前暂无出没','No sightings right now'))}`, 4400);
             }
             player.mood('Happy', 1.2);
           },
@@ -1614,11 +2249,15 @@ export class HomeBuilder {
           id: `home-glider-${prop.id}`,
           position: [prop.x, prop.y, prop.z],
           radius: 2.8,
-          prompt: () => ({title: '🎈 乘风热气球升空', sub: '按 F 直冲 24 米高空，连按空格展开滑翔伞俯瞰凝露港！'}),
+          prompt: () => (player.element === 1 || player.element === 2)
+            ? {title: houseTx(houseL('🎈 元素热气流升空！', '🎈 Elemental Thermal Launch!')), sub: houseTx(houseL('火/风属性点燃强热气流直冲 32m 高空！', 'Fire/Wind ignites a 32m golden thermal!'))}
+            : {title: houseTx(houseL('🎈 乘风热气球升空', '🎈 Glider Balloon Launch')), sub: houseTx(houseL('按 F 升空（切火/风属性可点燃强热气流飞得更高）', 'Press F to launch (Fire/Wind boosts higher)'))},
           act: () => {
-            player.launch([0, 19.5, 0]);
+            const boosted = player.element === 1 || player.element === 2;
+            player.launch([0, boosted ? 24.5 : 19.5, 0]);
+            if (boosted) grantBuff(this.host.life, 'glide_lift', '🎈 热风滑翔', 4 * 60_000, 'poi-glider-tower', now);
             player.mood('Surprised', 1.2);
-            this.host.toast('🎈 热气球升空！在空中按空格展开滑翔伞自由翱翔！', 2800);
+            this.host.toast(boosted ? '🔥🎈 火/风点燃金色强热气流！直冲云霄，展开滑翔伞翱翔凝露岛！' : '🎈 热气球升空！在空中按空格展开滑翔伞（切火/风属性可飞得更高）！', 3000);
           },
         });
       } else if (prop.itemId === 'poi-waystone') {
@@ -1785,6 +2424,7 @@ export class HomeBuilder {
     }
 
     for (const v of this.visitors.values()) {
+      if(!activeAnimal(v.speciesId))continue;
       if(!v.model.group.visible)continue;
       const sp = v.evalData.species;
       const fav = ITEMS[sp.favoriteCrop];
@@ -1830,10 +2470,13 @@ export class HomeBuilder {
   }
 
   update(time: number, dt: number) {
+    if(this.visitorActivity!==this.activeVisitors())this.refreshVisitors();
     updatePackAnimations(dt,this.host.ctx.camera);
+    this.effects.update(dt);
 
     for (const live of this.props.values()) {
       const p=live.data;
+      if(p.house && this.active)live.model.group.userData.showHouse?.(this.host.ctx.camera.position,undefined,undefined,undefined,!!this.workshop?.dragging);
       if(BUILD_ITEMS[p.itemId]?.sourceId){
         updateStudioVisual(live.model,p,time,dt,this.host.ctx.camera.position,this.host.ground,this.host.fluid);
         continue;
@@ -1847,6 +2490,7 @@ export class HomeBuilder {
 
     const camera=this.host.ctx.camera.position;
     for (const v of this.visitors.values()) {
+      if(!activeAnimal(v.speciesId))continue;
       const group=v.model.group;
       if(Math.hypot(camera.x-v.pos[0],camera.z-v.pos[1])>68)continue;
       this.animalSpace.refresh(time,[camera.x,camera.y,camera.z]);
@@ -1917,12 +2561,16 @@ export class HomeBuilder {
     cam.lookAt(this.camFocus[0], this.camFocus[1] + 0.5, this.camFocus[2]);
     cam.updateMatrixWorld();
 
+    if(this.kit){this.ghostGroup.visible=false;this.updatePointerWorld();return}
     this.workshop?.updateCamera();
     if(this.workshop||this.expandMode){this.ghostGroup.visible=false;this.voxels.setPreview(false);return;}
     this.updatePointerWorld();
 
     if(this.brush || this.selectedProp || this.selectedStrokeId){
       this.ghostGroup.visible=false;
+      this.ghostReason=this.draftProp?this.editProblem(this.draftProp):'';
+      this.ghostValid=!!this.draftProp&&!this.ghostReason;
+      this.handleMat.color.setHex(this.ghostReason?0xcb5944:0xf7b645);
       if(this.brush && !this.points.length && this.pointerHit)this.brushCursor();
       return;
     }
@@ -1937,9 +2585,11 @@ export class HomeBuilder {
           this.ghostValid = !!pick.hitCell;
           this.ghostReason = pick.hitCell ? '' : '请指向要拆除的积木';
         } else if (this.voxelBlueprintId) {
-          this.voxels.setPreview(true, pick.placeCell, true, false);
-          this.ghostValid = true;
-          this.ghostReason = '';
+          const bp=[...BUILTIN_VOXEL_BLUEPRINTS,...(this.host.life.home!.voxelBlueprints??[])].find(b=>b.id===this.voxelBlueprintId);
+          const check=bp&&this.voxels.stampBlueprint(bp,...pick.placeCell,this.voxelRot,true);
+          this.ghostValid=!!check?.ok;
+          this.ghostReason=check?.reason??'';
+          this.voxels.setPreview(true,pick.placeCell,this.ghostValid,false);
         } else {
           const check = this.voxels.canPlaceAt(pick.placeCell[0], pick.placeCell[1], pick.placeCell[2], this.selectedVoxelId);
           this.voxels.setPreview(true, pick.placeCell, check.ok, false);
@@ -1982,13 +2632,18 @@ export class HomeBuilder {
       const plan = this.propPlan();
       this.ghostReason = plan.reason;
       if (this.presetId) {
-        plan.items.forEach((p, i) => { const g = this.groupPreview[i].group; g.position.set(p.x, p.y, p.z); g.rotation.y = p.yaw; g.scale.setScalar(p.scale); });
+        plan.items.forEach((p, i) => { const g = this.groupPreview[i].group; g.visible=!plan.reason; g.position.set(p.x, p.y, p.z); g.rotation.y = p.yaw; g.scale.setScalar(p.scale); });
       } else {
         const p = plan.items[0]; y = p.y;
-        const def = BUILD_ITEMS[p.itemId]; radius = Math.max(def.width, def.depth) * .55;
+        if(this.ghostMesh)this.ghostMesh.group.visible=!plan.reason;
+        const size=propDimensions(BUILD_ITEMS[p.itemId],p);
+        radius = Math.max(size.width,size.depth) * .55 / this.currentScale;
       }
     }
     this.ghostValid = !this.ghostReason;
+    const blocked=!this.ghostValid&&!selecting;
+    if(blocked)y=Math.max(y,this.host.fluid(x,z)??-Infinity);
+    this.ghostRing.material.depthTest=!blocked;
     this.ghostGroup.position.set(x, y, z); this.ghostGroup.rotation.y = this.previewYaw;
     this.ghostGroup.scale.setScalar(painting ? 1 : this.currentScale);
     this.ghostRing.scale.set(radius, 1, radius);
@@ -1996,6 +2651,7 @@ export class HomeBuilder {
   }
 
   dispose() {
+    this.closeKit();this.effects.dispose();
     this.pointer?.dispose();this.handleGeo.dispose();this.handleMat.dispose();this.trace.geometry.dispose();this.trace.material.dispose();
     for (const {target, type, fn} of this.listeners) target.removeEventListener(type, fn);
     for (const live of this.props.values()) {
@@ -2004,6 +2660,7 @@ export class HomeBuilder {
     }
     for (const v of this.visitors.values()) v.model.dispose();
     this.voxels.dispose();
+    this.living?.dispose();
     this.ranch.dispose();
     this.frontier.dispose();
     this.ghostMesh?.dispose();

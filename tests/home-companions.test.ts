@@ -23,13 +23,13 @@ test('defer then claim all ten choices once; fed juvenile to adult at 168 hours,
    assert.ok(growth(pet,then+DAY*7)>=1.5);assert.equal(petAsset(pet,then+DAY*10),id==='ranch-chick'?'ranch-hen':id==='ranch-duckling'?'ranch-pekin-duck':id);
  }
 });
-test('individual meals settle offline; resting friends return after feeding',()=>{
+test('individual meals settle offline and resting friends stay with the player',()=>{
  const life=freshLife();initializeWallet(life);changeShells(life,30,'grant');claimStarter(life,starterIds[1],then);
  const pet=life.home!.ranch!.animals[0];
  assert.ok(buyRation(life,pet.id,then));assert.equal(buyRation(life,pet.id,then),false);assert.equal(life.coins,27);
  settleMeals(life,then+3*DAY);assert.equal(pet.care!.reserve,0);assert.equal(mealState(pet,then+3*DAY),'饱足');
  assert.equal(mealState(pet,then+4*DAY),'饥饿');assert.ok(settleRest(life,then+10*DAY));
- assert.equal(mealState(pet,then+10*DAY),'休养');assert.equal(pet.following,false);
+ assert.equal(mealState(pet,then+10*DAY),'休养');assert.equal(pet.following,true);
  const saved=structuredClone(life);assert.equal(settleRest(saved,then+20*DAY),false);
  assert.ok(buyRation(saved,pet.id,then+20*DAY));assert.equal(saved.home!.ranch!.animals[0].following,true);
  assert.equal(life.home!.ranch!.animals.length,1);assert.equal(claimStarter(life,starterIds[1],then),false);

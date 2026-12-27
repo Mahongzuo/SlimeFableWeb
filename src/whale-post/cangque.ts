@@ -1,3 +1,4 @@
+import {activeAnimal} from '../home/ecology/seasons';
 import type { Vec } from '../slime/types';
 import { l, world, read, seed, dist } from './book';
 import { Field, zero } from './field';
@@ -281,8 +282,8 @@ function grove(f: Field) {
       glow = 0;
     },
     [
-      '它们喜欢轻轻的脚步。陪它们到石灯边，别惊走这片星光。',
-      'Soft footfalls. Bring the fireflies to each lantern without startling them.',
+      '放轻脚步，把光点带到石灯边。夏夜还会有萤火虫。',
+      'Walk softly to guide the lights to each lantern. Fireflies join on summer nights.',
     ],
     ['追萤', 'Firefly trail'],
     jade,
@@ -386,6 +387,12 @@ function grove(f: Field) {
     glow = Math.max(0, glow - dt);
     if (f.speed > 4.3) glow = 1.6;
     flies((i, o) => {
+      if(!activeAnimal('firefly')){
+        // A ring of lamplight remains available for the same puzzle.
+        const angle=i*Math.PI/8;
+        o.position.set(f.p[0]+(1.7+glow)*cos(angle),.55+.08*sin(2*t+angle),f.p[2]+(1.7+glow)*sin(angle));
+        o.scale.setScalar(i<16&&(f.active||f.night>.56)?.13:0);return;
+      }
       const r = (glow * 3 + 1) * (1 + (i % 5) * 0.43);
       const guide =
         !f.active && f.night > 0.56 && !read(f.life, 'hollow') ? Math.min(1, (i / 96 + t * 0.17) % 1) : 0;
@@ -399,14 +406,14 @@ function grove(f: Field) {
     if (!f.active) return;
     f.goal(
       lamps[lit],
-      (glow > 0 ? l('停步，等萤群回来', 'Pause to regroup') : l('缓步点灯', 'Walk to light the lanterns')) +
+      (glow > 0 ? l('停步，等光点聚拢', 'Pause to regroup') : l('缓步点灯', 'Walk to light the lanterns')) +
         ' · ' +
         lit +
         '/4 · ' +
         Math.ceil(60 - f.elapsed) +
         's',
     );
-    if (f.elapsed > 60) f.fail(l('萤火散去了', 'The fireflies scattered'));
+    if (f.elapsed > 60) f.fail(l('光点散去了', 'The lights scattered'));
     else if (!glow && f.near(lamps[lit])) {
       f.host.sound(lit++);
       if (lit === 4) f.win(115 - f.elapsed);

@@ -1,3 +1,4 @@
+import {L,tx} from '../i18n/locale';
 import type {Stage} from './stage';
 
 type Station='signals'|'chart';
@@ -26,7 +27,10 @@ export function createShipStations(host:HTMLElement,stage:Stage,onClose:(finishe
  }
  function turn(dir:number){
   bearing=(bearing+dir+bearings.length)%bearings.length;
-  get('[data-bearing]').textContent=bearings[bearing].label;feedback('');
+  get('[data-bearing]').textContent=bearings[bearing].label;
+  const right=bearing===2;
+  get('[data-station-confirm]').classList.toggle('oct-ink',right);
+  feedback(tx(right?L('看见半面蓝旗了，向这艘船放桥。','Half blue flag spotted. Lower the bridge here.'):L('向右转镜，找右舷近海。','Turn right to near starboard.')));
  }
  function open(kind:Station){
   current=kind;bearing=0;piece=null;laid.clear();dialog.hidden=false;dialog.dataset.station=kind;
@@ -38,14 +42,15 @@ export function createShipStations(host:HTMLElement,stage:Stage,onClose:(finishe
   }else{
    dialog.innerHTML='<article><h2>拼回航迹图</h2><p>图匣里有两片残页。对齐接缝的墨记，补全两列英舰的航线。</p><div class="chart-paper"><small>特拉法加角　·　1805 年 10 月 21 日</small><button class="chart-slot" data-route-slot="north"><span>●</span><i></i><b>接入残页</b></button><button class="chart-slot" data-route-slot="south"><span>◆</span><i></i><b>接入残页</b></button></div><div class="chart-pieces"><button data-route-piece="collingwood">◆ 科林伍德</button><button data-route-piece="nelson">● 纳尔逊</button></div><p class="station-message" data-station-message role="status"></p><button data-station-back>收起海图</button></article>';
    for(const b of Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-route-piece]'))){
-    b.onclick=()=>{piece=b.dataset.routePiece as Piece;for(const other of Array.from(dialog.querySelectorAll('[data-route-piece]')))other.setAttribute('aria-pressed',String(other===b));feedback('把'+names[piece]+'的残页接到相同墨记旁。');};
+    b.onclick=()=>{piece=b.dataset.routePiece as Piece;
+      for(const slot of Array.from(dialog.querySelectorAll<HTMLElement>('[data-route-slot]')))slot.classList.toggle('oct-ink',!slot.hasAttribute('disabled')&&(slot.dataset.routeSlot==='north')===(piece==='nelson'));for(const other of Array.from(dialog.querySelectorAll('[data-route-piece]')))other.setAttribute('aria-pressed',String(other===b));feedback('把'+names[piece]+'的残页接到相同墨记旁。');};
    }
    for(const b of Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-route-slot]'))){
     b.onclick=()=>{
      if(!piece){feedback('先拿起图匣里的一片残页。');return;}
      const match=b.dataset.routeSlot==='north'?'nelson':'collingwood';
      if(piece!==match){feedback('接缝上的墨记不同。试试另一列。');return;}
-     laid.add(piece);b.querySelector('b')!.textContent=names[piece];b.disabled=true;
+     laid.add(piece);b.classList.remove('oct-ink');b.querySelector('b')!.textContent=names[piece];b.disabled=true;
      get<HTMLButtonElement>('[data-route-piece="'+piece+'"]').disabled=true;piece=null;
      if(laid.size===2)close(true);else feedback('第一列已经接上。还有一片残页。');
     };

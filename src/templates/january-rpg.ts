@@ -234,7 +234,7 @@ export class ArenaEncounter {
     if (this.arena === 'field' && this.route === -1 && !body.dashing) {
       this.message = '空侧出现后，用闪避加速穿过推进线。'; return false;
     }
-    this.round += this.arena === 'stage' && this.route === 1 ? 2 : 1;
+    this.round += this.arena === 'stage' && this.route === 1 && !this.config?.day.startsWith('01') ? 2 : 1;
     this.clock = 0; this.turn++; this.lastContact = -1;this.following=0;this.caughtPuck=false;
     this.message = this.arena === 'stage' ? '破绽已击中。' : this.arena === 'field' ? '推进成功，下一条线亮了。' : '出手命中空侧！';
     if (this.round >= this.rules.rounds) this.phase = 'finale';

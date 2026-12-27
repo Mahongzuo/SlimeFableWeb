@@ -1,4 +1,6 @@
+import {syncField} from './ecology/seasons';
 import * as T from 'three';
+import {DragFrame} from './houses/drag-frame';
 import {mobile,mobileBudget} from '../game/mobile';
 import { anchorShade } from '../world-atlas/anchors/finishes';
 import {gardenLanterns} from './lantern-light';
@@ -25,8 +27,8 @@ import {waterWaves} from './water-waves';
 import {HomeMeadows} from './foliage/grass-ism';
 import {MeadowMotion} from './foliage/meadow-motion';
 import {AtmosphereMotes} from './foliage/atmosphere-motes';
-import {pendingPondModels, simpondLighting} from './simpond-assets';
-import {pendingPackModels} from './model-pack';
+import {simpondLighting} from './simpond-assets';
+import {tx,L} from '../i18n/locale';
 
 const palette = {
   wood: 0x936f50, woodDark: 0x66513e, woodWeathered: 0x94806a, concrete: 0xb5b7a6, concreteWet: 0x889d95,
@@ -74,6 +76,15 @@ export function createGardenStage() {
 
   bindFoliageUniforms(U);
   const hooks: ((t: number, dt: number) => void)[] = [];
+  let scenePrepared=false;
+  function prepareWorld(){
+    if(scenePrepared)return;
+    scenePrepared=true;
+    performance.mark('sf-shader-start');
+    try{pipeline.prepareScenePrograms();}
+    catch(error){console.warn('Scene warm-up unavailable',error);}
+    performance.mark('sf-shader-end');
+  }
   const ctx: any = {
     THREE: T,
     renderer,
@@ -86,19 +97,16 @@ export function createGardenStage() {
     weather,
     pipeline,
     magicTargetSize: () => pipeline.resolvedTarget,
-    prepareMagicWorld: () => pipeline.prepareScenePrograms(),
+    prepareMagicWorld: prepareWorld,
     async finishMagicLoading() {
-      // Models already requested at spawn can introduce new lit materials while shaders link.
-      // Never hold the controls indefinitely on a slow asset download.
-      const pending = [...pendingPackModels(), ...pendingPondModels()];
-      if (!pending.length) return;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      try {
-        await Promise.race([Promise.allSettled(pending), new Promise<void>(done => {timer = setTimeout(done, 4000);})]);
-      } finally {
-        clearTimeout(timer);
+      // The pipeline streams newly arrived materials through StreamWarmup.
+      // Only the initial spell draw fence belongs on the control-ready path.
+      performance.mark('sf-lighting');
+      const cover=document.getElementById('sf-entry');
+      if(cover){
+        cover.querySelector('progress')!.value=4;
+        cover.querySelector('[role=status]')!.textContent=tx(L('预热光影…','Warming up the light…'));
       }
-      pipeline.prepareScenePrograms();
     },
     params,
     puddles: [
@@ -230,9 +238,11 @@ export function createGardenStage() {
   const lanterns=gardenLanterns(inland);
   scene.add(lanterns.root);
   let drift = 0;
+  let dragFrame: DragFrame | undefined;
 
   function step(dt: number) {
     director.update(director.weather.time+dt);
+    syncField(director);
     if(ctx.atlasFrame?.(dt)||ctx.starFrame?.(dt))return;
     time += dt;
     const {season, daylight, twilight, east, up, north} = director.sky;
@@ -267,19 +277,24 @@ export function createGardenStage() {
       focusPos.copy(controls.target);
     }
 
-    // Update physical atmosphere LUTs, real-time PMREM IBL, sun/bounce lights, and GPU FFT ocean
-    pipeline.updateAtmosphereAndLights({
-      sunDir: sunDirVec,
-      daylight,
-      twilight,
-      cloud: weather.cloud,
-      storminess: overcast,
-      drift,
-      wind: weather.wind,
-      dt,
-      focusPos,
-    });
-    U.uSunColor.value.copy(sun.color);
+    // The sky LUT, environment probes and FFT ocean are already in the
+    // captured frame. Refresh them on a camera change or the first live frame.
+    const deferLighting = !!ctx.houseDrag;
+    if (!deferLighting) updateLighting();
+    function updateLighting() {
+      pipeline.updateAtmosphereAndLights({
+        sunDir: sunDirVec,
+        daylight,
+        twilight,
+        cloud: weather.cloud,
+        storminess: overcast,
+        drift,
+        wind: weather.wind,
+        dt,
+        focusPos,
+      });
+      U.uSunColor.value.copy(sun.color);
+    }
     U.uDaylight.value = daylight;
     scene.userData.anchorShade = anchorShade(daylight, twilight, overcast);
     const nightAmt = 1 - Math.min(1, Math.max(0, (daylight - 0.04) / 0.44));
@@ -304,46 +319,62 @@ export function createGardenStage() {
     for (const fn of hooks) fn(time, dt);
     if(ctx.historyDuelActive?.())return;
 
-    const pos = slimeObj?.position;
-    meadowMotion.updateContact(dt, slimeObj, pos ? ctx.grassField.groundAt(pos[0], pos[2]) : null);
-    ctx.grassField.update(camera,U.uSlimePos.value,U.uGrassDensity.value);
+    if(ctx.houseDrag){
+      dragFrame??=new DragFrame();
+      dragFrame.draw(renderer,camera,ctx.houseDrag,renderIsland);
+    }else{
+      dragFrame?.reset();
+      renderIsland();
+    }
 
-    ocean.syncCameraAndEnv(camera, sun.color, daylight, overcast, Math.min(1, weather.cloud + params.cloudCoverageBias));
+    function renderIsland(){
+      if (deferLighting) updateLighting();
+      // Queue shader variants for all orientations once, before the first
+      // visible pass would otherwise have to compile them draw by draw.
+      prepareWorld();
+      const pos = slimeObj?.position;
+      meadowMotion.updateContact(dt, slimeObj, pos ? ctx.grassField.groundAt(pos[0], pos[2]) : null);
+      ctx.grassField.update(camera,U.uSlimePos.value,U.uGrassDensity.value);
 
-    const blocked=ctx.weatherBlocked?.()??false;
-    const pressure=weatherLoad.sample(dt,ctx.weatherAuto);
-    front.update(camera,camera.position,null,pipeline.hdrTarget.height,ctx.weatherPreset??'medium',
-      dt,weather.wind,daylight,sunDirVec,weather.snow,weather.rain,blocked,pressure);
-    motes.update(time, daylight, sunDirVec, sun.color, weather.wind, weather.rain, weather.snow, camera.position);
-    updateRain(time,blocked);
-    pipeline.atmosphere.skyDomeMat.uniforms.uRainbow.value=weather.rainbow;
+      ocean.syncCameraAndEnv(camera, sun.color, daylight, overcast, Math.min(1, weather.cloud + params.cloudCoverageBias));
 
-    groundCover.update(time, renderer, scene, [ocean.mesh]);
-    const fogDens = (0.00014 + 0.00095 * weather.fog * weather.fog + 0.00038 * weather.rain) * params.fogDensityScale;
-    ctx.renderCombat(()=>pipeline.render(
-      dt,
-      {
-        sunDir: sunDirVec,
-        daylight,
-        cloud: weather.cloud,
-        wind: weather.wind,
-        fog: weather.fog,
-        storminess: overcast,
-        fogDensity: fogDens,
-        weatherPressure:pressure,
-        rain: weather.rain,
-      },
-      {inOcean: ocean.isOceanAt(focusPos.x, focusPos.z) || (pipeline.inlandWaterLevel(focusPos.x,focusPos.z)??-Infinity)>focusPos.y-.28, render: (pass: any) => ctx.renderSlime?.(pass)},
-      ctx.reflectActor,
-    ));
+      const blocked=ctx.weatherBlocked?.()??false;
+      const pressure=weatherLoad.sample(dt,ctx.weatherAuto);
+      front.update(camera,camera.position,null,pipeline.hdrTarget.height,ctx.weatherPreset??'medium',
+        dt,weather.wind,daylight,sunDirVec,weather.snow,weather.rain,blocked,pressure);
+      motes.update(time, daylight, sunDirVec, sun.color, weather.wind, weather.rain, weather.snow, camera.position);
+      updateRain(time,blocked);
+      pipeline.atmosphere.skyDomeMat.uniforms.uRainbow.value=weather.rainbow;
+
+      groundCover.update(time, renderer, scene, [ocean.mesh]);
+      const fogDens = (0.00014 + 0.00095 * weather.fog * weather.fog + 0.00038 * weather.rain) * params.fogDensityScale;
+      ctx.renderCombat(()=>pipeline.render(
+        dt,
+        {
+          sunDir: sunDirVec,
+          daylight,
+          cloud: weather.cloud,
+          wind: weather.wind,
+          fog: weather.fog,
+          storminess: overcast,
+          fogDensity: fogDens,
+          weatherPressure:pressure,
+          rain: weather.rain,
+        },
+        {inOcean: ocean.isOceanAt(focusPos.x, focusPos.z) || (pipeline.inlandWaterLevel(focusPos.x,focusPos.z)??-Infinity)>focusPos.y-.28, render: (pass: any) => ctx.renderSlime?.(pass)},
+        ctx.reflectActor,
+      ));
+    }
   }
 
   function run() {
     let last = performance.now();
+    let first=true;
     renderer.setAnimationLoop((stamp:number) => {
       if(mobile&&!mobileBudget.due(stamp,()=>ctx.adjustMobile?.()))return;
       const now = performance.now();
       step(Math.min(0.05, (now - last) / 1000));
+      if(first){performance.mark('sf-frame');first=false;}
       last = now;
     });
   }

@@ -1,9 +1,11 @@
 import {specialtyById} from '../../../content/atlas-goods';
 import {addItem,record,ensureHome,type LifeData} from '../../life/state';
 import {changeShells} from '../../life/shell-wallet';
+import {recordRoutineAction} from '../../life/daily-routine';
+import {rewardDay} from '../../life/clock';
 
 export const firstReward=12, repeatReward=3;
-export const harvestDay=(now=Date.now())=>Math.floor((now+8*3600000)/86400000);
+export const harvestDay=(now=Date.now())=>Date.parse(rewardDay(now))/86400000;
 export function available(life:LifeData,id:string,day=harvestDay()){
   return (life.records['gather/'+id]??-1)<day;
 }
@@ -16,6 +18,7 @@ export function gather(life:LifeData,id:string,now=Date.now()){
   addItem(life,id);
   life.records['gather/'+id]=day;
   changeShells(life,reward,'earn','specialty',now);
+  recordRoutineAction(life,'atlas_explore',1);
   return reward;
 }
 

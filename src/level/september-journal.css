@@ -1,0 +1,24 @@
+/* Reuse the harbour journal paper, seals, tabs and action typography. */
+body.september.january-journal{--jan-teal:#196656}
+body.september.january-journal .jan-chapter aside{bottom:auto!important;height:auto!important;line-height:1.5;max-width:min(465px,94vw);pointer-events:none}
+body.september.january-journal .jan-chapter aside b{font-variant-numeric:tabular-nums;color:var(--jan-teal)}
+body.september.january-journal .jan-chapter footer button{min-height:43px;min-width:118px;border:2px solid #fff2c9;border-radius:8px;background:#206858;color:#fffceb;box-shadow:0 2px 0 #173e37,0 3px 6px #20220642}
+body.september.january-journal .jan-chapter header>div{max-width:60vw}
+body.september.january-journal .jan-chapter .dec-point:not(.lit) b{border-style:dashed}
+body.september.january-journal #jan-defense .jd-tools button.opportunity{background:#1d6655;color:#fff5d4;box-shadow:0 0 0 2px #ffc35b}
+body.september.january-journal #jan-defense .jd-tools button[data-suggest]{order:-1}
+@media(max-width:640px){
+ body.september.january-journal .jan-chapter header>div{max-width:52vw}
+ body.september.january-journal .jan-chapter h1{font-size:16px;line-height:1.25}
+ body.september.january-journal .jan-chapter header small{font-size:10px;letter-spacing:0}
+}
+@media(orientation:portrait) and (min-height:640px){
+ body.september.january-journal .jan-chapter aside{top:auto!important;bottom:66px!important}
+}
+@media(max-height:490px) and (orientation:landscape){
+ body.september.january-journal .jan-chapter header{inset:7px 9px auto}
+ body.september.january-journal .jan-chapter h1{font-size:16px;line-height:1.15}
+ body.september.january-journal .jan-chapter aside{top:auto!important;bottom:9px!important;left:9px;padding:6px 12px;max-width:54vw;font-size:12px}
+ body.september.january-journal .jan-chapter aside b{font-size:14px}
+ body.september.january-journal .jan-chapter footer{left:auto;bottom:10px;right:10px}
+}

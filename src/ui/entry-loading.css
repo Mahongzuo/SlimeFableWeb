@@ -1,0 +1,152 @@
+/* The illustrated cover is available before the game modules load. */
+#sf-entry {
+  position:fixed; inset:0; z-index:99999; overflow:hidden; isolation:isolate;
+  background:linear-gradient(#98d6fb,#e7faff 43%,#68cfd3 48%,#007678 79%,#06505a);
+  color:#fff9e3; text-align:center; font:600 clamp(15px,2.1vh,22px)/1.5 system-ui,sans-serif;
+}
+html:lang(en) #sf-entry [lang=zh-CN], html:not(:lang(en)) #sf-entry [lang=en] {display:none}
+#sf-entry picture, #sf-entry .entry-light, #sf-entry::after {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1;
+}
+/* Keep the spray anchored to the painted bow as the viewport crops the edges. */
+#sf-entry picture, #sf-entry .entry-light {
+  width:clamp(177.7vh,100vw,210vh); height:clamp(100vh,56.28vw,113vh);
+  top:50%; left:50%; transform:translate(-50%,-50%);
+}
+#sf-entry picture img {display:block; width:100%; height:100%}
+#sf-entry::after {
+  content:""; background:linear-gradient(transparent 73%,#003c4a38 82%,#00384499);
+}
+@media (min-aspect-ratio: 21/10) {
+  #sf-entry::before {
+    content:""; position:absolute; inset:-6%; z-index:-2;
+    background:url('/assets/entry/wide.webp') center/100% 100%; filter:blur(24px);
+  }
+  #sf-entry picture {mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent)}
+}
+@media (max-aspect-ratio: 4/5) {
+  #sf-entry picture, #sf-entry .entry-light {
+    width:clamp(100vw,56.28vh,114vw); height:clamp(100vh,177.7vw,130vh);
+  }
+}
+#sf-entry header {
+  position:absolute; left:50%; top:18%; width:min(76vw,62vh);
+  transform:translate(-50%,-50%); color:#07515d;
+}
+#sf-entry h1 {
+  position:relative; margin:0; display:grid; place-items:center; aspect-ratio:3.22;
+  font:900 min(12vw,9vh)/1.1 var(--journal-title); text-shadow:0 2px 0 #fff7d9;
+}
+#sf-entry h1 img {position:absolute; width:100%; top:0; left:0; opacity:0}
+html:lang(en) #sf-entry h1 img {top:auto; bottom:0}
+#sf-entry h1.illustrated {overflow:hidden; animation:entry-arrive .65s ease-out}
+#sf-entry h1.illustrated span {position:absolute; clip-path:inset(50%)}
+#sf-entry h1.illustrated img {opacity:1}
+#sf-entry strong {
+  display:flex; align-items:center; justify-content:center; gap:.7em;
+  font:800 clamp(15px,2.75vh,32px)/1.25 var(--journal-title);
+  letter-spacing:.28em; text-shadow:0 1px 2px #fff;
+}
+#sf-entry strong span {padding-left:.28em}
+html:lang(en) #sf-entry strong {letter-spacing:.1em}
+#sf-entry strong::before, #sf-entry strong::after {
+  content:""; width:2.8em; height:.34em; background:currentColor; opacity:.84;
+  clip-path:polygon(0 50%,84% 33%,92% 0,100% 50%,92% 100%,84% 67%);
+}
+#sf-entry strong::after {transform:scaleX(-1)}
+@media (max-aspect-ratio: 4/5) {
+  #sf-entry header {top:23%; width:86vw}
+  #sf-entry strong {font-size:4.5vw}
+}
+@keyframes entry-arrive {
+  from {transform:translateY(-5%) scale(.94)}
+  65% {transform:translateY(1%) scale(1.014)}
+}
+
+/* Glints alternate across the water, away from the character's face. */
+#sf-entry .entry-light i {
+  position:absolute; width:clamp(12px,2.8vh,34px); aspect-ratio:1; opacity:0;
+  background:#fffce6; clip-path:polygon(50% 0,59% 39%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 39%);
+  animation:entry-glint 3.2s ease-in-out infinite;
+}
+#sf-entry i:nth-child(1) {left:16%; top:57%; animation-delay:-1.3s}
+#sf-entry i:nth-child(2) {left:26%; top:69%; animation-delay:-2.7s}
+#sf-entry i:nth-child(3) {left:35%; top:61%; animation-delay:-.4s}
+#sf-entry i:nth-child(4) {left:43%; top:73%; animation-delay:-2s}
+#sf-entry i:nth-child(5) {right:30%; top:56%; animation-delay:-2.5s}
+#sf-entry i:nth-child(6) {right:18%; top:63%; animation-delay:-.9s}
+#sf-entry i:nth-child(7) {right:34%; top:70%; animation-delay:-1.6s}
+#sf-entry i:nth-child(8) {right:11%; top:55%; animation-delay:-3.1s}
+@keyframes entry-glint {
+  0%,45%,100% {opacity:0; transform:scale(.1) rotate(-20deg)}
+  22% {opacity:1; transform:scale(1) rotate(5deg)}
+}
+#sf-entry .entry-light b {
+  position:absolute; top:69%; left:38%; width:clamp(5px,1.1vh,13px); aspect-ratio:1;
+  background:radial-gradient(circle at 30% 25%,white 15%,#9eeeff99 35%,#fff9dc);
+  border:1px solid #fff; border-radius:50%; opacity:0;
+  --drift:-6vmin; --lift:-10vmin;
+  animation:entry-spray 3s linear infinite, entry-drift 3s linear infinite;
+}
+#sf-entry b:nth-of-type(2) {--drift:-9vmin; --lift:-6vmin; animation-delay:-2.84s}
+#sf-entry b:nth-of-type(3) {left:61%; --drift:6vmin; animation-delay:-1.5s}
+#sf-entry b:nth-of-type(4) {left:61%; --drift:10vmin; --lift:-7vmin; animation-delay:-1.32s}
+@media (max-aspect-ratio: 4/5) {
+  #sf-entry .entry-light b {top:65%; left:24%; width:1.55vw}
+  #sf-entry .entry-light b:nth-of-type(n+3) {left:75%}
+}
+@keyframes entry-drift {
+  0% {translate:0}
+  26%,100% {translate:var(--drift)}
+}
+@keyframes entry-spray {
+  0% {transform:translateY(0) scale(.4); opacity:0; animation-timing-function:ease-out}
+  13% {transform:translateY(var(--lift)); opacity:1; animation-timing-function:ease-in}
+  26%,100% {transform:translateY(0) scale(.55); opacity:0}
+}
+
+#sf-entry section {
+  position:absolute; left:50%; bottom:max(5.8%,env(safe-area-inset-bottom)); transform:translateX(-50%);
+  width:min(72vw,60vh,640px); text-shadow:0 1px 4px #003d49,0 0 12px #003d49;
+}
+#sf-entry progress {position:absolute; width:1px; height:1px; clip-path:inset(50%)}
+#sf-entry .entry-route {
+  border:2px solid #fff4cb; border-radius:20px; background:#095462b8;
+  height:clamp(6px,1vh,12px); box-shadow:0 2px 6px #00484d77, inset 0 1px 3px #00363f66;
+}
+#sf-entry .entry-route div {
+  height:100%; width:25%; position:relative; transition:width .4s ease-in-out;
+  background:linear-gradient(#fffde6,#ffe088 60%,#ffb747); border-radius:inherit;
+}
+/* Both the boot stages and the renderer update the same native progress element. */
+#sf-entry progress[value="2"] + .entry-route div {width:50%}
+#sf-entry progress[value="3"] + .entry-route div {width:75%}
+#sf-entry progress[value="4"] + .entry-route div {width:100%}
+#sf-entry .entry-route svg {
+  position:absolute; bottom:75%; left:100%; width:clamp(30px,5.6vh,64px); translate:-50% 0;
+  transform-origin:50% 90%; filter:drop-shadow(0 2px 2px #003f4b66);
+  animation:entry-sail 1.8s ease-in-out infinite;
+}
+@keyframes entry-sail {
+  0%,100% {transform:translateY(3%) rotate(-5deg)}
+  50% {transform:translateY(-8%) rotate(5deg)}
+}
+#entry-status {margin-top:.55em; letter-spacing:.045em; text-wrap:balance}
+#sf-entry button {
+  margin-top:.55em; padding:.5em 1.6em; border:2px solid #fff7dc; border-radius:2em;
+  background:#fff3ce; color:#125460; font:inherit; cursor:pointer; box-shadow:0 3px 0 #a26a26,0 4px 12px #00364461;
+}
+#sf-entry button:hover {background:#fffef2}
+#sf-entry button:focus-visible {outline:3px solid white; outline-offset:5px}
+#sf-entry:has(button:not([hidden]))::after {background:linear-gradient(transparent 55%,#003645dc 87%)}
+#sf-entry section:has(button:not([hidden])) {bottom:max(3%,env(safe-area-inset-bottom)); width:min(90vw,560px)}
+#sf-entry section:has(button:not([hidden])) .entry-route {display:none}
+@media (max-height:500px) {
+  #sf-entry section {width:min(64vw,84vh); bottom:3%; font-size:14px}
+  #entry-status {margin-top:.25em}
+  #sf-entry section:has(button:not([hidden])) {display:flex; align-items:center; justify-content:center; gap:1em}
+  #sf-entry button {margin:0; flex:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  #sf-entry * {animation:none !important; transition:none !important}
+}

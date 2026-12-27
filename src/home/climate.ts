@@ -1,3 +1,5 @@
+import {civilTime} from '../life/clock';
+
 export const seasonNames = ['春', '夏', '秋', '冬'] as const;
 export const weatherNames = {
   auto: '自动天气', clear: '晴天', cloudy: '多云', mist: '薄雾',
@@ -8,17 +10,18 @@ type Preset = Exclude<WeatherMode, 'auto'>;
 export function weatherMode(value: unknown): WeatherMode {
   return typeof value === 'string' && Object.hasOwn(weatherNames, value) ? value as WeatherMode : 'auto';
 }
-const dayMs = 86400000, beijingOffset = 8 * 3600000;
+const dayMs = 86400000;
 const rad = Math.PI / 180;
 const saturate = (x: number) => Math.min(1, Math.max(0, x));
 
-/** Modern Beijing civil dates use UTC+8. The sun follows a representative Jiangnan latitude. */
-export function beijingSky(now: number) {
-  const local = now + beijingOffset;
+/** Keep the island latitude. A fixed sun never changes the player's civil date. */
+export function beijingSky(now: number, fixedMinute: number | null = null) {
+  const local = civilTime(now);
   const date = new Date(local), month = date.getUTCMonth();
   const season = Math.floor(((month + 10) % 12) / 3);
   const days = Math.floor((local - Date.UTC(date.getUTCFullYear(), 0, 1)) / dayMs);
-  const hourAngle = ((local % dayMs) / dayMs - .5) * 2 * Math.PI;
+  const phase = fixedMinute === null ? (local % dayMs) / dayMs : fixedMinute / 1440;
+  const hourAngle = (phase - .5) * 2 * Math.PI;
   const latitude = 31 * rad, tilt = 23.44 * rad * Math.sin((days - 80) * 2 * Math.PI / 365.25);
   const east = -Math.cos(tilt) * Math.sin(hourAngle);
   const up = Math.sin(latitude) * Math.sin(tilt) + Math.cos(latitude) * Math.cos(tilt) * Math.cos(hourAngle);
@@ -35,7 +38,7 @@ const patterns: readonly Preset[][] = [
   ['clear','mist','cloudy','snow','cloudy','clear','snow','clear'],
 ];
 export function naturalWeather(now: number, season: number): Preset {
-  const front = Math.floor((now + beijingOffset) / 180000);
+  const front = Math.floor(civilTime(now) / 180000);
   return patterns[season][front % patterns[season].length];
 }
 const profiles = {
@@ -61,7 +64,7 @@ export class HomeClimate {
   private bow = 0;
   constructor(now = Date.now()) {
     this.sky = beijingSky(now);
-    this.skySecond = Math.floor(now / 1000);
+    this.skySecond = Math.floor(civilTime(now) / 1000);
     this.target = naturalWeather(now, this.sky.season);
     const front = profiles[this.target];
     this.weather = {...front, time:0, sun:1, shaft:.5, wet:front.rain, cover:front.snow * .7};
@@ -69,10 +72,9 @@ export class HomeClimate {
     this.update(0,now);
   }
   update(time: number, now = Date.now()) {
-    const second = Math.floor(now / 1000);
+    const second = Math.floor(civilTime(now) / 1000);
     if (second !== this.skySecond) {
-      const displayTime=this.fixedMinute===null ? now : Math.floor((now+beijingOffset)/dayMs)*dayMs-beijingOffset+this.fixedMinute*60000;
-      this.sky=beijingSky(displayTime);this.skySecond=second;
+      this.sky=beijingSky(now,this.fixedMinute);this.skySecond=second;
     }
     const w = this.weather, dt = Math.max(0, time - w.time);
     w.time = time;

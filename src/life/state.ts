@@ -24,12 +24,20 @@ export interface PlotState {
   fertility?: number;
   /** Last elemental strike on this plot (8s reaction window). */
   recentElement?: {el: number; at: number};
+  /** Timestamp of last full elemental growth burst (prevents infinite spam). */
+  lastBoostAt?: number;
+  /** True when planted crop matches current season (+25% speed & bonus yield chance). */
+  seasonBoost?: boolean;
+  /** True when Farming Museum Hall is restored (+25% permanent growth speed). */
+  museumBoost?: boolean;
+  /** Snow chill debuff expiry timestamp (immune with warmBoost / greenhouse / hot spring). */
+  chilledUntil?: number;
   /** Wind element pollination rolled a rare mutated variant. */
   variant?: 'normal' | 'rare';
   /** True once wind pollination has been attempted on this planting. */
   pollinated?: boolean;
 }
-export interface DexEntry { starlight?: boolean;n: number; first: number; /** biggest size (fish cm) or best time (park ms) */ best?: number}
+export interface DexEntry { starlight?: boolean; bestQuality?: 0 | 1 | 2 | 3; n: number; first: number; /** biggest size (fish cm) or best time (park ms) */ best?: number}
 export interface RequestState {id: string; item: string; count: number; reward: number; done: boolean}
 
 export interface PlacedProp {
@@ -85,6 +93,8 @@ export interface GroundTile {x: number; z: number; finish: GroundFinish}
 
 /** Artisan machine / interactive POI active production slot. */
 export interface MachineSlotState {
+  /** Only the terrace mill integrates work from a variable-speed shaft. */
+  wheel?: {at: number; ms: number};
   machineKind: string;
   recipeId: string;
   outputId: string;
@@ -170,6 +180,12 @@ export interface FishingProgressState {
   /** 1: 竹竿, 2: 碳素元素竿, 3: 沧溟星竿 */
   rodTier: number;
   bobberId: string | null;
+  /** Player-selected bait ID (null = no bait; avoids auto-burning rare baits). */
+  selectedBait?: string | null;
+  /** Lifetime best consecutive catch streak. */
+  bestStreak?: number;
+  /** Lifetime perfect catch counter. */
+  perfectCatches?: number;
   ponds: Record<string, FishPondState>;
   treasuresFound: number;
 }
@@ -180,7 +196,8 @@ export type BuffEffect =
   | 'artisan_speed'
   | 'glide_lift'
   | 'harvest_luck'
-  | 'move_speed';
+  | 'move_speed'
+  | 'combat_boost';
 
 export interface ActiveBuff {
   id: string;
@@ -193,7 +210,7 @@ export interface ActiveBuff {
 export type ShellSource =
   | 'gate' | 'shard' | 'daily' | 'request' | 'farm' | 'fish' | 'artisan'
   | 'ranch' | 'sport' | 'voyage' | 'people' | 'ecology' | 'marine' | 'museum'
-  | 'codex' | 'build' | 'cottage' | 'shop' | 'anchor' | 'specialty' | 'other';
+  | 'codex' | 'build' | 'cottage' | 'shop' | 'anchor' | 'specialty' | 'invasion' | 'welcome' | 'other';
 
 export interface ShellLedgerEntry {
   at: number;
@@ -206,6 +223,9 @@ export interface ShellLedger {
   day: string;
   todayEarned: number;
   todaySpent: number;
+  todayRefunded?: number;
+  todayBuilding?: number;
+  todayGranted?: number;
   todayBySource: Partial<Record<ShellSource, number>>;
   totalSpent: number;
   totalBySource: Partial<Record<ShellSource, number>>;
@@ -232,7 +252,10 @@ export type RoutineActionKind =
   | 'people_duel'
   | 'drift_bottle'
   | 'stargaze_or_museum'
-  | 'home_build';
+  | 'home_build'
+  | 'star_explore'
+  | 'atlas_explore'
+  | 'wild_battle';
 
 export interface DailyRoutineTask {
   id: string;
@@ -254,10 +277,11 @@ export interface DailyRoutineState {
   activity: number;
   /** Claimed activity tier thresholds: 25 | 50 | 75 | 100 */
   claimedTiers: number[];
-  /** Number of extra activity grants from requests / shards / gates today */
+  /** Number of extra activity grants from requests / shards / gates / free roam today */
   requestActivity: number;
   shardBuckets: number;
   gateActivity: number;
+  freeActivity?: number;
   /** Tracks whether today already counted toward checkIn.totalDays */
   checkedIn?: boolean;
 }
@@ -280,6 +304,7 @@ export interface HomeLayoutSnapshot {
 }
 
 export interface HomeBuildState {
+  welcomeUsed?:string[];
   creative?: boolean;
   strokes?: import('../home/studio/terrain').StudioStroke[];
   trees: import('./orchard').OrchardTree[];
@@ -303,6 +328,7 @@ export interface HomeBuildState {
   sandboxFreeExpand?: boolean;
   /** Active artisan processing machines keyed by PlacedProp.id (or native POI id). */
   machines?: Record<string, MachineSlotState>;
+  terraceMill?: {closed: boolean; iceUntil: number; rushUntil: number};
   /** Storybook Voxel-Craft blocks placed across buildable territory. */
   voxels?: VoxelBlockData[];
   /** Saved player voxel blueprints. */
@@ -330,6 +356,7 @@ export interface HomeBuildState {
 }
 
 export interface LifeData {
+  roomPlans?:import('../home/houses/floor-plan').Module[];
   housePlans?:import('../home/houses/design').HouseData[];
   glassRelay?: Record<number,{ms:number;path:[number,number,number][]}>;
   whaleRace?: {time:number;path:[number,number,number][]};
@@ -369,6 +396,9 @@ export const freshRanch = (): RanchState => ({
 export const freshFishing = (): FishingProgressState => ({
   rodTier: 1,
   bobberId: null,
+  selectedBait: null,
+  bestStreak: 0,
+  perfectCatches: 0,
   ponds: {},
   treasuresFound: 0,
 });
@@ -435,6 +465,9 @@ export function ensureHome(life: LifeData): HomeBuildState {
         rodTier: typeof rawFishing?.rodTier === 'number' && rawFishing.rodTier >= 1 ? rawFishing.rodTier : 1,
         lure: Math.max(0,Math.min(2,Math.floor(rawFishing?.lure ?? 0))),
         bobberId: rawFishing?.bobberId ?? null,
+        selectedBait: typeof rawFishing?.selectedBait === 'string' ? rawFishing.selectedBait : null,
+        bestStreak: typeof rawFishing?.bestStreak === 'number' && rawFishing.bestStreak >= 0 ? rawFishing.bestStreak : 0,
+        perfectCatches: typeof rawFishing?.perfectCatches === 'number' && rawFishing.perfectCatches >= 0 ? rawFishing.perfectCatches : 0,
         ponds: rawFishing?.ponds && typeof rawFishing.ponds === 'object' ? rawFishing.ponds : {},
         treasuresFound: typeof rawFishing?.treasuresFound === 'number' ? rawFishing.treasuresFound : 0,
       },

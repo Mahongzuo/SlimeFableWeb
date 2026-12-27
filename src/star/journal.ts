@@ -3,7 +3,7 @@ import { clusters, planets } from './catalog';
 import { animals, minerals, families, type Entry } from './species';
 import { specimen, disposePieces } from './specimen';
 import type { LifeData } from '../life/state';
-import { beijingDay } from '../life/clock';
+import { gameDay } from '../life/clock';
 let renderer: any;
 const thumbs = new Map<string, string>();
 export function starJournal(parent: HTMLElement, l: LifeData, alien: boolean) {
@@ -60,7 +60,7 @@ export function starJournal(parent: HTMLElement, l: LifeData, alien: boolean) {
         '</strong><p>' +
         e.desc +
         '</p><small>首次发现 ' +
-        beijingDay(d.first) +
+        gameDay(d.first) +
         ' · ' +
         places.map((p) => p.name).join('、') +
         '<br>' +

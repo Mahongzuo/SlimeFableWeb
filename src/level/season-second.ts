@@ -1,3 +1,5 @@
+import {addPhrases} from '../i18n/locale';
+import {iceRoute} from './december-cues';
 import {levels} from '../../content/levels/registry';
 import {legacySources} from '../../content/legacy-sources';
 import type {Vec} from '../slime/types';
@@ -14,12 +16,21 @@ const seed=Array.from(query.get('practice')??id).reduce((n,c)=>(n*31+c.charCodeA
 const s=new SecondRun(id,seed),k=s.kind,exhibit=seasonExhibit(id),spawn:Vec=k===4?[-2.1,.17,1.44]:k===3?[-2.6,.17,1.64]:[-.32,.17,1.76];
 const fact=spec.fact,secondTitle=spec.title,souvenir=spec.souvenir;
 const source=legacySources[id]??'https://en.wikipedia.org/wiki/November_'+Number(id.slice(2,4));
+if(id==='1201-1959')addPhrases({
+  '冰上的和平观测图':'An observation map on the ice',
+  '移动两块观测图，让两条经纬线在同一点相交。':'Use the arrows to move the red cross onto the blue cross.',
+  '对齐两色十字后确认':'Align both crosses, then select Join.',
+  '合图':'Join','冰上的和平观测图 · 已完成 · 一次成功':'Map joined on the first try.',
+  '冰上的和平观测图 · 已完成':'Map joined.'
+});
 const controls=['压折痕','锁定亮星','发球','传球','读数'];
 openChapter({id,title:secondTitle,year:Number(id.slice(5)),gate:2,opening:opening[k],fact,source,souvenir,look:secondLook(k)},stage=>{
   const art=buildSecond(stage,s);let recall=false,latched=false,shotAt=-10,spreadToggle=false,showing=false;
   let safe:Vec=[...spawn];
   art.update(0,spawn[0],spawn[2]);
-  return {world:art.world,spawn,preview:exhibit.preview,checkpoint:()=>[...safe],
+  return {world:art.world,spawn,
+    cue:k!==4?undefined:a=>showing||s.ending>=0?null:s.approach?{point:[a.position[0],a.position[2]],key:'F'}:
+      !s.pin?{point:s.anchor,key:'G'}:iceRoute(a.position,s.goal)??{point:s.goal,key:s.spread?'F':'C'},preview:exhibit.preview,checkpoint:()=>[...safe],
     action(a,key){
       if(showing||s.ending>=0)return;
       if(key==='KeyF'&&s.approach){

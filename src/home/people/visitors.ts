@@ -1,4 +1,5 @@
 import {mobile} from '../../game/mobile';
+import {visitorStep} from './walk';
 import {playCue} from '../../audio/effects';
 import * as T from 'three';
 import {personById,type Person} from '../../../content/people';
@@ -30,7 +31,7 @@ interface Host {
   duel(p:Person,element:number):void;low():boolean;
 }
 type Detail='near'|'far';
-type Actor={model:ReturnType<typeof createPersonModel>;clock:number;follower:boolean;stuck:number;detail:Detail};
+type Actor={model:ReturnType<typeof createPersonModel>;clock:number;follower:boolean;stuck:number;detail:Detail;side?:number};
 export class HistoryVisitors{
   readonly panel:PeoplePanel;
   private actors=new Map<string,Actor>();
@@ -155,11 +156,12 @@ export class HistoryVisitors{
           while(this.trail.length>1 && Math.hypot(this.trail[0][0]-at.x,this.trail[0][2]-at.z)<.72)this.trail.shift();
           const target=this.trail[0]??p,dx=target[0]-at.x,dz=target[2]-at.z,len=Math.hypot(dx,dz),step=Math.min(len,(d>4?6:3.3)*dt);
           if(len>.01){
-            const next=slime.world.moveCapsule([at.x,at.y,at.z],[dx/len*step,0,dz/len*step],.21,1.45).position;
-            const floor=this.foot(next[0],next[2],at.y);
-            if(floor!==null && Math.abs(floor-at.y)<1){
-              const moved=Math.hypot(next[0]-at.x,next[2]-at.z);
-              a.stuck=moved<step*.2?a.stuck+dt:0;at.set(next[0],floor,next[2]);g.rotation.y=Math.atan2(dx,dz);action=d>4?'run':'walk';
+            const next=visitorStep(slime.world,[at.x,at.y,at.z],dx/len*step,dz/len*step,a.side);
+            if(next){
+              const [x,y,z]=next.at;
+              if(next.side)a.side=next.side;
+              a.stuck=Math.hypot(target[0]-x,target[2]-z)>len-step*.2?a.stuck+dt:0;
+              g.rotation.y=Math.atan2(x-at.x,z-at.z);at.set(x,y,z);action=d>4?'run':'walk';
             }else a.stuck+=dt;
           }
         }else{this.trail=[];this.face(a,p[0],p[2]);}
@@ -206,13 +208,21 @@ export class HistoryVisitors{
       const a=this.actor(visit.id,base,false,near?'near':'far');if(!a)continue;wanted.add(visit.id);
       const g=a.model.group;g.visible=true;
       a.clock-=dt;
-      if(a.clock>0)continue;a.clock=near?.04:mobile?.45:.25;
-      const talking=this.panel.talking===visit.id,moving=near&&d>4&&!talking&&visit.slot%3===0;
+      if(a.clock>0)continue;
+      const elapsed=Math.min(.15,.04-a.clock);
+      a.clock=near?.04:mobile?.45:.25;
+      const talking=this.panel.talking===visit.id,patrol=near&&d>4&&!talking&&visit.slot%3===0;
+      const moving=patrol || (near&&!talking&&Math.hypot(g.position.x-base[0],g.position.z-base[2])>.025);
       if(moving){
-        const dx=.7*Math.sin(t*.44+visit.slot),dz=.38*Math.cos(t*.44+visit.slot);
-        const next=this.host.slime.world.moveCapsule(base,[dx,0,dz],.21,1.45).position;
-        const y=this.foot(next[0],next[2],floor);
-        if(y!==null&&Math.abs(y-floor)<.38){g.position.set(next[0],y,next[2]);g.rotation.y=Math.atan2(.7*Math.cos(t*.44+visit.slot),-.38*Math.sin(t*.44+visit.slot));}
+        const dx=patrol?.7*Math.sin(t*.44+visit.slot):0,dz=patrol?.38*Math.cos(t*.44+visit.slot):0;
+        const x=base[0]+dx-g.position.x,z=base[2]+dz-g.position.z;
+        const k=Math.min(1,elapsed*.65/Math.max(.001,Math.hypot(x,z)));
+        const next=visitorStep(this.host.slime.world,g.position.toArray() as Vec,x*k,z*k,a.side);
+        if(next && Math.abs(next.at[1]-floor)<.38){
+          if(next.side)a.side=next.side;
+          g.rotation.y=Math.atan2(next.at[0]-g.position.x,next.at[2]-g.position.z);
+          g.position.fromArray(next.at);
+        }else{a.model.pose('idle',t+visit.slot);continue;}
       }else{
         if(!talking)g.position.set(base[0],floor,base[2]);
         if(d<4)this.face(a,p[0],p[2]);else g.rotation.y=visit.slot*1.73;
@@ -264,6 +274,7 @@ export class HistoryVisitors{
       const g=a.model.group;if(!g.visible)continue;
       const p=personById.get(id)!;
       spots.push({id:'person-'+id,position:[g.position.x,g.position.y,g.position.z],radius:a.follower?1.35:2.65,
+        promptAnchor:()=>[g.position.x,g.position.y+a.model.height+.09,g.position.z],
         prompt:()=>({title:journal(this.host.life).known[id]?p.name:'未知访客',sub:'按 F 或点按交谈'}),act:()=>{
           if(meetPerson(this.host.life,id,beijingDay())){const ev=recordRoutineAction(this.host.life,'people_meet');playCue('friend');this.host.save();this.host.toast('初识'+p.name+' · 图鉴已收录 · 贝壳 +3'+(ev.completedTasks.length?' · 今日日常完成！':''));}
           void this.panel.detail(p);

@@ -69,7 +69,7 @@ export const translation:Exhibit=(b,st)=>{
  const pads=[b.box(pageLight,-1.33,.685,-2.0,1.16,.034,.45),b.box(pageLight,1.34,.686,-2.0,1.13,.035,.45)];
  pads.forEach((p,i)=>p.name=i?'translation-right-lit':'translation-left-lit');
  const signs=[
-   [-1.87,-1.13,'左栏'],[1.88,-1.20,'右栏'],[.06,1.00,'册扣'],
+   [-1.87,-1.13,'Ⅰ'],[1.88,-1.20,'Ⅲ'],[.06,-.36,'Ⅱ'],
  ] as const;
  for(const [x,z,caption] of signs){
    const tag=paint(st,'#c8b38a',g=>{
@@ -78,10 +78,12 @@ export const translation:Exhibit=(b,st)=>{
    });
    b.box(tag,x,.032,z,.97,.058,.33,b.root,'translation-label-fx');
  }
+ const insert=b.box('#fff2cd',0,.69,-1.97,.98,.032,.42);
  let previousTime=0;
  return(old,t)=>{
    const s=old as JanweekRun,u=ease(s.end),dt=Math.max(0,Math.min(.05,t-previousTime));
    previousTime=t;
+   insert.visible=!!(s.mask&4);pageLight.emissiveIntensity=.25+u*1.2;
    const direction=s.side<0||s.ready?0:s.side===0?.84:-.84;
    lamp.rotation.y=T.MathUtils.damp(lamp.rotation.y,direction,10,dt);
    pads.forEach((p,i)=>p.visible=!!(s.mask&(1<<i)));

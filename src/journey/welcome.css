@@ -1,0 +1,10 @@
+.jr .welcome-letter{box-sizing:border-box;width:min(100%,680px);margin:4px auto 16px;padding:clamp(13px,3vw,28px);color:#493d31;background:linear-gradient(140deg,#fffdf5,#fbf3df);border:1px solid #ccba97;border-radius:12px;box-shadow:0 3px 8px #5b3c1c11;line-height:1.58;font-size:14px;overflow-wrap:anywhere}
+.jr .welcome-letter>small{font-weight:700;letter-spacing:.13em;color:#27736b}
+.jr .welcome-letter>h3{font:700 clamp(17px,2.2vw,22px)/1.45 Georgia,"Microsoft YaHei",serif;margin:6px 0 12px}
+.jr .welcome-letter>p{margin:7px 0 11px;color:#5f503c;line-height:1.6;font-size:14px}
+.jr .welcome-letter .welcome-by{text-align:right;color:#386b61}
+.jr .welcome-letter>strong{display:block;margin:16px 0 6px;padding-top:12px;border-top:1px dashed #bba781;font-size:16px;color:#1e635b}
+.jr .welcome-step{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dotted #cdbd9d}
+.jr .welcome-step b{flex-shrink:0;font-size:13px;color:#825421;white-space:pre}
+.jr .welcome-step[data-paid=true] b{color:#23695b}
+.jr .welcome-items{padding:10px;background:#e4eee4;color:#28594e;border-radius:8px;white-space:pre-wrap;font-weight:600}

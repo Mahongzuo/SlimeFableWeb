@@ -1,0 +1,23 @@
+import {addPhrases} from './locale';
+addPhrases({
+  '正在翻开史书…':'Opening the chronicle…',
+  '重试':'Retry',
+  '史书载入失败，请重试。':'Could not load the chronicle. Please try again.',
+  '轻按切换光标，或按住临时点击':'Tap to toggle the cursor, or hold to click',
+  '先退出面板，再暂停游戏':'Close the panel first, then pause',
+  '靠近时光门、史书台、农田、钓点或小动物时按 F 互动。卡住时按住 T 1.2 秒回到码头，松开可取消。':'Press F near a gate, lectern, field, fishing spot or animal. If stuck, hold T for 1.2 s to return to the pier. Release to cancel.',
+  '先走几步，再选伙伴':'Explore first or choose a pet',
+  '进港后可以直接跳跃或摊开捡拾。点「选伙伴」预览幼宠，点「先玩」可稍后从手账的「我的旅程」免费领养。':'Jump or flatten to collect items as soon as you arrive. Choose pet opens a preview. Choose Later to adopt for free from My Journey in the Journal.',
+  '手账里可重新学习已跳过的引导。也可以先去钓鱼、种田或建造。':'Replay skipped lessons from the Journal, or try fishing, farming or building first.',
+  '触屏用左摇杆移动，在角色右侧空白处滑动转镜。探索时点「技能」展开 E、R、Q，进入战斗会自动展开。':'On touchscreens, move with the left stick and swipe open space on the right to look around. Tap Skills to show E, R and Q. They expand automatically in battle.',
+  '需要点击界面时轻按 Alt，再按一次恢复转镜。也可按住 Alt 点击，松开恢复。':'Tap Alt for the cursor and tap again to look around, or hold Alt to click and release to resume.',
+  '岛上标准手柄':'Standard gamepad on the island',
+  '左摇杆移动，右摇杆转镜。A 跳跃，B 突进，X 互动，LT 摊开，RT 攻击。Y 放战技，方向键左、右用连携和爆发，LB、RB 换属性。':'Left stick to move, right stick to look. A jumps, B dashes, X interacts, LT flattens and RT attacks. Y casts a skill, D-pad left chains and right bursts. LB and RB switch elements.',
+  'Start 开菜单，返回键开手账，方向键上看帮助。菜单内用摇杆移光标或方向键选按钮，A 点击，B 返回，LB、RB 滚动。':'Start opens the menu, Back opens the Journal and D-pad up opens Help. In menus, move the cursor with a stick or select buttons with the D-pad. A clicks, B goes back and LB or RB scroll.',
+  '方向键下进入建造。左摇杆平移，右摇杆移光标，A 选择或放置，LB、RB 旋转，Y 改尺寸，LT、RT 滚动，B 返回。':'D-pad down opens Build. Pan with the left stick and move the cursor with the right. A selects or places, LB and RB rotate, Y resizes, LT and RT scroll, and B goes back.',
+  '航行可用左摇杆操舵，X 互动。星球步行用双摇杆移动和转镜。部分远行面板、日关和精细编辑仍需鼠标或触屏。':'Steer with the left stick and interact with X at sea. Use both sticks to walk and look around on planets. Some travel panels, daily levels and fine edits still need a mouse or touch.',
+  '贴墙轻按松手，平地按住 1.2 秒回码头':'Tap to drop from a wall. Hold for 1.2 s on land to return to the pier.',
+  '卡住时按住 1.2 秒回码头':'If stuck, hold for 1.2 s to return to the pier',
+  '移动鼠标转向，轻按 Alt 切换光标，也可按住 Alt 临时点击。按 F11 切换全屏。':'Move the mouse to look, tap Alt to toggle the cursor or hold Alt to click. F11 toggles full screen.',
+  '点击画面后移动鼠标转向，轻按 Alt 切换光标，也可按住 Alt 临时点击。可按住中键拖动。':'Click the scene to look with the mouse. Tap Alt to toggle the cursor, hold Alt to click, or drag with the middle button.',
+});

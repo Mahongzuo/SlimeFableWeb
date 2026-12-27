@@ -1,3 +1,4 @@
+import {yardPaid} from '../home/studio/courtyard';
 import {safeLayout} from '../meadow/life';
 import {BUILD_ITEMS} from '../home/build-catalog';
 import {cottageData} from '../home/homestead';
@@ -7,8 +8,8 @@ import {ensureHome, type HomeLayoutSnapshot, type LifeData} from './state';
 
 export const MAX_LAYOUT_SNAPSHOTS = 3;
 
-function layoutPaidShells(snap: Pick<HomeLayoutSnapshot, 'placed' | 'voxels'>): number {
-  let total = 0;
+function layoutPaidShells(snap: Pick<HomeLayoutSnapshot, 'placed' | 'voxels' | 'strokes'>): number {
+  let total = yardPaid(snap.strokes??[]);
   for (const p of snap.placed) {
     total += p.paidShells ?? BUILD_ITEMS[p.itemId]?.price ?? 0;
   }
@@ -84,7 +85,7 @@ export function restoreLayoutSnapshot(
   if (!target) return {ok: false, netShells: 0, reason: '未找到该布局快照'};
 
   if(!safeLayout(life,target.placed))return {ok:false,netShells:0,reason:'请先安置鸡群或等待料理完成'};
-  const currentPaid = layoutPaidShells({placed: home.placed, voxels: home.voxels ?? []});
+  const currentPaid = layoutPaidShells({placed: home.placed, voxels: home.voxels ?? [], strokes:home.strokes??[]});
   const targetPaid = layoutPaidShells(target);
   const netCost = home.creative ? 0 : targetPaid - currentPaid;
 
@@ -101,6 +102,7 @@ export function restoreLayoutSnapshot(
   if (home.creative) {
     for (const p of copy.placed) p.paidShells = 0;
     for (const v of copy.voxels) v.paidShells = 0;
+    for(const s of copy.strokes??[])if(s.paid){s.paid=0;s.paidCells=[]}
   }
   home.placed = copy.placed;
   home.paving = copy.paving;
@@ -122,7 +124,7 @@ export function buildAssetSummary(life: LifeData) {
   const furnitureCount = cottage.furniture.length;
   const preservePlantCount = cottage.plants.length;
   const investedShells =
-    layoutPaidShells({placed: home.placed, voxels: home.voxels ?? []}) +
+    layoutPaidShells({placed: home.placed, voxels: home.voxels ?? [],strokes:home.strokes??[]}) +
     cottage.furniture.reduce((s, f) => s + (f.paidShells ?? 0), 0);
 
   return {

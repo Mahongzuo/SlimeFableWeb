@@ -1,0 +1,27 @@
+/* Keep the harbour stationery legible above the moving diorama. */
+body.march-journal.january-journal .jan-chapter aside{
+ top:auto!important;height:fit-content;bottom:82px;left:2vw;max-width:min(380px,94vw);width:fit-content;pointer-events:none;
+ border-left:4px solid var(--journal-sea);padding:10px 16px
+}
+body.march-journal.january-journal .jan-chapter footer{left:2vw;align-items:center}
+body.march-journal.january-journal .jan-chapter .dec-point{z-index:4;min-height:44px;touch-action:manipulation}
+body.march-journal.january-journal .jan-chapter .dec-point b{font:800 16px var(--journal-title);background:var(--journal-sheet);color:var(--journal-sea);border:2px solid #ad733a}
+body.march-journal.january-journal .jan-chapter .dec-point.lit b{background:var(--journal-sea);color:#fffbea;border-color:#ffd379}
+body.march-journal.january-journal .jan-chapter footer button:not(.mist-action),
+body.march-journal.january-journal #jan-defense button[data-action]:enabled,
+body.march-journal.january-journal #match-lab footer [data-match-keep]{
+ color:#fff9dd;background:var(--journal-sea);border:1px solid #123e35;box-shadow:var(--journal-lift);border-radius:9px
+}
+body.march-journal #jan-defense .jd-tools [data-suggest].opportunity{background:#ffe1a3;color:var(--journal-ink);border:2px solid #ab582e}
+body.march-journal #match-lab .ml-moves{color:var(--journal-sea)}
+@media(max-width:620px){
+ body.march-journal.january-journal .jan-chapter aside{bottom:100px;font-size:13px;padding:7px 11px}
+ body.march-journal.january-journal .jan-chapter header{gap:3px}
+ body.march-journal .jan-chapter header button{font-size:12px;padding:7px;white-space:nowrap}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body.march-journal.january-journal .jan-chapter aside{bottom:68px;max-width:27vw;font-size:12px;padding:7px 9px}
+}
+
+body.march-journal.january-journal .jan-chapter footer button{min-height:44px;padding:8px 18px;font:bold 16px var(--journal-title)}
+body.march-journal .jan-chapter footer [data-go]::before{content:'◆  ';color:#ffe590}

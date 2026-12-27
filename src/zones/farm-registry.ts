@@ -1,3 +1,4 @@
+import {cropBody,cropFruit} from '../home/island-art';
 import {fairy} from '../audio/fairy';
 import {report as reportLesson,teachingSowing} from '../journey/signals';
 import {ripeningFx,garden,animateBed,clearBed,burst,special} from '../meadow/garden';
@@ -12,7 +13,8 @@ import {
   pollinatePlot,
   type ElementAttackOutcome,
 } from '../life/cultivation';
-import {giftStarterSeeds, burnWeeds, growth, phase, plant, water} from '../life/farming';
+import {giftStarterSeeds, burnWeeds, growth, phase, plant, syncPlotEnvironment, water} from '../life/farming';
+import {beijingSky} from '../home/climate';
 import {addItem, ensureHome, type LifeData} from '../life/state';
 import {addHomeXp} from '../life/unlocks';
 import {recordRoutineAction} from '../life/daily-routine';
@@ -56,22 +58,6 @@ export interface FarmRegistryHost {
   onSaveChange?: () => void;
 }
 
-interface SharedGeos {
-  leafyBody: any;
-  leafyAccent: any;
-  tallBody: any;
-  tallAccent: any;
-  vineBody: any;
-  vineAccent: any;
-  bushBody: any;
-  bushAccent: any;
-  flowerBody: any;
-  flowerAccent: any;
-  rootBody: any;
-  rootAccent: any;
-  weed: any;
-}
-
 interface LivePlotVisual {
   spec: FarmPlotSpec;
   group: any;
@@ -79,7 +65,7 @@ interface LivePlotVisual {
   bodyMesh: any;
   accentMesh: any;
   weedMesh: any;
-  currentStyle: PlantStyle;
+  currentStyle: string;
   interactable: Interactable;
   key: string;
 }
@@ -88,53 +74,32 @@ const SOIL_DRY = 0x8b6b4a;
 const SOIL_WET = 0x5c4430;
 const EL_TAGS = ['💧喜水', '🍃喜风', '🔥喜火', '⚡喜雷', '🌑喜暗', '🪨喜物'] as const;
 
-function createSharedGeos(T: any): SharedGeos {
-  return {
-    // 1. Leafy rosette (cabbage, mint, tea, broccoli, dewleaf)
-    leafyBody: new T.DodecahedronGeometry(0.22, 0).scale(1.15, 0.72, 1.15).translate(0, 0.16, 0),
-    leafyAccent: new T.IcosahedronGeometry(0.14, 0).translate(0, 0.24, 0),
-    // 2. Tall stalk + head (wheat, rice, corn, sunflower, ginkgo)
-    tallBody: new T.CylinderGeometry(0.045, 0.075, 0.72, 6).translate(0, 0.36, 0),
-    tallAccent: new T.CylinderGeometry(0.16, 0.14, 0.10, 8).rotateX(Math.PI * 0.38).translate(0, 0.72, 0.05),
-    // 3. Spreading vine + ground melon/berry (watermelon, pumpkin, cucumber, strawberry)
-    vineBody: new T.ConeGeometry(0.26, 0.24, 6).translate(0, 0.12, 0),
-    vineAccent: new T.DodecahedronGeometry(0.18, 0).scale(1.15, 0.85, 1.15).translate(0.12, 0.14, 0.10),
-    // 4. Fruiting bush (chili, tomato, eggplant, blueberry, grape, coffee, cacao)
-    bushBody: new T.DodecahedronGeometry(0.21, 0).scale(1.0, 1.25, 1.0).translate(0, 0.24, 0),
-    bushAccent: new T.SphereGeometry(0.085, 7, 6).translate(0.13, 0.26, 0.10),
-    // 5. Upright stem + blooming blossom (rose, lavender, nightbloom, lotus, wisteria, starlight)
-    flowerBody: new T.CylinderGeometry(0.032, 0.045, 0.48, 5).translate(0, 0.24, 0),
-    flowerAccent: new T.OctahedronGeometry(0.16, 0).scale(1.1, 0.75, 1.1).translate(0, 0.50, 0),
-    // 6. Root plume / mushroom cap (radish, carrot, potato, onion, mushroom)
-    rootBody: new T.ConeGeometry(0.15, 0.36, 5).translate(0, 0.24, 0),
-    rootAccent: new T.SphereGeometry(0.13, 8, 6).scale(1.05, 0.78, 1.05).translate(0, 0.09, 0),
-    weed: new T.ConeGeometry(0.07, 0.34, 4).translate(0, 0.17, 0),
-  };
-}
-
-function geoPairFor(geos: SharedGeos, style: PlantStyle): [any, any] {
-  switch (style) {
-    case 'tall': return [geos.tallBody, geos.tallAccent];
-    case 'vine': return [geos.vineBody, geos.vineAccent];
-    case 'bush': return [geos.bushBody, geos.bushAccent];
-    case 'flower': return [geos.flowerBody, geos.flowerAccent];
-    case 'root': return [geos.rootBody, geos.rootAccent];
-    default: return [geos.leafyBody, geos.leafyAccent];
-  }
-}
-
 /**
  * Unified farm plot manager for both built-in terrace plots and player-placed raised farm beds.
  * Handles 6 distinct 3D plant visuals, Seed Picker planting, and 6-element slash combat reactions.
  */
 export class FarmRegistry {
   readonly root: any;
-  private geos: SharedGeos;
+  private geos=new Map<string,ReturnType<typeof cropBody>>();
+  private shape(key:string,create:()=>ReturnType<typeof cropBody>){
+    let geo=this.geos.get(key);
+    if(!geo){geo=create();this.geos.set(key,geo);}
+    return geo;
+  }
+  private pair(style:PlantStyle,id=''){
+    const body=id==='mushroom'?'stipe':style;
+    const fruit=['ginkgo','lavender','wisteria','rose','nightbloom','lotus','sunflower','mushroom','strawberry','cucumber','chili','eggplant','coffee','grape','blueberry'].includes(id)?id:style;
+    return [
+      this.shape(body,()=>cropBody(body)),
+      this.shape('fruit-'+fruit,()=>cropFruit(style,id))
+    ];
+  }
   private plots = new Map<string, LivePlotVisual>();
   private cropMaterial:any;
   private weedMaterial:any;
   private player: Pick<PlayerHandle,'element'|'mood'|'toast'> | null = null;
   private acc = 0;
+  private envAcc = 0;
   private m4: any;
   private q: any;
   private eul: any;
@@ -147,9 +112,11 @@ export class FarmRegistry {
     this.root = new T.Group();
     this.root.name = 'farm-registry-root';
     host.scene.add(this.root);
-    this.geos = createSharedGeos(T);
     this.cropMaterial=scorchCropMaterial(host.toon(0xffffff,{noCache:true}),host.magicContext);
     this.weedMaterial=scorchCropMaterial(host.toon(0x6b8f3a,{noCache:true}),host.magicContext);
+    for(const mat of [this.cropMaterial,this.weedMaterial]){
+      mat.side=T.DoubleSide;mat.vertexColors=true;
+    }
     this.m4 = new T.Matrix4();
     this.q = new T.Quaternion();
     this.eul = new T.Euler();
@@ -236,10 +203,10 @@ export class FarmRegistry {
     }
 
     const cap = Math.max(1, spec.rows * spec.cols);
-    const [bGeo, aGeo] = geoPairFor(this.geos, 'leafy');
+    const [bGeo, aGeo] = this.pair('leafy');
     const bodyMesh = new T.InstancedMesh(bGeo, this.cropMaterial, cap);
     const accentMesh = new T.InstancedMesh(aGeo, this.cropMaterial, cap);
-    const weedMesh = new T.InstancedMesh(this.geos.weed, this.weedMaterial, Math.min(10, cap));
+    const weedMesh = new T.InstancedMesh(this.shape('weed',()=>cropBody('weed')), this.weedMaterial, Math.min(10, cap));
     for (const m of [bodyMesh, accentMesh, weedMesh]) {
       m.count = 0;
       m.castShadow = true;
@@ -364,6 +331,27 @@ export class FarmRegistry {
   update(dt: number, player: Pick<PlayerHandle,'element'|'mood'|'toast'>) {
     this.player = player;
     for(const v of this.plots.values())animateBed(v,dt);
+    this.envAcc -= dt;
+    if (this.envAcc <= 0) {
+      this.envAcc = 2.0;
+      const mc: any = this.host.magicContext;
+      const raining = (mc?.U?.uRain?.value ?? 0) > 0.25 || (mc?.weather?.rain ?? 0) > 0.25;
+      const snowing = (mc?.U?.uSnow?.value ?? 0) > 0.25 || (mc?.weather?.snow ?? 0) > 0.25;
+      const now = Date.now();
+      const season = beijingSky(now).season;
+      const home = ensureHome(this.host.life);
+      const hasGreenhouse = home.placed.some(p => p.itemId === 'pack-greenhouse');
+      const warmSprings = (home.hotSpringUntil ?? 0) > now ? home.placed.filter(p => p.itemId === 'poi-hotspring') : [];
+      let envChanged = false;
+      for (const live of this.plots.values()) {
+        const hasWarmShield = hasGreenhouse || warmSprings.some(sp => Math.hypot(sp.x - live.spec.x, sp.z - live.spec.z) <= 14);
+        if (syncPlotEnvironment(this.host.life, live.spec.id, {raining, snowing, season, hasWarmShield}, now)) {
+          live.key = '';
+          envChanged = true;
+        }
+      }
+      if (envChanged) this.host.save();
+    }
     this.acc -= dt;
     if (this.acc > 0) return;
     this.acc = 0.35;
@@ -433,8 +421,11 @@ export class FarmRegistry {
     const pct = Math.round(growth(s!, t) * 100);
     const tags = [
       affinityTag,
+      s!.seasonBoost ? '🌸当季+25%' : '',
+      s!.museumBoost ? '🏛农耕馆+25%' : '',
       s!.steamUntil && t < s!.steamUntil ? '♨️蒸汽温室' : '',
       s!.warmBoost ? '☀️暖阳' : '',
+      s!.chilledUntil && t < s!.chilledUntil ? '❄️霜冻减速' : '',
       (s!.fertility ?? 0) >= 0.5 ? '🌑高肥力' : '',
       s!.variant === 'rare' ? '✨金色变异' : '',
       s!.weeds ? '🌿有杂草' : '',
@@ -540,11 +531,11 @@ export class FarmRegistry {
 
     const meta = CROP_META[s.crop];
     const style: PlantStyle = meta?.plantStyle ?? 'leafy';
-    if (style !== v.currentStyle) {
-      const [bGeo, aGeo] = geoPairFor(this.geos, style);
+    if (s.crop !== v.currentStyle) {
+      const [bGeo, aGeo] = this.pair(style,s.crop.replace(/^seed-/,''));
       v.bodyMesh.geometry = bGeo;
       v.accentMesh.geometry = aGeo;
-      v.currentStyle = style;
+      v.currentStyle = s.crop;
     }
 
     const bodyHex = meta?.bodyColor ?? 0x6fae4f;
@@ -577,7 +568,9 @@ export class FarmRegistry {
 
         if (showAccent) {
           const fScale = ph === 'ripe' ? (s.variant === 'rare' ? 1.28 : 1.0) : 0.62;
-          this.vPos.set(px, 0, pz);
+          // Scale buds about their attachment so early and rare blooms stay on the stalk.
+          const anchor=style==='tall'?.73:style==='flower'?.50:style==='bush'?.28:0;
+          this.vPos.set(px, anchor*scaleH*(1-fScale), pz);
           this.vScale.set(fScale * scaleW, fScale * scaleH, fScale * scaleW);
           this.m4.compose(this.vPos, this.q, this.vScale);
           v.accentMesh.setMatrixAt(v.accentMesh.count, this.m4);
@@ -603,6 +596,7 @@ export class FarmRegistry {
     garden(v,s,t);
     for (const m of [v.bodyMesh, v.accentMesh, v.weedMesh]) {
       m.instanceMatrix.needsUpdate = true;
+      if(m.count)m.computeBoundingSphere();
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
   }
@@ -611,7 +605,7 @@ export class FarmRegistry {
     this.root.removeFromParent();
     this.cropMaterial.dispose?.();this.weedMaterial.dispose?.();
     for(const id of this.plots.keys())this.unregisterPlot(id);
-    for(const geo of new Set(Object.values(this.geos)))geo.dispose?.();
+    for(const geo of this.geos.values())geo.dispose?.();
     this.plots.clear();
   }
 }

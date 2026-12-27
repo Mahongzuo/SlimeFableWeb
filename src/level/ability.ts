@@ -1,3 +1,7 @@
+import {aprilDisplay} from '../themes/april-gallery';
+import {waypoint} from './december-guide';
+import './december-guide.css';
+import {sayApril,workshopSteps,elementLabel} from './april-guide';
 import {installGateHelp} from './level-help';
 import {bindHelpHint,readingHelp} from './help-state';
 import {tx,L} from '../i18n/locale';
@@ -23,6 +27,7 @@ const id=new URLSearchParams(location.search).get('id')??'',spec=levels[id];
 if(spec?.template!=='ability'||!('mode' in spec)||!('source' in spec))throw Error('未知元素工坊 '+id);
 const s=spec,day=id.slice(0,4),l=abilityLayout(s),p=initialState(),recipe=mechanics[s.mode];
 const stage=new Stage(workshopLook(s)),art=workshopArt(stage,s,l),save=new Save();
+const aprilArt=aprilDisplay(stage,day,2);
 type Phase='intro'|'play'|'pause'|'finale'|'done';
 let phase:Phase='intro',time=0,elapsed=0,finale=0,recalling=false,aim=0,lastShot=-1,lastHint='',lastBridge=false;
 let destination:Vec|null=null;
@@ -41,6 +46,38 @@ $('header small').textContent=dayLabel(day)+' · '+id.slice(5)+'　 第二扇门
 function btn(text:string,act:()=>void,parent:HTMLElement,key?:string){
   const b=document.createElement('button');b.textContent=text;if(key)b.dataset.action=key;b.onclick=()=>{act();b.blur();};parent.append(b);return b;
 }
+const guide=aprilArt?waypoint(stage,ui):null;
+if(guide){
+ const tag=ui.querySelector<HTMLButtonElement>('.dec-point')!;
+ tag.onclick=()=>{
+   if(phase!=='play'||readingHelp())return;
+   const [mark,key]=nextAction();
+   if(key==='G'){shoot(mark);return;}
+   if(key==='X'){recall();return;}
+   const reach=key==='J'?1.52:.73;
+   if(key==='➜'||!close(actor.position,mark,reach)){
+     destination=key==='J'?[mark[0],0,mark[2]+.96]:[...mark];return;
+   }
+   if(key==='J')attack();
+   if(key==='C')actor.keys.add('KeyC');
+   if(key==='F')interact();
+ };
+}
+function nextAction():[Vec,string,number]{
+ if(p.ready)return [l.end,'F',1];
+ switch(s.mode){
+   case 'relay':return p.step===2?[l.end,'X',.86]:p.step?[l.end,'F',.64]:p.contact[0]?[l.end,'➜',.33]:[l.pads[0],'G',0];
+   case 'duet':{
+     if(!p.contact.every(Boolean))return [l.pads[aim],'G',p.contact.some(Boolean)?.2:0];
+     const i=l.marks.findIndex((_,n)=>!(p.flowers&(1<<n)));
+     return [l.marks[i]??l.end,'➜',.41+Math.max(0,i)*.19];
+   }
+   case 'combo':return [l.target,'J',p.step*.5];
+   case 'tide':return p.step===0?[l.first,'F',0]:p.step<3?[l.buoy[p.step-1],'➜',p.step*.25]:[l.end,'F',.8];
+   case 'climb':return [l.end,p.climbed?'F':'➜',p.climbed?.6:0];
+   case 'circuit':return p.step?[l.end,actor.spread>.72?'F':'C',.5]:[l.first,'F',0];
+ }
+}
 const tools=$('.ab-tools'),actions=$('.ab-actions');
 function feedback(text:string){$('output').hidden=false;$('output').textContent=text;noticeUntil=time+1.7;}
 let noticeUntil=0;
@@ -49,8 +86,15 @@ function shoot(to:Vec){
   if((actor.latest?.shots.length??0)+actor.commands.length>=5){feedback('已分出五团，先召回');return;}
   lastShot=time;recalling=false;actor.keys.delete('KeyX');actor.launch(to);actor.setMood('Spit',.35);
 }
-function recall(){if(phase==='play'){requestRecall(p,snapshot());recalling=true;actor.keys.add('KeyX');}}
-function attack(){if(phase==='play'&&s.mode==='combo')actor.attack();}
+function recall(){if(phase==='play'){if(aprilArt&&s.mode==='relay'&&p.step===2)p.recall=true;requestRecall(p,snapshot());recalling=true;actor.keys.add('KeyX');}}
+function attack(){
+ if(phase!=='play'||s.mode!=='combo')return;
+ if(aprilArt){
+   const dx=l.target[0]-actor.position[0],dz=l.target[2]-actor.position[2],d=Math.hypot(dx,dz);
+   if(d>.01)actor.forward=[dx/d,0,dz/d];
+ }
+ actor.attack();
+}
 if(shootable){
   if(padCount===2)btn('切换瞄点 Q',()=>{aim=1-aim;},tools,'aim');
   btn('投射 G',()=>shoot(l.pads[aim]),tools,'shoot');btn('收回 X',recall,tools,'recall');
@@ -72,6 +116,20 @@ function snapshot():Signals{
  shots:actor.latest?.shots??[],hits:target?.hits??0,hitElement:target?.lastElement??-1,combo:actor.combat.index};
 }
 function hint(){
+ if(aprilArt){
+   if(p.ready)return sayApril('到终点金环再按 F，完成演出。','Press F at the last ring to finish.');
+   const steps=workshopSteps(s);
+   if(s.mode==='duet'){
+     if(!p.contact.every(Boolean))return steps[Number(p.contact.some(Boolean))];
+     return steps[2]+' '+[1,2,4].filter(b=>p.flowers&b).length+'/3';
+   }
+   if(s.mode==='climb')return steps[Number(p.climbed)];
+   if(s.mode==='relay'&&!p.step){
+     if(p.contact[0])return steps[1];
+     if(actor.position[2]<-1)return sayApril('回到起点再投，过桥后先按 F，再按 X。','Return to the start and cast again. Cross and press F before X.');
+   }
+   return steps[p.step];
+ }
  if(p.ready)return s.kind==='memorial'?'到后方金环按 F 敲响和平钟':'到后方金环按 F 启动终场';
  switch(s.mode){
   case 'relay':return ['瞄准远岸铜盘投射分身，趁灯亮沿中央桥过岸','保持分身占位，在后方金环切到'+element+'属性并按 F','按 X 收回铜盘上的分身；若它已离开，先再投射一次'][p.step];
@@ -123,9 +181,9 @@ addEventListener('keydown',e=>{
  if(element!==undefined)actor.setElement(element);
  if(e.code==='KeyF')interact();if(e.code==='KeyJ')attack();if(e.code==='KeyX')recall();
  if(e.code==='KeyG')shoot(l.pads[aim]);if(e.code==='KeyQ'&&padCount===2)aim=1-aim;
- if(e.code==='KeyC')actor.keys.add('KeyC');if(e.code==='Space')actor.jump();
+ if(e.code==='KeyC'){if(aprilArt&&actor.keys.has('KeyC'))actor.keys.delete('KeyC');else actor.keys.add('KeyC');}if(e.code==='Space')actor.jump();
 });
-addEventListener('keyup',e=>{if(motionKeys.has(e.code)||e.code==='KeyC')actor.keys.delete(e.code);});
+addEventListener('keyup',e=>{if(motionKeys.has(e.code)||!aprilArt&&e.code==='KeyC')actor.keys.delete(e.code);});
 addEventListener('blur',()=>{if(phase==='play')pause();});
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3();
 stage.renderer.domElement.onpointerdown=(e:PointerEvent)=>{
@@ -133,6 +191,7 @@ stage.renderer.domElement.onpointerdown=(e:PointerEvent)=>{
  ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),stage.camera);
  plane.constant=0;if(!ray.ray.intersectPlane(plane,hit))return;
  const ground:Vec=[hit.x,0,hit.z];
+ if(aprilArt&&s.mode==='climb'&&hit.z<-.65&&Math.abs(hit.x)<2){destination=[...l.end];return;}
  if(shootable){const pad=l.pads.slice(0,padCount).findIndex(v=>close(v,ground,.9));if(pad>=0){aim=pad;shoot(ground);return;}if(e.shiftKey){shoot(ground);return;}}
  if(s.mode==='combo'&&close(ground,l.target,1)&&close(actor.position,l.target,1.75)){actor.forward=[(l.target[0]-actor.position[0]),0,l.target[2]-actor.position[2]];const n=Math.hypot(...actor.forward)||1;actor.forward[0]/=n;actor.forward[2]/=n;attack();return;}
  destination=[T.MathUtils.clamp(hit.x,-4.7,4.7),0,T.MathUtils.clamp(hit.z,-5.4,5.4)];
@@ -147,18 +206,25 @@ function frame(delta:number){
    if(destination){const dx=destination[0]-actor.position[0],dz=destination[2]-actor.position[2];
     for(const k of motionKeys)actor.keys.delete(k);
     if(Math.abs(dx)>.12)actor.keys.add(dx>0?'KeyD':'KeyA');if(Math.abs(dz)>.12)actor.keys.add(dz>0?'KeyS':'KeyW');
-    if(Math.hypot(dx,dz)<.15)destination=null;
+    if(Math.hypot(dx,dz)<.15){destination=null;if(aprilArt)for(const k of motionKeys)actor.keys.delete(k);}
    }
   }
   actor.update(time,dt);
   characterHud.update(phase === 'play');
   if(phase==='play'){
    const a=snapshot();observe(s,l,p,a);
-   if(recalling&&!a.shots.length){actor.keys.delete('KeyX');recalling=false;}
+   if(aprilArt&&s.mode==='duet'&&p.contact[aim]&&!p.contact[1-aim])aim=1-aim;
+   if(recalling&&!a.shots.length){
+     actor.keys.delete('KeyX');recalling=false;
+     if(aprilArt&&s.mode==='relay'&&!p.step&&actor.position[2]<1.1){
+       actor.teleport([...l.spawn]);actor.velocity=[0,0,0];destination=null;actor.keys.clear();
+       feedback(sayApril('已回到起点，按 G 再投一次。','Back at the start. Press G to cast again.'));
+     }
+   }
    if(s.mode==='relay'&&p.contact[0]!==lastBridge){lastBridge=p.contact[0];l.bridge.min[1]=lastBridge?-.2:-4;l.bridge.max[1]=lastBridge?0:-3.8;actor.syncBox(0);}
    if(actor.position[1]<-1.5||Math.abs(actor.position[0])>5.2||Math.abs(actor.position[2])>6){actor.teleport([...l.spawn]);actor.velocity=[0,0,0];destination=null;p.lastZ=l.spawn[2];for(const k of motionKeys)actor.keys.delete(k);}
    const msg=hint();if(msg!==lastHint){$('aside p').textContent=msg;lastHint=msg;}
-   $('aside b').textContent=workshopName+'　·　'+elementNames[actor.element]+'属性';
+   $('aside b').textContent=aprilArt?sayApril(workshopName+'　·　'+elementNames[actor.element]+'属性','Workshop · '+elementLabel(actor.element)):workshopName+'　·　'+elementNames[actor.element]+'属性';
    $('aside small').textContent=tx(L('WASD 或点击地面移动','WASD or tap to move'))+(shootable?tx(L(' · 点击铜盘投射，当前瞄点 ',' · Tap a plate to launch · Target '))+(aim+1):'');
   }
   if(phase==='finale'){finale+=dt;if(finale>3.3){phase='done';const r=save.data.life.records;r[id+'-checks']=Math.min(r[id+'-checks']??Infinity,rejectedChecks);r[id+'-ms']=Math.min(r[id+'-ms']||Infinity,Math.max(1,Math.round(elapsed*1000)));save.add('completed',id);save.add('souvenirs',id);save.write();panel();}}
@@ -169,8 +235,14 @@ function frame(delta:number){
  const narrow=innerWidth<650;eye.set(terminal?4.5:2.4,terminal?3.8:narrow?8.7:6.8,terminal?1.8:10.1+v[2]*.32);
  aimPoint.set(terminal?.5:v[0]*.29,terminal?3+Math.min(finale,3)*.42:.95,terminal?-8:-2.2+v[2]*.32);
  look.lerp(aimPoint,1-Math.exp(-dt*6));stage.camera.position.copy(eye);stage.camera.lookAt(look);
+ if(guide&&aprilArt){
+   const [mark,key,progress]=nextAction();
+   const approach=key!=='G'&&key!=='X'&&!close(v,mark,key==='J'?1.52:.73);
+   guide(phase==='play'?{point:[mark[0],mark[2]],height:mark[1],key:approach?'➜':key}:null,v,time);
+   aprilArt(time,progress);
+ }
  art.update(p,time,finale);stage.render(dt,actor);
 }
 stage.camera.fov=54;stage.camera.updateProjectionMatrix();panel();
 const clock=new T.Clock();stage.setAnimationLoop(()=>frame(clock.getDelta()));
-(window as any).__slime=actor;(window as any).__level={spec:s,layout:l,puzzle:p,step:frame,get phase(){return phase;}};
+(window as any).__slime=actor;(window as any).__level={spec:s,stage,layout:l,puzzle:p,step:frame,get phase(){return phase;}};

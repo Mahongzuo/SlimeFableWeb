@@ -54,6 +54,12 @@ openChapter({id,title:'印匣里的一尾虾',year:1864,gate:1,opening:'先在�
     proof:['把这幅画揭起来','走到金色纸角按 F 揭纸。缺了一角，也可选择重印。'],
     lifting:['纸背离开书案','朱印显出来了。看看虾须。'],done:['案上留画','']};
   const game:ChapterGame={world:art.world,spawn,update,action,
+    cue(a){
+      if(s.phase==='lifting'||s.phase==='done')return null;
+      const choose=s.phase==='choose',climb=s.phase==='trial'||s.phase==='stamp',pin=s.phase==='stamp'&&!s.pinned;
+      const point=choose?sealStations[distance(a.position,sealStations[1])<=distance(a.position,sealStations[2])?1:2]:climb&&!pin?sealStations[s.station]:target();
+      return {point:[point[0],point[2]],key:pin?'G':climb?'➜':'F'};
+    },
     hint:()=>[hints[s.phase][0],time<noteUntil?note:hints[s.phase][1]],
     buttons:()=>{if(s.phase==='lifting'||s.phase==='done')return [];
       const b:[string,string][]=[['Space','弹跳']];

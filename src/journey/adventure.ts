@@ -2,14 +2,18 @@ import type {JourneyDirector} from './director';
 import {choose,projects} from './state';
 import {caption,complete,cursor,invites,later,lesson,lessons,suggest,trails,type Lesson} from './lessons';
 import {l,gate,title} from './projects';
+import {brickHint,homeProgress} from './recommend';
+import {recalled} from './feedback';
+import {followups} from './activity';
 import {invitationArt} from './invite-art';
 import {handIcon} from '../ui/hand-icons';
 import {tx} from '../i18n/locale';
 import {maturity,mealState} from '../life/companion-care';
 import {packThumbUrl} from '../home/model-pack';
-import {beijingDay} from '../life/clock';
+import {beijingDay, gameDay} from '../life/clock';
 import {requester,today} from '../life/requests';
 import {ITEMS} from '../life/catalog';
+import {palLine} from '../keepsakes/collection';
 import './adventure.css';
 
 function node<K extends keyof HTMLElementTagNameMap>(parent:HTMLElement,tag:K,text='',cls=''){
@@ -79,7 +83,7 @@ export function renderAdventure(body:HTMLElement,page:string,d:JourneyDirector,g
       node(lead,'small',step?l('正在进行','In progress')+'   '+(cursor(j,q)+1)+' / '+q.steps.length:l('✓  已完成','✓  Complete'));
       node(lead,'h3',caption(q));
       if(step)node(lead,'p',l(step[1],step[2]));
-      node(lead,'p',l(...q.tip));
+      node(lead,'p',q.id==='fish'?a.fishingTip:l(...q.tip));
       const t=tools(lead);
       if(step){
         btn(t,l('继续追踪','Resume'),()=>{if(a.hidden)a.hide();if(a.folded)a.fold();a.h.close()},'go').dataset.resume='';
@@ -91,6 +95,32 @@ export function renderAdventure(body:HTMLElement,page:string,d:JourneyDirector,g
       btn(t,l('详细帮助','Help'),()=>{a.h.close();a.h.help()});
     }else heading(l('今天想去哪里？','Where to next?'));
     books();adoption();
+    const log=node(body,'section','','jr-recap');
+    node(log,'strong',homeProgress(d.s));
+    if(d.feedback.summary)node(log,'p',d.feedback.summary);
+    const moment=j.choices['learn/moment']?.value;
+    const tips=followups();
+    if(moment&&Object.hasOwn(tips,moment))node(log,'p',tips[moment as keyof typeof tips]);
+    const list=recalled(j);
+    if(list.length){
+      const details=node(log,'details');
+      node(details,'summary',l('最近收获','Recent gains')+'  ·  '+list[0]);
+      for(const line of list.slice(1))node(details,'p',line);
+    }
+    const hint=brickHint(d.s);
+    if(hint&&d.s.souvenirs.length)node(log,'small',hint);
+    const goal=tools(log);
+    btn(goal,l('我的凝露港','My harbor'),()=>go('port'),'go');
+    btn(goal,l('我的第一次','My firsts'),()=>go('first'));
+    const quiet=!!j.choices['learn/quiet']?.value;
+    btn(goal,quiet?l('恢复动效','Enable motion'):l('减少动效','Reduce motion'),()=>{
+      choose(j,'learn/quiet',quiet?'':'1');d.commit();go('adventure');
+    });
+    const held=projects.filter(p=>j.choices['learn/pass/'+p+'/'+gate(j,p,d.out).stage]?.value&&gate(j,p,d.out).build);
+    if(held.length)btn(goal,l('恢复建设邀请','Restore invitations'),()=>{
+      for(const p of held)choose(j,'learn/pass/'+p+'/'+gate(j,p,d.out).stage,'');
+      d.restoreOffers();go('adventure');
+    });
     if(!q)cards();
     else {
       heading(l('接下来可以试试','More to explore'));
@@ -138,9 +168,11 @@ export function renderAdventure(body:HTMLElement,page:string,d:JourneyDirector,g
     node(body,'p',l('重学不会重置已有成果或重复发奖。','Replays preserve your discoveries and do not pay again.'));
     for(const v of lessons.filter(v=>complete(j,v)))row(v);
     for(const pet of ranch?.animals??[])if(pet.affection>=500||maturity(pet)===1)
-      node(body,'p',pet.name+' · '+(pet.affection>=500?l('五星挚友','Five-heart friend'):l('成长纪念','All grown up'))+' · '+beijingDay(pet.adoptedAt));
+      node(body,'p',pet.name+' · '+(pet.affection>=500?l('五星挚友','Five-heart friend'):l('成长纪念','All grown up'))+' · '+gameDay(pet.adoptedAt));
   }else if(page==='pets'){
     heading(l('我的伙伴','My companions'));adoption();
+    const memory=j.choices['learn/keepsake']?.value;
+    if(memory)node(body,'p',palLine(d.s,memory));
     if(d.onMainland())btn(body,l('照料与召唤','Feed and call'),()=>d.pets(),'go');
     for(const pet of ranch?.animals??[]){
       const card=node(body,'div','','jr-row ad-row');
@@ -153,7 +185,7 @@ export function renderAdventure(body:HTMLElement,page:string,d:JourneyDirector,g
     row(lesson('seek')!);
   }else if(page==='orders'){
     heading(l('岛民委托','Resident requests'));
-    node(body,'p',l('选定一单后前往公园门口木牌，确认才会扣除物品。每天零点更新。','Choose an order. Only confirming at the park board spends items. Orders change at midnight in Beijing.'));
+    node(body,'p',l('选定一单后前往公园门口木牌，确认才会扣除物品。随每日奖励更新。','Choose an order. Only confirming at the park board spends items. Orders change at the daily reset.'));
     for(const r of today(life,beijingDay())){
       const item=ITEMS[r.item],count=life.bag[r.item]??0;
       const selected=r.id===a.order?.id;

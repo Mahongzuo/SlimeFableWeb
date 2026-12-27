@@ -36,18 +36,10 @@ def run(browser, fighter, w, h, lang, reel=None):
         page.evaluate("""async()=>{window.v=g.stars;await v.pad.ready;v.open();v.atlasUI.open('io');
           const planet=v.atlasUI.g.p;v.atlasUI.action('close');await v.land(planet);v.elapsed=5.99}""")
         page.wait_for_function("v.phase==='walk'&&v.field?.fight")
-        page.evaluate("window.pf=v.field.fight.forms;v.field.fight.invite(id)")
-        page.locator('.form-dialog[open] .form-dialog-foot button').first.click()
-        page.wait_for_function("pf.scene?.progress>.33")
-        page.screenshot(path=OUT/'io-intro.jpg',quality=91)
-        page.locator('.duel-scene button').last.click()
-        page.wait_for_function('!pf.presenting&&pf.combat.elapsed>0')
-        page.evaluate("pf.combat.opponent.hp=0")
-        page.wait_for_function("pf.scene?.result&&pf.scene.progress>.35")
-        page.screenshot(path=OUT/'io-victory.jpg',quality=91)
-        page.wait_for_function('pf.controls.panel?.won')
+        assert page.evaluate("""v.field.sites.every(s=>s.id!=='arena' && s.kind!=='对练')
+            && !v.field.fight.forms.spots().length && !v.field.fight.forms.combat.active""")
         assert not errors, errors
-        print('Io OK', flush=True)
+        print('Io has no visitor duels', flush=True)
         page.close()
         return
     if '--human' in sys.argv:

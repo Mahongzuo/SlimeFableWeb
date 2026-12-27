@@ -6,13 +6,13 @@ out=Path(__file__).resolve().parents[1]/'qa/evidence'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True,args=['--ignore-gpu-blocklist'])
     for touch in (False,True):
-        ctx=browser.new_context(has_touch=touch,viewport={'width':390 if touch else 1040,'height':844 if touch else 624})
+        ctx=browser.new_context(locale='zh-CN',has_touch=touch,viewport={'width':390 if touch else 1040,'height':844 if touch else 624})
         ctx.add_init_script("Element.prototype.requestPointerLock=()=>Promise.resolve()")
         p=ctx.new_page()
         p.goto('http://127.0.0.1:5180/',wait_until='domcontentloaded')
         def menu():
-            p.wait_for_function("window.__game?.state==='play' && __slime.ready",timeout=150000)
-            decline=p.get_by_text('暂时不养',exact=True)
+            p.wait_for_function("window.__game?.state==='play' && __slime.ready && !document.querySelector('#sf-entry')",timeout=150000)
+            decline=p.locator('[data-entry-later]')
             if decline.is_visible(): decline.click()
             if touch:
                 p.locator('[data-act=quick-menu]').first.tap()
@@ -41,9 +41,9 @@ with sync_playwright() as pw:
         hours.select_option('0')
         mins.select_option('0')
         assert p.evaluate('__app.director.minute===0')
-        p.get_by_role('button',name='跟随北京时间').click()
+        p.get_by_role('button',name='恢复时间同步').click()
         assert p.evaluate("__app.director.minute===null && JSON.parse(localStorage.getItem('slimefable.web.save.v1')).homeClockMinute===null")
-        p.get_by_role('button',name='回到家园').click()
+        p.get_by_role('button',name='继续游玩').click()
         assert p.evaluate("__game.state==='play'")
         print('touch' if touch else 'desktop','PASS')
         ctx.close()

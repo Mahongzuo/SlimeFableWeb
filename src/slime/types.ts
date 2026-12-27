@@ -3,7 +3,7 @@ export type Quality = 'high' | 'balanced';
 export type BodyShape = 'dome' | 'ball';
 /** A vertical ladder with a front face normal along the local Z axis. */
 export interface Ladder {x:number;z:number;out:1|-1;halfWidth:number;bottom:number;top:number;landingZ:number;pool?:boolean}
-export interface Box {min:Vec; max:Vec; yaw?:number; camera?:boolean; climbable?:boolean; walkable?:boolean; stepUp?:boolean; name:string;ladder?:Ladder}
+export interface Box {min:Vec; max:Vec; yaw?:number; camera?:boolean; climbable?:boolean; walkable?:boolean; stepUp?:boolean; ceiling?:boolean; name:string;ladder?:Ladder}
 export interface CannonLaunchSpec {muzzle:Vec; start:Vec; target:Vec; velocity:Vec; flightTime:number; gravity:number; element?:number; burstOnEnemy?:boolean}
 export interface BattleCollider {id:number; center:Vec; radius:number}
 export interface CannonImpact {shotId:number; targetId:number|null; point:Vec; element:number}
@@ -28,6 +28,8 @@ export function firstBattleContact(a:Vec,b:Vec,radius:number,targets:readonly Ba
 export interface Command {type:'launch'|'reset'|'attack'; target?:Vec; cannon?:CannonLaunchSpec; combo?:number}
 export interface Pose {active:boolean; forward:Vec; stretch:Vec; flatten:number; pulse:number; lean?:number; lift?:number; twist?:number; dent?:number; light?:number}
 export interface FrameInput {
+  /** Home only. A cat can cradle an already landed split until recall. */
+  paw?:{id:number;center:Vec;deliver?:boolean};
   supportPatch?:import('./support-patch').SupportPatch;
   anchor:Vec; velocity:Vec; forward:Vec; spread:number; grounded:boolean; recalling:boolean; impact:number; pose:Pose; dt:number; quality:Quality; commands:Command[];
   cling?:{point:Vec;normal:Vec}|null; generation:number;

@@ -10,6 +10,7 @@ export type SlimeCue=keyof typeof clips;
 export const isSlimeCue=(key:string):key is SlimeCue=>Object.hasOwn(clips,key);
 export function warmSlimeSamples(ctx:AudioContext){
   warmAccents(ctx);
+  for(const name of ['adhesion','release'])void loadRecording(ctx,'close/'+name+'.ogg');
   for(const name of [...Object.values(clips),'ue-crawl.ogg','water-loop.ogg'])
     if(name)void loadRecording(ctx,'slime/'+name);
 }

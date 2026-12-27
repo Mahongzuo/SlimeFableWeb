@@ -26,7 +26,7 @@ export function withRecording(ctx:AudioContext,path:string,play:(buffer:AudioBuf
 
 export function playRecording(ctx:AudioContext,out:AudioNode,path:string,level:number){
   const time=performance.now();
-  void loadRecording(ctx,path).then(buffer=>{
+  withRecording(ctx,path,buffer=>{
     if(!buffer||ctx.state!=='running'||document.hidden||performance.now()-time>350)return;
     const source=ctx.createBufferSource(),gain=ctx.createGain();
     source.buffer=buffer;gain.gain.value=level;

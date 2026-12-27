@@ -204,14 +204,13 @@ export class USActivity {
         ny = normals.getY(k);
       const nz = normals.getZ(k);
       if (bone >= 2 && bone <= 5) {
-        const low = bone === 3 || bone === 5,
-          theta = [0.74, 1.03, 1.21][index];
+        const theta = [0.74, 1.03, 1.21][index];
         const x = positions.getX(k),
           y = positions.getY(k),
           elbow = 1.12;
-        const a = low ? 0.55 : 0;
+        const a = 0.55 * (1 - T.MathUtils.smoothstep(y, elbow - 0.076, elbow + 0.076));
         const u = x * Math.cos(a) - (y - elbow) * Math.sin(a);
-        const v = x * Math.sin(a) + (y - elbow) * Math.cos(a) + elbow - 1.43;
+        const v = x * Math.sin(a) + (y - elbow) * Math.cos(a) + elbow - 1.4;
         const angle = a + theta,
           rotatedX = nx * Math.cos(angle) - ny * Math.sin(angle);
         ny = nx * Math.sin(angle) + ny * Math.cos(angle);
@@ -219,7 +218,7 @@ export class USActivity {
         positions.setXY(
           k,
           u * Math.cos(theta) - v * Math.sin(theta),
-          1.43 + u * Math.sin(theta) + v * Math.cos(theta),
+          1.4 + u * Math.sin(theta) + v * Math.cos(theta),
         );
       }
       posedNormals.set([nx, ny, nz], k * 3);

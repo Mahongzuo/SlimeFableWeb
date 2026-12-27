@@ -55,7 +55,36 @@ interface Subject {
   seed: number;
   geometry: any;
 }
-type Batch = { mesh: any; geo: any; buffer: any; last: number };
+type Batch = {
+  mesh: any; geo: any; buffer: any; last: number;
+  stride?: { pose: number; weight: number; time: number };
+};
+
+// A detail batch belongs to one seed. Ease through a neutral stance when
+// yielding or starting again without changing the route or its stride clock.
+export function easeStride(batch: Pick<Batch, 'stride'>, dst: Float32Array, offset: number, t: number) {
+  const pose = dst[offset + 11], action = Math.floor(pose / 16);
+  const old = batch.stride;
+  if (action > 2 && action !== 16) {
+    batch.stride = undefined;
+    return;
+  }
+  if (!old || t < old.time || t - old.time > 0.3) {
+    batch.stride = { pose, time: t, weight: 1 };
+    return;
+  }
+  const dt = t - old.time;
+  old.time = t;
+  if (Math.floor(old.pose / 16) !== action) {
+    old.weight = Math.max(0, old.weight - dt * 8);
+    if (old.weight === 0) old.pose = pose;
+  } else {
+    old.weight = Math.min(1, old.weight + dt * 5);
+    old.pose = pose;
+  }
+  dst[offset + 9] = old.weight * old.weight * (3 - 2 * old.weight);
+  dst[offset + 11] = old.pose;
+}
 const stride = 16,
   capacity = 32;
 const step = Math.PI / 4;
@@ -100,6 +129,18 @@ export class AtlasModelLibrary {
   ) {
     this.prop = prop;
     this.humanMat = rig('human', [0, 0, 1e9, 2e9]);
+    // A soft diffuse bounce keeps the face readable under hats and in
+    // building shadows. Attenuate in direct light and at night.
+    const material = this.humanMat.color;
+    const fog = 'gl_FragColor = vec4(applyFog(col, vW), 1.0);';
+    if (!material.fragmentShader.includes(fog)) throw Error('Missing atlas portrait shading hook');
+    material.fragmentShader = material.fragmentShader.replace(fog, `
+      if (vMat.x == 0.0 && vObj.y > 1.4) {
+        float fill = smoothstep(1.4,1.55,vObj.y)*(1.0-0.9*uNight)
+          *(1.0-smoothstep(0.02,0.18,max(col.r,max(col.g,col.b))));
+        col += min(s.alb*0.42,vec3(0.036))*fill*(0.8+0.2*N.y);
+      }
+      ${fog}`);
     this.vehicleMat = roadMaterial(prop);
   }
   // Use the same geometry for authored casts, with linear vertex colours for their local Three scene.
@@ -130,7 +171,7 @@ export class AtlasModelLibrary {
   crowd(kind: string, level: number) {
     const p = dress(375, kind, this.volume, 0, 0, kind === 'woman' ? 102 : 3);
     p.accessory = 0;
-    const geo = human(new this.Geo(), p, level === 2 ? 3 : 2);
+    const geo = human(new this.Geo(), p, level === 2 ? 3 : 2, true);
     const a = geo.attributes.aColor,
       f = geo.attributes.aMat;
     const codes = [p.skin, p.colors[0], p.colors[1], p.dye].map((c) =>
@@ -217,7 +258,13 @@ export class AtlasModelLibrary {
     const dst = b.buffer.array,
       off = b.geo.instanceCount++ * stride;
     dst.set(a.subarray(i, i + 12), off);
-    if (people) dst.fill(1, off + 8, off + 11);
+    if (people) {
+      // Custom meshes already carry their colours. Reserve positive tint.x
+      // for the leg proportion, leaving the negative crowd palette intact.
+      dst[off + 8] = this.looks.get(seed)!.leg;
+      dst[off + 9] = dst[off + 10] = 1;
+      if (!off) easeStride(b, dst, off, t);
+    }
     if (v) {
       const dim = this.dimensions(geometry),
         swap = mesh && this.volume === 5;

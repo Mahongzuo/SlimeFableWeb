@@ -32,7 +32,7 @@ const HELP_STEPS: readonly [string, string][] = [
    'Near your destination, press 9 or tap Land. Over gaps, water or obstacles, move to clear level land and retry. Once the slime hops out and the aircraft leaves, walk to activate beacons or collect items. Teleport to a gate with M if needed.'],
   ['从主锚沿路寻找正在工作的访客。M 追踪工坊标记，靠近工作台按 F 或点操作。观察样品、调整工具、完成作品。标记未对齐可继续调整；中途离开后回来接着做。B → 历史人物 → 工作手账可重读。探索和故事均为可选。','Walk from the main gate towards a working visitor. Track a workshop with M and press F or tap its bench. Inspect the sample, adjust the tool and finish the piece. Retry the alignment or leave and return to resume. B → Historical people → Field journal records your work. All encounters are optional.'],
   ['五卷每地有五种饮食、五件当地纪念品。B 手账 → 五卷风物可按类型筛选。纪念品可选左、中、右位陈列，也可收回。回港后在凝露小院院内的木台查看。','Each region has five foods and five local souvenirs. Filter by type in B → Local specialties. Choose a left, centre or right slot to exhibit a souvenir, or remove it. Return to the harbor to see the wooden stand in the Dew Courtyard.'],
-  ['五卷风物是可选收集。在当前地区的 M 地图选择菱形风物，跟随方向到小展台，落地按 F 或点提示拾取。B 手账 → 五卷风物切换背包与图鉴，点物品拖动查看、食用。每种首次奖励 12 贝壳，次日可再采并得 3 贝壳。余额可用于家园建造。','Local specialties are optional. Open M in your region, track a diamond and follow it to the display. Land and press F or tap to collect. Open B → Local specialties to view your bag or collection, drag to rotate and eat. Each first find earns 12 building shells. Gather again the next Beijing day for 3.'],
+  ['五卷风物是可选收集。在当前地区的 M 地图选择菱形风物，跟随方向到小展台，落地按 F 或点提示拾取。B 手账 → 五卷风物切换背包与图鉴，点物品拖动查看、食用。每种首次奖励 12 贝壳，次日可再采并得 3 贝壳。余额可用于家园建造。','Local specialties are optional. Open M in your region, track a diamond and follow it to the display. Land and press F or tap to collect. Open B → Local specialties to view your bag or collection, drag to rotate and eat. Each first find earns 12 building shells. Gather again the next day for 3.'],
   ['在当前地区地图点选访客追踪。沿方向与距离走近，按 F 或点交谈提示，点肖像可放大。B 手账的历史人物中可重读五卷图鉴。寻访为可选收集。','Track a guest on the current region map and follow the bearing and distance. Press F or tap to talk, then tap the portrait to enlarge it. Revisit the World atlas collection in the B journal. Encounters are optional.'],
   [
     '从 M 地图选择世界地图册、分卷和地区。金色主锚全部开放。点地点后可传送、收藏或追踪。点页顶「群岛与星球」切回群岛地图，可选其他岛屿或「星球」。在五卷地区使用时会先返回凝露岛。',
@@ -43,15 +43,19 @@ const HELP_STEPS: readonly [string, string][] = [
     `Dark diamonds are dormant beacons. Follow the bearing and land beside the crystal. Lighting one for the first time unlocks travel and earns ${BEACON_SHELLS} shells. White dots are sights.`,
   ],
   [
-    'WASD 移动，鼠标转向，空格跳跃，C 摊开，G 发射分身，X 回收。触屏使用原有摇杆和动作按钮。',
-    'Move with WASD, turn with the mouse, Space to jump, C to spread, G to split and X to recall. Touch uses the movement pad and action buttons.',
+    'WASD 移动，鼠标转向，空格跳跃，C 摊开，G 发射分身，X 回收。触屏使用摇杆和动作按钮。按 1 切换风属性，在空地长按空格或跳跃键，气流会托起史莱姆。松开滑翔，再轻点一次收伞。',
+    'Move with WASD, turn with the mouse, Space to jump, C to spread, G to split and X to recall. On touch, use the stick and action buttons. Choose wind (1) and hold Space or Jump in an open area to ride the updraft. Release to glide and tap again to close the canopy.',
   ],
   [
-    '按 8 或点 F2 → 天气时间。五卷与凝露港共享北京时间和天气，自动天气每三分钟更新。选「跟随北京时间」恢复昼夜，四季随日期变化。',
-    'Press 8 or use F2 → Weather & time. All volumes share the harbor clock and weather. Auto weather updates every three minutes. Follow Beijing time to resume the day cycle. Seasons follow the date.',
+    '按 8 或点 F2 → 天气时间。五卷与凝露港共享时区和天气，自动天气每三分钟更新。选好时区后点「恢复时间同步」恢复昼夜，四季随日期变化。想看爪印，带上跟随宠物，等地面积雪后走几步再回头看。',
+    'Press 8 or use F2 → Weather & time. All volumes share the harbor clock and weather. Auto weather updates every three minutes. Choose a time zone and use Resume time sync to restore the day cycle. Seasons follow the date. To see paw prints, bring a pet along, wait for snow to settle and look back after a few steps.',
   ],
   [
-    '可选体验 · 从主锚走到草木旁，瞄准树脚，长按左键或触屏攻击。2 火烧焦，3 水灭火结霜，火熄后按 1 切风长按复绿。水系点 Q 暂停，再长按 Q 回拨本区最近六秒，松开停住，点 Q 继续。没反应时靠近些，避开建筑，落地再试。',
+    '可选体验 · 从主锚走到草地，按 1–6 或点头像换属性。草叶会随身体拨开，约两秒回弹。按 C 或点摊开加宽压痕，跳起落地看草浪。走过不会点燃草木。瞄准草丛攻击或施法，看雷光、暗系牵引和物理冲击。',
+    'Optional · Walk from the main gate onto grass. Use 1–6 or tap a portrait to change element. Grass parts and springs back in about two seconds. Use C or Spread for a wider trail. Jump to see a wave on landing. Walking never starts fires. Aim attacks or skills at plants for sparks, a dark pull or a physical shock wave.',
+  ],
+  [
+    '瞄准树脚，长按左键或触屏攻击。2 火烧焦，3 水灭火结霜，火熄后按 1 切风长按复绿。水系点 Q 暂停，再长按 Q 回拨本区最近六秒，松开停住，点 Q 继续。没反应时靠近些，避开建筑，落地再试。',
     'Optional · Walk from the main gate to a plant. Aim at its base and hold left click or the attack button. Use 2 fire to scorch, 3 water to quench and frost, then hold with 1 wind to regrow. With water, tap Q to freeze, hold Q to rewind up to six seconds here, release to stop and tap Q to resume. If you miss, land and move closer with a clear view.',
   ],
   [
@@ -63,8 +67,8 @@ const HELP_STEPS: readonly [string, string][] = [
     'B opens the journal. Choose Fly or Land from the F2 menu. Space climbs, C descends, Shift boosts. Release to hover or choose Glide. Hold touch arrows for altitude. Stay airborne over gaps.',
   ],
   [
-    '按 V 打开家园建造。点「家园选址」跟随方向前往空地，避开建筑、水边与锚点。放好田垄后退出建造，靠近按 F 选种。到岸边按 F 钓鱼，到主锚旁按 F 邀请对练。游泳时按住 C 下潜，松开上浮。',
-    'V opens building. Find land marks a suggested plot. Avoid buildings, shores and gates. Place a bed, leave build mode and press F nearby to sow. Press F at the shore to fish or beside the main gate to invite a sparring partner. Hold C to dive and release to rise.',
+    '按 V 打开家园建造。点「家园选址」跟随方向前往空地，避开建筑、水边与锚点。放好田垄后退出建造，靠近按 F 选种。到岸边按 F 钓鱼。游泳时按住 C 下潜，松开上浮。',
+    'V opens building. Find land marks a suggested plot. Avoid buildings, shores and gates. Place a bed, leave build mode and press F nearby to sow. Press F at the shore to fish. Hold C to dive and release to rise.',
   ],
   [
     '追踪家园选址，在推荐地块按 F 打开果园。可购买树苗并种在前方，成熟后靠近采摘。已设为跟随的伙伴会一起旅行。',

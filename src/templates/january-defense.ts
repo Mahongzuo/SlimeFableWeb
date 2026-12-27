@@ -288,23 +288,107 @@ export class JanuaryDefense {
   private probe: Point = [0, 0];
   pollen = 0; retries = 0;
   wheel: 'free' | 'cast' | 'held' = 'free';
+  readonly january:boolean;
+  readonly mechanism:'divert'|'relay'|'sync'|'escort'|null;
+  focus=-1; boost=0; rest=0; escort=-1; escortTime=0;
+  amplify(index:number){
+    if(!this.january||!this.towers[index]||this.rest>0||this.phase!=='wave')return false;
+    this.focus=index;this.boost=4;this.rest=8;return true;
+  }
+  candidates(){
+    if(!this.mechanism||this.recovery>0||this.phase!=='wave')return [];
+    const group=this.packets.filter(p=>!p.connected&&p.work>0);
+    switch(this.mechanism){
+      case 'relay':return group.filter(p=>{const u=p.distance/this.tracks[p.route].total;return u>=.12&&u<=.52;});
+      case 'sync':{
+        const left=group.find(p=>!(p.id%2)),right=group.find(p=>p.id%2);
+        return left&&right?[left,right]:[];
+      }
+      case 'divert':return group.filter(p=>p.route===this.sector);
+      case 'escort':return group.slice(0,1);
+    }
+  }
   get parade() {return this.day === '0101';}
   constructor(readonly day: string, private readonly seed: string) {
-    this.control=isSeasonDefense(day)?new DefenseControl(day):null;
-    this.map = isNewyearDay(day)?{...defenseMaps[day],...newyearService[day]}:isMonthendDay(day)?{...defenseMaps[day],...monthendService[day]}:isYearendDay(day)?{...defenseMaps[day],...yearendService[day],sectors:[...yearendService[day].sectors]}:defenseMaps[day];
+    this.january=day.startsWith('11')||day.startsWith('08')||day.startsWith('10')||day.startsWith('07')||day.startsWith('09')||day.startsWith('03')||/^0[1256]/.test(day);
+    this.mechanism=day.startsWith('11')?null:day.startsWith('08')?(['relay','sync','escort'] as const)[+day%3]:day.startsWith('10')?null:day.startsWith('07')?(['escort','sync','relay','divert'] as const)[Number(day)%4]:day.startsWith('09')?(['relay','sync','escort'] as const)[Number(day.slice(2))%3]:day.startsWith('03')?
+      (['0301','0310','0314','0318','0322','0329'].includes(day)?'sync':
+       ['0305','0308','0313','0315','0320','0321','0325','0327','0330'].includes(day)?'escort':'relay'):
+      /^0[56]/.test(day)?null:day.startsWith('02')?
+      (['0202','0205','0209','0212','0217','0221','0225','0226'].includes(day)?'escort':
+       ['0204','0206','0214','0218','0222','0228'].includes(day)?'sync':'relay'):
+      !this.january||day<'0111'?null:
+      ['0112','0114','0115','0121','0124','0130'].includes(day)?'divert':
+      ['0113','0116','0122','0126','0127'].includes(day)?'sync':
+      ['0118','0119','0120','0128','0129'].includes(day)?'escort':'relay';
+    this.control=!day.startsWith('11')&&isSeasonDefense(day)?new DefenseControl(day):null;
+    this.map = day==='1116'?{...defenseMaps['1103'],theme:'orbital',sectors:['A','B','C'],subject:'回波',water:'水',wind:'风',help:'支援',finale:'发出信号',clean:'完整接收',incident:'干扰',guide:'守住发往星团的信'}:isNewyearDay(day)?{...defenseMaps[day],...newyearService[day]}:isMonthendDay(day)?{...defenseMaps[day],...monthendService[day]}:isYearendDay(day)?{...defenseMaps[day],...yearendService[day],sectors:[...yearendService[day].sectors]}:defenseMaps[day];
     if (!this.map) throw new Error('缺少本日塔防地图 ' + day);
     this.tracks = this.map.routes.map(measure);
     this.random = rng(seed);
   }
+  get spring(){return this.day.startsWith('04');}
   get sector() {return Math.min(2, Math.floor(this.wave / 2));}
   get size() {return 7 + this.wave;}
+  suggested(){
+    const sector=Math.floor((this.wave+Number(this.phase==='interval'))/2);
+    const reserve=this.map.flow==='alternate'||this.map.theme==='station'?(sector===0?2:sector===1?0:2):(sector*2+2)%6;
+    return [sector*2,sector*2+1,reserve];
+  }
+  arrange(){
+    if(!this.day.startsWith('11')&&!this.day.startsWith('08')&&!this.day.startsWith('10')&&!this.day.startsWith('07')&&!this.day.startsWith('09')&&!/^0[2356]/.test(this.day)||!['setup','interval'].includes(this.phase))return false;
+    const plan=this.suggested();
+    this.towers.forEach((tower,i)=>{if(tower&&!plan.includes(i))this.deploy(i,'remove');});
+    plan.forEach((i,n)=>this.deploy(i,n===1?'wind':'water'));
+    return true;
+  }
   get charges() {return 3 - this.towers.filter(Boolean).length;}
-  get canAssist() {return this.phase === 'wave' && this.recovery === 0 && this.packets.some(p => !p.connected);}
+  get canAssist() {return this.phase === 'wave' && this.recovery === 0 && (this.mechanism?this.candidates().length>0:this.packets.some(p => !p.connected));}
   get steps() {return this.plates.length;}
+  highlighted(){
+    if(!this.january||this.phase!=='wave')return [];
+    if(!this.control)return this.candidates();
+    if(this.control.lock>0)return [];
+    // Replay on a snapshot. This also respects paired tickets and alternating colours.
+    const trial=Object.assign(new DefenseControl(this.control.day),this.control);
+    const sample=this.packets.map(p=>({...p}));
+    trial.operate(sample,r=>this.tracks[r].total);
+    return this.packets.filter((p,i)=>!p.connected&&p.work>0&&sample[i].work<=0);
+  }
+  previewHits(){
+    if(this.mechanism)return this.candidates().length;
+    const c=this.control;
+    if(!c||c.lock>0||this.phase!=='wave')return 0;
+    const trial=Object.assign(new DefenseControl(c.day),c);
+    trial.operate(this.packets.map(p=>({...p})),r=>this.tracks[r].total);
+    return trial.hits-c.hits;
+  }
+  // Explicit player shortcut. Keep a third tower, prioritising the parade's trailing lane.
+  arrangeJanuary(){
+    if(!/^(01|12)/.test(this.day)||this.phase!=='setup'&&this.phase!=='interval')return -1;
+    const first=2*Math.floor((this.wave+Number(this.phase==='interval'))/2);
+    const spare=this.parade&&first?first-1:this.towers.findIndex((t,i)=>!!t&&i!==first&&i!==first+1);
+    this.towers.forEach((t,i)=>{
+      if(t&&i!==spare&&i!==first&&i!==first+1)this.deploy(i,'remove');
+    });
+    if(this.parade&&first)this.deploy(spare,'water');
+    this.deploy(first,'water');this.deploy(first+1,'wind');
+    return first+1;
+  }
+  relocate(from:number,to:number){
+    if(!['setup','wave','interval'].includes(this.phase)||!this.towers[from]||this.towers[to]!==null)return false;
+    const tower=this.towers[from]!;
+    if(from===this.focus)this.focus=to;
+    this.towers[from]=null;
+    this.towers[to]={...tower,flash:0,cooldown:Math.max(.28,tower.cooldown),aim:[...this.map.pads[to]]};
+    if(this.control)this.control.focus=to;
+    return true;
+  }
   deploy(index: number, kind: Installation | 'remove') {
     if (!['setup', 'interval', 'wave'].includes(this.phase) || !Number.isInteger(index) || index < 0 || index >= 6) return false;
     if(this.control&&kind!=='remove')this.control.focus=index;
     const current = this.towers[index];
+    if(current&&this.focus===index&&kind!==current.kind)this.boost=0;
     if (kind === 'remove') {if (!current) return false; this.towers[index] = null; return true;}
     if ((!current && this.charges === 0) || current?.kind === kind) return false;
     this.towers[index] = {kind, cooldown: 0.28, flash: 0, aim: [...this.map.pads[index]]};
@@ -314,8 +398,8 @@ export class JanuaryDefense {
     if (this.phase !== 'setup' && this.phase !== 'interval') return false;
     if (this.phase === 'interval') this.wave++;
     this.phase = 'wave'; this.clock = 0; this.startErrors = this.errors; this.next = 0; this.released = 0;
-    if(this.parade||this.control)this.random=rng(this.seed+':wave:'+this.wave);
-    if(this.parade||this.control){
+    if(this.spring||this.january||this.control)this.random=rng(this.seed+':wave:'+this.wave);
+    if(this.spring||this.january||this.control){
       this.checkpoint={served:this.served,pollen:this.pollen,activeTime:this.activeTime,serial:this.serial};
       if(this.control&&(isMidDay(this.day)||isYearendDay(this.day)||isMonthendDay(this.day)||isNewyearDay(this.day))){
         const {count,hits,reserve,side,active,lock}=this.control;
@@ -325,11 +409,11 @@ export class JanuaryDefense {
     return true;
   }
   retryCorner() {
-    if(!(this.parade||this.control) || this.phase!=='lost' || !this.checkpoint)return false;
+    if(!(this.spring||this.january||this.control) || this.phase!=='lost' || !this.checkpoint)return false;
     const previous=this.checkpoint;
     this.served=previous.served;this.retries++;this.pollen=previous.pollen;
     this.activeTime=previous.activeTime;this.serial=previous.serial;this.errors=this.startErrors;
-    this.recovery=0;
+    this.recovery=this.boost=this.rest=this.escortTime=0;
     if(this.control){this.control.active=0;this.control.lock=0;if(previous.desk)Object.assign(this.control,previous.desk);}
     this.packets.length=0;this.released=0;this.clock=0;
     for(const tower of this.towers)if(tower){tower.cooldown=.28;tower.flash=0;}
@@ -354,6 +438,19 @@ export class JanuaryDefense {
   }
   assist() {
     if (!this.canAssist) return false;
+    if(this.mechanism){
+      const selected=this.candidates();
+      this.assists++;this.recovery=5;
+      for(const p of selected){
+        if(this.mechanism==='divert'){
+          const u=p.distance/this.tracks[p.route].total;
+          p.route=(p.route+1)%3;p.distance=this.tracks[p.route].total*u*.6;p.work-=2;p.slow=4;
+        }else if(this.mechanism==='escort'){
+          this.escort=p.id;this.escortTime=4;p.slow=4;
+        }else{p.work=0;}
+      }
+      return true;
+    }
     this.assists++; this.recovery = 10;
     for (const p of this.packets) {if (!p.connected) {p.work -= 2; p.slow = 2.5;}}
     return true;
@@ -366,22 +463,28 @@ export class JanuaryDefense {
       id: this.serial++, route, distance: 0, x: track.points[0][0], z: track.points[0][1],
       speed: track.total * (cadence?.speed??1) / (8.7 + this.random.range(-0.55, 0.55)), max: work, work, slow: 0, connected: false,
     });
-    this.released++; this.next += 1.8 + (cadence?.spacing??0) + this.random.range(-0.22, 0.22);
+    this.released++; this.next += (this.day.startsWith('05')?1.5:/^0[237]/.test(this.day)?1.26:1.8) + (cadence?.spacing??0) + this.random.range(-0.22, 0.22);
   }
   tick(dt: number) {
     if (this.phase !== 'wave' || !Number.isFinite(dt) || dt <= 0) return;
     this.control?.tick(dt);
+    this.rest=Math.max(0,this.rest-dt);this.boost=Math.max(0,this.boost-dt);
+    if(this.escortTime>0){
+      this.escortTime-=dt;
+      const lead=this.packets.find(p=>p.id===this.escort);
+      if(lead)for(const p of this.packets)if(Math.hypot(p.x-lead.x,p.z-lead.z)<3.6)p.work-=dt*1.4;
+    }
     this.clock += dt; this.activeTime += dt; this.recovery = Math.max(0, this.recovery - dt);
     if (this.released < this.size && this.clock >= this.next) this.release();
     for (let i = 0; i < this.towers.length; i++) {
       const tower = this.towers[i]; if (!tower) continue;
       tower.flash = Math.max(0, tower.flash - dt); tower.cooldown -= dt; if (tower.cooldown > 0) continue;
-      const [x, z] = this.map.pads[i], water = tower.kind === 'water', range = water ? 3.1 : 4.4;
+      const [x, z] = this.map.pads[i], water = tower.kind === 'water', enhanced=this.focus===i&&this.boost>0,range = water ? enhanced?5:3.1 : 4.4;
       const p = this.packets.find(v => !v.connected && v.work > 0 && Math.hypot(v.x - x, v.z - z) <= range);
       if (!p) continue;
-      p.work -= water ? 2 : 1; if (!water) p.slow = 1.5;
+      p.work -= water ? 2 : 1; if (!water) p.slow = enhanced?3.8:1.5;
       if(this.control)p.work-=this.control.beam(i,tower.kind,p,this.packets);
-      tower.aim[0] = p.x; tower.aim[1] = p.z; tower.flash = 0.27; tower.cooldown = water ? 0.83 : 1;
+      tower.aim[0] = p.x; tower.aim[1] = p.z; tower.flash = 0.27; tower.cooldown = /^0[237]/.test(this.day)?(water?.48:.64):this.day.startsWith('11')?(water?.52:.68):this.day.startsWith('08')?(water?.59:.77):this.day.startsWith('05')?(water?.65:.82):water ? 0.83 : 1;
     }
     for (let i = this.packets.length - 1; i >= 0; i--) {
       const p = this.packets[i], track = this.tracks[p.route];
@@ -391,8 +494,9 @@ export class JanuaryDefense {
         if (this.map.theme !== 'station' && this.map.flow !== 'alternate') {this.packets.splice(i, 1); continue;}
       }
       p.slow = Math.max(0, p.slow - dt);
-      p.distance += p.speed * dt * (p.connected ? 1.65 : p.slow > 0 ? 0.67 : 1);
+      p.distance += p.speed * dt * (p.connected ? 1.65 : p.slow>2.6?.38:p.slow > 0 ? 0.67 : 1);
       sample(track, p.distance, this.probe); p.x = this.probe[0]; p.z = this.probe[1];
+      if(this.mechanism==='sync')p.z+=(p.id%2?1:-1)*.39*Math.sin(Math.PI*p.distance/track.total);
       if (p.distance >= track.total) {if (!p.connected) {this.errors++; if (this.parade) this.pollen = Math.min(1, this.pollen + 0.75);} this.packets.splice(i, 1);}
     }
     if (this.errors >= 5) {this.phase = 'lost'; return;}

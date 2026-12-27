@@ -96,8 +96,8 @@ body .battle-lock-controls:not([hidden]){display:contents}
 .mist-action[data-hud-slot=cycle]{--x:192px}
 body .mist-action[aria-pressed=true][data-hud-slot=lock]{border-color:#ffe299;box-shadow:0 0 10px #ffd37aaa}
 @media(max-width:700px),(max-width:1100px) and (pointer:coarse) and (hover:none){
- .mist-action:is([data-hud-slot=lock],[data-hud-slot=cycle]){--x:8px;--y:143px;--d:48px}
- .mist-action[data-hud-slot=cycle]{--x:143px}
+ .mist-action:is([data-hud-slot=lock],[data-hud-slot=cycle]){--x:68px;--y:152px;--d:44px}
+ .mist-action[data-hud-slot=cycle]{--x:120px}
 }
 body :is(#battle-preview,.js-course,#january-rpg,#mw-ui,#ability-ui) :is(.bp-style-box,.bp-tool-btn,.bp-potion-btn,.bp-shield-pill,.bp-objective,.bp-boss-bar,.bp-interact,.gate-help-launch,aside:not(.bp-rpg-dock),.jr-status),
 body :is(.duel-board,.duel-note,.form-board,.form-vital-enemy,.wi-boss,.wi-hero),
@@ -117,7 +117,7 @@ body #battle-preview .bp-boss-bar{max-width:34vw}
 body .js-course nav [data-do=pause],body .js-course nav [data-do=retry]{position:fixed;top:80px;right:14px;background:var(--mist-veil);border:var(--mist-edge);color:var(--journal-ink)}
 body .js-course nav [data-do=retry]{top:128px}
 body .js-course nav,body #january-rpg footer,body #mw-ui nav,body #ability-ui footer{background:none;border:none;box-shadow:none;transform:none}
-body #ability-ui:has(.ab-tools) aside,body #mw-ui aside{left:105px;bottom:16px;max-width:calc(100vw - 450px)}
+body #ability-ui:has(.ab-tools) aside,body #mw-ui aside{left:105px;bottom:16px;max-width:min(420px,calc(100vw - 140px))}
 @media(max-width:900px),(max-height:560px){
  body #battle-preview .bp-rpg-dock{top:55px;width:160px;gap:3px;right:10px}
  body #battle-preview .bp-style-box{grid-template-columns:34px 1fr;gap:3px;padding:5px}
@@ -127,7 +127,7 @@ body #ability-ui:has(.ab-tools) aside,body #mw-ui aside{left:105px;bottom:16px;m
  body #battle-preview header{left:12px;top:10px}
  body #battle-preview .bp-objective{max-width:100%;font-size:11px;padding:5px 7px}
  body #battle-preview .bp-boss-bar{top:10px;padding:6px}
- body #ability-ui:has(.ab-tools) aside,body #mw-ui aside{left:125px;max-width:calc(100vw - 380px)}
+ body #ability-ui:has(.ab-tools) aside,body #mw-ui aside{left:125px;max-width:min(340px,calc(100vw - 140px))}
 }
 @media(max-width:640px){
  body #battle-preview header{max-width:47vw}

@@ -4,7 +4,7 @@ import type {SlimeCharacter} from '../slime/character';
 import type {Box} from '../slime/types';
 import type {LifeData} from '../life/state';
 import {recordRoutineAction} from '../life/daily-routine';
-import {allOrchardTrees, fruitReady, harvestTree, plantTree, TREE_SPECIES, treeStage, type OrchardTree, type TreeSpecies} from '../life/orchard';
+import {allOrchardTrees, elementCareTree, fruitReady, gatherOrnamentalDrop, harvestTree, ornamentalDropReady, plantTree, TREE_SPECIES, treeStage, type OrchardTree, type TreeSpecies} from '../life/orchard';
 import {expansionGroundAt, slotForTile} from '../world/expansion';
 import {inland} from '../world/map';
 import {createOrchardTree} from './foliage/orchard-trees';
@@ -155,23 +155,45 @@ export class HomeOrchard {
     }
     const fruit=this.nearFruit();
     if(!fruit)return false;
-    const picked=harvestTree(this.host.life,fruit.id,Date.now());
+    const now=Date.now();
+    const picked=harvestTree(this.host.life,fruit.id,now) ?? gatherOrnamentalDrop(this.host.life,fruit.id,now);
     if(picked){
       playCue('harvest');
       const ev=recordRoutineAction(this.host.life,'orchard_action');
       this.host.save();this.syncTrees();this.currentFruit=null;
       this.host.slime.setMood('Happy',.7);
-      this.host.toast((TREE_SPECIES[fruit.species].fruitName??'果实')+' × '+picked.n+' 已收入背包'+(ev.completedTasks.length?' · 今日日常完成！':''));
+      const label=TREE_SPECIES[fruit.species].fruitName??TREE_SPECIES[fruit.species].dropName??'自然产物';
+      this.host.toast(label+' × '+picked.n+' 已收入背包'+(ev.completedTasks.length?' · 今日日常完成！':''));
       this.refreshUI();
     }
     return true;
+  }
+  handleElementHit(origin:readonly [number,number,number],radius:number,element:number):boolean{
+    if(element!==0 && element!==1)return false;
+    const now=Date.now();
+    let hit=false;
+    for(const {tree,model} of this.trees.values()){
+      if(Math.hypot(tree.x-origin[0],tree.z-origin[2])>radius+2.4||Math.abs(model.group.position.y-origin[1])>3.0)continue;
+      const res=elementCareTree(this.host.life,tree.id,element,now);
+      if(res.kind==='wind_harvest'){
+        hit=true;
+        playCue('harvest');
+        recordRoutineAction(this.host.life,'orchard_action');
+        this.host.toast(`🍃 清风摇树！${TREE_SPECIES[tree.species].fruitName??TREE_SPECIES[tree.species].dropName??'果物'} ×${res.n}（含风系丰收 +1）！`);
+      }else if(res.kind==='water_boost'){
+        hit=true;
+        this.host.toast(`💧 水润树根！${TREE_SPECIES[tree.species].name}生长与挂果提速 5 分钟！`);
+      }
+    }
+    if(hit){this.host.save();this.syncTrees();this.refreshUI();}
+    return hit;
   }
   private nearFruit(){
     const [x,z]=this.at(),y=this.host.slime.position[1],now=Date.now();
     let best:OrchardTree|null=null,nearest=2.55;
     for(const {tree,model} of this.trees.values()){
       const d=Math.hypot(tree.x-x,tree.z-z);
-      if(d<nearest&&Math.abs(model.group.position.y-y)<1.9&&fruitReady(tree,now)){best=tree;nearest=d;}
+      if(d<nearest&&Math.abs(model.group.position.y-y)<1.9&&(fruitReady(tree,now)||ornamentalDropReady(tree,now))){best=tree;nearest=d;}
     }
     return best;
   }
@@ -320,7 +342,7 @@ export class HomeOrchard {
     this.currentFruit=this.state.mode==='idle'?this.nearFruit():null;
     this.ui.show({mode:this.state.mode,species:this.state.species,count:this.count,bag:this.host.life.bag,
       tile:plot?.slot.name??'',hint,canPlant,
-      ripe:this.currentFruit?TREE_SPECIES[this.currentFruit.species].fruitName??'果实':'',
+      ripe:this.currentFruit?TREE_SPECIES[this.currentFruit.species].fruitName??TREE_SPECIES[this.currentFruit.species].dropName??'果实':'',
       planned:this.state.planned.length,total:this.total,completed:this.state.completed});
   }
   update(dt:number,active:boolean){

@@ -1,0 +1,18 @@
+/* Use the harbour's shared slips, pressed stamps, ink and action icons. */
+body.february.january-journal {--jan-teal:#195e55}
+body.february.january-journal .jan-chapter aside {border-left:4px solid var(--jan-teal)}
+body.february.january-journal .jan-chapter aside b {font-family:var(--journal-title);color:var(--jan-teal)}
+body.february.january-journal .jan-chapter aside span {color:var(--journal-ink)}
+body.february.january-journal #jan-defense [data-suggest]:enabled,
+body.february.january-journal #jan-defense .jd-tools [data-suggest].opportunity{background:#b6dec7;color:#174439;border:1px dashed #347464}
+body.february.january-journal :is(.mode-keepsake,#gate-help,.ml-guide){background:var(--journal-sheet);color:var(--journal-ink);border:var(--journal-rule)}
+body.february.january-journal #match-lab .ml-caption {background:var(--journal-sheet);color:var(--journal-ink)}
+body.february.january-journal #match-lab .ml-caption :is(h2,p,small){color:var(--journal-ink)}
+body.february.january-journal .jan-chapter footer button:not(.mist-action){font:700 16px var(--journal-title);color:#fff9e7;background:var(--jan-teal);border:1px dashed #ffe6bf;box-shadow:0 0 0 2px var(--jan-teal)}
+body.february.january-journal .jan-chapter footer button[data-keyq]{background:var(--journal-sheet);color:var(--journal-ink);border:var(--journal-rule);box-shadow:var(--journal-lift)}
+body.february.january-journal main .dec-point {max-width:none}
+@media(max-height:500px){
+ body.february.january-journal #jan-defense .jd-panel{padding:6px 10px}
+ body.february.january-journal #jan-defense :is(.jd-panel p,.jd-tip){font-size:12px;margin:2px 0}
+ body.february.january-journal #jan-defense .jd-tools button{padding:4px 7px;font-size:12px}
+}

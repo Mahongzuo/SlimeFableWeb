@@ -1,5 +1,38 @@
 // Shared corrections for the five embedded discs. Upstream snapshots stay read-only.
 export function stableComposite(source, replace) {
+  // The half-resolution AO grid lands on full-resolution depth texel edges.
+  // Reproject each depth on its own pixel ray, including the normal stencil
+  // and the spiral. Otherwise a one-row rounding change tilts a whole scanline.
+  source = replace(source,
+    `vec3 posAt(vec2 uv){ return viewPosAt(uv, textureLod(tDepth, uv, 0.0).r); }
+void main(){
+  float d = textureLod(tDepth, vUv, 0.0).r;
+  if (isSky(d)) { gl_FragColor = vec4(1.0, 1e6, 0.0, 1.0); return; }
+  vec3 P = viewPosAt(vUv, d);
+  float dist = -P.z;
+  vec3 px = posAt(vUv + vec2(uTexel.x, 0.0)) - P, nx = P - posAt(vUv - vec2(uTexel.x, 0.0));
+  vec3 py = posAt(vUv + vec2(0.0, uTexel.y)) - P, ny = P - posAt(vUv - vec2(0.0, uTexel.y));`,
+    `vec2 depthCenter(vec2 uv){
+  vec2 size = vec2(textureSize(tDepth, 0));
+  return (clamp(floor(uv*size), vec2(0.0), size-1.0) + 0.5) / size;
+}
+vec3 posAt(vec2 uv){
+  vec2 center = depthCenter(uv);
+  return viewPosAt(center, textureLod(tDepth, center, 0.0).r);
+}
+void main(){
+  vec2 origin = depthCenter(vUv);
+  float d = textureLod(tDepth, origin, 0.0).r;
+  if (isSky(d)) { gl_FragColor = vec4(1.0, 1e6, 0.0, 1.0); return; }
+  vec3 P = viewPosAt(origin, d);
+  float dist = -P.z;
+  vec3 px = posAt(origin + vec2(uTexel.x, 0.0)) - P, nx = P - posAt(origin - vec2(uTexel.x, 0.0));
+  vec3 py = posAt(origin + vec2(0.0, uTexel.y)) - P, ny = P - posAt(origin - vec2(0.0, uTexel.y));`);
+  // At a clamped viewport edge a neighbour can coincide with the center.
+  source = replace(source, 'vec3 N = normalize(cross(dx, dy));',
+    `vec3 normal = cross(dx, dy);
+  vec3 N = normal * inversesqrt(max(dot(normal, normal), 1e-24));`);
+  source = replace(source, 'vec3 Q = posAt(vUv + off);', 'vec3 Q = posAt(origin + off);');
   return replace(source, `  float f = floor(uTime*30.0 + 0.5);
   float g1 = hash13(vec3(px, mod(f, 997.0))) - 0.5;
   float g2 = hash13(vec3(px*1.37 + 17.0, mod(f, 983.0))) - 0.5;

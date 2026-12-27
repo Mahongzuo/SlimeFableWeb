@@ -35,6 +35,21 @@ const segDist = (x: number, z: number, a: [number, number], b: [number, number])
   return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
 };
 export const pathDistance = (x: number, z: number) => { let d = Infinity; for (const p of PATHS) for (let i = 1; i < p.length; i++) d = Math.min(d, segDist(x, z, p[i - 1], p[i])); return d; };
+// Only the 3 m ribbon around each segment can affect ground height.
+// Reject remote samples before projecting them onto every path in the world.
+const ribbons=PATHS.flatMap(path=>path.slice(1).map((b,i)=>{
+  const a=path[i];
+  return {a,b,left:Math.min(a[0],b[0])-3,right:Math.max(a[0],b[0])+3,
+    front:Math.min(a[1],b[1])-3,back:Math.max(a[1],b[1])+3};
+}));
+function nearbyPath(x:number,z:number){
+  let d=3;
+  for(const r of ribbons){
+    if(x<r.left||x>r.right||z<r.front||z>r.back)continue;
+    d=Math.min(d,segDist(x,z,r.a,r.b));
+  }
+  return d;
+}
 /** 0 inside the lake shoreline ellipse … 1 at/after the shore. */
 export const lakeEdge = (x: number, z: number) => Math.hypot((x - LAKE.center[0]) / LAKE.rx, (z - LAKE.center[1]) / LAKE.rz);
 const hills = (x: number, z: number) => 1.1 + .9 * Math.sin(x * .071 + 1.1) * Math.sin(z * .064 + .4) + .45 * Math.sin(x * .13 - z * .09 + 2) + .25 * Math.sin(z * .19 + x * .05);
@@ -82,7 +97,7 @@ export function inland(x: number, z: number): number {
     h+=(hills(x,z)*1.5*seam-h)*(1-smooth(-30,-24,x));
   }
   // paths are flattened a little so the slime can roll along them
-  const p = pathDistance(x, z); if (p < 3) h = h * (.55 + .45 * smooth(1.2, 3, p));
+  const p = nearbyPath(x, z); if (p < 3) h = h * (.55 + .45 * smooth(1.2, 3, p));
   return h;
 }
 /** Analytic ground for the collision world: two 1 m grids (north strip, west strip). */

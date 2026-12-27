@@ -1,10 +1,18 @@
-import {changeShells} from './shell-wallet';
+import {L, tx, type Copy} from '../i18n/locale';
 import {BUILD_CATALOG, BUILD_ITEMS, HOME_PRESETS} from '../home/build-catalog';
-import {ensureHome, type DailyHomeTask, type DailyHomeTaskKind, type LifeData} from './state';
+import {ensureHome, type LifeData} from './state';
+import {unlockBobber} from './fishing';
 
 /** Home level XP thresholds (Lv.1 -> Lv.10). */
 export const HOME_LEVEL_XP = [0, 0, 40, 100, 180, 280, 400, 550, 730, 940, 1200];
 export const MAX_HOME_LEVEL = 10;
+
+export const HOME_LEVEL_PERKS: Record<number, Copy> = {
+  7: L('解锁「六相灵韵浮标」，全工坊加工速度 +15%', 'Unlock Elemental Bobber & +15% artisan speed'),
+  8: L('凝露小院床榻小憩与品茗祝福时长翻倍', 'Homestead rest & tea buff duration doubled'),
+  9: L('全工坊加工速度提升至 +25%', 'All artisan machines run +25% faster'),
+  10: L('「凝露大管家」港务委托与工坊收益 +20%', 'Harbor Master: +20% request & artisan shell income'),
+};
 
 export function levelForXp(xp: number): number {
   let lv = 1;
@@ -43,6 +51,12 @@ export function addHomeXp(life: LifeData, amount: number): XpGainResult {
         newlyUnlocked.push(`预设「${p.name}」`);
       }
     }
+    for (const lv of [7, 8, 9, 10]) {
+      if (lv > oldLevel && lv <= newLevel) {
+        if (lv === 7) unlockBobber(life, 'bobber-element');
+        newlyUnlocked.push(`Lv.${lv} 特权：${tx(HOME_LEVEL_PERKS[lv])}`);
+      }
+    }
   }
   return {leveledUp: newLevel > oldLevel, newLevel, newlyUnlocked};
 }
@@ -60,77 +74,4 @@ export function isPresetUnlocked(life: LifeData, presetId: string): boolean {
   const home = ensureHome(life);
   const lv = Math.max(home.level, levelForXp(home.xp));
   return !!home.creative || lv >= p.unlockLevel;
-}
-
-export function grantStarterHomeFunds(life: LifeData): boolean {
-  if (life.records['home-starter-grant']) return false;
-  life.records['home-starter-grant'] = 1;
-  changeShells(life, 40, 'grant');
-  return true;
-}
-
-function hashDay(dayKey: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < dayKey.length; i++) h = Math.imul(h ^ dayKey.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
-const TASK_POOL: Omit<DailyHomeTask, 'id' | 'progress' | 'done'>[] = [
-  {kind: 'water', title: '给梯田作物浇水 2 次', target: 2, rewardCoins: 10, rewardXp: 18},
-  {kind: 'element', title: '施展水/火/风/雷元素培育作物或洒水泉 1 次', target: 1, rewardCoins: 12, rewardXp: 20},
-  {kind: 'build', title: '在家园中摆放 1 件建筑或庭院植物', target: 1, rewardCoins: 14, rewardXp: 24},
-  {kind: 'visit', title: '观察或投喂 1 位来访的栖地小动物', target: 1, rewardCoins: 14, rewardXp: 22},
-  {kind: 'harvest', title: '在梯田收获 1 块成熟作物', target: 1, rewardCoins: 12, rewardXp: 20},
-];
-
-export function ensureDailyHomeTasks(life: LifeData, dayKey: string): DailyHomeTask[] {
-  const home = ensureHome(life);
-  if (home.daily && home.daily.day === dayKey && home.daily.tasks.length === 3) {
-    return home.daily.tasks;
-  }
-  const seed = hashDay(dayKey);
-  const picked: DailyHomeTask[] = [];
-  const used = new Set<number>();
-  // Always ensure at least one build or farm task
-  for (let k = 0; k < 3; k++) {
-    let idx = (seed + k * 7) % TASK_POOL.length;
-    while (used.has(idx)) idx = (idx + 1) % TASK_POOL.length;
-    used.add(idx);
-    const t = TASK_POOL[idx];
-    picked.push({...t, id: `${dayKey}-${t.kind}-${idx}`, progress: 0, done: false});
-  }
-  home.daily = {day: dayKey, tasks: picked, claimedBonus: false};
-  return picked;
-}
-
-export interface TaskProgressEvent {
-  completedTasks: DailyHomeTask[];
-  allDoneBonus: boolean;
-  xpResult: XpGainResult;
-}
-
-export function recordHomeAction(life: LifeData, dayKey: string, kind: DailyHomeTaskKind, amount = 1): TaskProgressEvent {
-  const tasks = ensureDailyHomeTasks(life, dayKey);
-  const home = ensureHome(life);
-  const completedTasks: DailyHomeTask[] = [];
-  let totalXp = 0;
-  for (const t of tasks) {
-    if (t.done || t.kind !== kind) continue;
-    t.progress = Math.min(t.target, t.progress + amount);
-    if (t.progress >= t.target) {
-      t.done = true;
-      changeShells(life, t.rewardCoins, 'earn', 'daily');
-      totalXp += t.rewardXp;
-      completedTasks.push(t);
-    }
-  }
-  let allDoneBonus = false;
-  if (!home.daily!.claimedBonus && tasks.every(t => t.done)) {
-    home.daily!.claimedBonus = true;
-    changeShells(life, 20, 'earn', 'daily');
-    totalXp += 30;
-    allDoneBonus = true;
-  }
-  const xpResult = totalXp > 0 ? addHomeXp(life, totalXp) : {leveledUp: false, newLevel: home.level, newlyUnlocked: []};
-  return {completedTasks, allDoneBonus, xpResult};
 }

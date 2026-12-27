@@ -41,6 +41,14 @@ function show(id:string,preview:boolean):Promise<void>{
       else spec.marks.forEach((mark,i)=>button(mark,()=>game.act(...spec.points[i])));
       if(preview)button('回到关卡',close,'season-exit');else button('回港',()=>{const day=id.slice(0,4),save=new Save();save.data.selectedDay=day;save.write();location.assign('./?from='+id+'&date='+day);},'season-exit');
     }
+    function highlight(){
+      if(!id.startsWith('01')||game.done)return;
+      let index=game.index;
+      if(spec.type==='register')index=game.dx?Number(game.dx<0):game.dy?2+Number(game.dy<0):4;
+      if(spec.type==='catch')index=Math.abs(game.cursor-spec.points[game.index][0])<27?0:-1;
+      if(spec.type==='rally')return;
+      for(let i=0;i<footer.children.length;i++)footer.children[i].classList.toggle('jan-signal',i===index);
+    }
     function swallow(e:KeyboardEvent){if(e.code!=='Tab')e.stopImmediatePropagation();}
     function key(e:KeyboardEvent){
       if(e.code==='Tab'||e.code==='F1'||readingHelp())return;e.stopImmediatePropagation();
@@ -69,6 +77,7 @@ function show(id:string,preview:boolean):Promise<void>{
           const rec=save.data.life.records;rec[key]=1;if(!game.errors)rec[key+'-clean']=1;save.write();}
         controls();
       }
+      highlight();
       const msg=complete?spec.title+' · 已完成'+(!game.errors?' · 一次成功':''):
         (spec.type==='register'?'对齐两色十字后确认':(game.index+1)+' / '+spec.marks.length+'　'+spec.marks[game.index])+(game.errors?'　重试 '+game.errors+' 次':'');
       if(msg!==previous){status.textContent=msg;previous=msg;}

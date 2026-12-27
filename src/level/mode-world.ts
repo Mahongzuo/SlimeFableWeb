@@ -22,7 +22,9 @@ const s=session.spec,shot=s.kind==='shot';
 const layout=generateLayout(s.day,session.seed,shot?'shot':'trial');
 const story=layout.story,life=story==='life',ink=story==='ink',memorial=story==='memorial';
 const ceres=story==='ceres',tiros=story==='tiros',radio=story==='wow',original=ink||memorial;
+import {landscape} from '../themes/december-landscape';
 const stage=new Stage(original?modeLook(s.day):newWorldLook(story));
+const archive=s.day==='0101'?landscape(stage,s.day,5):null;
 const art=original?buildModeWorld(stage,layout,s.kind,session.seed):buildWorldStory(stage,layout,session.seed);
 const latch=life?[layout.latch]:[];
 const actor=new SlimeCharacter(stage,{world:layout.world,spawn:layout.spawn,input:false,ui:false,
@@ -231,7 +233,7 @@ function step(delta:number){
  if(finish){eye.set(3.2,3.0,-.45);look.set(0,1.45,-8);}
  else{eye.set(1.45+v[0]*.52,7.3+v[1]*.7+(narrow?1.5:0),9.0+v[2]*.55);look.set(v[0]*.52,.45+v[1]*.32,v[2]*.55-2);}
  stage.camera.position.copy(eye);stage.camera.lookAt(look);stage.camera.updateMatrixWorld();
- art.update(time,progress,finale,visited,active,positions,health,pulse,given,actor.position);stage.render(dt,actor);
+ art.update(time,progress,finale,visited,active,positions,health,pulse,given,actor.position);archive?.(time);stage.render(dt,actor);
 }
 stage.setAnimationLoop(()=>step(clock.getDelta()));
 (window as any).__slime=actor;(window as any).__level={spec:s,layout,step,health,visited,get phase(){return phase;},get progress(){return progress;},get aim(){return aim;},get active(){return active;},get positions(){return positions;}};

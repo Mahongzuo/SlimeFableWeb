@@ -13,11 +13,11 @@ import {maps,coastMargin} from '../src/home/islands/outer/maps';
 import cangque from '../src/home/islands/cangque/placement.json';
 import {coastalSeabedHeightAt} from '../src/world/island-coast';
 
-test('there are 200 encounter IDs and 77 ocean encounters, with existing assets and licences',()=>{
-  assert.deepEqual(Object.fromEntries(['land','fresh','sea','prehistoric'].map(kind=>
-    [kind,ecologyCatalog.filter(s=>s.kind===kind).length])),{land:85,fresh:20,sea:70,prehistoric:25});
-  assert.equal(ecologyById.size,200);
-  assert.equal(new Set(ecologyCatalog.map(s=>s.name)).size,200);
+test('there are 216 encounter IDs and 77 ocean encounters, with existing assets and licences',()=>{
+  assert.deepEqual(Object.fromEntries(['guest','land','fresh','sea','prehistoric'].map(kind=>
+    [kind,ecologyCatalog.filter(s=>s.kind===kind).length])),{guest:16,land:85,fresh:20,sea:70,prehistoric:25});
+  assert.equal(ecologyById.size,216);
+  assert.equal(new Set(ecologyCatalog.map(s=>s.name)).size,216);
   assert.equal(ecologyCatalog.filter(ecologySea).length,77);
   assert.equal(ecologyCatalog.filter(s=>ecologySea(s)&&s.kind==='prehistoric').length,7);
   const used=new Set<string>();

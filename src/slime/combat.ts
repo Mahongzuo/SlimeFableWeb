@@ -6,6 +6,8 @@ export interface CombatTarget {
  /** Horizontal size for effects on larger field creatures. Does not change hit tests. */
  visualRadius?:number;
  onPressure?:(amount:number,direction:Vec,launch:boolean)=>void;
+ /** Controlled knockback / pull impulse applied by heavy skills & reactions. */
+ onImpulse?:(direction:Vec,strength:number)=>void;
  /** Optional encounter tuning. Use the element that launched the hit, even after switching. */
  damageByElement?:readonly Record<Exclude<DamageKind,'clone'>,number>[];
  id:number;name?:string;position:Vec;health:number;maxHealth:number;hitFlash:number;hits:number;respawnAt:number;lastElement:number;aura:number|null;auraUntil:number;recoil?:{direction:Vec;strength:number}}
@@ -33,6 +35,7 @@ export function stopAtMeleeTarget(move:Vec, origin:Vec, target:Vec) {
 }
 export class Combat {
  index=-1;age=0;active=false;private queued?:{element:number;forward:Vec};idle=0;element=DEFAULT_ELEMENT;direction:Vec=[0,0,-1];hitTargets=new Set<number>();areaDispatched=false;totalHits=0;lastName='';
+ private dots:{target:CombatTarget;element:number;damage:number;ticksLeft:number;timer:number;interval:number;chainRadius:number;onHit:TargetHitCallback}[]=[];
  targets:CombatTarget[];
  ownsCounter=false;
  nextHitMultiplier?:(target:CombatTarget)=>number;
@@ -45,13 +48,15 @@ export class Combat {
  isRangedPrimary?:(element:number)=>boolean;
  constructor(positions:Vec[]=[],private respawn=true){this.targets=positions.map((position,id)=>({id,position:[...position],health:120,maxHealth:120,hitFlash:0,hits:0,respawnAt:0,lastElement:0,aura:null,auraUntil:0}));}
 
- reset(){this.active=false;this.clearQueuedAttack();this.index=-1;this.age=0;this.idle=0;this.areaDispatched=false;for(const t of this.targets){t.health=t.maxHealth;t.hitFlash=0;t.respawnAt=0;t.hits=0;t.aura=null;t.auraUntil=0}this.totalHits=0}
- /** Applies damage + elemental aura + 11 UE elemental reactions to a single target. */
- applyHitToTarget(t:CombatTarget,baseDamage:number,element:number,time:number,onHit:TargetHitCallback,from?:Vec,kind:DamageKind='primary',technique?:import('./resonance').Technique){
+ reset(){this.active=false;this.clearQueuedAttack();this.dots.length=0;this.index=-1;this.age=0;this.idle=0;this.areaDispatched=false;for(const t of this.targets){t.health=t.maxHealth;t.hitFlash=0;t.respawnAt=0;t.hits=0;t.aura=null;t.auraUntil=0}this.totalHits=0}
+ /** Updates element on an already-queued swing so fast mid-combo switching feels seamless. */
+ retargetQueuedElement(element:number){if(this.queued)this.queued.element=element;}
+ /** Applies damage + elemental aura + 11 UE elemental reactions (with real AOE/Swirl/DoT/BreakPoise/Knockback). */
+ applyHitToTarget(t:CombatTarget,baseDamage:number,element:number,time:number,onHit:TargetHitCallback,from?:Vec,kind:DamageKind='primary',technique?:import('./resonance').Technique,isReactionSplash=false){
   if(t.health<=0)return false;
   if(kind!=='clone')baseDamage*=t.damageByElement?.[element]?.[kind]??1;
   const curAura=t.aura!==null&&time<=t.auraUntil?t.aura:null;
-  let reaction=resolveElementReaction(curAura,element);
+  let reaction=isReactionSplash?null:resolveElementReaction(curAura,element);
   const reacted=reaction?baseDamage*reaction.multiplier+reaction.extraDamage:baseDamage;
   const bonus=this.nextHitMultiplier?.(t)??1;
   const multiplier=technique==='counter'&&!this.ownsCounter?1.35*bonus:bonus;
@@ -73,16 +78,71 @@ export class Combat {
   if(t.health<=0)t.respawnAt=time+3;
   this.totalHits++;
   onHit(t,result.damage,element,reaction,result);
+  if(!isReactionSplash&&reaction&&result.kind!=='block'){
+   this.applyReactionEffects(t,curAura,element,reaction,direction,time,onHit);
+  }
   return true;
  }
+ private applyReactionEffects(t:CombatTarget,prevAura:number|null,triggerEl:number,reaction:ReactionResult,direction:Vec,time:number,onHit:TargetHitCallback){
+  if(reaction.kind==='BreakPoise'){
+   t.onPressure?.(28,direction,true);
+   return;
+  }
+  if(reaction.kind==='Overload'){
+   t.onPressure?.(18,direction,true);
+   t.onImpulse?.(direction,3.8);
+   if(reaction.aoeRadius>0){
+    const splashDmg=Math.max(10,Math.round(reaction.extraDamage*.9));
+    for(const other of this.targets){
+     if(other===t||other.health<=0)continue;
+     const ox=other.position[0]-t.position[0],oz=other.position[2]-t.position[2];
+     const dist=Math.hypot(ox,oz);
+     if(dist<=reaction.aoeRadius+.45&&Math.abs(other.position[1]-t.position[1])<2.4){
+      const nd=dist>.01?[ox/dist,0,oz/dist] as Vec:direction;
+      this.applyHitToTarget(other,splashDmg,2,time,onHit,t.position,'primary',undefined,true);
+      other.onImpulse?.(nd,3.2);
+      other.onPressure?.(14,nd,true);
+     }
+    }
+   }
+   return;
+  }
+  if(reaction.kind==='MistSpread'||reaction.kind==='Combustion'||reaction.kind==='LightningSwirl'||reaction.kind==='DarkSwirl'){
+   const spreadEl=prevAura!==null&&prevAura!==1?prevAura:triggerEl;
+   const splashDmg=Math.max(8,Math.round(reaction.extraDamage*.85));
+   if(reaction.aoeRadius>0){
+    for(const other of this.targets){
+     if(other===t||other.health<=0)continue;
+     const dist=Math.hypot(other.position[0]-t.position[0],other.position[2]-t.position[2]);
+     if(dist<=reaction.aoeRadius+.45&&Math.abs(other.position[1]-t.position[1])<2.4){
+      other.aura=spreadEl;other.auraUntil=time+8;
+      this.applyHitToTarget(other,splashDmg,spreadEl,time,onHit,t.position,'primary',undefined,true);
+     }
+    }
+   }
+   return;
+  }
+  if(reaction.kind==='ElectroCharge'||reaction.kind==='Cinder'||reaction.kind==='MurkTide'){
+   const dotEl=reaction.kind==='ElectroCharge'?3:reaction.kind==='Cinder'?2:4;
+   const dotDmg=reaction.kind==='Cinder'?9:10;
+   const ticks=reaction.kind==='Cinder'?3:2;
+   const existing=this.dots.find(d=>d.target===t&&d.element===dotEl);
+   if(existing){existing.ticksLeft=ticks;existing.timer=.75;}
+   else this.dots.push({target:t,element:dotEl,damage:dotDmg,ticksLeft:ticks,timer:.75,interval:.85,chainRadius:reaction.aoeRadius,onHit});
+  }
+ }
  /** Hits all living targets within a spherical radius (used by E / R / Q ARPG skills). */
- hitTargetsInRadius(center:Vec,radius:number,element:number,damage:number,time:number,onHit:TargetHitCallback,respectCover=false,kind:DamageKind='primary',accept?:(target:CombatTarget)=>boolean):number{
+ hitTargetsInRadius(center:Vec,radius:number,element:number,damage:number,time:number,onHit:TargetHitCallback,respectCover=false,kind:DamageKind='primary',accept?:(target:CombatTarget)=>boolean,knockback=0):number{
   let count=0;
   for(const t of this.targets){
    if(t.health<=0)continue;
    const d=Math.hypot(t.position[0]-center[0],t.position[2]-center[2]);
    if(d<=radius+.45&&Math.abs(t.position[1]-center[1])<2.4&&(!respectCover||!this.blocked(center,t.position))&&(!accept||accept(t))){
-    if(this.applyHitToTarget(t,damage,element,time,onHit,center,kind))count++;
+    let hitResult:ResolvedContact|undefined;
+    if(this.applyHitToTarget(t,damage,element,time,(ht,dmg,el,r,res)=>{hitResult=res;onHit(ht,dmg,el,r,res);},center,kind)){
+     if(knockback>0&&hitResult&&hitResult.kind!=='block')t.onImpulse?.(hitResult.direction,knockback);
+     count++;
+    }
    }
   }
   return count;
@@ -113,6 +173,24 @@ export class Combat {
    if(t.aura!==null&&time>t.auraUntil)t.aura=null;
    if(this.respawn&&t.health<=0&&time>=t.respawnAt){t.health=t.maxHealth;t.aura=null;t.auraUntil=0;}
   }
+  for(let i=this.dots.length-1;i>=0;i--){
+   const dot=this.dots[i];
+   if(dot.target.health<=0||!this.targets.includes(dot.target)){this.dots.splice(i,1);continue;}
+   dot.timer-=dt;
+   if(dot.timer<=0){
+    dot.timer=dot.interval;dot.ticksLeft--;
+    this.applyHitToTarget(dot.target,dot.damage,dot.element,time,dot.onHit,dot.target.position,'primary',undefined,true);
+    if(dot.chainRadius>0){
+     for(const other of this.targets){
+      if(other===dot.target||other.health<=0)continue;
+      if(Math.hypot(other.position[0]-dot.target.position[0],other.position[2]-dot.target.position[2])<=dot.chainRadius+.45){
+       this.applyHitToTarget(other,Math.max(6,Math.round(dot.damage*.75)),dot.element,time,dot.onHit,dot.target.position,'primary',undefined,true);
+      }
+     }
+    }
+    if(dot.ticksLeft<=0)this.dots.splice(i,1);
+   }
+  }
   if(!this.active){this.idle+=dt;return {pose:idlePose(),lunge:0}}
   dt=Math.max(0,dt-this.swingHold);
   this.age+=dt;
@@ -141,7 +219,12 @@ export class Combat {
     }
    }
   }
-  if(this.age>=c.hitEnd+c.recovery){
+  const cancelAt=c.hitEnd+c.recovery*.35;
+  if(this.queued&&this.age>=cancelAt){
+   const queued=this.queued;this.active=false;this.idle=0;
+   const forward=this.nextSwingDirection?.(queued.element)??(queued.element===this.element?this.direction:queued.forward);
+   this.attack(queued.element,forward);
+  }else if(this.age>=c.hitEnd+c.recovery){
    const queued=this.queued;this.active=false;this.idle=0;
    if(queued){
     const forward=this.nextSwingDirection?.(queued.element)??(queued.element===this.element?this.direction:queued.forward);

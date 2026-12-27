@@ -330,7 +330,13 @@ export class FormCombat {
     this.slime.resonance?.reset();
     this.perfectFeedback=0;
     this.slimeDodge=undefined;
-    if(this.wildAttacker){this.slime.allowElement=this.previousRule;this.wildAttacker=undefined}
+    if(this.wildAttacker){
+      this.slime.allowElement=this.previousRule;
+      this.slime.combat.nextHitMultiplier=this.oldWildMultiplier;
+      this.oldWildMultiplier=undefined;
+      this.wildAttacker=undefined;
+      this.petBarrier=false;
+    }
     this.performance=null;this.heldPose=null;this.heldProxy=null;this.easingOverlap=false;
     this.personal.clear();this.assistants.clear();this.learnedUltimate=false;
     this.repertoire=undefined;this.grace=0;for(const id of ELEMENT_ORDER)this.lives[id]=maxLives[id];
@@ -348,12 +354,27 @@ export class FormCombat {
     this.syncFootwork();
   }
   private wildAttacker?:Fighter;
+  private oldWildMultiplier?:(target:CombatTarget)=>number;
+  petBarrier=false;
   get wildActive(){return !!this.wildAttacker}
   startWild(){
     this.stop();
     this.wildAttacker=fighter('foe','slime',this.slime.position);
     this.previousRule=this.slime.allowElement;
     this.slime.allowElement=id=>!!this.lives[id]&&(this.previousRule?.(id)??true);
+    this.oldWildMultiplier=this.slime.combat.nextHitMultiplier;
+    // Align Slime native damage with humanoid forms (~3.4x), apply World Bento boost, and reward stagger windows (1.5x).
+    this.slime.combat.nextHitMultiplier=t=>{
+      const base=this.oldWildMultiplier?.(t)??1;
+      const food=this.slime.options?.buffBonus?.().combatBoost??1;
+      const stagger=(t as CombatTarget&{exposed?:boolean}).exposed?1.5:1;
+      return base*3.4*food*stagger;
+    };
+  }
+  healPlayer(amount:number){
+    if(amount<=0||this.player.hp<=0)return;
+    this.player.hp=Math.min(this.maxHp,this.player.hp+amount);
+    if(this.form==='slime'&&this.element>=0)this.lives[this.element]=Math.min(maxLives[this.element],this.lives[this.element]+amount);
   }
   wildHit(origin:Vec,power:number,hit?:(p:Vec)=>boolean){
     const a=this.wildAttacker;
@@ -365,8 +386,19 @@ export class FormCombat {
         !this.slime.combat.blocked(origin,d.origin))this.perfect(this.player,d);
       return false;
     }
+    if(this.petBarrier){
+      this.petBarrier=false;
+      this.slime.spawnFloatingText?.(this.player.position,'🛡 战宠护盾抵挡','#ffe28a',1.48,'break');
+      return false;
+    }
     a.position=[...origin];
-    const result=this.strike(a,this.player,power,18,'wild','slime');
+    const cushion=this.form==='slime'?(this.slime.soft?.damageReduction?.()??0):0;
+    const effectivePower=cushion>0?power*(1-cushion):power;
+    const result=this.strike(a,this.player,effectivePower,18,'wild','slime');
+    if(cushion>0&&result){
+      this.slime.soft?.absorbOrb?.(this.slime.element,1.2);
+      this.slime.spawnFloatingText?.(this.player.position,'🫧 软体缓冲','#7cf6ff',1.48,'reaction');
+    }
     if(result&&result.damage>0)this.slime.spawnFloatingText?.(this.player.position,'−'+Math.ceil(result.damage),'#ff896e',1.18);
     return !!result;
   }
@@ -429,6 +461,13 @@ export class FormCombat {
     if(actor.form==='slime'||this.performance)return false;
     const r=actor.resources[actor.form],old=actor.action;
     if(r.cd[cmd]>0||r.broken||r.windup)return false;
+    if(actor===this.player&&cmd==='ultimate'&&this.wildActive){
+      if(this.slime.skills.energy<50){
+        this.slime.toast('需要 50 点元素能量施放终式');
+        return false;
+      }
+      this.slime.skills.addEnergy(-50);
+    }
     if(actor.stun||old&&!ready(old)&&!(cmd==='dodge'&&actor.form!=='guardian'&&old.time>=.045&&old.name!=='ultimate')){
       if(queue){
         // Keep one early tap through the current stroke, including the longer
@@ -484,7 +523,8 @@ export class FormCombat {
     actor.action=a;actor.queued=undefined;r.cd[cmd]=m.cd??0;
     if(actor===this.player&&cmd==='dodge')playCue('dodge');
     if(actor===this.player&&cmd==='ultimate'){
-      this.performance={form:actor.form,elapsed:0,duration:playerUltimateDurations[actor.form]};
+      const dur=this.wildActive?Math.min(playerUltimateDurations[actor.form],2.2):playerUltimateDurations[actor.form];
+      this.performance={form:actor.form,elapsed:0,duration:dur};
       if(this.opponent)this.heldPose=pose(this.opponent);
       if(this.proxy){this.heldProxy={...this.proxy,position:[...this.proxy.position]};this.heldAt=this.slime.elapsed;}
     }

@@ -1,8 +1,18 @@
-import {nativeBuildingMaterial} from '../home/architecture-surfaces';
+import {lanternTrim} from '../home/island-craft';
+import {riverStone,reeds as reedLeaves,turned} from '../home/island-art';
+import {lotusDew,lotusPlants} from '../home/lotus-art';
+import {benches} from './park-outings';
+import {L, tx} from '../i18n/locale';
+import {playCue} from '../audio/effects';
+import {addItem, record} from '../life/state';
+import {changeShells} from '../life/shell-wallet';
+import {addHomeXp} from '../life/unlocks';
+import {homeSurfaceMaterial,nativeBuildingMaterial} from '../home/architecture-surfaces';
 import {LAKE, pathDistance, lakeEdge} from '../world/map';
 import {signpost, trees, tufts, windy} from './kit';
 import type {Box} from '../slime/types';
-import type {ZoneBuilder} from './types';
+import {stoneBoxes} from '../home/stone-contact';
+import type {PlayerHandle,ZoneBuilder} from './types';
 import {approachWear} from '../home/preserve-trails';
 import {lakeWater} from './lake-water';
 import {critterField} from './critter-field';
@@ -45,20 +55,21 @@ export const lake: ZoneBuilder = z => {
   foam.name = 'water-shore-foam-fx'; foam.scale.set(LAKE.rx, 1, LAKE.rz); foam.position.set(cx, LAKE.level + .015, cz); if (!mirror) root.add(foam);
   const leaves: Part[] = [[-10, 0, 105, .65, 1, .55], [-11.4, 0, 106, .48, 1, .5], [-9, 0, 106.6, .55, 1, .45], [15, 0, 119, .7, 1, .6], [16.2, 0, 120.3, .55, 1, .5], [14.1, 0, 121, .45, 1, .4], [-4, 0, 126, .65, 1, .5]];
   const lilies = new T.Group(); lilies.name = 'water-leaf-flowers'; root.add(lilies);
-  const leaf = instances('water-lotus-leaf', new T.CircleGeometry(1, 18, .15, Math.PI * 2 - .3).rotateX(-Math.PI / 2), 0xffffff,
-    leaves.map(([x, , zz, sx, sy, sz], i) => [x, LAKE.level + .04, zz, sx, sy, sz, i * 1.7]), [0x568d65, 0x73a66c, 0x86b678]);
-  lilies.add(leaf);
-  const petals: Part[] = [], hearts: Part[] = [];
-  for (const index of [0, 3, 6]) {
-    const [x, , zz] = leaves[index];
-    hearts.push([x, LAKE.level + .17, zz, .1, .08, .1]);
-    for (let k = 0; k < 7; k++) {
-      const a = k * Math.PI * 2 / 7;
-      petals.push([x + Math.sin(a) * .14, LAKE.level + .13, zz + Math.cos(a) * .14, .11, .07, .23, a]);
+  const plants=lotusPlants();
+  lilies.userData.skipHeightBake=true;
+  leaves.forEach(([x,,zz,sx,,sz],i)=>{
+    const leaf=plants.leaf.clone();
+    leaf.position.set(x,LAKE.level+.095,zz);
+    leaf.scale.set(sx,.6,sz);leaf.rotation.y=i*1.7;
+    lilies.add(leaf);
+    if(i%3===0){
+      const blossom=plants.flower.clone();
+      blossom.position.set(x,LAKE.level+.101,zz);
+      blossom.scale.setScalar(.32);blossom.rotation.y=i; lilies.add(blossom);
     }
-  }
-  lilies.add(instances('lotus-flower-petals', new T.SphereGeometry(1, 8, 6), 0xffffff, petals, [0xf2b2bc, 0xffd6cd]));
-  lilies.add(instances('lotus-flower-hearts', new T.SphereGeometry(1, 8, 6), 0xf3cf76, hearts));
+  });
+  // Preserve the seed sequence for downstream pier, bank and tree placement.
+  for(let i=0;i<leaves.length+3*8;i++)z.rand();
 
   // Original footprint: x ±1.1, z 96.5..108.5; deck top is y=0.1.
   const deckY = LAKE.level + .55, pierStart = cz - LAKE.rz - 1.5;
@@ -69,11 +80,12 @@ export const lake: ZoneBuilder = z => {
     for (let k = 0; k < 4; k++) rails.push([cx + dx, deckY + .48, pierStart + k * 2, .1, .96, .1]);
     for (const h of [.43, .88]) rails.push([cx + dx, deckY + h, pierStart + 3, .09, .09, 6]);
   }
-  instances('pier-supports', new T.CylinderGeometry(1, 1, 1, 6), 0x78583e, supports);
+  instances('pier-supports', new T.CylinderGeometry(1, 1, 1, 18), 0x78583e, supports);
   instances('pier-half-railings', box, 0x96734e, rails);
   instances('pier-lantern-frame', box, 0x654b37, [[cx + .92, deckY + 1.15, 107.7, .12, 2.3, .12], [cx + .63, deckY + 2.25, 107.7, .7, .1, .12], [cx + .4, deckY + 2.02, 107.7, .035, .4, .035], [cx + .4, deckY + 1.8, 107.7, .4, .07, .4], [cx + .4, deckY + 1.37, 107.7, .36, .07, .36]]);
-  const lamp = new T.Mesh(new T.BoxGeometry(.28, .36, .28), z.toon(0xffdf97, {emissive: 0xffba61, emissiveIntensity: .45}));
+  const lamp = new T.Mesh(turned([[0,-.19],[.126,-.19],[.166,-.128],[.172,0],[.166,.128],[.126,.18],[0,.18]]), z.toon(0xffdf97, {emissive: 0xffba61, emissiveIntensity: .45}));
   lamp.name = 'pier-lantern-glow-fx'; lamp.position.set(cx + .4, deckY + 1.59, 107.7); root.add(lamp);
+  const frame=lanternTrim(.177);frame.position.copy(lamp.position);root.add(frame);
   // Thick-walled hollow fish barrel (outer stave wall, rounded rim lip, inner wall & bottom — never back-face culled)
   const pierBarrelGeo = new T.LatheGeometry([
     [0, -.325], [.29, -.325], [.34, .325], [.306, .325], [.258, -.27], [0, -.27],
@@ -90,12 +102,12 @@ export const lake: ZoneBuilder = z => {
   const eastX = cx + LAKE.rx + .1, westX = cx - LAKE.rx * 1.15;
   const eastTop = z.ground(eastX, cz) + .44, westY = z.ground(westX, cz);
   const eastBase = z.ground(eastX - 1.62, cz) - .12;
-  const eastRock = instances('east-fishing-flat-rock', new T.CylinderGeometry(1, 1.2, 1, 7), 0x87978d,
+  const eastRock = instances('east-fishing-flat-rock', new T.CylinderGeometry(1, 1.2, 1, 32), 0x87978d,
     [[eastX, (eastTop + eastBase) * .5, cz, 1.35, eastTop - eastBase, 1.15]]);
   // The rock is buried in the slope. Cast from both faces so the shadow reaches the near side of the contact.
   eastRock.material = eastRock.material.clone();
   eastRock.material.shadowSide = T.DoubleSide;
-  instances('west-fallen-log', new T.CylinderGeometry(.35, .42, 3.6, 9), 0x806046, [[westX - .8, z.ground(westX - .8, cz + 2) + .38, cz + 2, 1, 1, 1, .3, Math.PI / 2]]);
+  instances('west-fallen-log', new T.CylinderGeometry(.35, .42, 3.6, 20), 0x806046, [[westX - .8, z.ground(westX - .8, cz + 2) + .38, cz + 2, 1, 1, 1, .3, Math.PI / 2]]);
   const fishEast = fishingSpot(z, 'fish-east', [eastX, eastTop, cz], [-1, 0], 'lake', [cx + LAKE.rx * .71, cz + .55]);
   const fishWest = fishingSpot(z, 'fish-west', [westX, westY, cz], [1, 0], 'lake');
   root.add(signpost(z, eastX + .35, cz - 2.3, -Math.PI / 2, '听水石'));
@@ -103,17 +115,19 @@ export const lake: ZoneBuilder = z => {
 
   const reeds: Part[] = [], tips: Part[] = [], rocks: Part[] = [], pebbles: Part[] = [];
   for (let clump = 0; clump < 6; clump++) {
-    const a = [.35, .95, 1.95, 2.65, 3.6, 5.65][clump];
-    const x = cx + Math.cos(a) * LAKE.rx * 1.08, zz = cz + Math.sin(a) * LAKE.rz * 1.08;
+    const a = [.495, .95, 1.95, 2.65, 3.6, 5.65][clump];
+    const x = cx + Math.cos(a) * LAKE.rx * 1.014, zz = cz + Math.sin(a) * LAKE.rz * 1.014;
     for (let k = 0; k < 12; k++) {
       const b = k * 2.4, px = x + Math.cos(b) * .55, pz = zz + Math.sin(b) * .45, h = .7 + (k % 4) * .17, y = z.ground(px, pz);
-      reeds.push([px, y + h / 2, pz, .035, h, .035]); tips.push([px, y + h, pz, .07, .22, .07]);
+      // Share a root, yaw and wind phase so the seed cannot separate in gusts.
+      const pose:Part=[px,y,pz,1,h,1,b];
+      reeds.push(pose);tips.push(pose);
     }
   }
-  const reedMesh = instances('shore-grass-reeds', new T.CylinderGeometry(.5, 1, 1, 5), 0x7e995f, reeds);
-  reedMesh.material = windy(z, z.toon(P.grass, {noCache: true}), .12);
-  const seedMesh = instances('shore-grass-seedheads', new T.CylinderGeometry(1, 1, 1, 6), 0x9b7951, tips);
-  seedMesh.material = windy(z, z.toon(P.woodDark, {noCache: true}), .12);
+  const reedMesh = instances('shore-grass-reeds', reedLeaves(), 0xffffff, reeds);
+  reedMesh.material = windy(z, new T.MeshStandardMaterial({color:0x98ca67,vertexColors:true,side:T.DoubleSide}), .07);
+  const seedMesh = instances('shore-grass-seedheads', turned([[0,.83],[.032,.848],[.041,.89],[.043,1.019],[.031,1.065],[0,1.078]],12), 0x9b7951, tips);
+  seedMesh.material = windy(z, z.toon(0x80411d, {noCache: true}), .07);
   for (let i = 0; i < 18; i++) {
     const a = i * Math.PI * 2 / 18, x = cx + Math.cos(a) * LAKE.rx * 1.23, zz = cz + Math.sin(a) * LAKE.rz * 1.23;
     if (pathDistance(x, zz) < 3 || Math.abs(x - cx) < 4 && zz > cz || Math.abs(zz - cz) < 3) continue;
@@ -121,9 +135,10 @@ export const lake: ZoneBuilder = z => {
     rocks.push([x, z.ground(x, zz) + s * .3, zz, s, s * .65, s * .8, a]);
     for (let k = 0; k < 3; k++) { const px = x + 1 + k * .25, pz = zz + .4; pebbles.push([px, z.ground(px, pz) + .08, pz, .18, .12, .23, k]); }
   }
-  const shoreRocksMesh = instances('shore-boulders', new T.IcosahedronGeometry(1, 0), 0xffffff, rocks, [0x899a91, 0xa6afa0, 0x788c86]);
+  const shoreRocksMesh = instances('shore-boulders', riverStone(5,true), 0xffffff, rocks, [0x899a91, 0xa6afa0, 0x788c86]);
+  shoreRocksMesh.material=homeSurfaceMaterial('stone',0xffffff,{vertexColors:true,mapping:'box'});
   shoreRocksMesh.userData.skipHeightBake = true;
-  instances('shore-pebbles-fx', new T.IcosahedronGeometry(1, 0), 0xb5baaa, pebbles);
+  const shorePebbles=instances('shore-pebbles-fx', riverStone(2), 0x9c9b86, pebbles);
 
   const footing=pavilionFooting(z.ground),pavilionZ=footing.z,pavilionY=footing.top-.30;
   const zoneBoxes: Box[] = [
@@ -134,18 +149,7 @@ export const lake: ZoneBuilder = z => {
     // Solid flat fishing boulder on east bank
     {name: 'lake-east-rock', min: [eastX - 1.25, eastBase, cz - 1.08], max: [eastX + 1.25, eastTop, cz + 1.08], camera: false, climbable: false},
   ];
-  // Solid walkable/blocking OBBs for all lakeside boulders
-  rocks.forEach(([rx, ry, rz, sx, sy, sz, yaw = 0], idx) => {
-    const hx = sx * 0.76, hy = sy * 0.72, hz = sz * 0.76;
-    zoneBoxes.push({
-      name: `lake-shore-boulder-${idx}`,
-      min: [rx - hx, ry - hy, rz - hz],
-      max: [rx + hx, ry + hy, rz + hz],
-      yaw,
-      camera: false,
-      climbable: false,
-    });
-  });
+  zoneBoxes.push(...stoneBoxes(shoreRocksMesh,'lake-shore-boulder'),...stoneBoxes(shorePebbles,'lake-pebble'));
   // Shared batches for village carpentry, masonry and pass-through small details.
   const wood: Part[] = [], stone: Part[] = [], rope: Part[] = [], metal: Part[] = [], cloth: Part[] = [];
   const beam = (parts: Part[], a: number[], b: number[], width: number, depth = width) => {
@@ -261,7 +265,7 @@ export const lake: ZoneBuilder = z => {
     cloth.push([x, y + .57, zz, .42, .04, .35]);
   }
   // Hollow, thick-walled buckets with a bottom, built as a single lathed batch.
-  const bucketGeo = new T.LatheGeometry([[0, -.25], [.22, -.25], [.28, .25], [.24, .25], [.18, -.19], [0, -.19]].map(([x, y]) => new T.Vector2(x, y)), 12);
+  const bucketGeo = new T.LatheGeometry([[0, -.25], [.22, -.25], [.28, .25], [.24, .25], [.18, -.19], [0, -.19]].map(([x, y]) => new T.Vector2(x, y)), 24);
   instances('fishing-wooden-buckets', bucketGeo, P.woodWeathered, buckets);
   instances('fishing-bucket-handles-fx', new T.TorusGeometry(1, .055, 5, 16, Math.PI), P.iron, handles);
   // Washing ledge and three broad stepping stones leading into the shallow west cove.
@@ -292,13 +296,8 @@ export const lake: ZoneBuilder = z => {
   instances('lake-rope-coils-fx', new T.TorusGeometry(1, .065, 5, 20).rotateX(Math.PI / 2), P.rope, rope);
   instances('lake-bucket-hoops-fx', new T.TorusGeometry(1, .055, 5, 16).rotateX(Math.PI / 2), P.iron, metal);
   instances('lake-washing-cloth-fx', box, P.boatOffWhite, cloth);
-  const benches: Part[] = [];
-  for (const x of [cx - 7, cx + 7]) {
-    const zz = 134.5, y = Math.max(z.ground(x - 1.1, zz), z.ground(x + 1.1, zz));
-    benches.push([x, y + .55, zz, 2.8, .16, .65], [x, y + 1.05, zz + .3, 2.8, .42, .1]);
-    for (const dx of [-1, 1]) { benches.push([x + dx, y + .27, zz, .16, .54, .55]); benches.push([x + dx, y + .8, zz + .27, .1, .8, .1]); }
-  }
-  instances('lake-benches', box, 0xaa835a, benches);
+  benches(z, root, zoneBoxes, [[cx-7,134.5],[cx+7,134.5]]);
+  for(let i=0;i<12;i++) z.rand(); // Preserve the original bench tint samples.
   const spots: [number, number, number][] = [];
   for (let i = 0; i < 40; i++) { const x = -28 + z.rand() * 57, zz = 82 + z.rand() * 58; if (lakeEdge(x, zz) > 1.35 && pathDistance(x, zz) > 3) spots.push([x, zz, .8 + z.rand() * .6]); }
   root.add(trees(z, spots.filter(([x,zz])=>approachWear(x,zz)<.04)));
@@ -321,9 +320,75 @@ export const lake: ZoneBuilder = z => {
     obj.geometry.addGroup(24, 6, 4); obj.geometry.addGroup(30, 6, 5);
   });
   const critters = critterField(z, root, 'lake', [[-22, 110], [24, 106], [-12, 128], [16, 126], [-24, 98], [26, 120]]);
+
+  // Keep the compressed surface above the swim threshold. Only the leaf
+  // bends under load. The camera, player and fluid worker share a fixed floor.
+  const padTop=LAKE.level+.10;
+  const stepPadCoords: [number,number,number][]=[
+    [2.7,109.5,.83],[3.5,111.04,.83],[4.85,112.08,.82],[6.2,113.14,.84],
+    [7.3,114.45,.81],[8,115.95,.80],[8.5,117.8,1.07],
+  ];
+  const padGroup=new T.Group();
+  padGroup.name='lake-stepping-lilies-fx';
+  padGroup.userData.skipHeightBake=true;
+  root.add(padGroup);
+  const steppingPads=stepPadCoords.map(([x,zz,r],i)=>{
+    const mesh=plants.leaf.clone();
+    mesh.position.set(x,padTop,zz);
+    mesh.rotation.y=1.94+i*2.38;
+    mesh.scale.set(r,1,r);padGroup.add(mesh);
+    const edge=r*.96;
+    zoneBoxes.push({name:`lake-lily-pad-${i}`,camera:false,
+      min:[x-edge,padTop-.14,zz-edge],max:[x+edge,padTop,zz+edge]});
+    return {mesh,x,zz,r,load:0};
+  });
+  const blossom=plants.flower.clone();
+  blossom.scale.setScalar(.49);
+  blossom.position.set(8.95,padTop+.014,118.05);
+  padGroup.add(blossom);
+  const dew=lotusDew();
+  blossom.add(dew);dew.scale.setScalar(2);
+  let lastLakePlayer:PlayerHandle|undefined;
+  const lotusClaimed = () => (z.life.records['lake-lotus-' + (z.dayKey?.() ?? new Date().toISOString().slice(0, 10))] ?? 0) > 0;
+  z.interact({
+    id: 'lake-center-lotus',
+    position: [8.95, padTop, 118.05],
+    promptAnchor: () => [8.95, padTop+1.07, 118.05],
+    radius: 2.3,
+    prompt: () => lotusClaimed() ? null : {
+      title: tx(L('采集镜湖莲露', 'Gather Lotus Dew')),
+      sub: tx(L('按 F 或点此采集两滴，每日一次。', 'Press F or tap for two drops, once a day.')),
+    },
+    act: () => {
+      if (lotusClaimed()) return;
+      const dayKey = z.dayKey?.() ?? new Date().toISOString().slice(0, 10);
+      z.life.records['lake-lotus-' + dayKey] = 1;
+      addItem(z.life, 'forage-lotus-dew', 2);
+      record(z.life, 'forage-lotus-dew', 2);
+      changeShells(z.life, 8, 'earn', 'ecology');
+      addHomeXp(z.life, 12);
+      z.save();
+      playCue('harvest');
+      lastLakePlayer?.mood('Happy', 1.5);
+      lastLakePlayer?.toast(tx(L('🪷 采得「镜湖莲露」×2 +8🐚！可去小厨泡镜湖莲露茶！', '🪷 Gathered Mirror Lake Lotus Dew ×2 +8🐚! Brew Lotus Tea at the kitchen!')), 3200);
+    },
+  });
+
   return {root, boxes: zoneBoxes, update: (t, dt, p) => {
+    lastLakePlayer = p;
     mirror?.update();
-    lilies.position.y = Math.sin(t * .85) * .018;
+    lilies.position.y = Math.sin(t * .85) * .007;
+    dew.visible=!lotusClaimed();
+    dew.position.y=1+.065*Math.sin(2.1*t);
+    const [px,py,pz]=p.position;
+    for(const [i,pad] of steppingPads.entries()){
+      const onPad=p.grounded && !p.swimming && Math.abs(py-padTop)<.06 &&
+        Math.hypot(px-pad.x,pz-pad.zz)<pad.r;
+      const target=onPad?1-.64*p.spread:0;
+      pad.load+=(target-pad.load)*(1-Math.exp(-dt*7));
+      pad.mesh.position.y=padTop+(1-pad.load)*.006*Math.sin(t*1.5+i)-.012*pad.load;
+    }
+    blossom.position.y=steppingPads[6].mesh.position.y+.014;
     fish(t, dt, p); fishEast(t, dt, p); fishWest(t, dt, p); critters(t, dt, p);
   }};
 };

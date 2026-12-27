@@ -3,6 +3,7 @@ import {reefMaterial} from '../home/reef-art';
 import coastalFeet from '../home/coast-rock-supports.json';
 import {MarineModels} from '../home/marine-models';
 import * as THREE from 'three';
+import {stoneBoxes} from '../home/stone-contact';
 import type {ExpandedTile} from '../life/state';
 import type {Box} from '../slime/types';
 import type {FluidVolume, GroundSurface} from '../slime/world';
@@ -14,6 +15,8 @@ import {riverCenter} from '../home/waterway';
 import {climateMaterial} from '../home/climate-material';
 import {getTerrainSplatTextures} from '../home/render/terrain-splat';
 import {sampleInlandGrassColor} from './terrain-mesh';
+import {coastalBands,shoreCover} from './coastal-meadow';
+import {groundUniforms,sodLookup,sodColorGLSL} from '../home/foliage/meadow-ground';
 
 export interface TerritoryRect {
   minX: number;
@@ -359,6 +362,7 @@ export class IslandCoastSystem {
   readonly root: THREE.Group;
   sdf: IslandSDFData;
   private coastMesh: THREE.Mesh | null = null;
+  private removeMeadows:(()=>void)[]=[];
   private coastSampler?: (x:number,z:number)=>number|undefined;
   reefBoxes:Box[]=[];
   readonly marineModels = new MarineModels();
@@ -419,7 +423,12 @@ export class IslandCoastSystem {
         shader.uniforms.uSandMap = {value: splat.sandAlbedo};
         shader.uniforms.uSandNorm = {value: splat.sandNormal};
       }
+      if(useSandAttr){
+        Object.assign(shader.uniforms,groundUniforms(ctx));
+        shader.uniforms.uLawnSun=ctx.U.uSunDir;
+      }
       shader.vertexShader =
+        (useSandAttr?sodLookup+'varying float vShoreCover;\n':'')+
         (useSandAttr ? 'attribute float aCoastSand;\nvarying float vCoastSand;\n' : '') +
         'varying vec3 vCoastWorld; varying vec3 vCoastNormal;\n' +
         shader.vertexShader.replace(
@@ -431,9 +440,10 @@ export class IslandCoastSystem {
           #endif
           vCoastWorld = (modelMatrix * cPos).xyz;
           vCoastNormal = normalize(mat3(modelMatrix) * normal);
-          ${useSandAttr ? 'vCoastSand = aCoastSand;' : ''}`,
+          ${useSandAttr ? 'vCoastSand = aCoastSand; vShoreCover=sodAt(vCoastWorld.xz);' : ''}`,
         );
       shader.fragmentShader =
+        (useSandAttr?sodColorGLSL+'varying float vShoreCover; uniform vec3 uLawnSun;\n':'')+
         (splat ? 'uniform sampler2D uTurfMap, uTurfNorm, uSandMap, uSandNorm;\n' : '') +
         (useSandAttr ? 'varying float vCoastSand;\n' : '') +
         'uniform float uCoastTime;\nvarying vec3 vCoastWorld; varying vec3 vCoastNormal;\n' +
@@ -441,11 +451,16 @@ export class IslandCoastSystem {
           .replace(
             '#include <color_fragment>',
             `#include <color_fragment>
-            // Identical world-space turf & sand splat textures + canopy AO as inland-ground (zero seam at dBox = 0!)
+            // Match the inland swath, brush strokes and soil underneath the grass.
             ${splat && useSandAttr ? `
             vec3 turfTex = texture2D(uTurfMap, vCoastWorld.xz * 0.28).rgb;
             vec3 sandTex = texture2D(uSandMap, vCoastWorld.xz * 0.25).rgb;
-            // At dBox <= 0 (vCoastSand = 0), formula is BIT-FOR-BIT identical to inland-ground!
+            vec2 bankXZ=vCoastWorld.xz;
+            float bankWash=smoothstep(.13,.9,meadowBand(bankXZ)*.61+meadowBank(bankXZ)*.39);
+            float bristle=sin(bankXZ.x*4.2+sin(bankXZ.y*3.7))*cos(bankXZ.y*5.1+bankXZ.x);
+            float pasture=smoothstep(.018,.81,vShoreCover*(1.+.18*bristle));
+            vec3 pastureCol=mix(diffuseColor.rgb*(.64+.37*bankWash),meadowPigment(bankWash),
+                                1.-smoothstep(120.,155.,bankXZ.y))*sodBrush(bankXZ);
             float sandAmt = clamp(vCoastSand, 0.0, 1.0);
             float grassAmt = (1.0 - sandAmt) * smoothstep(-0.65, -0.20, vCoastWorld.y);
             vec3 meadowCol = diffuseColor.rgb * mix(vec3(1.0), turfTex * 1.05, 0.86) * mix(0.88, 1.0, sandAmt);
@@ -460,6 +475,7 @@ export class IslandCoastSystem {
             vec3 rockDark = vec3(0.38, 0.40, 0.39);
             vec3 cliffCol = mix(rockDark, rockLight, strata * 0.70 + cracks * 0.30);
             diffuseColor.rgb = mix(diffuseColor.rgb, cliffCol, steep * 0.82);
+            ${splat&&useSandAttr?'diffuseColor.rgb=mix(diffuseColor.rgb,pastureCol,.68*pasture);':''}
             // Wet tidal swash band ONLY near actual sea level (-0.38m..-0.08m), NEVER darkening dry border grass at y >= 0!
             float wetZone = 1.0 - smoothstep(-0.52, -0.08, vCoastWorld.y);
             diffuseColor.rgb *= mix(1.0, 0.72, wetZone * 0.70);
@@ -488,6 +504,14 @@ export class IslandCoastSystem {
             normal = normalize(mix(normal, cvP, 0.65 * smoothstep(0.45, 0.85, vCoastNormal.y)));
             ` : ''}`,
           )
+          .replace('#include <opaque_fragment>',`
+            ${splat&&useSandAttr?`
+            float directSun=clamp(reflectedLight.directDiffuse.g/max(.01,diffuseColor.g),0.,1.);
+            vec3 bankLight=sodSeason(pastureCol)*mix(vec3(.38,.50,.65),vec3(.94,1.,.97),directSun);
+            bankLight*=.91+.045*bristle;
+            outgoingLight=mix(outgoingLight,bankLight,.94*pasture*(1.-uSodSnow)*smoothstep(.06,.44,uLawnSun.y));
+            `:''}
+            #include <opaque_fragment>`)
           .replace(
             '#include <roughnessmap_fragment>',
             `#include <roughnessmap_fragment>
@@ -496,7 +520,7 @@ export class IslandCoastSystem {
             roughnessFactor = mix(roughnessFactor, 0.07, coastFresh);`,
           );
     };
-    mat.customProgramCacheKey = () => key + (useSandAttr ? '-island-coast-splat-v5' : '-island-reef-v5');
+    mat.customProgramCacheKey = () => key + (useSandAttr ? '-island-coast-splat-v6' : '-island-reef-v5');
     mat.needsUpdate = true;
   }
 
@@ -622,6 +646,22 @@ export class IslandCoastSystem {
     this.root.add(this.coastMesh);
     this.coastSampler=coastMeshSampler(xs,zs,(i,j)=>verts[(i+j*xs.length)*3+1],(i,j)=>!!present[i+j*cols]);
 
+    for(const remove of this.removeMeadows)remove();
+    this.removeMeadows=[];
+    if(this.ctx.grassField?.addCoastalMeadow){
+      const sample=this.coastSampler;
+      const height=(x:number,z:number)=>sample(x,z)??ownedHeightAt(x,z,rects);
+      const coverage=(x:number,z:number)=>{
+        // Reject purchased lots and preserved land, including their shared boundary.
+        if(rects.some((r,i)=>i>0&&x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ))return 0;
+        const y=height(x,z);
+        if(y<=SEA_LEVEL+.21)return 0;
+        const slope=Math.hypot(height(x+.5,z)-height(x-.5,z),height(x,z+.5)-height(x,z-.5));
+        return shoreCover(x,z,y,coastExtensionAt(x,z),coastBeachWeight(x,z),slope);
+      };
+      this.removeMeadows=coastalBands.map(area=>this.ctx.grassField.addCoastalMeadow(this.root,area,height,coverage));
+    }
+
     // Scatter sculpted submerged & wave-washed coastal reef boulders + Pine & Parcel-style beach pebbles & cattails!
     this.buildCoastalReefs(rects);
     this.buildShorelineDressing(rects);
@@ -711,6 +751,7 @@ export class IslandCoastSystem {
       });
       pm.instanceMatrix.needsUpdate = true;
       if (pm.instanceColor) pm.instanceColor.needsUpdate = true;
+      this.reefBoxes.push(...stoneBoxes(pm,'shoreline-pebble'));
       this.pebbleMesh = pm;
       this.root.add(pm);
     }
@@ -792,11 +833,13 @@ export class IslandCoastSystem {
         batch.computeBoundingSphere();
         group.add(batch);
       });
-      if(variants.length)this.reefBoxes=coastalReefBoxes(poses);
+      if(variants.length)this.reefBoxes=[...this.reefBoxes,...coastalReefBoxes(poses)];
     }).catch(e => console.warn('Coastal rocks:',e));
   }
 
   dispose() {
+    for(const remove of this.removeMeadows)remove();
+    this.removeMeadows=[];
     this.coastSampler=undefined;
     this.reefBoxes=[];
     this.sdf.texture.dispose();

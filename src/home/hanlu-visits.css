@@ -1,0 +1,64 @@
+dialog.hanlu {
+  --pine:#20594e;
+  --ink:#413426;
+  position:fixed;
+  margin:auto 3vw auto auto;
+  padding:20px;
+  width:min(380px,94vw);
+  max-height:92dvh;
+  overflow:auto;
+  box-sizing:border-box;
+  border:1px solid #b7935d;
+  outline:3px double #c79f6266;
+  outline-offset:-7px;
+  border-radius:18px;
+  color:var(--ink);
+  background:radial-gradient(ellipse at top left,#fffdf3,#fff4d9 82%);
+  box-shadow:0 14px 45px #25180b47;
+  font:600 15px/1.55 system-ui,sans-serif;
+  touch-action:pan-y;
+  overscroll-behavior:contain;
+}
+.hanlu::backdrop{background:#12312618}
+.hanlu :is(header,footer,.choices,.tally,.score,.tide){display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hanlu header small,.hanlu footer b{margin-right:auto;color:var(--pine)}
+.hanlu h2,.hanlu h3{font-family:Georgia,"Songti SC","SimSun",serif;margin:10px 0;color:var(--pine)}
+.hanlu h2{font-size:24px}
+.hanlu h3{font-size:20px}
+.hanlu p{margin:11px 0}
+.hanlu small{display:block;font-size:13px}
+.hanlu button{
+  display:block; cursor:pointer; border:1px solid #bb945b88; border-radius:11px;
+  padding:7px 10px; min-height:40px; background:#fffdf4; color:var(--ink);
+  font:inherit;box-shadow:0 2px #b4935e33;touch-action:manipulation;
+}
+.hanlu button:enabled:hover,.hanlu button:focus-visible{border-color:var(--pine);box-shadow:0 0 0 2px #20715355}
+.hanlu button:disabled{opacity:.38;cursor:default}
+.hanlu .primary,.hanlu .concealed{background:var(--pine);color:#fffbe3}
+.hanlu footer,.hanlu article{margin-top:14px;padding-top:12px;border-top:1px dashed #b08e57}
+.hanlu .invitations,.hanlu .hand,.hanlu .pairs,.hanlu .strings{display:grid;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.hanlu .invitations{grid-template-columns:1fr 1fr}
+.hanlu .invitations button{padding:10px 4px}
+.hanlu i{display:block;font:normal 25px/1.4 Georgia,serif;color:#a04430}
+.hanlu .invitations small{color:#836448;font-weight:500}
+.hanlu .pairs{grid-template-columns:repeat(4,1fr);margin-bottom:12px}
+.hanlu .pairs button,.hanlu .hand button,.hanlu .strings button{padding:5px 2px;font-size:20px;min-height:53px}
+.hanlu .pairs button.matched{opacity:1;color:var(--pine);background:#d1e2c0}
+.hanlu .tally{justify-content:space-between;border-top:1px solid #b08e5740;padding:6px 0}
+.hanlu .tally b{font-size:21px;font-variant-numeric:tabular-nums}
+.hanlu .tide{background:linear-gradient(145deg,#224e48,#307266);color:#fff4cc;justify-content:space-between;padding:12px 16px;border-radius:13px}
+.hanlu .tide h3{margin:3px 0 0;color:white}
+.hanlu .tide strong{padding:11px 17px;background:#fff6db;color:#993d27;border:3px double #dcaf68;font:700 26px Georgia;border-radius:9px}
+.hanlu .hand button{font:700 22px Georgia;min-height:78px;border:3px double #cca058}
+.hanlu .score{justify-content:space-evenly;margin:16px 0}
+.hanlu .score span{padding:5px;border-bottom:3px solid #c5a46b66}
+.hanlu .score .played{color:#24705c;border-color:#24705c}
+.hanlu .score .next{color:#ae4827;border-color:#bd522a}
+@media(max-width:720px) and (orientation:portrait){
+  dialog.hanlu{margin:auto auto 2dvh;max-height:65dvh;padding:16px;font-size:14px}
+}
+@media(max-height:500px){
+  dialog.hanlu{font-size:14px;padding:14px}
+  .hanlu h2{font-size:18px;margin:4px 0}
+  .hanlu .tide{padding:6px 12px}
+}

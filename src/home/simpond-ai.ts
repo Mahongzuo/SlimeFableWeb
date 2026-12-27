@@ -1,4 +1,10 @@
+import {nearby} from '../audio/close-wildlife';
+import {activeAnimal} from './ecology/seasons';
 import * as THREE from 'three';
+import {L, tx, type Copy} from '../i18n/locale';
+import {addItem, type LifeData} from '../life/state';
+import {changeShells} from '../life/shell-wallet';
+import {addHomeXp} from '../life/unlocks';
 import {inland, LAKE} from '../world/map';
 import {riverCenter, riverLevel} from './waterway';
 import {SEA_LEVEL} from './layout';
@@ -818,11 +824,13 @@ export class SimPondEcosystem {
     const withinRange = (x: number, z: number) => !threat || Math.hypot(x - threat.x, z - threat.z) < 62;
 
     for (const {agent, handle} of this.amphibians) {
-      if (!withinRange(agent.x, agent.z)) continue;
+      handle.group.visible = activeAnimal(agent.kind) && withinRange(agent.x, agent.z);
+      if (!handle.group.visible) continue;
       const {anim, timeScale} = stepAmphibianFsm(agent, dt, threat, inland, this.rand);
       handle.setAnim(anim, 0.22, timeScale);
       handle.update(dt);
       handle.group.position.set(agent.x, agent.y, agent.z);
+      if(slimePos&&handle.ready)nearby(agent.kind,handle.group.position,slimePos);
       handle.group.rotation.y = stepAngle(handle.group.rotation.y, agent.yaw, Math.min(dt, 0.05) * 6.5);
       // Gentle throat/body breathing pulse during croak (slow & subtle, zero high-frequency jitter)
       const croakPulse = agent.state === 'croak' ? 1 + (0.5 - 0.5 * Math.cos(agent.timer * 5.2)) * 0.035 : 1;
@@ -830,29 +838,96 @@ export class SimPondEcosystem {
     }
 
     for (const {agent, handle} of this.skaters) {
-      if (!withinRange(agent.x, agent.z)) continue;
+      handle.group.visible = activeAnimal(agent.kind) && withinRange(agent.x, agent.z);
+      if (!handle.group.visible) continue;
       const {swimFreq, swimAmp} = stepSkaterFsm(agent, dt, threat, this.rand);
       handle.update(dt, swimFreq, swimAmp);
       handle.group.position.set(agent.x, agent.waterLevel + 0.025, agent.z);
+      if(slimePos&&handle.ready)nearby(agent.kind,handle.group.position,slimePos);
       handle.group.rotation.y = agent.yaw;
     }
 
     for (const {agent, handle} of this.dragonflies) {
-      if (!withinRange(agent.x, agent.z)) continue;
+      handle.group.visible = activeAnimal(agent.kind) && withinRange(agent.x, agent.z);
+      if (!handle.group.visible) continue;
       const {wingFreq, wingAmp} = stepDragonflyFsm(agent, dt, threat, this.rand);
       handle.update(dt, wingFreq, wingAmp);
       handle.group.position.set(agent.x, agent.y, agent.z);
+      if(slimePos&&handle.ready)nearby(agent.kind,handle.group.position,slimePos);
       handle.group.rotation.y = agent.yaw;
       handle.group.rotation.x = agent.state === 'dart' ? 0.22 : agent.state === 'patrol' ? 0.08 : 0;
     }
 
     for (const {agent, handle} of this.shoreCritters) {
-      if (!withinRange(agent.x, agent.z)) continue;
+      handle.group.visible = activeAnimal(agent.kind) && withinRange(agent.x, agent.z);
+      if (!handle.group.visible) continue;
       const {scuttleFreq, scuttleAmp} = stepShoreCritterFsm(agent, dt, threat, (x, z) => Math.max(SEA_LEVEL - 0.14, inland(x, z)), this.rand);
       handle.update(dt, scuttleFreq, scuttleAmp);
       handle.group.position.set(agent.x, agent.y, agent.z);
+      if(slimePos&&handle.ready)nearby(agent.kind,handle.group.position,slimePos);
       handle.group.rotation.y = agent.yaw;
     }
+  }
+
+  private observeCooldown = 0;
+
+  /**
+   * Gentle micro-ecology observation: sneaking flat (C, spread > 0.35) slowly near any calm
+   * frog, newt, strider, dragonfly, or shore crab logs an ecological field note & grants rewards!
+   */
+  tryObserve(
+    slimePos: readonly [number, number, number],
+    speed: number,
+    spread: number,
+    dt: number,
+    life: LifeData,
+    dayKey: string,
+  ): {kind: string; message: string; first: boolean; shells: number} | null {
+    if (this.observeCooldown > 0) { this.observeCooldown = Math.max(0, this.observeCooldown - dt); return null; }
+    if (spread < 0.35 || speed > 2.4) return null;
+    const [sx, , sz] = slimePos;
+    const labels: Record<string, [Copy, Record<string, Copy>]> = {
+      frog: [L('青蛙', 'Frog'), {sit: L('静蹲吐纳', 'sitting quietly'), croak: L('鼓腮鸣叫', 'croaking'), hop: L('轻跃水畔', 'hopping'), swim: L('划水游弋', 'swimming'), float: L('浮水打盹', 'floating')}],
+      newt: [L('东方蝾螈', 'Smooth Newt'), {rest: L('趴石小憩', 'resting'), walk: L('沿岸缓爬', 'creeping'), swim: L('摆尾潜游', 'gliding'), court: L('摆尾嬉戏', 'courting')}],
+      'water-strider': [L('水黾', 'Water Strider'), {drift: L('顺水漂行', 'drifting'), stroke_burst: L('点水疾滑', 'skating'), whirl: L('转圈嬉戏', 'whirling')}],
+      'whirligig-beetle': [L('豉甲', 'Whirligig'), {drift: L('静浮水面', 'floating'), whirl: L('旋涡画圈', 'whirling'), stroke_burst: L('闪转腾挪', 'darting')}],
+      'dragonfly-emperor': [L('帝王蜻蜓', 'Emperor Dragonfly'), {patrol: L('低空巡湖', 'patrolling'), hover: L('悬停凝望', 'hovering'), perch: L('停驻叶尖', 'perching')}],
+      'dragonfly-darter': [L('赤蜻蜓', 'Darter Dragonfly'), {patrol: L('掠水飞行', 'patrolling'), hover: L('振翅悬停', 'hovering'), perch: L('歇脚休憩', 'perching')}],
+      'shore-crab': [L('滩涂蟹', 'Shore Crab'), {forage: L('挥螯觅食', 'foraging'), scuttle: L('横行巡岸', 'scuttling'), freeze: L('收螯装石', 'freezing')}],
+      'hermit-crab': [L('寄居蟹', 'Hermit Crab'), {forage: L('背壳寻贝', 'foraging'), scuttle: L('拖壳慢行', 'scuttling'), freeze: L('缩进螺壳', 'hiding in shell')}],
+      'crayfish-signal': [L('红螯小龙虾', 'Signal Crayfish'), {forage: L('探须觅食', 'foraging'), scuttle: L('举螯巡游', 'patrolling'), freeze: L('伏石警戒', 'alert')}],
+      'pond-snail': [L('湖畔螺', 'Pond Snail'), {forage: L('贴石啃苔', 'grazing'), scuttle: L('慢爬留迹', 'gliding'), freeze: L('闭壳静伏', 'tucked in')}],
+    };
+    const candidates: {kind: string; state: string; x: number; z: number; calm: boolean}[] = [
+      ...this.amphibians.filter(a=>a.handle.group.visible).map(a => ({kind: a.agent.kind, state: a.agent.state, x: a.agent.x, z: a.agent.z, calm: a.agent.state !== 'hop'})),
+      ...this.skaters.filter(a=>a.handle.group.visible).map(a => ({kind: a.agent.kind, state: a.agent.state, x: a.agent.x, z: a.agent.z, calm: a.agent.state !== 'scatter'})),
+      ...this.dragonflies.filter(a=>a.handle.group.visible).map(a => ({kind: a.agent.kind, state: a.agent.state, x: a.agent.x, z: a.agent.z, calm: a.agent.state !== 'dart'})),
+      ...this.shoreCritters.filter(a=>a.handle.group.visible).map(a => ({kind: a.agent.kind, state: a.agent.state, x: a.agent.x, z: a.agent.z, calm: a.agent.state !== 'flee_water'})),
+    ];
+    for (const c of candidates) {
+      if (!c.calm || !activeAnimal(c.kind)) continue;
+      if (Math.hypot(c.x - sx, c.z - sz) > 2.75) continue;
+      const seenKey = 'simpond-seen-' + c.kind;
+      const dayRec = 'simpond-day-' + c.kind + '-' + dayKey;
+      if ((life.records[dayRec] ?? 0) > 0) continue;
+      const first = !(life.records[seenKey] > 0);
+      life.records[seenKey] = (life.records[seenKey] ?? 0) + 1;
+      life.records[dayRec] = 1;
+      const shells = first ? 6 : 2;
+      changeShells(life, shells, 'earn', 'ecology');
+      addHomeXp(life, first ? 12 : 4);
+      if (first) addItem(life, 'forage-moss-dew', 1);
+      this.observeCooldown = 4.5;
+      const info = labels[c.kind];
+      const name = info ? tx(info[0]) : c.kind;
+      const act = info?.[1]?.[c.state] ? tx(info[1][c.state]) : tx(L('安静活动', 'calmly active'));
+      const msg = tx(L(
+        `🔍 微生态潜行观察：近距记录到${name}正在${act}！${first ? '首次记入手记 +青苔灵露 ' : ''}+${shells}🐚`,
+        `🔍 Micro-Ecology Observation: ${name} ${act}! ${first ? 'First log +Moss Dew ' : ''}+${shells}🐚`,
+      ));
+      return {kind: c.kind, message: msg, first, shells};
+    }
+    return null;
   }
 
   dispose() {

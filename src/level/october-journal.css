@@ -1,0 +1,101 @@
+@import '../ui/journal.css';
+body.october{--journal-ink:#412f22;--journal-sea:#225f55}
+body.october #battle-preview .bp-card{--accent:#a03e21;--panel:var(--journal-sheet);color:var(--journal-ink)}
+body.october #battle-preview .bp-card button:first-child{background:#235d52;color:#fff7dc}
+body.october #battle-preview header{padding:8px 17px;max-width:55vw}
+body.october:has(#battle-preview)>.gate-help-launch{top:12px;right:80px;z-index:30}
+body.october #gate-help,body.october .mode-keepsake,body.october #battle-preview .bp-station article,
+body.october .oct-note,body.october #battle-preview header,body.october .chronicle-ribbon{
+ background:var(--journal-sheet);color:var(--journal-ink);border:var(--journal-rule);
+ border-radius:7px 13px 7px 11px;box-shadow:var(--journal-lift);text-shadow:none
+}
+body.october #gate-help .gh-heading{background:var(--journal-sea);font-family:var(--journal-title)}
+body.october .gate-help-launch,body.october .oct-note button,body.october main .oct-follow,body.october #january-rpg aside .oct-follow{
+ cursor:pointer;pointer-events:auto;touch-action:manipulation;background:#236457;color:#fff7dc;border:1px solid #15493e;
+ padding:7px 14px;border-radius:6px 10px 6px 9px;box-shadow:0 2px 0 #123d37;font:700 14px/1.35 var(--journal-title);white-space:nowrap
+}
+body.october>.gate-help-launch{position:fixed;top:16px;right:119px;z-index:21}
+body.october .oct-note{
+ position:fixed;left:50%;bottom:10%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;
+ padding:9px 12px 9px 21px;gap:14px;max-width:55vw;box-sizing:border-box;
+ font:700 16px/1.45 var(--journal-title);pointer-events:none
+}
+body.october .oct-note:before{content:"";position:absolute;top:-6px;left:23px;width:54px;height:14px;transform:rotate(-5deg);background:repeating-linear-gradient(-45deg,#e9b563bc 0 3px,#ffdc8dbb 3px 7px)}
+body.october .oct-note[hidden],body.october :is(.chronicle-helper,.chronicle-clock,.folio-clock,.folio-rite),
+body.october #game-ui :is(.prompt,.crosshair){display:none!important}
+body.october .oct-note button.ready,body.october #battle-preview .bp-station button.oct-ink{background:#ab3924;color:#fff7d7;outline:2px solid #f1be59;outline-offset:2px}
+body.october main .oct-follow{margin-top:4px}
+body.october .chronicle-ribbon :is(small,span),body.october #battle-preview header :is(small,h1),body.october #battle-preview .bp-station article :is(h2,p){color:var(--journal-ink);text-shadow:none}
+body.october.december-play :is(#jan-defense,#january-rpg,.js-course,#match-lab) :is(.jd-readout,.jd-panel,header>div,aside,.ml-caption,.jr-status),
+body.october.december-play #january-rpg header{--journal-ink:#412f22;background:var(--journal-sheet);color:var(--journal-ink);border:var(--journal-rule);box-shadow:var(--journal-lift)}
+body.october.december-play :is(#jan-defense,#january-rpg,.js-course,#match-lab) :is(.jd-readout,.jd-panel,header>div,aside,.ml-caption,.jr-status) :is(h1,h2,p,strong,small,b,span){color:var(--journal-ink);text-shadow:none}
+body.october #battle-preview .bp-station:not([hidden])~.gate-help-launch,
+body.october:has(.bp-station:not([hidden])) #battle-preview .gate-help-launch{position:fixed;right:14px;top:12px;z-index:90}
+@media(max-width:740px),(max-height:510px){
+ body.october .oct-note{bottom:24%;font-size:13px;max-width:92vw;width:max-content;padding:7px 9px 7px 14px;gap:9px}
+ body.october .gate-help-launch,body.october .oct-note button,body.october main .oct-follow{font-size:12px;padding:7px 9px}
+ body.october>.gate-help-launch{right:10px;top:64px}
+ body.october #game-ui .quest{max-width:58vw;pointer-events:none}
+ body.october #january-rpg header,body.october .js-course header{gap:5px;max-width:96vw;box-sizing:border-box}
+ body.october #january-rpg header h1,body.october .js-course header h1{font-size:14px;line-height:1.25}
+ body.october #january-rpg header button,body.october .js-course header button{padding:5px 8px;white-space:nowrap}
+ body.october .js-course aside{max-width:70vw}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body.october .oct-note{bottom:6%;max-width:50vw}
+ body.october .js-course aside{top:74px;max-width:38vw}
+}
+
+body.october #game-ui .hud .quest.card{
+ padding:14px 22px;box-sizing:border-box;max-width:min(355px,60vw);
+ background:var(--journal-sheet);border:var(--journal-rule);border-radius:7px 14px 9px 6px;filter:none;
+ box-shadow:var(--journal-lift);text-shadow:none
+}
+body.october #game-ui .hud .quest.card :is(h3,.kicker,.branch,.side,.branch span,.branch b){
+ color:var(--journal-ink);text-shadow:none;opacity:1
+}
+body.october #game-ui .hud .quest.card .side{color:var(--journal-sea)}
+body.october #game-ui .hud .quest.card .kicker{color:#903b26}
+body.october #game-ui .hud .quest.card .branch{background:#e9d7aa80;white-space:normal;padding:5px 8px}
+body.october #game-ui .hud .quest.card .steps i{background:#c9bda5}
+body.october #game-ui .hud .quest.card .steps i.on{background:#27796c}
+body.october .js-course .oct-follow{margin-left:10px}
+body.october .js-course header{justify-content:flex-start;gap:9px}
+body.october .js-course header [data-do=home]{margin-left:auto}
+body.october .js-course aside small{display:block}
+body.october .js-course aside .oct-follow{margin-left:0}
+@media(max-width:660px){
+ body.october #game-ui .hud .quest.card{font-size:12px;padding:8px 11px}
+ body.october #game-ui .hud .quest.card h3{font-size:15px;line-height:1.2}
+ body.october #game-ui .hud .quest.card .side{font-size:11px}
+ body.october .js-course aside small{display:none}
+ body.october .js-course aside{max-width:56vw}
+ body.october .js-course header>div{max-width:53vw}
+}
+
+body.october #gate-help .gh-heading :is(h2,small,.gh-close){color:#fff7dc!important;opacity:1!important;text-shadow:none}
+body.october #gate-help .gh-heading .gh-close{background:#16463e!important}
+body.october:has(#game-ui) #gate-help .gh-bindings{display:none}
+
+body.october #battle-preview header .oct-bell{
+ display:block;pointer-events:auto;cursor:pointer;touch-action:manipulation;margin-top:5px;
+ border:1px solid #16463e;border-radius:6px 9px;padding:7px 11px;
+ background:#236457;color:#fff7dc;font:700 14px/1.4 var(--journal-title)
+}
+body.october #battle-preview header .oct-bell[hidden]{display:none}
+body.october #battle-preview header .oct-bell:disabled{background:#e6d4b3;color:var(--journal-ink)}
+
+/* Keep the telescope open to the scene. Paper belongs on the control panel. */
+body.october #battle-preview .bp-station[data-station]{
+ background:rgba(12,41,48,.46)!important;box-shadow:none!important;border:0!important;border-radius:0
+}
+body.october #battle-preview .bp-station[data-station=signals]{background:transparent!important}
+body.october #battle-preview .bp-station article button:is([data-station-next],[data-station-prev],[data-station-confirm],[data-route-piece]){
+ background:#215b50!important;color:#fff9df!important;text-shadow:none!important;border-color:#184139
+}
+body.october #battle-preview .bp-station article button[data-route-piece][aria-pressed=true],
+body.october #battle-preview .bp-station article button.oct-ink{
+ color:#fff7dd!important;background:#973a25!important;outline:2px solid #d4983d;outline-offset:1px
+}
+body.october #battle-preview .bp-station article button[data-station-back]{color:#21544b!important}
+body.october #battle-preview .bp-station article{max-height:calc(100dvh - 74px);overflow:auto}

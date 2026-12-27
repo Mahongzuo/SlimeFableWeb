@@ -1,0 +1,139 @@
+/* January uses the harbour's existing paper, illustrated tabs, ink and seal palette. */
+body.january-journal{
+ --jan-red:#a53825;--jan-teal:var(--journal-sea);--jan-ink:var(--journal-ink);
+}
+body.january-journal :is(#jan-defense,#january-rpg,#mw-ui,#match-lab,.jan-chapter,.js-course)
+ :is(header>div:first-child,aside:not(.bp-rpg-dock),.jd-readout,.jd-panel,.jr-status,.ml-console,section,article),
+body.january-journal #january-rpg header{
+ --journal-ink:var(--jan-ink);
+ color:var(--jan-ink);background:var(--journal-sheet);border:var(--journal-rule);
+ box-shadow:var(--journal-lift),inset 0 0 0 3px #fffaf0aa,inset 0 0 0 4px #936b3f2b;
+ border-radius:6px 12px 8px 7px;text-shadow:none
+}
+body.january-journal :is(#jan-defense,#january-rpg,#mw-ui,#match-lab,.jan-chapter,.js-course)
+ :is(header,aside,.jd-panel,.jr-status,section,article) :is(h1,h2,p,small,strong,b,.ml-kicker){
+ color:var(--jan-ink);text-shadow:none
+}
+body.january-journal :is(#jan-defense,#january-rpg,#mw-ui,#match-lab,.jan-chapter,.js-course)
+ :is(header,aside,.jd-panel,section,article) :is(small,.ml-kicker,aside b,aside strong,.jd-panel h2){color:var(--jan-teal)}
+body.january-journal :is(#jan-defense,#january-rpg,#mw-ui,#match-lab,.jan-chapter,.js-course)
+ :is(h1,h2,aside b,aside strong,.ml-status){font-family:var(--journal-title);font-weight:800;letter-spacing:.02em}
+body.january-journal :is(#jan-defense,#mw-ui,.jan-chapter,.js-course) header>div:first-child,
+body.january-journal #match-lab .ml-top>div:first-child{
+ position:relative;background:var(--journal-tab);box-shadow:none;border:none;
+ padding:10px 22px 12px 44px;filter:drop-shadow(0 2px 3px #47291655)
+}
+body.january-journal :is(#jan-defense,#mw-ui,.jan-chapter,.js-course,#match-lab) header>div:first-child:before{
+ content:"";position:absolute;left:-9px;top:-8px;width:63px;height:82px;
+ background:url('/journal-art/decor.webp') 0 0/200% 200% no-repeat;transform:rotate(-9deg);pointer-events:none
+}
+body.january-journal :is(#jan-defense,#january-rpg,#mw-ui,#match-lab,.jan-chapter,.js-course) header h1{
+ font-size:clamp(17px,2vw,24px);line-height:1.26;margin:1px 0
+}
+body.january-journal :is(#jan-defense,#january-rpg,#mw-ui,#match-lab,.jan-chapter,.js-course) header button:not(.mist-action),
+body.january-journal #match-lab .ml-actions button,
+body.january-journal #jan-defense .jd-tools button:not([aria-pressed=true]):not(.opportunity){
+ color:var(--jan-ink);background:var(--journal-sheet);border:var(--journal-rule);border-radius:6px 8px 7px 5px;box-shadow:var(--journal-lift)
+}
+body.january-journal :is(.jan-chapter,.js-course,#january-rpg,#mw-ui,#match-lab) aside:before{
+ content:"";position:absolute;top:-6px;left:26px;width:47px;height:11px;
+ transform:rotate(-4deg);background:repeating-linear-gradient(115deg,#ddac66ab 0 5px,#ffe3a99e 5px 9px);pointer-events:none
+}
+body.january-journal.december-play #january-rpg header{background:var(--journal-sheet);border:var(--journal-rule);box-shadow:var(--journal-lift)}
+body.january-journal.december-play #january-rpg header>div:first-child{background:none;border:none;box-shadow:none}
+body.january-journal #january-rpg header button:not(.mist-action){white-space:nowrap}
+body.january-journal.december-play #jan-defense [data-action]:enabled:not(.opportunity):is(.jd-panel[data-phase="setup"] button,.jd-panel[data-phase="interval"] button){
+ background:var(--journal-sheet);color:var(--jan-ink);border:var(--journal-rule);box-shadow:none
+}
+body.january-journal #jan-defense :is(.jd-tools,.jd-tip),
+body.january-journal #match-lab :is(.ml-top,.ml-instrument,.ml-status,.ml-message){
+ background:none;border:none;box-shadow:none;color:var(--jan-ink)
+}
+body.january-journal #jan-defense .jd-tools button{min-width:fit-content}
+body.january-journal #jan-defense .jd-tools button[aria-pressed=true],
+body.january-journal #jan-defense .jd-tools button.opportunity,
+body.january-journal #jan-defense .jd-tools button[data-arrange]:enabled,
+body.january-journal #match-lab footer button:first-child,
+body.january-journal .season-plate .jan-signal{
+ background:#b6dec7;color:#14483e;border:1px solid #49796196;box-shadow:inset 0 -2px #49796130
+}
+body.january-journal #jan-defense .jd-tools button[data-arrange]:enabled,
+body.january-journal .season-plate .jan-signal,
+body.january-journal #jan-defense [data-action]:enabled{
+ background:#ffe2a3;color:#73351d;border:1px dashed #ae5834;box-shadow:0 0 0 2px #fffaef,0 0 0 3px #b4583070
+}
+body.january-journal #jan-defense [data-action]{white-space:nowrap}
+body.january-journal #jan-defense .jd-tip{color:var(--jan-teal);font-size:13px}
+body.january-journal #jan-defense .jd-readout{top:max(100px,14vh);font-family:var(--journal-title)}
+body.january-journal.december-play main button.dec-point{
+ pointer-events:auto;cursor:pointer;background:none;border:none;box-shadow:none;padding:6px;min-height:44px;
+ white-space:nowrap;z-index:4;outline-offset:0;touch-action:manipulation
+}
+body.january-journal main .dec-point b{
+ font:800 15px/1.3 var(--journal-title);padding:5px 13px;border:1px solid #986835;
+ background:var(--journal-sheet);color:#64371b;border-radius:5px 9px 6px 9px;box-shadow:0 0 0 2px #fff6dc
+}
+body.january-journal main .dec-point.lit b{
+ color:#fffdf3;background:var(--jan-teal);border:1px dashed #ffe5a2;box-shadow:0 0 0 2px #1e5c50,0 0 0 4px #fff8da
+}
+body.january-journal .dec-point i{height:9px;background:#5a3829;box-shadow:0 0 0 2px #fff2ce;width:104px}
+body.january-journal .jan-chapter:is([data-next=space]) [data-space],
+body.january-journal .jan-chapter:is([data-next=keyc]) [data-keyc],
+body.january-journal .jan-chapter:is([data-next=keyg]) [data-keyg],
+body.january-journal .jan-chapter:is([data-next=keyx]) [data-keyx],
+body.january-journal .jan-chapter:is([data-next=keyj]) [data-keyj],
+body.january-journal .jan-chapter:is([data-next=keyf]) [data-keyf],
+body.january-journal .jan-chapter:is([data-next=shiftleft]) [data-shiftleft]{
+ filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ffd260)
+}
+body.january-journal #match-lab .ml-top{top:2%;left:2%;right:2%}
+body.january-journal #match-lab .ml-kicker{margin:0}
+body.january-journal #match-lab .ml-moves{
+ color:var(--jan-red);background:#fff6dd;border:1px dashed #bd5637;white-space:nowrap;font-weight:800
+}
+body.january-journal #match-lab .ml-status:before,body.january-journal #match-lab .ml-meter .on{background:var(--jan-teal)}
+body.january-journal #match-lab .ml-grid{border-color:#704d3c;background:#223d39}
+body.january-journal #match-lab .ml-grid .ml-cell b{color:#fff6da;text-shadow:0 1px 2px #14191d}
+body.january-journal #match-lab .ml-cell[data-demo]{
+ outline:3px solid #ffe787;outline-offset:-3px;z-index:2
+}
+body.january-journal #match-lab .ml-cell[data-demo]:before{
+ content:attr(data-demo);position:absolute;left:0;top:0;color:white;background:#ac321e;
+ font:bold 13px/18px system-ui;width:18px;border:1px solid #fff1b5;border-radius:50%;z-index:3
+}
+body.january-journal #match-lab .ml-caption h2{font-size:clamp(17px,2vw,26px)}
+body.january-journal #match-lab .ml-caption{padding:10px 16px}
+body.january-journal #match-lab .ml-console{
+ top:auto;bottom:2vh;transform:none;width:min(44vw,calc(100dvh - 243px),55vh,530px);padding:12px 15px
+}
+body.january-journal #match-lab .ml-message{font-size:13px;line-height:1.42;min-height:2.84em;margin:3px 0 7px}
+body.january-journal #match-lab .ml-haze{background:linear-gradient(#251b151f,transparent 32%,transparent 82%,#44221136)}
+@media(max-width:759px){
+ body.january-journal #match-lab .ml-top{inset:auto;background:var(--journal-sheet);box-shadow:var(--journal-lift);padding:5px 8px}
+ body.january-journal #match-lab .ml-top>div:first-child:before{display:none}
+ body.january-journal #match-lab .ml-console{width:min(85vw,calc(100dvh - 314px));bottom:8px;transform:translateX(-50%);padding:10px}
+ body.january-journal #match-lab .ml-caption{padding:5px 9px;width:100%}
+ body.january-journal #match-lab .ml-caption p{display:none}
+ body.january-journal #match-lab .ml-caption h2{font-size:14px;margin:0}
+ body.january-journal #match-lab .ml-kicker{display:none}
+ body.january-journal #match-lab .ml-actions{grid-column:1/3;justify-content:space-between}
+ body.january-journal #match-lab .ml-message{font-size:12px}
+}
+@media(max-width:620px),(max-height:510px){
+ body.january-journal :is(#jan-defense,#mw-ui,.jan-chapter,.js-course) header>div:first-child{padding:7px 13px 8px 23px;max-width:58vw}
+ body.january-journal :is(#jan-defense,#mw-ui,.jan-chapter,.js-course) header>div:first-child:before{width:38px;height:53px;left:-8px;top:-4px}
+ body.january-journal :is(#jan-defense,#january-rpg,#mw-ui,#match-lab,.jan-chapter,.js-course) header h1{font-size:15px}
+ body.january-journal #jan-defense .jd-tip{font-size:12px}
+ body.january-journal main .dec-point b{font-size:14px;padding:5px 9px}
+ body.january-journal .js-course aside{top:100px;max-width:88vw;font-size:13px}
+ body.january-journal .js-course aside strong{font-size:14px}
+}
+@media(max-height:580px) and (orientation:landscape){
+ body.january-journal #match-lab .ml-top{width:43vw;display:flex;flex-direction:column;gap:5px}
+ body.january-journal #match-lab .ml-caption{width:40vw}
+ body.january-journal #match-lab .ml-caption p,body.january-journal #match-lab .ml-score{display:none!important}
+ body.january-journal #match-lab .ml-console{width:min(39vw,calc(100dvh - 149px));right:2%;left:auto;bottom:5px;padding:6px 10px;transform:none}
+ body.january-journal #match-lab .ml-message{font-size:11px;margin:2px 0;line-height:1.2}
+ body.january-journal #match-lab .ml-instrument{padding-bottom:1px}
+ body.january-journal #jan-defense .jd-readout{top:69px}
+}

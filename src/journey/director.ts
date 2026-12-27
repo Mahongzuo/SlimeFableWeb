@@ -1,3 +1,7 @@
+import {notePerformance} from '../harvest/market';
+import {JourneyFeedback} from './feedback';
+import {invitation,type Invitation} from './recommend';
+import type {Outing} from '../game/outing';
 import {celebrate} from '../audio/fairy';
 import {type Save} from '../game/save';
 import type {SlimeCharacter} from '../slime/character';
@@ -30,6 +34,10 @@ import {OnboardingDirector} from './onboarding';
 import {activities} from './activity';
 import {CROPS} from '../life/catalog';
 import {phase} from '../life/farming';
+import {addHomeXp} from '../life/unlocks';
+import {changeShells} from '../life/shell-wallet';
+import {grantBuff} from '../life/cooking';
+import {addItem, ensureHome} from '../life/state';
 import {clearSites} from './places';
 import {inland} from '../world/map';
 import {BUILD_ITEMS} from '../home/build-catalog';
@@ -81,6 +89,51 @@ export class JourneyDirector{
   private blip=0;
   private next=0;
   readonly intro:OnboardingDirector;
+  readonly feedback:JourneyFeedback;
+  private offered?:Invitation;
+  private nearby?:Invitation;
+  private afterArrival=0;
+  private quietUntil=0;
+  returning(o:Outing){
+    this.feedback.arriving(o,this.s);
+    if(o.first)this.feedback.discover(this.j,'porch');
+    this.quietUntil=performance.now()+4200;
+    if(o.first||o.souvenir)this.h.react();
+  }
+  restoreOffers(){this.quietUntil=0;this.commit()}
+  get canRecommend(){
+    return this.region==='home'&&!this.hidden&&!this.pin&&!this.hunt&&!this.world.performing&&
+      !this.h.map.trackedId&&(!this.h.focused()||this.offered?.action)&&this.h.available()&&!this.h.busy()&&performance.now()>this.quietUntil;
+  }
+  get offer(){
+    if(!this.canRecommend)return;
+    if(this.offered?.action&&this.afterArrival<performance.now())this.offered=undefined;
+    const next=this.offered??invitation(this.j,this.out,this.feedback.recent);
+    if(next)return next;
+    if(!this.intro.current&&this.nearby&&!this.j.choices['learn/pass/'+this.nearby.key]?.value)return this.nearby;
+  }
+  acceptOffer(key:string){
+    const item=this.offer;
+    if(!item||item.key!==key)return;
+    if(item.nearby){
+      const goal=this.goals.find(g=>g.id===item.nearby&&!g.done);
+      if(goal&&this.localMarkers().some(m=>m.id===goal.id))this.follow(goal);
+      else this.refresh();
+      return;
+    }
+    if(!item.action&&!gate(this.j,item.project,discovery(this.s,this.j)).build){this.refresh();return}
+    this.offered=undefined;
+    this.intro.pause();
+    if(item.action&&this.at(item.project))this.perform(item.project);
+    else this.findSite(item.project);
+  }
+  deferOffer(key:string){
+    const item=this.offer;
+    if(!item||item.key!==key)return;
+    if(!item.action)choose(this.j,'learn/pass/'+item.key,'1');
+    this.offered=undefined;this.quietUntil=performance.now()+90000;
+    this.commit();
+  }
   get hunting(){return !!this.hunt}
   get pinId(){return this.pin}
   practice(basic:boolean,el:number,id:number,air:boolean,step:number){this.intro.practice(basic,el,id,air,step)}
@@ -123,6 +176,8 @@ export class JourneyDirector{
   constructor(private h:Host){
     const fresh=!this.s.journey;
     this.out=discovery(this.s,this.j);
+    this.feedback=new JourneyFeedback(this.s,h.ui);
+    h.save.onLocalChange=(data,reset)=>this.feedback.saved(data,reset);
     if(fresh){
       for(const r of regions)if(won(this.s,r.id)||this.s.worldAtlas?.recent.includes(r.id))mark(this.j,'visit/'+r.id);
       for(const p of planets)if(this.s.starTravel?.visits[p.id]||this.s.life.stars?.[p.id])mark(this.j,'visit/'+p.id);
@@ -172,7 +227,12 @@ export class JourneyDirector{
     const j=this.j;
     if(p==='porch'&&j.steps===4&&j.levels.porch){this.hang();return}
     if(!build(j,p,this.out))return;
+    addHomeXp(this.s.life, 60);
     this.unpin(false);this.commit();celebrate('build');
+    this.h.react();
+    this.offered={project:p,key:'visit/'+p,headline:title(p)+' · '+this.activity(p),label:l('一起去','Join in'),action:true};
+    this.afterArrival=performance.now()+40000;
+    this.quietUntil=performance.now()+2400;
     this.world.perform(p,j,this.out);
     this.h.lead([pads[p][0]+.81,0,pads[p][2]-.43]);this.blip=7;
     this.h.close();
@@ -193,6 +253,7 @@ export class JourneyDirector{
   }
   perform(p:Project){
     if(!this.at(p)||!this.j.levels[p])return;
+    this.offered=undefined;this.quietUntil=performance.now()+6500;
     this.h.close();
     this.stopHunt();
     if(p==='park'||p==='porch'&&won(this.s,cityKeys[0])){
@@ -212,9 +273,51 @@ export class JourneyDirector{
     const first=finishEvent(this.s,this.j,p,this.out);
     this.world.perform(p,this.j,this.out);
     this.h.lead([pads[p][0]-.89,0,pads[p][2]+.16]);this.blip=9;
+    const now=Date.now();
+    const dayKey=beijingDay(now);
+    const life=this.s.life;
+    const rehearsal=p==='fair'&&this.out.fair.length<5;
+    if(!rehearsal)notePerformance(life,p,dayKey);
+    const perkKey='project-perk-'+p+'-'+dayKey;
+    let perkNote='';
+    if(!rehearsal&&!life.records[perkKey]){
+      life.records[perkKey]=1;
+      if(p==='market'){
+        life.records['project-market-blessing']=now+24*3600_000;
+        changeShells(life,15,'earn','other');addItem(life,'seed-lotus',1);
+        perkNote=l(' · 集市开市 +15🐚 & 青莲种子！',' · Market boost +15🐚 & Lotus seed!');
+      }else if(p==='music'){
+        life.records['project-music-blessing']=now+20*60_000;
+        grantBuff(life,'fishing_bar','🎵 乐韵幸运',20*60_000,'project-music',now);
+        perkNote=l(' · 获 20 分钟全岛「乐韵幸运」(垂钓绿条+宝箱率↑)！',' · +20m Music Luck (Fishing bar & chest rate up)!');
+      }else if(p==='sky'){
+        life.records['project-sky-blessing']=now+20*60_000;
+        grantBuff(life,'rare_encounter','🔭 星象指引',20*60_000,'project-sky',now);
+        perkNote=l(' · 获 20 分钟「星象指引」(稀兽遭遇率大幅提升)！',' · +20m Starlight Guidance (Rare Encounter up)!');
+      }else if(p==='park'){
+        grantBuff(life,'glide_lift','🎡 风车欢游',15*60_000,'project-park',now);
+        grantBuff(life,'move_speed','🎡 轻风步履',15*60_000,'project-park',now);
+        changeShells(life,10,'earn','other');
+        perkNote=l(' · 获 15 分钟滑翔与移速祝福 +10🐚！',' · +15m Glide & Speed buff +10🐚!');
+      }else if(p==='porch'){
+        grantBuff(life,'harvest_luck','🏡 临水好客',15*60_000,'project-porch',now);
+        const pal=ensureHome(life).ranch?.animals.find(a=>a.following);
+        if(pal){pal.affection=Math.min(500,pal.affection+15);pal.mood=100;}
+        perkNote=l(' · 获 15 分钟丰收祝福',' · Harvest Luck for 15m');
+      }else if(p==='fair'){
+        life.records['project-fair-blessing']=now+24*3600_000;
+        changeShells(life,20,'earn','other');
+        perkNote=l(' · 庆典开启！24h 港务委托赏金 +30%，额外 +20🐚！',' · Festival active! +30% Harbor Request payouts for 24h +20🐚!');
+      }
+    }
     const v=selected(this.j,this.out,p)?.name??'';
-    this.tell(first?l('委托完成 · ','Invitation fulfilled · ')+title(p):
-      [l('街坊们围着展品听你讲远行的故事。','Neighbours gather to hear your stories.'),l('小客人说，明天还想尝一口！','A guest wants another taste tomorrow!'),l('找到宝物了！','Treasure found!'),l('风把歌声送到了远处。','Your song travels on the breeze.'),l('小朋友指着天上的星星。','A child points up at the stars.'),l('全港同乐！','The port celebrates!')][projects.indexOf(p)]+' '+v);
+    if(rehearsal){
+      this.tell(l('彩排结束。建好五处设施后，回来选择节目并开幕。','Rehearsal complete. Build five sites, then return to choose a programme and open the festival.'));
+      this.commit();return;
+    }
+    if(p==='fair')this.h.react();
+    this.tell((first?l('委托完成 · ','Invitation fulfilled · ')+title(p):
+      [l('街坊们围着展品听你讲远行的故事。','Neighbours gather to hear your stories.'),l('小客人说，明天还想尝一口！','A guest wants another taste tomorrow!'),l('找到宝物了！','Treasure found!'),l('风把歌声送到了远处。','Your song travels on the breeze.'),l('小朋友指着天上的星星。','A child points up at the stars.'),l('全港同乐！','The port celebrates!')][projects.indexOf(p)]+' '+v)+perkNote);
     this.commit();
   }
   private stopHunt(){this.hunt=undefined;this.h.lead();this.dirty=true}
@@ -295,6 +398,10 @@ export class JourneyDirector{
     if(this.hunt)a.push(goal('treasure',l('跟随伙伴寻找金光','Follow the glow')+' '+(this.cache+1)+'/3',l('靠近后点寻找或按 F。','Tap Search or press F.'),this.hunt));
     if(this.wind)a.push(goal('wind',wind(j.steps),[l('临水亭的风铃少了一片。到亭前互动。','A chime is missing. Interact at the pavilion.'),l('靠近光环按空格或跳跃。','Press Space or Jump near the ring.'),l('连跳两次，再按一次跳跃。落地可重试。','Double jump, then jump again to glide. Retry after landing.'),l('走到光点，按 F 或点拾取。','Press F or tap at the glow.'),l('按 F 或互动，亲手修复远行亭。','Press F or tap to restore the pavilion.')][j.steps]));
     const local=activities(this.s,j,this.localMarkers(),this.actor,this.h.s.yaw);
+    const tip=local.find((v,index)=>!v.g.done&&v.key!=='gate'&&v.distance>3&&v.distance<22&&
+      !j.choices['learn/pass/near/'+v.key]?.value&&local.findIndex(first=>first.key===v.key)===index);
+    this.nearby=tip?{nearby:tip.g.id,key:'near/'+tip.key,project:tip.g.project,
+      headline:l('附近 · ','Nearby · ')+tip.g.text,label:l('带我去','Take me there'),action:false}:undefined;
     const used=new Set<string>();
     for(const v of local){
       if(v.key==='gate'||used.has(v.key)&&v.g.id!==this.pin)continue;
@@ -307,7 +414,10 @@ export class JourneyDirector{
   }
   private refresh(){
     const h=this.h,j=this.j,r=this.region,s=this.s;
+    document.body.toggleAttribute('data-journey-quiet',!!j.choices['learn/quiet']?.value);
     const next=discovery(s,j);
+    const recent=projects.find(p=>p!=='fair'&&next[p].length>this.out[p].length);
+    if(recent)this.feedback.discover(j,recent);
     this.events.update(r,this.out,next);
     this.out=next;
     if(r==='home')this.locateSites();
@@ -473,7 +583,14 @@ export class JourneyDirector{
       this.world.frame(t,h.available()?dt:0,s.position,this.j,this.guiding,pet,this.hunt?caches[this.cache]:this.intro.guideTarget);
       if(this.guiding&&!this.prevGround&&s.grounded&&[1,2].includes(this.j.steps))this.failed++;
       this.prevGround=s.grounded;
-      if(this.hunt&&Math.hypot(s.position[0]-8,s.position[2]-17)>24)this.stopHunt();
+      if(this.hunt){
+        // The garden is outside the plaza. Allow the approach to the first glow as well.
+        const start=pads[this.hunt],end=caches[this.cache];
+        const x=end[0]-start[0],z=end[2]-start[2];
+        const u=Math.max(0,Math.min(1,((s.position[0]-start[0])*x+(s.position[2]-start[2])*z)/(x*x+z*z||1)));
+        const inApproach=!this.cache&&Math.hypot(s.position[0]-start[0]-u*x,s.position[2]-start[2]-u*z)<14;
+        if(!inApproach&&Math.hypot(s.position[0]-8,s.position[2]-17)>24)this.stopHunt();
+      }
       if(this.guiding&&h.available()&&!s.grounded){
         const n=this.j.steps;
         if((n===1||n===2&&s.umbrellaOpen)&&dist(s.position,path[n])<1.75&&s.position[1]>.28)this.advance();
@@ -482,6 +599,7 @@ export class JourneyDirector{
     this.timer-=dt;this.elapsed+=dt;
     if(!this.dirty&&this.timer>0)return;
     this.timer=.26;
+    this.feedback.flush(h.available()&&!h.busy());
     const j=this.j;
     this.zone=home?zoneAt(s.position[0],s.position[2]):'';
     if(h.available()){

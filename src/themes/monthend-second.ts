@@ -1,7 +1,7 @@
 /** Mechanical and optical exhibits are original miniatures, including the photographic observation cabinet. */
 import * as T from 'three';
 import {floor,paint,label,rod,ring,batch,wood,jade,brass,cream,red,iron} from './december-chapters';
-import {grain,starwall,peaked} from './winter-chapters';
+import {grain,peaked} from './winter-chapters';
 import {tiles,ripples,ease,folded,skyline} from './midwinter-chapters';
 import {boatHull,arc,globe} from './yearend-chapters';
 import {type Exhibit,ink,props,backdrop,table,spool,pairCards,sheet,frame,register,penn} from './monthend-chapters';
@@ -35,7 +35,7 @@ export const layers:Exhibit=(b,st)=>{
  plateMoon.visible=!!(s.mask&1);plateEarth.visible=!!(s.mask&2);final.visible=s.end>=0;final.position.set(0,.56+ease(s.end)*.83,.97-ease(s.end)*.99);};
 };
 export const mirrors:Exhibit=(b,st)=>{
- floor(b,tiles(st,'#718285','#61777d'));starwall(b,st,'#27374b');const groups=[-1,0,1].map(k=>b.group());const panelGeom=new T.CylinderGeometry(.38,.38,.09,6);
+ floor(b,tiles(st,'#718285','#61777d'));const groups=[-1,0,1].map(k=>b.group());const panelGeom=new T.CylinderGeometry(.38,.38,.09,6);
  const cells:number[][]=[];for(let row=0;row<5;row++){const n=5-Math.abs(row-2);for(let j=0;j<n;j++){
   if(row!==2||j!==2)cells.push([(j-(n-1)/2)*.686,(row-2)*.582]);}}
  for(const [x,y] of cells){const i=x<-.49?0:x>.49?2:1;const m=b.part(panelGeom,i===1?'#d1ac61':i?'#dcb76d':'#c69e5b',x,1.95+y,-2.61,1,1,1,groups[i]);m.rotation.x=Math.PI/2;}
@@ -135,7 +135,7 @@ export const lattice:Exhibit=(b,st)=>{
  return(s,t)=>{view.scale.setScalar(s.end>=0?1.05+.56*ease(s.end):1);route.forEach((m,i)=>{m.scale.y=.041+((s.chosen===i||s.count>i)?.048:0);});grid.rotation.y=.23+.31*ease(s.end);};
 };
 export const galaxy:Exhibit=(b,st)=>{
- floor(b,grain(st,'#897f70'));starwall(b,st,'#26374a');
+ floor(b,grain(st,'#897f70'));
  const fore=props(b,[-.26,1.83,-2.43],g=>{
    frame(b,g,2.51,1.78,'#bb965d');
    const glass=st.toon('#39576a',{transparent:true,opacity:.24});glass.depthWrite=false;
@@ -176,8 +176,29 @@ export const galaxy:Exhibit=(b,st)=>{
  cursors.forEach((m,i)=>{const f=s.rulers[i];m.position.set(i?1.93:-1.93+(f-.5)*1.15,.24,i?-.55-(f-.5)*1.27:-.55);});};
 };
 export const countdown:Exhibit=(b,st)=>{
- floor(b,tiles(st,'#899193','#757e81'));starwall(b,st,'#2f3e51');
- for(const k of [-1,1])for(let j=0;j<3;j++){const x=k*(1.8+j*1.12),h=1.08+(j%2)*.67;b.box('#777d78',x,h*.5,-3.77,.94,h,.71);
+ floor(b,tiles(st,'#637089','#455068'));
+ // Cable lights and the braced clock face frame the moving ball.
+ const lamp=new T.MeshBasicMaterial({color:'#ffdb78'});
+ for(const k of [-1,1]){
+   let last=[0,3.54,-3.54];
+   for(let j=1;j<=12;j++){
+     const q=[k*j*.41,3.54-.61*Math.sin(j*Math.PI/12),-3.54+j*.072];
+     rod(b,iron,last,q,.019);last=q;b.part(new T.SphereGeometry(1,10,8),lamp,q[0],q[1]-.089,q[2],.055,.082,.055);
+   }
+   rod(b,iron,[k*.51,0,-2.72],[k*.16,3.88,-2.72],.076);
+   rod(b,brass,[k*.78,.02,-2.72],[k*.43,1.11,-2.72],.063);
+ }
+ const face=paint(st,'#ffe0a0',g=>{
+   g.translate(384,192);g.scale(2,1);g.fillStyle='#40344a';
+   for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.fillRect(-5,-180,10,32);}
+   g.fillRect(-6,-135,12,142);g.rotate(-.39);g.fillRect(-10,-99,20,105);
+ });
+ b.cylinder(iron,0,3.98,-2.68,.57,.57,.13).rotation.x=Math.PI/2;
+ b.part(new T.CircleGeometry(.57,48),face,0,3.98,-2.59,1,1,1);
+ ring(b,brass,0,3.98,-2.57,.59,.048,b.fixed,false);
+ for(const k of [-1,1])for(let j=0;j<3;j++){const x=k*(1.8+j*1.12),h=1.08+(j%2)*.67;b.box('#48425a',x,h*.5,-3.77,.94,h,.71);
+ b.box('#292d45',x,h+.06,-3.77,1.02,.12,.82);
+ for(let w=0;w<3;w++)b.box(lamp,x-.26+w*.25,h*.28,-3.38,.11,.17,.05);
  for(let w=0;w<3;w++)b.box('#b9a782',x-.26+w*.25,h*.64,-3.38,.11,.19,.05);}
  const tower=props(b,[0,0,-2.45],g=>{b.box(iron,0,.32,0,1.08,.64,.78,g);for(const k of [-1,1])rod(b,iron,[k*.33,.55,0],[k*.18,3.25,0],.067,g);
  for(let j=0;j<5;j++)rod(b,brass,[-.29,.63+j*.43,0],[.27,1.07+j*.43,0],.031,g);});

@@ -389,13 +389,11 @@ addPhrases({
   '导航至发射台': 'Guide me to the launch pad',
   '拖动浏览，＋／− 缩放，定位回到当前位置。选星后前往摘星发射台，按 F 登船。落地后选择标记追踪，虚线表示球面方向，遇障碍需绕行。再次按 F1 返回。': 'Drag to look around. ＋/− zooms, and Locate returns to where you are. After you choose a star, go to the launch pad and press F to board. After landing, choose a mark to track. The dashed line is the direction on the sphere, and you walk around obstacles. Press F1 again to return.',
   '钓鱼': 'Fishing',
-  '对练': 'Sparring',
   '采集': 'Gather',
   '生物': 'Creatures',
   '星芽号': 'Starbud',
   '岸边钓台': 'Shore fishing spot',
   '起步农田': 'Starter field',
-  '星光对练场': 'Starlight sparring yard',
   '未知采集物': 'Unknown find',
   '未知生物': 'Unknown creature',
 });

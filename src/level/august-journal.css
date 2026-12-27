@@ -1,0 +1,41 @@
+/* Hand-cut tabs and a teal cloth margin, using the harbour's paper stock. */
+body.august-journal{--jan-teal:#14675e;--jan-red:#aa422b}
+body.august-journal .jan-chapter aside{border-left:5px solid var(--jan-teal);max-width:min(400px,calc(100% - 28px))}
+body.august-journal main .dec-point.lit b{background:#ffe091;color:#462913;border-color:#864514;box-shadow:0 0 0 2px #975831,0 0 0 4px #fff2cd}
+body.august-journal .jan-chapter footer button{min-height:43px;font-weight:800;color:var(--jan-ink);background:var(--journal-sheet);border:var(--journal-rule);box-shadow:var(--journal-lift)}
+body.august-journal .jan-chapter footer button:not([data-keyq]),body.august-journal #jan-defense button.opportunity,body.august-journal #match-lab button[data-match-keep]{color:#fff9dc;background:#16685d;border:2px solid #e9c77f}
+body.august-journal .jan-chapter header{gap:9px}
+body.august-journal .jan-chapter header>div{margin-right:auto}
+body.august-journal #match-lab .ml-cell[data-demo]:before{z-index:6;min-width:18px;font-size:15px;text-align:center;line-height:18px}
+body.august-journal #jan-defense .jd-tools{flex-wrap:wrap}
+body.august-journal #jan-defense .jd-tools button:disabled{opacity:.61}
+body.august-journal .august-street{position:fixed;z-index:9;left:16px;top:212px;display:grid;gap:6px;max-width:min(318px,82vw);font:700 15px/1.5 var(--journal-title);background:var(--journal-sheet);color:#332513;padding:10px;border:var(--journal-rule);box-shadow:var(--journal-lift);border-radius:8px}
+body.august-journal .august-street button{color:#fff4db;background:#176456;border:none;border-radius:6px;min-height:39px;padding:5px 13px;font:inherit;cursor:pointer}
+body.august-journal .august-street[hidden]{display:none}
+@media(max-width:690px),(max-height:520px){
+ body.august-journal .jan-chapter header{gap:4px}
+ body.august-journal .jan-chapter header>div:first-child{max-width:58vw;padding:7px 10px 9px 26px}
+ body.august-journal .jan-chapter header small{font-size:10px;letter-spacing:0}
+ body.august-journal .jan-chapter header h1{font-size:15px}
+ body.august-journal .jan-chapter aside{padding:6px 10px;bottom:61px;font-size:13px}
+ body.august-journal .jan-chapter header button{white-space:nowrap;padding:7px 8px;font-size:13px}
+ body.august-journal .august-street{font-size:12px;left:8px;top:158px;padding:6px;max-width:230px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body.august-journal .jan-chapter aside{bottom:10px;left:9px;max-width:42vw}
+ body.august-journal .jan-chapter footer{left:auto;right:9px;bottom:10px}
+ body.august-journal #jan-defense .jd-panel{padding:5px 8px}
+ body.august-journal #jan-defense .jd-panel p{display:none}
+ body.august-journal #jan-defense .jd-panel button{min-height:30px;padding:3px 7px}
+ body.august-journal .august-street{top:auto;bottom:12px;left:28vw}
+}
+
+body.august-journal>.gate-help-launch{position:fixed;top:72px;right:20px;z-index:32;padding:7px 13px;color:var(--journal-ink);background:var(--journal-sheet);border:var(--journal-rule);font:700 15px var(--journal-title);border-radius:6px}
+body.august-journal .august-street{left:84px}
+@media(max-width:600px){
+ body.august-journal>.gate-help-launch{right:9px;top:61px;font-size:13px}
+ body.august-journal .august-street{left:68px;top:173px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body.august-journal .august-street{left:25vw;top:auto}
+}

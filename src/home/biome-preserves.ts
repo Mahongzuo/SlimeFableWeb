@@ -1,4 +1,7 @@
-import {playWildlife} from '../audio/fairy';
+import {nearby} from '../audio/close-wildlife';
+import {activeAnimal} from './ecology/seasons';
+import {riverStone} from './island-art';
+import {preserveStoneBoxes} from './stone-contact';
 import {prepareStream} from './render/stream-warmup';
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -11,7 +14,7 @@ import {travelPose} from './ranch-models';
 import {animalWaterHeight,waterBirdAnchor} from './preserve-water';
 import {disturbAnimalWater} from './water-waves';
 import {valleyWater} from '../zones/lake-water';
-import {trackCanvasText} from '../i18n/canvas-text';
+import {waymarkFrame,waymarkLeg,waymarkTexture} from '../zones/wayfinding';
 import {signPostFoot} from '../zones/kit';
 import {climateMaterial} from './climate-material';
 import {detailAt,detailMaterial,PreserveImpostors,WildlifeLod,type Impostor,type PlantPose} from './foliage/preserve-lod';
@@ -33,6 +36,15 @@ import type {FluidVolume,GroundSurface} from '../slime/world';
 
 export const plantChoices=[['nature-fern','林下蕨'],['nature-bamboo','青竹'],['nature-wisteria','紫藤']] as const;
 const canopy=new Set(['redwood-tree','nature-bamboo','nature-willow']);
+function plotStones(r:PreserveRect,plot:{x:number;z:number}){
+  const pose=new T.Object3D();
+  return Array.from({length:24},(_,i)=>{
+    const a=i*Math.PI/12,x=plot.x+4.65*Math.cos(a),z=plot.z+3.65*Math.sin(a);
+    pose.position.set(x,preserveHeight(r,x,z)+.055,z);
+    pose.scale.set(1.25,.6,.76);pose.rotation.y=a;pose.updateMatrix();
+    return pose.matrix.clone();
+  });
+}
 type GrovePlan={asset:string;poses:PlantPose[];sprites?:Impostor[]};
 type GroveUpdate=(camera:T.Vector3,dt:number,view:T.Frustum,level:number|null,turned:boolean)=>void;
 interface GroveStreaming {builds:(()=>void)[];updates:GroveUpdate[];materials:Set<T.Material>}
@@ -168,7 +180,6 @@ const plantPalettes:Record<string,[string,number,number][]> = {
  alpine:[['redwood-tree',11,8],['tidal-rocks',16,1.75],['meadow-patch',42,.32]],
 };
 export class BiomePreserves {
- private nextVoice=4;
  readonly boxes:Box[]=[];
  readonly fluids:FluidVolume[]=[];
  readonly root=new T.Group();surfaces:GroundSurface[]=[];rects:PreserveRect[]=[];
@@ -232,6 +243,13 @@ export class BiomePreserves {
      }else if(biome){
        this.fields.push(this.ctx.grassField.addPreserve(r,this.root));
        this.planGroves(r,silhouettes);
+       for(const plot of this.plots().filter(p=>p.r===r)){
+         for(const matrix of plotStones(r,plot)){
+           const e=matrix.elements,x=e[12],y=e[13],z=e[14];
+           this.boxes.push({name:'plot-stone',min:[x-.30,y-.14,z-.18],max:[x+.30,y+.15,z+.18],
+             yaw:Math.atan2(-e[2],e[0]),camera:false,climbable:false});
+         }
+       }
        this.herd(r,layout.find(zone=>zone.id===r.biome)!.animals,silhouettes);
      }
      const w=r.maxX-r.minX,d=r.maxZ-r.minZ,n=Math.ceil(w/.70),m=Math.ceil(d/.70);
@@ -285,6 +303,16 @@ export class BiomePreserves {
    retirePlants(this.plantsRoot);this.plantsRoot=new T.Group();this.root.add(this.plantsRoot);
    for(const p of cottageData(this.life).plants){const r=this.rects.find(r=>p.x>r.minX&&p.x<r.maxX&&p.z>r.minZ&&p.z<r.maxZ);if(r)void grove(this.plantsRoot,p.asset,[{x:p.x,z:p.z,height:p.asset==='nature-fern'?.8:3.2,y:preserveHeight(r,p.x,p.z),yaw:p.x}]);}
  }
+ private blocksTrail(r:PreserveRect,b:Box){
+   const c=Math.cos(b.yaw??0),s=Math.sin(b.yaw??0);
+   const w=b.max[0]-b.min[0],d=b.max[2]-b.min[2],nx=Math.ceil(w/.5),nz=Math.ceil(d/.5);
+   for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){
+     const dx=(i/nx-.5)*w,dz=(j/nz-.5)*d;
+     const x=b.min[0]+w*.5+c*dx+s*dz,z=b.min[2]+d*.5+c*dz-s*dx;
+     if(pathEdge(r,x,z)<.25||this.plotSites.some(p=>p.r===r&&Math.abs(x-p.x)<4.8&&Math.abs(z-p.z)<3.6))return true;
+   }
+   return false;
+ }
  private planGroves(r:PreserveRect,silhouettes:Impostor[]){
    const plans:GrovePlan[]=[],cx=(r.minX+r.maxX)/2,cz=(r.minZ+r.maxZ)/2;
    for(const [asset,count,height] of plantPalettes[r.biome]){
@@ -299,6 +327,13 @@ export class BiomePreserves {
        if(asset==='nature-willow'&&poses.some(p=>Math.hypot(p.x-x,p.z-z)<6))continue;
        if(asset==='redwood-tree'&&poses.some(p=>Math.hypot(p.x-x,p.z-z)<3.7))continue;
        const plant={x,z,y:asset==='waterside-lily'?.182:y,height:height*rand.range(.76,1.26),yaw:rand.range(0,Math.PI*2)};
+       if(asset==='tidal-rocks'||asset==='waterside-shore-stones'){
+         const stones=preserveStoneBoxes(asset,plant);
+         // A tall reef can span several metres despite its centre being off the trail.
+         // Reject the whole pose before publishing either the mesh or its collision.
+         if(stones.some(b=>this.blocksTrail(r,b)))continue;
+         this.boxes.push(...stones);
+       }
        poses.push(plant);
        if(sprites){const magic={height:plant.height,burn:0,frost:0,broken:false};
          Object.assign(plant,{magic});this.ctx.magicGroves.push(plant);
@@ -317,17 +352,15 @@ export class BiomePreserves {
      const bark=homeSurfaceMaterial('bark',0x896a4e);
      const cap=homeSurfaceMaterial('timber',0xac926a);
      for(const [dx,dz,angle] of [[-8,7,.66],[8,-5,1.4],[-11,-3,-.24]]){
-       const log=new T.Mesh(new T.CylinderGeometry(.34,.46,4.8,12),[bark,cap,cap]);
+       const log=new T.Mesh(new T.CylinderGeometry(.34,.46,4.8,22),[bark,cap,cap]);
        log.rotation.set(0,angle,1.54,'YXZ');log.position.set(cx+dx,preserveHeight(r,cx+dx,cz+dz)+.31,cz+dz);group.add(log);
        void grove(group,'moss-patch',[{x:cx+dx,z:cz+dz,y:log.position.y+.27,height:.21,yaw:angle}]);
      }
    }
    const plots=this.plots().filter(p=>p.r.biome===r.biome);
    for(const plot of plots){
-     const stones=new T.InstancedMesh(new T.DodecahedronGeometry(.24),homeSurfaceMaterial('stone',0x9a9d88),24);
-     const pebble=new T.Object3D();
-     for(let i=0;i<24;i++){const a=i*Math.PI/12,x=plot.x+4.65*Math.cos(a),z=plot.z+3.65*Math.sin(a);
-       pebble.position.set(x,preserveHeight(r,x,z)+.055,z);pebble.scale.set(1.25,.6,.76);pebble.rotation.y=a;pebble.updateMatrix();stones.setMatrixAt(i,pebble.matrix);}
+     const stones=new T.InstancedMesh(riverStone(2,true).scale(.24,.24,.24),homeSurfaceMaterial('stone',0x9a9d88,{vertexColors:true,mapping:'box'}),24);
+     plotStones(r,plot).forEach((matrix,i)=>stones.setMatrixAt(i,matrix));
      group.add(stones);
      this.sign(group,r,plot.name,plot.x-2.8,plot.z-2.9);
    }
@@ -349,18 +382,14 @@ export class BiomePreserves {
  private sign(group:T.Group,r:PreserveRect,label:string,x:number,z:number){
    const ground = (px:number,pz:number) => preserveHeight(r,px,pz);
    const y = ground(x,z), top = y + .88;
-   const foot = signPostFoot(ground,x,z,0,.045,.055);
-   const c=document.createElement('canvas');c.width=384;c.height=94;const g=c.getContext('2d')!;
-   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
-   const stopTracking=trackCanvasText(t, label, shown => {
-     g.clearRect(0,0,384,94);g.fillStyle='#546b58';g.fillRect(0,0,384,94);g.strokeStyle='#d3bd89';g.lineWidth=3;g.strokeRect(6,6,372,82);
-     g.font='36px SimSun,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff2d5';g.fillText(shown,192,47);
-   });
-   t.addEventListener('dispose',stopTracking);
+   const foot = signPostFoot(ground,x,z,0,.083,.083);
+   const key=r.biome==='marsh'?'river':r.biome==='alpine'?'lake':'grove';
+   const t=waymarkTexture(T,label,'',key,true);
    const timber=homeSurfaceMaterial('timber',0x896948),lettering=new T.MeshBasicMaterial({map:t});
-   const post=new T.Mesh(new T.BoxGeometry(.09,top-foot,.11),timber);
+   const post=waymarkLeg(T,top-foot,.052,key);
    post.position.set(x,(top+foot)/2,z);post.name='preserve-sign-support';
    const panel=new T.Mesh(new T.BoxGeometry(1.58,.39,.15),[timber,timber,timber,timber,lettering,lettering]);
+   panel.add(waymarkFrame(T,1.58,.39,.15,key,'habitat'));
    panel.position.set(x,y+1.04,z);panel.name='preserve-sign-panel';group.add(post,panel);
  }
  private unload(id:string){
@@ -374,6 +403,8 @@ export class BiomePreserves {
    this.time+=dt;breeze.value=this.time;wind.value=this.ctx.weather.wind;
    const cam:T.Vector3=this.ctx.camera.position;
    for(const a of this.wildlife){const r=a.r;
+     a.model.group.visible=activeAnimal(a.id);
+     if(!a.model.group.visible){a.model.sprite.weight=0;a.motes.points.visible=false;continue;}
      const d=Math.hypot(pos[0]-a.x,pos[2]-a.z);
      const yaw=a.model.group.rotation.y;
      const heading=d<=3?Math.atan2(pos[0]-a.x,pos[2]-a.z):Math.atan2(2.8*Math.cos(a.phase),-1.65*Math.sin(a.phase));
@@ -383,12 +414,9 @@ export class BiomePreserves {
      if(d>3){a.x=a.baseX+Math.sin(q)*2.8;a.z=a.baseZ+Math.cos(q)*1.65;}
      const fly=a.flying && Math.sin(q)>.28 && d>6;
      const sprite=a.model.sprite,water=animalWaterHeight(r,sprite.asset,a.x,a.z,sprite.height,this.time+q);
-     if(this.time>this.nextVoice&&d<28&&Math.hypot(cam.x-a.x,cam.z-a.z)<36){
-       playWildlife(fly||water.swim?'wings':a.flying?'bird':'rustle',.52*(1-d/32));
-       this.nextVoice=this.time+7+Math.random()*9;
-     }
      a.model.group.position.set(a.x,water.y+(fly?3*(Math.sin(q)-.28):0),a.z);
      a.model.group.rotation.y=facing;
+     nearby(a.id,a.model.group.position,pos,this.ctx.camera,water.swim);
      sprite.x=a.x;sprite.z=a.z;sprite.y=a.model.group.position.y;sprite.yaw=a.model.group.rotation.y;
      const viewDistance=Math.hypot(cam.x-a.x,cam.z-a.z);
      if(water.wet && !fly && viewDistance<40 && (d>3 || water.swim)){
@@ -406,7 +434,8 @@ export class BiomePreserves {
    }
  }
  spots():Interactable[]{
-   return this.wildlife.map(a=>({id:a.key,position:[a.x,a.model.group.position.y,a.z],radius:3,prompt:()=>({title:RANCH_SPECIES_MAP[a.id].name,sub:'赠送'+ITEMS[RANCH_SPECIES_MAP[a.id].favoriteItem].name+'结识'}),act:()=>{
+   return this.wildlife.filter(a=>activeAnimal(a.id)).map(a=>({id:a.key,position:[a.x,a.model.group.position.y,a.z],radius:3,prompt:()=>({title:RANCH_SPECIES_MAP[a.id].name,sub:'赠送'+ITEMS[RANCH_SPECIES_MAP[a.id].favoriteItem].name+'结识'}),act:()=>{
+     if(!activeAnimal(a.id))return;
      const result=interactWildEncounter(this.life,a.key,a.id);this.toast(result.message);
      if(result.tamed){a.model.dispose();a.motes.dispose();this.wildlife.splice(this.wildlife.indexOf(a),1);this.save();}
    }}));

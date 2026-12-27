@@ -1,0 +1,6 @@
+SlimeFable Web / close-range wildlife and slime movement
+Original generated sound effects made with OpenAI Sound. Edited, layered and mastered for the game.
+The animal voices and movement textures are stylised sound design, not field recordings.
+adhesion.ogg: looping gel roll and surface adhesion
+release.ogg: three short suction releases
+wildlife.ogg: short calls and foley indexed by src/audio/close-clips.json

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {Stage} from './stage';
 import {levels} from '../../content/levels/registry';
 import type {LanderSpec} from '../../content/levels/types';
+import {archiveKey} from './archive-guide';
+import {bindHelpHint,readingHelp} from './help-state';
 import {LANDER_SHOTS, generateLander, validateLander, inSunlight, batteryAfter, landingBounce, batteryMedal} from '../templates/lander';
 import {spaceLook, buildLanderSpace} from '../themes/space';
 import {bakeRegion} from '../world/bake';
@@ -133,10 +135,14 @@ addEventListener('keydown', e => {
 ui.root.addEventListener('click', e => { if ((e.target as HTMLElement).closest('[data-act="pause"]')) pause(); }, true);
 addEventListener('blur', pause);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+bindHelpHint(()=>ui.root.querySelector('.quest')?.textContent??'');
+archiveKey(ui.root,'互动','Interact',()=>{if(state==='play')interact=true});
+archiveKey(ui.root,'缓冲','Cushion',()=>slime.keys.add('KeyC'),()=>slime.keys.delete('KeyC'));
 const timer = new THREE.Clock();
 /** Optional dt is for deterministic QA, never a teleport or completion shortcut. */
 function step(forcedDt?: number) {
   const dt = Math.max(0, Math.min(typeof forcedDt === 'number' ? forcedDt : timer.getDelta(), .05));
+  if(readingHelp())return;
   simulation += dt;
   if (state === 'play' && slime.mode !== 'play') pause();
   if (state === 'play') {

@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {MagicEnvironment,splitSolid} from '../src/magic/environment';
+import {stoneBoxes} from '../src/home/stone-contact';
 import {createWorld,floorKey,pitOffset} from '../src/slime/world';
 
 function fixture(custom:Record<string,unknown>={}){
@@ -9,7 +10,8 @@ function fixture(custom:Record<string,unknown>={}){
  const ctx={scene:new T.Scene(),camera:new T.PerspectiveCamera(),grassField:{groundAt:()=>0,magicCover:(x:number)=>x<7?1:0},...custom};
  const rocks=new T.InstancedMesh(new T.DodecahedronGeometry(.7),new T.MeshStandardMaterial(),2);rocks.name='wild-loose-rocks';
  for(let i=0;i<2;i++)rocks.setMatrixAt(i,new T.Matrix4().makeTranslation(2+2*i,.4,0));ctx.scene.add(rocks);
- const env=new MagicEnvironment({world,ctx,worker:{postMessage(){}},syncBox(){}} as never);
+ world.boxes.push(...stoneBoxes(rocks,'wild-loose-rock'));world.refreshBoxes();
+ const env=new MagicEnvironment({world,ctx,worker:{postMessage(){}},syncBox(){world.refreshBoxes();}} as never);
  return {env,world};
 }
 test('wild magic burns, extinguishes, regrows and restores real floor and ice on rewind',()=>{
@@ -25,10 +27,13 @@ test('wild magic burns, extinguishes, regrows and restores real floor and ice on
  env.dispose();
 });
 test('stroke bounds gate solid clipping and debris rewinds',()=>{
- const {env}=fixture(),p=new T.Vector3(2,.4,0),plane=new T.Plane(new T.Vector3(0,0,1),0);
+ const {env,world}=fixture(),p=new T.Vector3(2,.4,0),plane=new T.Plane(new T.Vector3(0,0,1),0);
+ const top=world.support(2,0,Infinity,true);assert.ok(top!>.9);
  env.cut(plane,p,12,()=>false);assert.equal(env.inspect(2,0).shards,0);
  env.cut(plane,p,12,center=>center.x<3);assert.equal(env.inspect(2,0).shards,2);
- env.update(.11);env.rewind(.11);assert.equal(env.inspect(2,0).shards,0);assert.equal(env.targets()[0].broken,false);env.dispose();
+ assert.equal(world.support(2,0,Infinity,true),0);assert.equal(world.support(4,0,Infinity,true),top);
+ env.update(.11);env.rewind(.11);assert.equal(env.inspect(2,0).shards,0);assert.equal(env.targets()[0].broken,false);
+ assert.equal(world.support(2,0,Infinity,true),top);env.dispose();
  const halves=splitSolid(new T.BoxGeometry(),new T.Matrix4(),plane);
  for(const [i,g] of halves.entries()){const b=g.boundingBox!;assert.equal(i===0?b.min.z:b.max.z,0);}
 });

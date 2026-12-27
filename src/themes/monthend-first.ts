@@ -8,6 +8,22 @@ import {type Exhibit,ink,props,backdrop,table,spool,pairCards,sheet,frame,regist
 export const rubbing:Exhibit=(b,st)=>{
  floor(b,tiles(st,'#b4a38a','#958d77'));backdrop(b,'#bca586','#aa886a');for(const k of [-1,1]){b.box('#885c46',k*2.88,1.28,-2.91,.26,2.56,.48);}
  for(let j=0;j<16;j++)rod(b,j%2?'#55695e':'#68796b',[-3.31+j*.44,2.8,-3.32],[-3.31+j*.44,2.54,-2.43],.22);
+ for(const k of [-1,1]){
+   const x=k*2.37;
+   rod(b,brass,[x,2.48,-2.48],[x,2.03,-2.48],.021);
+   b.oval('#c93521',x,1.87,-2.48,.246,.324,.246);
+   for(const y of [1.58,2.16])b.cylinder(brass,x,y,-2.48,.146,.146,.086);
+   for(let j=-1;j<=1;j++)rod(b,'#bb462a',[x+j*.04,1.56,-2.48],[x+j*.06,1.21,-2.47],.022);
+   const glow=st.glow('#ff8b40',1.25,.51);glow.position.set(x,1.88,-2.24);b.root.add(glow);
+   for(let j=0;j<3;j++){
+     const u=k*(3.28+.32*j),v=1.69+.46*j;
+     rod(b,'#46695a',[u,0,-2.68],[u,v,-2.68],.058);
+     for(let n=0;n<4;n++){
+       const sign=n%2?-1:1;
+       b.oval(j%2?'#869647':'#487248',u+sign*.19,v-n*.27,-2.62,.27,.054,.086).rotation.z=sign*.48;
+     }
+   }
+ }
  b.box(ink(st,'cloud','#8d8d79','#646f63'),0,1.30,-2.75,3.98,1.89,.28);
  const panels=[-1,1].map(k=>b.box(ink(st,'cloud','#e5d8b4','#636957'),k*.70,1.28,-2.52,1.37,1.16,.045,b.root));
  const cover=props(b,[1.80,.09,1.22],g=>{b.box(jade,0,0,0,1.47,.12,.85,g);b.box(cream,0,.083,0,1.36,.044,.75,g);});
@@ -146,8 +162,26 @@ export const studio:Exhibit=(b,st)=>{
  return(s,t)=>{record.rotation.y=s.pin?t*1.53:0;strips.forEach((m,i)=>m.visible=!!(s.mask&(1<<i)));mic.rotation.z=s.end>=0?.033*Math.sin(s.end*13):0;};
 };
 export const station:Exhibit=(b,st)=>{
- floor(b,ripples(st,'#c6d2cb','#abbdb9'));for(let i=0;i<7;i++)peaked(b,i%2?'#afc1bd':'#cbd7ce',-5.67+i*1.88,.63,-4.45,2.98,1.47+(i%3)*.27,.43);
- for(const k of [-1,1]){const x=k*2.58;b.box('#9b7056',x,.58,-2.76,1.29,1.16,.91);b.box('#b1b5a4',x,1.22,-2.76,1.53,.15,1.0);b.box('#566c70',x,.68,-2.27,.61,.47,.05);}
+ floor(b,ripples(st,'#d6e6ec','#acccdb'));
+ const amber=new T.MeshBasicMaterial({color:'#ffcf78'});
+ for(const k of [-1,1]){
+   const x=k*2.72;
+   b.box('#bd4f30',x,.58,-2.76,1.52,1.16,1.03);
+   for(const side of [-1,1]){
+     const roof=b.box('#e5f4ff',x+side*.46,1.32,-2.76,.995,.153,1.28);
+     roof.rotation.z=-side*.36;
+     b.box('#31475a',x+side*.69,.59,-2.22,.077,1.17,.084);
+     b.box('#233950',x+side*.31,.71,-2.21,.49,.48,.08);
+     for(const a of [-1,1])b.box(amber,x+side*.31+a*.103,.71,-2.155,.17,.37,.03);
+   }
+   b.box('#8e392a',x,1.23,-2.76,1.07,.16,1.02);
+   b.box('#38495d',x+k*.48,1.57,-2.97,.17,.87,.19);
+   b.box('#dceaf0',x+k*.48,2.03,-2.97,.26,.08,.25);
+   rod(b,iron,[k*3.84,0,-1.81],[k*3.84,2.97,-1.81],.042);
+   for(let i=0;i<3;i++)b.box(iron,k*3.84,2.39+i*.22,-1.81,.53-i*.09,.04,.056);
+   b.part(new T.SphereGeometry(1,10,8),amber,k*3.84,3.01,-1.81,.066,.076,.066);
+   for(let j=0;j<5;j++)b.oval('#d4e7f5',k*(1.87+j*.4),.05,-2.14,.33,.14+j%2*.06,.29);
+ }
  const base=b.box('#a29780',0,.24,-1.78,2.73,.48,1.36,b.root);
  const block=props(b,[0,.79,-1.78],g=>{b.box('#c5baa0',0,0,0,1.94,.66,.99,g);b.box(label(st,'#bcac83','长 城 站',iron),0,.03,.53,1.32,.39,.04,g);});
  rod(b,wood,[-2.91,0,-.78],[-2.91,2.30,-.78],.048);const flag=props(b,[-2.91,2.18,-.78],g=>folded(b,'#b87958',[[0,0,0],[.91,-.05,0],[.76,-.29,.02],[0,-.21,0]],g));

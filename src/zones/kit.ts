@@ -1,7 +1,7 @@
-import {tx} from '../i18n/locale';
+import {waymarkFrame,waymarkLeg,waymarkTexture} from './wayfinding';
+import {districtInk} from './sign-paint';
 import {climateMaterial} from '../home/climate-material';
 import {homeSurfaceMaterial} from '../home/architecture-surfaces';
-import {SERIF, paperCard, tagTexture} from '../home/paper';
 import {createChunkedGrassISM} from '../home/foliage/grass-ism';
 import {createBroadleafTreesISM} from '../home/foliage/tree-ism';
 import {MeshBuilder, toGeometry} from '../home/procgen/mesh-builder';
@@ -34,31 +34,20 @@ export function signpost(z: ZoneContext, x: number, zz: number, yaw: number, tit
   const panelY = 1.75, panelHeight = .75, panelDepth = .16;
   const top = panelY - panelHeight / 2 + .045;
   const wood = homeSurfaceMaterial('timber', 0x9c7950);
-  for (const dx of [-.62, .62]) {
+  const key=districtInk(title), hanging=title==='种子铺'||title==='收购站';
+  for (const dx of hanging?[]:[-.62,.62]) {
     const px = x + dx * Math.cos(yaw), pz = zz - dx * Math.sin(yaw);
-    const foot = Math.min(g.position.y, signPostFoot(z.ground, px, pz, yaw, .08, .08)) - g.position.y;
-    const post = new T.Mesh(new T.CylinderGeometry(.060, .080, top - foot, 6), wood);
+    const foot = Math.min(g.position.y, signPostFoot(z.ground, px, pz, yaw, .12, .12)) - g.position.y;
+    const post = waymarkLeg(T,top-foot,.077,key);
     post.name = 'sign-support'; post.position.set(dx, (top + foot) / 2, 0);
     post.castShadow = true; g.add(post);
   }
-  function face(label:string) {
-    const tex=tagTexture(T,(c,w,h)=>{
-      paperCard(c,w,h);c.textAlign='center';c.textBaseline='middle';
-      function line(text:string,y:number,size:number,weight:number,ink:string) {
-        const shown=tx(text);
-        c.font=`${weight} ${size}px ${SERIF}`;
-        const fit=Math.min(1,(w-70)/Math.max(1,c.measureText(shown).width));
-        c.font=`${weight} ${Math.floor(size*fit)}px ${SERIF}`;
-        c.fillStyle=ink;c.fillText(shown,w/2,y);
-      }
-      line(label,sub?h*.43:h*.50,72,700,'#2f2a24');
-      if(sub)line(sub,h*.68,34,500,'#6b5f50');
-    });
-    return z.toon(0xffffff,{map:tex});
+  function face(reverse=false) {
+    return new T.MeshBasicMaterial({map:waymarkTexture(T,title,sub,key,false,reverse),toneMapped:false});
   }
-  const front=face(title);
-  const back=title.includes('→')?face('← '+title.replace('→','').trim()):front;
+  const front=face(),back=title.includes('→')?face(true):front;
   const board = new T.Mesh(new T.BoxGeometry(1.5, panelHeight, panelDepth), [wood, wood, wood, wood, front, back]);
+  board.add(waymarkFrame(T,1.5,panelHeight,panelDepth,key,hanging?'hanging':'road'));
   board.name = 'sign-panel'; board.position.y = panelY; board.castShadow = true; g.add(board); return g;
 }
 /**

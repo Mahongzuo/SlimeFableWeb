@@ -6,7 +6,7 @@ import { disposePieces, part } from './specimen';
 import { V } from './world';
 import { addItem, ensureHome, type RoutineActionKind } from '../life/state';
 import { ITEMS, RECIPES } from '../life/catalog';
-import { beijingDay } from '../life/clock';
+import { beijingDay, clockMinute } from '../life/clock';
 import { recordRoutineAction } from '../life/daily-routine';
 import { FishingSession, fishingBonuses, equippedLure } from '../life/fishing';
 import { harvestTree } from '../life/orchard';
@@ -21,7 +21,7 @@ import {
 } from '../life/ranch';
 import { buyRation } from '../life/companion-care';
 import { collectFishPond, stockFishPond, stepFishPond, fulfillPondWish } from '../life/fishpond';
-import { fighters, names } from '../home/forms/journal';
+import { L, tx } from '../i18n/locale';
 
 export class StationUI {
   d = document.createElement('dialog');
@@ -97,8 +97,10 @@ export class StationUI {
     }
     const a = document.createElement('p');
     a.className = 'station-help';
-    a.textContent =
-      '按 M 定位农田、钓台与对练场，靠近按 F 或点提示。种下后浇水，成熟再收。鱼咬钩时点提竿，按住收线、松开减压。按 V 打开素材库，选中田垄或建筑后点地面放置，地形自动整平。用选择编辑搬迁。关闭帮助会保留进度。';
+    a.textContent = tx(L(
+      '按 M 定位农田和钓台，靠近按 F 或点提示。种下后浇水，成熟再收。鱼咬钩时点提竿，按住收线、松开减压。按 V 打开素材库，选中田垄或建筑后点地面放置，地形自动整平。用选择编辑搬迁。关闭帮助会保留进度。',
+      'Use M to find the farm and fishing pier. Approach and press F or tap the prompt. Water crops after planting and harvest when ripe. When a fish bites, tap to hook it, hold to reel in and release to ease the tension. Press V to select a bed or building and tap the ground to place it. The ground levels automatically. Use Select to move it. Closing help keeps your progress.',
+    ));
     this.d.insertBefore(a, this.body);
   }
   done(msg: string, kind?: RoutineActionKind) {
@@ -118,15 +120,6 @@ export class StationUI {
       day = beijingDay(),
       el = f.t.slime.element;
     this.start(b.name);
-    if (b.kind === '对练') {
-      this.text('选择对手，再选择难度。三人开局可用，挑战提升对应幻形生命和伤害。首胜、强化和招式与凝露岛共享。');
-      for (const id of fighters)
-        this.button(names[id], () => {
-          this.close();
-          f.fight.invite(id);
-        });
-      return;
-    }
     if (b.kind === '钓鱼') {
       this.text('抛竿后等咬钩。按住收线，松开减压，保持张力在绿区。');
       this.button('抛竿', () => this.cast());
@@ -291,7 +284,7 @@ export class StationUI {
       s = (this.fish = new FishingSession(
         f.g.p.cluster === 2 ? 'reef' : 'lake',
         {
-          hour: new Date(Date.now() + 28800000).getUTCHours(),
+          hour: Math.floor(clockMinute() / 60),
           raining: false,
           historyDay: false,
           lure: equippedLure(l),

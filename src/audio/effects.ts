@@ -1,3 +1,4 @@
+import {voice} from './instruments';
 import {fairy,type FairyCue} from './fairy';
 import {accent,bodyHit,type Accent} from './journal';
 import {playElementSound,playFormSound,warmElementSounds,type FormSound} from './element-audio';
@@ -9,6 +10,8 @@ type Hit=[hz:number,end:number,seconds:number,level:number,delay?:number];
 type Rustle=[hz:number,seconds:number,level:number];
 interface Effect {hits?:Hit[]; rustle?:Rustle; gap:number}
 const cues={
+  millStream:{rustle:[1850,1.45,.048],gap:.34},
+  millAxle:{hits:[[182,128,.32,.021],[368,245,.19,.008,.05],[112,85,.13,.035,.26]],rustle:[610,.27,.026],gap:.55},
   jump:{gap:.09},land:{gap:.18},splash:{gap:.20},dodge:{gap:.16},shot:{gap:.08},
   updraft:{hits:[[240,540,.28,.09],[360,720,.24,.06,.05]],rustle:[1350,.36,.20],gap:.42},
   hull:{hits:[[118,86,.22,.12],[182,126,.16,.055,.05]],gap:3},
@@ -17,7 +20,12 @@ const cues={
   combatBreak:{hits:[[1850,480,.17,.16],[190,55,.24,.2]],rustle:[2450,.21,.30],gap:.065},
   combatCast:{gap:.065},combatHit:{gap:.065},combatHeavy:{gap:.09},combatReaction:{gap:.16},
   float:{hits:[[560,255,.09,.14]],rustle:[890,.09,.13],gap:.25},
+  nibble:{hits:[[680,420,.055,.15]],rustle:[1200,.05,.09],gap:.16},
   bite:{hits:[[580,510,.095,.23],[720,630,.13,.21,.15]],gap:.45},
+  perfectHook:{hits:[[523,659,.09,.17],[784,1046,.16,.18,.07]],gap:.28},
+  splashLeap:{hits:[[340,180,.13,.16],[620,310,.11,.13,.06]],rustle:[1680,.18,.22],gap:.35},
+  elementSkill:{hits:[[440,880,.16,.16],[660,990,.18,.14,.06]],rustle:[1950,.16,.13],gap:.35},
+  treasure:{hits:[[587,659,.10,.15],[784,880,.12,.16,.08],[1046,1174,.20,.15,.16]],gap:.4},
   reel:{hits:[[320,205,.041,.065],[360,235,.043,.052,.085]],gap:.43},
   caught:{hits:[[396,406,.14,.16],[510,525,.16,.15,.10],[640,655,.22,.14,.20]],gap:.8},
   football:{hits:[[150,62,.12,.24]],rustle:[620,.08,.12],gap:.095},
@@ -70,6 +78,11 @@ export function noiseBuffer(ctx:BaseAudioContext){
 const last=new Map<Cue,number>();
 const recorded=new Set<string>(['updraft','hull','cast','float','bite','reel','caught','football','basketball',
   'tennis','badminton','rim','net','wall','shell','plant','harvest','portal','friend'] satisfies FairyCue[]);
+export function playHouseNote(index:number){
+  const midi=[60,62,64,67,69][index],ctx=context;
+  if(!ctx||ctx.state!=='running'||!midi||preferences.muted||!preferences.effects||document.hidden)return;
+  voice(ctx,output(ctx,'effects'),{voice:'harp',beat:0,midi,duration:.46,level:.16,pan:0},ctx.currentTime,1);
+}
 export function playCue(name:Cue,strength=1){
   const ctx=context;
   if(!ctx||ctx.state!=='running'||preferences.muted||preferences.effects===0||document.hidden)return;

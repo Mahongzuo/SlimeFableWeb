@@ -1,3 +1,4 @@
+import {noteActivity} from '../harvest/calendar';
 import type {SaveData} from '../game/save-codec';
 import {beijingDay} from './clock';
 import {ITEMS} from './catalog';
@@ -48,12 +49,15 @@ export const ROUTINE_TASK_POOL: readonly TaskTemplate[] = [
   {track: 'explore', kind: 'ecology_spot', title: '在群岛实地观察登记 1 种生态动物', hint: '在 B 手账「生态观察」中追踪动物，靠近注视片刻即可登记', target: 1, rewardCoins: 16, rewardXp: 25, activity: 20},
   {track: 'explore', kind: 'voyage_sail', title: '驾驶史莱姆号出海或潮燕号起飞 1 次', hint: '从柳岸钓台登船，或在一号门旁外海航图登机', target: 1, rewardCoins: 16, rewardXp: 25, activity: 20},
   {track: 'explore', kind: 'marine_spot', title: '下潜探索并遇见 1 种深海生物', hint: '离岸游入深水后按 C 下潜观察海洋生物', target: 1, rewardCoins: 16, rewardXp: 25, activity: 20},
+  {track: 'explore', kind: 'star_explore', title: '登陆任意星球采集 1 份星际物产', hint: '按 M 打开星图前往任意星球散步拾取矿物', target: 1, rewardCoins: 16, rewardXp: 24, activity: 20},
+  {track: 'explore', kind: 'atlas_explore', title: '在五卷地图册游览并收集 1 件风物', hint: '按 M 打开世界地图册逛逛任意地区', target: 1, rewardCoins: 16, rewardXp: 24, activity: 20},
   // Visitors & Harbor Life
   {track: 'harbor', kind: 'people_meet', title: '前往外岛结识 1 位历史人物访客', hint: '按 M 选外岛问号追踪，乘船/飞往外岛按 F 交谈', target: 1, rewardCoins: 15, rewardXp: 24, activity: 20},
   {track: 'harbor', kind: 'people_duel', title: '与已结识的历史伙伴切磋 1 场', hint: '在历史人物图鉴中约战任意已结识伙伴', target: 1, rewardCoins: 15, rewardXp: 24, activity: 20},
+  {track: 'harbor', kind: 'wild_battle', title: '与 1 处万灵入侵切磋或带战宠同行', hint: '按 M 追踪万灵预警点，随时轻松切磋领奖', target: 1, rewardCoins: 16, rewardXp: 24, activity: 20},
   {track: 'harbor', kind: 'drift_bottle', title: '在灯塔拾取 1 枚潮汐漂流瓶', hint: '靠近海岬灯塔按 F 拾取今日漂流笺与稀物', target: 1, rewardCoins: 14, rewardXp: 22, activity: 20},
   {track: 'harbor', kind: 'stargaze_or_museum', title: '观星台祈愿或向时光博物苑捐献 1 次', hint: '在观星台祈愿，或在手账「时光博物苑」完成 1 项捐献', target: 1, rewardCoins: 15, rewardXp: 24, activity: 20},
-  {track: 'harbor', kind: 'home_build', title: '在养成模式摆放或编辑 1 件建筑/积木', hint: '按 V 打开建造模式布置家园（非创造模式生效）', target: 1, rewardCoins: 14, rewardXp: 24, activity: 20},
+  {track: 'harbor', kind: 'home_build', title: '在养成岛摆放或编辑 1 件建筑或积木', hint: '在养成岛按 V 进入建造。创造岛的操作单独保存。', target: 1, rewardCoins: 14, rewardXp: 24, activity: 20},
 ];
 
 export interface ActivityTierDef {
@@ -113,10 +117,16 @@ export function ensureCheckIn(life: LifeData): CheckInState {
 
 /** Deterministically selects 5 daily non-gate tasks from 5 distinct tracks for the given Beijing day. */
 export function ensureDailyRoutine(life: LifeData, day = beijingDay()): DailyRoutineState {
+  // An old journal or delayed callback must not replace a newer day's receipts.
+  if (life.dailyRoutine && life.dailyRoutine.day > day) day = life.dailyRoutine.day;
   if (life.dailyRoutine && life.dailyRoutine.day === day && Array.isArray(life.dailyRoutine.tasks) && life.dailyRoutine.tasks.length === 5) {
     // Keep the original task ID and reward state when loading today's older save.
     for (const task of life.dailyRoutine.tasks) {
       if (task.kind === 'park_rings') Object.assign(task, ROUTINE_TASK_POOL.find(t => t.kind === 'sport_match'));
+      if (task.kind === 'home_build') {
+        const {title,hint}=ROUTINE_TASK_POOL.find(t=>t.kind==='home_build')!;
+        Object.assign(task,{title,hint});
+      }
     }
     life.dailyRoutine.claimedTiers ??= [];
     life.dailyRoutine.requestActivity ??= 0;
@@ -172,13 +182,15 @@ export function recordRoutineAction(
   amount = 1,
   day = beijingDay(),
 ): RoutineProgressEvent {
-  if(amount>0)routineListeners.get(life)?.(kind);
+  if(amount>0){noteActivity(life,kind,day);routineListeners.get(life)?.(kind);}
   const routine = ensureDailyRoutine(life, day);
   const completedTasks: DailyRoutineTask[] = [];
   let totalXp = 0;
   let activityGained = 0;
+  let matchedTodayTask = false;
 
   for (const t of routine.tasks) {
+    if (t.kind === kind) matchedTodayTask = true;
     if (t.done || t.kind !== kind) continue;
     t.progress = Math.min(t.target, t.progress + Math.max(1, Math.floor(amount)));
     if (t.progress >= t.target) {
@@ -189,6 +201,18 @@ export function recordRoutineAction(
       routine.activity = Math.min(100, routine.activity + t.activity);
       activityGained += routine.activity - before;
       completedTasks.push(t);
+    }
+  }
+
+  // Casual free-roam grace: playing anything not on today's 5 suggestions still gently fills activity (up to +40/day).
+  if (!matchedTodayTask && amount > 0) {
+    const used = routine.freeActivity ?? 0;
+    if (used < 40) {
+      const grant = Math.min(10, 40 - used);
+      routine.freeActivity = used + grant;
+      const before = routine.activity;
+      routine.activity = Math.min(100, routine.activity + grant);
+      activityGained += routine.activity - before;
     }
   }
 
@@ -237,6 +261,7 @@ export function claimActivityTier(
 ): {ok: boolean; coins: number; xp: number; giftId?: string; giftCount?: number; checkedIn?: boolean; reason?: string} {
   const routine = ensureDailyRoutine(life, day);
   const tier = ACTIVITY_TIERS.find(t => t.points === points);
+  if (routine.day !== day) return {ok: false, coins: 0, xp: 0, reason: '该档位今日已领取'};
   if (!tier) return {ok: false, coins: 0, xp: 0, reason: '无效档位'};
   if (routine.claimedTiers.includes(points)) return {ok: false, coins: 0, xp: 0, reason: '该档位今日已领取'};
   if (routine.activity < points) return {ok: false, coins: 0, xp: 0, reason: `活跃度尚未达到 ${points}`};

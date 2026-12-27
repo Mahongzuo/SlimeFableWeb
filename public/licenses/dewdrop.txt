@@ -1,0 +1,5 @@
+SlimeFable / Dewdrop Harbor | Project material, 2026
+Pond: original parametric geometry, vertex pigments, rigging, original vector wing designs. The six separate marine Fish Kit models retain their source attribution in models/simpond/NOTICE.txt.
+Angling: original procedural sea otter geometry, joint animation and materials, and the project's own fish geometry and portrait renders. Save identifiers and catch limits retained for compatibility with prior fishing-3d integration.
+Island themes, environment, motion and combat cues: Sound-assisted original offline recordings and edits (2026). Map variation and additional effects: Stable Audio 3 assisted offline production. See individual directory notices for third-party asset credits. This note grants no additional license.
+Original world-slice adaptation and Small Magic licenses are included alongside this notice.

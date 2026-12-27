@@ -1,4 +1,8 @@
 import './folio.css';
+import {elementShortcut} from '../slime/elements';
+import {readingHelp} from './help-state';
+import {autumnTrail,words,type Target} from './october-trail';
+import {autumn} from '../themes/october';
 import * as T from 'three';
 import {Stage} from './stage';
 import {levels} from '../../content/levels/registry';
@@ -35,12 +39,30 @@ function showIntro() {
 }
 const stepText = () => view.ready ? '攀上尽头的石台，按 F：' + spec.finale : `${spec.stops[view.active]}　·　${RITE_NAME[spec.rite]}`;
 function refresh() {
-  ui.quest({title: spec.title, branch: stepText(), count: view.taken.filter(Boolean).length, total: FOLIO.lights.length, complete: false, index: view.done.filter(Boolean).length + (phase === 'finale' ? 1 : 0), branches: 4,
+  ui.quest({title: spec.title, branch: stepText(), count: view.done.filter(Boolean).length, total: 3, complete: false, index: view.done.filter(Boolean).length + (phase === 'finale' ? 1 : 0), branches: 4,
     side: {title: `银杏灯 ${view.taken.filter(Boolean).length} / ${FOLIO.lights.length}`, done: view.taken.every(Boolean)}} as any);
   rite.textContent = view.ready ? '' : RITE_HINT[spec.rite]; rite.hidden = view.ready || phase !== 'play';
 }
-function start() { if (!slime.ready || phase !== 'intro') return; ui.panel(null); slime.play(); slime.yaw = 0; phase = 'play'; ui.showHud(true); refresh(); setTimeout(() => ui.banner(`${dayLabel(day)} · ${year}`, spec.title), 300); }
-function resume(lockPointer = true) { if (phase === 'done') { location.reload(); return; } ui.panel(null); slime.play(lockPointer); phase = 'play'; ui.showHud(true); refresh(); }
+const mobile=autumn(stage,day,2,5.9,1.36,12,1.33,3);
+const shortcut=elementShortcut(need);
+let buffered=-1;
+const trail=autumnTrail(stage,slime,():Target=>{
+  if(view.ready){
+    const at=onPedestal(slime.position);
+    return {point:[0,2.5,-28],token:3,text:at?words('按 F 启动地标。','Press F to set the landmark in motion.'):words('直走登台，靠住台边跳上去。','Go straight and jump up onto the dais.'),
+      ...at?{button:words('完成 F','Finish F'),act:perform,ready:true}:{}};
+  }
+  const i=view.active,[x,z]=FOLIO.stations[i],near=nearStation(slime.position,i);
+  const change=slime.element!==need,lit=inWindow(time,i);
+  const text=!near?words('跟金点到第 '+(i+1)+' 座石台。','Follow the gold lights to station '+(i+1)+'.'):
+    change?words('按 '+shortcut+' 切换属性。','Press '+shortcut+' to switch element.'):
+    buffered===i?words('已蓄力，等双环重合。','Charged. Wait for the rings to meet.'):
+    lit?words('双环重合了，按 F！','Rings aligned! Press F!'):words('按 F 蓄力，双环重合时点亮。','Press F to charge. The rings will align.');
+  return {point:[x*.63,.3,z],token:i,text,...near?{button:change?words('换属性 ','Switch ')+shortcut:lit?words('点亮 F','Light F'):words('蓄力 F','Charge F'),
+    act:()=>change?slime.setElement(need):perform(),ready:lit&&!change}:{}};
+});
+function start() { if (!slime.ready || phase !== 'intro') return; ui.panel(null); slime.play(false); slime.yaw = 0; phase = 'play'; ui.showHud(true); refresh(); }
+function resume(lockPointer = true) { if (phase === 'done') { location.reload(); return; } ui.panel(null); slime.play(false); phase = 'play'; ui.showHud(true); refresh(); }
 function goHome() { location.href = './?from=' + encodeURIComponent(id); }
 function perform() {
   if (phase !== 'play') return;
@@ -48,7 +70,11 @@ function perform() {
   if (view.ready) { if (onPedestal(p)) beginFinale(); return; }
   const i = view.active; if (!nearStation(p, i)) return;
   if (slime.element !== need) { ui.toast(RITE_HINT[spec.rite], 3200); slime.setMood('Hurt', .7, 50); return; }
-  if (!inWindow(time, i)) { misses++; art.miss(i); ui.toast('差一点 · 等光环与金环重合再按 F', 1800); slime.setMood('Hurt', .5, 40); return; }
+  if (!inWindow(time, i)) {
+    if(buffered!==i){misses++;buffered=i;slime.setMood('Squash',.37);}
+    return;
+  }
+  buffered=-1;
   view.done[i] = true; art.stationBurst(i); slime.setMood('Happy', 1, 70);
   if (i < 2) { view.active = i + 1; ui.banner(`${RITE_NAME[spec.rite]}　${i + 1} / 3`, spec.stops[i]); }
   else { view.ready = true; ui.banner('三处都亮了', '去石桥尽头的石台'); }
@@ -84,12 +110,17 @@ const eye = new T.Vector3(), look = new T.Vector3(), aim = new T.Vector3(), trac
 stage.camera.position.set(9, 7, 33); look.set(0, 1.5, 14); stage.camera.lookAt(look);
 let hudTimer = 0;
 function step(delta: number) {
+  if(readingHelp())return;
   const dt = Math.min(Math.max(delta, 0), .05); time += dt;
   slime.update(time, dt);
   if (phase === 'play' && slime.mode !== 'play') { phase = 'pause'; ui.showHud(false); ui.panelPause(); }
   const p = slime.position;
   if (phase === 'play') {
     elapsed += dt;
+    if(buffered>=0){
+      if(!nearStation(p,buffered)||slime.element!==need)buffered=-1;
+      else if(inWindow(time,buffered))perform();
+    }
     FOLIO.lights.forEach((l, i) => { if (!view.taken[i] && touchesLight(p, l)) { view.taken[i] = true; art.lightBurst(i); slime.setMood('Happy', .6, 40); ui.toast(`银杏灯 ${view.taken.filter(Boolean).length} / ${FOLIO.lights.length}`); refresh(); } });
     const inWater = p[1] < -.12; if (inWater && !wet) dips++; wet = inWater;
     let prompt: {x: number; y: number; title: string; sub: string} | null = null;
@@ -111,6 +142,7 @@ function step(delta: number) {
     const k = 1 - Math.exp(-dt * 1.6); stage.camera.position.lerp(eye, k); look.lerp(aim, high ? 1 - Math.exp(-dt * 5) : k); stage.camera.lookAt(look);
   } else if (phase === 'intro') { look.set(0, 1.5, 14); stage.camera.position.lerp(eye.set(9 + Math.sin(time * .1) * 1.5, 7, 33), .02); stage.camera.lookAt(look); }
   view.finale = phase === 'finale' || phase === 'done' ? finaleT : -1;
+  trail(phase==='play',time,dt);mobile(time,view.done.filter(Boolean).length);
   art.update(time, dt, view);
   stage.render(dt, slime);
 }

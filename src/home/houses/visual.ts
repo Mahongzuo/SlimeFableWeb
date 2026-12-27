@@ -1,11 +1,15 @@
 import * as T from 'three';
+import { AutomaticDoor } from './automatic-doors';
+import { architecture } from './architectural-mesh';
+import { houseCamera, HOUSE_FOCUS } from './interior-camera';
+import { lift } from './design';
 import { homeSurfaceMaterial } from '../architecture-surfaces';
 import type { HomeSurface } from '../home-surface-maps';
 import { MeshBuilder, toGeometry } from '../procgen/mesh-builder';
 import { tileRoof } from '../procgen/jiangnan';
 import { populateFurniture } from '../homestead';
 
-import { layout, within, type HouseData, type Rect } from './design';
+import { layout, type HouseData, type Rect } from './design';
 const colors = [
   [0xfff3d8, 0x493a31, 0x36434b, 0xa93424],
   [0xc98d58, 0x563727, 0x395553, 0xf3ce82],
@@ -29,6 +33,39 @@ const glass = new T.MeshStandardMaterial({
   depthWrite: false,
 });
 const farMat = new T.MeshStandardMaterial();
+// While the GPU compiles the textured finishes, the first draft stays editable
+// with identical geometry, picking, trim colours, and glass.
+const warmed = new WeakMap<T.WebGLRenderer, Map<T.Material, Promise<void>>>();
+type PreviewContext = { renderer: T.WebGLRenderer; camera: T.Camera; scene: T.Scene };
+function warmFinishes(ctx: PreviewContext, batches: T.InstancedMesh[], alive: () => boolean) {
+  if (!ctx.renderer.compileAsync || !ctx.scene?.isScene) return;
+  let cache = warmed.get(ctx.renderer);
+  if (!cache) warmed.set(ctx.renderer, (cache = new Map()));
+  const pending = new Map<T.Material, T.InstancedMesh[]>();
+  for (const mesh of batches) {
+    const mat = mesh.material as T.Material;
+    if (!mat.userData.sharedHomeSurface) continue;
+    if (!pending.has(mat)) pending.set(mat, []);
+    pending.get(mat)!.push(mesh);
+  }
+  for (const [mat, meshes] of pending) {
+    let task = cache.get(mat);
+    if (!task) {
+      const sample = new T.InstancedMesh(cube, mat, 1);
+      sample.setColorAt(0, new T.Color());
+      sample.receiveShadow = true;
+      task = Promise.resolve(ctx.renderer.compileAsync(sample, ctx.camera, ctx.scene))
+        .then(() => {})
+        .finally(() => sample.dispose());
+      cache.set(mat, task);
+    }
+    for (const mesh of meshes) mesh.material = farMat;
+    const restore = () => {
+      if (alive()) for (const mesh of meshes) mesh.material = mat;
+    };
+    task.then(restore, restore);
+  }
+}
 type Layer = { level: number; face: number; type: string; node: T.Object3D };
 type Batch = {
   geo: T.BufferGeometry;
@@ -36,10 +73,16 @@ type Batch = {
   layer: Omit<Layer, 'node'>;
   poses: T.Matrix4[];
   colors: T.Color[];
+  doors?: AutomaticDoor[];
 };
-export function houseVisual(data: HouseData) {
+export function houseVisual(data: HouseData, plan = layout(data.design), ctx?: PreviewContext) {
+  let alive = true;
+  let smoke: T.InstancedMesh | undefined;
+  const doors: AutomaticDoor[] = [];
+  const panes = glass.clone();
+  panes.emissive.setHex(0xffa444);
+  panes.emissiveIntensity = 0;
   const d = data.design,
-    plan = layout(d),
     group = new T.Group(),
     batches = new Map<string, Batch>(),
     layers: Layer[] = [],
@@ -65,7 +108,7 @@ export function houseVisual(data: HouseData) {
     shape: keyof typeof shapes = 'cube',
     rx = 0,
     ry = 0,
-    rz = 0,
+    rz = 0
   ) {
     if (Math.min(w, h, depth) <= 0) return;
     const key = [level, face, type, mat, shape].join('/');
@@ -75,10 +118,10 @@ export function houseVisual(data: HouseData) {
         geo: shapes[shape],
         mat:
           mat === 'glass'
-            ? glass
+            ? panes
             : mat === 'far'
-              ? farMat
-              : homeSurfaceMaterial(mat, 0xffffff, { mapping: 'box' }),
+            ? farMat
+            : homeSurfaceMaterial(mat, 0xffffff, { mapping: 'box' }),
         layer: { level, face, type },
         poses: [],
         colors: [],
@@ -91,13 +134,21 @@ export function houseVisual(data: HouseData) {
     pose.updateMatrix();
     batch.poses.push(pose.matrix.clone());
     batch.colors.push(new T.Color(color).offsetHSL(d.hue / 360, 0, 0));
+    return batch;
   }
   for (const t of plan.parts) {
+    if (t.curved) continue;
     level = t.level;
     face = t.face;
-    type = 'body';
+    type = t.cutaway ?? 'body';
     const isWall = t.kind === 'wall',
       floor = t.kind === 'floor' || t.kind === 'deck';
+    if (floor && d.slope && !level) {
+      const top = t.y + t.h;
+      add(t.x, top - 0.052, t.z, t.w, 0.104, t.d, 0xb58c64, 'timber');
+      add(t.x, t.y + (t.h - 0.104) / 2, t.z, t.w, t.h - 0.104, t.d, 0x857869, 'stone');
+      continue;
+    }
     if (t.kind === 'rail') {
       add(t.x, t.y + t.h - 0.05, t.z, t.w, 0.1, t.d, trim);
       const n = Math.ceil(Math.max(t.w, t.d) / 0.36);
@@ -110,7 +161,7 @@ export function houseVisual(data: HouseData) {
           0.055,
           t.h - 0.1,
           0.055,
-          trim,
+          trim
         );
       }
       continue;
@@ -122,8 +173,16 @@ export function houseVisual(data: HouseData) {
       t.w,
       t.h,
       t.d,
-      isWall ? wall : floor ? 0xac8158 : t.kind === 'partition' ? 0xf0dfc8 : trim,
-      isWall ? surfaces[d.wall] : t.kind === 'partition' ? 'plaster' : 'timber',
+      t.paint !== undefined && colors[t.paint]
+        ? colors[t.paint][0]
+        : isWall
+        ? wall
+        : floor
+        ? 0xac8158
+        : t.kind === 'partition'
+        ? 0xf0dfc8
+        : trim,
+      isWall ? surfaces[d.wall] : t.kind === 'partition' ? 'plaster' : 'timber'
     );
     if (isWall && d.wall === 1) {
       const along = face % 2 === 0,
@@ -138,11 +197,32 @@ export function houseVisual(data: HouseData) {
             along ? t.w : 0.044,
             0.038,
             along ? 0.044 : t.d,
-            0x895935,
+            0x895935
           );
       }
     }
     if (!isWall || t.h < H - 0.2) continue;
+    if (d.garden && level === 0) {
+      const a = face % 2 === 0,
+        s = face >= 2 ? -1 : 1;
+      add(t.x, plan.rise + 0.11, t.z, a ? t.w : 0.26, 0.22, a ? 0.26 : t.d, 0x958573, 'stone');
+      if ((a ? t.w : t.d) > 0.68) {
+        for (let i = 0; i < 6; i++) {
+          const u = Math.sin(d.seed + i * 3.6) * 0.11;
+          add(
+            t.x + (a ? u : s * 0.17),
+            plan.rise + 0.14 + i * 0.16,
+            t.z + (a ? s * 0.17 : u),
+            0.24,
+            0.26,
+            0.21,
+            i % 2 ? 0x537042 : 0x78964e,
+            'timber',
+            'bud'
+          );
+        }
+      }
+    }
     type = 'detail';
     const along = face % 2 === 0,
       sign = face >= 2 ? -1 : 1,
@@ -158,14 +238,16 @@ export function houseVisual(data: HouseData) {
         t.h,
         along ? 0.087 : 0.11,
         trim,
-        d.trim === 2 ? 'stone' : 'timber',
+        d.trim === 2 ? 'stone' : 'timber'
       );
     }
   }
   for (const p of plan.holes) {
+    if (p.arch) continue;
+    const paneStyle = p.style ?? d.window;
     face = p.face;
     level = p.level;
-    type = 'detail';
+    type = p.exterior ? 'detail' : face % 2 ? 'x' + p.x : 'z' + p.z;
     const along = face % 2 === 0,
       sign = face >= 2 ? -1 : 1,
       W = along ? p.w : p.d,
@@ -178,9 +260,9 @@ export function houseVisual(data: HouseData) {
       height: number,
       z: number,
       c: number,
-      mat: HomeSurface | 'glass' = 'timber',
+      mat: HomeSurface | 'glass' = 'timber'
     ) {
-      add(
+      return add(
         p.x + (along ? dx : sign * out),
         p.y + dy,
         p.z + (along ? sign * out : dx),
@@ -188,21 +270,62 @@ export function houseVisual(data: HouseData) {
         height,
         along ? z : w,
         c,
-        mat,
+        mat
       );
     }
-    for (const side of [-1, 1]) frame(side * (W / 2 + 0.025), h / 2, 0, 0.106, h, 0.24, trim);
-    frame(0, h + 0.05, 0, W + 0.23, 0.1, 0.26, trim);
-    if (!p.door) {
+    const finish = p.door && paneStyle === 3 ? 'glaze' : 'timber';
+    for (const side of [-1, 1]) frame(side * (W / 2 + 0.025), h / 2, 0, 0.106, h, 0.24, trim, finish);
+    const lintel = frame(0, h + 0.05, 0, W + 0.23, 0.1, 0.26, trim, finish);
+    if (p.door && lintel) {
+      const door = new AutomaticDoor(p, paneStyle, trim, d.hue, lintel.poses, lintel.colors);
+      (lintel.doors ??= []).push(door);
+      doors.push(door);
+    } else if (!p.door) {
       frame(0, h / 2, 0, W - 0.06, h, 0.032, 0xffffff, 'glass');
       frame(0, -0.052, 0, W + 0.22, 0.104, 0.29, trim);
-      if (d.window !== 3) {
+      if (
+        p.exterior &&
+        data.items.some(
+          (f) =>
+            !f.stored &&
+            f.sill &&
+            f.floor === p.level &&
+            f.turn === (p.face + 2) % 4 &&
+            Math.abs(f.x - p.x - (along ? 0 : -sign * 0.52)) < 0.001 &&
+            Math.abs(f.z - p.z - (along ? -sign * 0.52 : 0)) < 0.001
+        )
+      ) {
+        frame(0, -0.046, -0.52, 0.79, 0.092, 0.75, trim);
+      }
+      if (d.garden && p.exterior && d.sill > 0.42) {
+        frame(0, -0.23, 0.25, W * 0.88, 0.21, 0.28, 0x965333);
+        for (let j = -2; j <= 2; j++) {
+          const dx = W * j * 0.17,
+            dy = -0.105 + 0.038 * Math.sin(j * 13 + d.seed);
+          const sprig = (y: number, r: number, c: number) =>
+            add(
+              p.x + (along ? dx : sign * 0.31),
+              p.y + y,
+              p.z + (along ? sign * 0.31 : dx),
+              r,
+              r * 0.94,
+              r,
+              c,
+              'timber',
+              'bud'
+            );
+          sprig(dy, 0.19, j % 2 ? 0x578347 : 0x85a347);
+          sprig(dy + 0.097, 0.09, j % 2 ? 0xffc462 : 0xffe2c1);
+        }
+      }
+      if (paneStyle !== 3) {
         frame(0, h * 0.56, 0.067, W - 0.056, 0.045, 0.06, trim);
         frame(0, h / 2, 0.065, 0.044, h, 0.067, trim);
       }
-      if (d.window === 0) for (const s of [-1, 1]) frame(s * W * 0.28, h / 2, 0.072, 0.034, h, 0.052, trim);
-      if (d.window === 4) for (const s of [-1, 1]) frame(s * W * 0.393, h / 2, 0.112, W * 0.16, h, 0.057, accent);
-      if (d.window === 5)
+      if (paneStyle === 0) for (const s of [-1, 1]) frame(s * W * 0.28, h / 2, 0.072, 0.034, h, 0.052, trim);
+      if (paneStyle === 4)
+        for (const s of [-1, 1]) frame(s * W * 0.393, h / 2, 0.112, W * 0.16, h, 0.057, accent);
+      if (paneStyle === 5)
         add(
           p.x + (along ? 0 : sign * 0.148),
           p.y + h / 2,
@@ -214,10 +337,10 @@ export function houseVisual(data: HouseData) {
           'timber',
           'ring',
           0,
-          along ? 0 : Math.PI / 2,
+          along ? 0 : Math.PI / 2
         );
     }
-    if (p.door && d.accent === 0 && p.face === 0) {
+    if (p.exterior && p.door && d.accent === 0 && p.face === 0) {
       if (d.shape === 4 && !level && p.z > d.depth / 2 - 0.1) {
         const diameter = Math.min(2.85, Math.max(W + 0.44, h + 0.22));
         add(p.x, p.y + diameter * 0.45, p.z + 0.195, diameter, diameter, 1.9, trim, 'stone', 'ring');
@@ -229,7 +352,7 @@ export function houseVisual(data: HouseData) {
         add(p.x + dx, p.y + h + 0.05, p.z + 0.17, 0.078, 0.19, 0.27, trim);
       }
     }
-    if (!p.door && d.accent === 4) {
+    if (p.exterior && !p.door && d.accent === 4) {
       frame(0, -0.12, 0.23, W + 0.12, 0.18, 0.28, tile, 'clay');
       for (let j = -2; j <= 2; j++) {
         add(
@@ -241,7 +364,7 @@ export function houseVisual(data: HouseData) {
           W * 0.23,
           0x5c873f,
           'paint',
-          'bud',
+          'bud'
         );
         add(
           p.x + (along ? (j * W) / 5 : sign * 0.24),
@@ -252,11 +375,47 @@ export function houseVisual(data: HouseData) {
           0.12,
           j % 2 ? 0xe49892 : 0xf0cb64,
           'paint',
-          'bud',
+          'bud'
         );
       }
     }
-    if (d.window === 2 || d.window === 4 || (p.door && d.window === 0)) {
+    // Keep the lintel above the swept volume, including low ceilings.
+    if (p.door && p.exterior && paneStyle === 0 && H - h > 0.48) {
+      frame(0, h + 0.139, 0, W + 0.31, 0.078, 0.31, trim);
+      frame(0, h + 0.224, 0, W + 0.43, 0.092, 0.39, tile);
+      frame(0, h + 0.092, 0.17, 0.28, 0.15, 0.042, 0x922d1e);
+      add(
+        p.x + (along ? 0 : sign * 0.208),
+        p.y + h + 0.092,
+        p.z + (along ? sign * 0.208 : 0),
+        along ? 0.092 : 0.032,
+        0.092,
+        along ? 0.032 : 0.092,
+        0xe9b952,
+        'timber',
+        'cube',
+        along ? 0 : Math.PI / 4,
+        0,
+        along ? Math.PI / 4 : 0
+      );
+    } else if (p.door && p.exterior && (paneStyle === 2 || paneStyle === 4) && H - h > 0.54) {
+      const rise = Math.min(0.42, H - h - 0.285),
+        radius = W / 2 + 0.078;
+      const arch = new T.Shape();
+      arch.moveTo(radius, 0);
+      arch.absellipse(0, 0, radius, rise, 0, Math.PI, false, 0);
+      arch.lineTo(-radius + 0.094, 0);
+      arch.absellipse(0, 0, radius - 0.094, rise - 0.094, Math.PI, 0, true, 0);
+      arch.closePath();
+      const geo = new T.ExtrudeGeometry(arch, { depth: 0.102, bevelEnabled: false, curveSegments: 12 });
+      const m = new T.Mesh(geo, homeSurfaceMaterial('stone', trim, { mapping: 'box' }));
+      m.rotation.y = (face * Math.PI) / 2;
+      m.position.set(p.x + (along ? 0 : sign * 0.068), p.y + h + 0.1, p.z + (along ? sign * 0.068 : 0));
+      m.castShadow = m.receiveShadow = true;
+      group.add(m);
+      unique.push(geo);
+      layers.push({ node: m, face, level, type });
+    } else if (!p.door && (d.window === 2 || d.window === 4)) {
       for (let i = 0; i < 12; i++) {
         const a = (Math.PI * (i + 0.5)) / 12,
           dx = Math.cos(a) * W * 0.49;
@@ -272,7 +431,7 @@ export function houseVisual(data: HouseData) {
           'cube',
           along ? 0 : Math.PI / 2 - a,
           0,
-          along ? a - Math.PI / 2 : 0,
+          along ? a - Math.PI / 2 : 0
         );
       }
     }
@@ -281,16 +440,17 @@ export function houseVisual(data: HouseData) {
     level = t.level;
     face = -1;
     type = 'roof';
+    const profile = d.draft?.levels[level - 1]?.roof ?? d.roof;
     const y = level * H + plan.rise,
       w = t.w,
       z = t.d,
       p = t.x,
       q = t.z,
-      top = Math.min(3.4, Math.min(w, z) * 0.37),
-      solo = !d.shape;
+      top = Math.min(3.4, Math.min(w, z) * 0.37) * (d.pitch ?? 1),
+      solo = !d.shape && !plan.wing;
     add(p, y - 0.07, q, w, 0.14, z, trim);
-    const W = w / 2 + (solo ? 0.29 : 0),
-      Z = z / 2 + (solo ? 0.29 : 0);
+    const W = w / 2 + (solo ? d.eave ?? 0.29 : 0),
+      Z = z / 2 + (solo ? d.eave ?? 0.29 : 0);
     const vertices: number[] = [];
     function tri(a: number[], b: number[], c: number[]) {
       vertices.push(...a, ...b, ...c);
@@ -314,13 +474,15 @@ export function houseVisual(data: HouseData) {
         if (X * A || (X && i % 2 === 0) || (A && i % 2)) tri(upper[i], bottom[j], upper[j]);
       }
     }
-    if (d.roof === 0) {
+    if (profile === 7) {
+      // The joined surface is built once for every section at this height.
+    } else if (profile === 0) {
       add(p, y + 0.06, q, 2 * W, 0.12, 2 * Z, tile, 'stone');
       for (const s of [-1, 1]) {
         add(p + s * (W - 0.06), y + 0.23, q, 0.12, 0.22, Z * 2, trim, 'stone');
         add(p, y + 0.23, q + s * (Z - 0.06), W * 2 - 0.24, 0.22, 0.12, trim, 'stone');
       }
-    } else if (d.roof === 4) {
+    } else if (profile === 4) {
       const mb = new MeshBuilder(16);
       // A hipped skirt runs into the raised, gabled tiled upper roof.
       const inset = Math.min(W * 0.26, Z * 0.32, 1.15),
@@ -355,7 +517,7 @@ export function houseVisual(data: HouseData) {
             height,
             (slope * 2) / 5,
             wall,
-            'plaster',
+            'plaster'
           );
           add(
             p + gable,
@@ -365,14 +527,15 @@ export function houseVisual(data: HouseData) {
             0.124,
             (slope * 2) / 5 + 0.05,
             tile,
-            'clay',
+            'clay'
           );
         }
       }
-    } else if (d.roof === 1 || d.roof === 2 || d.roof === 6) {
-      const n = d.roof === 6 ? 16 : d.roof === 1 ? 2 : 1;
+    } else if (profile === 1 || profile === 2 || profile === 6) {
+      const n = profile === 6 ? 16 : profile === 1 ? 2 : 1;
       const roofY = (i: number) =>
-        0.045 + top * (d.roof === 6 ? Math.sin((Math.PI * i) / n) : d.roof === 2 ? 1 - i : 1 - Math.abs(i - 1));
+        0.045 +
+        top * (profile === 6 ? Math.sin((Math.PI * i) / n) : profile === 2 ? 1 - i : 1 - Math.abs(i - 1));
       for (let i = 0; i < n; i++) {
         const a = Z * ((2 * i) / n - 1),
           c = Z * ((2 * (i + 1)) / n - 1),
@@ -387,7 +550,7 @@ export function houseVisual(data: HouseData) {
       }
       if (n === 1) add(p, y + top / 2, q - Z + 0.05, W * 2, top, 0.1, wall, surfaces[d.wall]);
       for (const s of [-1, 1]) add(p, y + 0.03, q + s * (Z - 0.05), 2 * W, 0.115, 0.1, trim);
-    } else band(W, Z, 0, d.roof === 5 ? 0 : W * 0.54, 0, top * (d.roof === 5 ? 1.7 : 1));
+    } else band(W, Z, 0, profile === 5 ? 0 : W * 0.54, 0, top * (profile === 5 ? 1.7 : 1));
     if (vertices.length) {
       const geo = new T.BufferGeometry();
       geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
@@ -398,14 +561,23 @@ export function houseVisual(data: HouseData) {
       unique.push(geo);
       layers.push({ level, face, type, node: m });
     }
-    if (d.accent === 2)
+    if (d.accent === 2 && profile !== 7)
       for (let i = 0; i < Math.floor(w / 0.72); i++)
         add(p - w / 2 + 0.34 + i * 0.72, y + 0.25, q + z / 2 - 0.14, 0.36, 0.5, 0.25, wall, 'brick');
     if (d.chimney && t === plan.roofs[0]) {
+      smoke = new T.InstancedMesh(
+        bud,
+        new T.MeshBasicMaterial({ color: 0xffefd8, transparent: true, opacity: 0.19, depthWrite: false }),
+        5
+      );
+      smoke.position.set(p - w * 0.27, y + top * 1.16 + 0.22, q - z * 0.26);
+      smoke.frustumCulled = false;
+      group.add(smoke);
+      layers.push({ node: smoke, face: -1, level, type: 'roof' });
       add(p - w * 0.27, y + top * 0.58, q - z * 0.26, 0.51, top * 1.16, 0.48, 0x884f41, 'brick');
       add(p - w * 0.27, y + top * 1.16 + 0.08, q - z * 0.26, 0.66, 0.16, 0.62, trim, 'stone');
     }
-    if (d.tower && t === plan.roofs[0]) {
+    if (d.tower && !plan.wing && t === plan.roofs[0]) {
       const x = p + w * 0.32,
         a = q - z * 0.22;
       add(x, y + top * 0.53, a, 1.86, top * 1.47, 1.86, wall, 'brick', 'pillar');
@@ -419,6 +591,12 @@ export function houseVisual(data: HouseData) {
     }
   }
   for (const r of plan.roofs) roof(r);
+  if (plan.wing || plan.roofs.some((r) => (d.draft?.levels[r.level - 1]?.roof ?? d.roof) === 7))
+    architecture(d, plan, panes, surfaces[d.wall], wall, trim, tile, (mesh, level, face, type) => {
+      group.add(mesh);
+      unique.push(mesh.geometry);
+      layers.push({ node: mesh, level, face, type });
+    });
   for (const t of plan.parts.filter((t) => t.kind === 'deck' && !t.level)) {
     level = 0;
     face = 0;
@@ -434,7 +612,7 @@ export function houseVisual(data: HouseData) {
         0.145,
         trim,
         'timber',
-        d.trim === 4 ? 'pillar' : 'cube',
+        d.trim === 4 ? 'pillar' : 'cube'
       );
     add(t.x, y + 2.3, t.z + t.d / 2 - 0.14, t.w, 0.13, 0.16, trim);
     if (d.pergola)
@@ -461,7 +639,7 @@ export function houseVisual(data: HouseData) {
               0xb5986b,
               'timber',
               'cube',
-              0.75 * Math.sin(2 * Math.PI * t),
+              0.75 * Math.sin(2 * Math.PI * t)
             );
           }
       }
@@ -470,7 +648,7 @@ export function houseVisual(data: HouseData) {
     type = 'detail';
     face = -1;
     for (const s of [-1, 1]) {
-      const x = s * (d.width / 2 + 0.12),
+      const x = s > 0 && plan.wing ? plan.wing.seam + 0.12 : s * (d.width / 2 + 0.12),
         z = -d.depth / 2 + 0.15,
         Y = H * d.floors;
       add(x, Y / 2, z, 0.74, Y + 0.45, 0.74, trim, 'bark', 'pillar');
@@ -488,7 +666,7 @@ export function houseVisual(data: HouseData) {
           'pillar',
           0.45 * Math.cos(a),
           0,
-          -0.45 * Math.sin(a),
+          -0.45 * Math.sin(a)
         );
         add(
           x + Math.sin(a),
@@ -499,7 +677,7 @@ export function houseVisual(data: HouseData) {
           2,
           0x598c52 + j * 0x030401,
           'paint',
-          'bud',
+          'bud'
         );
         for (let k = 0; k < 5; k++) {
           const xx = x + s * (0.47 + 0.08 * Math.sin(k + j)),
@@ -518,7 +696,7 @@ export function houseVisual(data: HouseData) {
             'bud',
             0,
             a,
-            0.46,
+            0.46
           );
         }
       }
@@ -528,17 +706,26 @@ export function houseVisual(data: HouseData) {
   face = -1;
   type = 'far';
   for (const r of plan.rooms) add(r.x, plan.rise + H * (r.level + 0.5), r.z, r.w, H, r.d, wall, 'far');
-  for (const r of plan.roofs) add(r.x, plan.rise + H * r.level + 0.18, r.z, r.w, 0.36, r.d, tile, 'far');
+  for (const r of plan.roofs)
+    if ((d.draft?.levels[r.level - 1]?.roof ?? d.roof) !== 7)
+      add(r.x, plan.rise + H * r.level + 0.18, r.z, r.w, 0.36, r.d, tile, 'far');
   for (const a of batches.values()) {
     const m = new T.InstancedMesh(a.geo, a.mat, a.poses.length);
     a.poses.forEach((pose, i) => {
       m.setMatrixAt(i, pose);
       m.setColorAt(i, a.colors[i]);
     });
-    m.castShadow = m.receiveShadow = true;
+    if (a.doors) for (const door of a.doors) door.bind(m);
+    m.castShadow = m.receiveShadow = a.layer.type !== 'far';
     group.add(m);
     layers.push({ ...a.layer, node: m });
   }
+  if (ctx)
+    warmFinishes(
+      ctx,
+      group.children.filter((o): o is T.InstancedMesh => o instanceof T.InstancedMesh),
+      () => alive
+    );
   // Generated furniture pieces belong to this house. GLB holders are populated
   // asynchronously, so leave those shared asset references untouched on dispose.
   const transient = new Set<T.BufferGeometry>(),
@@ -546,7 +733,7 @@ export function houseVisual(data: HouseData) {
   for (const f of data.items)
     if (!f.stored) {
       const node = new T.Group();
-      node.position.set(f.x, plan.rise + f.floor * H + 0.006, f.z);
+      node.position.set(f.x, plan.rise + f.floor * H + 0.006 + lift(data.items, f, d, plan), f.z);
       node.rotation.y = (f.turn * Math.PI) / 2;
       populateFurniture(node, f.kind);
       node.traverse((o) => {
@@ -559,34 +746,115 @@ export function houseVisual(data: HouseData) {
     }
   const cam = new T.Vector3(),
     foot = new T.Vector3();
-  function show(camera: T.Vector3, player?: number[], slice?: number) {
+  let simplified = false;
+  const guestFoot = new T.Vector3();
+  let playing = false;
+  function show(camera: T.Vector3, player?: number[], slice?: number, facade?: number, simplify = false) {
+    if (!player && playing) {
+      for (const door of doors) door.update(0);
+      playing = false;
+    }
+    if (simplify) {
+      if (!simplified) for (const a of layers) a.node.visible = a.type === 'far' || a.type === 'skyline';
+      simplified = true;
+      return;
+    }
+    simplified = false;
     group.worldToLocal(cam.copy(camera));
-    if (player) group.worldToLocal(foot.fromArray(player));
-    const current = player ? Math.floor((foot.y - plan.rise + 0.17) / H) : -1;
-    const inside =
-      slice ??
-      (current >= 0 &&
-      current < d.floors &&
-      plan.rooms.some((r) => r.level === current && within(r, foot.x, foot.z))
-        ? current
-        : -1);
-    const far = inside < 0 && cam.length() > Math.max(72, d.width * 3, d.depth * 3);
+    if (smoke && cam.length() < 50) {
+      const sec = performance.now() * 0.00032;
+      for (let i = 0; i < 5; i++) {
+        const t = (sec + i / 5) % 1;
+        pose.position.set(0.62 * t * t, t * 2.35, 0.11 * Math.sin(t * 7));
+        pose.scale.setScalar(0.16 + 0.61 * Math.sin(Math.PI * t));
+        pose.updateMatrix();
+        smoke.setMatrixAt(i, pose.matrix);
+      }
+      smoke.instanceMatrix.needsUpdate = true;
+    }
+    // A cutaway is an explicit editing tool. Walking in never selects a slice.
+    const inside = slice ?? -1;
+    const far = facade === undefined && inside < 0 && cam.length() > Math.max(72, d.width * 3, d.depth * 3);
+    const furnishingsVisible =
+      player && Math.abs(foot.x) < d.width / 2 + 10 && Math.abs(foot.z) < d.depth / 2 + 10;
+    if (slice !== undefined && !player) {
+      const seat = data.items.find(
+        (t) => !t.stored && t.floor === slice && ['table', 'desk', 'nest'].includes(t.kind)
+      );
+      foot.set(seat?.x ?? 0, plan.rise + slice * H, seat?.z ?? 0);
+    }
     for (const a of layers) {
-      const near = a.face >= 0 && [cam.z, cam.x, -cam.z, -cam.x][a.face] > 0;
+      if (a.node === smoke && cam.length() >= 50) {
+        a.node.visible = false;
+        continue;
+      }
+      if (a.type === 'skyline') {
+        a.node.visible = facade === undefined && inside < 0;
+        continue;
+      }
+      if (facade !== undefined) {
+        a.node.visible = a.level <= facade && !['roof', 'far', 'furniture'].includes(a.type);
+        continue;
+      }
+      if (inside < 0) {
+        a.node.visible = a.type === 'far' ? far : !far && (a.type !== 'furniture' || !!furnishingsVisible);
+        continue;
+      }
+      const axis = a.type[0],
+        at = Number(a.type.slice(1));
+      // Use the same plane for each partition, its frames and glass in the editor.
+      const near =
+        axis === 'x' || axis === 'z'
+          ? (cam[axis] - at) * (foot[axis] - at) < 0
+          : a.face >= 0 && [cam.z, cam.x, -cam.z, -cam.x][a.face] > 0;
       a.node.visible =
-        a.type === 'far'
-          ? far
-          : !far &&
-            (inside < 0
-              ? a.type !== 'furniture'
-              : a.type !== 'roof' && a.level <= inside && !(near && a.level === inside));
+        a.type !== 'far' && a.type !== 'roof' && a.level <= inside && !(near && a.level === inside);
     }
   }
   for (const a of layers) a.node.visible = a.type !== 'far' && a.type !== 'furniture';
-  group.userData.showHouse = show;
+  group.userData.showHouse = (
+    camera: T.Vector3,
+    player?: number[],
+    slice?: number,
+    facade?: number,
+    simplify = false
+  ) => {
+    if (player) group.worldToLocal(foot.fromArray(player));
+    show(camera, player, slice, facade, simplify);
+  };
+  const follow = houseCamera(data, plan, doors);
+  group.userData.playHouse = (
+    camera: T.Vector3,
+    player: number[],
+    dt: number,
+    guest?: T.Vector3,
+    view?: T.Camera
+  ) => {
+    group.worldToLocal(foot.fromArray(player));
+    playing = true;
+    if (guest) group.worldToLocal(guestFoot.copy(guest));
+    for (const door of doors) door.update(dt, foot, guest ? guestFoot : undefined);
+    if (view && follow(group.worldToLocal(cam.copy(camera)), foot, dt)) {
+      view.position.copy(group.localToWorld(cam));
+      cam.copy(foot).y += HOUSE_FOCUS;
+      view.lookAt(group.localToWorld(cam));
+      view.updateMatrixWorld();
+    }
+    // Choose detail from the corrected eye. A distant zoom can still end indoors.
+    show(view?.position ?? camera, player);
+  };
+  group.userData.lightWindows = (power: number) => {
+    panes.color.setHex(power > 0.4 ? 0xffb86b : 0xbbe5ec);
+    panes.emissiveIntensity = power * 1.9;
+    panes.opacity = 0.59 + 0.23 * power;
+  };
   return {
     group,
+    doors,
     dispose() {
+      alive = false;
+      if (smoke) (smoke.material as T.Material).dispose();
+      panes.dispose();
       group.removeFromParent();
       for (const a of layers) if (a.node instanceof T.InstancedMesh) a.node.dispose();
       for (const g of unique) g.dispose();

@@ -1,0 +1,157 @@
+{
+  "song": [
+    "wildlife",
+    0.1,
+    1.19
+  ],
+  "song2": [
+    "wildlife",
+    1.39,
+    0.43
+  ],
+  "tit": [
+    "wildlife",
+    1.92,
+    0.645
+  ],
+  "tit2": [
+    "wildlife",
+    2.665,
+    0.82
+  ],
+  "jay": [
+    "wildlife",
+    3.585,
+    1.62
+  ],
+  "owl": [
+    "wildlife",
+    5.305,
+    1.62
+  ],
+  "owl2": [
+    "wildlife",
+    7.025,
+    2.23
+  ],
+  "gull": [
+    "wildlife",
+    9.355,
+    1.23
+  ],
+  "gull2": [
+    "wildlife",
+    10.685,
+    1.39
+  ],
+  "goose": [
+    "wildlife",
+    12.175,
+    1.275
+  ],
+  "goose2": [
+    "wildlife",
+    13.55,
+    1.44
+  ],
+  "frog": [
+    "wildlife",
+    15.09,
+    1.18
+  ],
+  "wings": [
+    "wildlife",
+    16.37,
+    1.15
+  ],
+  "wings2": [
+    "wildlife",
+    17.62,
+    1.13
+  ],
+  "brush": [
+    "wildlife",
+    18.85,
+    1.46
+  ],
+  "brush2": [
+    "wildlife",
+    20.41,
+    1.24
+  ],
+  "leaf": [
+    "wildlife",
+    21.75,
+    0.73
+  ],
+  "water": [
+    "wildlife",
+    22.58,
+    1.41
+  ],
+  "wade": [
+    "wildlife",
+    24.09,
+    0.91
+  ],
+  "dew": [
+    "wildlife",
+    25.1,
+    0.35
+  ],
+  "buzz": [
+    "wildlife",
+    25.55,
+    1.02
+  ],
+  "buzz2": [
+    "wildlife",
+    26.67,
+    0.8
+  ],
+  "chirrs": [
+    "wildlife",
+    27.57,
+    1.52
+  ],
+  "chirrs2": [
+    "wildlife",
+    29.19,
+    1.59
+  ],
+  "crab": [
+    "wildlife",
+    30.88,
+    1.64
+  ],
+  "crab2": [
+    "wildlife",
+    32.62,
+    1.07
+  ],
+  "hooves": [
+    "wildlife",
+    33.79,
+    1.0
+  ],
+  "hooves2": [
+    "wildlife",
+    34.89,
+    0.94
+  ],
+  "chuff": [
+    "wildlife",
+    35.93,
+    1.11
+  ],
+  "chuff2": [
+    "wildlife",
+    37.14,
+    1.02
+  ],
+  "whale": [
+    "wildlife",
+    38.26,
+    4.44
+  ]
+}

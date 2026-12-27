@@ -1,0 +1,60 @@
+/* Same paper, rule and ink as the harbour journal. */
+body.november-journal .jan-chapter header{gap:7px;align-items:flex-start}
+body.november-journal .jan-chapter header>div{margin-right:auto;min-width:0}
+body.november-journal .jan-chapter header button{flex:none;white-space:nowrap}
+body.november-journal .jan-chapter aside{bottom:22px;max-width:min(48vw,420px);border-left:5px solid #277266}
+body.november-journal .jan-chapter footer{left:auto;right:24px;bottom:26px}
+body.november-journal .jan-chapter footer button,body.november-journal .jan-chapter nav button{
+ background:var(--journal-sheet);color:var(--journal-ink);border:var(--journal-rule);box-shadow:var(--journal-lift);padding:10px 16px;min-height:43px}
+body.november-journal .jan-chapter footer button:last-child,
+body.november-journal #jan-defense button.opportunity:enabled,
+body.november-journal #match-lab :is([data-match-keep],[data-match-retry]){
+ background:#226b62;color:#fff8d9;border:2px solid #fff2c6;box-shadow:0 0 0 2px #28554b,0 4px 0 #26372755;font-weight:800}
+body.november-journal .jan-chapter button.dec-point{
+ background:none;border:0;display:flex;align-items:center;pointer-events:auto;box-shadow:none;padding:4px 6px;white-space:nowrap;gap:6px;min-height:42px;z-index:2}
+body.november-journal .jan-chapter button.dec-point b{
+ background:#fff6d9;color:#283f40;border:2px solid #266055;box-shadow:0 2px 0 #80552b55;
+ border-radius:6px 11px 6px 9px;padding:7px 15px;font:800 15px/1.25 var(--journal-title)}
+body.november-journal .jan-chapter button.dec-point.lit b{background:#9d4227;color:#fff8df;border-color:#ffdf87}
+body.november-journal .jan-chapter .dec-point:after{border-top-color:#ffe29b}
+body.november-journal .jan-chapter :is(header,section,footer){z-index:3}
+body.november-journal .jan-chapter .dec-point i{background:#533a34}
+body.november-journal .jan-chapter section{max-height:65dvh;overflow:auto}
+body.november-journal #match-lab [data-demo]{outline:3px solid #953e1f;outline-offset:-2px;z-index:2}
+body.november-journal #jan-defense .jd-panel h2{font-family:var(--journal-title)}
+body.november-journal .mode-keepsake article{background:var(--journal-sheet);border:var(--journal-rule);color:var(--journal-ink)}
+@media (max-width:680px){
+ body.november-journal .jan-chapter header{gap:4px}
+ body.november-journal .jan-chapter header button{font-size:12px;padding:7px 5px}
+ body.november-journal .jan-chapter aside{left:10px;bottom:70px;max-width:calc(100% - 20px);padding:8px 11px}
+ body.november-journal .jan-chapter footer{right:12px;bottom:12px}
+ body.november-journal .jan-chapter footer button{font-size:14px;padding:8px 12px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ body.november-journal .jan-chapter header{inset:5px 9px auto}
+ body.november-journal .jan-chapter header h1{font-size:15px}
+ body.november-journal .jan-chapter aside{bottom:9px;max-width:43%;padding:6px 10px;font-size:12px}
+ body.november-journal .jan-chapter aside b{font-size:14px}
+ body.november-journal .jan-chapter footer{bottom:10px;right:12px}
+}
+
+/* Long translated captions must leave space for the live readout and the board. */
+html[lang^=en] body.november-journal #jan-defense .jd-readout{top:max(122px,15vh);max-width:88vw}
+html[lang^=en] body.november-journal :is(#match-lab,#jan-defense,.jan-chapter) header h1{font-size:clamp(14px,1.55vw,20px);line-height:1.18}
+@media(min-width:760px){
+ html[lang^=en] body.november-journal #match-lab header>div:first-child{max-width:49vw}
+ body.november-journal #match-lab .ml-caption{max-height:25vh;overflow-y:auto;pointer-events:auto}
+ body.november-journal #match-lab .ml-caption p{font-size:14px;line-height:1.38}
+}
+@media(max-width:600px){
+ html[lang^=en] body.november-journal #jan-defense .jd-readout{top:142px;max-width:80vw;font-size:11px}
+ html[lang^=en] body.november-journal .jan-chapter aside{top:auto}
+}
+@media(max-height:480px) and (orientation:landscape){
+ html[lang^=en] body.november-journal #jan-defense .jd-readout{top:85px;font-size:11px}
+}
+
+@media (max-width:600px) and (orientation:portrait){
+ html[lang^=en] body.november-journal.december-play .jan-chapter aside{top:auto!important;bottom:74px!important}
+ html[lang^=en] body.november-journal.december-play .jan-chapter header small{font-size:11px;letter-spacing:0}
+}

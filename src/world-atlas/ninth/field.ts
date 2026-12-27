@@ -424,7 +424,7 @@ export class Ninth {
       const j = this.side,
         v = this.objects[j].position.toArray();
       if (this.mode === 'chase' && dist(p, v) > 2.27) return;
-      return spot(p, l(...(this.q.events[j].slice(1) as Pair)), this.sideCue, () => this.mini(j));
+      return spot(this.mode === 'chase' ? v : p, l(...(this.q.events[j].slice(1) as Pair)), this.sideCue, () => this.mini(j));
     }
     if (
       r &&
@@ -432,7 +432,7 @@ export class Ninth {
       !(r.playing && r.step < 4 && (this.i === 2 || this.i === 7))
     ) {
       return spot(
-        p,
+        r.ride ? p : r.target,
         l(...r.prompt()),
         r.playing && r.step < 4 ? (r.ready ? '◆ F ◆' : l(...r.current)) : l(...this.q.title),
         () => {

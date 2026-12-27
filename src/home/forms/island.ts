@@ -1,4 +1,5 @@
 import {identity,counterNames} from '../../slime/resonance';
+import {playFormCue} from '../../audio/effects';
 import {FluidEchoes,type EchoFrame} from './fluid-echo';
 import {locale} from '../../i18n/locale';
 import {prepareStream} from '../render/stream-warmup';
@@ -20,6 +21,7 @@ import type {FormActor, FormVisuals} from './visual';
 import {claimed,clue,districts,fighters,finishVictory,formBonus,formJournal,names,schedule,visitPoint,type Body,type Fighter} from './journal';
 
 interface Host {
+  shoePrint?:(side:number)=>boolean;
   daylight?:{value:number};
   spherical?:boolean;
   echoFrame?:()=>EchoFrame|undefined;
@@ -194,7 +196,7 @@ export class IslandForms {
   atlasObjects(){
     const objects:T.Object3D[]=this.visitors?[this.visitors]:[];
     for(const pool of [this.bodies,this.echoes,this.npcs])for(const slot of pool.values())if(slot.actor?.root.visible){
-      const actor=slot.actor as any;objects.push(actor.root,actor.fxRoot,actor.trailsRoot);
+      slot.actor.collectAtlasObjects(objects);
     }
     if(this.fluidEcho.root.children.length)objects.push(this.fluidEcho.root);
     if(this.mark.visible)objects.push(this.mark);
@@ -268,10 +270,6 @@ export class IslandForms {
     }
     return true;
   };
-  async planetInvite(id:Fighter,point:Vec){
-    const actor=await this.load(id,this.npcs);if(!actor||this.dead)return;
-    this.locations.clear();this.locations.set(id,point);this.controls.invite(id,!claimed(this.book,beijingDay(),id))
-  }
   private refresh(){
     if(this.host.spherical||this.inAtlas)return;
     const book=this.book,world=this.host.slime.world;
@@ -309,7 +307,7 @@ export class IslandForms {
     return result;
   }
   spots():Interactable[]{
-    if(!this.available()||this.busy)return [];
+    if(this.inAtlas||this.host.spherical||!this.available()||this.busy)return [];
     return [...this.locations].filter(([id])=>this.npcs.get(id)?.actor?.root.visible).map(([id,position])=>({
       id:'invite-'+id,position:this.visitorPosition(id,position),radius:3.4,prompt:()=>({title:names[id],sub:'F · 原地邀战'}),
       promptAnchor:()=>{
@@ -333,7 +331,8 @@ export class IslandForms {
     return slot?.returning&&slot.actor?slot.actor.root.position.toArray() as Vec:home;
   }
   private start(id:Fighter,retry=false,tier=this.combat.tier){
-    if(!this.inAtlas&&!this.host.spherical&&beijingDay()!==this.book.date){
+    if(this.inAtlas||this.host.spherical)return;
+    if(beijingDay()!==this.book.date){
       this.controls.close();this.refresh();this.host.toast('新一天的来客已换位置，可在地图查看线索');return;
     }
     const p=this.locations.get(id),s=this.host.slime;
@@ -347,7 +346,7 @@ export class IslandForms {
       const spot=s.world.moveCapsule(feet,offset,.32,1.65).position;
       spot[1]=s.world.support(spot[0],spot[2],feet[1]+.5,true)??feet[1];s.teleport(spot);
     }
-    this.controls.close();this.match={id,day:(this.host.spherical||this.inAtlas)?beijingDay():this.book.date,center:[...p],kits:structuredClone(this.book.kits)};
+    this.controls.close();this.match={id,day:this.book.date,center:[...p],kits:structuredClone(this.book.kits)};
     this.combat.start(id,[...feet],p,tier);this.createBoundary(p);
     const slot=this.npcs.get(id);if(slot)slot.returning=undefined;
     this.beginScene(id,feet);
@@ -510,7 +509,6 @@ export class IslandForms {
         if(this.changing.time>=.6)this.changing=undefined;
       }
     }
-    if((this.host.spherical||this.inAtlas)&&!this.match&&!this.controls.modalOpen)this.locations.clear();
     const opponent=c.foe,ultimate=c.playerUltimate;
     this.controls.updateUltimate(ultimate);
     if(step>0)this.shots.update(step,{form:c.form,position:s.position,pose:c.playerPose},opponent??undefined,s.arm,ultimate);
@@ -555,6 +553,12 @@ export class IslandForms {
         const height=wall?wall.top-s.position[1]:0;
         body.pose(step,speed,c.playerPose,{grounded:s.grounded,verticalVelocity:vy,jumps:s.jumps,
           morphing:!!this.changing,lowObstacleAhead:height>.2&&height<.92});
+        const contact=body.contact;
+        if(contact&&!this.suspended&&!s.swimming&&!s.cling&&!s.inputLock){
+          const snowy=contact!=='jump'&&this.host.shoePrint?.(contact==='land'?0:contact);
+          const type=contact==='jump'?'jump':contact==='land'?'land':'step';
+          playFormCue({form:body.id,type,snowy,run:body.locomotionState==='run'});
+        }
       }
     }
     if(step){

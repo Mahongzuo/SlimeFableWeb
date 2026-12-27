@@ -65,10 +65,10 @@ test('ARPG SkillRuntime enforces 1.0s global element-switch cooldown, 18 skills,
   // Switching immediately again 2 -> 3 is blocked!
   const sw2 = rt.trySwitchElement(2, 3);
   assert.equal(sw2.ok, false);
-  assert.ok(sw2.remaining > 0.9);
+  assert.ok(sw2.remaining > 0.2);
 
-  // After 1.05s, switching succeeds again
-  rt.step(1.05);
+  // After 0.3s, switching succeeds again
+  rt.step(0.3);
   const sw3 = rt.trySwitchElement(2, 3);
   assert.equal(sw3.ok, true);
 

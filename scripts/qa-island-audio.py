@@ -23,7 +23,7 @@ def preview(temp):
     rows=[]
     with wave.open(str(pcm),'wb') as wav:
         wav.setparams((2,2,32000,0,'NONE',''))
-        music_trim={'凝露':.295,'仓':.861,'亚特兰蒂斯':.490,'四津':1.641}
+        music_trim={'凝露':.295}
         for file,start,seconds in clips:
             data=subprocess.check_output(['ffmpeg','-v','error','-ss',str(start),'-i',str(file),'-t',str(seconds),
                 '-af',f'volume={music_trim.get(file.stem,1)},afade=t=in:d=0.015,afade=t=out:st={max(0,seconds-.25)}:d=0.25',
@@ -70,8 +70,8 @@ def harbour(browser,url):
     for island,pos in positions.items():
         page.evaluate("([x,z])=>at(x,z)",pos)
         page.wait_for_function("id=>a.current===id && a.media.readyState>=2 && !a.media.paused && a.media.currentTime>.12",arg=island,timeout=20000)
-        info=page.evaluate("()=>({island:a.scene.island,file:decodeURIComponent(a.media.currentSrc).split('/').pop(),duration:a.media.duration,loop:a.media.loop})")
-        assert info['island']==island and info['loop'] and info['duration']>120,info
+        info=page.evaluate("()=>({island:a.scene.island,file:decodeURIComponent(a.media.currentSrc).split('/').pop(),duration:a.media.duration,rotation:!a.media.loop&&typeof a.media.onended==='function'})")
+        assert info['island']==island and info['rotation'] and info['duration']>(220 if island=='home' else 90),info
         assert info['file'].startswith({'home':'凝露','cangque':'仓','atlantis':'亚特兰蒂斯','four-harbors':'四津'}[island]),info
         # Read the actual game music bus. An advancing media clock alone can also occur for silence.
         peak=page.evaluate("""async ()=>{

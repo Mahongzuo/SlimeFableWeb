@@ -221,23 +221,7 @@ with sync_playwright() as pw:
             shot("village-low")
             e("v.zoom=44;draw(4)")
             shot("village-far")
-            payments = []
-            for repeat in range(2):
-                e("jumpSite('arena')")
-                before = e("v.field.l.coins")
-                p.keyboard.press("f")
-                click("湫比")
-                p.get_by_text("开始挑战", exact=True).last.click(timeout=60000)
-                e("draw(4)")
-                # Trigger the real settlement path, independently of combat balance.
-                e(
-                    "v.field.fight.forms.combat.opponent.hp=0;v.field.fight.forms.combat.proxy.health=0;draw(8)"
-                )
-                assert e("v.field.l.forms.wins.phoebe") == repeat + 1
-                payments.append(e("v.field.l.coins") - before)
-                shot("settlement-" + str(repeat))
-                p.keyboard.press("Escape")
-            assert payments[0] > 0 and payments[1] == 0, payments
+            assert e("v.field.sites.every(site=>site.id!=='arena') && !v.field.fight.forms.spots().length")
             e("v.home();draw()")
             memory = []
             profiler = p.context.new_cdp_session(p)
@@ -258,7 +242,6 @@ with sync_playwright() as pw:
             (out / "repeat.json").write_text(
                 json.dumps(
                     dict(
-                        payments=payments,
                         memory=memory,
                         errors=errors,
                         build=e("[...document.scripts].map(x=>x.src).filter(Boolean)"),
@@ -313,28 +296,13 @@ with sync_playwright() as pw:
         e("jumpSite('ore0')")
         p.keyboard.press("f")
         assert e("v.field.s.taken.length===1")
-        e("jumpSite('arena')")
-        p.keyboard.press("f")
-        assert e("v.field.ui.d.open")
-        if i == 0:
-            shot("challenge")
+        assert e("v.field.sites.every(site=>site.id!=='arena') && !v.field.fight.forms.spots().length")
         if "--deep" in sys.argv:
-            fighter, name, arrow = [
-                ("phoebe", "湫比", "ArrowRight"),
-                ("guardian", "妮儿", "ArrowDown"),
-                ("florolo", "糯糯", "ArrowLeft"),
+            fighter, arrow = [
+                ("phoebe", "ArrowRight"),
+                ("guardian", "ArrowDown"),
+                ("florolo", "ArrowLeft"),
             ][i % 3]
-            p.locator(".star-station").get_by_text(name, exact=True).click()
-            p.get_by_text("开始挑战", exact=True).last.click(timeout=60000)
-            e("draw(4)")
-            assert e("v.field.fight.forms.combat.active")
-            if i < 3:
-                shot("duel-" + fighter)
-            p.keyboard.press("Escape")
-            p.get_by_text("认输", exact=True).last.click()
-            p.keyboard.press("Escape")
-            # Unlock in the disposable test profile only, then use the real wheel and skill inputs.
-            e("id=>v.field.l.forms.wins[id]=1", fighter)
             p.keyboard.down("Tab")
             p.wait_for_timeout(350)
             p.keyboard.press(arrow)
@@ -349,8 +317,6 @@ with sync_playwright() as pw:
                 """async()=>{const f=v.field.fight;for(let i=0;i<120;i++)f.update(.04);await f.forms.choose('slime');for(let i=0;i<18;i++)f.update(.05);await draw(3)}"""
             )
             assert not e("v.field.fight.human")
-        else:
-            p.keyboard.press("Escape")
         e("jumpSite(v.field.sites.find(s=>s.kind==='生物').id)")
         p.keyboard.press("f")
         assert e("Object.keys(v.field.s.found).length>=2")
@@ -462,7 +428,7 @@ with sync_playwright() as pw:
                 ),
             )
         report[-1].update(
-            headlessSampleFps=timing, challengeAndForm="--deep" in sys.argv
+            headlessSampleFps=timing, formSwitch="--deep" in sys.argv
         )
         (out / "star-life-run.json").write_text(
             json.dumps(

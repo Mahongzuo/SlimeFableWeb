@@ -6,6 +6,8 @@ import { Terrain } from '../src/world-atlas/collision/terrain';
 import { regions } from '../src/world-atlas/core/catalog';
 import { createWorld } from '../src/slime/world';
 import { stablePalace } from '../scripts/atlas-lighting.mjs';
+import { Geo, M } from '../src/world-atlas/series/world-slices/upstream/src/world/geo.js';
+import { GroundAnimalSpace, groundAnimalBody } from '../src/home/animal-navigation';
 
 function fixture(angle = 0) {
   const group = new T.Group();
@@ -22,6 +24,37 @@ function fixture(angle = 0) {
   }
   return {group,add,terrain:()=>new Terrain({world,T},r)};
 }
+
+test('palace posts retain the entire cap, animal clearance and open gaps after streaming',()=>{
+  const {group,terrain}=fixture();
+  const geo=new Geo();
+  geo.style({c:[.58,.57,.49],m:M.MARBLE});
+  for(const x of [1137,1454])for(const sign of [-1,1])for(let j=0;j<6;j++)
+    geo.cylinder(x,3,sign*(13+6*j),.39,.30,1.24,10);
+  const mesh=new T.Mesh(geo.build());
+  mesh.name='0|geo|17|0';
+  group.add(mesh);
+  const t=terrain(),body=groundAnimalBody(.64);
+  const animals=new GroundAnimalSpace(()=>t.animalPosts.values());
+  for(const x of [1137,1454])for(const sign of [-1,1])for(const dx of [-14,14]){
+    const w=createWorld(t.window([x+dx,3,sign*28]));
+    animals.refresh(dx,[x,3,sign*28]);
+    for(let j=0;j<6;j++){
+      const z=sign*(13+6*j);
+      for(let i=0;i<=20;i++){
+        const u=x+(i===20?0:.28*Math.cos(i*Math.PI/10)), v=z+(i===20?0:.28*Math.sin(i*Math.PI/10));
+        assert.ok(Math.abs(w.support(u,v,4.3,true)!-4.24)<.001);
+        assert.ok(Math.abs(w.cast([u,5,v],[u,3,v])!.point[1]-4.24)<.001);
+      }
+      assert.ok(Math.abs(w.support(x+.32,z,4.3,true)!-3.965)<.002); // tapered side
+      assert.equal(w.support(x+.40,z,4.3,true),3);
+      assert.ok(w.moveCapsule([x-2,3,z],[3,0,0]).position[0]<x-.39);
+      assert.ok(!animals.probe([x-2,3,z],x+2,z,body,()=>3));
+      assert.ok(animals.probe([x-2,3,z+3],x+2,z+3,body,()=>3));
+    }
+  }
+  assert.equal(t.animalPosts.size,24);
+});
 
 test('Beijing gallery floor, back and posts collide while bays remain open across window changes',()=>{
   const {add,terrain}=fixture();

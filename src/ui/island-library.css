@@ -1,0 +1,30 @@
+.isle-book{--ink:#344c48;--line:#bdab82;--green:#236858;width:min(720px,94vw);max-height:92dvh;overflow:auto;box-sizing:border-box;overscroll-behavior:contain;padding:clamp(14px,3vw,28px);margin:auto;color:var(--ink);font:500 15px/1.6 system-ui,"Microsoft YaHei",sans-serif;background:linear-gradient(110deg,#fffdf2ef,#fbf1d9),#fff9ea;border:2px solid #97794d;border-radius:16px;box-shadow:0 18px 80px #182b2860,inset 0 0 0 5px #fff5dc,inset 0 0 0 6px #c4ae7b;pointer-events:auto}
+#game-ui:has(.guide-modal) .toast{visibility:hidden}
+.isle-book::backdrop{background:#182e368a}
+.isle-book *{box-sizing:border-box}
+.isle-book h2,.isle-book h3,.isle-book p{margin:0}
+.isle-book h2{font:700 1.55em Georgia,"Songti SC","SimSun",serif;color:#214842;letter-spacing:.04em}
+.isle-book h3{font-size:1.1em}
+.isle-book header,.isle-book nav,.isle-book .is-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.isle-book header{justify-content:space-between}
+.isle-book header div{display:flex;gap:5px}
+.isle-book nav{margin:12px 0;border-bottom:1px dashed var(--line);padding:0 0 12px}
+.isle-book button,.isle-book select,.isle-book textarea{font:inherit;color:inherit;line-height:1.35;cursor:pointer;font-weight:600;min-height:38px;padding:8px 13px;background:#fffcf1;border:1px solid var(--line);border-radius:9px;max-width:100%}
+.isle-book button:hover,.isle-book button:focus-visible{outline:2px solid #bb854a;outline-offset:1px}
+.isle-book button[aria-pressed=true],.isle-book button.is-primary{color:white;background:var(--green);border-color:#225347}
+.isle-book button:disabled{opacity:.48;cursor:default}
+.isle-book section,.isle-book article{display:grid;gap:12px;min-width:0}
+.isle-book .is-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.isle-book article{border-radius:13px;background:#fffdf4;padding:15px;border:1px solid #cbbb99;align-content:start;gap:7px}
+.isle-book article[data-tone=garden]{background:linear-gradient(160deg,#e2f2d9,#fffdf2)}
+.isle-book article[data-tone=studio]{background:linear-gradient(160deg,#d9eef1,#fffdf2)}
+.isle-book small,.isle-book summary{font-size:.9em;color:#66634e}
+.isle-book [role=status]:not(:empty){color:#87421e;margin:9px 0 0}
+.isle-book textarea{resize:vertical;cursor:text;width:100%;font:13px/1.5 monospace;height:70px;overflow-wrap:anywhere}
+.isle-book canvas{display:block;width:100%;max-height:145px;object-fit:contain;background:#eef2e4;border-radius:10px}
+.isle-book .is-awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(174px,1fr));gap:8px}
+.isle-book .is-awards article{gap:1px;padding:10px}
+.isle-book .is-awards article:not([data-tone]){color:#766952;background:#f5edd9}
+.isle-book .is-awards strong{color:#136650}
+.isle-book progress{width:100%;accent-color:#23705a;height:12px}
+@media(max-width:540px){.isle-book{font-size:13px}.isle-book button,.isle-book select{min-height:40px;padding:6px 9px}.isle-book nav{gap:5px}.isle-book article{padding:11px}.isle-book .is-pair{grid-template-columns:1fr;gap:8px}.isle-book .is-awards{grid-template-columns:repeat(2,minmax(0,1fr))}}

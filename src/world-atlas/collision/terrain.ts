@@ -235,8 +235,24 @@ export class Terrain {
     const blend=Math.max(0,Math.min(1,(126-run)/4));
     return Math.max(ground,ground+(tread-ground)*blend);
   }
+  // palace.js builds tapered marble posts with a ten-sided cap. Keep the
+  // original facets for the slime. Animals sweep boxes, so cache the wider
+  // base only for posts actually found in the source mesh.
+  readonly animalPosts = new Map<string, Box>();
+  private palaceCap(p: ArrayLike<number>, a: number, b: number, c: number) {
+    const x = Math.round(p[a]), z = Math.round(p[a+2]);
+    if ((x !== 1137 && x !== 1454) || Math.abs(z) < 13 || Math.abs(z) > 43 || (Math.abs(z)-13)%6) return false;
+    for (const k of [a,b,c]) {
+      if (Math.abs(Math.hypot(p[k]-x,p[k+2]-z)-.30) > .001) return false;
+    }
+    const name = 'palace-post:' + x + ',' + z;
+    if (!this.animalPosts.has(name))
+      this.animalPosts.set(name, {name, min:[x-.39,3,z-.39], max:[x+.39,p[a+1],z+.39]});
+    return true;
+  }
   triangles(x: number, z: number, d = 25) {
     const out: number[] = [],omit=new Set<number>();
+    const palace = this.r.id.endsWith('/beijing');
     for (const m of [...this.nearby(x, z, d * 1.5), ...this.structures.nearby(x,z,d)]) {
       const g = m.geometry,
         p = m.minX !== undefined ? localPositions(m) : g.attributes.position.array,
@@ -268,11 +284,12 @@ export class Terrain {
           vz = p[c + 2] - p[a + 2];
         const area2 = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
         // Retain narrow posts/railings while skipping small decorative facets.
-        if (area2 < 1e-7 || (!m.solid && area2 < .3 &&
+        const cap = palace && id === 8 && Math.abs(p[a+1]-4.24)<.001 && uy===0 && vy===0 && this.palaceCap(p,a,b,c);
+        if (area2 < 1e-7 || (!cap && !m.solid && area2 < .3 &&
           (area2 < .045 || Math.max(Math.abs(uy), Math.abs(vy), Math.abs(uy-vy)) < .55))) continue;
         // Keep every collider for gameplay. Only uninstanced ground faces
         // can carry a deformable layer. Roof materials follow the actual mesh.
-        if(m.minX!==undefined || (id!==undefined&&(
+        if(cap || m.minX!==undefined || (id!==undefined&&(
           id===4||id===5||id===14||id===15||id===16||id===21||id===22||
           id>=24&&id!==29&&id!==46)) || Math.abs(uz*vx-ux*vz)<area2*.68)
           omit.add(out.length);

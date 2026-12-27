@@ -150,7 +150,7 @@ export function spawnPackModel(
   T: any,
   assetId: string,
   targetWidth: number,
-  opts: {companion?: boolean; manual?: boolean; clip?: string; castShadow?: boolean; outline?: boolean; placeholder?:boolean; phaseOffset?: number; visitor?: boolean; onLoaded?: (group: any) => void; onError?:()=>void} = {},
+  opts: {companion?: boolean; manual?: boolean; clip?: string | false; castShadow?: boolean; outline?: boolean; placeholder?:boolean; phaseOffset?: number; visitor?: boolean; onLoaded?: (group: any) => void; onError?:()=>void} = {},
 ): SpawnedPackModel {
   if(opts.companion)assetId=companionAsset(assetId);
   const articulated=assetId.startsWith('ranch-buddy-');
@@ -243,7 +243,7 @@ export function spawnPackModel(
       animator.update(0);
       mixerEntry = {mixer, root: clone, speed: 1, animator};
       if(!opts.manual)activeMixers.add(mixerEntry);
-    } else if (entry.animations.length) {
+    } else if (entry.animations.length && opts.clip !== false) {
       const mixer = new T.AnimationMixer(clone);
       const actions: Record<string, any> = {};
       for (const clip of entry.animations) {

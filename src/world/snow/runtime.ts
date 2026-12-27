@@ -53,6 +53,25 @@ export class SnowRuntime{
     const ux=dx/travel,uz=dz/travel;
     const r=Math.max(.047,Math.min(.112,size*.105)),offset=previous.side*r*1.35;
     const px=x+uz*offset,pz=z-ux*offset,reach=r*1.3;
+    this.pressFoot(px,pz,ux,uz,r,reach);
+  }
+  // Humanoids do not publish slime-film contacts. Use the animated support
+  // foot and the bare floor beneath it, including platforms above snow.
+  shoePrint(s:SlimeCharacter,side:number){
+    if(!this.field.cover||!s.grounded||s.ridingDeck||s.swimming)return false;
+    const [x,y,z]=s.position,[vx,,vz]=s.velocity,speed=Math.hypot(vx,vz);
+    const ux=speed>.2?vx/speed:Math.sin(s.yaw),uz=speed>.2?vz/speed:Math.cos(s.yaw);
+    let snowy=false;
+    for(const foot of side?[side]:[-1,1]){
+      const px=x+uz*foot*.115,pz=z-ux*foot*.115;
+      const h=s.world.support(px,pz,y,true,true);
+      if(h===null||Math.abs(y-h)>.32||snowAt(this.field,px,pz,h)<.003)continue;
+      snowy=true;
+      this.pressFoot(px,pz,ux,uz,side?.105:.123,.17);
+    }
+    return snowy;
+  }
+  private pressFoot(px:number,pz:number,ux:number,uz:number,r:number,reach:number){
     for(let i=Math.floor((px-reach)/SIZE);i<=Math.floor((px+reach)/SIZE);i++){
       for(let j=Math.floor((pz-reach)/SIZE);j<=Math.floor((pz+reach)/SIZE);j++){
         const id=key(i,j),tile=this.field.tiles.get(id);
@@ -77,7 +96,6 @@ export class SnowRuntime{
   private t=0;
   private lastFall=0;
   private impact=0;
-  private lastSound=-1;
   private epoch=-1;
   private seq=-1;
   private outline?:Deposit;
@@ -137,8 +155,9 @@ export class SnowRuntime{
         this.surface?.spray(p,speed);this.pressureTime=this.t;
       }
     });
-    if(!d.id&&(impact>.18||speed>.38&&this.t-this.lastSound>1.5/Math.min(speed,6))){
-      this.lastSound=this.t;c.crunch(Math.min(1,.23+impact*.61+speed*.048+(y-h)*1.6));
+    // Keep snow compression on impact, not a boot crunch every few metres.
+    if(!d.id&&impact>.18){
+      c.crunch(Math.min(.42,.08+impact*.32+speed*.012+(y-h)*.4));
     }
   }
   tick(s:SlimeCharacter,dt:number,c:Config){

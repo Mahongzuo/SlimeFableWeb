@@ -1,0 +1,64 @@
+dialog.ks-studio[open] {
+  --ink:#254e49;--paper:#fff8eafb;--edge:#d9bf91;--sea:#20655f;
+  display:block;box-sizing:border-box;position:fixed;inset:0;margin:0;padding:0;border:0;
+  width:100vw;max-width:none;height:100dvh;max-height:none;
+  background:#293f44;color:var(--ink);font:600 14px/1.35 system-ui,sans-serif;
+  overflow:hidden;user-select:none;cursor:auto;
+}
+.ks-studio::backdrop{background:#263f49}
+.ks-studio canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.ks-studio canvas:active{cursor:grabbing}
+.ks-studio[data-clean] :is(.ks-controls,output){display:none}
+.ks-studio .ks-controls {
+  position:absolute;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  display:grid;grid-template-columns:min(34%,340px) 1fr auto;grid-template-rows:auto minmax(0,1fr) auto auto;
+  gap:9px;pointer-events:none;
+}
+.ks-studio .ks-controls>*,.ks-studio output {
+  box-sizing:border-box;background:var(--paper);border:1.5px solid var(--edge);border-radius:16px;
+  padding:8px;box-shadow:0 3px 12px #183d4636;pointer-events:auto;
+}
+.ks-studio button {
+  min-height:36px;border:1px solid #dfcda8;border-radius:10px;
+  padding:6px 10px;background:#fffdf5;color:var(--ink);font:inherit;
+  cursor:pointer;white-space:nowrap;touch-action:manipulation;
+}
+.ks-studio button:hover:not(:disabled){border-color:var(--sea)}
+.ks-studio button:focus-visible{outline:3px solid #d27c28;outline-offset:1px}
+.ks-studio button[data-unlocked=false]{color:#705740;background:#f1e6d0}
+.ks-studio button[aria-pressed=true],.ks-studio button:is([data-ks=mode],[data-ks=wear],[data-ks=save]){
+  border-color:var(--sea);background:var(--sea);color:#fffbef
+}
+.ks-studio button:disabled{opacity:.5;cursor:default}
+.ks-studio :is(header,footer,.ks-row,.ks-tools,.ks-faces){display:flex;gap:6px;align-items:center}
+.ks-studio header{grid-area:1/1/2/4;justify-self:start}
+.ks-studio header strong{padding:0 6px;font-size:16px}
+.ks-studio .ks-tools{grid-area:2/3/3/4;flex-direction:column;align-self:center;max-height:100%;overflow:auto}
+.ks-studio .ks-tools button{width:100%}
+.ks-studio .ks-wardrobe{grid-area:2/1/3/2;align-self:center;max-height:100%;overflow:auto}
+.ks-studio .ks-row{flex-wrap:wrap}
+.ks-studio .ks-wardrobe p{font-size:13px;min-height:2.5em;margin:10px 4px}
+.ks-studio .ks-human{grid-area:1/2/2/4;justify-self:end}
+.ks-studio .ks-faces{grid-area:3/1/4/4;justify-self:center;max-width:100%;overflow:auto;scrollbar-width:thin}
+.ks-studio footer{grid-area:4/1/5/4;justify-self:center;max-width:100%;flex-wrap:wrap;justify-content:center}
+.ks-studio .ks-help{grid-area:2/1/5/4;align-self:center;justify-self:center;max-height:100%;overflow:auto;width:min(470px,100%);padding:20px}
+.ks-studio output{position:absolute;top:76px;right:14px;max-width:66%}
+.ks-studio output:empty{display:none}
+@media(max-width:700px),(max-height:510px){
+  .ks-studio .ks-controls{gap:5px;inset:7px;grid-template-columns:34% 1fr auto}
+  .ks-studio .ks-controls>*{padding:5px;border-radius:12px}
+  .ks-studio button{min-height:32px;padding:5px 8px;font-size:12px}
+  .ks-studio :is(header,footer,.ks-row,.ks-tools,.ks-faces){gap:4px}
+  .ks-studio header strong{font-size:14px}
+  .ks-studio .ks-wardrobe p{font-size:12px;min-height:0;margin:7px 3px}
+  .ks-studio footer small{max-width:220px}
+}
+@media(orientation:portrait){
+  .ks-studio .ks-controls{grid-template-rows:auto 1fr auto auto auto}
+  .ks-studio .ks-wardrobe{grid-area:3/1/4/4;max-height:31dvh}
+  .ks-studio .ks-faces{grid-area:4/1/5/4}
+  .ks-studio footer{grid-area:5/1/6/4}
+  .ks-studio .ks-human{grid-area:2/1/3/3;align-self:start;margin:0}
+  .ks-studio[data-mode=style] canvas{top:-17%;mask-image:linear-gradient(#000 83%,transparent)}
+  .ks-studio .ks-help{grid-area:2/1/6/4}
+}

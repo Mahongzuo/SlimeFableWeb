@@ -7,6 +7,10 @@
 }
 .ad-coach,.ad-coach button,#game-ui .ad-coach,#game-ui .ad-coach button{pointer-events:auto}
 .ad-coach[hidden]{display:none!important}
+.ad-coach .entry-pets{margin-block:5px}
+.ad-coach .entry-pets button{min-height:36px}
+.ad-coach:has(.entry-pets) .ad-mouse{font-size:12px;padding:0;margin:3px auto;color:#5f5436;background:none}
+body:has(>.ad-coach[data-step=move]:not([hidden])) #game-ui .keys{display:none}
 .ad-coach header,.ad-coach footer,.ad-coach nav,.ad-coach b{display:flex;gap:6px;align-items:center}
 .ad-coach b{font:800 16px/1.25 var(--journal-title);flex:1;color:#215d50}
 .ad-coach b svg{flex:none}

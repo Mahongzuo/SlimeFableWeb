@@ -1,3 +1,6 @@
+import {autumnTrail,words,type Target} from './october-trail';
+import {autumn} from '../themes/october';
+import {readingHelp} from './help-state';
 import {output} from '../audio/mix';
 import {elementShortcut} from '../slime/elements';
 import './chronicle.css';
@@ -223,22 +226,64 @@ function refreshQuest() {
   const total = layout.pickups.length;
   ui.quest({
     title: spec.title,
-    branch: currentGoalText(),
-    count: got,
-    total,
+    branch: day.startsWith('10')&&spec.mode==='gather'&&!state.readyForFinale?words('收齐五枚信物','Collect all five tokens'):currentGoalText(),
+    count:day.startsWith('10')&&spec.mode==='relay'?state.devicesDone.filter(Boolean).length:got,
+    total:day.startsWith('10')&&spec.mode==='relay'?2:day.startsWith('10')&&spec.mode!=='gather'?0:total,
     complete: false,
     index: state.notesUnlocked + (phase === 'finale' || phase === 'done' ? 1 : 0),
     branches: 4,
-    side: {title: `${spec.relicName} ${got} / ${total}`, done: got >= total},
+    side: day.startsWith('10')?undefined:{title: `${spec.relicName} ${got} / ${total}`, done: got >= total},
   } as any);
 }
 
+function crossingShot(){
+  return slime.commands.some(c=>c.type==='launch')||slime.latest?.shots.some(s=>s.phase==='separating'||s.phase==='flying');
+}
 function shootPad() {
+  if(october&&crossingShot())return;
   if (phase !== 'play' || spec.mode !== 'relay' || !layout.pads.length || time - lastShotAt < 0.4) return;
   lastShotAt = time;
   slime.launch([...layout.pads[0]]);
   slime.setMood('Spit', 0.35);
 }
+
+const october=day.startsWith('10');
+const mobile=october?autumn(stage,day,spec.slot,4.55,1.16,layout.spawn[2]-7,1.03,3):null;
+function nextOctober():Target{
+  const p=slime.position,z=p[2],end=layout.finish.pos;
+  const finish:Target={point:end,token:99,text:words('跟金点到主台，按 F 完成。','Follow the lights to the dais. Press F to finish.')};
+  if(spec.mode==='gather'&&!state.readyForFinale){
+    const i=state.collected.indexOf(false);
+    return {point:layout.pickups[i].pos,token:i,text:(i+1)+' / 5   '+words('碰到发光信物，下一枚就会亮。','Touch the glowing token to reveal the next.')};
+  }
+  if(spec.mode==='relay'&&!state.readyForFinale){
+    if(!state.bridgeOpen){
+      if(z>6.1||Math.abs(p[0])>2.6)return {point:[0,0,5],token:0,text:words('到岸边金点，准备投分身。','Reach the gold mark by the river.')};
+      if(crossingShot())return {point:layout.pads[0],token:1,text:words('分身飞向铜盘，等木桥升起。','The clone is flying. Wait for the bridge.'),button:words('飞行中','In flight'),act:shootPad};
+      return {point:layout.pads[0],token:1,text:words('按 G 投分身压铜盘，等木桥升起。','Cast onto the pad with G. Wait for the bridge.'),button:words('投分身 G','Cast G'),act:shootPad,ready:true};
+    }
+    if(z>-2.27)return {point:[0,.1,-3.1],token:2,text:words('从中间过桥，先别回收分身。','Cross the middle bridge. Leave the clone in place.')};
+    const i=state.devicesDone.indexOf(false),dev=layout.devices[i],key=elementShortcut(dev.element);
+    const close=Math.hypot(p[0]-dev.pos[0],z-dev.pos[2])<1.75;
+    const change=slime.element!==dev.element;
+    return {point:dev.pos,token:3+i,text:(i+1)+' / 2   '+words('靠近光柱，按 '+key+' 换属性，再按 F。','Reach the pillar. Press '+key+' to switch, then F.'),
+      ...close?{button:change?words('换属性 ','Switch ')+key:words('点亮 F','Light F'),act:()=>change?slime.setElement(dev.element):handleInteract(),ready:true}:{}};
+  }
+  if(spec.mode==='glide'){
+    if(z>16.85)return {point:[-6.2,4.5,18.8],token:10,text:words('空格起跳滑翔，或跟金点走左侧栈道。','Jump to glide or follow the lights to the left path.'),...p[0]<-5?{point:[-6.2,.2,-16.8],token:11}:{}};
+    if(z>-16)return {point:[-6.2,.2,-17.5],token:11,text:words('沿左边走到对岸，风环和信物可选。','Follow the left path. Rings and tokens are optional.')};
+  }
+  if(spec.mode==='parkour'){
+    const n=z>7?0:z>-3?1:z>-13?2:3;
+    if(n<3)return {point:[n===1?-4:0,.15,[5,-5,-15][n]],token:n,jump:n!==1&&z<10-10*n,
+      text:n===1?words('按住 C 钻低门，或从左边绕过。','Hold C under the gate or go around the left.'):words('空格跳过矮栏。信物可选。','Jump over the hurdle. Tokens are optional.')};
+  }
+  if(spec.mode==='parkour'||spec.mode==='glide')return {...finish,text:words('踏上尽头的金环就能完成。','Step onto the last gold ring to finish.')};
+  if(Math.hypot(p[0]-end[0],z-end[2])<=layout.finish.radius&&Math.abs(p[1]-end[1])<1.3)
+    return {...finish,button:words('完成 F','Finish F'),act:handleInteract,ready:true};
+  return finish;
+}
+const trail=october?autumnTrail(stage,slime,nextOctober):null;
 
 function start() {
   if (!slime.ready || phase !== 'intro') return;
@@ -248,19 +293,19 @@ function start() {
   } catch {}
   save.add('visited', id);
   ui.panel(null);
-  slime.play();
+  slime.play(!october);
   slime.yaw = layout.spawnYaw;
   phase = 'play';
   ui.showHud(true);
   helper.hidden = false;
   refreshQuest();
-  ui.banner(`${dayLabel(day)} · ${year}`, spec.title);
+  if(!october)ui.banner(`${dayLabel(day)} · ${year}`, spec.title);
 }
 
 function resume(lockPointer = true) {
   if (phase === 'done') { location.reload(); return; }
   ui.panel(null);
-  slime.play(lockPointer);
+  slime.play(lockPointer&&!october);
   phase = 'play';
   ui.showHud(true);
   helper.hidden = false;
@@ -388,6 +433,7 @@ stage.camera.lookAt(look);
 
 let hudTimer = 0;
 function step(rawDelta: number) {
+  if(october&&readingHelp())return;
   const dt = Math.min(Math.max(rawDelta, 0), 0.05);
   time += dt;
   slime.update(time, dt);
@@ -525,6 +571,8 @@ function step(rawDelta: number) {
     stage.camera.lookAt(look);
   }
 
+  trail?.(phase==='play',time,dt);
+  mobile?.(time,state.notesUnlocked);
   art.update(time, dt, state, phase === 'finale' || phase === 'done' ? finaleT : -1);
   stage.render(dt, slime);
 }

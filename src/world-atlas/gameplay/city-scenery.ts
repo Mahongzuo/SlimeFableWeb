@@ -1,3 +1,5 @@
+import {paintWaymark} from '../../zones/sign-paint';
+import {waymarkFrame,waymarkLeg} from '../../zones/wayfinding';
 import type { Vec, Box } from '../../slime/types';
 import type { DistrictHome } from './home';
 import { tr } from '../core/catalog';
@@ -50,6 +52,12 @@ export class CityScenery {
     const postHeight = centerY - height / 2 + .02;
     const post = this.box('signpost', [p[0], p[1] + postHeight / 2, p[2]], [postWidth, postHeight, postWidth], '#674631');
     post.name = 'signpost';
+    const key=this.home.t.r.i===6?'town':'river';
+    const leg=waymarkLeg(T,postHeight,.05,key);
+    post.geometry=leg.geometry;
+    post.material=leg.material;
+    this.resources.add(post.geometry);
+    this.resources.add(post.material);
     const texture = new T.CanvasTexture(document.createElement('canvas'));
     texture.colorSpace = T.SRGBColorSpace;
     const face = new T.MeshBasicMaterial({ map: texture });
@@ -60,6 +68,11 @@ export class CityScenery {
     geometry.addGroup(24, 12, 1);
     const board = this.mesh(geometry, '#674631');
     board.name = 'signboard';
+    const trim=waymarkFrame(T,width,height,.26,key,'city');
+    board.add(trim);
+    this.resources.add(trim.geometry);
+    this.resources.add(trim.material);
+    texture.anisotropy=8;
     board.material = [board.material, face];
     board.position.set(p[0], p[1] + centerY, p[2]);
     this.resources.add(texture);
@@ -79,24 +92,9 @@ export class CityScenery {
       if (value === sign.last) continue;
       sign.last = value;
       const texture = sign.texture, c = texture.image;
-      c.width = 512;
-      c.height = 128;
-      const g = c.getContext('2d');
-      const gradient = g.createLinearGradient(0, 0, 0, 128);
-      gradient.addColorStop(0, this.home.t.r.i === 6 ? '#813b27' : '#345b49');
-      gradient.addColorStop(1, this.home.t.r.i === 6 ? '#47291e' : '#203d35');
-      g.fillStyle = gradient;
-      g.fillRect(0, 0, 512, 128);
-      g.strokeStyle = '#d6aa69';
-      g.lineWidth = 4;
-      g.strokeRect(6, 6, 500, 116);
-      g.lineWidth = 1.5;
-      g.strokeRect(13, 13, 486, 102);
-      g.fillStyle = '#fff0c9';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.font = 'bold 46px system-ui';
-      g.fillText(value, 256, 64, 472);
+      c.width=1024;
+      c.height=256;
+      paintWaymark(c.getContext('2d'),value,'',this.home.t.r.i===6?'town':'river',sign.zh.charCodeAt(0));
       texture.needsUpdate = true;
     }
   }

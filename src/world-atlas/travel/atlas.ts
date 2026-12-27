@@ -173,7 +173,7 @@ export class WorldAtlas {
       true,
     );
     window.addEventListener('keyup',e=>this.heli?.panel.key(e.code,false),true);
-    window.addEventListener('blur', () => {this.held.clear();this.heli?.panel.reset()});
+    window.addEventListener('blur', () => {this.releaseControls();this.heli?.panel.reset()});
     document.addEventListener('visibilitychange',()=>this.local?.classic?.pause());
     // The atlas replaces the island frame loop. A blur or lost mouse lock can
     // pause just the character without opening the game's pause panel.
@@ -196,12 +196,17 @@ export class WorldAtlas {
     )
       this.s.play(false);
   }
+  private releaseControls() {
+    if (!this.flying && this.held.has('Space')) this.s.setJumpHeld(false);
+    for (const key of this.held) this.s.keys.delete(key);
+    this.held.clear();
+  }
   lock(on: boolean) {
     this.heli?.panel.reset();
     if (!on && document.hasFocus()) this.resumeAfterFocus();
     this.s.setMenuPointer('map', on);
     this.s.keys.clear();
-    this.held.clear();
+    this.releaseControls();
   }
   openTravelMap() {
     if (this.active) {
@@ -223,6 +228,7 @@ export class WorldAtlas {
   }
   clear() {
     this.game.snow?.clear(this.s);
+    this.game.sound.stopAtlasMotion();
     this.stopTaxi();
     document.body.classList.remove('wa-classic','wa-ninth');
     this.local?.dispose();
@@ -453,6 +459,7 @@ export class WorldAtlas {
       this.local = undefined;
     }
     this.region = r;
+    this.game.sound.setDestination(r.id);
     this.terrain = t;
     this.local ??= new DistrictHome(this, t, this.districts.get(r.id)!);
     this.center = [Infinity, 0, 0];
@@ -493,9 +500,9 @@ export class WorldAtlas {
     if (on && (this.stage.spectate || this.game.forms.busy || this.game.oceanAdventure.angling.active))
       return;
     if(on){this.local?.ninth?.suspend();this.local?.classic?.suspend();this.local?.city?.suspend();this.local?.shadows?.suspend();this.game.ui.prompt(null);this.game.focus=null;}
+    this.releaseControls();
     this.flying = on;
     this.glide = false;
-    this.held.clear();
     if (!on) this.s.releaseDeck();
     this.controls();
   }
@@ -523,6 +530,7 @@ export class WorldAtlas {
     }
   }
   controls() {
+    this.releaseControls();
     const h = this.hud;
     document.body.classList.toggle('wa-heli',!!this.heli);
     document.body.classList.toggle('wa-ninth',!!this.local?.ninth&&!this.stage.spectate);
@@ -596,9 +604,13 @@ export class WorldAtlas {
         btn.onpointerdown=e=>{
           e.preventDefault();btn.setPointerCapture(e.pointerId);this.held.add(key);this.s.keys.add(key);
           if(key==='Digit3')this.s.setElement(0);
-          if(!this.flying && key==='Space')this.s.jump();
+          if(!this.flying && key==='Space')this.s.setJumpHeld(true);
         };
-        btn.onlostpointercapture=()=>{this.held.delete(key);this.s.keys.delete(key);};
+        btn.onlostpointercapture=()=>{
+          if(!this.held.delete(key))return;
+          this.s.keys.delete(key);
+          if(!this.flying && key==='Space')this.s.setJumpHeld(false);
+        };
       }
     }
   }
@@ -648,7 +660,10 @@ export class WorldAtlas {
     s.attachDeck(p, [0, 1, 0]);
   }
   tick(dt: number) {
-    if(this.game.wild?.dialog.open||this.loading || document.hidden || this.book.dialog.open || this.game.state!=='play' || this.game.life.dexOpen || this.game.ui.quickMenuOpen || this.local?.orchard.dialog.open || this.s.mode==='paused' || this.game.oceanAdventure.angling.active){
+    const paused=this.game.wild?.dialog.open||this.loading || document.hidden || this.book.dialog.open || this.game.state!=='play' || this.game.life.dexOpen || this.game.ui.quickMenuOpen || this.local?.orchard.dialog.open || this.s.mode==='paused' || this.game.oceanAdventure.angling.active;
+    const quiet=paused||this.stage?.spectate||this.flying||this.heli||this.local?.builder.active||this.s.inputLock;
+    if(quiet)this.game.sound.stopAtlasMotion();
+    if(paused){
       this.heli?.panel.reset();
       this.local?.classic?.pause();
       if(document.hidden)return;
@@ -712,6 +727,7 @@ export class WorldAtlas {
       this.game.forms.update(step);
       this.game.wild.frame(step,this.region?.id.split('/').pop()??'atlas',this.game.forms);
     }
+    if(!quiet)this.game.sound.atlasStep(dt,s,this.game.app.director.weather,plants?.soilCover(s.position[0],s.position[2])??0);
     this.game.sound.encounter(this.game.wild.phase==='boss'||this.game.forms.combat.active?'boss':
       this.game.wild.fighting?'fight':null);
     this.local?.update(dt);
@@ -783,6 +799,8 @@ export class WorldAtlas {
     const point = new st.T.Vector3();
     for (const model of this.models.values())
       model.distance(model.root.getWorldPosition(point).distanceTo(eye));
-    follow(st, r.i, this.ctx.camera, this.time);
+    // The atlas bypasses garden-stage. Drain casts and impacts once, on the
+    // same frame that samples the local camera for the rotated district.
+    s.renderCombat(()=>follow(st,r.i,this.ctx.camera,this.time));
   }
 }

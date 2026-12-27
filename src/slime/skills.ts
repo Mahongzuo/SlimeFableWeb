@@ -59,9 +59,9 @@ export interface SkillDef {
   feedbackBeat?: 'pulse'|'finish';
 }
 
-export const ELEMENT_SWITCH_COOLDOWN = 1.0;
+export const ELEMENT_SWITCH_COOLDOWN = 0.25;
 export const MAX_SKILL_ENERGY = 100;
-export const PASSIVE_ENERGY_PER_SEC = 5.0;
+export const PASSIVE_ENERGY_PER_SEC = 2.5;
 
 export const ELEMENT_ROLES: readonly {element: number; role: string; style: string}[] = [
   {element: 0, role: '潮汐控场法师', style: '寒霜冰路 + 回澜推波 + 凝时回澜'},

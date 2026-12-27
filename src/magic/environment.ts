@@ -5,7 +5,8 @@ import {fieldIndex,fieldOrigin,fieldSize,islandMagicUniforms,magicTexture} from 
 import type {IslandMagicSite} from './contracts';
 import {createAir} from './small-magic/air.js';
 import {createStrokes} from './small-magic/stroke.js';
-import {pathDistance} from '../world/map';
+import {IceSheet} from './ice-sheet';
+import {LAKE,lakeEdge,pathDistance} from '../world/map';
 import {approachWear,pathEdge} from '../home/preserve-trails';
 import {gardenRoads} from '../home/garden-regions';
 import {createFlames} from './small-magic/flames.js';
@@ -16,7 +17,7 @@ export type DistrictMagic = {
   plants:{x:number;y:number;z:number;id:string;heat:number;burn:number;frost:number}[];
 };
 type Part={mesh:T.InstancedMesh;i:number;matrix:T.Matrix4;color:T.Color;leaf:boolean};
-type Target={kind:'tree'|'rock'|'wood';point:T.Vector3;parts:Part[];crown?:{base:number;top:number;radius:number};radius:number;burn:number;frost:number;heat:number;broken:boolean;box:number;islandId?:string;preserve?:{burn:number;frost:number;broken:boolean;height:number};originalBox?:[number[],number[]]};
+type Target={kind:'tree'|'rock'|'wood';point:T.Vector3;parts:Part[];crown?:{base:number;top:number;radius:number};radius:number;burn:number;frost:number;heat:number;broken:boolean;contacts:{index:number;lo:number;hi:number}[];islandId?:string;preserve?:{burn:number;frost:number;broken:boolean;height:number}};
 type Shard={id:number;mesh:T.Mesh;velocity:T.Vector3;held:boolean;flying:boolean;radius:number};
 type Snapshot={cells:Cell[];objects:[number,number,number,number,boolean][];debris:{id:number;p:number[];v:number[];q:number[];held:boolean;flying:boolean}[]};
 const limit=(n:number)=>Math.max(0,Math.min(1,n));
@@ -59,11 +60,7 @@ export class MagicEnvironment{
   private pieces=new Map<number,Shard>();
   private nextId=0;
   readonly group=new T.Group();
-  private ice=new Map<number,T.Mesh>();
-  private iceGeo=new T.BoxGeometry(1,.09,1);
-  private iceMat=new T.MeshStandardMaterial({color:0x9ae5fa,transparent:true,opacity:.84,roughness:.21,metalness:.16});
-  private cracks=new T.LineBasicMaterial({color:0x557f96});
-  private crackGeo=new T.BufferGeometry().setFromPoints([new T.Vector3(-.44,.047,.27),new T.Vector3(-.09,.048,.03),new T.Vector3(.07,.049,.12),new T.Vector3(.32,.048,-.27)]);
+  private ice=new IceSheet();
   private floor:MagicFloor={ice:{},pits:{}};
   private floorDirty=false;
   private rockMat=new T.MeshStandardMaterial({color:0x7e8179,flatShading:true});
@@ -93,7 +90,7 @@ export class MagicEnvironment{
     const plans=this.ctx.magicGroves;if(!plans||this.ecoPlans===plans)return;this.ecoPlans=plans;
     for(const p of plans){
       let o=this.objects.find(o=>o.preserve&&o.point.x===p.x&&o.point.z===p.z);
-      if(!o){o={kind:'tree',point:new T.Vector3(p.x,p.y,p.z),radius:Math.min(1.4,p.height*.12),parts:[],burn:0,frost:0,heat:0,broken:false,box:-1};this.objects.push(o);}
+      if(!o){o={kind:'tree',point:new T.Vector3(p.x,p.y,p.z),radius:Math.min(1.4,p.height*.12),parts:[],burn:0,frost:0,heat:0,broken:false,contacts:[]};this.objects.push(o);}
       o.preserve=p.magic;o.crown={base:p.height*.43,top:p.height,radius:p.height*.17};this.paint(o);
     }
   }
@@ -104,7 +101,7 @@ export class MagicEnvironment{
     this.surface=magicTexture(this.ctx);this.air.uniforms.tState.value=this.surface;
     this.air.uniforms.uMap.value.set(fieldOrigin[0]-.5,fieldOrigin[1]-.5,1/fieldSize,fieldSize);
     this.group.name='wild-magic-fx';
-    this.ctx.scene.add(this.group);this.group.add(this.flames.mesh);
+    this.ctx.scene.add(this.group);this.group.add(this.flames.mesh,this.ice.mesh);
     this.steam=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshBasicMaterial({color:0xdbeef1,transparent:true,opacity:.23,depthWrite:false}),80);
     this.steam.count=0;this.steam.frustumCulled=false;this.group.add(this.steam);
     if(!district){this.indexObjects();this.registerPreserves();}
@@ -132,15 +129,22 @@ export class MagicEnvironment{
     const lots:T.InstancedMesh[]=[];
     this.ctx.scene.traverse((m:any)=>{if(m.isInstancedMesh)lots.push(m);});
     const table=new Map<T.InstancedMesh,Target[]>();
+    const contacts=Array.from(this.actor.world.boxes.entries()).filter(([,b])=>/trunk|fallen-log|^wild-loose-rock-/.test(b.name));
     for(const m of lots){
       if(!/^(tree-trunks|pine-trunks|meadow-(oak|poplar)-bark|fallen-logs|wild-loose-rocks)$/.test(m.name))continue;
       const list:Target[]=[];
       for(let i=0;i<m.count;i++){
         const mat=new T.Matrix4();m.getMatrixAt(i,mat);
         const p=new T.Vector3().setFromMatrixPosition(mat.clone().premultiply(m.matrixWorld)),kind=m.name==='fallen-logs'?'wood':m.name==='wild-loose-rocks'?'rock':'tree';
-        const obj:Target={point:p,kind,parts:[],radius:kind==='wood'?2:kind==='rock'?.9:1.05,heat:0,burn:0,frost:0,broken:false,box:-1};
-        obj.box=this.actor.world.boxes.findIndex(b=>/trunk|fallen-log/.test(b.name)&&Math.hypot((b.min[0]+b.max[0])*.5-p.x,(b.min[2]+b.max[2])*.5-p.z)<.22);
-        if(obj.box>=0){const b=this.actor.world.boxes[obj.box];obj.originalBox=[[...b.min],[...b.max]];}
+        const obj:Target={point:p,kind,parts:[],radius:kind==='wood'?2:kind==='rock'?.9:1.05,heat:0,burn:0,frost:0,broken:false,contacts:[]};
+        const rock='wild-loose-rock-'+i;
+        for(const [index,b] of contacts){
+          const matches=kind==='rock'?b.name===rock||b.name===rock+'-crown':
+            /trunk|fallen-log/.test(b.name)&&Math.hypot((b.min[0]+b.max[0])*.5-p.x,(b.min[2]+b.max[2])*.5-p.z)<.22;
+          if(!matches)continue;
+          obj.contacts.push({index,lo:b.min[1],hi:b.max[1]});
+          if(kind!=='rock')break;
+        }
         this.addPart(obj,m,i,false);list.push(obj);this.objects.push(obj);
       }
       table.set(m,list);
@@ -183,9 +187,9 @@ export class MagicEnvironment{
       p.mesh.setMatrixAt(p.i,o.broken?hidden:m);p.mesh.instanceMatrix.needsUpdate=true;
       p.mesh.setColorAt(p.i,p.color.clone().lerp(char,o.burn*.94).lerp(white,o.frost*.85));p.mesh.instanceColor!.needsUpdate=true;
     }
-    if(o.originalBox&&o.box>=0){
-      const b=this.actor.world.boxes[o.box],to=o.broken?-999:0;
-      if(Math.abs(b.min[1]-o.originalBox[0][1]-to)>.01){b.min[1]=o.originalBox[0][1]+to;b.max[1]=o.originalBox[1][1]+to;this.actor.syncBox(o.box);}
+    for(const {index,lo,hi} of o.contacts){
+      const b=this.actor.world.boxes[index],offset=o.broken?-999:0;
+      if(Math.abs(b.min[1]-lo-offset)>.01){b.min[1]=lo+offset;b.max[1]=hi+offset;this.actor.syncBox(index);}
     }
   }
   targets(){return this.objects.map(o=>({kind:o.kind,x:o.point.x,y:o.point.y,z:o.point.z,burn:o.burn,broken:o.broken}));}
@@ -230,15 +234,40 @@ export class MagicEnvironment{
     }
     const k=floorKey(c.x,c.z);
     if((this.floor.pits[k]??0)!==-c.depth){if(c.depth)this.floor.pits[k]=-c.depth;else delete this.floor.pits[k];this.floorDirty=true;}
-    let m=this.ice.get(k);
+    this.ice.set(k,c);
     if(c.ice>0){
-      if(!m){m=new T.Mesh(this.iceGeo,this.iceMat);m.add(new T.Line(this.crackGeo,this.cracks));this.group.add(m);this.ice.set(k,m);}
-      m.position.set(c.x,c.waterY+.005,c.z);m.children[0].visible=c.ice<2;
       if(this.floor.ice[k]!==c.waterY+.05){this.floor.ice[k]=c.waterY+.05;this.floorDirty=true;}
-    }else if(m){m.removeFromParent();this.ice.delete(k);delete this.floor.ice[k];this.floorDirty=true;}
+    }else if(this.floor.ice[k]!==undefined){delete this.floor.ice[k];this.floorDirty=true;}
+  }
+  private lakeSurface(x:number,z:number,water:number|undefined){
+    return !this.ctx.atlasPlants && water===LAKE.level && lakeEdge(x,z)<=1.08;
+  }
+  // Frost must reach the water between the caster and reticle, including at
+  // diagonal grid crossings. Never propagate a second terrain or crop attack.
+  freezeLakePath(from:T.Vector3,to:T.Vector3,dt:number){
+    if(this.ctx.atlasPlants||Math.min(from.y,to.y)>LAKE.level+1.6)return;
+    const dx=to.x-from.x,dz=to.z-from.z,len2=dx*dx+dz*dz;
+    if(lakeEdge(from.x,from.z)>1.7)return;
+    const width=1.29;
+    for(let x=Math.ceil(Math.min(from.x,to.x)-width);x<=Math.max(from.x,to.x)+width;x++){
+      for(let z=Math.ceil(Math.min(from.z,to.z)-width);z<=Math.max(from.z,to.z)+width;z++){
+        const t=len2?limit(((x-from.x)*dx+(z-from.z)*dz)/len2):0;
+        if(Math.hypot(x-from.x-t*dx,z-from.z-t*dz)>width)continue;
+        if(!this.lakeSurface(x,z,this.water(x,z)))continue;
+        const bed=this.actor.world.support(x,z,LAKE.level+.01,true);
+        if(bed!==null&&bed>LAKE.level+.12)continue;
+        const c=this.cell(x,z);
+        c.frost=limit(c.frost+dt*2);
+        if(c.frost>.15){c.waterY=LAKE.level;c.ice=8;}
+        this.raster(c);
+      }
+    }
+    this.syncFloor();
   }
   apply(kind:string,point:T.Vector3,radius:number,strength:number,direction?:T.Vector3){
+    if(!this.ctx.atlasPlants)this.ctx.millMagic?.(kind,point,radius);
     if(this.ctx.atlasPlants){
+      this.island?.plantImpulse?.(kind,point.x,point.y,point.z,radius);
       if(!['fire','frost','growth'].includes(kind))return;
       if(kind==='growth')this.island?.breeze?.(point.x,point.z);
     }
@@ -274,9 +303,11 @@ export class MagicEnvironment{
       const bed=water===undefined?ground:Math.max(ground,this.actor.world.support(x,z,water+.01,true)??ground);
       const existing=this.cells.get(floorKey(x,z));
       const crop=!!this.ctx.magicCropAt?.(x,z),fuel=this.fuel(x,z);
-      if(this.protected(x,z)&&!crop)continue;
+      const freezable=water!==undefined&&!this.ctx.atlasPlants&&water-bed>-.12&&
+        (water-bed<1.3||this.lakeSurface(x,z,water));
+      if(this.protected(x,z)&&!crop&&!(kind==='frost'&&freezable&&this.lakeSurface(x,z,water)))continue;
       const soft=!this.ctx.atlasPlants&&(kind==='smash'||kind==='fire'&&fuel<.34)&&!crop&&water===undefined&&this.softSoil(x,z,ground);
-      if(!existing&&fuel<.34&&!soft&&!(kind==='frost'&&water!==undefined&&water-bed<1.3))continue;
+      if(!existing&&fuel<.34&&!soft&&!(kind==='frost'&&freezable))continue;
       const c=this.cell(x,z),q=strength*Math.sqrt(w);
       if(kind==='fire'||kind==='volt'){
         c.frost=limit(c.frost-q*3);if(c.ice>0)c.ice=Math.max(0,c.ice-q*18);
@@ -284,7 +315,7 @@ export class MagicEnvironment{
         if(fuel>.34&&(kind!=='volt'||!(this.ctx.U?.uRain?.value>.12))&&water===undefined&&c.frost<.1&&c.ash<.96){c.fire=limit(c.fire+q*3);c.reach=3;}
       }else if(kind==='frost'){
         c.steam=limit(c.steam+Math.min(q*6,c.fire));c.fire=limit(c.fire-q*7);c.frost=limit(c.frost+q*2);
-        if(!this.ctx.atlasPlants&&water!==undefined&&water-bed<1.3&&water-bed>-.12&&c.frost>.15){c.ice=8;c.waterY=water;}
+        if(freezable&&c.frost>.15){c.ice=8;c.waterY=water;}
       }else if(kind==='growth'&&c.fire<.08){c.ash=limit(c.ash-q*1.3);c.frost=limit(c.frost-q);}
       else if(kind==='smash'&&soft){
         const solid=this.actor.world.support(x,z,Infinity,true)??ground;
@@ -294,7 +325,7 @@ export class MagicEnvironment{
     }
     this.syncFloor();
   }
-  private syncFloor(){if(this.floorDirty){this.actor.world.definition.magicFloor=this.floor;this.actor.worker?.postMessage({magicFloor:this.floor});this.floorDirty=false;}}
+  private syncFloor(){this.ice.flush();if(this.floorDirty){this.actor.world.definition.magicFloor=this.floor;this.actor.worker?.postMessage({magicFloor:this.floor});this.floorDirty=false;}}
   private conduct(point:T.Vector3,radius:number){
     const wet=(x:number,z:number)=>this.water(x,z)!==undefined||this.fuel(x,z)>.34&&(this.ctx.U?.uRain?.value>.12||(this.cells.get(floorKey(x,z))?.frost??0)>.12);
     const x=Math.round(point.x),z=Math.round(point.z);
@@ -316,7 +347,7 @@ export class MagicEnvironment{
       if(this.islandPlants.has(p.id)||point.y<p.y-1.2||point.y>p.y+p.height+1.2)continue;
       this.islandPlants.add(p.id);
       this.objects.push({kind:p.kind??'tree',islandId:p.id,point:new T.Vector3(p.x,p.y,p.z),parts:[],radius:p.radius,
-        crown:{base:p.height*.35,top:p.height,radius:p.radius},burn:0,frost:0,heat:0,broken:false,box:-1});
+        crown:{base:p.height*.35,top:p.height,radius:p.radius},burn:0,frost:0,heat:0,broken:false,contacts:[]});
     }
   }
   private solid(o:Target){
@@ -418,32 +449,39 @@ export class MagicEnvironment{
   }
   private step(dt:number){
     const spread:Cell[]=[];
+    const raining=(this.ctx.U?.uRain?.value??0)>.15;
     for(const c of this.cells.values()){
       if(!(c.fire||c.steam||c.frost||c.ice))continue;
       if(c.fire>.04){
-        c.ash=limit(c.ash+dt*c.fire*.41);c.fire=limit(c.fire+(c.ash>.92?-2:.75)*dt);
-        const marker=Math.floor((this.clock-dt+.0001)*(1+2*this.air.uniforms.uWind.value.z))!==Math.floor((this.clock+.0001)*(1+2*this.air.uniforms.uWind.value.z));
-        if(marker&&c.fire>.58&&c.reach>0){
-          const wx=this.air.uniforms.uWind.value.x>=0?1:-1,wz=this.air.uniforms.uWind.value.y>=0?1:-1;
-          const phase=Math.floor(this.clock*2)+c.x+c.z;
-          const x=c.x+(phase%3?wx:0),z=c.z+(phase%3?0:wz);
-          if(this.fuel(x,z)>.42&&this.water(x,z)===undefined){
-            const next=this.cell(x,z);
-            if(next.frost<.06&&next.ash<.65&&next.fire<.04){next.reach=c.reach-1;spread.push(next);}
+        if(raining){
+          c.fire=limit(c.fire-dt*1.4);c.steam=limit(c.steam+dt*.35);
+        }else{
+          c.ash=limit(c.ash+dt*c.fire*.41);c.fire=limit(c.fire+(c.ash>.92?-2:.75)*dt);
+          const marker=Math.floor((this.clock-dt+.0001)*(1+2*this.air.uniforms.uWind.value.z))!==Math.floor((this.clock+.0001)*(1+2*this.air.uniforms.uWind.value.z));
+          if(marker&&c.fire>.58&&c.reach>0){
+            const wx=this.air.uniforms.uWind.value.x>=0?1:-1,wz=this.air.uniforms.uWind.value.y>=0?1:-1;
+            const phase=Math.floor(this.clock*2)+c.x+c.z;
+            const x=c.x+(phase%3?wx:0),z=c.z+(phase%3?0:wz);
+            if(this.fuel(x,z)>.42&&this.water(x,z)===undefined){
+              const next=this.cell(x,z);
+              if(next.frost<.06&&next.ash<.65&&next.fire<.04){next.reach=c.reach-1;spread.push(next);}
+            }
           }
         }
       }else c.fire=0;
-      c.ice=Math.max(0,c.ice-dt);c.frost=limit(c.frost-dt*.04);c.steam=limit(c.steam-dt*.85);
+      // Only pause passive thaw on the current otter track. Fire still melts it.
+      if(!this.actor.skateTrail?.has(floorKey(c.x,c.z)))c.ice=Math.max(0,c.ice-dt);
+      c.frost=limit(c.frost-dt*.04);c.steam=limit(c.steam-dt*.85);
       this.raster(c);
     }
     for(const c of spread){c.fire=.22;this.raster(c);}
     for(const o of this.objects){
       if(this.protected(o.point.x,o.point.z)||o.broken||o.kind!=='tree')continue;
       const ground=this.cells.get(floorKey(Math.round(o.point.x),Math.round(o.point.z)));
-      if(ground&&ground.fire>.3)o.heat=limit(o.heat+dt*ground.fire*1.4);
+      if(!raining&&ground&&ground.fire>.3)o.heat=limit(o.heat+dt*ground.fire*1.4);
       if(!o.heat&&!o.frost)continue;
-      if(o.heat>.15&&o.frost<.08){o.burn=limit(o.burn+dt*.21);o.heat=limit(o.heat+(o.burn>.95?-1:.5)*dt);}
-      else o.heat=limit(o.heat-dt*.55);
+      if(!raining&&o.heat>.15&&o.frost<.08){o.burn=limit(o.burn+dt*.21);o.heat=limit(o.heat+(o.burn>.95?-1:.5)*dt);}
+      else o.heat=limit(o.heat-dt*(raining?1.3:.55));
       o.frost=limit(o.frost-dt*.04);this.paint(o);
     }
     this.syncFloor();
@@ -491,7 +529,8 @@ export class MagicEnvironment{
     this.floor={pits:{},ice:{}};this.floorDirty=!this.ctx.atlasPlants;this.syncFloor();
     this.group.removeFromParent();const resources=new Set<{dispose:()=>void}>();
     this.group.traverse((m:any)=>{if(m.geometry)resources.add(m.geometry);if(m.material)resources.add(m.material);});
-    [this.ecoStem,this.rockMat,this.woodMat,this.iceGeo,this.iceMat,this.crackGeo,this.cracks,this.air.parts.tex].forEach(r=>resources.add(r));
+    this.ice.dispose();
+    [this.ecoStem,this.rockMat,this.woodMat,this.air.parts.tex].forEach(r=>resources.add(r));
     resources.forEach(r=>r.dispose());this.history=[];this.cells.clear();this.pieces.clear();
   }
 }

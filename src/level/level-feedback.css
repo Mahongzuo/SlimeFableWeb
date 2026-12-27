@@ -1,0 +1,12 @@
+.gate-help-launch.jr-archive-help:not(.in-modal){position:fixed;z-index:94;top:8px;left:50%;transform:translateX(-50%);border:1px solid #998567;border-radius:9px;background:#fff7de;color:#265047;min-height:36px;padding:4px 12px}
+.jr-archive-key{touch-action:none;user-select:none}
+@media(pointer:fine){.jr-archive-key{display:none!important}}
+@media(max-width:760px){.gate-help-launch.jr-archive-help:not(.in-modal){top:auto;bottom:12px}}
+.journey-session,.journey-stamp{font:700 13px/1.5 system-ui,sans-serif;letter-spacing:.015em;text-wrap:pretty;color:#245b4a}
+.journey-session{margin-bottom:5px}
+.mode-keepsake .journey-stamp{clear:both;margin-block-start:12px}
+.journey-stamp{margin:6px auto;padding:5px 12px;border:1px solid #86ab94;background:#eef4e5;border-radius:9px;max-width:min(95%,34em);box-sizing:border-box}
+.gate-help-launch[data-record]{box-shadow:inset 0 -3px #72aa92}
+@media(max-height:480px){.journey-stamp{font-size:11px;margin:2px auto;padding:2px 5px}}
+@media(prefers-reduced-motion:no-preference){.journey-stamp{animation:stamp-arrive .28s ease-out}}
+@keyframes stamp-arrive{from{opacity:.45;transform:translateY(4px)}}

@@ -1,3 +1,4 @@
+import {activeAnimal,field} from '../ecology/seasons';
 import * as THREE from 'three';
 
 /**
@@ -121,7 +122,7 @@ export class AtmosphereMotes {
   ) {
     const precip = Math.max(rain, snow);
     const fade = Math.max(0, 1 - precip * 1.65);
-    this.points.visible = fade > 0.02;
+    this.points.visible = fade > 0.02 && (daylight>.4 ? field.season!==3&&!field.snow : activeAnimal('firefly'));
     if (!this.points.visible) return;
     const u = this.mat.uniforms;
     u.uTime.value = time;

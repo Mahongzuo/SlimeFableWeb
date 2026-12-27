@@ -1,3 +1,4 @@
+import {tx} from '../i18n/locale';
 import { cue, wake } from './sound';
 import { beijingDay } from '../life/clock';
 import { CROPS, ITEMS } from '../life/catalog';
@@ -93,7 +94,7 @@ export function createBoostControl(save: Save, focus: () => Focus | undefined, n
       (p.pollinated ? '已授粉 · ' : '') +
       (p.watered > t ? '湿润，约 ' + Math.floor(seconds / 60) + '分' + (seconds % 60) + '秒' : '缺水，生长暂停') +
       '\n' +
-      (left ? '✦  U  立即催熟 · 今日剩余 ' + left + '/5' : '今日已用完 · 北京时间零点恢复');
+      (left ? '✦  U  立即催熟 · 今日剩余 ' + left + '/5' : tx('今日已用完 · 随每日奖励恢复'));
     if (el.textContent !== text) el.textContent = text;
     el.disabled = pending || !left;
     el.style.background = left ? '#256452' : '#6c746e';

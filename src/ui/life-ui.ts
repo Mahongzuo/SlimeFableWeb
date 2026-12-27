@@ -1,10 +1,14 @@
+import {fieldHint,activeAnimal} from '../home/ecology/seasons';
+import {mountHarvest} from '../harvest/journal';
+import './life-events.css';
 import {report as reportLesson} from '../journey/signals';
+import {wishes} from '../home/houses/wishes';
 import {journal as holidayJournal} from '../home/islands/glass/holiday/journal';
 import {journal as ninthJournal,trackLabel} from '../world-atlas/ninth/deck';
 import {shadowJournal,journalTitle} from '../world-atlas/china/journal';
 import {SpecialtyJournal} from '../world-atlas/goods/journal';
 import type {SaveData} from '../game/save-codec';
-import {beijingDay} from '../life/clock';
+import {gameDay, rewardDay, clockMinute} from '../life/clock';
 import {capacityProgress, changeShells, walletSummary} from '../life/shell-wallet';
 import {starterIds} from '../life/companion-catalog';
 import {ensureHome, type LifeData} from '../life/state';
@@ -23,24 +27,40 @@ import {claimCodexMilestone, codexOverview} from '../life/codex';
 import {evaluateHabitats} from '../life/habitat';
 import {packThumbUrl} from '../home/model-pack';
 import {donateToMuseum, museumSummary, type MuseumHallId} from '../life/museum';
-import {RANCH_SPECIES, adoptRanchAnimal, animalHearts, ranchCapacity} from '../life/ranch';
-import {ARTISAN_RECIPES, MACHINE_NAMES, sellItem} from '../life/artisan';
-import {FOOD_BUFFS, eatFood, getActiveBuffs} from '../life/cooking';
-import {speciesById,waterNames} from '../life/fish-species';
-import {FISH_TABLE,trophySize,ROD_TIERS, upgradeFishingRod} from '../life/fishing';
-import {getDailyHistoryBlessing} from '../life/daily-history-link';
+import {RANCH_SPECIES, adoptRanchAnimal, animalHearts, feedStarCandyToRanch, ranchCapacity} from '../life/ranch';
+import {ARTISAN_RECIPES, MACHINE_NAMES, sellItem, workshopIncome} from '../life/artisan';
+import {FOOD_BUFFS, countPlanetMinerals, countSpecialtyFoods, craftStarCandy, craftWorldBento, eatFood, getActiveBuffs} from '../life/cooking';
+import {data as meadowData, pen as settlePen, tend as tendCoop} from '../meadow/life';
+import {projects as harbourProjects, readJourney} from '../journey/state';
+import {FISH_QUALITY_LABEL, getDailyFishingForecast, speciesById, waterNames} from '../life/fish-species';
+import {
+  BOBBERS,
+  FISH_TABLE,
+  ROD_TIERS,
+  buyBobber,
+  equipBobber,
+  equippedBobber,
+  lifetimeCatches,
+  ownedBobbers,
+  trophySize,
+  upgradeFishingRod,
+} from '../life/fishing';
+import {beijingSky} from '../home/climate';
+import {getDailyHistoryBlessing,historyGifts} from '../life/daily-history-link';
 import {MARINE_SPECIES, MARINE_ZONES} from '../home/ocean-life';
 import type {DetectedPasturePen} from '../home/voxel-mesher';
 import {ecologyById, ecologyCatalog, ecologyKinds, ecologySeen, ecologyZones, trackEcology, trackedEcology} from '../home/ecology/catalog';
 import '../home/ecology/ecology.css';
+import {animalNotes} from '../home/animal-play/notebook';
+import '../home/animal-play/notebook.css';
 import {handIcon, iconFromLegacy} from './hand-icons';
 
 import {starJournal} from '../star/journal';
 import {journal as whaleJournal,title as postTitle} from '../whale-post/journal';
-import {tx as journeyLabel} from '../i18n/locale';
+import {L,tx as journeyLabel} from '../i18n/locale';
 import {MonsterJournal} from '../invasion/journal';
 import {wildTitle} from '../invasion/species';
-export type JournalTab = 'wild' | 'journey' | 'whale' | 'shadows' | 'ninth' | 'specialty' | 'space' | 'aliens' | 'home' | 'museum' | 'ranch' | 'artisan' | 'dex' | 'fish' | 'ecology';
+export type JournalTab = 'events' | 'wild' | 'journey' | 'whale' | 'shadows' | 'ninth' | 'specialty' | 'space' | 'aliens' | 'home' | 'museum' | 'ranch' | 'artisan' | 'dex' | 'fish' | 'ecology';
 type DexFilter = 'all' | 'found' | 'missing';
 
 export interface LifeUIContext {
@@ -61,6 +81,8 @@ export class LifeUI {
   private coins: HTMLElement;
   private fish: HTMLElement;
   journey?:(el:HTMLElement)=>void;
+  openAppearance?:()=>void;
+  openAchievements?:()=>void;
   private wildJournal=new MonsterJournal();
   private dexTab: JournalTab = 'home';
   private dexFilter: DexFilter = 'all';
@@ -68,12 +90,12 @@ export class LifeUI {
   private ecologyFilter = '';
   private specialtyJournal=new SpecialtyJournal();
   private currentLife: LifeData | null = null;
-  private currentDayKey = beijingDay();
+  private currentDayKey = rewardDay();
   private navScrollTop = 0;
   private navScrollLeft = 0;
   private ctxInfo: LifeUIContext = {
     souvenirCount: 0,
-    mmdd: `${String(new Date().getMonth() + 1).padStart(2, '0')}${String(new Date().getDate()).padStart(2, '0')}`,
+    mmdd: this.currentDayKey.slice(5).replace('-', ''),
     voxelPens: [],
     onMutate: () => {},
     toast: () => {},
@@ -107,10 +129,12 @@ export class LifeUI {
         return;
       }
       const t = target.closest<HTMLElement>(
-        '[data-people],[data-companions],[data-dextab],[data-dex-filter],[data-claim-tier],[data-claim-checkin],[data-claim-codex],[data-donate],[data-adopt],[data-sell],[data-eat],[data-upgraderod],[data-buybait],[data-ecology-track]',
+        '[data-appearance],[data-achievements],[data-craft-candy],[data-craft-bento],[data-feed-candy],[data-coop-collect],[data-people],[data-companions],[data-dextab],[data-dex-filter],[data-claim-tier],[data-claim-checkin],[data-claim-codex],[data-donate],[data-adopt],[data-sell],[data-eat],[data-upgraderod],[data-buybobber],[data-equipbobber],[data-buybait],[data-ecology-track]',
       );
       if (!t || !this.currentLife) return;
       const life = this.currentLife;
+      if (t.hasAttribute('data-appearance')) { this.openAppearance?.(); return; }
+      if (t.hasAttribute('data-achievements')) { this.openAchievements?.(); return; }
       if (t.dataset.ecologyTrack) {
         const species = ecologyById.get(t.dataset.ecologyTrack);
         if (!species) return;
@@ -132,6 +156,11 @@ export class LifeUI {
         return;
       }
       if (t.dataset.claimTier) {
+        if (this.currentDayKey !== rewardDay()) {
+          this.currentDayKey = rewardDay();
+          this.renderDex();
+          return;
+        }
         const pts = Number(t.dataset.claimTier) as 25 | 50 | 75 | 100;
         const res = claimActivityTier(life, pts, this.currentDayKey);
         if (res.ok) {
@@ -209,10 +238,54 @@ export class LifeUI {
       if (t.dataset.eat) {
         const res = eatFood(life, t.dataset.eat);
         if (res.ok && res.buff) {
-          this.ctxInfo.toast(`享用了美食！获得 15 分钟祝福：${res.buff.label}`, 3200);
+          this.ctxInfo.toast(`享用了美食！获得祝福：${res.buff.label}`, 3200);
           this.ctxInfo.onMutate();
           this.renderDex();
         }
+        return;
+      }
+      if (t.dataset.craftCandy !== undefined) {
+        const res = craftStarCandy(life);
+        if (res.ok) {
+          this.ctxInfo.toast('已合成星尘软糖 ×1，可喂给牧场伙伴或万灵战宠', 2600);
+          this.ctxInfo.onMutate();
+          this.renderDex();
+        } else {
+          this.ctxInfo.toast('背包里还没有星球矿物', 2000);
+        }
+        return;
+      }
+      if (t.dataset.craftBento !== undefined) {
+        const res = craftWorldBento(life);
+        if (res.ok) {
+          this.ctxInfo.toast('已合成环游风物便当 ×1，食用可获轻盈移速与战斗增益', 2800);
+          this.ctxInfo.onMutate();
+          this.renderDex();
+        } else {
+          this.ctxInfo.toast('背包里还没有五卷风物美食', 2000);
+        }
+        return;
+      }
+      if (t.dataset.feedCandy) {
+        const res = feedStarCandyToRanch(life, t.dataset.feedCandy);
+        if (res.ok) {
+          this.ctxInfo.toast(journeyLabel(L('伙伴心情满格！软糖是零食，需要另喂口粮。','Mood restored! Candy is a snack. Feed a meal separately.')), 2400);
+          this.ctxInfo.onMutate();
+          this.renderDex();
+        }
+        return;
+      }
+      if (t.dataset.coopCollect !== undefined) {
+        const m = meadowData(life);
+        let collected = 0;
+        const now = Date.now();
+        for (const key of Object.keys(m.pens)) {
+          const msg = tendCoop(life, key, now, 'collect');
+          if (msg) collected++;
+        }
+        this.ctxInfo.toast(collected ? '已收取全部田园鸡舍鲜蛋与羽毛' : '田园鸡舍暂无可收鲜蛋', 2200);
+        this.ctxInfo.onMutate();
+        this.renderDex();
         return;
       }
       if (t.dataset.upgraderod !== undefined) {
@@ -225,6 +298,29 @@ export class LifeUI {
           this.renderDex();
         } else if (res.reason) {
           this.ctxInfo.toast(res.reason, 2600);
+        }
+        return;
+      }
+      if (t.dataset.buybobber) {
+        const res = buyBobber(life, t.dataset.buybobber);
+        if (res.ok) {
+          const def = BOBBERS.find(b => b.id === t.dataset.buybobber);
+          this.ctxInfo.toast(`已购入并装备「${def ? journeyLabel(def.name) : ''}」！`, 2800);
+          this.ctxInfo.onMutate();
+          this.refresh(life);
+          this.renderDex();
+        } else if (res.reason) {
+          this.ctxInfo.toast(res.reason, 2400);
+        }
+        return;
+      }
+      if (t.dataset.equipbobber !== undefined) {
+        const id = t.dataset.equipbobber || null;
+        if (equipBobber(life, id)) {
+          const def = id ? BOBBERS.find(b => b.id === id) : null;
+          this.ctxInfo.toast(def ? `已换装浮标「${journeyLabel(def.name)}」` : '已换回普通浮标', 2000);
+          this.ctxInfo.onMutate();
+          this.renderDex();
         }
         return;
       }
@@ -324,6 +420,7 @@ export class LifeUI {
     const shellSm = handIcon('shell', {size: 14});
     const tapes = `<i class="wc-tape t-tl" aria-hidden="true"></i><i class="wc-tape t-br t-ochre" aria-hidden="true"></i>`;
     const tabMeta: Record<JournalTab, {title: string; subtitle: string; skipI18n?: boolean}> = {
+      events: {title: journeyLabel(L('岛上活动','Island events')), subtitle: journeyLabel(L('本周邀请、街坊试吃、港口装饰和收支','Weekly invitations, tastings, decorations and ledger')),skipI18n:true},
       journey: {title: journeyLabel('我的旅程'), subtitle: '目标追踪、建造灵感、首次体验与港口建设', skipI18n: true},
       home: {title: '今日日常', subtitle: '活跃度礼盒、每日任务、委托板与贝壳账本'},
       museum: {title: '时光博物苑', subtitle: '展厅捐献与全港永久强化祝福'},
@@ -359,34 +456,40 @@ export class LifeUI {
         <button type="button" class="close dex-close dex-close-mobile" data-dex-close aria-label="合上手账">✕</button>
       </div>
       <nav class="dex-tabs" aria-label="手账分页">
-        <div class="dex-group">
-          <span class="dex-group-title">旅程与日常</span>
+        <details class="dex-group" data-group="0" ${['journey', 'home'].includes(this.dexTab)?'open':''}>
+          <summary>${journeyLabel(L('今日旅程','Today'))}</summary>
           ${tabBtn('journey', '✦', journeyLabel('我的旅程'), {skipI18n: true})}
           ${tabBtn('home', handIcon('home', {size: 15}), '今日日常', {swatch: 'teal'})}
-        </div>
-        <div class="dex-group">
-          <span class="dex-group-title">家园生活</span>
-          ${tabBtn('museum', handIcon('museum', {size: 15}), '时光博物苑', {swatch: 'ochre'})}
+        </details>
+        <details class="dex-group" data-group="1" ${['ranch', 'artisan', 'events'].includes(this.dexTab)?'open':''}>
+          <summary>${journeyLabel(L('家园生活','Home life'))}</summary>
+          ${tabBtn('events','✿',journeyLabel(L('岛上活动','Island events')), {skipI18n:true})}
           ${tabBtn('ranch', handIcon('ranch', {size: 15}), '稀兽 & 牧场', {swatch: 'sage'})}
           ${tabBtn('artisan', handIcon('artisan', {size: 15}), '工坊集市', {swatch: 'terra'})}
-        </div>
-        <div class="dex-group">
-          <span class="dex-group-title">远行见闻</span>
+        </details>
+        <details class="dex-group" data-group="2" ${['dex', 'museum', 'fish', 'ecology', 'wild'].includes(this.dexTab)?'open':''}>
+          <summary>${journeyLabel(L('收藏','Collections'))}</summary>
+          ${tabBtn('dex', handIcon('codex', {size: 15}), '全图鉴', {swatch: 'terra'})}
+          ${tabBtn('museum', handIcon('museum', {size: 15}), '时光博物苑', {swatch: 'ochre'})}
+          ${tabBtn('fish', handIcon('fish', {size: 15}), '凝露鱼谱', {swatch: 'teal'})}
+          ${tabBtn('ecology', handIcon('ecology', {size: 15}), '生态观察', {swatch: 'sage'})}
+          ${tabBtn('wild', '✧', wildTitle(), {skipI18n: true})}
+        </details>
+        <details class="dex-group" data-group="3" ${['whale', 'shadows', 'ninth', 'specialty', 'space', 'aliens', 'people'].includes(this.dexTab)?'open':''}>
+          <summary>${journeyLabel(L('远行','Travel'))}</summary>
           ${tabBtn('whale', '✧', postTitle(), {skipI18n: true})}
           ${tabBtn('shadows', '◈', journalTitle(), {skipI18n: true})}
           ${tabBtn('ninth', '♫', trackLabel(), {skipI18n: true})}
-          <button type="button" class="d-tab d-tab-ext" data-swatch="ochre" data-people><span class="d-tab-ico" aria-hidden="true">${handIcon('people', {size: 15})}</span><span class="d-tab-label">历史人物</span><span class="d-tab-arrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L8.5 3.5M4.5 3.5h4v4"/></svg></span></button>
-        </div>
-        <div class="dex-group">
-          <span class="dex-group-title">图鉴与收集</span>
-          ${tabBtn('dex', handIcon('codex', {size: 15}), '全图鉴', {swatch: 'terra'})}
-          ${tabBtn('wild', '✧', wildTitle(), {skipI18n: true})}
-          ${tabBtn('fish', handIcon('fish', {size: 15}), '凝露鱼谱', {swatch: 'teal'})}
-          ${tabBtn('ecology', handIcon('ecology', {size: 15}), '生态观察', {swatch: 'sage'})}
           ${tabBtn('specialty', '◆', '五卷风物')}
           ${tabBtn('space', '✦', '星球采集物')}
           ${tabBtn('aliens', '✧', '星球生物')}
-        </div>
+          <button type="button" class="d-tab d-tab-ext" data-swatch="ochre" data-people><span class="d-tab-ico" aria-hidden="true">${handIcon('people', {size: 15})}</span><span class="d-tab-label">历史人物</span><span class="d-tab-arrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L8.5 3.5M4.5 3.5h4v4"/></svg></span></button>
+        </details>
+        <details class="dex-group" data-group="4" >
+          <summary>${journeyLabel(L('外观与成就','Looks & achievements'))}</summary>
+          <button type="button" class="d-tab" data-appearance><span class="d-tab-ico">✧</span>${journeyLabel(L('史莱姆外观','Slime wardrobe'))}</button>
+          <button type="button" class="d-tab" data-achievements><span class="d-tab-ico">✦</span>${journeyLabel(L('成就墙','Achievements'))}</button>
+        </details>
       </nav>
     </aside>`;
 
@@ -405,6 +508,15 @@ export class LifeUI {
 
     const nav = el.querySelector<HTMLElement>('.dex-tabs');
     if (nav) {
+      for(const group of Array.from(nav.querySelectorAll<HTMLDetailsElement>('details.dex-group'))){
+        group.addEventListener('toggle',()=>{
+          if(!group.open)return;
+          for(const other of Array.from(nav.querySelectorAll<HTMLDetailsElement>('details.dex-group[open]'))){
+            if(other!==group)other.open=false;
+          }
+          group.querySelector('summary')?.scrollIntoView({block:'nearest',inline:'nearest'});
+        });
+      }
       nav.scrollTop = this.navScrollTop;
       nav.scrollLeft = this.navScrollLeft;
       if (revealActive) {
@@ -414,6 +526,10 @@ export class LifeUI {
     const body = el.querySelector('.dex-body') as HTMLElement;
     body.scrollTop = 0;
 
+    if(this.dexTab==='events'){
+      mountHarvest(body,saveData,()=>{this.ctxInfo.onMutate();this.refresh(life)},s=>this.ctxInfo.toast(s,3000));
+      return;
+    }
     if(this.dexTab==='journey'){this.journey?.(body);return;}
     if(this.dexTab==='wild'){this.wildJournal.mount(body,life,()=>this.ctxInfo.onMutate(),()=>this.ctxInfo.onRequestClose?.());return;}
     if(this.dexTab==='ninth'){ninthJournal(body,saveData.worldAtlas,life,()=>this.ctxInfo.onMutate());return;}
@@ -426,14 +542,15 @@ export class LifeUI {
       const groups = Object.entries(ecologyKinds).map(([kind, label]) => {
         const list = ecologyCatalog.filter(s => s.kind === kind), seen = list.filter(s => ecologySeen(life, s)).length;
         const entries = list.map(s => `<li data-ecology-row="${s.id}">
-          <span><strong>${s.name}</strong><small>${ecologyZones[s.zone]} · ${ecologySeen(life, s) ? '已观察' : '待观察'}</small></span>
-          <button type="button" data-ecology-track="${s.id}" aria-label="追踪${s.name}">${tracked === s.id ? '取消' : '追踪'}</button>
+          <span><strong>${journeyLabel(s.name)}</strong><small>${journeyLabel(ecologyZones[s.zone])} · ${fieldHint(s.id)} · ${journeyLabel(ecologySeen(life,s)?L('已观察','Observed'):L('待观察','Unseen'))}</small></span>
+          <button type="button" data-ecology-track="${s.id}" aria-label="${journeyLabel(tracked===s.id?L('取消追踪','Untrack'):L('追踪','Track'))} ${journeyLabel(s.name)}">${tracked === s.id ? '取消' : activeAnimal(s.id)?'追踪':journeyLabel(L('稍后追踪','Track later'))}</button>
         </li>`).join('');
         return `<section data-ecology-group><h3>${label} <small>${seen} / ${list.length}</small></h3><ul>${entries}</ul></section>`;
       }).join('');
       body.innerHTML = `<div class="ecology-list">${holidayJournal(life)}<h3>群岛生态观察 <small>${count} / ${ecologyCatalog.length} · 首次发现 +2 ${shellSm}</small></h3>
         <p>选择追踪，沿方位与距离指引找到动物。靠近并在画面中观察片刻即可记入手账。</p>
         <label>查找动物或栖息地 <input type="search" data-ecology-search></label>
+        ${animalNotes(life.records)}
         <p data-ecology-empty hidden>没有找到匹配的动物。</p>${groups}
         <a href="/models/ecology/NOTICE.md" target="_blank" rel="noopener">素材作者与许可</a></div>`;
       body.querySelector<HTMLInputElement>('[data-ecology-search]')!.value = this.ecologyFilter;
@@ -449,6 +566,7 @@ export class LifeUI {
       const metCount = habitats.filter(h => !!home.visitors[h.species.id]).length;
       const pct = nextXp ? Math.min(100, Math.round((home.xp / nextXp) * 100)) : 100;
       const blessing = getDailyHistoryBlessing(this.ctxInfo.mmdd);
+      const gift=Object.values(historyGifts)[life.records['history-gift/'+this.currentDayKey]-1];
       const buffHtml = buffs.length
         ? `<div class="buff-strip">${buffs.map(b => `<span class="buff-pill">${b.label} · 余 ${Math.max(1, Math.ceil((b.until - Date.now()) / 60_000))}m</span>`).join('')}</div>`
         : '';
@@ -503,16 +621,16 @@ export class LifeUI {
         ? wallet.recent.map(r => `<li><span>${r.delta > 0 ? '+' : ''}${r.delta}${shellSm}</span><em>${esc(r.label)}</em><small>${new Date(r.at).toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'})}</small></li>`).join('')
         : '<li><small>今日暂无收支记录</small></li>';
 
-      const journal = `<section class="home-journal">
+      const journal = `<section class="home-journal">${wishes(life)}
         <div class="blessing-card">
           <b>${iconFromLegacy(blessing.icon, {size: 17})} 今日史事风物祝福 · ${blessing.title}${blessing.featuredYear ? `（${blessing.featuredYear} · ${blessing.featuredTitle}）` : ''}</b>
-          ${blessing.desc}
+          ${gift ? journeyLabel(L('已领取额外赠礼','Bonus received'))+' · '+esc(journeyLabel(ITEMS[gift].name))+' ×1' : blessing.desc}
         </div>
         ${buffHtml}
 
         <div class="activity-box">
           <div class="act-head">
-            <div><strong>今日活跃度 · ${routine.activity} / 100</strong><small>北京时间每日 00:00 刷新 · 累计满勤 ${checkIn.totalDays} 天（不断签）</small></div>
+            <div><strong>今日活跃度 · ${routine.activity} / 100</strong><small>刷新时间见「天气时间」 · 累计满勤 ${checkIn.totalDays} 天（不断签）</small></div>
             <span class="chip sea">完成日常、委托、碎片或时光门皆可累积</span>
           </div>
           <div class="bar-track wc-ribbon-bar"><i style="width:${Math.min(100, routine.activity)}%"></i></div>
@@ -536,7 +654,7 @@ export class LifeUI {
         </details>
 
         <div class="lv-bar">
-          <div><strong>家园繁荣度 · Lv.${home.level}</strong><small>${nextXp ? `距 Lv.${home.level + 1} 还差 ${Math.max(0, nextXp - home.xp)} 繁荣` : '已达满级 · 全部蓝图已解锁！'}</small></div>
+          <div><strong>家园繁荣度 · Lv.${home.level}${this.ctxInfo.saveData ? ` · 港口设施 ${harbourProjects.filter(p => (readJourney(this.ctxInfo.saveData!.journey).levels[p] ?? 0) > 0).length}/6` : ''}</strong><small>${nextXp ? `距 Lv.${home.level + 1} 还差 ${Math.max(0, nextXp - home.xp)} 繁荣` : journeyLabel(L('已达满级 · 岛上活动可查看展示主题','Max level · See display themes in Island events'))}</small></div>
           <div class="bar-track"><i style="width:${pct}%"></i></div>
         </div>
       </section>`;
@@ -583,6 +701,21 @@ export class LifeUI {
     if (this.dexTab === 'ranch') {
       const ranch = home.ranch!;
       const cap = ranchCapacity(life, this.ctxInfo.voxelPens);
+      const candyCount = life.bag['treat-star-candy'] ?? 0;
+      const coopEntries = Object.entries(meadowData(life).pens);
+      let coopBirds = 0, coopEggs = 0;
+      const now = Date.now();
+      for (const [k] of coopEntries) {
+        const c = settlePen(life, k, now);
+        coopBirds += c.birds.length;
+        for (const b of c.birds) coopEggs += b.eggs;
+      }
+      const coopHtml = coopEntries.length
+        ? `<div class="ranch-bar">
+            <span>家禽小屋（田园鸡舍）：<b>${coopBirds} 只</b> · 待收鲜蛋 <b>${coopEggs}</b></span>
+            <button class="btn small primary" data-coop-collect ${coopEggs < 1 ? 'disabled' : ''}>一键收蛋</button>
+          </div>`
+        : '';
       const ownedHtml = ranch.animals.length
         ? `<div class="market-grid">${ranch.animals.map(a => {
             const sp = RANCH_SPECIES.find(s => s.id === a.speciesId);
@@ -590,6 +723,7 @@ export class LifeUI {
             return `<div class="market-card">
               <div class="m-row"><b>${iconFromLegacy(sp?.icon ?? 'paw', {size: 16})} ${esc(a.name)}</b><span>${handIcon('heart', {size: 14})} ${animalHearts(a)}/5</span></div>
               <small>心情 ${a.mood}% · 每日产出 ${prod?.name ?? ''}${a.following ? ' · 跟随中' : ''}</small>
+              ${candyCount > 0 ? `<div class="m-row"><button class="btn small" data-feed-candy="${esc(a.id)}">喂星尘软糖 (${candyCount})</button></div>` : ''}
             </div>`;
           }).join('')}</div>`
         : `<p style="font-size:13px;color:var(--ink-2)">可在小院免费领取第一只幼宠。野外遇到微光时，靠近并赠送喜爱的食物即可结识。</p>`;
@@ -610,11 +744,13 @@ export class LifeUI {
         </div>`;
       }).join('')}</div>`;
 
+      const bonusSlots = cap.buildings + cap.voxelFenceBonus;
       body.innerHTML = `<section>
         <div class="ranch-bar">
-          <span>${handIcon('home', {size: 16})} 牧场容量：<b>${ranch.animals.length} / ${cap.total}</b></span>
+          <span>${handIcon('home', {size: 16})} 牧场容量：<b>${ranch.animals.length} / ${cap.total}</b>${bonusSlots > 0 ? `（含畜舍围栏 +${bonusSlots}）` : ''}</span>
           <span>${capacityProgress(life).hint}</span><button class="btn small" data-companions>伙伴照料与召唤</button>
         </div>
+        ${coopHtml}
         <h3>我的牧场伙伴 <small>靠近动物按 F 收获产物、轻抚喂食或让它跟随你散步</small></h3>
         ${ownedHtml}
         <h3>生态物种与收养名录 <small>已野外结识 ${ranch.discovered.length} / ${RANCH_SPECIES.length}</small></h3>
@@ -634,12 +770,13 @@ export class LifeUI {
       const marketHtml = sellable.length
         ? `<div class="market-grid">${sellable.map(([id, n]) => {
             const it = ITEMS[id];
+            const price = (qty: number) => it.kind === 'artisan' ? workshopIncome(life, it.price*qty) : it.price*qty;
             const isFood = it.kind === 'food' && !!FOOD_BUFFS[id];
             return `<div class="market-card">
-              <div class="m-row"><b>${iconFromLegacy(it.icon, {size: 16})} ${it.name} ×${n}</b><span>${shellSm}${it.price}</span></div>
+              <div class="m-row"><b>${iconFromLegacy(it.icon, {size: 16})} ${it.name} ×${n}</b><span>${shellSm}${price(1)}</span></div>
               <div class="m-row">
                 <button class="btn small" data-sell="${id}" data-qty="1">卖1</button>
-                ${n > 1 ? `<button class="btn small" data-sell="${id}" data-qty="${n}">全卖(${it.price * n}${shellSm})</button>` : ''}
+                ${n > 1 ? `<button class="btn small" data-sell="${id}" data-qty="${n}">全卖(${price(n)}${shellSm})</button>` : ''}
                 ${isFood ? `<button class="btn small primary" data-eat="${id}">${handIcon('teacup', {size: 14})} 食用</button>` : ''}
               </div>
             </div>`;
@@ -647,17 +784,45 @@ export class LifeUI {
         : `<p style="font-size:13px;color:var(--ink-2)">背包暂无可售农产、手工制品或料理。先去收菜、钓鱼或启动工坊 POI 吧！</p>`;
 
       const recipePreview = ARTISAN_RECIPES.slice(0, 12).map(r =>
-        `<div class="task-row"><span>${iconFromLegacy(MACHINE_NAMES[r.machine].icon, {size: 16})} ${r.name}（${ITEMS[r.inputId]?.name}×${r.inputCount}）</span><b>→ ${ITEMS[r.outputId]?.name} · ${shellSm}${ITEMS[r.outputId]?.price}</b></div>`,
+        `<div class="task-row"><span>${iconFromLegacy(MACHINE_NAMES[r.machine].icon, {size: 16})} ${r.name}（${ITEMS[r.inputId]?.name}×${r.inputCount}）</span><b>→ ${ITEMS[r.outputId]?.name} · ${shellSm}${workshopIncome(life, ITEMS[r.outputId]?.price??0)}</b></div>`,
       ).join('');
 
+      const mineralCount = countPlanetMinerals(life);
+      const specialtyFoodCount = countSpecialtyFoods(life);
+      const travelCraftHtml = `<div class="ranch-bar">
+        <span>旅途物产手作：星球矿物 <b>${mineralCount}</b> · 五卷美食 <b>${specialtyFoodCount}</b></span>
+        <button class="btn small primary" data-craft-candy ${mineralCount < 1 ? 'disabled' : ''}>合成星尘软糖</button>
+        <button class="btn small primary" data-craft-bento ${specialtyFoodCount < 1 ? 'disabled' : ''}>合成环游风物便当</button>
+      </div>`;
+
+      const ownedB = ownedBobbers(life);
+      const curBobber = equippedBobber(life);
+      const bobberShopHtml = `<div class="market-grid" style="margin-top:8px">${BOBBERS.map(b => {
+        const owned = ownedB.includes(b.id);
+        const equipped = curBobber?.id === b.id;
+        return `<div class="market-card">
+          <div class="m-row"><b>${handIcon('rod', {size: 15})} ${esc(journeyLabel(b.name))}</b><span>${owned ? (equipped ? '已装备' : '已拥有') : `${shellSm}${b.price}`}</span></div>
+          <div style="font-size:12px;color:var(--ink-2);margin:2px 0 6px">${esc(journeyLabel(b.desc))}</div>
+          <div class="m-row">
+            ${owned
+              ? `<button class="btn small ${equipped ? '' : 'primary'}" data-equipbobber="${equipped ? '' : b.id}">${equipped ? '卸下' : '装备'}</button>`
+              : `<button class="btn small primary" data-buybobber="${b.id}" ${life.coins < b.price ? 'disabled' : ''}>购买 · ${shellSm}${b.price}</button>`}
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+
       body.innerHTML = `<section>
-        <h3>${handIcon('rod', {size: 17})} 钓具升级与特种鱼饵</h3>
+        <h3>${handIcon('rod', {size: 17})} 钓具升级、浮标专柜与特种鱼饵</h3>
         <div class="ranch-bar">
           <span>当前钓竿：<b>${curRod.name}</b>（${curRod.desc}）</span>
           ${nextRod ? `<button class="btn small primary" data-upgraderod ${life.coins < nextRod.price ? 'disabled' : ''}>升级 ${nextRod.name} · ${shellSm}${nextRod.price}</button>` : '<span class="chip sea">已满级</span>'}
+          <button class="btn small" data-buybait="bait-worm">买蚯蚓饵×3 · ${shellSm}3</button>
+          <button class="btn small" data-buybait="bait-glow">买发光饵×3 · ${shellSm}18</button>
           <button class="btn small" data-buybait="bait-element">买元素香饵×3 · ${shellSm}24</button>
           <button class="btn small" data-buybait="bait-chronicle">买年轮饵×3 · ${shellSm}36</button>
         </div>
+        ${bobberShopHtml}
+        ${travelCraftHtml}
         <h3>${handIcon('gift', {size: 17})} 港湾集市 &amp; 享用料理 Buff <small>食用料理可获 15 分钟强力生活祝福；手工制品售价是原产的 2.5~4 倍</small></h3>
         ${marketHtml}
         <h3>${handIcon('artisan', {size: 17})} 手工工坊核心配方速查 <small>共 ${ARTISAN_RECIPES.length} 种工坊加工 + ${RECIPES.length} 道料理</small></h3>
@@ -709,6 +874,32 @@ export class LifeUI {
     const found = (k: ItemKind) => entries(k).filter(i => life.dex[i.id]).length;
     const all = (k: ItemKind) => entries(k).length;
 
+    const fishForecastHtml = this.dexTab === 'fish' ? (() => {
+      const now = Date.now();
+      const sky = beijingSky(now);
+      const hour = Math.floor(clockMinute(now) / 60);
+      const forecast = getDailyFishingForecast({
+        hour,
+        season: sky.season,
+        raining: false,
+        snowing: false,
+        historyDay: true,
+      });
+      const rod = ROD_TIERS.find(r => r.tier === (home.fishing?.rodTier ?? 1)) ?? ROD_TIERS[0];
+      const bobber = equippedBobber(life);
+      return `<section class="codex-overview">
+        <div class="ranch-bar">
+          <span>${handIcon('fish', {size: 15})} 累计钓获 <b>${lifetimeCatches(life)}</b> · 完美捕获 <b>${home.fishing?.perfectCatches ?? 0}</b> · 最高连钓 <b>${home.fishing?.bestStreak ?? 0}</b> · 水底宝箱 <b>${home.fishing?.treasuresFound ?? 0}</b></span>
+          <span class="chip">${esc(rod.name)}${bobber ? ` · ${esc(journeyLabel(bobber.name))}` : ''}</span>
+        </div>
+        <div class="market-grid" style="margin-top:8px">${forecast.map(f => `<div class="market-card">
+          <div class="m-row"><b>${handIcon('wave', {size: 15})} ${esc(journeyLabel(f.badge))}</b><span>${esc(waterNames[f.spot])}</span></div>
+          <div style="font-size:12.5px;font-weight:600;margin:2px 0">${esc(journeyLabel(f.headline))}</div>
+          <div style="font-size:11.5px;color:var(--ink-2)">${esc(journeyLabel(f.tip))}</div>
+        </div>`).join('')}</div>
+      </section>`;
+    })() : '';
+
     const mainSections = sections.filter(([k]) => this.dexTab !== 'fish' || k === 'fish').map(([k, title, hint]) =>
       `<section data-dex-sec><h3>${title} <small>${found(k)} / ${all(k)} · ${hint}</small></h3><div class="grid">${entries(k).map(i => {
         const e = life.dex[i.id], n = life.bag[i.id] ?? 0;
@@ -719,11 +910,12 @@ export class LifeUI {
             + (species?.phases ? ' · ' + species.phases.map(p => ({dawn: '清晨', midday: '白昼', golden: '黄昏', starlight: '星夜'})[p] ?? p).join('/') : '')
             + (species?.rainBonus ? ' · 雨天更常见' : '');
           const image = species?.portrait ? `<img alt="" width="48" height="36" style="object-fit:contain;${e ? '' : 'filter:brightness(0)'}" src="${species.portrait}">` : `<b style="${e ? '' : 'filter:brightness(0)'}">${i.icon}</b>`;
-          return `<div class="cell ${e ? '' : 'unknown'}" data-dex-cell data-dex-found="${e ? '1' : '0'}" data-dex-text="${esc(i.name + ' ' + clue)}" title="${esc(clue)}">${image}<span>${e ? i.name : '？？？'}</span><small>${clue}</small>${e ? `<small>${e.n} 次 · 最大 ${e.best ?? '—'} cm ${(e.best ?? 0) >= trophySize(i.id) ? '♛ 皇冠' : ''}${e.starlight ? ' ✧星光' : ''}</small><small>初获 ${new Date(e.first).toLocaleDateString('zh-CN')}</small>` : ''}</div>`;
+          const qual = e?.bestQuality ? ` ${esc(journeyLabel(FISH_QUALITY_LABEL[e.bestQuality]))}` : '';
+          return `<div class="cell ${e ? '' : 'unknown'}" data-dex-cell data-dex-found="${e ? '1' : '0'}" data-dex-text="${esc(i.name + ' ' + clue)}" title="${esc(clue)}">${image}<span>${e ? i.name : '？？？'}</span><small>${clue}</small>${e ? `<small>${e.n} 次 · 最大 ${e.best ?? '—'} cm ${(e.best ?? 0) >= trophySize(i.id) ? '♛ 皇冠' : ''}${e.starlight ? ' ✧星光' : ''}${qual}</small><small>初获 ${gameDay(e.first)}</small>` : ''}</div>`;
         }
         const buff = k === 'food' ? FOOD_BUFFS[i.id]?.label : undefined;
         const giantKey='giant-'+i.id.replace(/^crop-/,'seed-');
-        const giant=k==='crop'&&life.records[giantKey]?`<small>巨型纪录 ${Number(life.records[giantKey])} kg · ${new Date(life.records[giantKey+'-first']).toLocaleDateString('zh-CN')}</small>`:'';
+        const giant=k==='crop'&&life.records[giantKey]?`<small>巨型纪录 ${Number(life.records[giantKey])} kg · ${gameDay(life.records[giantKey+'-first'])}</small>`:'';
         const metaText = buff ? `${i.name} ${buff} ${i.desc}` : `${i.name} ${i.desc}`;
         return e
           ? `<div class="cell" data-dex-cell data-dex-found="1" data-dex-text="${esc(metaText)}" title="${esc(i.desc)}"><b>${i.icon}</b><span>${i.name}</span><small>×${e.n}${n ? ` · 背包 ${n}` : ''}${buff ? ` · ${buff}` : ''}</small>${giant}</div>`
@@ -750,7 +942,7 @@ export class LifeUI {
       return marineHtml + residentHtml;
     })() : '';
 
-    body.innerHTML = overviewHtml + mainSections + extraSections;
+    body.innerHTML = overviewHtml + fishForecastHtml + mainSections + extraSections;
     const searchInput = body.querySelector<HTMLInputElement>('[data-dex-search]');
     if (searchInput) {
       searchInput.value = this.dexSearch;

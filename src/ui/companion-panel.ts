@@ -1,3 +1,5 @@
+import {recollection} from '../home/duck-hop/story';
+import {freeRation} from '../life/welcome';
 import {petSound,fairy,celebrate} from '../audio/fairy';
 import * as T from 'three';
 import {handIcon} from './hand-icons';
@@ -7,7 +9,7 @@ import {recordRoutineAction} from '../life/daily-routine';
 import {petAsset,claimStarter,mealState,buyRation,maturity,settleRest,settleMeals} from '../life/companion-care';
 import {starterIds} from '../life/companion-catalog';
 import {capacityProgress} from '../life/shell-wallet';
-import {tx as petText} from '../i18n/locale';
+import {L,tx as petText} from '../i18n/locale';
 import {collectAnimalProduct,careForAnimal,RANCH_SPECIES_MAP,toggleAnimalFollow} from '../life/ranch';
 import {ITEMS} from '../life/catalog';
 import {isBuildItemUnlocked} from '../life/unlocks';
@@ -164,17 +166,19 @@ export class CompanionPanel {
    }else if(this.page==='pets'){
      title='我的伙伴';
      body=`<div class="pet-summary">已养 ${ranch.animals.length}/${cap.total} 只 · ${cap.hint}</div>`+
-       `<p>${petText('同行任务和照料每天首次分别加速 24 和 8 小时。断粮休养后，补喂即可归队。')}</p>`+
+       `<p>${petText(L('每天首次同行和照料分别加速成长 24 和 8 小时。休养只暂停产出，仍可同行。补喂恢复产出，软糖只加好感和心情。','First daily outings and care speed growth by 24 and 8 hours. A resting friend can still follow. Feed a meal to resume production. Candy only boosts bond and mood.'))}</p>`+
        ranch.animals.map(a=>{const sp=RANCH_SPECIES_MAP[a.speciesId],c=a.care!,state=mealState(a),p=maturity(a),rest=state==='休养';
          const stage=p===1?petText('成年'):p>=.6?petText('少年期'):p>=.25?petText('成长期'):petText('幼年');
-         return `<article><img src="${packThumbUrl(petAsset(a))}" alt=""><div><h3>${esc(a.name)}</h3><small>${petText(state)} · ${petText('备粮')} ${c.reserve}/3 · ${stage} ${Math.floor(p*100)}% · ${handIcon('heart',{size:13})} ${a.affection}/500</small><progress max="1" value="${p}"></progress><div class="actions">${starterIds.includes(a.speciesId)?button('bond',petText('近看'),a.id):''}${!rest&&a.lastProduceDay!==beijingDay()?button('collect',petText('收取产出'),a.id):''}${a.lastPetDay!==beijingDay()?button('pet',petText('轻抚'),a.id):''}${button('ration',state==='饱足'?'备粮 · 3 贝壳':'补喂 · 3 贝壳',a.id,life.coins<3 || state==='饱足'&&c.reserve>=3)}${button('favorite','喂'+(ITEMS[sp.favoriteItem]?.name??''),a.id,!life.bag[sp.favoriteItem])}${!rest?button('follow',a.following?'送回安置点':'召来',a.id):''}${button('home','留在小院',a.id)}${button('station','安置到生态区',a.id)}${near&&!rest?button('seek','陪它寻物',a.id):''}</div></div></article>`;}).join('')+
+         const memoryLine=recollection(life,a)||(a.speciesId==='ranch-duckling'?
+           petText(L('一起去柳岸码头，在金圈里摊开试试。','Visit Willow Pier together. Try spreading out in the gold circle.')):'');
+         return `<article><img src="${packThumbUrl(petAsset(a))}" alt=""><div><h3>${esc(a.name)}</h3><small>${petText(state)} · ${petText('备粮')} ${c.reserve}/3 · ${stage} ${Math.floor(p*100)}% · ${handIcon('heart',{size:13})} ${a.affection}/500</small>${memoryLine?'<small>✧ '+esc(memoryLine)+'</small>':''}<progress max="1" value="${p}"></progress><div class="actions">${starterIds.includes(a.speciesId)?button('bond',petText('近看'),a.id):''}${!rest&&a.lastProduceDay!==beijingDay()?button('collect',petText('收取产出'),a.id):''}${a.lastPetDay!==beijingDay()?button('pet',petText('轻抚'),a.id):''}${button('ration',freeRation(life)?petText(L('迎新口粮 · 免费','Free welcome meal')):state==='饱足'?'备粮 · 3 贝壳':'补喂 · 3 贝壳',a.id,(!freeRation(life)&&life.coins<3) || state==='饱足'&&c.reserve>=3)}${button('favorite','喂'+(ITEMS[sp.favoriteItem]?.name??''),a.id,!life.bag[sp.favoriteItem])}${button('follow',a.following?'送回安置点':'召来',a.id)}${button('home','留在小院',a.id)}${button('station','安置到生态区',a.id)}${near&&!rest?button('seek','陪它寻物',a.id):''}</div></div></article>`;}).join('')+
        (ranch.starter!=='claimed'?button('starter','领取首只幼宠'):'')+
        (ranch.memorials?.length?`<p>纪念册 · ${ranch.memorials.map(m=>esc(m.name)).join('、')}</p>`:'')+
        (this.host.ranch.seek?button('stop','结束寻物'):'')+
        (near?button('room','布置房间'):'')+close;
    }else if(this.page==='room'){
      title='布置小屋';const furniture=cottageData(life).furniture,kind=furnishings[this.kind];
-     body=`<p>选好家具，在平面图上点按放置。可在主楼一层和两侧厢房的空位添置家具。旧家具可从「已收起」中取出。</p><select name="furnishing" aria-label="选择家具">${furniture.map(f=>`<option value="owned:${f.id}" ${this.furnitureId===f.id?'selected':''}>${furnishings[f.kind].name}${f.stored?'（已收起）':''}</option>`).join('')}${Object.entries(furnishings).map(([id,d])=>`<option value="${id}" ${!this.furnitureId&&id===this.kind?'selected':''}>购置${d.name} · ${d.price} 贝壳</option>`).join('')}</select><div class="floor-plan" data-plan><span>厨房 · 餐室</span><span>会客厅 · 书房</span><span>宠物房</span><span>茶室</span>${furniture.filter(f=>!f.stored).map(f=>`<button data-action="pick" value="${f.id}" style="left:${(f.x/planWidth+.5)*100}%;top:${(f.z/planDepth+.5)*100}%">${furnishings[f.kind].name}</button>`).join('')}</div><p>${kind.name} · 朝向 ${this.turn*90}°</p>${button('rotate','旋转 90°')}${this.furnitureId?button('store','收起这件'):''}${close}`;
+     body=`<p>选好家具，在平面图上点按放置。可在主楼一层和两侧厢房的空位添置家具。旧家具可从「已收起」中取出。</p><select name="furnishing" aria-label="选择家具">${furniture.map(f=>`<option value="owned:${f.id}" ${this.furnitureId===f.id?'selected':''}>${furnishings[f.kind].name}${f.stored?'（已收起）':''}</option>`).join('')}${Object.entries(furnishings).map(([id,d])=>`<option value="${id}" ${!this.furnitureId&&id===this.kind?'selected':''}>购置${d.name} · ${life.home?.creative?0:d.price} 贝壳</option>`).join('')}</select><div class="floor-plan" data-plan><span>厨房 · 餐室</span><span>会客厅 · 书房</span><span>宠物房</span><span>茶室</span>${furniture.filter(f=>!f.stored).map(f=>`<button data-action="pick" value="${f.id}" style="left:${(f.x/planWidth+.5)*100}%;top:${(f.z/planDepth+.5)*100}%">${furnishings[f.kind].name}</button>`).join('')}</div><p>${kind.name} · 朝向 ${this.turn*90}°</p>${button('rotate','旋转 90°')}${this.furnitureId?button('store','收起这件'):''}${close}`;
    }else{
      title=this.chosenPet?'为伙伴选安置点':'在空地种植';
      const plots=this.host.biomes.plots();body=`<select name="plot" aria-label="选择空地">${plots.map((p,i)=>`<option value="${i}" ${i===this.plot?'selected':''}>${p.name}</option>`).join('')}</select>`+

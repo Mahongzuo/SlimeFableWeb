@@ -24,13 +24,18 @@ export class FormMotionState {
   private launch=0;
   private airClip:Clip='MixamoJump';
   private groundTime=0;
+  contact?:'jump'|'land'|1|-1;
+  private foot?:number;
   private gait:'idle'|'walk'|'run'='idle';
   state:Motion='idle';
   update(dt:number,speed:number,p?:PoseInput,body:MotionBody=atRest):MotionSample{
+    this.contact=undefined;
     if(body.grounded){
+      if(!this.grounded&&this.airTime>.11)this.contact='land';
       this.landing=this.grounded?this.landing+dt:0;
     }else{
       const launch=body.verticalVelocity>1&&(this.grounded||body.jumps>this.jumps);
+      if(launch)this.contact='jump';
       this.airTime=launch||this.grounded?0:this.airTime+dt;
       if(launch||this.grounded){
         this.launch=launch?body.verticalVelocity:0;
@@ -83,6 +88,13 @@ export class FormMotionState {
     }
     else if(p&&['windup','playing','recovery'].includes(p.phase)){state='action';key=p.name;clip=undefined;}
     else if(p&&(p.windup>0||p.phase==='格挡')){state='guard';key=state;clip=undefined;}
+    // The same gait clock drives the baked animation and both sole contacts.
+    if(state==='walk'||state==='run'){
+      const foot=Math.floor(2*time/(state==='walk'?29/30:.5));
+      if(this.foot!==foot&&speed>.3)this.contact=foot%2?1:-1;
+      this.foot=foot;
+    }else this.foot=undefined;
+    if(body.morphing)this.contact=undefined;
     this.state=state;
     return {state,key,clip,time};
   }

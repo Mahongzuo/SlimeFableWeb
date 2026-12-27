@@ -1,3 +1,4 @@
+import {fields} from './january-field';
 import type {ModeStory, ModeKind} from './daily-modes';
 
 export interface JanuaryStory extends ModeStory {
@@ -1730,3 +1731,27 @@ export const januaryPilots: JanuaryStory[] = [
     "memory": "翻出第二节记分牌。"
   }
 ];
+
+// Keep the original event, URL, story identity and collectible independent of play rules.
+for(const story of januaryPilots){
+ const f=fields[story.day+'-'+story.kind];
+ if(f){
+   story.goal=f.steps.slice(0,3).map(s=>s[1]).join(' → ');
+   story.layout=f.gate===5?'铜座 → 接应线 → 汇合点':'前场 → 对侧 → 终点';
+   story.choice=f.gate===5?'投分身留下压印，绕到另一侧等扫光让开，再回中央同步回收。':'完成两轮动作，第二轮换边提速。最后在终点按 F。';
+   story.memory=f.steps.at(-1)![1]+'。';
+ }
+ if(story.day<'0111')continue;
+ const n=Number(story.day.slice(2));
+ if(story.kind==='defense'){
+   story.goal='守住六轮，跟随史莱姆到终点完成展具';
+   story.layout='1、2 → 3、4 → 5、6';
+   story.choice=[12,14,15,21,24,30].includes(n)?'分流金标，转往下一条路线。留一台支援邻道。':
+      [13,16,22,26,27].includes(n)?'两色同时在场时启动支援，成对接收。':
+      [18,19,20,28,29].includes(n)?'护送金标领队，持续处理附近目标。':'等目标进入前半段金色窗口，按支援完成接力。';
+ }
+ if(story.kind==='match'){
+   const rule=[14,20,25].includes(n)?'舱体下落 → 双框解锁 → 横移着陆':[11,13,21].includes(n)?'按编号消除，错序会轮换队首':[16,17,29].includes(n)?'横消镜像接通双翼，纵消点亮单翼':'消除三段金框，注意格内标记';
+   story.goal=rule;story.choice='金边交换可以推进目标，青边交换可用于整理棋盘。';
+ }
+}

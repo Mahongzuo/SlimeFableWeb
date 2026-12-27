@@ -115,10 +115,10 @@ export class Field {
       openSeedPicker: (_, pick) => this.builder.seeds(pick),
     });
     this.farms.update(0, this.farmPlayer);
-    this.g.rooms=(n,alt)=>{
+    this.g.rooms=(n,alt,supportOnly)=>{
       let floor=-Infinity,ceiling=Infinity,blocked=false;
       for(const query of this.houses){
-        const result=query(n,alt);floor=Math.max(floor,result.floor);ceiling=Math.min(ceiling,result.ceiling);blocked||=result.blocked;
+        const result=query(n,alt,supportOnly);floor=Math.max(floor,result.floor);ceiling=Math.min(ceiling,result.ceiling);blocked||=result.blocked;
       }
       return {floor,ceiling,blocked};
     };
@@ -390,19 +390,28 @@ export class Field {
     const p = b.kind === '农田' ? this.farms.interaction(this.key(b))?.prompt() : null;
     if (p?.title === '没有种子了') p.sub = '按 F 或点这里打开种子商店';
     const point = this.g.point(new V(...b.n), this.g.height(new V(...b.n)) + 1.12).project(this.t.camera);
+    // On upper floors the projected ground marker can cover the player.
+    // Reserve space for the guide above, or use the side on short screens.
+    const short = innerHeight <= 520;
+    const houseY = short ? Math.min(210, innerHeight * .52) : Math.min(260, innerHeight * .45);
     return {
-      x: clamp(((1 + point.x) * innerWidth) / 2, 115, innerWidth - 115),
-      y: clamp(((1 - point.y) * innerHeight) / 2, 155, innerHeight - 130),
+      x: b.house && short ? innerWidth * .24 : clamp(((1 + point.x) * innerWidth) / 2, 115, innerWidth - 115),
+      y: b.house ? houseY : clamp(((1 - point.y) * innerHeight) / 2, 155, innerHeight - 130),
       title: p?.title ?? b.name,
       sub: p?.sub ?? 'F / 点按 · ' + (b.item ? (b.item.home ? '观察' : '采集') : '互动'),
     };
+  }
+  updateHouses(dt: number, foot: T.Vector3, follow: boolean) {
+    if (!this.houses.length) return;
+    const camera = this.t.camera, player = foot.toArray();
+    for (const {site,node} of this.objects) if (site.house)
+      node.children[0]?.userData.playHouse?.(camera.position, player, dt, undefined, follow && !this.builder.active ? camera : undefined);
   }
   update(dt: number) {
     this.farms.update(dt, this.farmPlayer);
     const w = this.w,
       g = this.g,
       t = this.t.time;
-    for(const {site,node} of this.objects)if(site.house)node.children[0]?.userData.showHouse?.(this.t.camera.position,g.point(w.n,w.alt).toArray());
     if (rollover(this.s)) {
       this.refresh();
       this.save();
@@ -440,7 +449,6 @@ export class Field {
     for (const o of this.objects) {
       const { site: b, node, idx: i } = o;
       let n = new V(...b.n);
-      if (b.kind === '对练') node.visible = !this.fight.forms.combat.active;
       if (b.kind === '生物') {
         const d = n.distanceTo(w.n) * g.r;
         if (d > 65 && t - this.last < 0.35) continue;

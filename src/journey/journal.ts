@@ -1,6 +1,7 @@
 import {choose,projects,type Project} from './state';
 import {l,gate,title,desc,order,selected,commission} from './projects';
 import {place,type Goal} from './guide';
+import {nextUse} from './recommend';
 import type {JourneyDirector} from './director';
 import {registerGuideSection} from '../ui/guide-catalog';
 import {badges,titles,worn,has,slots,trialId} from './first';
@@ -10,6 +11,7 @@ import {designs,layout} from './design';
 import {BUILD_ITEMS} from '../home/build-catalog';
 import './journey.css';
 import {renderAdventure} from './adventure';
+import {renderWelcome} from './welcome';
 import {arrivalHelp} from './arrival';
 import {caption,cursor} from './lessons';
 
@@ -33,12 +35,14 @@ export function help(d?:JourneyDirector){
     {icon:'⌂',title:l('做一座自己的小院','Design your courtyard'),summary:l('按 V 或点建造，选「建造灵感」。平移到开阔草地，点方案里的物件，再点场地摆放。','Press V or tap Build, then Design ideas. Pan to open grass, select a piece and tap the ground.'),bullets:[
       l('扩地时点相邻的＋，核对面积、贝壳和新地布置，点「确认开垦并布置」。贝壳不足可减少地块，等级不足先用净地。','In Expand, tap an adjacent +, check size, shells and layout, then confirm. Pick fewer plots if short on shells or empty land if a layout is locked.'),
       l('用 Q、E 或旋转按钮转向，R 缩放。受阻就换位置。相邻作品请放在 10 米内，可用移动工具调整，点撤销重来。','Rotate with Q, E or Rotate. Scale with R. Move away from obstacles. Keep the pieces within 10 m, reposition with Move or Undo and retry.'),
-      l('贝壳不够可开启免费创造。拼好后可以保存布局快照，再用方块、地形和小路装饰。随时点完成离开。','Enable Creative if short of shells. Save a snapshot, then decorate with blocks, terrain and paths. Finish at any time.')]},
+      l('养成岛可免费试摆，确认放置才扣贝壳。点建造栏的岛名可切换到独立的创造岛，免费搭建不会影响养成岛。','Preview for free on Garden Island and pay on placement. Tap the island name in Build to switch to Creative Island. Building there is free and leaves your garden untouched.'),
+      l('拼好后可保存布局快照，用方块、地形和小路装饰。点完成离开建造。打开 F2 菜单 → 双岛与蓝图，查看蓝图和复制规则。','Save a layout snapshot, then decorate with blocks, terrain and paths. Tap Finish to leave Build. See F2 → Islands & plans for blueprints and copying rules.')]},
     {icon:'◇',title:l('风从哪里来','Where the wind starts'),summary:l('手账选「风从哪里来」，绕过蓝花坛，到临水亭按 F 或点互动。','Choose Where the wind starts in the journal. Walk around the flowers to the pavilion. Press F or tap.'),bullets:[
       l('第一环跳起穿过。第二环前连跳两次，再按一次空格或跳跃撑伞。落地后可在环旁重试。','Jump through the first ring. Double jump and tap Jump or Space a third time to glide near the second. Land and retry if needed.'),
       l('在金光处拾铃片，回到亭前按 F，点挂上风铃。可跳过或从 B 继续，收集都可选。','Pick up the glowing fragment. Return, interact and hang the chime. Skip or resume in B. Collectibles are optional.') ]},
     {icon:'♫',title:l('把旅程带回来','Bring the journey home'),summary:l('点目标追踪，M 看路线。B → 我的凝露港查看缺少的成果。','Track a goal and open M for routes. B → My port shows missing discoveries.'),bullets:[
       l('北京可选改风筝，按风向放飞。花园港找诺拉，调水后亲自指挥。向阳星观察三种居民，再采集一件样本。','Customise a Beijing kite and launch with the wind. Find Nora at Garden Pier, balance the water and conduct. Observe three Sun residents and collect a sample.'),
+      l('看到岛上邀请后点“带我去”，到标牌旁亲手建设。选“稍后”后，可在手账的“继续冒险”中恢复邀请。刚获得的经验、贝壳与同行好感也能在那里回看。','Accept an island invitation to track its sign. Build on site. Restore deferred invitations and review recent XP, shells and bond in Adventure.'),
       l('手账选择可建设的设施，追踪到现场按 F 或点互动。选展示品，亲手建设或举办活动。主动寻宝时跟着伙伴到金光处互动。没有伙伴时海鸥会飞到宝物上方盘旋，离开可重来。','Track a ready site in My port. Press F or tap. Select a display, build or host an event. Start a hunt and follow your companion to the glow. If you have no companion, a gull circles the treasure. Interact there or leave to retry.'),
       l('初建、扩建、繁荣需要 1、3、6 个来源，繁荣还要完成邀请。同一地区的多道美食算一个来源。扩建后可轮展三轮，繁荣后可巡展六轮。三处初建能筹备庆典，五处齐备可开幕。','Build with 1, 3 and 6 sources. Food from one city counts once. Expand for three showcase rounds. Fulfil the invitation for the final tier and six rounds. Three sites unlock rehearsals, five the festival.')]}
   ]});
@@ -66,7 +70,7 @@ export class JourneyJournal {
     el.querySelector('.jr')?.remove();
     const root=node(el,'div','','jr');root.dataset.i18nSkip='';
     const tabs=node(root,'div','','jr-tabs');
-    for(const [id,name] of [['adventure',l('继续冒险','Adventure')],['trails',l('探索兴趣','Explore')],['later',l('稍后再做','Later')],['orders',l('岛民委托','Requests')],['pets',l('我的伙伴','Companions')],['port',l('我的凝露港','My port')],['memories',l('冒险回忆','Memories')]]){
+    for(const [id,name] of [['adventure',l('继续冒险','Adventure')],['welcome',l('迎新信','Welcome')],['trails',l('探索兴趣','Explore')],['later',l('稍后再做','Later')],['orders',l('岛民委托','Requests')],['pets',l('我的伙伴','Companions')],['port',l('我的凝露港','My port')],['memories',l('冒险回忆','Memories')]]){
       button(tabs,name,()=>{this.page=id;this.selected=undefined;this.render()},this.page===id?'on':'').dataset.journalPage=id;
     }
     const body=node(root,'div','','jr-body');
@@ -77,7 +81,9 @@ export class JourneyJournal {
       node(text,'strong',g.text);node(text,'p',g.clue);
       button(box,d.verb(g),()=>d.follow(g),'go').dataset.goal=g.id;
     };
-    if(renderAdventure(body,this.page,d,page=>{this.tab(page);this.render()})){
+    if(this.page==='welcome'){
+      renderWelcome(body,d.s);
+    }else if(renderAdventure(body,this.page,d,page=>{this.tab(page);this.render()})){
       // Current overview and route detail share the same scroll container.
     }else if(this.page==='near'){
       if(worn(j))node(body,'strong',l('我的称号 · ','My title · ')+worn(j));
@@ -129,7 +135,8 @@ export class JourneyJournal {
         const block=node(body,'div','','jr-project'),head=row(block);
         const label=node(head,'div');
         node(label,'small',[l('筹备','Plans'),l('初建','Built'),l('扩建','Expanded'),l('繁荣','Flourishing')][g.stage]+'   ·   '+l('来源 ','Sources ')+g.count+(g.need?' / '+g.need:''));
-        node(label,'strong',title(p));node(label,'p',desc(p));
+        node(label,'strong',title(p));node(label,'p',nextUse(p,j,out));
+        if(g.need){const meter=node(label,'progress','','jr-steps');meter.max=g.need;meter.value=Math.min(g.need,g.count);meter.ariaLabel=title(p)}
         if(!this.selected){
           button(head,g.build?l('可建设','Ready'):l('查看','View'),()=>{this.selected=p;this.render()},g.build?'go':'');
           continue;

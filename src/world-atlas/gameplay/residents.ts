@@ -47,7 +47,9 @@ export class Residents {
     }
     if(!closest)return;
     const e=closest,p=e.profile;
-    return {id:e.p.key,position:[e.x,e.y,e.z],radius:3.4,prompt:()=>({title:this.label(e),sub:l('按 F 或点按交谈','Press F or tap to talk')}),act:()=>{
+    return {id:e.p.key,position:[e.x,e.y,e.z],radius:3.4,
+      promptAnchor:()=>[e.x,e.y+(e.model?.height??1.77)+.09,e.z],
+      prompt:()=>({title:this.label(e),sub:l('按 F 或点按交谈','Press F or tap to talk')}),act:()=>{
       const first=meetAtlasPerson(this.district.life,p.id,beijingDay());
       if(first){
         a.game.life.refresh(a.save.data.life);

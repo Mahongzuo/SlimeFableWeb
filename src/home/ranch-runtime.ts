@@ -1,3 +1,6 @@
+import {nearby} from '../audio/close-wildlife';
+import {activeAnimal,field} from './ecology/seasons';
+import {timeJewel} from './island-craft';
 import {fairy,petSound} from '../audio/fairy';
 import {report as reportLesson} from '../journey/signals';
 import {prepareStream} from './render/stream-warmup';
@@ -35,6 +38,8 @@ export interface RanchRuntimeHost {
   life: LifeData;
   dayKey: () => string;
   env: () => EncounterEnv;
+  /** Encounter coordinates use the island zone grid. Atlas districts own their native fauna. */
+  islandEncounters?: boolean;
   ground: (x: number, z: number) => number | null;
   fluid: (x: number, z: number) => number | null;
   snow?: import('../world/snow/runtime').AnimalSnow;
@@ -85,6 +90,20 @@ export class RanchRuntime {
   private T: any;
   private encounters = new Map<string, LiveEncounter>();
   private pets = new Map<string, LiveRanchPet>();
+  private reserved='';
+  availableGuests(){
+    if(this.deck||this.interior)return [];
+    return [...this.pets.values()].filter(p=>p.model.group.visible&&p.model.group.parent===this.root&&
+      !p.animal.care?.resting&&!p.mealSeconds&&this.seek?.id!==p.animal.id).map(p=>({
+        animal:p.animal,model:p.model,body:groundAnimalBody(RANCH_SPECIES_MAP[p.animal.speciesId].size*growth(p.animal)),
+        position:p.model.group.position.toArray() as Vec
+      }));
+  }
+  setGuest(id=''){
+    const pet=this.pets.get(this.reserved);
+    if(pet){const pos=pet.model.group.position;pet.pos=[pos.x,pos.z];pet.target=[...pet.pos];pet.navigation.reset();pet.wait=1}
+    this.reserved=id;
+  }
   private observer:readonly number[]|null=null;
   private lastEncounterKey = '';
   deck:any=null;
@@ -107,6 +126,15 @@ export class RanchRuntime {
     for(const pet of this.pets.values())if(pet.animal.following){pet.reaction=1.6;pet.mind?.pet();}
   }
   journeyTarget?:[number,number,number];
+  pierTarget?:{id:string;x:number;z:number};
+  // Keep a single model for the player's duck. Navigation resumes from
+  // the landing, even if the player leaves the pier during a jump.
+  pierFriend(id:string){
+    const pet=this.pets.get(id);
+    if(!pet?.animal.following || this.reserved===id || this.seek?.id===id ||
+      !pet.model.group.visible || pet.model.group.parent!==this.root)return;
+    return pet;
+  }
   seek:{id:string;x:number;z:number;found:()=>void}|null=null;
   private moteMap = makeMoteTexture();
 
@@ -150,6 +178,7 @@ export class RanchRuntime {
 
     animals.forEach((animal, idx) => {
       const existing = this.pets.get(animal.id);
+      if(existing&&animal.id===this.reserved){existing.animal=animal;wanted.add(animal.id);return}
       const anchor=animal.station ?? anchors[idx % anchors.length];
       const distance=this.observer?Math.hypot(this.observer[0]-anchor[0],this.observer[2]-anchor[1]):0;
       if(!animal.following && distance>70)return;
@@ -182,8 +211,8 @@ export class RanchRuntime {
 
       // Small golden indicator orb floating above pet when daily product is ready
       const badge = new this.T.Mesh(
-        new this.T.OctahedronGeometry(0.14, 0),
-        new this.T.MeshStandardMaterial({color: 0xffd166, emissive: 0xffae22, emissiveIntensity: 0.7, roughness: 0.3}),
+        timeJewel().scale(.65,.65,.65),
+        new this.T.MeshStandardMaterial({vertexColors:true, emissive: 0xdd8822, emissiveIntensity: 0.3, roughness: 0.3}),
       );
       badge.position.y = sp.size + 0.55;
       model.group.add(badge);
@@ -207,14 +236,19 @@ export class RanchRuntime {
     }
   }
 
+  availableEncounters() {
+    this.syncEncounters();
+    return Array.from(this.encounters.values(), enc=>enc.spot);
+  }
   private syncEncounters() {
+    if(this.host.islandEncounters===false)return;
     const dayKey = this.host.dayKey();
     const env = this.host.env();
-    const key = `${dayKey}-${env.season}-${env.weather}-${env.hour < 6 || env.hour >= 19 ? 'N' : 'D'}-${env.historyDay}`;
+    const key = `${dayKey}-${env.season}-${env.weather}-${env.hour < 6 || env.hour >= 19 ? 'N' : 'D'}-${env.historyDay}-${field.snow}-${field.rain}`;
     if (key === this.lastEncounterKey) return;
     this.lastEncounterKey = key;
 
-    const spots = generateDailyEncounters(this.host.life, dayKey, env);
+    const spots = generateDailyEncounters(this.host.life, dayKey, env).filter(s=>activeAnimal(s.speciesId));
     const wanted = new Set(spots.map(s => s.id));
 
     for (const [id, live] of this.encounters) {
@@ -254,7 +288,8 @@ export class RanchRuntime {
     const out: Interactable[] = [];
     const dayKey = this.host.dayKey();
 
-    // 1. Wild Rare Encounters (clear collectible item prompt — no C-flatten sneaking needed!)
+    // 1. Wild Rare Encounters (supports favorite-item gifting OR matching Elemental Resonance!)
+    const elTags = ['💧水(1)', '🍃风(2)', '🔥火(3)', '⚡雷(4)', '🌑暗(5)', '🪨物(6)'];
     for (const enc of this.encounters.values()) {
       const sp = RANCH_SPECIES_MAP[enc.spot.speciesId];
       if (!sp) continue;
@@ -262,21 +297,29 @@ export class RanchRuntime {
       const favDef = ITEMS[sp.favoriteItem];
       const favLabel = `${favDef?.icon ?? ''}${favDef?.name ?? sp.favoriteItem}`;
       const hasFav = (this.host.life.bag[sp.favoriteItem] ?? 0) > 0;
+      const canResonate = player.element === sp.resonateElement;
+      const elHint = elTags[sp.resonateElement] ?? '';
       const sourceHint = describeItemSource(sp.favoriteItem);
       out.push({
         id: `wild-${enc.spot.id}`,
         position: [enc.pos[0], y, enc.pos[1]],
-        radius: 3.0,
+        radius: 3.1,
         prompt: () => ({
           title: `✨ 野外遭遇：${sp.icon}${sp.name}${sp.tier === 'legendary' ? ' [传说]' : sp.tier === 'rare' ? ' [稀有]' : ''}`,
-          sub: hasFav
-            ? `按 F 赠送「${favLabel}×1」即可结识并解锁收养！`
-            : `需收集「${favLabel}×1」才可互动（${sourceHint}）`,
+          sub: hasFav && canResonate
+            ? `✨ 元素共鸣 + 赠「${favLabel}」：按 F 结识并获双倍赠礼！`
+            : hasFav
+              ? `按 F 赠送「${favLabel}×1」结识（切${elHint}可享双倍赠礼）`
+              : canResonate
+                ? `✨ ${elHint}元素共鸣就绪！按 F 直接共鸣结识！`
+                : `赠「${favLabel}×1」（${sourceHint}）或切 ${elHint} 按 F 共鸣结识`,
         }),
         act: () => {
+          if(!activeAnimal(sp.id)||this.encounters.get(enc.spot.id)!==enc)return;
           const res = interactWildEncounter(this.host.life, enc.spot.id, sp.id, {
             element: player.element,
             feedFavorite: hasFav,
+            allowResonance: true,
           });
           this.host.toast(res.message, 4200);
           if (res.tamed) {
@@ -297,10 +340,11 @@ export class RanchRuntime {
 
     // 2. Adopted Ranch Pets
     for (const pet of this.pets.values()) {
-      if(!pet.model.group.visible||pet.animal.following)continue;
+      if(!pet.model.group.visible||pet.animal.following||pet.animal.id===this.reserved)continue;
       const sp = RANCH_SPECIES_MAP[pet.animal.speciesId];
       if (!sp) continue;
       const y = this.host.ground(pet.pos[0], pet.pos[1]) ?? 0;
+      if(pet.animal.id===this.reserved){pet.badge.visible=false;continue}
       const canCollect = !pet.animal.care?.resting && pet.animal.lastProduceDay !== dayKey;
       const hasFav = (this.host.life.bag[sp.favoriteItem] ?? 0) > 0;
       const needsCare = pet.animal.lastPetDay !== dayKey || (hasFav && pet.animal.lastFedDay !== dayKey);
@@ -375,9 +419,27 @@ export class RanchRuntime {
       const distance = sameLevel ? horizontal : Math.max(5.2, horizontal);
       enc.motes.update(time, dt, distance);
       enc.alert = distance <= (enc.alert ? 3.35 : 3);
-      enc.model.setPose?.(enc.alert ? 'notice' : 'idle');
       const group = enc.model.group;
-      group.position.y=this.host.ground(enc.pos[0],enc.pos[1])??group.position.y;
+      if (!enc.alert) {
+        // Gentle scenic roaming within 2.4m of the encounter clearing instead of standing like a statue
+        const phase = time * 0.45 + enc.spot.x * 0.37;
+        const roamX = enc.spot.x + Math.sin(phase) * 1.9;
+        const roamZ = enc.spot.z + Math.cos(phase * 0.85) * 1.6;
+        const rx = roamX - enc.pos[0], rz = roamZ - enc.pos[1], rd = Math.hypot(rx, rz);
+        if (rd > 0.08) {
+          const step = Math.min(rd, 0.55 * dt);
+          enc.pos[0] += (rx / rd) * step;
+          enc.pos[1] += (rz / rd) * step;
+          enc.yaw = Math.atan2(rx, rz);
+          enc.model.setPose?.('walk');
+        } else {
+          enc.model.setPose?.('idle');
+        }
+      } else {
+        enc.model.setPose?.('notice');
+      }
+      group.position.set(enc.pos[0], this.host.ground(enc.pos[0], enc.pos[1]) ?? group.position.y, enc.pos[1]);
+      if(group.visible)nearby(enc.spot.speciesId,group.position,playerPos,this.host.ctx.camera);
       const targetYaw = enc.alert && horizontal > .12 ? Math.atan2(dx, dz) : enc.yaw;
       const delta = targetYaw - group.rotation.y;
       group.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-3.5 * dt));
@@ -396,7 +458,7 @@ export class RanchRuntime {
       let speed = 0.85;
       const g=pet.model.group,scale=growth(pet.animal);
       const size=RANCH_SPECIES_MAP[pet.animal.speciesId].size*scale;
-      const stage=maturity(pet.animal),sleeping=pet.animal.care?.resting;
+      const stage=maturity(pet.animal),sleeping=pet.animal.care?.resting&&!pet.animal.following;
       pet.model.setAge?.(stage);
       if(sleeping&&this.seek?.id===pet.animal.id)this.seek=null;
       g.scale.setScalar(scale);
@@ -427,7 +489,11 @@ export class RanchRuntime {
       const resting=decor?.find(f=>f.kind==='nest' && !f.stored);
       const bowl=decor?.find(f=>f.kind==='bowl' && !f.stored);
       let arrival=.17;
-      const roaming=!seeking&&!homeInside&&!pet.animal.following&&!(pet.animal.speciesId==='ranch-capybara'&&warmSpring);
+      const shelter=!seeking&&!homeInside&&!pet.animal.following&&!pet.animal.station&&
+        (field.snow||field.season===3)&&!activeAnimal(pet.animal.speciesId)
+        ? this.host.life.home?.placed.find(p=>p.itemId==='pasture-shelter'||p.itemId==='poi-barn'||p.itemId==='poi-coop')
+        :undefined;
+      const roaming=!shelter&&!seeking&&!homeInside&&!pet.animal.following&&!(pet.animal.speciesId==='ranch-capybara'&&warmSpring);
       const body=groundAnimalBody(size);
       const indoors=parent===this.interior;
       const room=houseRoom(playerPos[0],playerPos[1],playerPos[2]);
@@ -457,6 +523,11 @@ export class RanchRuntime {
         else if(arrived){pet.greet=3;pet.reaction=1;pet.target=[playerPos[0]+.65,playerPos[2]+.65];}
         else if(pet.greet<=0)pet.target=[HOUSE.x+(resting?.x??-6.7),HOUSE.z+(resting?.z??2.2)];
       }
+      else if (this.pierTarget?.id===pet.animal.id && pet.animal.following && !indoors &&
+        Math.hypot(playerPos[0]-pet.pos[0],playerPos[2]-pet.pos[1])<9) {
+        pet.target=[this.pierTarget.x,this.pierTarget.z];
+        speed=3.1;arrival=.13;
+      }
       else if (this.journeyTarget && pet.animal.following && !indoors && this.cheer<1.4 && Math.hypot(playerPos[0]-this.journeyTarget[0],playerPos[2]-this.journeyTarget[2])<16) {
         const dx=this.journeyTarget[0]-playerPos[0],dz=this.journeyTarget[2]-playerPos[2];
         const ratio=Math.min(1,(stage<.25?1.7:stage<.6?3:4.5)/Math.max(.01,Math.hypot(dx,dz)));
@@ -479,6 +550,10 @@ export class RanchRuntime {
       } else if (pet.animal.speciesId === 'ranch-capybara' && warmSpring) {
         pet.target = warmSpring;
         speed = 1.1;
+      } else if (shelter) {
+        // Shelter opening faces local +Z. Keep solid barns accessible from outside.
+        const offset=shelter.itemId==='pasture-shelter'?.4:1.9;
+        pet.target=[shelter.x+offset*Math.sin(shelter.yaw),shelter.z+offset*Math.cos(shelter.yaw)];
       }
 
       const [x,z]=pet.pos,y0=height(x,z);
@@ -548,6 +623,7 @@ export class RanchRuntime {
       }
       const wetY=swimming?Math.max(gy,y-size*draft):wading?gy:soaking?y-.12:y;
       pet.model.group.position.set(pet.pos[0],indoors?end[1]+nestLift:wetY+(!pet.mind&&this.cheer>2&&pet.animal.following&&!swimming?.17*Math.abs(Math.sin((3-this.cheer)*Math.PI*2)):0),pet.pos[1]);
+      if(!pet.animal.following&&!indoors&&g.visible&&!sleeping)nearby(pet.animal.speciesId,g.position,playerPos,this.host.ctx.camera);
       if(moving&&!indoors&&!swimming&&!wading&&!soaking&&this.cheer<=2)
         this.host.snow?.footstep(g,pet.pos[0],pet.pos[1],size);
       pet.model.group.rotation.y = pet.yaw+(best?(3-this.cheer)*Math.PI:0);

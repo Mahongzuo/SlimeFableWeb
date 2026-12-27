@@ -1,3 +1,4 @@
+import {pages as augustPages} from './august-journal';
 import type {DayMeta} from './types';
 import type {AtlasKind,AtlasSpec} from './levels/types';
 import {atlasRecords} from './atlas-records';
@@ -21,5 +22,5 @@ for(const [day,year,kind,title,fact,source] of atlasRecords){
   const {name,colors,finale,souvenir}=editions[kind],id=day+'-'+year;
   atlasLevels.push({id,template:'atlas',kind,title,fact,source,souvenir});
   const room=newyearChapters[id];
-  atlasDays.push({day,theme:title,chapters:[{id,day,year,event:fact,quest:title,steps:room?[...room.tasks.map(([step])=>step),room.last]:['沿光迹收集菱晶','弹跳越过横栏','摊开穿过低门',finale],souvenir,template:'atlas',era:room?.title??name,tone:'bright',status:'web',palette:colors}]});
+  atlasDays.push({day,theme:title,chapters:[{id,day,year,event:fact,quest:title,steps:augustPages[id]?.steps.map(s=>s.label['zh-CN'])??(room?[...room.tasks.map(([step])=>step),room.last]:['沿光迹收集菱晶','弹跳越过横栏','摊开穿过低门',finale]),souvenir,template:'atlas',era:room?.title??name,tone:'bright',status:'web',palette:colors}]});
 }

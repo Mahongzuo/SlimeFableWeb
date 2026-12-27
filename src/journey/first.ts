@@ -35,7 +35,7 @@ export const badges=[
  ['sail','扬帆起航','Set sail'],['island','远方来客','Island visitor'],['planet','星空之下','Under the stars'],
  ['summon','并肩作战','Side by side'],['build','我的家','My home'],['atlas','世界初探','World traveller'],
  ['cook','第一道菜','First dish'],['craft','开工啦','At the workshop'],['person','有朋自远方来','New friends'],
- ['animal','林间相遇','Wild encounter'],['gate','穿越时光','Through time']
+ ['animal','林间相遇','Wild encounter'],['gate','穿越时光','Through time'],['kite','纸鸢穿环','Wind ring']
 ] as const;
 export const titles=[
  ['designer','小小建筑师','Junior architect'],['six','六色凝露','Six colours'],['harvest','小小农场主','Little farmer'],['fish','凝露港钓手','Harbour angler'],

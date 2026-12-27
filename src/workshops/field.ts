@@ -85,7 +85,9 @@ export class WorkshopField {
     }
     if(!nearest)return;
     const e=nearest;
-    return {id:e.p.key,position:e.pos,radius:3.4,prompt:()=>({title:l(e.p.zh,e.p.en),sub:e.slot<0?l('按 F 或点按交谈','Press F or tap to talk'):l('按 F 或点按操作','Press F or tap to work')}),act:()=>{
+    return {id:e.p.key,position:e.pos,radius:3.4,
+      promptAnchor:()=>[e.x,e.y+(e.model?.height??1.46)+.09,e.z],
+      prompt:()=>({title:l(e.p.zh,e.p.en),sub:e.slot<0?l('按 F 或点按交谈','Press F or tap to talk'):l('按 F 或点按操作','Press F or tap to work')}),act:()=>{
       this.editing=e;
       this.panel.workDetail(e.worker,e.site===3&&!this.outer&&e.slot>=0?2:e.slot,(value,done)=>{
         e.device?.set(value,done);

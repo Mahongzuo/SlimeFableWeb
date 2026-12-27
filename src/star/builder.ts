@@ -11,7 +11,7 @@ import { VOXEL_ITEMS, isVoxelUnlocked, voxelUnitPrice } from '../home/voxel-cata
 import { ensureHome } from '../life/state';
 import { TREE_SPECIES, type TreeSpecies } from '../life/orchard';
 import { CROPS } from '../life/catalog';
-import { isPresetUnlocked, isBuildItemUnlocked, grantStarterHomeFunds, addHomeXp } from '../life/unlocks';
+import { isPresetUnlocked, isBuildItemUnlocked, addHomeXp } from '../life/unlocks';
 import { changeShells } from '../life/shell-wallet';
 import { recordRoutineAction } from '../life/daily-routine';
 import { PROP_TO_MACHINE } from '../life/artisan';
@@ -183,8 +183,7 @@ export class PlanetBuilder {
         }
         if (action === 'help') this.help.showModal();
         if (action === 'creative') {
-          ensureHome(this.l).creative = !!value;
-          f.save();
+          window.dispatchEvent(new Event('island-library'));
         }
         if (action === 'selectTool') {
           this.mode = 'select';
@@ -253,7 +252,7 @@ export class PlanetBuilder {
           this.angle -= dx * 0.008;
           this.pitch = clamp(this.pitch + dy * 0.006, 0.35, 1.48);
         } else if(this.workshop){
-          const h=this.houseRay(x,y);if(h)this.workshop.drag(h.p,dy);
+          const h=this.houseRay(x,y);if(h)this.workshop.drag(h.p,dy,h.ray);
         } else this.pan(-dx, -dy);
         p.x = x;
         p.y = y;
@@ -319,7 +318,6 @@ export class PlanetBuilder {
     this.layer.hidden = false;
     this.focus();
     document.body.classList.add('planet-building');
-    if (grantStarterHomeFunds(this.l)) this.f.save();
     this.choose('farm-bed-wood');
     if (b) this.select(b);
   }

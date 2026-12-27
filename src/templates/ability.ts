@@ -31,7 +31,8 @@ export function observe(s:AbilitySpec,l:Layout,p:Puzzle,a:Signals){
     if(p.step===2&&p.recall&&a.shots.length===0)p.ready=true;
   }else if(s.mode==='combo'&&a.hits>p.lastHits){
     if(a.hitElement===s.element){
-      if(a.combo===0)p.step=1;
+      if(s.id.startsWith('04')){if(p.step)p.ready=true;else p.step=1;}
+      else if(a.combo===0)p.step=1;
       else if(p.step===1&&a.combo===1)p.ready=true;
     }else p.step=0;
   }else if(s.mode==='climb'&&a.clinging&&a.position[1]>.55)p.climbed=true;

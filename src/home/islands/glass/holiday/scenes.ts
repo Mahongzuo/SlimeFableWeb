@@ -231,6 +231,13 @@ export function scenery(b: Build, life: LifeData) {
   for (let j = 0; j < 11; j++)
     trail.add('gem', foam, j * 0.29, 0.35 + 0.25 * sin(j), cos(j) * 0.4, 0.118, 0.24, 0.13);
   const breeze = mesh(trail, undefined, true);
+  const folds=new Craft();
+  for(let j=0;j<5;j++)for(const side of [-1,1]){
+    const x=j*.48,z=cos(j)*.38,h=.6+.29*sin(j);
+    folds.add('gem',j%2?cream:red,x+side*.096,h,z,.25,.047,.28,0,side*.48,side*.55);
+    folds.add('gem',foam,x+side*.065,h-.03,z-.145,.16,.04,.16,0,-side*.4,side*.55);
+  }
+  const paper=mesh(folds,undefined,true);
   return {
     pins,
     balls,
@@ -244,7 +251,7 @@ export function scenery(b: Build, life: LifeData) {
     spray,
     beach,
     rolling,
-    breeze,
+    breeze,paper,
     update(t: number, active: number, target: Vec | undefined) {
       const show = finished(life, n);
       s.hat = paid(life, 3);

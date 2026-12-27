@@ -5,10 +5,5 @@ SimPond Assets Attribution & License Notice
    - Source: Fish Kit (https://cda-social.github.io/fish/kit/fish-kit.zip) via SimPond
    - License: CC0 1.0 Universal (Public Domain Dedication)
 
-2. Pond Creatures & Wing Textures (common-frog.glb, smooth-newt.glb, koi-*, goldfish-*, golden-orfe_lo, perch_lo,
-   bluegill_lo, dragonfly-*, water-strider_lo, whirligig-beetle_lo, shore-crab_lo, hermit-crab_lo,
-   crayfish-signal_lo, pond-snail_lo, dragonfly-wings.webp, damselfly-wings.webp):
-   - Required Notice: Copyright 2026 Hype Driven Development Inc. (https://hypedriven.com)
-   - License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0)
-   - Note: Generated with FLUX.2 [klein] (FLUX non-commercial license) & Microsoft TRELLIS (MIT); check licensing
-     terms before any commercial distribution.
+2. Dewdrop pond collection. Original Blender geometry, pigments, motion rigs and vector wings made for SlimeFable, 2026. AI-assisted procedural authoring.
+bluegill_lo.glb, common-frog.glb, crayfish-signal_lo.glb, dragonfly-darter-body_lo.glb, dragonfly-emperor-body_lo.glb, golden-orfe_lo.glb, goldfish-comet_lo.glb, hermit-crab_lo.glb, koi-kohaku_lo.glb, koi-showa_lo.glb, perch_lo.glb, pond-snail_lo.glb, shore-crab_lo.glb, smooth-newt.glb, water-strider_lo.glb, whirligig-beetle_lo.glb, dragonfly-wings.webp, damselfly-wings.webp.

@@ -1,4 +1,7 @@
+import {field as wildlifeClimate} from '../../home/ecology/seasons';
+import { HouseClearance } from './house-clearance';
 import { AtlasPlants } from '../climate/plants';
+import { VegetationMotion } from '../climate/vegetation';
 import { islandMagicUniforms,magicTexture } from '../../magic/environment-surfaces';
 import {ShadowCity} from '../china/city';
 import {WorkshopField} from '../../workshops/field';
@@ -24,6 +27,7 @@ import {Ninth} from '../ninth/field';
 import { USActivity } from './us-activity';
 import { CityActivity } from './city-activity';
 import type { SwingAreaEvent } from '../../slime/combat';
+import type { Box } from '../../slime/types';
 import { StreetEffects } from '../collision/street-effects';
 import { StreetTraffic } from '../collision/traffic';
 import { ClassicGame } from './classic-game';
@@ -48,9 +52,11 @@ export class DistrictHome {
   keyLight:any;
   fill:any;
   plants:AtlasPlants;
+  vegetation:VegetationMotion;
   private releaseMagic:()=>void;
   undoUI?: () => void;
   spot: any;
+  private pendingPrompt = false;
   shadows?:ShadowCity;
   ninth?:Ninth;
   city?: CityActivity | USActivity;
@@ -117,17 +123,27 @@ export class DistrictHome {
         5500,
       );
     this.builder = new HomeBuilder({
+      env:()=>({season:wildlifeClimate.season,hour:wildlifeClimate.hour,weather:g.app.director.target,
+        historyDay:!!(g.showing?.isToday && g.showing.shown.chapters.some(c=>c.status==='web'))}),
       ctx: local,
       life,
       dayKey: beijingDay,
       souvenirs: () => a.save.data.souvenirs,
       ground,
       fluid,
-      animalObstacles: () => s.world.boxes,
-      animalGround: ground,
+      animalObstacles: () => t.animalPosts.size ? [...s.world.boxes, ...t.animalPosts.values()] : s.world.boxes,
+      animalGround: (x,z) => {
+        const land = ground(x,z);
+        if (land === null) return null;
+        const floor = s.world.support(x,z,land,true,true) ?? land;
+        return floor + g.snow.depth(x,z,floor);
+      },
+      snow: g.snow,
       localPlacement: (p, w, d) => this.problem(p, w, d),
       syncCollision: (boxes) => {
         t.foundations.apply(data.home.placed);
+        this.clearance.apply(t,data.home.placed);
+        if (this.plants) this.clearHousePlants(data.home.placed);
         t.extra = boxes;
         this.dirty = true;
       },
@@ -185,10 +201,12 @@ export class DistrictHome {
     light.position.set(7, 14, 6);
     this.scene.add(this.keyLight=light, this.fill=new T.HemisphereLight(0xfff4e7, 0xb8a28d, 1.7));
     const plants=this.plants=new AtlasPlants(t);
+    this.clearHousePlants(data.home.placed);
+    const vegetation=this.vegetation=new VegetationMotion(plants);
     const {c,s:sin}=plants;
     const magic={
       scene:this.scene, camera:ctx.camera, atlasPlants:true, U:stage.G,
-      magicIsland:Object.assign(plants,{breeze:(x:number,z:number)=>{
+      magicIsland:Object.assign(plants,{plantImpulse:vegetation.spell.bind(vegetation),breeze:(x:number,z:number)=>{
         stage.G.uBreeze.value.set(stage.G.uBreeze.value.x,c*x+sin*z,-sin*x+c*z,1);
       }})
     };
@@ -221,11 +239,13 @@ export class DistrictHome {
     this.releaseMagic=()=>{
       tap.abort();
       s.magic?.leaveDistrict();
+      vegetation.dispose();
       stage.G.uAtlasField.value=stage.magicOrigin=null;
       field.uWildMagic.value.dispose();
       magicTexture(magic).dispose();
     };
     const cam = new stage.T.PerspectiveCamera();
+    const pin = new stage.T.Vector3();
     stage.pipeline.local = () => {
       const { camera: c } = ctx;
       if (stage.spectate) return;
@@ -242,16 +262,76 @@ export class DistrictHome {
         g.oceanAdventure.angling.root,
         a.s.slashVfx.root,
         a.s.skillVfx.root,
+        a.s.updraftVfx.root,
         a.s.magic?.districtEffects,
       ].filter((o) => o?.visible && o.parent === ctx.scene);
       for (const o of borrowed) this.scene.add(o);
       try {
         drawBorrowed(stage, this.scene, cam);
+        // This camera has the local sector transform and the current atlas FOV/aspect.
+        // Consume only this tick's request so a paused scene can't restore a stale button.
+        if (this.pendingPrompt) {
+          this.pendingPrompt = false;
+          const q = this.spot, label = q?.prompt();
+          if (!label) g.ui.prompt(null);
+          else if (q.position === s.position) {
+            // Beat input and other portable actions have no world target.
+            g.ui.prompt({ x: innerWidth / 2, y: innerHeight * .76, ...label });
+          } else {
+            const anchor = q.promptAnchor?.();
+            pin.fromArray(anchor ?? q.position);
+            if (!anchor) pin.y += .95;
+            pin.project(cam);
+            const behind = !Number.isFinite(pin.z) || Math.abs(pin.z) > 1;
+            g.ui.prompt({ ...label, overhead: true,
+              x: behind ? innerWidth / 2 : (1 + pin.x) * innerWidth / 2,
+              y: behind ? -1 : (1 - pin.y) * innerHeight / 2 });
+          }
+        }
       } finally {
         for (const o of borrowed) ctx.scene.add(o);
       }
     };
   }
+  private readonly clearance = new HouseClearance();
+  private readonly hiddenPlants: {run: {sorted: Float32Array; sig: number}; index: number; y: number}[] = [];
+
+  // The terrain grass mask does not cover instanced crops and shrubs. Only
+  // lower small plants rooted inside a home and restore them on move/unload.
+  private clearHousePlants(placed: PlacedProp[]) {
+    for (const {run,index,y} of this.hiddenPlants) {
+      run.sorted[index] = y;
+      run.sig = -1;
+    }
+    this.hiddenPlants.length = 0;
+    const {c,s,species} = this.plants;
+    for (const p of placed) {
+      if (!p.house) continue;
+      const {width,depth} = p.house.design;
+      const X = c*p.x + s*p.z, Z = c*p.z - s*p.x;
+      const radius = Math.hypot(width,depth)/2 + .35;
+      const co = Math.cos(p.yaw), si = Math.sin(p.yaw);
+      for (const {name,levels} of species) {
+        if (!/^(scrub|bush|drybush|rice|crop|reed|fern|lavender|flowers|lupin|tuft|tallgrass)/i.test(name)) continue;
+        for (const {run,size} of levels) {
+          const a = run.sorted;
+          for (const cell of run.cells) {
+            if (Math.abs(cell.cx-X)>radius+size || Math.abs(cell.cz-Z)>radius+size) continue;
+            for (let k = cell.start*12; k < (cell.start+cell.n)*12; k+=12) {
+              const u = a[k]-X, v = a[k+2]-Z, y = a[k+1];
+              const dx = c*u-s*v, dz = s*u+c*v;
+              if (Math.abs(y-p.y)>1.5 || Math.abs(co*dx-si*dz)>width/2+.35 ||
+                  Math.abs(si*dx+co*dz)>depth/2+.35) continue;
+              this.hiddenPlants.push({run,index:k+1,y});
+              a[k+1] = p.y-6;
+              run.sig = -1;
+            }
+          }
+        }
+      }
+    }
+  }
+
   problem(p: PlacedProp, w: number, d: number) {
     const t = this.t,
       r = Math.hypot(w, d) / 2,
@@ -396,26 +476,10 @@ export class DistrictHome {
     }
     a.game.ui.toast(l('请靠近有水的岸边', 'Move closer to open water'), 2400);
   }
-  spar() {
-      const { s, game } = this.a,
-        [x, y, z] = s.position;
-      for (let i = 0; i < 12; i++) {
-        const u = x + 4 * Math.sin((i * Math.PI) / 6),
-          v = z + 4 * Math.cos((i * Math.PI) / 6),
-          h = s.world.support(u, v, y + 0.8, true);
-        if (h !== null && Math.abs(h - y) < 0.85 && !s.world.cast([x, y + 0.7, z], [u, h + 0.7, v], 0.28)) {
-          void game.forms.planetInvite(
-            this.t.r.activities?.spar ?? ['phoebe', 'guardian', 'florolo'][(this.t.r.i + this.t.r.n) % 3],
-            [u, h, v],
-          );
-          return;
-        }
-      }
-      game.ui.toast(l('请在平坦开阔处发起对练', 'Find open ground to spar'), 2200);
-  }
   strike(event: SwingAreaEvent) {
     const { a } = this;
     if (a.loading || a.stage.spectate || a.flying || this.builder.active || a.game.state !== 'play') return;
+    this.vegetation.strike(event,(from,to)=>a.s.world.cast(from,to,.025,true)?.t??1);
     this.traffic.strike(a.time,event,
       (from,to) => !!a.s.world.cast(from,to,.025,true),
       (at,size) => this.effects.burst(at,size,a.time));
@@ -424,7 +488,6 @@ export class DistrictHome {
   }
   contacts() {
     const {a}=this;
-    const boxes=this.traffic.near(a.time,a.s.position);
     const [px,py,pz]=a.s.position;
     this.externalActors.length=0;
     if(!a.flying&&!a.heli){
@@ -433,6 +496,7 @@ export class DistrictHome {
     }else{
       a.stage.world.life.vehicles?.clearPlayer();
     }
+    const boxes: Box[]=[];
     const solid=(x:number,y:number,z:number)=>{
       this.externalActors.push({x,y,z,radius:.36});
       if(Math.abs(x-px)>6||Math.abs(z-pz)>6||Math.abs(y-py)>3)return;
@@ -440,7 +504,11 @@ export class DistrictHome {
         camera:false,climbable:false,walkable:false,stepUp:false});
     };
     for(const e of this.residents.entries)solid(e.x,e.y,e.z);
-    for(const e of this.workshops.entries)if(e.slot<0)solid(e.x,e.y,e.z);
+    for(const e of this.workshops.entries){
+      if(e.slot<0)solid(e.x,e.y,e.z);
+      else this.externalActors.push({x:e.x,y:e.y,z:e.z,radius:.82});
+    }
+    for(const e of this.goods.entries)this.externalActors.push({x:e.x,y:e.y,z:e.z,radius:.92});
     for(const group of [this.shadows?.art.people,this.ninth?.art.people]){
       if(group)for(const model of group){
         if(!model.visible||!model.parent?.visible)continue;
@@ -454,6 +522,7 @@ export class DistrictHome {
         this.externalActors.push(c);
     }
     a.stage.world.life.pedestrians?.setExternalActors(this.t.r.i,this.externalActors);
+    boxes.push(...this.traffic.near(a.time,a.s.position));
     this.effects.update(a.time);
     this.shadows?.contacts(boxes);
     const hull=this.city?.hull();
@@ -463,21 +532,21 @@ export class DistrictHome {
   }
   private nearbyService(){
     const {a,t}=this,p=a.s.position;
-    const spot=(id:string,title:string,act:()=>void)=>({id,position:p,radius:3,prompt:()=>({title,sub:l(t.r.zh,t.r.en)}),act});
-    if(this.plot && Math.hypot(p[0]-this.plot.x,p[2]-this.plot.z)<5)return spot('orchard',l('照料果园','Tend orchard'),()=>this.orchard.open());
-    const q=t.sites[0];
-    if(Math.hypot(p[0]-q.x,p[1]-q.y,p[2]-q.z)<4)return spot('spar',l('邀请对练','Invite to spar'),()=>this.spar());
+    const spot=(id:string,position:number[],title:string,act:()=>void)=>({id,position,radius:3,prompt:()=>({title,sub:l(t.r.zh,t.r.en)}),act});
+    if(this.plot && Math.hypot(p[0]-this.plot.x,p[2]-this.plot.z)<5)return spot('orchard',[this.plot.x,this.plot.y,this.plot.z],l('照料果园','Tend orchard'),()=>this.orchard.open());
     if(!a.s.swimming && a.s.grounded){
       for(const [dx,dz] of [[4,0],[-4,0],[0,4],[0,-4]]){
         const x=p[0]+dx,z=p[2]+dz,w=t.water(x,z);
-        if(w!==undefined && t.height(x,z)<w-.18 && Math.abs(w-p[1])<4)return spot('fish',l('岸边垂钓','Fish from shore'),()=>this.fish());
+        if(w!==undefined && t.height(x,z)<w-.18 && Math.abs(w-p[1])<4)return spot('fish',[x,w,z],l('岸边垂钓','Fish from shore'),()=>this.fish());
       }
     }
   }
   update(dt: number) {
+    this.pendingPrompt = false;
     const { a, builder: b } = this,
       g = a.game,
       s = a.s;
+    this.vegetation.update(dt,a.flying||a.heli||b.active||s.submerged||s.humanoid?undefined:s);
     if (a.time - this.lastTree > 1) {
       this.lastTree = a.time;
       this.orchard.sync();
@@ -489,10 +558,12 @@ export class DistrictHome {
       this.dirty = false;
     }
     if (b.active) {
+      g.ui.prompt(null);
       g.buildUI.setStatus(b.currentGhostStatus.reason);
       return;
     }
     if (g.oceanAdventure.angling.active) {
+      g.ui.prompt(null);
       g.oceanAdventure.angling.update(a.time, dt);
       return;
     }
@@ -518,7 +589,8 @@ export class DistrictHome {
     }
     this.spot=this.ninth?.interactable() ?? this.city?.interactable() ?? this.shadows?.spot() ?? (this.shadows?.playing || this.ninth?.main.playing || (this.ninth?.side??-1)>=0 ? undefined : this.spot ?? work ?? guest ?? goods ?? this.nearbyService());
     g.focus = this.spot ? { kind: 'spot', spot: this.spot } : null;
-    g.ui.prompt(this.spot ? { x: innerWidth * 0.5, y: innerHeight * (this.ninth ? .76 : .62), ...this.spot.prompt() } : null);
+    this.pendingPrompt = !!this.spot;
+    if (!this.spot) g.ui.prompt(null);
   }
   dispose() {
     const a = this.a;
@@ -537,6 +609,8 @@ export class DistrictHome {
     this.trail.dispose();
     this.orchard.dispose();
     this.builder.dispose();
+    this.clearHousePlants([]);
+    this.clearance.restore();
     this.releaseMagic();
     this.scene.clear();
   }

@@ -1,6 +1,8 @@
 import {changeShells} from './shell-wallet';
 import {CROP_LIST, CROP_META, CROPS, ITEMS, type CropCategory} from './catalog';
+import {hasBuff} from './cooking';
 import {decideGiant, afterPicking, growth, phase, water, WATER_MS} from './farming';
+import {isMuseumHallRestored} from './museum';
 import {addItem, ensureHome, record, type LifeData, type PlotState} from './state';
 
 export const SPRINKLER_CHARGE_MS = 12 * 3600_000;
@@ -41,7 +43,7 @@ export function shopSeedList(life: LifeData, dayKey: string): ShopSeedEntry[] {
   const specialSet = new Set<string>(SPECIAL_SEEDS);
   const special = dailySpecialSeed(dayKey);
   const home = ensureHome(life);
-  const hasGreenhouse = home.placed.some(p => p.itemId === 'pack-greenhouse');
+  const hasGreenhouse = home.placed.some(p => p.itemId === 'pack-greenhouse') || isMuseumHallRestored(life, 'farming');
   // All regular UE crops + UE core element starters (chili, mint, dewleaf) are always purchasable;
   // rare ornamentals & nightbloom rotate daily unless Greenhouse is placed.
   const alwaysAvailableSpecial = new Set(['seed-chili', 'seed-mint', 'seed-dewleaf', 'seed-mushroom']);
@@ -175,11 +177,15 @@ export function applyElementAttackToPlot(
   const hadWater = !!p.recentElement && p.recentElement.el === 0 && now - p.recentElement.at <= ELEMENT_REACTION_WINDOW_MS;
   const hadFire = !!p.recentElement && p.recentElement.el === 2 && now - p.recentElement.at <= ELEMENT_REACTION_WINDOW_MS;
   const isWet = now < p.watered;
+  const ELEMENT_BOOST_COOLDOWN_MS = 20_000;
 
-  const bankAndBoost = (frac: number) => {
+  const bankAndBoost = (frac: number, setsCooldown = true) => {
+    const cooled = !!p.lastBoostAt && now - p.lastBoostAt < ELEMENT_BOOST_COOLDOWN_MS;
+    const eff = cooled ? frac * 0.15 : frac;
     const cur = growth(p, now) * spec.growMs;
-    p.grown = Math.min(spec.growMs, cur + spec.growMs * frac);
+    p.grown = Math.min(spec.growMs, cur + spec.growMs * eff);
     p.wetFrom = Math.min(now, p.watered);
+    if (!cooled && setsCooldown) p.lastBoostAt = now;
     if (p.grown >= spec.growMs && !p.ripeSince) p.ripeSince = now;
   };
 
@@ -240,7 +246,7 @@ export function applyElementAttackToPlot(
       return {changed: true, kind: 'washed', label: '🌊 冲清枯苗', color: '#5ec7ff', destroyed: true};
     }
     water(life, plotId, now, 0, () => 1); // strong clean soak without random weeds
-    if (preferred === 0) bankAndBoost(0.10);
+    if (preferred === 0) bankAndBoost(0.10, false);
     p.recentElement = {el: 0, at: now};
     return {changed: true, kind: 'watered', label: preferred === 0 ? '💧 喜水滋润！' : '💧 水刃浇透', color: '#69c9ff', destroyed: false};
   }
@@ -311,7 +317,9 @@ export function harvestEnhanced(
   const baseN = s.yield[0] + Math.floor(rand() * (s.yield[1] - s.yield[0] + 1));
   decideGiant(life,p,now,rand);
   life.plots[plotId]=afterPicking(p,now);
-  const n = (baseN + (rare ? 1 : 0) + fertileBonus + Math.max(0, extraYield))*(p.giantKg?3:1);
+  const luckBonus = hasBuff(life, 'harvest_luck', now) && rand() < 0.45 ? 1 : 0;
+  const seasonBonus = p.seasonBoost && rand() < 0.35 ? 1 : 0;
+  const n = (baseN + (rare ? 1 : 0) + fertileBonus + luckBonus + seasonBonus + Math.max(0, extraYield))*(p.giantKg?3:1);
   addItem(life, s.crop, n);
   record(life, s.crop, n);
   const bonusCoins = rare ? Math.round((ITEMS[s.crop]?.price ?? 6) * 1.5) : 0;

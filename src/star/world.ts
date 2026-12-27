@@ -513,10 +513,10 @@ export class PlanetSurface {
   // Valid only immediately after floor(). A negative id requires testing
   // platform edges separately even if the underlying terrain is planar.
   lastSupportFace = -1;
-  rooms?: (n:T.Vector3,alt:number)=>{floor:number;blocked:boolean;ceiling:number};
+  rooms?: (n:T.Vector3,alt:number,supportOnly?:boolean)=>{floor:number;blocked:boolean;ceiling:number};
   floor(n: any,alt?:number) {
     const land = this.landHeight(n),
-      top = Math.max(this.bridgeHeight(n), this.extraFloor?.(n) ?? -Infinity,alt===undefined?-Infinity:this.rooms?.(n,alt).floor??-Infinity);
+      top = Math.max(this.bridgeHeight(n), this.extraFloor?.(n) ?? -Infinity,alt===undefined?-Infinity:this.rooms?.(n,alt,true).floor??-Infinity);
     this.lastSupportFace = land > top ? (this.meshGround?.triangle ?? -1) : -1;
     return Math.max(land, top);
   }

@@ -1,3 +1,4 @@
+import {activeAnimal} from '../../home/ecology/seasons';
 import {weatherBudget,WeatherLoad} from '../../world/weather/field';
 import {precipitation} from '../../world/weather/precipitation';
 import { seasonNames, weatherNames, type HomeClimate } from '../../home/climate';
@@ -64,7 +65,15 @@ export function installClimate(a:WorldAtlas){
   scene.add(mesh);
   const direction=new T.Vector3(),lastSun=G.uSunDir.value.clone(),inv=new T.Quaternion();
   let previous=-1,bakedAt=-100,shadeCheck=-1,sheltered=false,leaves=false;
+  // Static sets cache their visibility signature. Restore from instance count on thaw.
+  const fauna=[...world.sets,...world.dynamics].filter(([name])=>/^[ab]:/.test(name));
   stage.climate={
+    wildlife(){
+      for(const [name,set] of fauna){
+        const available=activeAnimal(name.slice(2));
+        for(const {run} of set.levels)if(run?.mesh)run.mesh.visible=available&&run.geo.instanceCount>0;
+      }
+    },
     draw(){
       const {sky,weather:w}=climate;
       const now=w.time,local=a.local;

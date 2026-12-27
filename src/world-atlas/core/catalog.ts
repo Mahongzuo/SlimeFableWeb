@@ -27,7 +27,6 @@ export type Region = Label & {
   };
   water?: readonly { minX: number; maxX: number; minZ: number; maxZ: number; level: number | null }[];
   ecology?: { forage: readonly [string, ...string[]] };
-  activities?: { spar?: 'phoebe' | 'guardian' | 'florolo' };
 };
 export const volumes: (Label & { n: number; regions: Region[] })[] = source.map(volume => ({
   ...volume, regions: volume.regions.map(region => {

@@ -67,19 +67,28 @@ const vertex=snowWindowGLSL+`attribute vec2 layer; varying vec2 vTrack; varying 
  }`;
 function material(T:any,cover:{value:number},atlas:any,eye:any){
   if(atlas)return new T.ShaderMaterial({
-    uniforms:{mantle:cover,snowEye:eye,night:atlas.G.uNight,sun:atlas.G.uSunDir,light:atlas.G.uSunColor},
+    // Keep the atlas pavement, shadows, fog and weather already in the HDR
+    // buffer. The raised mesh supplies depth; only a footprint changes colour.
+    transparent:true,depthWrite:true,blending:T.CustomBlending,
+    blendSrc:T.DstColorFactor,blendDst:T.ZeroFactor,
+    blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
+    uniforms:{mantle:cover,snowEye:eye,sun:atlas.G.uSunDir},
     vertexShader:vertex+`
       varying vec3 wp;
       void main(){wp=(modelMatrix*vec4(snowVertex(),1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
-    fragmentShader:frost+`
-      varying vec3 wp; uniform float night;uniform vec3 sun,light;
+    fragmentShader:snowWindowGLSL+`
+      varying vec3 wp,vFlake; varying vec2 vTrack; uniform vec3 sun;
       void main(){
-        vec3 view=normalize(cameraPosition-wp);
+        if(vTrack.x<.0035)discard;
         vec3 n=normalize(cross(dFdx(wp),dFdy(wp)));
-        float direct=max(0.,dot(n,sun));
-        vec3 sky=mix(vec3(.073,.124,.22),vec3(.43,.52,.69),1.-night);
-        vec3 col=powder(view)*(sky*(.64+.36*n.y)+light*direct*.78);
-        gl_FragColor=vec4(col,1.);
+        float press=clamp(vTrack.y,0.,1.);
+        float ridge=clamp(-vTrack.y*6.,0.,1.);
+        float edge=smoothstep(0.,.16,abs(vTrack.y));
+        float light=dot(n,sun)-sun.y;
+        vec3 tint=vec3(1.)-press*vec3(.65,.54,.39)+vec3(.17*ridge+.32*edge*light);
+        // Fade impressions with snow depth at the edge of the local field.
+        float fade=snowWindow(vFlake.xz)*smoothstep(.0035,.014,vTrack.x);
+        gl_FragColor=vec4(mix(vec3(1.),tint,fade),1.);
       }`
   });
   const mat=new T.MeshStandardMaterial({roughness:.83,metalness:0,flatShading:false});

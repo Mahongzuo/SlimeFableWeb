@@ -7,12 +7,108 @@ const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[
 
 const smoothMax=(a:number,b:number,k:number)=>{if(k<=1e-5)return Math.max(a,b);const h=Math.max(k-Math.abs(a-b),0)/k;return Math.max(a,b)+h*h*k*.25};
 
+// Radius, height, outward and vertical normal components, support sample.
+// Each underside ring matches an upper ring at the same radial distance.
+const sheetProfile=[
+ [0,1.14,0,1,0],[.15,1.13,.002,1,1],[.30,1.10,.004,1,2],[.45,1.07,.006,1,3],
+ [.60,1.03,.008,1,4],[.75,.98,.011,1,5],[.89,.88,.023,1,6],[.963,.78,.063,1,7],
+ [.988,.62,.21,1,7],[.998,.43,.58,1,7],[1,.24,1,0,7],[.995,.07,.48,-1,7],[.963,0,0,-1,7],
+ [.89,0,0,-1,6],[.75,0,0,-1,5],[.60,0,0,-1,4],[.45,0,0,-1,3],[.30,0,0,-1,2],[.15,0,0,-1,1],[0,0,0,-1,0]
+];
+
 /**
  * Per-cluster density splat, UE ApplyBellFlare / GroundSkirt EDT contour dilation,
  * gradient normals and Marching Cubes, following UE FSlimeSurfaceBuilder.
  */
 export class SurfaceBuilder {
  readonly maxVertices=9000;
+ // Reconstruct thin sheets as two connected surfaces. Sampling both faces in
+ // a single voxel can cancel the gradient and punch holes in the top.
+ private reachByAngle=new Float32Array(64);
+ private rim=new Float32Array(64);
+ private heights=new Float32Array(64*8);
+ private sheetPoints=new Float32Array(64*sheetProfile.length*3);
+ private sheetNormals=new Float32Array(64*sheetProfile.length*3);
+ private sheet(s:SlimeSolver,ps:Particle[],center:Vec,segments:number,
+   outPoints:Float32Array,outNormals:Float32Array,slots:Float32Array){
+  const [cx,,cz]=center,floor=s.foot[1],step=2*Math.PI/segments;
+  const support=this.reachByAngle,rim=this.rim,base=this.heights;
+  for(let i=0;i<segments;i++){
+   const x=Math.cos(i*step),z=Math.sin(i*step);
+   let extent=0;
+   for(const {p,group} of ps)if(!group)extent=Math.max(extent,(p[0]-cx)*x+(p[2]-cz)*z);
+   support[i]=extent+.095;
+  }
+  // Convolve the particle envelope around the seam. All vertices of the
+  // rolled edge share the same underlying height so it cannot turn inside out.
+  for(let i=0;i<segments;i++){
+   let sum=0;
+   for(let k=-3;k<=3;k++)sum+=(4-Math.abs(k))*support[(i+k+segments)%segments];
+   const r=rim[i]=sum/16,x=Math.cos(step*i),z=Math.sin(step*i);
+   base[i*8]=floor;
+   for(let k=1;k<=7;k++){
+    const d=r*sheetProfile[k][0],wx=cx+x*d,wz=cz+z*d;
+    const ground=s.world.support(wx,wz,floor+.05,false);
+    let y=ground??floor-.35;
+    if(y<floor-.08){
+     // Let the unsupported skirt sag with the particles over a step or quay.
+     let weight=0,level=0;
+     for(const {p,group} of ps){
+      if(group)continue;
+      const w=Math.max(0,1-((p[0]-wx)**2+(p[2]-wz)**2)/.09);
+      weight+=w*w;level+=w*w*(p[1]-.024);
+     }
+     y=Math.max(y,weight?level/weight:floor-.20);
+    }
+    base[i*8+k]=clamp(y,base[i*8+k-1]-.15,base[i*8+k-1]+.095);
+   }
+  }
+  const height=.024+.21*(1-s.spread)**2;
+  // During a split or recall the shot and parent share a slot. Keep the sheet
+  // closed and let the joining blob pull up a local mound on its upper face.
+  const joins=s.shots.filter(shot=>shot.phase==='merging'||shot.phase==='separating');
+  // Compute each ring vertex once, then expand it in the original winding
+  // order for the shared triangle buffer and wet-film intersections.
+  const positions=this.sheetPoints,normals=this.sheetNormals,stride=sheetProfile.length;
+  for(let i=0;i<segments;i++){
+   const x=Math.cos(step*i),z=Math.sin(step*i);
+   const prev=(i+segments-1)%segments,next=(i+1)%segments;
+   const slope=(rim[next]-rim[prev])/(2*step*rim[i]);
+   for(let k=0;k<stride;k++){
+   const [r,y,h,v,band]=sheetProfile[k];
+   const hi=Math.min(7,band+1),lo=Math.max(0,band-1);
+   const radial=band?(base[i*8+hi]-base[i*8+lo])/((sheetProfile[hi][0]-sheetProfile[lo][0])*rim[i]):0;
+   const angular=band?(base[next*8+band]-base[prev*8+band])/(2*step*r*rim[i]):0;
+   const j=3*(i*stride+k);
+   positions[j]=cx+x*r*rim[i];positions[j+1]=base[i*8+band]+.001+y*height;positions[j+2]=cz+z*r*rim[i];
+   normals[j]=(x+z*slope)*h-v*(x*radial-z*angular);
+   normals[j+1]=v;
+   normals[j+2]=(z-x*slope)*h-v*(z*radial+x*angular);
+   if(k<7&&joins.length){
+    for(const shot of joins){
+     const amount=shot.phase==='separating'?smooth(shot.phaseAge/.22):1-smooth(shot.phaseAge/1.8);
+     const dx=positions[j]-shot.center[0],dz=positions[j+2]-shot.center[2];
+     const weight=Math.max(0,1-(dx*dx+dz*dz)/.16);
+     const rise=.16*weight*amount*(1-smooth((r-.60)/.34));
+     positions[j+1]+=rise*weight;
+     normals[j]+=25*dx*rise;normals[j+2]+=25*dz*rise;
+    }
+   }
+   }
+  }
+  let n=0;
+  const emit=(i:number,k:number)=>{
+   const j=(i%segments*stride+k)*3,d=n*3;
+   outPoints[d]=positions[j];outPoints[d+1]=positions[j+1];outPoints[d+2]=positions[j+2];
+   outNormals[d]=normals[j];outNormals[d+1]=normals[j+1];outNormals[d+2]=normals[j+2];
+   slots[n++]=0;
+  };
+  for(let i=0;i<segments;i++)for(let k=0;k<sheetProfile.length-1;k++){
+   if(k){emit(i,k);emit(i+1,k);emit(i,k+1)}
+   if(k<sheetProfile.length-2){emit(i,k+1);emit(i+1,k);emit(i+1,k+1)}
+  }
+  return n;
+ }
  private field=new Float32Array(44**3);
  private blurred=new Float32Array(44**3);
  private vals=new Float32Array(8);
@@ -148,6 +244,12 @@ export class SurfaceBuilder {
    for(const particle of particles){if(id===0&&particle.group!==0)continue;for(let k=0;k<3;k++){opticalMin[k]=Math.min(opticalMin[k],particle.p[k]);opticalMax[k]=Math.max(opticalMax[k],particle.p[k]);}}
    centers.push(opticalMin.map((v,k)=>(v+opticalMax[k])*.5) as Vec);
    radii.push(opticalMin.map((v,k)=>Math.max(.05,(opticalMax[k]-v)*.5+.028)) as Vec);
+
+   if(!id&&solver.spread>.54&&solver.grounded&&!submerged&&!solver.ridePlane){
+    const segments=clusters.size>2?32:quality==='high'?64:48;
+    count=this.sheet(solver,particles,centers[0],segments,positions,normals,slots);
+    if(count){slot++;continue}
+   }
 
    // UE Bell flare (Dome) vs GroundSkirt (Ball): mutually exclusive blend, active when grounded and not spread.
    const rimBlend=id===0&&solver.grounded&&solver.spread<.2?1-solver.spread*5:0;

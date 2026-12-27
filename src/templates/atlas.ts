@@ -19,7 +19,7 @@ export function atlasCourse(spec:AtlasSpec){
     distance+=i===0?6:r.range(6.4,8.4);
     return {distance,lane:r.int(-1,1),jewelLane:r.int(-1,1),sign,phase:r.range(0,Math.PI*2)};
   });
-  return {gates,speed:spec.kind==='race'?4.3:spec.kind==='field'?3.9:3.35,phase:r.range(0,Math.PI*2),finish:distance+5};
+  return {gates,guided:spec.id.startsWith('04'),speed:spec.kind==='race'?4.3:spec.kind==='field'?3.9:3.35,phase:r.range(0,Math.PI*2),finish:distance+5};
 }
 export type Course=ReturnType<typeof atlasCourse>;
 export const laneWidth=1.65;
@@ -36,7 +36,18 @@ export function freshRun():Run{return {distance:0,offset:0,lane:0,time:0,jump:0,
 export const jumpHeight=(r:Run)=>Math.sin(Math.PI*r.jump)*1.28;
 export function hop(r:Run){if(r.jump<=0){r.jump=1;r.flat=false;}}
 export function tick(r:Run,c:Course,dt:number,slow:boolean){
-  const old=r.distance;r.time+=dt;r.distance+=dt*c.speed*(slow?.50:1);
+  const old=r.distance,upcoming=c.gates[r.index];r.time+=dt;
+  const speed=c.speed*(slow?.50:1);
+  r.distance+=dt*speed;
+  // Let the player line up before the obstacle. A jump made on approach
+  // coasts at its apex until the last half metre, including in slow mode.
+  if(c.guided&&upcoming){
+    const gap=upcoming.distance-old;
+    const aligned=upcoming.sign==='fork'?Math.abs(r.offset)>1.31:Math.abs(r.offset-upcoming.lane*laneWidth)<.13;
+    const ready=upcoming.sign==='leap'?r.jump>.43:upcoming.sign!=='fold'||r.spread>.62;
+    if(gap>=.909&&(!aligned||!ready))r.distance=Math.min(r.distance,upcoming.distance-.91);
+    if(upcoming.sign==='leap'&&r.jump>.42&&gap>.32)r.jump=Math.max(r.jump,.54+dt/.86);
+  }
   const diff=r.lane*laneWidth-r.offset;r.offset+=Math.sign(diff)*Math.min(Math.abs(diff),dt*8.8);
   r.jump=Math.max(0,r.jump-dt/.86);r.spread+=(Number(r.flat&&r.jump===0)-r.spread)*(1-Math.exp(-10*dt));
   const gate=c.gates[r.index];

@@ -1,6 +1,12 @@
+import {aprilDisplay} from '../themes/april-gallery';
+import {sayApril} from './april-guide';
+import {englishInstruction} from './december-cues';
+import {waypoint,type Cue} from './december-guide';
+import {landscape} from '../themes/december-landscape';
+import './december-guide.css';
 import {levelBattle,levelAccent} from '../audio/journal';
 import {bindVital} from '../ui/vital';
-import {locale} from '../i18n/locale';
+import {L,tx,locale} from '../i18n/locale';
 import {feedback as showActionState} from '../ui/ink-feedback';
 import {setAction} from '../ui/action-art';
 import '../ui/action.css';
@@ -13,7 +19,6 @@ import type {Vec} from '../slime/types';
 import {applyLevelQuality} from '../game/graphics';
 import {Save} from '../game/save';
 import {ArenaEncounter,rpgConfigFor} from '../templates/january-rpg';
-import {arenaLook,buildArena} from '../themes/january-rpg';
 import './january-rpg.css';
 import {seasonExhibit} from './season-entry';
 import {Expedition,isExpedition} from '../templates/season-rpg';
@@ -32,8 +37,16 @@ import {isMonthendVoyage,MonthendVoyage} from '../templates/monthend-voyage';
 import {buildMonthendVoyageSet,monthendLooks,monthendEntrySide} from '../themes/monthend-voyage';
 import {isNewyearVoyage,NewyearVoyage} from '../templates/newyear-voyage';
 import {buildNewyearVoyageSet,newyearLooks} from '../themes/newyear-voyage';
+import {autumn} from '../themes/october';
+
+// Keep the arena meshes separate from the controller. Fetch the specialised
+// rink in parallel on New Year's Day only.
+async function startArena(){
 const {spec}=session, config=rpgConfigFor(spec.day), arena=config.arena;
 const winter=spec.day==='0101';
+const [{arenaLook,buildArena},rink]=await Promise.all([
+  import('../themes/january-rpg'),winter?import('../themes/jan01-rpg'):undefined
+]);
 const exhibit=seasonExhibit(spec.id);
 const previousExpedition=isExpedition(spec.day)?new Expedition(spec.day,session.seed,config):null;
 const voyage=isVoyageDay(spec.day)?new Voyage(spec.day,session.seed,config):null;
@@ -57,10 +70,15 @@ if(midwinter)Object.assign(look,midwinterLooks[midwinter.day]);
 if(newVoyage)Object.assign(look,winterLooks[newVoyage.day]);
 const stage=new Stage(look),set=previousExpedition?buildExpeditionSet(stage,previousExpedition):null;
 const theater=newyear?buildNewyearVoyageSet(stage,newyear):monthend?buildMonthendVoyageSet(stage,monthend):yearend?buildYearendVoyageSet(stage,yearend):midwinter?buildMidwinterVoyageSet(stage,midwinter):newVoyage?buildWinterVoyageSet(stage,newVoyage):voyage?buildVoyageSet(stage,voyage):null;
-const art=set||theater?null:buildArena(stage,arena,config);
+const art=set||theater?null:buildArena(stage,arena,config,rink?.buildWinterRink);
 const actor=new SlimeCharacter(stage,{world:(set??theater??art!).world,spawn:battle.layout.spawn,input:false,ui:false,
   trainingTargets:[],title:spec.title,onReady:()=>{if(!started){started=true;panel.querySelector('.season-preview')?.remove();session.start();actor.mode='play';updatePanel();}}}).attach();
 applyLevelQuality(stage,actor,new Save().data.quality);
+const october=spec.day.startsWith('10')?autumn(stage,spec.day,6,3.49,1.45,-8.36,1.14,battle.rules.rounds):null;
+if(october)document.body.classList.add('december-play');
+const guidedArt=october?((time:number,progress:number)=>october(time,Math.round(progress*battle.rules.rounds))):aprilDisplay(stage,spec.day,6);
+const scenery=landscape(stage,spec.day,6);
+if(scenery||guidedArt)document.body.classList.add('december-play');
 const ui=document.createElement('main');ui.id='january-rpg';ui.dataset.arena=arena;
 if(peaceful)ui.dataset.exhibition='winter';
 if(winter)ui.dataset.rink='winter';
@@ -118,19 +136,41 @@ function updatePanel(){
     meter.value=battle.clock;meter.max=1;
   }
   if(winter){
-    if(phase==='warmup')hintBody.textContent=slid?'松开摊开，收身转向蓝线，在热身圈按 F。':'在前方蓝线附近摊开，滑半个身位，再收身急转。';
+    if(phase==='warmup')hintBody.textContent=tx(warmed?L('回蓝圈按 F，选一条路线。','Return to the blue ring and press F.'):
+      slid?L('松开 C 或点收身，往回滑一小步。','Release C or tap Rise. Skate back a step.'):
+      L('进蓝圈按住 C 或点摊开，向前滑一步。','In the blue ring hold C or tap Flatten. Skate forward a step.'));
     if(phase==='duel'){
       hintTitle.textContent=battle.keeperMotion==='shoulder'?'门将转肩':battle.keeperMotion==='edge'?'冰刀压刃':battle.cue==='open'?'球门露出空侧':'门将扑出';
       hintBody.textContent=battle.cue==='open'?'切到门将伸手的另一侧，按 J 射门。':
         battle.route===-1?'带球引开他的肩膀；按 Shift 横切空侧。':'等他移刃，摊开接球可延长出手时间。';
     }
-    if(phase==='finale')hintBody.textContent='冰球已兜进网底，滑向球门前的球灯领取票根。';
+    if(phase==='finale')hintBody.textContent=tx(L('滑到球门前的球灯，按 F 领取票根。','Skate to the goal lamp and press F for your ticket.'));
   }
   if(peaceful&&phase==='finale')hintBody.textContent='走入远端金环，按 F '+peaceful.design.end+'。';
   if(expedition&&phase==='duel'){
     hintTitle.textContent=expedition.title;hintBody.textContent=expedition.hint;
     statusName.textContent=battle.rules.routes[battle.route<0?0:1];
     statusNumbers.textContent='第 '+(battle.round+1)+' 段　·　余力 '+battle.health+' / 3';
+  }
+  if(guidedArt){
+    if(october&&phase==='warmup'&&!warmed)hintBody.textContent=tx(L('跟上金点，在圈里点摊开或按 C。','Follow the dots. Tap Flatten or press C in the ring.'));
+    if(october&&phase==='route')hintBody.textContent=tx(L('跟金点走左路，或向右走选另一条。进圈按 F。','Follow the dots left or move right for the other path. Press F in the ring.'));
+    if(spec.day.startsWith('04')&&phase==='route')hintBody.textContent=arena==='stage'?
+      sayApril('左侧走平地，右侧从台阶上高台。任选一圈按 F。','Go left on level ground or climb the stairs on the right. Press F in either ring.'):
+      sayApril('跟纸签走左路，或向右走换路线。进圈按 F。','Follow the tag left or move right to switch paths. Press F in the ring.');
+    if(phase==='warmup'&&warmed)hintBody.textContent=sayApril('在热身圈按 F，打开两条路线。','Press F in the warm-up ring to open both paths.');
+    if(phase==='duel'){
+      if(spec.day.startsWith('04')&&arena==='stage'&&battle.route===1&&actor.position[2]>-4.63){
+        hintTitle.textContent=sayApril('先到坡底','Reach the foot of the ramp');
+        hintBody.textContent=sayApril('点纸签直走到底，再转向亮圈。','Tap the tag to go straight to the end before turning to the lit ring.');
+      }else{
+        const left=battle.safeSpot[0]<0;
+        hintTitle.textContent=left?sayApril('去左圈','Left ring'):sayApril('去右圈','Right ring');
+        hintBody.textContent=battle.cue!=='open'?sayApril('跟金点移动。等白针进入金段。','Follow the dots. Wait for the gold zone.'):
+         arena==='stage'?(battle.route===-1?sayApril('圈内按住 C 摊开，再按 J。','Hold C in the ring, then press J.'):sayApril('圈内按空格起跳，空中按 J。','Jump in the ring, then press J in the air.')):
+         arena==='field'&&battle.route===-1?sayApril('圈内按 Shift 或点闪避。','In the ring press Shift or tap Dash.'):sayApril('在圈内按 J，金段会等你。','Press J in the ring. The gold zone waits.');
+      }
+    }
   }
   $('[data-act]').hidden=phase==='duel';$('[data-hit]').hidden=phase!=='duel';
 }
@@ -152,11 +192,165 @@ function guard(){if(active()){
     else warmed=true;
   }
 }}
+const guide=guidedArt||scenery?waypoint(stage,ui):null;
+const december=spec.day.startsWith('12');
+function routeCue():Cue|null{
+ const trip=monthend??yearend;
+ if(guidedArt&&active()){
+   if(battle.phase==='route'){
+     if(spec.day.startsWith('04')&&arena==='stage'&&actor.position[0]>.4&&actor.position[0]<2.85&&actor.position[1]<.4)
+       return {point:[3.45,5.53],key:'➜',height:0};
+     const v=battle.layout.branches[actor.position[0]>.4?1:0];
+     return {point:[v[0],v[2]],key:'F',height:v[1]};
+   }
+   if(battle.phase==='duel'){
+     if(spec.day.startsWith('04')&&arena==='stage'&&battle.route===1&&actor.position[2]>-4.63){
+       // Stay on the catwalk to its foot. Cutting the corner catches the side wall.
+       const onDeck=actor.position[0]>2.56||actor.position[1]>.42;
+       return {point:[onDeck?3.45:1.45,-5.16],key:'➜',height:0};
+     }
+     const [x,y,z]=battle.safeSpot,near=battle.near(actor.position,battle.safeSpot);
+     const key=!near?'➜':battle.cue!=='open'?'…':arena==='field'&&battle.route<0?'Shift':
+       arena==='stage'?(battle.route<0?(actor.spread>.32?'J':'C'):(actor.grounded?'↑ J':'J')):'J';
+     return {point:[x,z],height:y,key,ready:near&&battle.cue==='open',meter:[battle.clock,.63,1]};
+   }
+ }
+ if(december&&active()&&battle.phase==='route'){
+   const v=battle.layout.branches[actor.position[0]<-.55?0:1];
+   return {point:[v[0],v[2]],key:'F'};
+ }
+ if(!active()||battle.phase==='route')return null;
+ const point=(v:Vec):[number,number]=>[v[0],v[2]];
+ if(winter&&battle.phase==='warmup'&&slid&&!warmed)return {point:point(battle.layout.warm),key:actor.keys.has('KeyC')?'C':'➜'};
+ if(battle.phase==='warmup')return {point:point(battle.layout.warm),key:!battle.near(actor.position,battle.layout.warm)?'➜':warmed?'F':'C'};
+ if(battle.phase==='finale')return {point:point(battle.finaleSpot),key:'F'};
+ if(winter&&battle.phase==='duel')return {point:point(battle.safeSpot),key:'J',meter:[battle.clock,.63,1],ready:battle.cue==='open'};
+ if(december&&expedition&&!trip){
+   const day=spec.day,spot=point(expedition.nextSpot),p=actor.position;
+   const flat=actor.spread>.32,side=expedition.route;
+   const posture=side>0?(flat?'J':'C'):(actor.grounded?'↑ J':'J');
+   const mark=(key:string,value?:number,lo=0,hi=1):Cue=>value===undefined?{point:spot,key}:
+     {point:spot,key,meter:[value,lo,hi],ready:value>=lo&&value<=hi};
+   const charge=(v:number,n=.89)=>mark(v>=n&&flat?'J':actor.keys.has('KeyC')?'…':'C',v,n);
+   if(previousExpedition)return previousExpedition.braced&&side<0?mark('Shift J'):charge(previousExpedition.fill,.62);
+   if(voyage&&!voyage.engaged){
+     if(day==='1202')return charge(voyage.fill);
+     if(day==='1204')return mark('J',voyage.wind,0,.48);
+     if(day==='1206'&&voyage.fill<.9){
+       // Short chords keep the walk inside the winch's annulus.
+       const dx=p[0]-spot[0],dz=p[2]-spot[1],r=Math.hypot(dx,dz);
+       const angle=Math.atan2(dz,dx)+(r>=.5&&r<=2.55?1.05:0);
+       return {point:[spot[0]+1.67*Math.cos(angle),spot[1]+1.67*Math.sin(angle)],key:'➜',meter:[voyage.fill,.88,1]};
+     }
+     return mark('J');
+   }
+   if(voyage){
+     if(day==='1202')return mark(posture,voyage.wind,0,.58);
+     if(day==='1203'&&voyage.fill<.88&&side>0&&!actor.keys.has('KeyC'))return {point:point(voyage.source),key:'C'};
+     if(day==='1203')return mark(voyage.fill<.88?'➜':'J');
+     return mark(day==='1205'&&side<0?'Shift J':posture);
+   }
+   if(newVoyage){
+     if(!newVoyage.engaged)return mark('J');
+     if(day==='1207')return mark(posture,newVoyage.wind,0,.53);
+     if(day==='1209')return side<0?mark('J',newVoyage.wind,0,.52):charge(newVoyage.fill);
+     if(day==='1210'&&!newVoyage.passed||day==='1211'&&newVoyage.fill<.89){
+       return {point:[0,newVoyage.z+.25],key:Math.abs(p[0])<.4&&day==='1211'?'…':'➜'};
+     }
+     return mark(posture);
+   }
+   if(midwinter){
+     if(!midwinter.engaged||day==='1214'&&midwinter.steps<midwinter.round+1)return mark('J');
+     if(day==='1215')return side<0?mark('J',midwinter.wave,.65):charge(midwinter.fill);
+     if(day==='1213'&&midwinter.steps<3||day==='1216'&&!midwinter.steps)return mark('➜');
+     return mark(posture);
+   }
+ }
+ if(!trip)return null;
+ const target=point(trip.nextSpot),cue={point:target,key:'J'};
+ if(!trip.engaged)return cue;
+ if(yearend?.day==='1219')return yearend.route<0?
+    {...cue,meter:[yearend.wave,.34,.66],ready:Math.abs(yearend.wave-.5)<=.16}:
+    {...cue,key:trip.fill>=.88?'J':'C',meter:[trip.fill,.88,1],ready:trip.fill>=.88};
+ if(monthend&&monthend.fill<1){
+   if(monthend.pulses){
+     const center=monthend.day==='1225'?[.20,.5,.79][trip.round]:.5,w=trip.route<0?.14:.22;
+     return {...cue,ready:monthend.window,meter:[trip.wave,Math.max(0,center-w),Math.min(1,center+w)]};
+   }
+   if(monthend.trail)return {...cue,key:'➜'};
+   if(trip.day==='1229'||trip.day==='1231')return {...cue,key:trip.day==='1229'?'C':trip.displacement<.94?'…':'J',meter:[trip.displacement,.94,1]};
+   return cue;
+ }
+ if(yearend&&trip.fill<.86)return {...cue,key:trip.day==='1221'||trip.day==='1217'?'➜':'J'};
+ return {...cue,key:trip.route<0?(actor.grounded?'↑ J':'J'):actor.spread>.32?'J':'C'};
+}
+if(october){
+  const button=document.createElement('button');
+  button.className='oct-follow';
+  button.textContent=tx(L('跟上金点','Follow dots'));
+  $('aside').append(button);
+  const target=$('.dec-point');
+  target.style.pointerEvents='auto';target.style.cursor='pointer';
+  target.onclick=()=>{
+    if(!active())return;
+    const cue=routeCue();if(!cue)return;
+    if(!button.hidden){button.click();return;}
+    if(cue.key==='F')interact();
+    else if(cue.key==='C')guard();
+    else if(cue.key==='J')hit();
+    else if(cue.key==='↑ J')leap();
+    else if(cue.key==='Shift')dash();
+  };
+  button.onclick=()=>{
+    const cue=routeCue();if(!cue)return;
+    destination=[cue.point[0],0,cue.point[1]];
+    button.blur();
+  };
+}
+if(spec.day.startsWith('04')){
+ const tag=$<HTMLButtonElement>('.dec-point');
+ tag.onclick=()=>{
+   const cue=routeCue();if(!cue||readingHelp())return;
+   const [x,z]=cue.point;
+   if(cue.key==='➜'||Math.hypot(x-actor.position[0],z-actor.position[2])>1.38){destination=[x,0,z];return;}
+   if(cue.key==='C')guard();
+   if(cue.key==='F')interact();
+   if(cue.key==='Shift')dash();
+   if(cue.key==='J')hit();
+   if(cue.key==='↑ J'){leap();jumpHitUntil=time+.65;}
+ };
+}
+let jumpHitUntil=0;
+if(december&&guide){
+  const marker=$<HTMLButtonElement>('.dec-point');
+  marker.onclick=()=>{
+    if(readingHelp())return;
+    const c=routeCue();if(!c)return;
+    const [x,z]=c.point,dx=x-actor.position[0],dz=z-actor.position[2];
+    if(c.key==='➜'||Math.hypot(dx,dz)>.39){destination=[x,0,z];return;}
+    destination=null;for(const key of walking)actor.keys.delete(key);
+    if(c.key==='C'){guardHeld=true;guard();return;}
+    if(c.ready===false||c.key==='…')return;
+    if(c.key==='F'){guardHeld=false;guardUntil=time;interact();return;}
+    if(c.key==='↑ J'){
+      guardHeld=false;guardUntil=time;actor.keys.delete('KeyC');leap();jumpHitUntil=time+.64;return;
+    }
+    if(c.key==='Shift J'){if(time-lastDash<dashDelay())return;dash();}
+    hit();
+  };
+}
 function dashDelay(){return arena==='ice'&&battle.route===-1?.65:1.15;}
 function dash(){
   if(!active()||time-lastDash<dashDelay())return;
-  const dx=actor.keys.has('KeyA')?-1:actor.keys.has('KeyD')?1:Math.sign(actor.forward[0]);
-  const dz=dx?0:actor.forward[2]||-1;
+  let dx=actor.keys.has('KeyA')?-1:actor.keys.has('KeyD')?1:Math.sign(actor.forward[0]);
+  let dz=dx?0:actor.forward[2]||-1;
+  if(guide&&!walking.some(k=>actor.keys.has(k))){
+    const cue=routeCue();
+    if(cue){
+      dx=cue.point[0]-actor.position[0];dz=cue.point[1]-actor.position[2];
+      const scale=Math.max(1.25,Math.hypot(dx,dz));dx/=scale;dz/=scale;
+    }
+  }
   levelAccent('dash');lastDash=time;dashUntil=time+.48;actor.setMood('Happy',.3);
   if(expedition)dashOrigin=[...actor.position];
   if(!expedition&&arena==='field'&&battle.route===-1&&battle.phase==='duel'&&battle.cue==='open')hit();
@@ -207,7 +401,7 @@ setAction($('[data-hit]'),'attack','attack','J',battle.rules.verb);
 setAction($('[data-act]'),'attack','interact','F','确认');
 $('[data-leap]').onclick=leap;
 $('[data-guard]').onclick=()=>{
-  if(!newyear?.chapter&&(!winter||battle.phase!=='warmup')){guard();return;}
+  if(!december&&!newyear?.chapter&&(!winter||battle.phase!=='warmup')){guard();return;}
   if(!active())return;
   guardHeld=!guardHeld;
   if(guardHeld)guard();else guardUntil=time;
@@ -251,11 +445,15 @@ function frame(delta:number){
     for(const key of walking)actor.keys.delete(key);
     if(Math.abs(dx)>.15)actor.keys.add(dx>0?'KeyD':'KeyA');
     if(Math.abs(dz)>.15)actor.keys.add(dz>0?'KeyS':'KeyW');
-    if(Math.hypot(dx,dz)<.22)destination=null;
+    if(Math.hypot(dx,dz)<.22){destination=null;if(guide)for(const k of walking)actor.keys.delete(k);}
   }
   if(!paused){
     actor.update(time,dt);
     if(active()){
+      if(jumpHitUntil){
+        if(time>jumpHitUntil)jumpHitUntil=0;
+        else if(!actor.grounded&&time-lastHit>=.31){jumpHitUntil=0;hit();}
+      }
       if(newyear?.day==='0103')newyear.syncAnchor(actor.latest?.shots??[]);
       if(winter&&battle.phase==='warmup'&&warmStart){
         if(actor.keys.has('KeyC')&&actor.spread>.15&&Math.hypot(actor.position[0]-warmStart[0],actor.position[2]-warmStart[2])>.38){
@@ -272,7 +470,7 @@ function frame(delta:number){
         actor.teleport([0,0,battle.z+1.1]);destination=null;actor.keys.clear();resetShotAt=0;
       }
       const health=battle.health;
-      if(!resetShotAt)battle.advance(dt,actor.position,actor.spread>.32,time<dashUntil);
+      if(!resetShotAt&&!(guidedArt&&battle.clock>=.84))battle.advance(october&&battle.clock<.45?dt*1.45:dt,actor.position,actor.spread>.32,time<dashUntil);
       if(!expedition&&!winter&&battle.health<health)levelAccent('hurt');
       if(actor.position[1]<-1.8){
         const worktop=newyear||monthend||yearend||midwinter&&(midwinter.day==='1212'||midwinter.day==='1214');
@@ -370,8 +568,29 @@ function frame(delta:number){
     previousHUD=key;readyLast=actor.ready;feedbackEnd=0;updatePanel();
   }
   if(battle.phase==='duel')meter.value=expedition?(previousExpedition?.day==='1128'?previousExpedition.tide:expedition.day==='1127'||expedition.day==='1201'?expedition.fill:battle.clock):battle.clock;
+  if(december){
+    if(locale()==='en'&&active()){
+      if(/[一-龥]/.test(tx(hintTitle.textContent??'')))hintTitle.textContent=battle.phase==='duel'?'Stage '+(battle.round+1)+' / 3':battle.phase==='route'?'Choose either route':battle.phase==='warmup'?'Warm up':'Finish';
+      if(/[一-龥]/.test(tx(hintBody.textContent??''))||hintBody.dataset.legacy===battle.phase){
+        hintBody.dataset.legacy=battle.phase;
+        const text=englishInstruction(routeCue());
+        if(hintBody.textContent!==text)hintBody.textContent=text;
+      }
+    }
+    const flat=String(actor.keys.has('KeyC'));
+    if(ui.dataset.flat!==flat)ui.dataset.flat=flat;
+  }
+  if(guide)guide(routeCue(),actor.position,time);
+  if(october){
+    const follow=$('.oct-follow'),cue=routeCue();
+    follow.hidden=!cue||Math.hypot(cue.point[0]-p[0],cue.point[1]-p[2])<.8;
+  }
+  if(guidedArt)guidedArt(time,battle.round/battle.rules.rounds);
+  else scenery?.(time);
   stage.render(dt,actor);
 }
 stage.camera.fov=52;stage.camera.updateProjectionMatrix();updatePanel();
 const timer=new T.Clock();stage.setAnimationLoop(()=>frame(timer.getDelta()));
 window.__slime=actor;(window as any).__level={spec,battle,stage,step:frame,get phase(){return battle.phase;},get warmed(){return warmed;},choices};
+}
+void startArena();

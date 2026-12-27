@@ -430,6 +430,7 @@ function acquire(p:ActorAppearance,detail:Detail,surface?:FaceSurface,bodyOnly=f
   }};
 }
 export interface PersonModel{
+  height:number;
   group:T.Group;hand:T.Object3D;pose:(action:string,time:number,showPersonalTool?:boolean)=>void;dispose:()=>void;
 }
 export function createPersonModel(person:ActorAppearance,detail:Detail='near'):PersonModel{
@@ -586,7 +587,7 @@ export function createPersonModel(person:ActorAppearance,detail:Detail='near'):P
     lh.rotation.z=rh.rotation.z=0;
   }
   pose('idle',0);
-  return {group,hand,pose,dispose:()=>{
+  return {group,hand,height:l.height,pose,dispose:()=>{
     if(disposed)return;disposed=true;group.removeFromParent();skeleton?.dispose();releaseHead?.();release();
   }};
 }

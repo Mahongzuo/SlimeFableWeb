@@ -1,9 +1,11 @@
 import type {OnboardingDirector} from './onboarding';
 import {handIcon} from '../ui/hand-icons';
+import type {Invitation} from './recommend';
 import {caption,trails,type Lesson} from './lessons';
 import {l} from './projects';
 import {arrivalHelp,firstRoutes} from './arrival';
 import './coach.css';
+import './feedback.css';
 
 const selectors:Record<string,string>={
   wind:'[data-member="1"],[data-el="1"]',water:'[data-member="0"],[data-el="0"]',fire:'[data-member="2"],[data-el="2"]',
@@ -30,7 +32,10 @@ export class Coach {
       const b=(e.target as HTMLElement).closest('button');if(!b)return;
       e.stopPropagation();
       const op=b.dataset.ad;
+      if(op==='adopt'||op==='later'){a.choosePet(op==='later');return;}
       if(op==='close')a.fold();
+      if(op==='visit')a.d.acceptOffer(b.dataset.offer!);
+      if(op==='pass')a.d.deferOffer(b.dataset.offer!);
       if(b.dataset.route)a.start(b.dataset.route);
       if(op==='skip')a.skip();
       if(op==='hint'){this.detail=this.root.dataset.more!=='true';this.key=''}
@@ -53,7 +58,7 @@ export class Coach {
     window.addEventListener('keyup',e=>this.alt.delete(e.code));
     window.addEventListener('blur',()=>this.alt.clear());
     document.addEventListener('click',e=>{
-      if(!this.alt.size||!e.altKey||!e.detail||this.root.hidden||this.root.dataset.mode!=='walk'||
+      if(!(this.alt.size&&e.altKey||document.body.hasAttribute('data-island-cursor'))||!e.detail||this.root.hidden||this.root.dataset.mode!=='walk'||
         !(e.target instanceof Element)||!e.target.closest('.ad-coach button,#game-ui button,#life-ui button,.mist-action,[data-member],[data-el]')||
         matchMedia('(pointer:coarse)').matches)return;
       if(a.learnCursor())this.learnedUntil=performance.now()+2200;
@@ -96,9 +101,9 @@ export class Coach {
     }
   }
   private mouse(mode:string){
-    if(mode!=='walk'||matchMedia('(pointer:coarse)').matches)return;
+    if(mode!=='walk'||matchMedia('(pointer:coarse)').matches||document.body.hasAttribute('data-island-pad'))return;
     const learned=this.a.cursorLearned;
-    const state=performance.now()<this.learnedUntil?'success':learned?'brief':this.alt.size?'held':'intro';
+    const state=document.body.hasAttribute('data-island-cursor')?'toggle':performance.now()<this.learnedUntil?'success':this.alt.size?'held':learned||this.root.querySelector('.jr-offer')?'brief':'intro';
     let el=this.root.querySelector<HTMLElement>('.ad-mouse');
     if(el&&this.cursorMode===state)return;
     this.cursorMode=state;
@@ -107,7 +112,8 @@ export class Coach {
       this.root.querySelector('header')?.after(el);
     }
     el.dataset.state=state;el.replaceChildren();
-    if(state==='brief')this.keys(el,l('按住 Alt 点击','Hold Alt to click'));
+    if(state==='toggle')this.keys(el,l('再按 Alt 转动视角','Tap Alt again to look around'));
+    else if(state==='brief')this.keys(el,l('轻按或按住 Alt 点击','Tap or hold Alt to click'));
     else if(state==='held'){
       el.textContent=l('鼠标已显示，可以点击界面按钮','Cursor visible. Click a button.');
       const note=document.createElement('small');
@@ -115,16 +121,32 @@ export class Coach {
     }
     else if(state==='success')el.textContent=l('✓ 已学会！松开 Alt 继续转动视角','✓ Got it! Release Alt to look around.');
     else{
-      this.keys(el,l('按住 Alt 显示鼠标光标','Hold Alt to show the cursor'));
-      const note=document.createElement('small');
-      note.textContent=l('松开后继续转动视角','Release to look around again');el.append(note);
+      this.keys(el,l('轻按 Alt 切换光标，也可按住','Tap Alt to toggle the cursor, or hold it'));
+    }
+  }
+  private invitation(item:Invitation){
+    const strip=document.createElement('section');strip.className='jr-offer';
+    const label=document.createElement('span');label.textContent=item.headline;
+    const visit=this.button('visit',item.label),pass=this.button('pass',l('稍后','Later'));
+    visit.dataset.offer=pass.dataset.offer=item.key;
+    strip.append(label,visit,pass);this.root.append(strip);
+  }
+  offer(item:Invitation){
+    this.clearLight();
+    if(this.paint(item.key+item.headline,'invite')){
+      const head=document.createElement('header');
+      const name=document.createElement('b');name.textContent=l('岛上来信','Island invitation');
+      head.append(name,this.button('journal',l('手账','Journal')),this.closeButton());
+      this.root.append(head);this.invitation(item);
     }
   }
   finish(q:Lesson,mode:string){
     this.clearLight();
     const label='✓ '+caption(q);
+    const offer=mode==='walk'&&this.a.j.choices['learn/repeat']?.value!==q.id?this.a.d.offer:undefined;
+    const key=label+mode+(offer?.headline??'');
     if(q.id==='arrival'){
-      if(this.paint(label+mode,mode)){
+      if(this.paint(key,mode)){
         const head=document.createElement('header'),title=document.createElement('b');
         title.textContent=l('本领学会了！接下来去哪里？','Ready! Where to next?');head.append(title,this.closeButton());
         const routes=document.createElement('nav');
@@ -132,13 +154,16 @@ export class Coach {
           const b=this.button('route',l(zh,en));b.dataset.route=id;
           b.insertAdjacentHTML('afterbegin',handIcon(icon,{size:20}));routes.append(b);
         }
-        this.root.append(head,routes);
+        this.root.append(head);
+        if(offer)this.invitation(offer);
+        this.root.append(routes);
       }
       this.mouse(mode);return;
     }
-    if(!this.paint(label+mode,mode))return;
+    if(!this.paint(key,mode))return;
     const btn=this.button('next',label+'  ›  '+l('下一站','Next'));
     this.root.append(btn,this.closeButton());
+    if(offer)this.invitation(offer);
   }
   draw(q:Lesson,i:number,line:string,bearing:string,highlight:string,mode:string,help:number){
     const changed=this.lesson!==q.id+i+'|'+mode;
@@ -149,7 +174,9 @@ export class Coach {
     }
     const touch=matchMedia('(pointer:coarse)').matches;
     const more=this.detail??(help===2),build=mode==='build',arrival=q.id==='arrival';
-    const key=[line,mode,i,help,more,q.id,touch,this.a.reviewing,document.documentElement.lang].join('|');
+    const invite=arrival&&mode==='walk'&&this.a.canAdopt;
+    const pad=arrival&&document.body.hasAttribute('data-island-pad');
+    const key=[line,mode,i,help,more,q.id,touch,this.a.reviewing,invite,pad,document.documentElement.lang].join('|');
     if(this.paint(key,mode)){
       this.root.dataset.step=q.steps[i][0];
       const head=document.createElement('header'),title=document.createElement('b');
@@ -163,18 +190,27 @@ export class Coach {
       const foot=document.createElement('footer');
       foot.append(this.button(build?'close':'go',mode==='activity'||build?l('收起','Fold'):q.id==='orders'?l('选单','Orders'):q.trail==='home'?l('建造','Build'):q.steps[i][3]?.startsWith('site-')?l('设施','Site'):l('手账','Journal')),
         this.button('hint',more?l('简要','Less'):l('解法','Hint')),this.button('skip',l('跳过','Skip')));
-      this.root.append(head,text);
+      const meter=document.createElement('progress');meter.className='jr-steps';
+      meter.max=q.steps.length;meter.value=i;meter.ariaLabel=caption(q);
+      this.root.append(head,meter,text);
+      if(invite){
+        const choices=document.createElement('footer');choices.className='entry-pets';
+        const adopt=this.button('adopt',l('选伙伴','Choose pet')),later=this.button('later',l('先玩','Later'));
+        if(pad)adopt.prepend('R3 · ');
+        adopt.dataset.entryAdopt='';later.dataset.entryLater='';
+        choices.append(adopt,later);this.root.append(choices);
+      }
       this.root.dataset.more=String(more);
       if(more||help===1){
         const extra=document.createElement('div');
-        const tip=arrival?arrivalHelp(q.steps[i][0],touch,more):more?l(...q.tip):
+        const tip=pad?l('按方向键上查看手柄帮助。','Press D-pad up for gamepad help.'):q.id==='fish'?this.a.fishingTip:arrival?arrivalHelp(q.steps[i][0],touch,more):more?l(...q.tip):
           l('点解法查看步骤，或打开帮助。','Choose Hint for steps or open Help.');
         this.keys(extra,tip);
         if(more)extra.append(this.button('all',l('关闭全部引导','Turn off tips')));
         this.root.append(extra);
       }
       if(this.a.reviewing)this.root.append(this.button('review',l('已学过 · 查看下一步','Review next step')));
-      this.root.append(foot);
+      if(!invite||more||help)this.root.append(foot);
     }
     this.mouse(mode);
     this.root.querySelector('strong')!.textContent=bearing?bearing+'  ':'';

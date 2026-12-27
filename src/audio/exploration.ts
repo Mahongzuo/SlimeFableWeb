@@ -1,7 +1,13 @@
+import {attachWildlife,resetWildlife} from './close-wildlife';
+import {GelContact,contactMix} from './close-contact';
+import {field} from '../home/ecology/seasons';
+import type {SlimeCharacter} from '../slime/character';
 import {attachFairy,type Theme,type Habitat} from './fairy';
 import {JournalScore,tapeEvents,scoreFor,bindPaper,accent,type Encounter} from './journal';
-import {attachEffects} from './effects';
-import {islandTracks,trackGain} from './island-tracks';
+import {attachEffects,playCue} from './effects';
+import {HomeRotation,islandTracks,trackGain} from './island-tracks';
+import {playlist,Rotation} from './map-radio';
+import {voyageFor, type VoyageRotation} from './voyage';
 import {output} from './mix';
 import {playRecording,RecordingLoops} from './recordings';
 import type {Island} from './score';
@@ -31,6 +37,12 @@ export class ExplorationAudio {
   private away:'atlas'|'stars'|null=null;
   private score?:JournalScore;
   private combat:Encounter=null;
+  private destination='';
+  private radio?:Rotation|HomeRotation|VoyageRotation;
+  setDestination(id:string){
+    if(id===this.destination)return;
+    this.destination=id;this.arrange();
+  }
   private bed?:GainNode;
   private alternate=false;
   private duckLevel=-1;
@@ -46,7 +58,7 @@ export class ExplorationAudio {
   private arrange(){
     if(!this.ctx||!this.score||!this.bed)return;
     const song=!this.away&&!this.combat&&!this.submerged&&this.scene.special||scoreFor(this.away,!!this.scene.island,this.submerged,this.combat);
-    this.score.set(song);
+    this.score.set(song,this.destination);
     if(this.alternate!==!!song){
       this.alternate=!!song;
       this.bed.gain.setTargetAtTime(song?0:1,this.ctx.currentTime,.22);
@@ -60,7 +72,12 @@ export class ExplorationAudio {
     return gate;
   }
   travel(on:boolean,place:'atlas'|'stars'='atlas'){
+    resetWildlife();
+    this.stopAtlasMotion();
+    this.atlasWeatherTime=0;
+    this.weather(quiet);
     this.away=on?place:null;
+    this.destination='';
     this.combat=null;
     this.arrange();this.setDuck();
     for(const gate of this.islandBuses)gate.gain.setTargetAtTime(on?0:1,gate.context.currentTime,.015);
@@ -71,6 +88,7 @@ export class ExplorationAudio {
   private scene={...quiet};
   private environment?:RecordingLoops;
   private movement?:RecordingLoops;
+  private contact?:GelContact;
   private lastSurface=new Map<SurfaceSound,number>();
   private duck?:GainNode;
   private water?:BiquadFilterNode;
@@ -97,7 +115,7 @@ export class ExplorationAudio {
     };
     for(const event of ['pointerdown','pointerup','keydown','click'])window.addEventListener(event,unlock,{capture:true,passive:true});
     bindPaper((key,v)=>{if(this.ctx)accent(this.ctx,output(this.ctx,'recorded'),key,v);});
-    const suspend=()=>{this.score?.pause();this.media?.pause();void this.ctx?.suspend().catch(()=>{});};
+    const suspend=()=>{resetWildlife();this.motion(null);this.score?.pause();this.media?.pause();void this.ctx?.suspend().catch(()=>{});};
     const resume=()=>{
       if(!this.ctx||document.hidden)return;
       void this.ctx.resume().catch(()=>{});
@@ -112,16 +130,40 @@ export class ExplorationAudio {
     this.bed=ctx.createGain();this.bed.connect(this.duck);
     this.score=new JournalScore(ctx,this.duck);
     this.trackGain=ctx.createGain();this.trackGain.connect(this.bed);
-    this.media=new Audio();this.media.loop=true;this.media.preload='auto';
+    this.media=new Audio();this.media.preload='auto';
+    this.media.onended=()=>{
+      if(!this.radio||!this.current)return;
+      this.radio.next();this.loadIsland(this.current);
+      this.selectTrack();
+    };
+    this.media.onerror=()=>{
+      if(!this.radio?.current||!this.current)return;
+      this.radio.current=undefined;this.loadIsland(this.current);this.selectTrack();
+    };
     ctx.createMediaElementSource(this.media).connect(this.trackGain);
     this.water=ctx.createBiquadFilter();this.water.type='lowpass';this.water.Q.value=.5;
-    this.water.connect(this.islandBus(ctx,output(ctx,'ambient')));
+    // Only habitat loops belong exclusively to the islands. Weather and
+    // surface contacts follow the player into the atlas.
+    this.water.connect(output(ctx,'ambient'));
     this.habitats=new RecordingLoops(ctx,this.islandBus(ctx,output(ctx,'ambient')),.48);
     attachFairy(ctx,on=>{this.phrase=on;this.setDuck();});
     this.environment=new RecordingLoops(ctx,this.water,.23);
-    this.movement=new RecordingLoops(ctx,this.islandBus(ctx,output(ctx,'recorded')),.025);
+    attachWildlife(ctx,this.water);
+    const actions=output(ctx,'recorded');
+    this.contact=new GelContact(ctx,actions);
+    this.movement=new RecordingLoops(ctx,actions,.025);
     this.arrange();this.setDuck();
     attachEffects(ctx,()=>{this.biteUntil=ctx.currentTime+.85;this.setDuck();});
+  }
+  private islandGain(island:Island){
+    if(!this.radio?.current)return trackGain[island];
+    return island==='home'?1:.89;
+  }
+  private loadIsland(island:Island){
+    this.media!.src=this.radio!.source(islandTracks[island]);
+    const now=this.ctx!.currentTime,gain=this.trackGain!.gain;
+    gain.cancelScheduledValues(now);gain.setValueAtTime(0,now);
+    gain.linearRampToValueAtTime(this.islandGain(island),now+.65);
   }
   private selectTrack(){
     const media=this.media,ctx=this.ctx,island=this.scene.island;
@@ -129,10 +171,9 @@ export class ExplorationAudio {
     if(!island){media.pause();this.current=null;return;}
     if(document.hidden)return;
     if(this.current!==island){
-      media.src=islandTracks[island];this.current=island;
-      const gain=this.trackGain!.gain;
-      gain.cancelScheduledValues(ctx.currentTime);gain.setValueAtTime(0,ctx.currentTime);
-      gain.linearRampToValueAtTime(trackGain[island],ctx.currentTime+.65);
+      this.current=island;
+      this.radio=island==='home'?new HomeRotation():voyageFor(island)??new Rotation(playlist(island));
+      this.loadIsland(island);
     }
     if(media.paused)void media.play().catch(()=>{/* Retry on the next user gesture. */});
   }
@@ -144,7 +185,7 @@ export class ExplorationAudio {
     gain.cancelScheduledValues(t);gain.setTargetAtTime(0,t,.085);
     this.switchTimer=window.setTimeout(()=>{
       this.switchTimer=undefined;
-      if(this.current&&this.scene.island===this.current)gain.setTargetAtTime(trackGain[this.current],this.ctx!.currentTime,.16);
+      if(this.current&&this.scene.island===this.current)gain.setTargetAtTime(this.islandGain(this.current),this.ctx!.currentTime,.16);
       this.selectTrack();
     },360);
   }
@@ -156,8 +197,39 @@ export class ExplorationAudio {
     this.duckLevel=level;
     this.duck.gain.setTargetAtTime(level,t,.14);
   }
-  motion(kind:'crawl'|'swim'|null){
-    this.movement?.set('slime/ue-crawl.ogg',kind==='crawl'?.55:0);
+  private weather(scene:Soundscape){
+    if(!this.ctx||!this.environment||!this.water)return;
+    this.water.frequency.setTargetAtTime(scene.submerged?490:scene.sheltered?1600:16000,this.ctx.currentTime,.28);
+    for(const [name,level] of Object.entries(weatherLevels(scene)))
+      this.environment.set('environment/'+name+'.ogg',level);
+  }
+  private atlasWeatherTime=0;
+  private atlasWet=false;
+  stopAtlasMotion(){
+    this.motion(null);
+    this.atlasWet=false;
+  }
+  atlasStep(dt:number,s:SlimeCharacter,w:{wind:number;rain:number;snow:number;cover:number;wet:number},_grass:number){
+    if(this.away!=='atlas')return;
+    const wet=s.swimming||s.submerged;
+    if(wet&&!this.atlasWet)playCue('splash');
+    this.atlasWet=wet;
+    const speed=Math.hypot(s.velocity[0],s.submerged?s.velocity[1]:0,s.velocity[2]);
+    const moving=speed>.55&&(wet||s.grounded);
+    this.motion(moving?(wet?'swim':s.humanoid?null:'crawl'):null,speed);
+    this.atlasWeatherTime-=dt;
+    if(this.atlasWeatherTime<=0){
+      this.atlasWeatherTime=.16;
+      this.weather({...quiet,wind:w.wind,rain:w.rain,snow:w.snow,submerged:s.submerged});
+      this.setDuck();
+    }
+  }
+  motion(kind:'crawl'|'swim'|null,speed=4){
+    const crawling=kind==='crawl',mix=contactMix(speed);
+    this.movement?.set('close/adhesion.ogg',crawling?mix.level:0,mix.rate);
+    // Keep just a little of the old dry friction underneath the gel.
+    this.movement?.set('slime/ue-crawl.ogg',crawling?.052*mix.level:0,mix.rate);
+    this.contact?.update(crawling,speed);
     this.movement?.set('slime/water-loop.ogg',kind==='swim'?.42:0);
   }
   surface(kind:SurfaceSound,level=.72){
@@ -182,11 +254,12 @@ export class ExplorationAudio {
     if(changed||transition)this.arrange();
     const ctx=this.ctx;if(!ctx||ctx.state!=='running')return;
     this.setDuck();
-    this.water!.frequency.setTargetAtTime(scene.submerged?490:scene.sheltered?1600:16000,ctx.currentTime,.28);
-    for(const [name,level] of Object.entries(weatherLevels(scene)))
-      this.environment!.set('environment/'+name+'.ogg',level);
+    this.weather(scene);
     for(const key of ['woods','garden','night','field']){
-      this.habitats!.set('fairy/'+key+'.ogg',scene.habitat===key&&!scene.submerged&&!scene.sheltered?.22*(1-.7*scene.rain):0);
+      const cold=field.snow||field.season===3;
+      const insects=key==='night'||key==='field';
+      const volume=insects&&(cold||field.rain)?0:cold?.10:.22;
+      this.habitats!.set('fairy/'+key+'.ogg',scene.habitat===key&&!scene.submerged&&!scene.sheltered?volume*(1-.7*scene.rain):0);
     }
     this.habitats!.set('fairy/under.ogg',scene.submerged?.38:0);
     this.habitats!.set('fairy/prop.ogg',scene.planeSpeed===undefined?0:.16+Math.min(.28,scene.planeSpeed*.005),

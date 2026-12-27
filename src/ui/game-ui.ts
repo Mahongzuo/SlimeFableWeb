@@ -1,6 +1,10 @@
 import {channels,preferences,setPreference} from '../audio/mix';
+import {steamBuild,profile} from '../steam/bridge';
+import {promptPlacement} from './prompt-placement';
 import {desktopGame, toggleDesktopFullscreen} from './desktop-window';
 import {weatherNames,weatherMode,type WeatherMode} from '../home/climate';
+import {civilTime, clockMinute, clockOffset, nextRewardTime, offsetLabel, setTimeZone, timeZone} from '../life/clock';
+import {timeZoneOptions} from '../life/time-zones';
 import {getRenderStyle, setRenderStyle, RENDER_STYLE_NAMES, type RenderStyleMode} from '../home/render/style-pref';
 import {historyDetails} from './battle-history';
 import './ui.css';
@@ -12,13 +16,17 @@ import {ChapterMeta, DayMeta, statusNames, templateNames} from '../../content/ty
 import {days} from '../../content/registry';
 import {DayId, dayLabel, month, monthLength, isValidDay} from '../game/calendar';
 import {gatesFor,gateTitle,gatePalette,modePalette,pilotChoices,type Gate,type ModeGate} from '../game/mode-gates';
-import {collectedMemories,progressId,imprintShapes,modeNames,type ModeKind} from '../../content/daily-modes';
+import {dailyModes,progressId,modeNames,type ModeKind} from '../../content/daily-modes';
+import {collectedMemories,imprintShapes,historyReady,loadHistory} from './entry-history';
 import {elements} from '../slime/elements';
+import {observeSkin, selectSkin, skinStatus, skinCopy} from '../slime/skin-pref';
 import type {SlimeCharacter} from '../slime/character';
 import {mountSlimeHud} from './slime-hud';
 import {getGuideSections} from './guide-catalog';
 import {languageField} from '../i18n/ui';
-import {locale, onLocale, setLocale, type Locale} from '../i18n/locale';
+import {saveCopy, webQuotaHint} from '../steam/copy';
+import {creative as onCreativeIsland} from '../game/island-slot';
+import {L, tx, locale, onLocale, setLocale, type Locale} from '../i18n/locale';
 export interface SaveManagerSummary {
   version: number;
   bytes: number;
@@ -48,6 +56,10 @@ export interface UIHandlers {
   onQuickMenuChange?: (open: boolean, restore?: boolean) => void;
   openOrchard?: () => void;
   interact?: () => void;
+  islandBook?: () => void;
+  photos?: () => void;
+  islandSplit?:(recall:boolean)=>void;
+  canSplit?:()=>boolean;
   exportSave?: () => void;
   importSave?: (jsonText: string) => {ok: boolean; error?: string} | Promise<{ok:boolean;error?:string}>;
   restoreBackup?: () => {ok: boolean; error?: string};
@@ -90,8 +102,33 @@ function modeListing(g:ModeGate,completed:string[]){
 export class GameUI {
   readonly root: HTMLElement; private toastTimer = 0; private bookState = {tab: 'archive', month: 8, selected: '0815' as DayId};
   private skyStatus = '';
+  private shownMinute = -1;
+  private zoneListPeriod = -1;
+  private resetAt = Infinity;
+  private showRewardReset() {
+    const output = this.root.querySelector('[data-reward-reset]');
+    this.resetAt = output ? nextRewardTime() : Infinity;
+    if (output) output.textContent = new Date(civilTime(this.resetAt)).toISOString().slice(5,16).replace('T',' ');
+  }
+  private syncClockFields() {
+    const minute = this.h.getTime() ?? clockMinute();
+    if (this.shownMinute === minute) return;
+    this.shownMinute = minute;
+    const hour = this.root.querySelector<HTMLSelectElement>('[data-clock="hour"]');
+    if (!hour) return;
+    hour.value = String(Math.floor(minute / 60));
+    this.root.querySelector<HTMLSelectElement>('[data-clock="minute"]')!.value = String(minute % 60);
+  }
   setSkyStatus(date:string, season:string, weather:string) {
-    const status=`北京时间 ${date.slice(5)} · ${season}季 · ${weather}`;
+    this.syncClockFields();
+    if (Date.now() >= this.resetAt) this.showRewardReset();
+    // Offset changes can happen off the hour. Refresh the menu if it stays open.
+    const period = Math.floor(Date.now() / 900000);
+    if (this.zoneListPeriod !== period) {
+      this.zoneListPeriod = period;
+      if (this.root.querySelector('[data-time-zone]')) this.fillTimeZones();
+    }
+    const status=`${offsetLabel(clockOffset())} · ${date.slice(5)} · ${season}季 · ${weather}`;
     if(status===this.skyStatus)return;
     this.skyStatus=status;
     this.root.querySelectorAll('[data-sky-status]').forEach(el=>el.textContent=status);
@@ -107,6 +144,17 @@ export class GameUI {
     const choices=(['watercolor','classic'] as RenderStyleMode[]).map(key=>
       `<option value="${key}" ${key===mode?'selected':''}>${RENDER_STYLE_NAMES[key]}</option>`).join('');
     return `<label class="home-style">画风 <select data-render-style>${choices}</select></label>`;
+  }
+  private skinMessage(){
+    const {loading,failed}=skinStatus();
+    return loading?tx(skinCopy.loading):failed?tx(skinCopy.failed):'';
+  }
+  private skinSelect(){
+    const palm=skinStatus().wanted==='palm';
+    return `<label class="home-style"><span data-skin-label>${tx(skinCopy.label)}</span> <select data-slime-skin class="wc-select">
+      <option value="classic" ${!palm?'selected':''}>${tx(skinCopy.classic)}</option>
+      <option value="palm" ${palm?'selected':''}>${tx(skinCopy.palm)}</option>
+    </select></label><small data-skin-status role="status">${this.skinMessage()}</small>`;
   }
   private guideSectionId = 'quickstart';
   private info: BookInfo | null = null; private hudEl: HTMLElement; private promptEl: HTMLElement; private keysEl: HTMLElement; private keysTimer = 0;
@@ -131,10 +179,14 @@ export class GameUI {
           <div class="quick-menu card grain hidden" role="menu" aria-label="快捷功能菜单">
             <button class="qm-item" role="menuitem" data-act="build"><span class="key">V</span><span class="qm-text"><b>${handIcon('build', {size: 15})} 建造家园</b><small>建筑 · 农田 · 扩建</small></span></button>
             <button class="qm-item" role="menuitem" data-act="orchard"><span class="key">${handIcon('sprout', {size: 14})}</span><span class="qm-text"><b>种树</b><small>栽一株树苗 · 自动造林</small></span></button>
-            <button class="qm-item" role="menuitem" data-act="sky"><span class="key">8</span><span class="qm-text"><b>${handIcon('weather', {size: 15})} 天气时间</b><small>切换天气与时刻</small></span></button>
+            <button class="qm-item" role="menuitem" data-act="sky"><span class="key">8</span><span class="qm-text"><b>${handIcon('weather', {size: 15})} 天气时间</b><small>天气、时区与时刻</small></span></button>
             <button class="qm-item" role="menuitem" data-act="book"><span class="key">J</span><span class="qm-text"><b>${handIcon('book', {size: 15})} 打开史书</b><small>历史上的今天</small></span></button>
             <button class="qm-item" role="menuitem" data-act="dex"><span class="key">B</span><span class="qm-text"><b>${handIcon('journal', {size: 15})} 家园手账</b><small>日常 · 图鉴 · 账本</small></span></button>
-            <button class="qm-item" role="menuitem" data-act="save-mgr"><span class="key">${handIcon('save', {size: 14})}</span><span class="qm-text"><b>存档管理</b><small>备份 · 导出 · 导入</small></span></button>
+            <button class="qm-item" role="menuitem" data-act="save-mgr"><span class="key">${handIcon('save', {size: 14})}</span><span class="qm-text"><b>存档管理</b><small>${steamBuild?'Steam':tx(saveCopy.tools)}</small></span></button>
+            <button class="qm-item" role="menuitem" data-act="island-library"><span class="key">⇄</span><span class="qm-text"><b>${tx(L('双岛与蓝图','Islands & plans'))}</b><small>${onCreativeIsland?tx(L('创造岛','Creative')):tx(L('养成岛','Garden'))}</small></span></button>
+            <button class="qm-item" role="menuitem" data-act="island-photo"><span class="key">O</span><span class="qm-text"><b>${tx(L('合影','Photo'))}</b><small>PNG</small></span></button>
+            <button class="qm-item" role="menuitem" data-act="island-split" hidden><span class="key">G</span><span class="qm-text"></span></button>
+            <button class="qm-item" role="menuitem" data-act="island-recall" hidden><span class="key">X</span><span class="qm-text"></span></button>
             <div class="qm-sep" role="separator"></div>
             <div class="qm-locale">${languageField()}</div>
             ${desktopGame ? '<button class="qm-item" role="menuitem" data-act="desktop-fullscreen"><span class="key">F11</span><span class="qm-text"><b>切换全屏</b><small>全屏 / 窗口</small></span></button>' : ''}
@@ -152,7 +204,23 @@ export class GameUI {
       <button class="icon-btn immersive-peek" data-act="immersive" title="恢复显示界面 (F3)"><span class="key">F3</span>显示UI</button>
       <button type="button" data-act="interact" class="prompt card hidden"></button><div class="toast card"></div><div class="layer-panel"></div>`;
     document.body.appendChild(root);
-    onLocale(() => this.root.querySelectorAll<HTMLSelectElement>('[data-locale]').forEach(el => { el.value = locale(); }));
+    observeSkin(()=>{
+      const select=this.root.querySelector<HTMLSelectElement>('[data-slime-skin]');
+      if(select)select.value=skinStatus().wanted;
+      const status=this.root.querySelector('[data-skin-status]');
+      if(status)status.textContent=this.skinMessage();
+    });
+    onLocale(() => {
+      const skin=this.root.querySelector<HTMLSelectElement>('[data-slime-skin]');
+      if(skin){
+        this.$('[data-skin-label]').textContent=tx(skinCopy.label);
+        skin.options[0].text=tx(skinCopy.classic);
+        skin.options[1].text=tx(skinCopy.palm);
+        this.$('[data-skin-status]').textContent=this.skinMessage();
+      }
+      this.root.querySelectorAll<HTMLSelectElement>('[data-locale]').forEach(el => { el.value = locale(); });
+      if (this.root.querySelector('[data-time-zone]')) this.fillTimeZones();
+    });
     this.hudEl = this.$('.hud'); this.promptEl = this.$('.prompt'); this.keysEl = this.$('.keys');
     this.helpBtnEl = this.$('.hud-buttons [data-act="guide"]');
     this.quickMenuBtnEl = this.$('.hud-buttons [data-act="quick-menu"]');
@@ -194,6 +262,14 @@ export class GameUI {
       else if (act === 'guide') { this.dismissKeysHint(); this.h.openGuide?.(); }
       else if (act === 'dex') this.h.openDex?.();
       else if (act === 'save-mgr') this.h.openSave?.();
+      else if (act === 'island-library') this.h.islandBook?.();
+      else if (act === 'island-photo') this.h.photos?.();
+      else if (act === 'island-split'||act==='island-recall') this.h.islandSplit?.(act==='island-recall');
+      else if (steamBuild && act === 'steam-restore-device') {
+        if(!confirm(tx(saveCopy.confirm)))return;
+        try {if(profile().restoreDevice()) location.reload();}
+        catch { this.toast(tx(saveCopy.failed),3500); }
+      }
       else if (act === 'save-export') this.h.exportSave?.();
       else if (act === 'save-import-pick') {
         const input = this.root.querySelector<HTMLInputElement>('[data-save-file]');
@@ -244,13 +320,20 @@ export class GameUI {
       }
       const t = target as HTMLSelectElement;
       if (t.dataset.locale !== undefined) { setLocale(t.value as Locale); return; }
-      if(t.hasAttribute('data-clock')){
+      if(t.hasAttribute('data-time-zone')){
+        if(!setTimeZone(t.value)) t.value=timeZone();
+        this.syncClockFields();
+        this.showRewardReset();
+      }
+      else if(t.hasAttribute('data-clock')){
         const hour=this.root.querySelector<HTMLSelectElement>('[data-clock="hour"]')!;
         const minute=this.root.querySelector<HTMLSelectElement>('[data-clock="minute"]')!;
         this.h.setTime(Number(hour.value)*60+Number(minute.value));
         this.$('[data-clock-mode]').textContent='已固定家园时刻';
+        this.$('[data-act="sync-clock"]').removeAttribute('disabled');
       }
       else if(t.dataset.renderStyle!==undefined)setRenderStyle(t.value as RenderStyleMode);
+      else if(t.dataset.slimeSkin!==undefined)void selectSkin(t.value==='palm'?'palm':'classic');
       else if(t.dataset.weather!==undefined)this.h.weather(weatherMode(t.value)); else if (t.dataset.quality !== undefined) this.h.quality(t.value as QualitySetting); });
   }
   private audioSettings(){
@@ -297,6 +380,12 @@ export class GameUI {
     if (open && this._immersive) this.setImmersive(false, false);
     if (this._quickMenuOpen === open) return;
     this._quickMenuOpen = open;
+    if(open)for(const id of ['island-split','island-recall']){
+      const b=this.$('[data-act="'+id+'"]');
+      b.hidden=!this.h.canSplit?.();
+      b.style.display=b.hidden?'none':'';
+      b.querySelector('.qm-text')!.textContent=tx(id==='island-split'?L('发射分身','Fire split'):L('召回分身','Recall splits'));
+    }
     this.quickMenuEl.classList.toggle('hidden', !open);
     this.quickMenuEl.classList.toggle('open', open);
     this.quickMenuBtnEl.classList.toggle('open', open);
@@ -379,36 +468,94 @@ export class GameUI {
   bindCharacter(actor: SlimeCharacter) { this.characterHud = mountSlimeHud(actor, undefined, this.hudEl); }
   updateCharacterHud() { this.characterHud?.update(true); }
   stampDay(text: string) { this.$('#stamp-day').textContent = text; }
-  prompt(p: {x: number; y: number; title: string; sub: string; overhead?: boolean} | null) {
+  prompt(p: {x: number; y: number; title: string; sub: string; overhead?: boolean; below?: boolean} | null) {
     if (!p) { this.promptEl.classList.add('hidden'); this.promptEl.dataset.key = ''; return; }
     const key = p.title + p.sub;
     if (this.promptEl.dataset.key !== key) { this.promptEl.innerHTML = `<span class="key">F</span><span><strong>${esc(p.title)}</strong><small>${esc(p.sub)}</small></span>`; this.promptEl.dataset.key = key; this.promptEl.classList.remove('hidden'); }
-    // When the head reaches the top edge, keep the action reachable below the face.
-    const cropped = !!p.overhead && p.y < 74;
     this.promptEl.classList.toggle('prompt-overhead', !!p.overhead);
-    this.promptEl.classList.toggle('prompt-cropped', cropped);
-    this.promptEl.style.left = p.x + 'px';
-    this.promptEl.style.top = cropped ? '76%' : (p.y - 14) + 'px';
+    this.promptEl.classList.toggle('prompt-below', !!p.below);
+    const box=promptPlacement(p.x,p.y,this.promptEl.offsetWidth,this.promptEl.offsetHeight,innerWidth,innerHeight);
+    this.promptEl.classList.toggle('prompt-cropped', box.cropped);
+    this.promptEl.style.left = box.left + 'px';
+    this.promptEl.style.top = box.top + 'px';
+    this.promptEl.style.setProperty('--tip',box.tip+'px');
   }
-  toast(text: string, ms = 2600) { const el = this.$('.toast'); el.textContent = text; el.classList.add('show'); clearTimeout(this.toastTimer); this.toastTimer = window.setTimeout(() => el.classList.remove('show'), ms); }
+  private statusTimer=0;
+  /** Low-priority graphics notices can wait until the current result has been read. */
+  status(text:string,ms=2600){
+    clearTimeout(this.statusTimer);
+    const deadline=performance.now()+12000;
+    const show=()=>{
+      const now=performance.now(),delay=this.toastUntil-now;
+      if(now>deadline)return;
+      if(delay>0)this.statusTimer=window.setTimeout(show,delay+120);
+      else this.toast(text,ms);
+    };
+    this.statusTimer=window.setTimeout(show,220);
+  }
+  private gainTimer=0;
+  private toastUntil=0;
+  private urgentUntil=0;
+  private showResult(el:HTMLElement,ms:number){
+    el.setAttribute('role','status');
+    el.classList.add('show');
+    clearTimeout(this.toastTimer);
+    this.toastUntil=Math.max(this.toastUntil,performance.now()+ms);
+    this.toastTimer=window.setTimeout(()=>el.classList.remove('show'),this.toastUntil-performance.now());
+  }
+  toast(text:string,ms=2600,urgent=false){
+    if(steamBuild && text.includes(webQuotaHint))text=tx(saveCopy.quota);
+    for(const message of [saveCopy.restored,saveCopy.resetDone])if(text===message['zh-CN'])text=tx(message);
+    const el=this.$('.toast'),now=performance.now();
+    if(now<this.urgentUntil&&!urgent)return;
+    if(urgent)this.urgentUntil=now+ms;
+    el.textContent=text;
+    this.showResult(el,ms);
+  }
+  gain(text:string,milestone:boolean){
+    const el=this.$('.toast'),now=performance.now();
+    if(now<this.urgentUntil)return;
+    if(!el.classList.contains('show'))el.replaceChildren();
+    el.querySelector('.jr-gain')?.remove();
+    if(el.textContent?.includes(text))return;
+    const label=document.createElement('strong');
+    label.dataset.i18nSkip='';label.className='jr-gain';
+    label.dataset.milestone=String(milestone);label.textContent=text;el.append(label);
+    const ms=milestone?3600:2000;
+    this.showResult(el,ms);
+    clearTimeout(this.gainTimer);
+    this.gainTimer=window.setTimeout(()=>{label.remove();if(!el.textContent)el.classList.remove('show')},ms);
+  }
   panel(html: string | null) {
     this.$('.layer-panel').innerHTML = html ?? '';
     if (html) this.showHud(false);
   }
+  private fillTimeZones() {
+    const select = this.root.querySelector<HTMLSelectElement>('[data-time-zone]')!;
+    const choices = timeZoneOptions(locale() === 'en');
+    select.replaceChildren(...choices.map(({id, label}) => new Option(label, id, false, id === timeZone())));
+    this.showRewardReset();
+  }
   skyPanel(){
     const minute=this.h.getTime();
-    const now=new Date(Date.now()+8*3600000);
-    const display=minute??now.getUTCHours()*60+now.getUTCMinutes();
+    const display=minute??clockMinute();
+    this.shownMinute=display;
     const options=(count:number,selected:number)=>Array.from({length:count},(_,n)=>
       `<option value="${n}"${n===selected?' selected':''}>${String(n).padStart(2,'0')}</option>`).join('');
-    this.panel(`<div class="overlay"><section class="pause card grain"><button type="button" class="close" data-act="resume" aria-label="关闭天气与时间">✕</button><h2>天气与时间</h2>
-      <p data-sky-status>${this.skyStatus}</p><div class="stack">${this.weatherSelect()}
+    this.panel(`<div class="overlay"><section class="pause card grain sky-settings"><button type="button" class="close" data-act="resume" aria-label="关闭天气与时间">✕</button><h2>天气与时间</h2>
+      <p data-sky-status>${this.skyStatus}</p><div class="stack">
+      <div class="sky-zone">
+        <label class="home-weather"><span>时区</span><select data-time-zone data-i18n-skip></select></label>
+        <small>切换时区不会重置每日奖励。<br>下次刷新 <b data-reward-reset></b></small>
+      </div>
+      ${this.weatherSelect()}
       <div class="home-weather" role="group" aria-label="家园时刻">家园时刻
-        <label><select data-clock="hour" aria-label="小时">${options(24,Math.floor(display/60))}</select> 时</label>
-        <label><select data-clock="minute" aria-label="分钟">${options(60,display%60)}</select> 分</label></div>
-      <span data-clock-mode>${minute===null?'正在跟随北京时间':'已固定家园时刻'}</span>
-      <button class="btn" data-act="sync-clock">跟随北京时间</button>
+        <select data-clock="hour" aria-label="小时">${options(24,Math.floor(display/60))}</select> :
+        <select data-clock="minute" aria-label="分钟">${options(60,display%60)}</select></div>
+      <span data-clock-mode>${minute===null?'正在跟随所选时区':'已固定家园时刻'}</span>
+      <button class="btn" data-act="sync-clock" ${minute===null?'disabled':''}>恢复时间同步</button>
       <button class="btn primary" data-act="resume">继续游玩</button></div></section></div>`);
+    this.fillTimeZones();
   }
   pause(quality: QualitySetting, preset = '') {
     this.panel(`<div class="overlay"><div class="pause card grain"><i class="wc-tape t-tl" aria-hidden="true"></i><h2>暂停一下</h2><p data-sky-status>${this.skyStatus}</p><div class="stack">
@@ -417,45 +564,49 @@ export class GameUI {
       <button class="btn" data-act="respawn">${handIcon('compass', {size: 17})}回到广场</button>
       <div class="row" style="margin:4px 0">画质 <select data-quality class="wc-select">${(['auto', 'low', 'medium', 'high', 'ultra'] as QualitySetting[]).map(q => `<option value="${q}" ${quality === q ? 'selected' : ''}>${PRESET_NAMES[q]}</option>`).join('')}</select>${preset ? `<small style="margin-left:8px;color:var(--ink-3)">当前 ${preset}</small>` : ''}</div>
       <div class="row" style="margin:2px 0">${languageField()}</div>
-      <div class="row" style="margin:2px 0;flex-wrap:wrap">${this.styleSelect()}${this.weatherSelect()}</div>
+      <div class="row" style="margin:2px 0;flex-wrap:wrap">${this.styleSelect()}${this.skinSelect()}${this.weatherSelect()}</div>
       ${this.audioSettings()}
       <button class="btn ghost small" data-act="title">返回标题</button></div></div></div>`);
   }
   savePanel(s: SaveManagerSummary) {
+    const local=steamBuild?profile().device:null;
     const kb = (s.bytes / 1024).toFixed(1);
     const maxMb = (s.quotaBytes / (1024 * 1024)).toFixed(0);
     const pct = Math.min(100, Math.round(s.usageRatio * 100));
-    const updated = new Date(s.updatedAt).toLocaleString('zh-CN');
+    const updated = new Date(s.updatedAt).toLocaleString(locale());
     const alerts = [
-      s.recoveredFromBackup ? `<div class="save-alert warn">${handIcon('warn', {size: 16})} 检测到主存档曾异常中断，已自动从上次备份恢复。</div>` : '',
-      s.quotaWarn ? `<div class="save-alert warn">${handIcon('warn', {size: 16})} 本地存储占用已达 ${pct}%（${kb} KB），建议立即导出 JSON 备份。</div>` : '',
+      s.recoveredFromBackup ? `<div class="save-alert warn">${handIcon('warn', {size: 16})} ${tx(saveCopy.recovered)}</div>` : '',
+      s.quotaWarn ? `<div class="save-alert warn">${handIcon('warn', {size: 16})} ${steamBuild ? tx(saveCopy.quota) : tx(saveCopy.webQuota,{pct,kb})}</div>` : '',
       s.lastError ? `<div class="save-alert err">${handIcon('close', {size: 15})} ${esc(s.lastError)}</div>` : '',
     ].filter(Boolean).join('');
-    this.panel(`<div class="overlay"><section class="pause save-modal card grain">
+    this.panel(`<div class="overlay"><section class="pause save-modal card grain"${steamBuild?' style="overflow-x:hidden;overflow-wrap:anywhere"':''}>
       <i class="wc-tape t-tl" aria-hidden="true"></i><i class="wc-tape t-br t-ochre" aria-hidden="true"></i>
-      <button type="button" class="close" data-act="close" aria-label="关闭存档管理">✕</button>
+      <button type="button" class="close" data-act="close" aria-label="${tx(saveCopy.close)}">✕</button>
       <h2>${handIcon('save', {size: 26})} 存档管理与备份</h2>
-      <p>存档版本 v${s.version} · 上次保存 ${esc(updated)}</p>
+      <p>${tx(saveCopy.stamp,{v:s.version,time:esc(updated)})}</p>
       ${alerts}
+      <button type="button" class="btn" data-act="island-library">⇄ ${onCreativeIsland?tx(L('创造岛','Creative Island')):tx(L('养成岛','Garden Island'))} · ${tx(L('切换岛屿与蓝图','Switch islands & plans'))}</button>
       <div class="save-summary-grid">
-        <div><small>贝壳余额 / 累计</small><b>${handIcon('shell', {size: 16})} ${s.coins} / ${s.earnedShells}</b></div>
-        <div><small>家园繁荣 / 满勤</small><b>Lv.${s.homeLevel} · ${s.checkInDays} 天</b></div>
-        <div><small>历史通关</small><b>${s.completedCount} 关</b></div>
-        <div><small>全图鉴进度</small><b>${s.codexFound} / ${s.codexTotal}</b></div>
-        <div><small>建造与扩地</small><b>${s.placedCount} 件 · ${s.voxelCount} 积木 · ${s.expansionCount} 地</b></div>
-        <div><small>存储空间占用</small><b>${kb} KB / ${maxMb} MB (${pct}%)</b></div>
+        <div><small>${tx(saveCopy.shells)}</small><b>${handIcon('shell', {size: 16})} ${s.coins} / ${s.earnedShells}</b></div>
+        <div><small>${tx(saveCopy.home)}</small><b>Lv.${s.homeLevel} · ${tx(saveCopy.days,{n:s.checkInDays})}</b></div>
+        <div><small>${tx(saveCopy.history)}</small><b>${tx(saveCopy.cleared,{n:s.completedCount})}</b></div>
+        <div><small>${tx(saveCopy.codex)}</small><b>${s.codexFound} / ${s.codexTotal}</b></div>
+        <div><small>${tx(saveCopy.build)}</small><b>${tx(saveCopy.objects,{p:s.placedCount,v:s.voxelCount,e:s.expansionCount})}</b></div>
+        <div><small>${tx(saveCopy.size)}</small><b>${kb} KB / ${maxMb} MB (${pct}%)</b></div>
       </div>
       <div class="bar-track" style="margin:8px 0 12px"><i style="width:${Math.max(2, pct)}%"></i></div>
       <div class="stack">
-        <button type="button" class="btn primary" data-act="save-export">${handIcon('download', {size: 17})} 导出存档备份（.json）</button>
-        <button type="button" class="btn" data-act="save-import-pick">${handIcon('upload', {size: 17})} 导入存档文件恢复</button>
-        <input type="file" accept=".json,application/json" data-save-file hidden>
-        <button type="button" class="btn" data-act="save-restore-backup" ${s.hasBackup ? '' : 'disabled'}>${handIcon('rewind', {size: 17})} 回滚至上次自动备份${s.hasBackup ? '' : '（暂无）'}</button>
-        <button type="button" class="btn ghost small" data-act="save-reset-arm">${handIcon('trash', {size: 15})} 清空并重置存档</button>
+        ${steamBuild ? '<p>'+tx(saveCopy.sync)+'</p>' : `
+        <button type="button" class="btn primary" data-act="save-export">${handIcon('download', {size: 17})} ${tx(saveCopy.jsonExport)}</button>
+        <button type="button" class="btn" data-act="save-import-pick">${handIcon('upload', {size: 17})} ${tx(saveCopy.jsonImport)}</button>
+        <input type="file" accept=".json,application/json" data-save-file hidden>`}
+        <button type="button" class="btn" data-act="save-restore-backup" ${s.hasBackup ? '' : 'disabled'}>${handIcon('rewind', {size: 17})} ${tx(saveCopy.rollback)}${s.hasBackup ? '' : tx(saveCopy.none)}</button>
+        ${local?`<button type="button" class="btn" data-act="steam-restore-device">${tx(saveCopy.recover,{time:new Date(local.meta?.updatedAt??0).toLocaleString(),n:local.completed.length,m:local.life.home?.placed?.length??0})}</button>`:''}
+        <button type="button" class="btn ghost small" data-act="save-reset-arm">${handIcon('trash', {size: 15})} ${tx(saveCopy.reset)}</button>
         <div class="save-reset-box" data-save-reset-confirm hidden>
-          <p>确认清空当前全部进度吗？（重置前会将旧档留在自动备份中）</p>
+          <p>${tx(saveCopy.confirmReset)}</p>
           <div class="row">
-            <button type="button" class="btn small wax" data-act="save-reset-confirm">确认清空</button>
+            <button type="button" class="btn small wax" data-act="save-reset-confirm">${tx(saveCopy.yes)}</button>
             <button type="button" class="btn small" data-act="save-reset-cancel">取消</button>
           </div>
         </div>
@@ -533,7 +684,24 @@ export class GameUI {
       </section>
     </div></div>`);
   }
-  book(info: BookInfo) { this.info = info; this.bookState.selected = info.shownId; this.bookState.month = month(info.shownId); this.renderBook(); }
+  private awaitHistory(open:()=>void) {
+    if(historyReady())return false;
+    this.panel(`<div class="overlay"><section class="card door"><div class="door-body"><p role="status" data-history-load>正在翻开史书…</p><button type="button" class="btn" data-retry-history hidden>重试</button><button type="button" class="btn ghost" data-act="close">返回</button></div></section></div>`);
+    const status=this.$('[data-history-load]');
+    loadHistory(dailyModes).then(()=>{
+      if(status.isConnected)open();
+    },()=>{
+      if(!status.isConnected)return;
+      status.textContent=tx('史书载入失败，请重试。');
+      const retry=this.$('[data-retry-history]');
+      retry.hidden=false;retry.onclick=open;
+    });
+    return true;
+  }
+  book(info: BookInfo) {
+    if(this.awaitHistory(()=>this.book(info)))return;
+    this.info=info;this.bookState.selected=info.shownId;this.bookState.month=month(info.shownId);this.renderBook();
+  }
   private renderBook() {
     const info = this.info!, st = this.bookState;
     const bookSwatches = ['teal', 'ochre', 'terra'];
@@ -567,8 +735,8 @@ export class GameUI {
         }).join('')}
         <div class="souvenirs">${all.map(c => { const got = info.souvenirs.includes(c.id); return `<div class="souvenir ${got ? 'got' : ''}"><div class="seal">${got ? handIcon('seal', {size: 24}) : '?'}</div><b>${got ? esc(c.souvenir) : '尚未获得'}</b><small>${dayLabel(c.day)} · ${c.year}</small></div>`; }).join('')}</div></div>`;
     } else {
-      const rows: [string, string][] = [['动作栏','圆形图标下的键帽标明按键，鼠标图中填实的一侧是要按的键。悬停可读招式名。入水后点小地图下方的水域名选择航向，C 下潜，空格上浮。'],['<span class="key">F1</span>', '随时打开 / 关闭帮助与主要玩法教程（含完整按键速查）'], ['<span class="key">F2</span>', '展开 / 收起右上角快捷菜单（建造 / 天气时间 / 史书 / 手账 / 暂停）'], ['<span class="key">F3</span>', '隐藏 / 恢复全部界面，进入纯净沉浸玩法'], ['<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>', '移动；按住 <span class="key">Shift</span> 冲刺'], ['<span class="key">右键</span>', '家园探索向前冲刺突进一小段（自动防穿模、防掉地）'], ['<span class="key">空格</span>', '两段跳与空中开伞；风属性长按唤起上升气流并化伞飞起，松开滑翔，轻点收拢'], ['<span class="key">8</span>', '家园天气与时间'], ['朝墙走', '贴住墙面：推向墙往上爬，拉开往下滑，左右横移；爬到顶自动翻上去'], ['<span class="key">空格</span> / <span class="key">T</span>', '贴墙时：蹬墙跳 / 松手落下'], ['<span class="key">F</span>', '互动：翻开史书、进入时光门、种田、观察/投喂来访小动物'], ['<span class="key">V</span>', '开启 / 完成家园建造；「扩地」在全图选地，「选择编辑」修改已摆物件'], ['<span class="key">J</span>', '打开 / 合上史书'], ['<span class="key">B</span>', '图鉴、背包、栖地来客与家园成长手账'], ['公园门口', '凝露小厨：切火属性（2）用收成做料理；委托板：每天三个委托，交货换贝壳'], ['<span class="key">F</span>（地块 / 码头）', '种田：水属性浇水翻倍、火属性烧草催暖、风属性授粉变异、雷属性充能洒水泉；钓鱼：甩竿收线'], ['<span class="key">1</span>–<span class="key">6</span>', '切换风、火、水、雷、物、暗（同步切换滑翔伞造型与培育效果）'], ['<span class="key">G</span> + <span class="key">左键</span>', '过肩瞄准并炮弹发射分身（40m 射程，最多 5 团）'], ['<span class="key">X</span>', '按住收回分身（高空回程自动撑小伞）'], ['<span class="key">C</span>', '按住摊开身体，钻低矮缝隙'], ['<span class="key">左键</span>', '轻点四段连击，长按使用当前属性的野外能力'], ['<span class="key">滚轮</span>', '镜头远近'], ['<span class="key">T</span>', '卡住时回到出生点'], ['<span class="key">Esc</span>', '暂停']];
-      left = `<div class="page" style="grid-column:1/3"><h2>操作</h2><p class="sub">${desktopGame ? '移动鼠标即可转动镜头，按住 Alt 显示光标，松开继续转向。按 F11 切换全屏。' : '点击画面后移动鼠标转向，按住 Alt 显示光标，松开继续转向。也可按住中键拖动。'}家园里点右键可向前冲刺突进，10 月 21 日战斗中点右键闪避。</p><div class="controls-list">${rows.map(([k, v]) => `<span class="k">${k}</span><span>${v}</span>`).join('')}</div></div>`;
+      const rows: [string, string][] = [['动作栏','圆形图标下的键帽标明按键，鼠标图中填实的一侧是要按的键。悬停可读招式名。入水后点小地图下方的水域名选择航向，C 下潜，空格上浮。'],['<span class="key">F1</span>', '随时打开 / 关闭帮助与主要玩法教程（含完整按键速查）'], ['<span class="key">F2</span>', '展开 / 收起右上角快捷菜单（建造 / 天气时间 / 史书 / 手账 / 暂停）'], ['<span class="key">F3</span>', '隐藏 / 恢复全部界面，进入纯净沉浸玩法'], ['<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>', '移动；按住 <span class="key">Shift</span> 冲刺'], ['<span class="key">右键</span>', '家园探索向前冲刺突进一小段（自动防穿模、防掉地）'], ['<span class="key">空格</span>', '两段跳与空中开伞；风属性长按唤起上升气流并化伞飞起，松开滑翔，轻点收拢'], ['<span class="key">8</span>', '家园天气与时间'], ['朝墙走', '贴住墙面：推向墙往上爬，拉开往下滑，左右横移；爬到顶自动翻上去'], ['<span class="key">空格</span> / <span class="key">T</span>', '贴墙时：蹬墙跳 / 松手落下'], ['<span class="key">F</span>', '互动：翻开史书、进入时光门、种田、观察/投喂来访小动物'], ['<span class="key">V</span>', '开启 / 完成家园建造；「扩地」在全图选地，「选择编辑」修改已摆物件'], ['<span class="key">J</span>', '打开 / 合上史书'], ['<span class="key">B</span>', '图鉴、背包、栖地来客与家园成长手账'], ['公园门口', '凝露小厨：切火属性（2）用收成做料理；委托板：每天三个委托，交货换贝壳'], ['<span class="key">F</span>（地块 / 码头）', '种田：水属性浇水翻倍、火属性烧草催暖、风属性授粉变异、雷属性充能洒水泉；钓鱼：甩竿收线'], ['<span class="key">1</span>–<span class="key">6</span>', '切换风、火、水、雷、物、暗（同步切换滑翔伞造型与培育效果）'], ['<span class="key">G</span> + <span class="key">左键</span>', '过肩瞄准并炮弹发射分身（40m 射程，最多 5 团）'], ['<span class="key">X</span>', '按住收回分身（高空回程自动撑小伞）'], ['<span class="key">C</span>', '按住摊开身体，钻低矮缝隙'], ['<span class="key">左键</span>', '轻点四段连击，长按使用当前属性的野外能力'], ['<span class="key">滚轮</span>', '镜头远近'], ['<span class="key">T</span>', '卡住时按住 1.2 秒回码头'], ['<span class="key">Esc</span>', '暂停']];
+      left = `<div class="page" style="grid-column:1/3"><h2>操作</h2><p class="sub">${desktopGame ? '移动鼠标转向，轻按 Alt 切换光标，也可按住 Alt 临时点击。按 F11 切换全屏。' : '点击画面后移动鼠标转向，轻按 Alt 切换光标，也可按住 Alt 临时点击。可按住中键拖动。'}家园里点右键可向前冲刺突进，10 月 21 日战斗中点右键闪避。</p><div class="controls-list">${rows.map(([k, v]) => `<span class="k">${k}</span><span>${v}</span>`).join('')}</div></div>`;
     }
     this.panel(`<div class="overlay"><div class="book grain"><i class="wc-tape t-tl" aria-hidden="true"></i><i class="wc-tape t-br" aria-hidden="true"></i>${tabs}${left}${right}</div></div>`);
   }
@@ -579,6 +747,7 @@ export class GameUI {
     return departures.length === 1 ? departures[0] : null;
   }
   gate(g:Gate, slot:number, completed:string[]){
+    if(g.type==='mode'&&this.awaitHistory(()=>this.gate(g,slot,completed)))return;
     if(g.type==='story'&&g.stories.length===1&&!g.archive.length){this.door(g.stories[0],slot,completed.includes(g.stories[0].id));return;}
     if(g.type==='story'&&!g.stories.length&&g.archive.length===1){
       const only=g.archive[0];this.gate({type:'mode',kind:only.kind,day:only.day,challenge:only},slot,completed);return;

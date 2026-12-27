@@ -1,5 +1,51 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#eaf5f0"><title>史莱姆寓言 · 凝露港</title><link rel="stylesheet" href="/src/ui/journal.css"></head>
-<body><script type="module" src="/src/main.ts"></script></body>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#eaf5f0"><title>史莱姆寓言 · 凝露港</title><link rel="stylesheet" href="/src/ui/journal.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2378d5be' stroke='%23245555' d='M2 21C2 11 9 4 16 4S30 11 30 21Q30 28 16 28T2 21Z'/%3E%3Ccircle cx='11' cy='16' r='2'/%3E%3Ccircle cx='21' cy='16' r='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/ui/entry-loading.css">
+</head>
+<body>
+<div id="sf-entry" data-i18n-skip>
+  <picture aria-hidden="true">
+    <source media="(max-aspect-ratio: 4/5)" srcset="/assets/entry/portrait.webp">
+    <img src="/assets/entry/wide.webp" alt="" fetchpriority="high">
+  </picture>
+  <div class="entry-light" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <b></b><b></b><b></b><b></b>
+  </div>
+  <header>
+    <h1><span lang="zh-CN">史莱姆寓言</span><span lang="en">Slime Fable</span>
+      <img src="/assets/entry/title.webp" alt="" fetchpriority="high">
+    </h1>
+    <strong><span lang="zh-CN">凝露港</span><span lang="en">Dew Harbor</span></strong>
+  </header>
+  <section>
+    <progress max="4" value="1" aria-labelledby="entry-status"></progress>
+    <div class="entry-route" aria-hidden="true">
+      <div><svg viewBox="0 0 48 32" fill="none" stroke="#845322" stroke-width="1.5" stroke-linejoin="round">
+        <path fill="#ffd37b" d="M3 9 24 2 45 9 35 26 13 26Z"/>
+        <path fill="#fff9df" d="M3 9 35 26H13Z"/>
+        <path fill="#fff9df" d="M45 9 13 26H35Z"/>
+        <path stroke="#fff6cc" stroke-linecap="round" d="M5 29Q10 27 15 29T25 29T35 29T44 29"/>
+      </svg></div>
+    </div>
+    <div id="entry-status" role="status"><span lang="zh-CN">正在前往凝露港…</span><span lang="en">Sailing to Dew Harbor…</span></div>
+    <button hidden type="button"><span lang="zh-CN">重新载入</span><span lang="en">Reload</span></button>
+  </section>
+</div>
+<script>
+  performance.mark('sf-entry');
+  try{if((localStorage.getItem('slimefable.locale.v1')||navigator.language).startsWith('en'))document.documentElement.lang='en'}catch{}
+  {
+    const art=document.querySelector('#sf-entry h1 img');
+    const showTitle=()=>art.parentElement.classList.add('illustrated');
+    if(art.naturalWidth)showTitle();
+    else art.addEventListener('load',showTitle,{once:true});
+  }
+  document.querySelector('#sf-entry button').onclick=()=>location.reload();
+  setTimeout(()=>{const retry=document.querySelector('#sf-entry button');if(retry)retry.hidden=false},20000);
+</script>
+<script type="module" src="/src/main.ts"></script>
+</body>
 </html>

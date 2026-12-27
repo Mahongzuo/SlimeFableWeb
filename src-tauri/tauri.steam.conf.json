@@ -1,0 +1,10 @@
+{
+  "identifier": "com.slimefable.game.steam",
+  "build": {
+    "frontendDist": "../.cache/steam/web"
+  },
+  "bundle": {
+    "active": false,
+    "resources": {}
+  }
+}

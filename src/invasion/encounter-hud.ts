@@ -58,9 +58,10 @@ export class EncounterHud {
    meter(this.boss,boss.t.health,boss.t.maxHealth);
    this.boss.classList.toggle('rage',boss.rage&&!down);
    const balance=this.boss.querySelector<HTMLElement>('.wi-balance')!;
-   balance.style.setProperty('--stagger',String(bal.exposed?bal.exposed/1.2:bal.value/100));
+   balance.style.setProperty('--stagger',String(bal.exposed?bal.exposed/bal.exposedDuration:bal.value/100));
+   const shieldPct=boss.shieldHp>0&&boss.maxShieldHp>0?Math.ceil(100*boss.shieldHp/boss.maxShieldHp):0;
    text(foot.children[0],l('击败 ','Defeated ')+pack.units.filter(u=>!u.t.health).length+' / 3'+
-     (down?'':boss.shield>0?l('　护盾','　Shield'):bal.exposed?l('　失衡','　Staggered'):bal.protectedFor?l('　稳固','　Stable'):l('　失衡 ','　Stagger ')+bal.value+'%'));
+     (down?'':shieldPct>0?l('　护盾 ','　Shield ')+shieldPct+'%':bal.exposed?l('　失衡 ×1.5','　Stagger ×1.5'):bal.protectedFor?l('　稳固','　Stable'):l('　失衡 ','　Stagger ')+bal.value+'%'));
    text(foot.children[1],away?l('返回战场','Return to battle'):boss.spell?moveName(pack.a.boss,boss.id,boss.spell.k):'');
    const el=c.element,id=el+c.form,swap=id!==this.previousID;
    const form=el>=0?l(['水','风','火','雷','暗','物理'][el],['Water','Wind','Fire','Volt','Dark','Stone'][el]):'';

@@ -179,10 +179,10 @@ test('Phase 3: Wild rare animal encounters unlock ranch adoption, earned shells 
   assert.equal(tame.firstDiscovery, true);
   assert.equal(life.bag['prod-star-fur'], 1);
 
-  // The old balance opens the second slot. A pen provides housing.
+  // The old balance opens 2 base slots, and the fenced pen adds +3 real capacity.
   const pens = [{id: 'pen-1', center: [20, 60] as [number, number], y: 0, area: 25, capacityBonus: 3}];
   const cap = ranchCapacity(life, pens);
-  assert.equal(cap.total, 2);
+  assert.equal(cap.total, 5);
 
   const adopt = adoptRanchAnimal(life, 'ranch-snow-fox', '小雪团', pens);
   assert.equal(adopt.ok, true);

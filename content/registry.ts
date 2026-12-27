@@ -1,3 +1,9 @@
+import {exhibits as marchChapters} from './march-stages';
+import {februaryFields} from './february-field';
+import {mayGates,mayVerb} from './may-six';
+import {julyPage} from './july-book';
+import {fields} from './january-field';
+import {newyearChapters} from './chronicle-newyear';
 import {DayMeta} from './types';
 import {jan01Day} from './jan01-chapters';
 import {day0815} from './days/0815';
@@ -51,4 +57,20 @@ for (const id of gate1Preferred) {
   const others = day.chapters.filter(ch => ch.id !== id);
   const web = others.filter(ch => ch.status === 'web'), rest = others.filter(ch => ch.status !== 'web');
   days[dayKey] = {...day, theme: preferred.quest, chapters: [preferred, ...web, ...rest]};
+}
+
+for(const day of Object.values(days))if(/^0[125]/.test(day.day))for(const chapter of day.chapters){
+ const may=mayGates[chapter.id];if(may)chapter.steps=may.actions.map(a=>mayVerb(may,a)[0]);
+ const field=(februaryFields[chapter.id]??fields[chapter.id]),desk=newyearChapters[chapter.id];
+ if(field)chapter.steps=field.steps.map(step=>step[1]);
+ if(desk)chapter.steps=[...desk.tasks.map(t=>t[0]),desk.last];
+}
+
+for(const day of Object.values(days))if(day.day.startsWith('03'))for(const chapter of day.chapters){
+ const page=marchChapters[chapter.id];if(page)chapter.steps=page.steps.map(s=>s[1]);
+}
+
+for(const day of Object.values(days))if(day.day.startsWith('07'))for(const chapter of day.chapters){
+  const page=julyPage(chapter.id);
+  if(page)chapter.steps=page.steps.map(step=>step[0]);
 }

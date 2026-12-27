@@ -151,8 +151,8 @@ add('home','trees','树荫下的新家','A house in the shade',[
 add('lake','fish','柳岸第一条鱼','My first catch',[
  ['cast','在柳岸钓台互动，选落点后按 F 或点击水面抛竿。','Interact on Willow Pier. Pick a spot and cast with F or tap the water.','fish-harbor-pier','interact'],
  ['hook','等浮漂下沉，再按 F 或提竿。','Wait for the float to dip, then press F or Strike.','fish-harbor-pier'],
- ['fish','按住收线，张力过高就松开，直到收鱼。','Hold to reel. Ease off at high tension until you land it.','fish-harbor-pier']
-],'鱼冲刺时松开，A、D 或左右按钮反向压竿。逃脱后重新抛竿。','Release during a rush. Counter with A/D or the side buttons. Cast again if it escapes.','cook','boat','pond');
+ ['fish','看浮漂提示按住或松手，外圈满就上鱼。竖条模式用绿条罩鱼。','Follow Hold and Release until the ring fills. In Vertical Bar, cover the fish.','fish-harbor-pier']
+],'按住让浮漂旁的绿条上升，松开下落。轻松模式下张力到 70% 松手，35% 再按，反向压竿。逃脱后重新抛竿。','Hold to raise the green bar. Release to lower it. In relaxed mode release at 70%, reel at 35% and lean against the fish. Cast again if it escapes.','cook','boat','pond');
 add('lake','pond','从鱼塘到远海','From pond to ocean',[
  ['pond','在家园鱼塘放入鱼苗。','Stock a pond in your garden.'],
  ['seafish','从柳岸启航，按 R 或船钓，收获海鱼。','Depart Willow Pier. Choose R or Fish and land a sea fish.','harbor-dock']

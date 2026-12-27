@@ -10,6 +10,8 @@ import {signpost} from '../zones/kit';
 import {inland} from '../world/map';
 import {valleyWater} from '../zones/lake-water';
 import shapes from './sports-collision.json';
+import {courtContact,isPoolRamp} from './sports-contact';
+import {paintSideline} from './sports-mural';
 import {meadowGroundMaterial,sampleInlandGrassColor} from '../world/terrain-mesh';
 import {sportsTrailWear} from './sports-trails';
 import {plantSportsLandscape} from './sports-landscape';
@@ -66,18 +68,18 @@ export class SportsPark {
       const sign=signpost(signs,gate[0],gate[2],sport==='football'?-Math.PI/2:0,sportsNames[sport]);
       ctx.scene.add(sign);
       this.spots.push({id:'sports-'+sport,position:gate,radius:4,prompt:()=>({title:sportsNames[sport]+' · 邀请比赛',sub:'F 挑选队友和对手'}),act:()=>enter(court)});
-      for(const row of shapes[sport]){
+      this.boxes.push(...courtContact(court));
+      if(sport==='swim')for(const row of shapes.swim){
         const [group,...coords]=row,[a,b,c,e,f,g]=coords.map(Number);
         if(group==='WaterVolume'){
           this.fluids.push({min:[x+a,z+c],max:[x+e,z+g],level:y+f,sink:.16});continue;
         }
         // The source includes a sloping convex hull in the recessed pool stairs.
-        if(sport==='swim'&&group==='Basin'&&e-a>2.5&&e-a<2.8&&g-c>2.9&&f-b>1.5){
+        if(isPoolRamp(String(group),e-a,g-c,f-b)){
           this.surfaces.push({min:[x+a,z+c],max:[x+e,z+g],height:y,slope:[0,-1.6/(g-c)]});continue;
         }
-        this.boxes.push({name:'sport-'+sport+'-'+group,min:[x+a,y+b,z+c],max:[x+e,y+f,z+g],camera:f>.9});
       }
-      loads.push(loader.loadAsync('/models/sports/'+sport+'.glb').then(({scene})=>{
+      loads.push(loader.loadAsync('/models/sports/'+sport+'.glb').then(async ({scene})=>{
         scene.name='sport-'+sport;scene.position.set(x,y,z);
         scene.traverse(o=>{
           if(!(o instanceof T.Mesh))return;
@@ -99,6 +101,7 @@ export class SportsPark {
             geo.setIndex(kept);
           }
         });
+        if(sport==='basketball')await paintSideline(scene,ctx.renderer.capabilities.getMaxAnisotropy());
         ctx.scene.add(scene);
       }));
     }

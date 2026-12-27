@@ -10,23 +10,28 @@ port = parser.parse_args().port
 out = Path(__file__).resolve().parents[1] / "qa/evidence"
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="chrome", headless=True, args=["--enable-unsafe-swiftshader"])
-    page = browser.new_page(viewport={"width":1100,"height":730}, timezone_id="America/Los_Angeles")
+    page = browser.new_page(viewport={"width":1100,"height":730}, locale="zh-CN", timezone_id="America/Los_Angeles")
     page.add_init_script("""Element.prototype.requestPointerLock=()=>Promise.resolve();
-      window.testBeijingClock=Date.parse('2026-11-30T23:59:59+08:00');Date.now=()=>window.testBeijingClock;""")
+      localStorage.setItem('slimefable.timezone.v1','Asia/Shanghai');window.testBeijingClock=Date.parse('2026-11-30T23:59:59+08:00');Date.now=()=>window.testBeijingClock;""")
     errors=[]
     page.on("pageerror",lambda e: errors.append(str(e)))
     page.on("console",lambda m: errors.append(m.text) if m.type=="error" and "favicon" not in m.text and "404" not in m.text else None)
     page.goto(f"http://127.0.0.1:{port}/?date=1015")
-    page.wait_for_function("window.__slime?.ready && window.__game?.state==='title'", timeout=90000)
-    assert page.locator('[data-sky-status]').inner_text().startswith('北京时间 11-30 · 秋季')
+    def title():
+        page.wait_for_function("window.__slime?.ready && window.__game?.state==='play' && !document.querySelector('#sf-entry')", timeout=90000)
+        decline=page.locator('[data-entry-later]')
+        if decline.is_visible(): decline.click()
+        page.evaluate('__game.toTitle()')
+    title()
+    assert page.locator('[data-sky-status]').inner_text().startswith('UTC+08:00 · 11-30 · 秋季')
     page.evaluate("window.testBeijingClock+=1100")
     page.wait_for_function("document.querySelector('[data-sky-status]').textContent.includes('12-01 · 冬季')")
     page.locator('[data-weather]').select_option('snow')
     page.reload()
-    page.wait_for_function("window.__slime?.ready && window.__game?.state==='title'", timeout=90000)
+    title()
     assert page.locator('[data-weather]').input_value()=='snow'
     page.locator('[data-act=start]').click()
-    page.locator('[data-act=pause]').click()
+    page.keyboard.press('Escape')
     assert page.locator('[data-weather]').input_value()=='snow'
     page.locator('[data-weather]').select_option('rain')
     assert page.evaluate("__app.director.mode")=='rain'

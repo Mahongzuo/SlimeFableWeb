@@ -1,3 +1,4 @@
+import {elementShortcut} from '../slime/elements';
 import type {Box, Vec} from '../slime/types';
 import type {FluidVolume, GroundSurface, WorldDefinition} from '../slime/world';
 import type {FolioRite, FolioSpec} from '../../content/levels/types';
@@ -20,10 +21,10 @@ export const FOLIO = {
 export const RITE_ELEMENT: Record<FolioRite, number> = {moon: 0, wind: 1, lamp: 2, arc: 3};
 export const RITE_NAME: Record<FolioRite, string> = {lamp: '点灯', arc: '接弧', wind: '转风', moon: '映月'};
 export const RITE_HINT: Record<FolioRite, string> = {
-  lamp: '切到火属性（按 3），在光环与金环重合时按 F 点亮灯笼。',
-  arc: '切到雷属性（按 4），在光环与金环重合时按 F 接通光弧。',
-  wind: '切到风属性（按 2），在光环与金环重合时按 F 吹转叶轮。',
-  moon: '切到水属性（按 1），在光环与金环重合时按 F 让月池涨潮。',
+  lamp: `切到火属性（按 ${elementShortcut(RITE_ELEMENT.lamp)}），在光环与金环重合时按 F 点亮灯笼。`,
+  arc: `切到雷属性（按 ${elementShortcut(RITE_ELEMENT.arc)}），在光环与金环重合时按 F 接通光弧。`,
+  wind: `切到风属性（按 ${elementShortcut(RITE_ELEMENT.wind)}），在光环与金环重合时按 F 吹转叶轮。`,
+  moon: `切到水属性（按 ${elementShortcut(RITE_ELEMENT.moon)}），在光环与金环重合时按 F 让月池涨潮。`,
 };
 const box = (name: string, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): Box => ({name, min: [x0, y0, z0], max: [x1, y1, z1], camera: y1 - y0 > 1});
 export function folioBoxes(): Box[] {

@@ -40,7 +40,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.nmg.gov.cn/",
     "layout": "乌兰浩特会址→左草原牧道／右敖包高台→团结灯塔",
     "goal": "点亮草原牧道与高台四处迎庆灯标，奏响马头琴欢歌",
-    "choice": "登上右侧草原高台视野辽阔享加力，低侧牧道便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "草原马头琴纹章",
     "memory": "碧草连天、琴声悠扬，辽阔北疆迎来团结繁荣的崭新春天。"
   },
@@ -54,7 +54,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.britannica.com/topic/Great-Exhibition-of-1851",
     "layout": "水晶拱门→齿轮热身→铸铁低廊／玻璃高桥→万国喷泉台",
     "goal": "穿行铁骨玻璃构筑的晶莹长廊，点亮世界首届博览会的万国展灯",
-    "choice": "低位摊开稳住蒸汽展机，或登玻璃天桥跃击调正采光，照亮水晶喷泉。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "水晶宫铸铁玻璃签",
     "memory": "三十万块玻璃在五月日光下熠熠生辉，人类首次在透明殿堂共享创意与工艺。"
   },
@@ -96,7 +96,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "西昌发射坪→左东经轨弧／右亚非覆盖台→地球站总控",
     "goal": "点亮四处跨洲通信波束标，让中星十一号清澈电波覆盖三大洲",
-    "choice": "青环留守分身固定赤道波束指向，快捷点亮跨洲通信地面站。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "中星十一号跨洲签",
     "memory": "一颗中国研制的商业通信卫星架起横跨三大洲的空中信息桥梁。"
   },
@@ -110,7 +110,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.britannica.com/technology/Comet-British-aircraft",
     "layout": "希思罗跑道→增压热身→云端直冲／气流稳翼→航线灯塔",
     "goal": "爬升至平稳的万米平流层之上，体验喷气民航前所未有的安静疾飞",
-    "choice": "内线疾冲突破低空云团，或外侧稳翼滑入平流层顺风带，准点降落终点。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "彗星号首航登机牌",
     "memory": "告别活塞螺旋桨的剧烈震动，喷气式客机让洲际旅途缩短了一半光阴。"
   },
@@ -152,7 +152,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://olympics.com/en/olympic-games/beijing-2008",
     "layout": "渔人码头→左大三巴石阶／右西湾湖高廊→金莲花台",
     "goal": "点亮濠江四处地标圣火接力标，共享澳门站欢腾盛景",
-    "choice": "跨半场斜线投射点亮大三巴与西湾湖两翼接力标，传递速度倍增。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "澳门站金莲花圣火章",
     "memory": "中西合璧的石阶前欢呼如海，祥云圣火映红莲花宝地的晴朗天空。"
   },
@@ -166,7 +166,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.southbankcentre.co.uk/about-us/history",
     "layout": "南岸长廊→序曲热身→音乐厅低廊／星塔观景台→发现穹顶",
     "goal": "漫步充满未来感的南岸现代艺术展区，奏响战后重生的明快乐章",
-    "choice": "低位摊开稳住管弦合鸣，或登星塔跃击点亮几何霓虹，照亮泰晤士河夜空。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "南岸发现穹顶徽",
     "memory": "简洁明朗的现代设计与欢快交响驱散了昔日阴霾，伦敦南岸自此化为艺术热土。"
   },
@@ -208,7 +208,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.gov.cn/",
     "layout": "龟山桥头→左铁路下层／右公路上层→蛇山桥堡",
     "goal": "点亮龟蛇两山之间四处钢桁梁铆接标，见证万里长江第一桥精准合龙",
-    "choice": "登上右侧上层公路桥面俯射加力，下层铁路桁道便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "武汉长江大桥铆钉章",
     "memory": "滚滚东逝的长江第一次被钢铁巨龙稳稳跨过，京广铁路全线南北贯通。"
   },
@@ -222,7 +222,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.unicef.org/goodwill-ambassadors/audrey-hepburn",
     "layout": "西班牙石阶→骑行热身→广场风步／花篮稳盾→喷泉许愿台",
     "goal": "穿过明媚的罗马老城广场与鲜花市集，把善意与优雅传递给沿途孩童",
-    "choice": "风步轻快绕过喧嚣街角，或稳守花篮节拍，在阳光空隙定格永恒微笑。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "罗马广场鲜花签",
     "memory": "银幕上灵动如精灵，暮年奔走四方守护儿童，真善美令她跨越时代永葆光华。"
   },
@@ -264,7 +264,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "太原工位→左宽幅主星／右七颗高分伴星→遥感星群网",
     "goal": "同步校准宽幅主星与七颗高分伴星四处姿态标，点亮商业遥感星群",
-    "choice": "跨半场斜线投射点亮左右卫星阵列，加快八星同步部署。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "吉林一号八星徽",
     "memory": "八颗光学遥感卫星如繁星洒向轨道，将神州春色与农林脉动实时传回地面。"
   },
@@ -278,7 +278,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.carnegiehall.org/About/History",
     "layout": "红砖门厅→校音热身→池座弦乐／包厢铜管→金色指挥台",
     "goal": "在声学近乎完美的古典音乐大厅里接住交响节拍，迎候开幕之夜满堂喝彩",
-    "choice": "下层摊开稳住弦乐弓法，或登高层包厢跃击应和定音鼓，奏响辉煌终音。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "卡内基首夜节目单",
     "memory": "“怎样去卡内基音乐厅？练习，练习，再练习。”百年名厅至今余韵流芳。"
   },
@@ -320,7 +320,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "山谷工位→左三星组网道／右天启物联网台→测控中心",
     "goal": "点亮三颗主星与天启物联网星四处交会标，织密天基感知网",
-    "choice": "青环留守分身固定星群相位，按序点亮四颗卫星在轨信标。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "天启四星组网章",
     "memory": "四颗卫星在晴朗星海默契列阵，为电磁探测与全球物联网添上明亮节点。"
   },
@@ -334,7 +334,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.postalmuseum.org/collections/highlights/penny-black/",
     "layout": "伦敦邮局→剪纸热身→快马传信／邮袋稳守→盖戳发信台",
     "goal": "把贴着黑便士邮票的信件准时送达驿站邮筒，亲手落下第一道红色邮戳",
-    "choice": "风步灵巧穿过伦敦街巷，或稳守邮袋避开拥挤马车，顺利加盖首日邮戳。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "黑便士首日封签",
     "memory": "一便士就能寄遍全国，小小方寸邮票开启了现代邮政与集邮文化的百年风尚。"
   },
@@ -376,7 +376,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "太原新工位→左自适应轨控／右高台遥测→四星入轨屏",
     "goal": "点亮新箭型首飞四处检标，见证“长征家族”又添灵活高效新成员",
-    "choice": "登上右侧高台眺望液氧煤油尾焰享加力，低侧通道便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "长六丙首飞拼车徽",
     "memory": "面向商业市场灵活拼车的长征六号丙首秀满分，中国航天运力谱系更加完备。"
   },
@@ -390,7 +390,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.britannica.com/topic/Symphony-No-9-in-D-Minor-Op-125",
     "layout": "金色乐池→定音热身→弦乐激流／合唱高台→欢乐颂总谱",
     "goal": "跟随乐队与合唱团澎湃的情感浪潮，奏响献给全人类的不朽《欢乐颂》",
-    "choice": "低位摊开稳控大提琴低鸣，或跃上合唱高台点燃终章强音，迎来五度起立欢呼。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "欢乐颂手稿乐谱签",
     "memory": "当女中音轻转贝多芬面朝沸腾的观众席，无声世界里涌起了最璀璨的掌声海洋。"
   },
@@ -432,7 +432,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "近月点窗口→左制动引擎／右环月测控台→月背待降轨",
     "goal": "校准四处近月制动点火标，稳稳抓住唯一一次“太空刹车”窗口",
-    "choice": "青环留守分身锁住近月点瞬时速度，分秒不差切入环月轨道。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "近月制动月宫签",
     "memory": "嫦娥六号在距月面数百公里处优雅踩下刹车，顺利被月球引力温柔拥入怀中。"
   },
@@ -446,7 +446,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.icrc.org/en/who-we-are/history",
     "layout": "日内瓦长廊→急救热身→快步送药／稳盾护伤→人道和平灯",
     "goal": "跨越风雨把洁净纱布与温暖汤水送到需要帮助的人手中，弘扬人道博爱",
-    "choice": "选快步穿行急递药箱，或稳守救护通道护佑平安，点亮人道主义暖灯。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "日内瓦人道暖灯徽",
     "memory": "无论何地何人，危难之中伸出的温暖援手汇聚成跨越国界的人道之光。"
   },
@@ -488,7 +488,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.miit.gov.cn/",
     "layout": "信通院实验室→左时分双工道／右智能天线台→全球标准厅",
     "goal": "点亮四处时分双工与智能天线校准标，见证中国通信标准走向世界",
-    "choice": "青环留守分身锁定动态时隙切换，精准完成国际标准全项测试。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "TD-SCDMA 标准章",
     "memory": "打破欧美长期技术垄断，中国通信人从此迈开从 3G 突破到 5G 领跑的铿锵步伐。"
   },
@@ -502,7 +502,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://european-union.europa.eu/principles-countries-history/symbols/europe-day_en",
     "layout": "时钟大厅→和解热身→互利风步／协约稳盾→十二星蓝旗",
     "goal": "跨越隔阂把煤钢合作与开放边境的倡议送达长桌，迎来长久和平",
-    "choice": "选风步串联两岸城镇，或稳盾护住合作文书，在明朗节拍中点亮和平星环。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "巴黎时钟厅和平章",
     "memory": "“世界和平需要与危机相称的创造性努力”，化干戈为合作的智慧历久弥新。"
   },
@@ -544,7 +544,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cmse.gov.cn/",
     "layout": "文昌海岸→左七吨货舱道／右椰林高塔→天宫后向港",
     "goal": "点亮四处扩容货舱与快速对接标，把新鲜水果与百余项科学载荷送上天宫",
-    "choice": "登上右侧椰林高塔俯射加力，低侧货舱道便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "天舟六号鲜果清单",
     "memory": "七十公斤鲜甜苹果香飘中国空间站，更强运力让太空家园补给从容丰盛。"
   },
@@ -558,7 +558,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.nps.gov/gosp/learn/historyculture/index.htm",
     "layout": "普罗蒙特里→枕木热身→西线钻山／东线铺轨→双车相对站",
     "goal": "铺妥最后一段月桂木枕木，亲手敲下金色道钉让东西两列蒸汽机车相会",
-    "choice": "内线疾驰紧跟铺轨节拍，或外侧稳步架设钢轨，迎候两列机车鸣笛致意。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "金色道钉纪念徽",
     "memory": "无数筑路工人含辛茹苦翻越雪山峻岭，一声清脆锤响把两大洋岸紧紧相连。"
   },
@@ -600,7 +600,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.yungang.org/",
     "layout": "武周山麓→左露天大佛道／右数字扫描高台→云冈数字馆",
     "goal": "点亮四处高精度激光测绘标，把千年风化的石窟飞天与莲花完整存入数字库",
-    "choice": "登上右侧扫描高台俯瞰洞窟群享加力，低侧石阶便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "云冈飞天数字拓片",
     "memory": "千年凿痕化作毫米级三维点云，北魏大佛的微笑在数字世界里穿越永恒。"
   },
@@ -614,7 +614,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.nobelprize.org/prizes/physics/1965/feynman/biographical/",
     "layout": "加州讲堂→鼓点热身→电子折线／光子波纹→黑板费曼图",
     "goal": "踩着轻快邦戈鼓节拍读懂电子与光子的奇妙互动，画出一幅优雅的费曼图",
-    "choice": "风步沿折线轨道快切，或稳守光子波纹空隙，在欢快节奏中解开量子谜题。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "黑板费曼图粉笔签",
     "memory": "“发现事物的乐趣”是他送给世界最好的礼物，高深物理也能像击鼓般鲜活迷人。"
   },
@@ -656,7 +656,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cas.cn/",
     "layout": "银河银盘→左射电联测道／右高台干涉阵→银心显影厅",
     "goal": "校准四处瞬息万变的射电脉冲靶，捕获仅距地球两万七千光年的银心黑洞",
-    "choice": "青环留守分身锁住绕黑洞高速奔流的发光气体，拍清银心甜甜圈光环。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "人马座 A* 银心环徽",
     "memory": "这一次我们望见了自家银河系的心脏，中外学者协同定格了壮丽的银心亮环。"
   },
@@ -670,7 +670,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.florence-nightingale.co.uk/",
     "layout": "洁净病房廊→提灯热身→通风清廊／数据玫瑰图→黎明暖窗",
     "goal": "手提暖灯巡查洁净病房、用“南丁格尔玫瑰图”推动卫生革新，迎接明朗晨光",
-    "choice": "低位摊开稳护药盘通风，或登高窗跃击拉开阳光百叶，驱散病房阴霾。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "提灯玫瑰图铜徽",
     "memory": "一盏微光不仅温暖了暗夜病床，她绘制的统计玫瑰图更以科学拯救了无数生命。"
   },
@@ -712,7 +712,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cas.cn/",
     "layout": "西昌探空台→左电离层通道／右磁层高台→空间科学厅",
     "goal": "点亮电离层与高空磁层四处瞬时探空标，收下万公里高空科学样本",
-    "choice": "登上右侧高台俯射跟踪高速探空箭享加力，低道便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "万公里探空数据签",
     "memory": "一次短短数十分钟的高空纵跃，为中国空间环境研究带回极其稀缺的一手实测。"
   },
@@ -726,7 +726,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.britannica.com/topic/Golden-Law",
     "layout": "里约广场→花雨热身→街角风步／石廊稳守→自由鲜花台",
     "goal": "穿过里约热内卢满城飘洒的鲜花长街，将宣告自由平等的金笔送达签署台",
-    "choice": "风步轻快穿越欢庆人群，或稳守金笔匣避开拥挤车马，敲响自由钟声。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "里约自由金羽签",
     "memory": "短短两句条文终结了西半球最后的合法奴隶制，漫天花雨映照尊严与自由。"
   },
@@ -768,7 +768,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "星间激光网→左激光链路道／右智算节点台→天基算力云",
     "goal": "点亮四处星间高速激光链路标，把云计算搬上五百公里浩瀚太空",
-    "choice": "青环留守分身锁住百吉比特星间激光，串联十二颗太空智算卫星。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "太空计算激光星徽",
     "memory": "不再苦等地面下传处理，十二颗卫星在太空直接协同思考，开启“天算”新纪元。"
   },
@@ -782,7 +782,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.nasa.gov/skylab/",
     "layout": "轨道车间→失重热身→舱外剪索／高架撑伞→太阳望远镜",
     "goal": "在轨道上妙手撑开金色隔热遮阳伞并解开卡滞太阳翼，重启太阳观测实验室",
-    "choice": "低位摊开剪断缠绕铝带，或登高架跃击撑开金色遮阳帆，令舱内清凉如常。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "天空实验室金伞徽",
     "memory": "太空现场维修创造了奇迹，三批宇航员在里面拍下十五万幅太阳耀斑珍贵影像。"
   },
@@ -824,7 +824,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "太原工位→左海色扫描道／右海岸高台→蔚蓝测绘厅",
     "goal": "点亮渤海、黄海、东海与南海四处首颗海洋卫星定标点",
-    "choice": "登上右侧海岸高台眺望蔚蓝海疆享加力，低道便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "海洋一号 A 浪花徽",
     "memory": "告别没有自主海洋卫星的历史，中国开始从太空深情守望万里蔚蓝海疆。"
   },
@@ -838,7 +838,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.britannica.com/science/Keplers-laws-of-planetary-motion",
     "layout": "星象书阁→椭圆热身→内轨疾转／外轨稳行→宇宙和谐钟",
     "goal": "读懂太阳系六颗行星的轨道韵律，拨响藏在宇宙深处的数学和谐钟",
-    "choice": "风步随近日点加速切换，或稳守远日点从容节拍，精准点亮第三定律公式。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "开普勒行星轨道铜盘",
     "memory": "“宇宙的和谐终于显现！”开普勒的三条定律为牛顿万有引力铺就了黄金阶梯。"
   },
@@ -880,7 +880,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.nra.gov.cn/",
     "layout": "库尔勒枢纽→左胡杨防风道／右天山观景台→喀什古站",
     "goal": "点亮四处戈壁防风沙标与站台信号灯，把钢铁丝带一路铺向瓜果飘香的喀什",
-    "choice": "跨半场斜线投射点亮南北两翼防风标，护送西延铺轨机畅通前行。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "南疆胡杨铁路签",
     "memory": "汽笛响彻昆仑山下与胡杨林畔，喀什古城与祖国各地从此紧紧相连。"
   },
@@ -894,7 +894,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.oscars.org/oscars/ceremonies/1929",
     "layout": "花房宴会厅→快门热身→默片胶片／红毯高台→金色小人座",
     "goal": "在温馨明快的初代电影人晚宴上接住聚光灯节拍，为影史佳作颁出小金人",
-    "choice": "下层摊开稳住默片胶盘，或登红毯高台跃击点亮镁光灯，赢得满座掌声。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "初代学院奖请柬签",
     "memory": "那时没有电视转播也没有漫长致辞，却开启了全球电影人追逐银幕光影的百年盛会。"
   },
@@ -936,7 +936,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.beidou.gov.cn/",
     "layout": "西昌二号台→左短报文信道／右星基增强台→全球导航台",
     "goal": "点亮短报文通信与星基增强四处检标，为全球北斗星座加装“双保险”",
-    "choice": "青环留守分身锁定高轨短报文信标，四项全球增强服务同步绿灯。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "北斗全球备份星徽",
     "memory": "哪怕深山远海无地面基站，北斗短报文依然能把一声平安准时传回家。"
   },
@@ -950,7 +950,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.itu.int/en/history/Pages/ITUsHistory.aspx",
     "layout": "巴黎电报厅→电键热身→长划快闪／短点接力→跨国总机台",
     "goal": "统一各国互不相通的电报编码，让一封电报无缝穿越万国边境直达远方",
-    "choice": "选内线长划疾冲或外侧短点接力，在清脆滴答节拍中联通世界电报网。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "巴黎国际电报铜键",
     "memory": "打破边境人工抄转的繁琐，全球通信标准化合作从此绵延一百六十载。"
   },
@@ -992,7 +992,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.ncha.gov.cn/",
     "layout": "紫禁红墙→左青铜玉器厅／右书画高廊→中华文博厅",
     "goal": "点亮四处跨地域一级博物馆展厅灯标，让沉睡千年的国宝走向寻常百姓",
-    "choice": "跨半场斜线投射点亮南北名馆展标，开启全民走进博物馆的文化热潮。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "国家一级博物馆通票",
     "memory": "越来越多年轻人把逛博物馆变成周末新风尚，五千年中华文明在展柜里鲜活微笑。"
   },
@@ -1006,7 +1006,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://icom.museum/en/our-actions/events/international-museum-day/",
     "layout": "古典门廊→恒湿热身→低柜护瓷／高窗调光→文明交汇厅",
     "goal": "调好展厅恒温恒湿与柔和灯光，迎接来自世界各地的文明瑰宝同厅对话",
-    "choice": "低位摊开稳住玻璃展柜，或登高架调柔天窗光线，守护万国文物光彩。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "国际博物馆日徽章",
     "memory": "一馆藏天地，一步越千年，博物馆让不同国度的人们读懂彼此的来路与梦想。"
   },
@@ -1048,7 +1048,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "酒泉测站→左海面风场／右浪高测高台→三星监测屏",
     "goal": "校准海面风场、海浪高度与台风路径四处测标，将全球海况监测缩短至六小时",
-    "choice": "青环留守分身锁住动态海浪高度靶，高效联通海洋二号三星网。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "海洋动力三星徽",
     "memory": "台风生成、海浪起伏尽在掌握，海洋二号三星网为远洋航运与沿海防台撑起晴雨伞。"
   },
@@ -1062,7 +1062,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.britannica.com/topic/Simplon-Tunnel",
     "layout": "雪山洞口→通风热身→电力机车冲刺／岩壁稳支→意瑞合拢门",
     "goal": "克服山腹高温温泉与坚硬花岗岩，驾驶早年电气化列车平稳穿越阿尔卑斯山心",
-    "choice": "内线电力疾冲直穿长隧，或外侧稳支通风降温，从瑞士雪谷驶入意大利阳光。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "辛普朗贯通铜章",
     "memory": "近二十公里双向精准掘进误差仅数厘米，人类以智慧与汗水在雪峰深处凿通友谊长廊。"
   },
@@ -1104,7 +1104,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "太原工位→左敏捷成像道／右四星等相台→数字城市屏",
     "goal": "点亮四颗北京三号 C 卫星敏捷侧摆定标点，实时绘出高清数字城市",
-    "choice": "跨半场斜线投射点亮四星等相轨道标，让城市变化一日尽览。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "北京三号 C 四星徽",
     "memory": "四颗高敏捷商业卫星手拉手均匀分布同一轨道，将城市更新与农林脉动清晰定格。"
   },
@@ -1118,7 +1118,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.bipm.org/en/metre-convention",
     "layout": "巴黎布勒特伊宫→天平热身→铂铱米尺／砝码稳衡→精准基准台",
     "goal": "在恒温密室内精准校对铂铱米原器与千克砝码，让全球科学与贸易同尺同衡",
-    "choice": "低位摊开微调天平游码，或登高架跃击校准激光刻线，定格分毫不差的国际基准。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "铂铱米尺刻线签",
     "memory": "“为了一切时代，为了一切人”，统一度量衡让世界各地的实验与商船拥有了共同语言。"
   },
@@ -1160,7 +1160,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "酒泉测站→左低倾角轨道／右无磁伸杆台→澳科大地面站",
     "goal": "校准四处高精度磁力仪伸杆标，绘出全球精度最高的地球磁场图",
-    "choice": "青环留守分身锁定长伸杆磁力仪姿态，精准点亮澳科一号双星信标。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "澳门科学一号磁力徽",
     "memory": "莲花徽记飞向蔚蓝星海，内地与澳门航天科研携手揭开地球磁场的深层奥秘。"
   },
@@ -1174,7 +1174,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://airandspace.si.edu/collection-objects/ryan-nyp-spirit-st-louis/nasm_A19280021000",
     "layout": "布尔歇跑道→云雾热身→潜望风步／油箱稳守→巴黎探照灯",
     "goal": "穿过北大西洋浓雾与霜冻，循巴黎埃菲尔铁塔微光平稳降落布尔歇机场",
-    "choice": "选风步轻避冰雾云团，或稳守潜望镜仪表格挡颠簸，迎着十万欢呼触地滑行。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "圣路易斯精神号翼徽",
     "memory": "三十三小时孤勇穿云，一架银色单翼机拉近了欧美两岸，点燃全球航空热潮。"
   },
@@ -1216,7 +1216,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "赤道凯旋航→左气象雷达甲板／右船尾直升机坪→吴淞军港",
     "goal": "点亮远望号船队四处远洋测控凯旋灯标，迎接海上“航天英雄”荣归故港",
-    "choice": "登上右侧直升机坪高处俯射加力，低侧雷达甲板便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "远望首航凯旋锚徽",
     "memory": "碧海白浪托着高耸抛物面天线驶入长江口，中国航天测量船队从此扬帆五洲四海。"
   },
@@ -1230,7 +1230,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cbd.int/biodiversity-day",
     "layout": "生态廊道→观鸟热身→雨林轻步／珊瑚稳护→万物共生台",
     "goal": "连通破碎的森林与湿地迁徙通道，让飞鸟、游鱼与奇花在阳光下和谐共生",
-    "choice": "选风步轻快穿行林间不惊栖鸟，或稳守清泉廊道，点亮万物共生徽章。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "万物共生树叶章",
     "memory": "地球上每一种微小生灵都是生命之网的珍贵丝线，守护多样性就是守护共同家园。"
   },
@@ -1272,7 +1272,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.gov.cn/",
     "layout": "杨家岭礼堂→左木刻版画廊／右秧歌广场台→宝塔山灯标",
     "goal": "点亮木刻坊、鲁艺剧团与广场秧歌四处文艺灯标，让鲜活文艺走进百姓心坎",
-    "choice": "跨半场斜线投射点亮版画与戏台两翼灯标，奏响质朴动人的高原欢歌。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "延安木刻版画签",
     "memory": "走出象牙塔拥抱泥土芬芳，鲜活明快的新秧歌与版画在黄土高坡唱响时代心声。"
   },
@@ -1286,7 +1286,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.britannica.com/biography/Carl-Linnaeus",
     "layout": "北欧植物园→花钟热身→低畦插签／高棚采露→自然系统册",
     "goal": "按开放时辰排好神奇的“林奈花钟”，为园中奇花异草挂上清晰的双名木签",
-    "choice": "低位摊开细致核对属名，或登高棚跃击挂上种名牌，合上厚重《自然系统》。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "林奈花钟双名签",
     "memory": "“属名加种名”两词便梳理清万物谱系，他在乌普萨拉种下的花钟至今传为美谈。"
   },
@@ -1328,7 +1328,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.ah.gov.cn/",
     "layout": "滨湖会展馆→左智能机械臂／右声谷高台→智造演示台",
     "goal": "校准四处协作机械臂与语音交互演示标，奏响合肥智造交响曲",
-    "choice": "青环留守分身同步机械臂节拍，四组智能制造展位精准流畅演示。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "合肥智造齿轮徽",
     "memory": "昔日科教名城绽放“中国声谷”与智造之光，创新徽风惊艳海内外客商。"
   },
@@ -1342,7 +1342,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.loc.gov/collections/samuel-f-b-morse-papers/articles-and-essays/invention-of-the-telegraph/",
     "layout": "最高法院厅→滴答热身→短点快闪／长划接力→巴尔的摩纸带",
     "goal": "沿着六十四公里架空铜线敲出清脆点划节奏，让人类首次实现超越马匹的瞬时传信",
-    "choice": "选内线短点疾闪或外侧长划接力，在滴答电码空隙将讯息清晰刻上远端纸带。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "莫尔斯铜电键纸带",
     "memory": "信息传输第一次与物理交通彻底分离，地球村的序曲在清脆滴答声中正式奏响。"
   },
@@ -1384,7 +1384,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.guizhou.gov.cn/",
     "layout": "喀斯特山洞→左绿色机房道／右云端算力台→数博会展厅",
     "goal": "点亮四处山洞绿色数据中心与算力枢纽标，见证西部贵州弯道超车数字浪潮",
-    "choice": "青环留守分身锁定恒温制冷通道，高效连通“东数西算”贵安节点。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "中国数谷云端芯片签",
     "memory": "清凉喀斯特溶洞化身天然低能耗机房，黔山秀水间跃动着数字中国强劲脉搏。"
   },
@@ -1398,7 +1398,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.starwars.com/films/star-wars-episode-iv-a-new-hope",
     "layout": "星际机库→光剑热身→原力风步／光束格挡→星海跃迁门",
     "goal": "挥动蔚蓝光剑格开训练遥感球的激光脉冲，感受“愿原力与你同在”的银河浪漫",
-    "choice": "选原力风步灵巧换位，或稳守光剑格挡节奏，在空隙击中靶心启动超空间跃迁。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "银河光剑首映票",
     "memory": "“很久很久以前，在一个遥远的银河系……”金色字幕缓缓升起，点亮几代人的太空梦。"
   },
@@ -1440,7 +1440,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.forestry.gov.cn/",
     "layout": "兴安林场→左防火隔离带／右瞭望高塔→新苗苗圃站",
     "goal": "点亮四处智慧防火水炮与林区瞭望塔，守护广袤兴安岭青松翠柏永续葱茏",
-    "choice": "登上右侧防火瞭望高塔俯瞰林海享加力，低侧隔离带便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "兴安岭樟子松幼苗徽",
     "memory": "昔日焦土已化作连绵无际的新绿林海，现代化防火瞭望网日夜守护祖国北疆绿肺。"
   },
@@ -1454,7 +1454,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.24h-lemans.com/en/history",
     "layout": "萨尔特发车格→热胎热身→长直道冲刺／弯心稳线→方格挥旗台",
     "goal": "跨越暮色、深夜与黎明晨雾，在二十四小时昼夜耐力节奏中稳稳冲过方格旗",
-    "choice": "内线长直道疾闪加速，或外侧稳住雨夜弯心，稳扎稳打跑完传奇二十四小时。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "勒芒 1923 方格旗徽",
     "memory": "不唯片刻极速而重持久匠心，百年勒芒见证了盘式刹车、车灯与混动技术的迭代传奇。"
   },
@@ -1496,7 +1496,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.shanghai.gov.cn/",
     "layout": "外白渡桥→左南京路电车道／右外滩观景廊→人民广场灯",
     "goal": "点亮外滩钟楼、电车铛铛与百货橱窗四处和平灯标，迎接车水马龙的新生上海",
-    "choice": "跨半场斜线投射点亮街市两岸灯火，让十里洋场迅速恢复安宁烟火气。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "1949 南京路叮当电车票",
     "memory": "清晨推开窗，街灯完好、水电如常、电车叮当驶过，崭新的人民城市微笑苏醒。"
   },
@@ -1510,7 +1510,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.goldengate.org/exhibits/opening-day-1937/",
     "layout": "南桥头广场→海雾热身→桥面快步／主塔观风→北岸观景台",
     "goal": "迎着太平洋海雾漫步近两公里桥面，领略艺术装饰风格国际橙双塔的磅礴气势",
-    "choice": "内线迎雾疾步穿行，或外侧稳步欣赏钢缆曲线，欢快抵达北岸马林岬角。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "金门大桥行人日徽",
     "memory": "浓雾里一抹醒目的国际橙温柔亮起，二十万双脚步为世界最美桥梁之一奏响开幕礼。"
   },
@@ -1552,7 +1552,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.caac.gov.cn/",
     "layout": "青藏高空→左雪峰导航标／右当雄跑道高台→拉萨航站",
     "goal": "点亮唐古拉山与当雄草原四处高原导航标，迎候飞越世界屋脊的第一架银鹰",
-    "choice": "登上右侧当雄高台俯瞰雪山航道享加力，低侧跑道便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "1956 拉萨首航机翼徽",
     "memory": "打破西方断言的“空中禁区”，高原银鹰将千里雪域与北京的距离缩为数小时云途。"
   },
@@ -1566,7 +1566,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.sierraclub.org/about-sierra-club",
     "layout": "巨杉林口→松香热身→林径风步／石崖稳守→优胜美地清泉",
     "goal": "穿行阳光斑驳的百年巨杉树干之间，守护清澈山涧与原始山谷不受伐木侵扰",
-    "choice": "风步轻越青苔树根，或稳守清泉山石，在林间清风中点亮自然保护徽章。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "红杉年轮木刻签",
     "memory": "“走进群山，便是回到家园。”缪尔的文字与足迹让世界懂得敬畏每一棵参天古树。"
   },
@@ -1608,7 +1608,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "日照海面平台→左近海观礼道／右指挥船高甲板→天启星座网",
     "goal": "点亮日照海上平台四处商业发射标，见证民营火箭海上发射常态化",
-    "choice": "登上右侧指挥船高甲板顺风射击享加力，低道便于快速回收分身。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "日照海射天启星章",
     "memory": "碧海蓝天间一箭凌空，山东日照海滨游客在岸边欢呼见证中国商业航天蓬勃活力。"
   },
@@ -1622,7 +1622,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.britannica.com/biography/Edmund-Hillary",
     "layout": "南坡大岩壁→冰爪热身→凿阶风步／结绳稳守→地球最高雪丘",
     "goal": "在十余米垂直“希拉里台阶”间彼此结绳保护、默契协作，并肩踏上雪峰最高点",
-    "choice": "风步轻踩新凿冰阶，或结绳稳守相互拉护，在万米蓝天下拍下传世登顶照。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "南坡冰镐握手章",
     "memory": "“我们一起做到了！”不分彼此的信任与勇气，让人类首次并肩俯瞰整颗星球的屋脊。"
   },
@@ -1664,7 +1664,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cas.cn/",
     "layout": "人民大会堂→左两院院士廊／右青年科协台→强国三步走屏",
     "goal": "点亮四处深空、深海、量子与生命科学前沿地标，绘就科技强国蓝图",
-    "choice": "跨半场斜线投射点亮四大科学前沿灯标，凝聚产学研创新合力。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "科技三会创新蓝图签",
     "memory": "这一天后来成为全国科技工作者日的缘起，科技强国的宏伟征程由此全面提速。"
   },
@@ -1678,7 +1678,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.indianapolismotorspeedway.com/history",
     "layout": "红砖椭圆形道→后视镜热身→内弯超车／外线稳速→牛奶奖台",
     "goal": "借助巧思满满的第一面汽车后视镜洞察后方来车，稳健跑完两百圈红砖赛道",
-    "choice": "内线疾闪切过红砖弯道，或外侧凭后视镜视野稳控节奏，率先冲过砖线。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "红砖赛道后视镜徽",
     "memory": "一块小小镜片替代了副驾驶机械师的回头张望，赛场巧思很快成为全球汽车安全标配。"
   },
@@ -1720,7 +1720,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.cnsa.gov.cn/",
     "layout": "酒泉商业坪→左极光双星道／右激光通信台→商业星座网",
     "goal": "点亮极光星座激光通信与遥感四处检标，见证中国商业火箭两天海陆双捷",
-    "choice": "青环留守分身锁定星间激光靶，依次点亮五颗商业微纳星入轨灯。",
+    "choice": "依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。",
     "souvenir": "极光星座五星章",
     "memory": "前脚东海碧波起飞，转眼西北大漠腾空，高频灵活的中国商业航天正加速奔跑。"
   },
@@ -1734,7 +1734,7 @@ export const mayPilots: JanuaryStory[] = [
     "source": "https://www.parliament.uk/about/living-heritage/building/palace/big-ben/",
     "layout": "钟楼齿轮厅→摆锤热身→低轮上弦／高台校针→四面大钟盘",
     "goal": "调准四米长重力擒纵摆锤与四面七米巨型钟盘，敲响第一声威斯敏斯特整点钟鸣",
-    "choice": "低位摊开稳住精密齿轮啮合，或登高架跃击校准铜指针，迎来洪亮整点钟声。",
+    "choice": "空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。",
     "souvenir": "大本钟威斯敏斯特铜签",
     "memory": "靠几枚旧便士就能微调走时精度，这台百年机械钟楼至今仍是伦敦最温暖的时间坐标。"
   }

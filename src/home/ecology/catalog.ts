@@ -1,3 +1,4 @@
+import {guests} from './guests';
 import raw from './catalog.generated.json';
 import type {LifeData} from '../../life/state';
 import {LAKE} from '../../world/map';
@@ -6,12 +7,12 @@ import {maps, toWorld} from '../islands/outer/maps';
 import cangque from '../islands/cangque/placement.json';
 
 export const ecologyKinds = {
-  land:'现生陆空', fresh:'淡水与湿地', sea:'现生海洋', prehistoric:'史前动物',
+  guest:'四季新客',land:'现生陆空', fresh:'淡水与湿地', sea:'现生海洋', prehistoric:'史前动物',
 } as const;
 export type EcologyKind = keyof typeof ecologyKinds;
 export type EcologyMotion = 'land'|'hop'|'fly'|'float'|'swim'|'school'|'whale'|'flipper'|'jelly'|'hover'|'bottom'|'snake';
 export const ecologyZones = {
-  harbor:'风车公园与松果林', lake:'镜湖及岸边', river:'凝露港南溪浅湾',
+  terrace:'梯田农场',grove:'松果林林缘',mudflat:'四津岛东钟港滩地',harbor:'风车公园与松果林', lake:'镜湖及岸边', river:'凝露港南溪浅湾',
   cangque:'沧阙岛南港北侧林缘与山麓', four:'四津岛东钟港外侧草地', atlantis:'亚特兰蒂斯南港沿岸花地',
   tide:'四津岛东钟港南侧潮池', reef:'亚特兰蒂斯南港外礁', lane:'凝露港外海航路', deep:'港外西南深水带',
 } as const;
@@ -23,6 +24,7 @@ export interface EcologySpecies {
   zone:EcologyZone;
   motion:EcologyMotion;
   length:number;
+  english?:string; site?:EcologyPoint;
   legacy:string[];
   model:string;
   far?:string;
@@ -35,7 +37,7 @@ export interface EcologySpecies {
 }
 export type EcologyPoint = {x:number;z:number;depth:number;heading:number;water:'ocean'|'lake'|'river'|null};
 
-export const ecologyCatalog = raw as EcologySpecies[];
+export const ecologyCatalog = [...raw as EcologySpecies[],...guests];
 export const ecologyById = new Map(ecologyCatalog.map(s=>[s.id,s]));
 export const ecologySea = (s:EcologySpecies) => ['tide','reef','lane','deep'].includes(s.zone);
 export const ecologyLogKey = (s:EcologySpecies) => 'ecology-'+s.id;
@@ -64,6 +66,7 @@ for(const s of ecologyCatalog){
 }
 
 export function ecologyPoint(s:EcologySpecies,seed?:number):EcologyPoint {
+  if(s.site)return {...s.site};
   const base=baseEcologyPoint(s);
   if(seed===undefined)return base;
   let hash=seed|0;

@@ -1,3 +1,4 @@
+import {timeJewel} from './island-craft';
 import type {DailySpot} from '../game/home-rewards';
 import {Vec, distance} from '../slime/types';
 import {plazaCenter, ShardSpot} from './layout';
@@ -21,8 +22,8 @@ export class Shards {
   readonly list: Shard[] = []; onCollect?: (spot: ShardSpot, count: number) => void;
   private geo:any;private mat:any;
   constructor(private ctx:any){
-    this.geo=new ctx.THREE.OctahedronGeometry(.17,0);
-    this.mat=ctx.mats.toon(0xf2c14e,{emissive:0xf2a33a,emissiveIntensity:.45});
+    this.geo=timeJewel();
+    this.mat=new ctx.THREE.MeshStandardMaterial({vertexColors:true,metalness:.36,roughness:.23,emissive:0xca5917,emissiveIntensity:.18});
   }
   arrange(spots:DailySpot[],taken:string[]){
     const {ctx}=this;
@@ -31,7 +32,7 @@ export class Shards {
       let item=this.list[i];
       if(!item){
         const group=new ctx.THREE.Group(),gem=new ctx.THREE.Mesh(this.geo,this.mat);
-        gem.scale.set(1,1.5,1);group.add(gem,ctx.mats.glowSprite(0xf7d77a,1,.5));ctx.scene.add(group);
+        group.add(gem,ctx.mats.glowSprite(0xf7d77a,1,.5));ctx.scene.add(group);
         item=this.list[i]={group,spot,base:0,taken:false,fade:1};
       }
       item.spot=spot;item.base=spot.y+.58;item.taken=taken.includes(spot.id);item.fade=item.taken?0:1;
@@ -41,12 +42,13 @@ export class Shards {
     for(const unused of this.list.splice(spots.length))unused.group.removeFromParent();
   }
   get count() { return this.list.filter(s => s.taken).length; }
-  update(t: number, dt: number, body: Vec) {
+  update(t: number, dt: number, body: Vec, pickupRadius = 0.85) {
     for (const s of this.list) {
       if (s.taken) { if (s.fade > 0) { s.fade = Math.max(0, s.fade - dt * 2.5); s.group.position.y += dt * 2.2; s.group.scale.setScalar(.4 + s.fade); if (!s.fade) s.group.visible = false; } continue; }
-      s.group.position.y = s.base + Math.sin(t * 2 + s.spot.x) * .08; s.group.rotation.y = t * 1.4;
+      s.group.position.y = s.base + Math.sin(t * 2 + s.spot.x) * .08; s.group.rotation.y = .72*Math.sin(t*1.4+s.spot.z);
       const p: Vec = [s.spot.x, s.group.position.y - .35, s.spot.z];
-      if (distance(p, body) < .85) { s.taken = true; this.onCollect?.(s.spot, this.count); }
+      const d = distance(p, body);
+      if (d < pickupRadius) { s.taken = true; this.onCollect?.(s.spot, this.count); }
     }
   }
 }

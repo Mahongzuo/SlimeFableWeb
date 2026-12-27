@@ -1,3 +1,5 @@
+import {nearby} from '../../../../audio/close-wildlife';
+import {activeAnimal,field} from '../../../ecology/seasons';
 import { snowAt } from '../../../../world/snow/field';
 import * as T from 'three';
 import type { Vec } from '../../../../slime/types';
@@ -54,6 +56,8 @@ export type Animal = {
   detail: boolean;
   visible: boolean;
 };
+// The sheltered garden has year-round sightings for the three-behaviour story.
+export const islandActive=(n:number)=>n===0||n===2||(n===3?field.season!==3&&!field.snow:activeAnimal(species[n]));
 export class Wildlife {
   list: Animal[] = [];
   private models = new EcologyModels();
@@ -177,7 +181,7 @@ export class Wildlife {
     if (this.pulse <= 0) {
       this.pulse = 0.25;
       this.nearest.sort((a, b) => dist(p, a.p) - dist(p, b.p));
-      this.nearest.forEach((a, i) => (a.detail = i < (low ? 6 : 12)));
+      this.nearest.forEach((a, i) => (a.detail = islandActive(a.n) && this.nearest.slice(0,i).filter(v=>islandActive(v.n)).length < (low ? 6 : 12)));
     }
     const buddy = this.list[0],
       unlocked = paid(this.life, garden ? 1 : 4);
@@ -209,6 +213,10 @@ export class Wildlife {
       const family = this.family.includes(root);
       a.visible = false;
       a.score = 0;
+      if(!islandActive(n)){
+        root.visible=false;a.watch=0;a.rare=false;a.fear=0;
+        continue;
+      }
       root.visible =
         (d < 72 ||
           Math.hypot(this.eyes.x - b.root.position.x - o[0], this.eyes.z - b.root.position.z - o[2]) < 42) &&
@@ -425,6 +433,7 @@ export class Wildlife {
         a.watch = 0;
         continue;
       }
+      if(root.children.length)nearby(species[n],root.position,p,camera,sea);
       this.probe.copy(root.position).add(b.root.position);
       this.probe.y += air ? 0 : n === 14 ? 0.035 : 0.16;
       this.probe.project(camera);

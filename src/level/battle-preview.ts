@@ -33,6 +33,9 @@ import {historyDetails} from '../ui/battle-history';
 
 const spec=session.spec,ship=spec.kind==='skirmish';
 const stage=new Stage(battleLook(ship)),fleet=ship?buildFleet(stage):null,field=ship?null:buildCampaignField(stage);
+import {autumn} from '../themes/october';
+const shipModel=ship&&spec.id==='1021-skirmish'?autumn(stage,spec.day,5,3.5,1.25,1,.57,6):null;
+const shipSteps=['orders','firstDeck','winch','crossing','search','guardian','return'];
 const spawn:Vec=ship?[0,0,4]:fieldPoints.spawn;
 // Keep original 0..3 enemy indices untouched for QA compatibility; append extra skirmish/RPG flankers at 4+.
 const cast: [EnemyKind,Vec][]=ship?
@@ -107,10 +110,10 @@ const burstPool=ship?Array.from({length:5},()=>{
  return {rim,drops,age:1};
 }):[];
 const dropTransform=new T.Object3D();
-function burstClone(point:Vec,element:number){
+function burstClone(point:Vec,element:number,activateProps=true){
  if(!burstPool.length)return;
  audio.playCloneBurst(element);
- checkSkirmishPropAndElement(point,element,false);
+ if(activateProps)checkSkirmishPropAndElement(point,element,false);
  const slot=burstPool.reduce((oldest,b)=>b.age>oldest.age?b:oldest);
  slot.age=0;slot.rim.position.fromArray(point);slot.drops.position.fromArray(point);
  slot.rim.material.color.set(elements[element].rim);slot.drops.material.color.set(elements[element].color);
@@ -459,6 +462,7 @@ actor.combat.nextHitMultiplier=t=>{
  return mult;
 };
 
+if(shipModel)bindHelpHint(()=>phase==='station'?tx(progress.step==='winch'?L('转到右舷近海，确认半面蓝旗。','Turn to near starboard. Confirm the half blue flag.'):L('圆点接上排，菱形接下排。','Circle above, diamond below.')):tx(objective[progress.step]));
 if(!ship)bindHelpHint(()=>phase==='won'?'战斗已完成。点「查看纪念品」打开结算。':
  phase==='reward'||phase==='relic'?'从面板上选一枚战意印记，继续前往高坡或低道。':objective[progress.step]);
 
@@ -795,8 +799,39 @@ function startDodge(){
  echoes.remember();audio.playAction('dodge');actor.dodgePose(0);echoIndex=0;
 }
 
+// Optional close-range help for the October deck. The bell needs no precision aiming.
+const bell=document.createElement('button');
+let nextBell=0;
+if(shipModel){
+ bell.type='button';bell.className='oct-bell';bell.hidden=true;
+ ui.querySelector('header')!.append(bell);
+ bell.onclick=ringBell;
+}
+function inBellRange(e:EnemyActor){
+ const [x,y,z]=e.target.position,p=actor.position;
+ return e.living&&Math.abs(y-p[1])<2.1&&Math.hypot(x-p[0],z-p[2])<=8.5;
+}
+function ringBell(){
+ if(!shipModel||phase!=='play'||readingHelp()||clock<nextBell)return;
+ const targets=enemies.filter(inBellRange);
+ if(!targets.length)return;
+ nextBell=clock+1.2;
+ audio.playBellClang();actor.setMood('Happy',.48);
+ for(const e of targets){
+  const t=e.target,[x,y,z]=t.position;
+  const damage=Math.min(t.health,e.kind==='guardian'?55:40);
+  t.health-=damage;t.hitFlash=1;
+  burstClone([x,y+.85,z],actor.element,false);
+  floats.spawn([x,y+1.5,z],'-'+damage,'crit','#ffe285');
+  if(t.health<=0)e.die();
+  else if(e.kind==='guardian')e.forceExpose(3,clock);
+  else e.stun(1.4,clock);
+ }
+ bell.blur();
+}
 function input(event:KeyboardEvent){
  if(phase!=='play')return;
+ if(shipModel&&event.code==='KeyG'&&event.type==='keydown'&&!event.repeat){event.preventDefault();event.stopImmediatePropagation();ringBell();return;}
  if(event.code==='KeyF'&&event.type==='keydown'&&!event.repeat){event.preventDefault();interact();return;}
  if(event.code==='KeyH'&&event.type==='keydown'&&!event.repeat&&!ship){event.preventDefault();usePotion();return;}
  if(event.code==='KeyX'&&event.type==='keydown'&&!event.repeat&&ship){audio.playRecallWhoosh();}
@@ -1099,6 +1134,15 @@ function frame(){
   :threat?.attackKind==='follow'?'⚠ 留意回身追击！'
   :threat?.attackKind==='thrust'?'⚠ 旗尖压低 · 侧向闪避！':'';
 
+ if(shipModel){
+   bell.hidden=!playing||!enemies.some(inBellRange);
+   if(!bell.hidden){
+     bell.disabled=clock<nextBell;
+     const label=bell.disabled?tx(L('回响中…','Echoing…')):tx(L('鸣钟震退附近守卫 G','Ring bell against nearby guards · G'));
+     if(bell.textContent!==label)bell.textContent=label;
+   }
+ }
+ shipModel?.(sceneTime,progress.step==='complete'?6:shipSteps.indexOf(progress.step));
  stations?.update();
  juice.applyShake(stage.camera);
  actor.renderCombat(()=>stage.render(realDt,actor));
@@ -1108,7 +1152,7 @@ function frame(){
 
 stage.setAnimationLoop(frame);
 Object.assign(window,{__slime:actor,__level:{
- spec,enemies,points:ship?fleetPoints:fieldPoints,rpgBuild,style,
+ spec,stage,enemies,points:ship?fleetPoints:fieldPoints,rpgBuild,style,
  get phase(){return phase;},get life(){return life;},
  get progress(){return {...progress};},get checkpoint(){return checkpointName;},get move(){return enemies[0].move;},
  get encounter(){const e=enemies[0];return {clock,swing:e.turns,attackStart:e.attackStart,contactTime,lastContact,perfectCount,lastDamage,echoIndex,rewardUntil:dodge.rewardUntil,started:dodge.started,bolt:e.projectile};}

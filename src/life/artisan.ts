@@ -1,6 +1,7 @@
 import {changeShells} from './shell-wallet';
 import {ITEMS} from './catalog';
 import {hasBuff} from './cooking';
+import {markTasted} from '../world-atlas/goods/collect';
 import {addItem, ensureHome, record, takeItem, type LifeData, type MachineSlotState, type PlacedProp} from './state';
 
 /**
@@ -75,6 +76,13 @@ export const ARTISAN_RECIPES: ArtisanRecipe[] = [
   // Loom
   {id: 'loom-cloth', machine: 'loom', name: '织造云绒锦缎', inputId: 'prod-wool', inputCount: 1, outputId: 'art-silk-cloth', outputCount: 1, durationMs: 6 * MIN, preferredElement: 1},
   {id: 'loom-star-cloth', machine: 'loom', name: '织造星绒华锦', inputId: 'prod-star-fur', inputCount: 1, outputId: 'art-silk-cloth', outputCount: 2, durationMs: 7 * MIN, preferredElement: 3},
+  {id: 'loom-ginkgo-silk', machine: 'loom', name: '织造金叶锦缎', inputId: 'forage-ginkgo-leaf', inputCount: 2, extraInputId: 'prod-wool', extraInputCount: 1, outputId: 'art-silk-cloth', outputCount: 2, durationMs: 6 * MIN, preferredElement: 1},
+  // Orchard & Forest Artisan Expansions
+  {id: 'keg-apple-cider', machine: 'keg', name: '酿造果园苹果酒', inputId: 'orchard-apple', inputCount: 3, outputId: 'art-apple-cider', outputCount: 1, durationMs: 6 * MIN, preferredElement: 0},
+  {id: 'pres-pear-paste', machine: 'preserver', name: '慢熬冰糖秋梨膏', inputId: 'orchard-pear', inputCount: 3, outputId: 'art-pear-paste', outputCount: 1, durationMs: 6 * MIN, preferredElement: 2},
+  {id: 'kiln-peach-dried', machine: 'kiln', name: '窑烘阳光蜜桃干', inputId: 'orchard-peach', inputCount: 3, outputId: 'art-peach-dried', outputCount: 2, durationMs: 5 * MIN, preferredElement: 2},
+  {id: 'pres-pine-oil', machine: 'preserver', name: '冷榨松子香油', inputId: 'forage-pine-nut', inputCount: 2, outputId: 'art-pine-oil', outputCount: 1, durationMs: 6 * MIN, preferredElement: 5},
+  {id: 'tea-lotus-dew', machine: 'teahall', name: '冲泡镜湖莲露茶', inputId: 'forage-lotus-dew', inputCount: 1, extraInputId: 'crop-tea', extraInputCount: 1, outputId: 'food-lotus-tea', outputCount: 1, durationMs: 5 * MIN, preferredElement: 0},
 ];
 
 export function canCraftArtisan(life: LifeData, recipe: ArtisanRecipe): boolean {
@@ -92,12 +100,14 @@ export function availableArtisanRecipes(life: LifeData, machine: MachineKind): A
 
 /** Computes progress 0..1 for a running machine slot (respecting artisan_speed buff & element boosts). */
 export function machineProgress(slot: MachineSlotState, now: number, speedMul = 1): number {
+  if (slot.wheel) return Math.min(1, slot.wheel.ms / slot.durationMs);
   const elapsed = Math.max(0, now - slot.startedAt) * speedMul + slot.boostedMs;
   return Math.min(1, elapsed / Math.max(1, slot.durationMs));
 }
 
 export function isMachineReady(life: LifeData, slot: MachineSlotState, now: number): boolean {
-  const mul = hasBuff(life, 'artisan_speed', now) ? 1.25 : 1;
+  const lv = ensureHome(life).level ?? 1;
+  const mul = (hasBuff(life, 'artisan_speed', now) ? 1.25 : 1) * (lv >= 9 ? 1.25 : lv >= 7 ? 1.15 : 1);
   return machineProgress(slot, now, mul) >= 1;
 }
 
@@ -201,6 +211,11 @@ export function boostMachineWithElement(
   return {ok: true, goldStar: !!slot.goldStar, progress: machineProgress(slot, now, mul)};
 }
 
+// Apply the same transaction rounding as the request board, without changing raw goods.
+export function workshopIncome(life: LifeData, base: number) {
+  return (life.home?.level ?? 1) >= 10 ? Math.round(base * 1.2) : base;
+}
+
 /** Collects completed output from a machine; Gold Star grants +1 extra output or bonus shells. */
 export function collectMachine(
   life: LifeData,
@@ -211,7 +226,7 @@ export function collectMachine(
   const slot = home.machines?.[machinePropId];
   if (!slot || !isMachineReady(life, slot, now)) return {ok: false};
   delete home.machines![machinePropId];
-  const bonusCoins = slot.goldStar ? Math.max(6, Math.round((ITEMS[slot.outputId]?.price ?? 20) * 0.45)) : 0;
+  const bonusCoins = slot.goldStar ? workshopIncome(life, Math.max(6, Math.round((ITEMS[slot.outputId]?.price ?? 20) * 0.45))) : 0;
   if (bonusCoins > 0) changeShells(life, bonusCoins, 'earn', 'artisan');
   addItem(life, slot.outputId, slot.outputCount);
   const first = record(life, slot.outputId, slot.outputCount);
@@ -227,7 +242,9 @@ export function sellItem(life: LifeData, itemId: string, qty = 1): {ok: boolean;
   const have = life.bag[itemId] ?? 0;
   const n = Math.min(have, Math.max(1, qty));
   if (n <= 0 || !takeItem(life, itemId, n)) return {ok: false, earned: 0};
-  const earned = def.price * n;
+  if (def.kind === 'specialty') for (let i = 0; i < n; i++) markTasted(life, itemId);
+  const base = def.price * n;
+  const earned = def.kind === 'artisan' ? workshopIncome(life, base) : base;
   changeShells(life, earned, 'earn', 'artisan');
   return {ok: true, earned};
 }

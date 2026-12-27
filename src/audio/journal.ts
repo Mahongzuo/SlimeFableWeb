@@ -1,6 +1,8 @@
 import {detailedSound,playFairy,type Theme,type FairyCue} from './fairy';
 import {loadRecording,playRecording} from './recordings';
 import {output,preferences} from './mix';
+import {playlist,Rotation} from './map-radio';
+import {voyageFor, type VoyageRotation} from './voyage';
 import type {CombatCue} from '../slime/combat-impact';
 
 export const songs=['ocean','deep','atlas','stars','story','grove','pursuit','tempest'] as const;
@@ -25,13 +27,14 @@ export function foregroundMusic(duration:number){
 }
 
 // At most two streams during a crossfade. A turn back at a shoreline reuses the fading deck.
-type Stream={song:Song;audio:HTMLAudioElement;source:MediaElementAudioSourceNode;gain:GainNode};
+type Stream={song:Song;key:string;audio:HTMLAudioElement;source:MediaElementAudioSourceNode;gain:GainNode};
 export class JournalScore {
   private live?:Stream;
   private tail?:Stream;
   private timer?:number;
   private paused=false;
-  private offsets=new Map<Song,number>();
+  private offsets=new Map<string,number>();
+  private rotations=new Map<string,Rotation|VoyageRotation>();
   constructor(private ctx:AudioContext,private out:AudioNode){}
   private start(s?:Stream){
     if(s&&s.audio.paused&&!this.paused&&!document.hidden)void s.audio.play().catch(()=>{ /* retry on input */ });
@@ -41,14 +44,16 @@ export class JournalScore {
     const old=this.tail;if(!old)return;
     this.tail=undefined;
     old.audio.pause();
-    if(old.audio.currentTime>0)this.offsets.set(old.song,old.audio.currentTime);
+    this.offsets.set(old.key,old.audio.currentTime);
+    old.audio.onended=old.audio.onerror=null;
     old.source.disconnect();old.gain.disconnect();
     old.audio.removeAttribute('src');old.audio.load();
   }
-  set(song:Song|null){
-    if((this.live?.song??null)===song)return;
+  set(song:Song|null,place=''){
+    const key=song==='atlas'||song==='stars'?song+'/'+place:song;
+    if((this.live?.key??null)===key)return;
     const now=this.ctx.currentTime;
-    const reuse=this.tail?.song===song?this.tail:undefined;
+    const reuse=this.tail?.key===key?this.tail:undefined;
     if(reuse){window.clearTimeout(this.timer);this.tail=undefined;}
     else this.retire();
     this.tail=this.live;this.live=undefined;
@@ -56,16 +61,30 @@ export class JournalScore {
       this.tail.gain.gain.setTargetAtTime(0,now,.20);
       this.timer=window.setTimeout(()=>this.retire(),1250);
     }
-    if(!song)return;
+    if(!song||!key)return;
     if(reuse)this.live=reuse;
     else{
       const audio=new Audio();
-      audio.loop=true;audio.preload='auto';audio.src='./audio/'+(song==='flight'||song==='palace'||song==='cliff'?'fairy/':'journal/')+song+'.mp3';
-      const offset=this.offsets.get(song);
+      const original='./audio/'+(song==='flight'||song==='palace'||song==='cliff'?'fairy/':'journal/')+song+'.mp3';
+      const radio=this.rotations.get(key)??voyageFor(song,place)??new Rotation(playlist(song,place));
+      this.rotations.set(key,radio);
+      audio.preload='auto';audio.src=radio.source(original);
+      audio.onended=()=>{
+        radio.next();
+        audio.src=radio.source(original);
+        if(this.live?.audio===audio)this.start(this.live);
+      };
+      audio.onerror=()=>{
+        if(!radio.current)return;
+        radio.current=undefined;
+        audio.src=original;
+        if(this.live?.audio===audio)this.start(this.live);
+      };
+      const offset=this.offsets.get(key);
       if(offset)audio.currentTime=offset;
       const source=this.ctx.createMediaElementSource(audio),gain=this.ctx.createGain();
       gain.gain.value=0;source.connect(gain).connect(this.out);
-      this.live={audio,source,gain,song};
+      this.live={audio,source,gain,song,key};
     }
     const combat=song==='pursuit'||song==='tempest';
     this.live.gain.gain.setTargetAtTime(combat?.94:.79,now,combat?.15:.37);

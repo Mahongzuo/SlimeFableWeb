@@ -1,3 +1,6 @@
+import {riverStone} from '../home/island-art';
+import type {Box} from '../slime/types';
+import {stoneBoxes} from '../home/stone-contact';
 import {magicTexture,magicFieldShader} from '../magic/environment-surfaces';
 import {climateMaterial} from '../home/climate-material';
 import {lampUniforms,lampShader} from '../home/lantern-light';
@@ -275,7 +278,7 @@ export function meadowGroundMaterial(ctx:any) {
   return mat;
 }
 
-export function buildInlandGround(ctx:any){
+export function buildInlandGround(ctx:any,boxes?:Box[]){
   const T=ctx.THREE,group=new T.Group(),mat=meadowGroundMaterial(ctx);
   group.name='inland-ground';
   groundCover.init(inland, WORLD.min, WORLD.max);
@@ -329,16 +332,17 @@ export function buildInlandGround(ctx:any){
   }
   // Outer coastline, stratified cliffs, beaches and seabed are sculpted by IslandCoastSystem (zero overlap).
   void WORLD; void SKIRT;
-  // stones along both verges of every path (walk-through, so they never snag the slime)
+  // stones along both verges of every path (low steps, outside the travelled lane)
   const stones: [number, number, number][] = [];
   for (const path of PATHS) for (let i = 1; i < path.length; i++) {
     const [ax, az] = path[i - 1], [bx, bz] = path[i], len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len;
     for (let d = 0; d < len; d += .55 + ((d * 13.7) % 1) * .5) for (const side of [-1, 1]) { const x = ax + (bx - ax) * d / len + nx * side * 2.15, zz = az + (bz - az) * d / len + nz * side * 2.15; if (zoneAt(x, zz) !== 'harbor' && pathDistance(x, zz) > 1.9 && !gardenRoads.typeAt(x, zz)) stones.push([x, zz, (d * 7.1 + side) % 1]); }
   }
-  const sm = new T.InstancedMesh(new T.DodecahedronGeometry(.16, 0), ctx.mats.toon(0xffffff), stones.length); sm.name = 'path-stones-fx';
+  const sm = new T.InstancedMesh(riverStone(1).scale(.16,.16,.16), ctx.mats.toon(0xffffff), stones.length); sm.name = 'path-stones-fx';
   const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler();
   stones.forEach(([x, zz, r], i) => { e.set(r * 3, r * 9, 0); q.setFromEuler(e); m.compose(new T.Vector3(x, inland(x, zz) + .02, zz), q, new T.Vector3(1 + r, .55 + r * .3, .9 + r * .6)); sm.setMatrixAt(i, m); sm.setColorAt(i, c.setHex(0xbdb5a2).offsetHSL(0, 0, (r - .5) * .12)); });
   sm.castShadow = sm.receiveShadow = true; group.add(sm);
+  boxes?.push(...stoneBoxes(sm,'path-stone'));
   ctx.scene.add(group);
   return group;
 }

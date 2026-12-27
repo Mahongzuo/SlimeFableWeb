@@ -6,7 +6,7 @@ import {available,gather,harvestDay} from './collect';
 import {makeSpecialty,disposeSpecialty} from './model';
 import {findStand} from './stand';
 
-type Stand={item:Specialty;p:Point;x:number;y:number;z:number;model?:T.Group;display?:T.Group};
+type Stand={item:Specialty;p:Point;x:number;y:number;z:number;model?:T.Group;display?:T.Group;top?:number};
 export class SpecialtyStands{
   readonly entries:Stand[]=[];
   constructor(private district:DistrictHome){
@@ -50,7 +50,10 @@ export class SpecialtyStands{
     }
     if(!nearest)return;
     const e=nearest,it=e.item;
-    return {id:it.id,position:[e.x,e.y,e.z],radius:3.7,prompt:()=>({title:l(it.zh,it.en),sub:l('按 F 或点按收进背包','Press F or tap to collect')}),act:()=>{
+    e.top??=new T.Box3().setFromObject(e.display!).max.y;
+    return {id:it.id,position:[e.x,e.y,e.z],radius:3.7,
+      promptAnchor:()=>[e.x,e.top!+.11,e.z],
+      prompt:()=>({title:l(it.zh,it.en),sub:l('按 F 或点按收进背包','Press F or tap to collect')}),act:()=>{
       const reward=gather(life,it.id);if(!reward)return;
       if(e.model){disposeSpecialty(e.model);e.model=undefined;}
       a.game.life.refresh(a.save.data.life);a.save.write();

@@ -1,0 +1,17 @@
+dialog.terrace-mill{width:min(440px,94vw);max-height:90dvh;box-sizing:border-box;margin:auto 4vw auto auto;overflow:auto;overscroll-behavior:contain;padding:18px;color:#462f22;background:linear-gradient(145deg,#fff9e8,#f4e3bf);border:2px solid #755438;border-radius:19px;box-shadow:inset 0 0 0 4px #fff8df,0 12px 42px #28211a47;font:600 15px/1.55 system-ui,sans-serif}
+.terrace-mill::backdrop{background:#132e382b}
+.terrace-mill header,.terrace-mill .mill-flow,.terrace-mill .mill-gates,.terrace-mill .mill-goods button{display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.terrace-mill header{padding-bottom:10px;border-bottom:1px solid #c5a779}
+.terrace-mill h2{font:bold 22px/1.2 Georgia,serif;margin:0 auto 0 0}
+.terrace-mill button{cursor:pointer;font:inherit;min-height:40px;background:#fff7df;color:inherit;border:1px solid #b78b55;box-shadow:0 2px #b78b55;border-radius:9px;padding:5px 10px}
+.terrace-mill button:disabled{opacity:.6;cursor:default;box-shadow:none}
+.terrace-mill button:enabled:is(:hover,:focus-visible){background:#ffdb89;color:#422914}
+.terrace-mill .mill-flow{margin:13px 0;color:#186860}
+.terrace-mill strong{font-size:19px}
+.terrace-mill progress{display:block;width:100%;accent-color:#227768;margin:0 0 14px}
+.terrace-mill .mill-gates button{flex:1 1 auto}
+.terrace-mill button[data-mill=gate],.terrace-mill button[data-mill=collect]:enabled{background:#226959;color:white;border-color:#124d42;box-shadow:0 2px #124d42}
+.terrace-mill .mill-goods button{width:100%;margin-top:10px;text-align:left;min-height:49px}
+.terrace-mill footer{margin-top:14px;font-size:14px}
+@media(max-width:600px){dialog.terrace-mill{margin:auto;padding:14px;font-size:14px}.terrace-mill h2{font-size:18px}}
+@media(max-height:480px){dialog.terrace-mill{padding:10px;font-size:13px}.terrace-mill .mill-goods button,.terrace-mill button{min-height:32px;margin-top:4px}.terrace-mill .mill-flow,.terrace-mill footer{margin:5px 0}}

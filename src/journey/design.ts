@@ -73,7 +73,7 @@ export class BuildCoach {
       info.textContent=(done.length+1)+'/'+plan.items.length+' · '+(!done.length?l('平移找空地，点地放置','Pan to open ground and tap'):l('在作品 10 m 内摆放，可旋转调整','Place within 10 m. Rotate to fit.'));
       btn(tx(item.name)+' · '+cost+' 🐚',()=>b.selectItem(id)).dataset.piece=id;
       if(b.selectedItemId===id)btn(l('旋转','Rotate'),()=>b.transform(false));
-      if(cost>d.s.life.coins)btn(l('开启免费创造','Enable free creative'),()=>b.studioAction('creative',true));
+      if(cost>d.s.life.coins)btn(l('前往创造岛','Visit Creative Island'),()=>b.studioAction('creative',true));
     }else{
       info.textContent='✓ '+plan.reward;
       d.action('design/'+plan.id);d.action('designer');

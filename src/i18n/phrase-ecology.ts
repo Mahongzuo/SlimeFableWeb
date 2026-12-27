@@ -1,7 +1,11 @@
+import {guests} from '../home/ecology/guests';
 import {addPhrases} from './locale';
 
 /** Common names for the ecology catalog. The Chinese name stays the source. */
+addPhrases(Object.fromEntries(guests.map(s=>[s.name,s.english!])));
 addPhrases({
+  '稍后追踪':'Track later','四季新客':'Seasonal visitors','松果林林缘':'Pinecone Forest edge','四津岛东钟港滩地':'East Bell Port mudflat',
+  '手账标有活动季节与时段。雪中或积雪未化时，怕冷的动物会躲藏。可改追当季动物，回暖后再来。':'Check the season and hours in your journal. Cold-sensitive wildlife shelters until the snow melts. Track an active species or come back later.',
   '家猫': 'Cat',
   '家犬': 'Dog',
   '家鸡': 'Chicken',

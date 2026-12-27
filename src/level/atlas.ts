@@ -1,3 +1,6 @@
+import {aprilDisplay} from '../themes/april-gallery';
+import {sayApril} from './april-guide';
+import {readingHelp,bindHelpHint} from './help-state';
 import {setAction} from '../ui/action-art';
 import '../ui/action.css';
 import {output} from '../audio/mix';
@@ -18,6 +21,7 @@ const id=new URLSearchParams(location.search).get('id')??'',entry=levels[id];
 if(entry?.template!=='atlas'||!('kind' in entry))throw Error('找不到历史航道 '+id);
 const spec=entry,day=id.slice(0,4),edition=editions[spec.kind],course=atlasCourse(spec);
 const stage=new Stage(atlasLook(spec)),art=buildAtlas(stage,spec,course),save=new Save(),run=freshRun();
+const display=aprilDisplay(stage,day,1);
 type Phase='intro'|'play'|'pause'|'ready'|'finale'|'done';
 let phase:Phase='intro',time=0,finale=0,slow=false,message='',messageUntil=0;
 document.title=spec.title+' · 史莱姆寓言';
@@ -28,7 +32,8 @@ ui.innerHTML=`<header><div class="atlas-heading"><small></small><h1></h1></div><
 <div class="atlas-pad" hidden><button data-move="-1" aria-label="换到左侧道">←</button><button data-move="1" aria-label="换到右侧道">→</button><button data-hop>弹跳</button><button data-fold>摊开</button><button data-slow>慢行</button><button data-pause>暂停</button></div>`;
 document.body.append(ui);
 const el=<E extends HTMLElement=HTMLElement>(s:string)=>ui.querySelector(s) as E;
-el('header small').textContent=dayLabel(day)+'　/　'+id.slice(5)+'　·　'+edition.name;el('h1').textContent=spec.title;
+const dated=dayLabel(day)+'　/　'+id.slice(5)+'　·　'+edition.name;
+el('header small').textContent=display?sayApril(dated,'April '+Number(day.slice(2))+' / '+id.slice(5)+' · Gate 1'):dated;el('h1').textContent=spec.title;
 const monthSelect=el<HTMLSelectElement>('[data-month]'),chapterSelect=el<HTMLSelectElement>('[data-chapter]'),go=el<HTMLAnchorElement>('[data-go]');
 for(let i=1;i<=12;i++)monthSelect.add(new Option(i+' 月',String(i).padStart(2,'0')));
 monthSelect.value=day.slice(0,2);
@@ -134,7 +139,18 @@ function simulate(dt:number){
   if(phase==='finale'){finale+=dt;if(finale>=3.6)finish();}
 }
 const eye=new T.Vector3(),aim=new T.Vector3(),look=new T.Vector3(0,1,-6);
+function nextMark(){
+  const g=course.gates[run.index];
+  if(!g)return sayApril('按 Enter 或点终点按钮收尾。','Press Enter or tap the finish action.');
+  const aligned=g.sign==='fork'?run.lane!==0:run.lane===g.lane;
+  const dir=g.sign==='fork'?'↔':g.lane<run.lane?'←':'→';
+  const key=!aligned?dir:g.sign==='leap'&&!run.jump?'Space':g.sign==='fold'&&!run.flat?'C':'✓';
+  const label=key==='Space'?sayApril('弹跳','Jump'):key==='C'?sayApril('摊开','Flatten'):key==='✓'?sayApril('已对准','Aligned'):sayApril('换道','Switch lane');
+  return key+'  '+label;
+}
+if(display)bindHelpHint(()=>phase==='play'?nextMark():el('[data-copy]').textContent??'');
 function frame(raw:number){
+  if(display&&readingHelp())return;
   const dt=Math.max(0,Math.min(.075,raw));if(phase!=='pause')simulate(dt);
   const [x,,z]=actor.position,landmark=art.hero.position,overview=phase==='done'||phase==='finale',intro=phase==='intro';
   if(overview){eye.set(landmark.x+6,4.4,landmark.z+12);aim.set(landmark.x,3.35+Math.min(finale,3)*.25,landmark.z);}
@@ -142,20 +158,33 @@ function frame(raw:number){
     if(intro&&narrow){eye.set(x-.68,2.45,z+6);aim.set(x,.4,z-1.15);}
     else{eye.set(x*.72+(intro?-1.65:.72),intro?2.1:narrow?3.6:2.9,z+(intro?4.5:narrow?5.8:4.6));
       aim.set(curve(run.distance+3,course.phase)+run.offset*.26,.72,z-(intro?3.5:3.1));}}
+  if(display&&!intro&&!overview){
+    eye.set(x*.78+.48,3.4,z+6.15);
+    aim.set(curve(run.distance+2.4,course.phase)+run.offset*.3,.38,z-2.35);
+  }
   const blend=1-Math.exp(-dt*(overview?2.6:7));
-  stage.camera.position.lerp(eye,blend);look.lerp(aim,blend);stage.camera.lookAt(look);
+  stage.camera.position.lerp(eye,blend);look.lerp(aim,blend);
+  if(display&&!intro&&!overview){stage.camera.position.z=eye.z;look.z=aim.z;}
+  stage.camera.lookAt(look);
   if(phase==='play'){
     const g=course.gates[run.index];el('[data-counter]').textContent='航标 '+Math.min(run.index+1,course.gates.length)+' / '+course.gates.length;
-    el('[data-sign]').textContent=g?(g.sign==='fork'?'任选侧道':(['左道','中道','右道'][g.lane+1]))+' · '+signs[g.sign]:'抵达终点';
+    if(display){
+      const text=g?nextMark():sayApril('抵达终点','Finish');
+      el('[data-sign]').textContent=text;
+      el('[data-counter]').textContent=(run.index+1>course.gates.length?course.gates.length:run.index+1)+' / '+course.gates.length;
+      el('[data-hop]').classList.toggle('april-next',text.startsWith('Space'));
+      el('[data-fold]').classList.toggle('april-next',text.startsWith('C '));
+    }else el('[data-sign]').textContent=g?(g.sign==='fork'?'任选侧道':(['左道','中道','右道'][g.lane+1]))+' · '+signs[g.sign]:'抵达终点';
     el('[data-distance]').textContent=g?Math.max(0,g.distance-run.distance).toFixed(1)+' m':'';
     el<HTMLProgressElement>('progress').value=Math.min(1,run.distance/course.finish);
     el('[data-fold]').setAttribute('aria-pressed',String(run.flat));el('[data-slow]').setAttribute('aria-pressed',String(slow));
   }
   const toast=el('.atlas-message');toast.hidden=phase!=='play'||time>messageUntil||!message;if(!toast.hidden)toast.textContent=message;
+  display?.(time,run.index/course.gates.length,run.distance);
   art.paint(run,time,finale);stage.render(dt,actor);
 }
 stage.camera.fov=47;stage.camera.updateProjectionMatrix();stage.camera.position.set(-1.65,2.1,4.5);
 panel();const clock=new T.Clock();stage.setAnimationLoop(()=>frame(clock.getDelta()));
 (window as any).__slime=actor;
-(window as any).__level={spec,course,run,get phase(){return phase;},step:frame};
+(window as any).__level={spec,course,run,stage,get phase(){return phase;},step:frame};
 

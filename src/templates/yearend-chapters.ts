@@ -47,6 +47,7 @@ export class YearendRun{
  get alternative():Point|undefined{
   if(this.ready||this.carry>=0||this.spec.pin&&!this.step)return;
   if(this.story==='balance'&&!this.step||this.story==='earthrise'&&this.step)return;
+  if(this.story==='compass'&&this.chosen<0)return this.arcSite(1);
   if(this.story==='bulbs')return this.stock?this.spec.sites[[1,3,2,0].find(i=>!(this.mask&(1<<i)))??0]:undefined;
   return this.chosen<0?this.spec.sites[1]:undefined;
  }

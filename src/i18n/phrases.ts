@@ -1,5 +1,13 @@
 import './phrase-glass';
+import './phrase-island-library';
+import './phrase-island-growth';
+import './phrase-entry';
+import './phrase-january-field';
 import {addPhrases} from './locale';
+addPhrases({
+  '依次走进金环，按 G 投出分身，点亮四盏灯。分身会自动瞄准和回收，最后按 F。':'Follow the gold rings. Press G to light four beacons with clones. Aiming and recall are automatic. Press F at the end.',
+  '空格弹跳走左路，或按 C 摊开走右路。跟着白针按 J 回击光球，最后按 F。':'Jump with Space to go left or flatten with C to go right. Press J with the needle to return the light, then F at the end.',
+});
 import {specialties} from '../../content/atlas-goods';
 import './phrase-history-0';
 import './phrase-history-1';
@@ -388,8 +396,14 @@ addPhrases({
   '已隐藏界面进入沉浸模式 · 按 F3 恢复显示': 'Interface hidden · press F3 to show it',
   '已恢复界面显示': 'Interface restored',
   '已固定家园时刻': 'Home time is fixed',
-  '正在跟随北京时间': 'Following Beijing time',
-  '跟随北京时间': 'Follow Beijing time',
+  '正在跟随所选时区': 'Following the selected time zone',
+  '时区': 'Time zone',
+  '在鸡舍领取两只幼鸡和种子。田边选种后自动浇水，干土补水，火除草、风授粉、物理或暗元素增肥。番茄可采三轮。靠近未成熟田按 U 或点立即催熟，再按 F 收获。全世界共享每日五次，随每日奖励恢复。高肥力玉米、卷心菜成熟前授粉有机会长成巨型。': 'Collect two chicks and seeds at the coop. Planting waters the plot. Water dry soil, burn weeds, pollinate with Wind, and fertilize with Physical or Dark. Tomatoes yield three harvests. Near an unripe plot, press U or tap Ripen now, then press F to harvest. Five uses are shared across the world and reset at the daily reward reset. Pollinate well-fertilized corn and cabbage before they ripen for a chance to grow giants.',
+  '天气、时区与时刻': 'Weather, time zone and clock',
+  '切换时区不会重置每日奖励。': 'Switching time zones won’t reset daily rewards.',
+  '下次刷新': 'Next reset',
+  '今日已用完 · 随每日奖励恢复': 'All used today · Resets at the daily reward reset',
+  '恢复时间同步': 'Resume time sync',
   '天气与时间': 'Weather and time',
   '关闭天气与时间': 'Close weather and time',
   '选择试玩日期': 'Choose a date to try',
@@ -436,3 +450,5 @@ addPhrases({
 
 addPhrases(Object.fromEntries(specialties.flatMap(p=>[[p.zh,p.en],[p.cn,p.english]])));
 addPhrases({'五卷风物':'Local specialties','◆ 五卷风物':'◆ Local specialties','五卷风物采集':'Local specialty gathering','工坊加工加快':'Faster workshop production','垂钓绿区加宽':'Wider fishing zone','稀有牧场来客概率提高':'Better rare ranch encounters'});
+import './phrase-february';
+import './phrase-june';

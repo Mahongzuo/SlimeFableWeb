@@ -1,3 +1,6 @@
+import {riverStone} from './island-art';
+import type {Box} from '../slime/types';
+import {stoneBoxes} from './stone-contact';
 import {mobile} from '../game/mobile';
 import * as T from 'three';
 import {plantSightline} from './foliage/plant-sightline';
@@ -159,7 +162,7 @@ export function gardenBush(kind:Exclude<PlantKind,'stone'>){
 }
 
 function outcrop(){
-  const geo=new T.DodecahedronGeometry(.5,1),p=geo.getAttribute('position'),rgb:number[]=[];
+  const geo=riverStone(5).scale(.5,.5,.5),p=geo.getAttribute('position'),rgb:number[]=[];
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
     const seam=Math.sin(x*9+2*z)*Math.cos(z*7-y*3);
@@ -203,7 +206,7 @@ export function gardenLeafMaterial(actor={value:new T.Vector4(0,0,0,0)}){
   return leaves;
 }
 
-export function gardenPlanting(height:(x:number,z:number)=>number,actor={value:new T.Vector4(0,0,0,0)}){
+export function gardenPlanting(height:(x:number,z:number)=>number,actor={value:new T.Vector4(0,0,0,0)},boxes?:Box[]){
   const root=new T.Group();root.name='garden-flowers-and-stones';
   root.userData.skipHeightBake=root.userData.walkThrough=true;
   const plants=gardenSpots();
@@ -225,6 +228,7 @@ export function gardenPlanting(height:(x:number,z:number)=>number,actor={value:n
         mesh.setMatrixAt(i,pose.matrix);
       });
       mesh.computeBoundingSphere();root.add(mesh);
+      if(boxes&&kind==='stone')boxes.push(...stoneBoxes(mesh,hill?'hill-stone':'garden-stone'));
     }
   }
   return root;

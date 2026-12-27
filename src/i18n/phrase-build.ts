@@ -2,6 +2,11 @@ import {addPhrases} from './locale';
 
 /** Building dock: catalog names, descriptions, blocks, brushes, and placement messages. */
 addPhrases({
+  '在自由建房点「场景编辑」，选楼层再点外墙。绿框时应用到草稿，平面图可继续调整。暖窗和明信片只影响预览。':'Open Edit in 3D under Design a home. Pick a floor and tap an exterior wall. Apply a green outline to the draft or refine it in the floor plan. Warm glow and Postcard only affect the preview.',
+  '先选植物再开「庭院工具」，沿线种植后确认整批。多选可点选或拖框，点复制再选落点。网格依次切换 1 米、自由和 0.25 米。':'Pick a plant, open Yard tools, drag a planting strip and confirm. Tap or box-select a group, then copy to a new site. Cycle the grid through 1 m, free and 0.25 m.',
+  '导出前可点选一栋住宅、院墙、栈台和路径。复制文本，粘贴到庭院工具，点导入并选择落点。检查价格后确认，整组可以一次撤销。':'Select one home, walls, platforms and paths before exporting. Copy the text, paste it in Yard tools, tap Import and pick a site. Check the price and confirm. Undo restores the whole group.',
+  '主岛空院可画石径、土路和花境，避开建筑与公共道路。茶桌旁放坐垫和灯或屏风，退出建造后靠近按 F 打开门牌，白天等街坊进屋。':'Paint stone paths, dirt paths and flowers in empty yards away from buildings and public paths. Put a cushion and lamp or screen by a tea table. Exit build mode, press F nearby to open the welcome sign and wait during daylight.',
+  '场景编辑与庭院工具':'Scene editing and yard tools',
   '自由建房':'Design a home','自建住宅':'Custom residence','改建与装修':'Remodel','复制住宅':'Copy house',
   '田园鸡舍': 'Meadow coop',
   '住六只鸡。首次互动领取幼鸡、种子和谷粮，可磨粮、孵蛋、出栏。': 'Houses six chickens. The first visit gives chicks, seeds, and grain. Grind feed, hatch eggs, and send birds out.',
@@ -466,6 +471,7 @@ addPhrases({
   '物件尚未解锁': 'This piece is still locked',
   '地块栅栏占地': 'A parcel fence is in the way',
   '树干占地': 'A trunk is in the way',
+  '在凝露港，红圈表示不能摆放。让整块地基避开树干和水面，转动或缩小房屋，看到绿色预览圈再点地面。桥和睡莲可以放在水上。': 'In Dew Harbor, a red ring means placement is blocked. Keep the whole foundation clear of tree trunks and water. Rotate or shrink the house, then tap the ground when the ring turns green. Bridges and water lilies can go on water.',
   '物件超出领土边界': 'The piece crosses the territory edge',
   '超出家园领土边界（可在「扩建领土」中开垦新地块）': 'Outside the home territory. Open new ground under Expand.',
   '时光门广场与史书台区域不可建造': 'The time-gate plaza and chronicle stand cannot be built on',

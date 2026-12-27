@@ -216,8 +216,8 @@ export function interactWildEncounter(
   life: LifeData,
   encounterId: string,
   speciesId: string,
-  opts: {sneaking?: boolean; element?: number; feedFavorite?: boolean} = {},
-): {tamed: boolean; trustDelta: number; firstDiscovery: boolean; message: string; neededItem?: string} {
+  opts: {sneaking?: boolean; element?: number; feedFavorite?: boolean; allowResonance?: boolean} = {},
+): {tamed: boolean; trustDelta: number; firstDiscovery: boolean; message: string; neededItem?: string; resonated?: boolean} {
   const sp = RANCH_SPECIES_MAP[speciesId];
   if (!sp) return {tamed: false, trustDelta: 0, firstDiscovery: false, message: '未知物种'};
 
@@ -227,15 +227,20 @@ export function interactWildEncounter(
   const favLabel = `${favDef?.icon ?? ''}${favDef?.name ?? sp.favoriteItem}`;
   const hasFavInBag = (life.bag[sp.favoriteItem] ?? 0) > 0;
   const shouldFeed = opts.feedFavorite ?? hasFavInBag;
+  const resonated = !!opts.allowResonance && opts.element === sp.resonateElement;
+  let fedFavorite = false;
 
-  if (!shouldFeed || !takeItem(life, sp.favoriteItem, 1)) {
+  if (shouldFeed && takeItem(life, sp.favoriteItem, 1)) {
+    fedFavorite = true;
+  } else if (!resonated) {
     const source = describeItemSource(sp.favoriteItem);
+    const elNames = ['水(1)', '风(2)', '火(3)', '雷(4)', '暗(5)', '物(6)'];
     return {
       tamed: false,
       trustDelta: 0,
       firstDiscovery: false,
       neededItem: sp.favoriteItem,
-      message: `${sp.icon}${sp.name}需要「${favLabel}×1」才能互动结识！（获取方式：${source}）`,
+      message: `${sp.icon}${sp.name}需要「${favLabel}×1」（${source}），或切${elNames[sp.resonateElement] ?? ''}元素靠近共鸣结识！`,
     };
   }
 
@@ -247,13 +252,18 @@ export function interactWildEncounter(
   const critterKey = RANCH_TO_CRITTER_DEX[speciesId] ?? `critter-${speciesId.replace('ranch-', '')}`;
   record(life, critterKey);
   addHomeXp(life, sp.tier === 'legendary' ? 45 : sp.tier === 'rare' ? 28 : 16);
-  // Gift 1 unit of its signature product on first successful wild befriend!
-  addItem(life, sp.productId, 1);
+  const bonusCount = opts.allowResonance && fedFavorite && opts.element === sp.resonateElement ? 2 : 1;
+  addItem(life, sp.productId, bonusCount);
+  record(life, sp.productId, bonusCount);
+  const prodDef = ITEMS[sp.productId];
   return {
     tamed: true,
-    trustDelta: 100,
+    trustDelta: resonated ? 120 : 100,
     firstDiscovery,
-    message: `${sp.icon} 赠送${favLabel}成功！已结识${sp.name}并解锁牧场收养，获赠 ${ITEMS[sp.productId]?.icon ?? ''}${ITEMS[sp.productId]?.name ?? '礼物'}！`,
+    resonated: resonated || opts.element === sp.resonateElement,
+    message: resonated && !fedFavorite
+      ? `✨ 元素共鸣成功！${sp.icon}${sp.name}欢快贴近了你！${firstDiscovery ? '解锁收养 · ' : ''}赠予${prodDef?.icon ?? ''}${prodDef?.name ?? ''}×${bonusCount}`
+      : `${sp.icon}${sp.name}开心地收下了「${favLabel}」！${firstDiscovery ? '解锁收养 · ' : ''}赠予${prodDef?.icon ?? ''}${prodDef?.name ?? ''}×${bonusCount}${bonusCount > 1 ? '（元素共鸣双倍！）' : ''}`,
   };
 }
 
@@ -272,7 +282,7 @@ export function ranchCapacity(life: LifeData, voxelPens: DetectedPasturePen[] = 
     else if (p.itemId === 'poi-barn') buildings += 6;
   }
   const voxelFenceBonus = voxelPens.reduce((sum, pen) => sum + pen.capacityBonus, 0);
-  return {total: capacityProgress(life).total, base: 1, buildings, voxelFenceBonus};
+  return {total: capacityProgress(life).total + buildings + voxelFenceBonus, base: 1, buildings, voxelFenceBonus};
 }
 
 export function adoptRanchAnimal(
@@ -404,9 +414,18 @@ export function toggleAnimalFollow(life: LifeData, animalId: string): boolean {
   const home = ensureHome(life);
   const a = home.ranch?.animals.find(x => x.id === animalId);
   if (!a) return false;
-  if(a.care?.resting)return false;
   const next = !a.following;
   for (const other of home.ranch!.animals) other.following = false;
   a.following = next;
   return a.following;
+}
+
+/** Feeds a planet-crafted Star Candy to a ranch companion for instant affection & full mood. */
+export function feedStarCandyToRanch(life: LifeData, animalId: string): {ok: boolean; hearts?: number} {
+  const home = ensureHome(life);
+  const a = home.ranch?.animals.find(x => x.id === animalId);
+  if (!a || !takeItem(life, 'treat-star-candy', 1)) return {ok: false};
+  a.affection = Math.min(500, a.affection + 50);
+  a.mood = 100;
+  return {ok: true, hearts: animalHearts(a)};
 }

@@ -1,3 +1,4 @@
+import {februaryExhibit} from './february-models';
 import * as T from 'three';
 import {isNewyearDay} from '../templates/newyear-defense';
 import {newyearGround,newyearBackdrop,januaryPacketColor} from './newyear-defense';
@@ -287,7 +288,10 @@ export function buildJanuaryDefense(game: JanuaryDefense) {
   let paintMoon: ((fraction: number) => void) | undefined;
   kit.box(backdrop, p[2], 0, -1.33, -12, 120, 1, 110);
   const r = rng(theme + '-' + game.map.finale);
-  if(isNewyearDay(game.day))newyearBackdrop(kit,backdrop,game.day);
+  if(game.day.startsWith('03')){ /* March exhibits use the shared landscape. */ }
+  else if(game.day.startsWith('09')){ /* The moving September theatre spans the rear edge. */ }
+  else if(game.day.startsWith('06')){ /* June builds its moving exhibit behind the board. */ }
+  else if(isNewyearDay(game.day))newyearBackdrop(kit,backdrop,game.day);
   else if(isMonthendDay(game.day))monthBackdrop(kit,backdrop,game.day);
   else if(game.day==='1218'||game.day==='1219'){
     const print=game.day==='1218',z=-13.24;kit.box(backdrop,print?'#b6a188':'#b99d80',0,2.57,z,40,6.78,.36);
@@ -312,8 +316,21 @@ export function buildJanuaryDefense(game: JanuaryDefense) {
       for (let j = 0; j < 3; j++) kit.box(backdrop, '#ddcdb0', x - 0.85 + j * 0.85, h * 0.65, z + 1.24, 0.42, 0.3, 0.055);
     } else kit.rock(backdrop, i % 2 ? p[2] : p[0], x, -0.5, z, 6.5, h, 5.4, r.next());
   }
-  const machine=game.control?buildDefenseMachine(kit,root,game):null;
-  if(machine){
+  const machine=game.day.startsWith('02')?februaryExhibit(stage,game.day,3):game.control?buildDefenseMachine(kit,root,game):null;
+  if(game.day.startsWith('09')){
+    mover.visible=false;
+  }else if(game.day.startsWith('03')){
+    mover.visible=false;
+    kit.box(backdrop,'#854937',0,-.24,-8.55,18,.59,4.6);
+    for(const s of [-1,1]){
+      for(let i=0;i<5;i++){
+        const x=s*(4.15+i*1.02),h=.65+.27*(i%3);
+        kit.cyl(backdrop,'#795242',x,h*.5,-8,.11,h);
+        kit.ball(backdrop,p[5],x,h+.22,-8,.24,.32,.24);
+        kit.cyl(backdrop,'#624239',x,h+.56,-8,.22,.08);
+      }
+    }
+  }else if(machine){
     mover.visible=false;
   } else if (theme === 'parade') {
     greenhouse(kit, root, -6.4, -4.9); greenhouse(kit, root, -1.9, -5.2);
@@ -589,7 +606,7 @@ export function buildJanuaryDefense(game: JanuaryDefense) {
   let view: 'play' | 'low' | 'far' = 'play', greenhouseView=game.parade, machineIntro=!!machine;
   function resize() {
     const portrait = innerHeight > innerWidth;
-    const framedPortrait=portrait&&(isNewyearDay(game.day)||game.day>='1217'&&game.day<='1231')&&view==='play';
+    const framedPortrait=portrait&&(game.day.startsWith('09')||game.day.startsWith('02')||game.day.startsWith('03')||game.day.startsWith('06')||isNewyearDay(game.day)||game.day>='1217'&&game.day<='1231')&&view==='play';
     const distance = Math.max(1, (framedPortrait?1.14:1.52) / (innerWidth / innerHeight));
     camera.fov = 39; camera.position.set((view === 'low' ? 7 : 2.7) * distance, (view === 'low' ? 5.4 : view === 'far' ? 18 : 12.5) * distance, (view === 'far' ? 21 : 18) * distance);
     camera.lookAt(0, portrait ? 0.15 : 0.55, -0.65); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -606,14 +623,31 @@ export function buildJanuaryDefense(game: JanuaryDefense) {
     stage.scene.fog.near = camera.position.length() + 18; stage.scene.fog.far = camera.position.length() + 92;
   }
   function screen(index: number) {const [x, z] = game.map.pads[index]; dir.set(x, 0.32, z).project(camera); return {x: (dir.x + 1) * innerWidth / 2, y: (1 - dir.y) * innerHeight / 2};}
+  let site=-1;
+  const marker=new T.Mesh(new T.TorusGeometry(.56,.052,6,32),new T.MeshBasicMaterial({color:'#ffe97e'}));
+  marker.rotation.x=-Math.PI/2;marker.visible=false;root.add(marker);
+  function destination(){
+    if(game.phase==='finale')return game.tracks[2].points.at(-1)!;
+    const [x,z]=game.map.pads[site];return [x,z+.68];
+  }
+  function arrived(){
+    if(game.phase!=='finale'&&site<0)return false;
+    const [x,z]=destination();return Math.hypot(actor.position[0]-x,actor.position[2]-z)<.28;
+  }
   function update(dt: number) {
-    t += dt; if (game.phase === 'won') finalTime += dt;
+    t += dt;
+    marker.visible=game.january&&game.phase!=='won'&&!(game.parade&&game.phase==='finale')&&(site>=0||game.phase==='finale');
+    if(marker.visible){
+      const [x,z]=destination(),dx=x-actor.position[0],dz=z-actor.position[2],d=Math.hypot(dx,dz);
+      marker.position.set(x,.10,z);marker.scale.setScalar((game.boost>0?1.4:1)+.1*Math.cos(t*5));
+      if(d>.01){const speed=Math.min(1,dt*6.8/d);actor.position[0]+=dx*speed;actor.position[2]+=dz*speed;}
+    } if (game.phase === 'won') finalTime += dt;
     if (game.parade && (game.phase === 'finale' || game.phase === 'won')) {
-      const targetX = crossing ? 5.75 : 3.8, dx=targetX-actor.position[0], dz=3.12-actor.position[2];
+      const targetX = crossing || game.phase==='won'||game.wheel==='held'&&actor.position[0]>5.4 ? 5.75 : 3.8, dx=targetX-actor.position[0], dz=3.12-actor.position[2];
       const n=Math.hypot(dx,dz), step=Math.min(n,dt*4.7);
       if(n>.01){actor.position[0]+=dx/n*step;actor.position[2]+=dz/n*step;}
       if(game.wheel==='cast') game.secureWheel(!!actor.latest?.shots.some(s=>s.phase==='active' && Math.hypot(s.center[0]-2.25,s.center[2]-3.12)<.9));
-      if(crossing && n<.22 && game.phase==='finale')game.finish();
+      if(crossing && n<.22 && game.phase==='finale')crossing=false;
     }
     const anim = 1 - Math.min(1, (t - actionTime) / 0.63);
     actor.spread = Math.max(0, anim) * 0.94; actor.forward[0] = 0.45; actor.forward[2] = -0.89; actor.update(t, dt);
@@ -689,8 +723,16 @@ export function buildJanuaryDefense(game: JanuaryDefense) {
       mover.position.set(-6.5 + fraction * 13 + Math.min(2.5, finalTime * 1.5), 0.1 + Math.sin(t * 2.2) * 0.06, -5.45);
     }
     tokens.count = bodies.count = rays.count = 0;
+    const hot=game.highlighted();
     for (const packet of game.packets) {
       const {x, z} = packet, bob = 0.07 * Math.sin(t * 4 + packet.id);
+      if(hot.includes(packet)||game.escortTime>0&&packet.id===game.escort){
+        stamp(tokens,'#ffe776',x,.82+bob,z,.19,.21,.19);
+        const u=packet.distance/game.tracks[packet.route].total;
+        const end=game.day==='0103'?.72:game.mechanism==='relay'?.52:
+          (game.day==='0106'||game.day==='0107'||game.day==='0110')&&u<.5?.5:game.day==='0107'?.83:1;
+        stamp(bodies,'#ffdc58',x,1.1+bob,z,.49*Math.max(.04,end-u),.042,.042);
+      }
       if(game.control){
         const day=game.control.day,tone=januaryPacketColor(day,packet.id)??(['0102','0105','1219','1220','1222','1225','1226'].includes(day)?['#80bed9','#e8b475','#8ab583'][packet.id%(day==='1220'||day==='1226'?3:2)]:game.control.spec.color);
         stamp(tokens,packet.connected?'#88b594':day==='1230'&&packet.lit&&packet.slow>0?'#9dd8e2':packet.lit?'#ffe7a0':tone,x,.43+bob,z,.25,.23,.23);
@@ -720,9 +762,13 @@ export function buildJanuaryDefense(game: JanuaryDefense) {
   return {
     stage, actor, update,
     enter(){if(greenhouseView||machineIntro){greenhouseView=false;machineIntro=false;resize();}},
-    get wheelReady(){return Math.abs(actor.position[0]-3.8)<.35;},
+    visit(index:number){if(game.january){site=index;if(actor.ready)actor.jump();}},
+    amplifyAt(index:number){return index===site&&arrived()&&game.amplify(site);},
+    arrived,amplify(){return arrived()&&game.amplify(site);},
+    get wheelReady(){return Math.hypot(actor.position[0]-3.8,actor.position[2]-3.12)<.35;},
     castWheel(){if(game.castWheel())actor.launch([2.25,.12,3.12]);},
-    crossWheel(){if(game.wheel==='held')crossing=true;},
+    get rightReady(){return actor.position[0]>5.4&&game.wheel==='held';},
+    crossWheel(){if(game.wheel==='held'){if(actor.position[0]>5.4)game.finish();else crossing=true;}},
     get crossing(){return crossing;},
     screen, react, setView(v: typeof view) {view = v; resize();},
     dispose() {removeEventListener('resize', resize); actor.dispose();},

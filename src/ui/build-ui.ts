@@ -1,9 +1,10 @@
 import './build-studio.css';
+import '../home/houses/living.css';
 import {teachingSowing} from '../journey/signals';
 import {L,tx} from '../i18n/locale';
 import {handIcon, iconFromLegacy} from './hand-icons';
 import {brushPanel, buildHintBar, escapeStudioText, expansionPanel, inspector, libraryCategories, libraryResults, paintLayoutPreview, type StudioUIState} from './build-studio';
-import {STUDIO_BRUSHES} from '../home/studio/terrain';
+import {ALL_BRUSHES as STUDIO_BRUSHES} from '../home/studio/terrain';
 import type {BuildTool} from '../home/builder';
 import {HOME_PRESETS} from '../home/build-catalog';
 import {
@@ -345,7 +346,7 @@ export class BuildUI {
       }).join('');
       const allBps = [...BUILTIN_VOXEL_BLUEPRINTS, ...(home.voxelBlueprints ?? [])];
       const bpsHtml = allBps.map(bp =>
-        `<button class="btn small ${this.state.voxelBlueprintId === bp.id ? 'primary' : ''}" data-vbp="${bp.id}">${handIcon('build', {size: 14})} ${bp.name} (${bp.blocks.length})</button>`,
+        `<button class="btn small ${this.state.voxelBlueprintId === bp.id ? 'primary' : ''}" data-vbp="${bp.id}">${handIcon('build', {size: 14})} ${escapeStudioText(bp.name)} (${bp.blocks.length})</button>`,
       ).join('');
       bodyHtml = `
         <div class="vx-bar">${groupTabs}</div>
@@ -424,12 +425,13 @@ export class BuildUI {
         <div class="b-title">
           <strong>${handIcon('build', {size: 18})} 家园建造</strong><button class="b-fold" data-act="collapse" aria-label="收起素材库">收起</button>
           <span class="chip" title="现有贝壳">${handIcon('shell', {size: 14})} ${life.coins}</span>
-          <button class="studio-mode" data-studio="creative" aria-pressed="${!!studio.creative}" title="切换养成与免费创造">${studio.creative?'创造 · 免费':'养成 · Lv.'+home.level} ⇄</button>
+          <button class="studio-mode" data-studio="creative" aria-pressed="${!!studio.creative}" title="${tx(L('切换岛屿与交换蓝图','Islands & blueprints'))}">${studio.creative?tx(L('创造岛','Creative')):tx(L('养成岛','Garden'))+' · Lv.'+home.level} ⇄</button>
         </div>
         ${this.tab==='expand'||planet?'':'<div data-build-guide="tools"></div>'}
         <div class="b-tabs" aria-label="建造分类">${tabs}</div>
         <div class="b-actions">
           <button class="btn small primary" data-studio="house">${tx(L('自由建房','Design a home'))}</button>
+          ${!planet?'<button class="btn small" data-studio="kit">'+tx(L('庭院工具','Yard tools'))+'</button>':''}
           ${planet?'<button class="btn small" data-studio="seeds">种子商店</button><button class="btn small" data-studio="snap">'+(planet.snap?'吸附 ✓':'自由放置')+'</button><button class="btn small" data-studio="center">定位</button>':''}
           ${this.tab !== 'expand' && this.tab !== 'voxel' ? '<button class="btn small" data-studio="selectTool">选择编辑</button>' : ''}
           ${this.tab !== 'expand' ? '<button class="btn small" data-act="rotate">旋转</button>' : ''}

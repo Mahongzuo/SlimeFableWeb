@@ -1,6 +1,7 @@
 import {buildGardenRegions} from '../home/garden-regions';
 import {riverCenter,riverLevel} from '../home/waterway';
 import {createWorld, type WorldDefinition} from '../slime/world';
+import type {Box} from '../slime/types';
 import type {HeightFieldData} from '../slime/height-field';
 import {plazaBoxes, SEA_LEVEL} from '../home/layout';
 import {buildZones, type BuiltZones} from '../zones';
@@ -10,6 +11,7 @@ import {ensureHome,type LifeData,type PlacedProp} from '../life/state';
 import {settleLegacyGarden} from '../home/build-catalog';
 import type {ZoneContext} from '../zones/types';
 import {buildInlandGround} from './terrain-mesh';
+import {gardenLanternBoxes} from '../home/lantern-light';
 import {buildCoastalCollisionSurfaces, buildOceanFluidVolumes} from './island-coast';
 import {inland, inlandSurfaces, LAKE, lakeFluid, WORLD, ZONES} from './map';
 
@@ -21,11 +23,12 @@ export function buildHomeWorld(
 ): {world: WorldDefinition; zones: BuiltZones; footprints: PlacedProp[]} {
   const started = performance.now();
   if(settleLegacyGarden(ensureHome(life)))save();
-  buildInlandGround(ctx);
+  const terrainBoxes:Box[]=[];
+  buildInlandGround(ctx,terrainBoxes);
   const quayBoxes=buildQuay(ctx);
   const zones = buildZones(ctx, life, save, extra);
   const {boxes,footprints}=buildGardenRegions(ctx,zones.roots,life.home?.placed??[]);
-  boxes.push(...quayBoxes, ...plazaBoxes(), ...zones.boxes);
+  boxes.push(...quayBoxes, ...plazaBoxes(), ...zones.boxes, ...gardenLanternBoxes(inland), ...terrainBoxes);
   const coastalPad = 76;
   const base: WorldDefinition = {
     indexBoxes:true,boxes, water: ctx.puddles,

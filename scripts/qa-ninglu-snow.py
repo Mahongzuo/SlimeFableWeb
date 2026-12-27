@@ -1,14 +1,14 @@
 """Independent headless production check against the local 5180 server."""
 from pathlib import Path
-import json
+import json,sys
 from playwright.sync_api import sync_playwright
 
-out = Path("qa/evidence/ninglu-snow")
+out = Path("qa/evidence/seasonal-wildlife/snow" if "--seasonal" in sys.argv else "qa/evidence/ninglu-snow")
 out.mkdir(parents=True,exist_ok=True)
 report = {}
 errors = []
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(channel="chrome",headless=True,args=["--ignore-gpu-blocklist"])
+    browser = pw.chromium.launch(channel="chrome",headless=True,args=["--disable-pointer-lock","--ignore-gpu-blocklist"])
     page = browser.new_page(viewport={"width":1080,"height":720})
     page.add_init_script("""Element.prototype.requestPointerLock=()=>Promise.resolve();
       localStorage.setItem('slimefable.web.save.v1',JSON.stringify({v:2,quality:'high',homeClockMinute:760,life:{home:{ranch:{starter:'later'}},sailing:{waters:307,flag:4205,reserve:0,run:null}}}))""")
@@ -39,7 +39,7 @@ with sync_playwright() as pw:
       g.ui.setImmersive(true,false);
       window.clim=m=>{c.mode=m;c.setTime(780);c.update(c.weather.time+600)};
       a.ctx.onUpdate(()=>{if(window.shot){a.camera.position.fromArray(shot[0]);a.camera.lookAt(...shot[1]);a.camera.updateMatrixWorld()}});
-      window.go=(x,z)=>{s.teleport([x,s.world.terrain(x,z)+.22,z]);a.step(.025);
+      window.go=(x,z)=>{window.shot=null;s.teleport([x,s.world.terrain(x,z)+.22,z]);a.step(.025);
         for(let i=0;i<65;i++)g.updateSnow(.025)};
       window.draw=()=>{a.step(.025);a.step(.025)};
       clim('snow');go(23.3,52.5)
@@ -58,7 +58,12 @@ with sync_playwright() as pw:
     shot("park",[25,3.7,56.1],[22.6,.6,52.9])
     shot("slope",[26,1.05,53.8],[19,1.05,54])
     shot("overview",[29,13,58],[13,1.2,52])
-    for id in ["ladybug","hamster","guinea-pig","dog"]:
+    for bug in ['ladybug','ant']:
+        assert ev("id=>{const p=e.stationById.get(id).point;go(p.x+1,p.z);draw();return !e.active.has(id)}",bug)
+    for id in ["dog","hare","siberian-weasel","ladybug"]:
+        if id=='ladybug':
+            page.clock.set_fixed_time("2026-05-15T12:00:00+08:00")
+            ev("()=>{clim('clear');a.step(.03);clim('clear');a.step(.03)}")
         ev("""async id=>{const p=e.stationById.get(id).point;go(p.x+2,p.z-2);
           for(let i=0;i<100;i++){
             a.step(.035);
@@ -74,7 +79,7 @@ with sync_playwright() as pw:
         info=ev("""async id=>{
           const m=e.active.get(id)?.models[0];if(!m?.root.visible)return null;
           const start=m.root.position.clone();let peak=0,contact=0;const path=[];
-          for(let i=0;i<92;i++){
+          for(let i=0;i<(id==="ladybug"?92:425);i++){
             await run(1);
             const {x,y,z}=m.root.position;
             const ground=s.world.terrain(x,z),depth=g.snow.depth(x,z,ground);
@@ -98,12 +103,10 @@ with sync_playwright() as pw:
         if info:
             x,y,z=info["position"]
             r=max(.62,info["height"]*3.4)
-            if id=="hamster": eye=[x+r*.12,y+r*.52,z-r*.66]
-            elif id=="guinea-pig": eye=[x-r*.95,y+r,z+r*.2]
-            elif id=="dog": eye=[x+r*.85,y+r*1.4,z+r*.26]
+            if id=="dog": eye=[x+r*.85,y+r*1.4,z+r*.26]
             else: eye=[x+r*.85,y+r*.44,z+r*.2]
             shot(id,eye,[x,y+info["height"]*.4,z])
-            if id in ["dog","hamster"]:
+            if id in ["dog","hare","siberian-weasel"]:
                 x0,_,z0=info["start"]
                 mx=(x+x0)*.5
                 mz=(z+z0)*.5
@@ -135,4 +138,4 @@ with sync_playwright() as pw:
     assert report["lake"]["boxes"]==12 and report["lake"]["top"]<.29
     assert report["crossing"]["end"][2]>99.8 and not report["crossing"]["clings"]
     assert report["ladybug"] and report["ladybug"]["peak"]<.03
-    assert any(report[id] and report[id]["cells"]>0 for id in ["hamster","guinea-pig","dog"])
+    assert any(report[id] and report[id]["cells"]>0 for id in ["hare","dog","siberian-weasel"])

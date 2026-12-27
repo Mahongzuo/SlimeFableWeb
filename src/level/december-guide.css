@@ -1,0 +1,71 @@
+.december-play .dec-point{position:fixed;left:0;top:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:5px;z-index:1;font:700 14px/1.25 system-ui;color:white;filter:drop-shadow(0 2px 3px #11213366)}
+.december-play .dec-point[hidden],.december-play .dec-point i[hidden]{display:none}
+.dec-point b{background:#142337f7;padding:4px 10px;border:1px solid #ffdb82;border-radius:14px}
+.dec-point.lit b{background:#ffe299;color:#112337}
+.dec-point:after{content:"";border:6px solid transparent;border-top:8px solid #ffde87;margin-bottom:-6px}
+.dec-point i{position:relative;background:#0f2134;width:87px;height:8px;box-shadow:0 0 0 2px #162637;border-radius:6px}
+.dec-point span,.dec-point em{position:absolute;top:0;bottom:0;background:#33c398;border-radius:4px}
+.dec-point em{width:3px;top:-3px;bottom:-3px;margin-left:-1px;background:white;box-shadow:0 0 3px #123}
+.december-play main header,.december-play main aside,.december-play main footer,.december-play main nav,.december-play main section{z-index:2}
+body.december-play :is(.jan-chapter,.js-course,#january-rpg,#jan-defense) :is(header>div,aside:not(.bp-rpg-dock),.jd-readout),
+body.december-play #january-rpg header,
+body.december-play #match-lab .ml-caption{
+ background:linear-gradient(115deg,#112538f5,#1e3745eb);border:1px solid #ffe3a14f;border-radius:12px;color:#fff9e5;box-shadow:0 4px 16px #09182633;--journal-ink:#fff9e5
+}
+body.december-play :is(.jan-chapter,.js-course,#january-rpg,#jan-defense) :is(header>div,aside:not(.bp-rpg-dock)) :is(small,strong,b){color:#ffdc8d}
+body.december-play #january-rpg header>div{background:none;box-shadow:none;border:0}
+body.december-play #january-rpg header button{--journal-ink:#2e2631}
+body.december-play #match-lab .ml-caption{padding:10px 14px;box-sizing:border-box;bottom:3%}
+body.december-play #match-lab .ml-caption :is(h2,p){color:#fff9e5;text-shadow:none}
+body.december-play #match-lab .ml-caption small{color:#ffd98a}
+body.december-play #match-lab .ml-caption p{font-size:14px}
+body.december-play .jan-chapter header>div,body.december-play #jan-defense header>div{padding:8px 15px}
+.december-play .jan-chapter h1,.december-play #jan-defense h1{font:700 clamp(16px,2.1vw,24px)/1.4 system-ui}
+.december-play .jan-chapter aside{padding:10px 16px;max-width:min(405px,94vw)}
+.december-play .jan-chapter footer button:last-child,.december-play #jan-defense [data-action]{border-radius:10px;color:#1c303a;background:#ffd37b;border:1px solid #fff1bf}
+.december-play .jd-markers button{touch-action:none;cursor:grab}
+.december-play .jd-markers button.nearby{box-shadow:0 0 0 3px #eaa542,0 0 0 5px #fff6d7,0 4px 10px #11223d66}
+.december-play #jan-defense .opportunity{background:#0d6a61;color:white;box-shadow:0 0 0 2px #ffcc58}
+.dec-route{position:absolute;top:0;left:0;display:block;width:6px;height:6px;background:#ffec9a;border-radius:100%;box-shadow:0 0 0 1px #925e27,0 0 8px #ffcc50;pointer-events:none}
+.december-play #match-lab .ml-cell:is(.dec-swap,.dec-contact){outline:3px solid #66ffde;outline-offset:-2px;z-index:2}
+.december-play #match-lab .ml-cell.dec-contact{outline-color:#ffdc63;box-shadow:0 0 14px #ffc23c}
+.december-play .ml-haze{background:linear-gradient(180deg,#101630c9,transparent 29%,transparent 58%,#101630ee)}
+@media(max-width:620px){
+ body.december-play .jan-chapter aside,body.december-play #january-rpg aside{bottom:auto;top:90px;left:3vw;right:auto;width:94vw;max-width:94vw;box-sizing:border-box;font-size:13px;padding:7px 11px}
+ body.december-play #january-rpg:has(.jr-status:not([hidden])) aside{top:151px}
+ body.december-play #match-lab .ml-caption{bottom:auto;padding:5px 9px}
+ .december-play .jan-chapter footer{gap:3px}
+ .december-play .jan-chapter footer button:last-child{font-size:12px;padding:6px}
+ .december-play #jan-defense header>div{padding:5px 8px}
+ .december-play #jan-defense .jd-readout{top:96px}
+ .december-play .jan-chapter aside b{font-size:14px}
+}
+
+body.december-play .jan-chapter button.dec-point{pointer-events:auto;cursor:pointer;background:none;border:0;padding:6px;min-height:44px;color:#fff9e5}
+@media(min-width:621px) and (max-width:1150px){
+ body.december-play .jan-chapter aside{top:98px;bottom:auto;max-width:34vw;font-size:13px}
+ body.december-play .jan-chapter aside b{font-size:14px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body.december-play .jan-chapter aside{left:8px;top:74px;padding:5px 9px;max-width:28vw;font-size:11px}
+ body.december-play .jan-chapter aside b{font-size:12px}
+}
+
+@media(max-width:620px){
+ html:lang(en) body.december-play #jan-defense .jd-readout{top:138px;max-width:92vw}
+ html:lang(en) body.december-play #jan-defense header h1{font-size:14px}
+ html:lang(en) body.december-play .jan-chapter aside{top:119px}
+ html:lang(en) body.december-play #january-rpg header{width:96vw;padding:6px;box-sizing:border-box}
+ html:lang(en) body.december-play #january-rpg header>div{border:0}
+ html:lang(en) body.december-play #january-rpg header h1{font-size:13px}
+ html:lang(en) body.december-play #january-rpg header small{font-size:10px;letter-spacing:0}
+ html:lang(en) body.december-play #january-rpg .jr-status{top:119px}
+ html:lang(en) body.december-play #january-rpg aside{top:121px}
+ html:lang(en) body.december-play #january-rpg:has(.jr-status:not([hidden])) aside{top:196px}
+ html:lang(en) body.december-play #match-lab .ml-kicker{display:none}
+ html:lang(en) body.december-play #match-lab .ml-top h1{font:700 15px/1.25 system-ui}
+ html:lang(en) body.december-play #match-lab .ml-top .ml-actions{grid-column:1/3;justify-content:space-between}
+ html:lang(en) body.december-play #match-lab .ml-caption{width:94%;font-size:13px}
+ html:lang(en) body.december-play #match-lab .ml-caption h2{font:600 13px/1.2 system-ui}
+ html:lang(en) body.december-play #match-lab .ml-jelly b{font-size:10px}
+}

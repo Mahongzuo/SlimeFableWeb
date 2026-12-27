@@ -33,27 +33,6 @@ const profiles: Record<string, number[]> = {
   lion: [0.195, 0.14, 0.095, 0.35],
   jack: [0.14, 0.085, 0.15, 0.44],
 };
-let sharedGeometry: Promise<any[]> | undefined;
-async function referenceModel(url: string) {
-  const read = async (path: string) => {
-    const response = await fetch(new URL(path, document.baseURI));
-    if (!response.ok) throw Error(path);
-    return response.json();
-  };
-  sharedGeometry ??= read('ocean/fish/geometry.json').catch((e) => {
-    sharedGeometry = undefined;
-    throw e;
-  });
-  const [model, all] = await Promise.all([read(url), sharedGeometry]);
-  const used = new Set<string>();
-  function collect(o: any) {
-    if (o.geometry) used.add(o.geometry);
-    o.children?.forEach(collect);
-  }
-  collect(model.object);
-  model.geometries = all!.filter((g) => used.has(g.uuid));
-  return new T.ObjectLoader().parse(model);
-}
 export function disposeFish(g: T.Object3D) {
   const materials = new Set<T.Material>(),
     geometries = new Set<T.BufferGeometry>();
@@ -150,6 +129,9 @@ export function anglingFish(id: string, star: boolean) {
               ? Math.sin(y * 16 + 4 * u) > 0.55
               : false;
       const c = base.clone().lerp(accent, mark ? 0.85 : 0.13 + (0.5 * (1 - y)) / 2);
+      if(spec?.pattern==='koi' && Math.sin(21*u+2*y)+.49*Math.cos(5*z)>.03)c.lerp(accent,.88);
+      if(spec?.pattern==='glow')c.lerp(accent,.64*Math.exp(-40*y*y));
+      if(spec?.pattern==='iridescent'||spec?.pattern==='translucent')c.lerp(accent,.4*(1+Math.sin(12*u+3*y)));
       colors.push(c.r, c.g, c.b);
       if (i < 26 && j < 24) {
         const k = i * 25 + j;
@@ -262,6 +244,9 @@ export function anglingFish(id: string, star: boolean) {
       flat ? w * 0.19 : side * w * taper(0.16) * 0.91,
     );
     root.add(eye);
+    const glint = new T.Mesh(new T.SphereGeometry(.006,8,6),new T.MeshBasicMaterial({color:0xfffbdb}));
+    glint.position.copy(eye.position).add(new T.Vector3(.009,.011,side*.018));
+    root.add(glint);
     if (shape === 'lion')
       for (let j = 0; j < 7; j++) {
         const a = 0.45 + j * 0.28,
@@ -281,50 +266,6 @@ export function anglingFish(id: string, star: boolean) {
           0.009,
           base,
         );
-  }
-  if (spec?.id.startsWith('fish-cove-') && spec.portrait) {
-    const url = spec.portrait.replace('.png', '.json');
-    void referenceModel(url)
-      .then((object) => {
-        if (!root.parent) {
-          disposeFish(object);
-          return;
-        }
-        const body=object.children[0];
-        if(!(body instanceof T.Mesh) || !(body.geometry instanceof T.LatheGeometry)){
-          disposeFish(object);
-          return;
-        }
-        // The portrait JSON stores constructor parameters for these three geometries.
-        // Restore the baked transforms before facing the same local +X as the procedural fish.
-        const uv=body.geometry.attributes.uv;
-        for(let i=0;i<uv.count;i++)uv.setXY(i,(1-uv.getY(i))*1.45,uv.getX(i)*1.5);
-        body.geometry.rotateX(Math.PI/2).scale(.49,1,1);
-        body.traverse((node)=>{
-          if(!(node instanceof T.Mesh) || !(node.geometry instanceof T.ExtrudeGeometry))return;
-          const dorsal=node.parent===body;
-          node.geometry.translate(0,0,dorsal?-.006:-.007).rotateY(dorsal?Math.PI/2:-Math.PI/2);
-        });
-        object.rotation.set(0,Math.PI/2,0);
-        const box = new T.Box3().setFromObject(object,true),
-          size = box.getSize(new T.Vector3()),
-          center = box.getCenter(new T.Vector3());
-        const scale = 1 / Math.max(size.x, size.y, size.z);
-        object.position.addScaledVector(center, -scale);
-        object.scale.multiplyScalar(scale);
-        root.mouth.copy(body.localToWorld(new T.Vector3(0,-.012,.263)));
-        const fallback = [...root.children];
-        for (const child of fallback) disposeFish(child);
-        root.add(object);
-        object.traverse((o) => {
-          o.layers.set(1);
-          if (star && o instanceof T.Mesh && o.material instanceof T.MeshStandardMaterial) {
-            o.material.emissive.lerp(new T.Color(0x94d4ff), 0.6);
-            o.material.emissiveIntensity = Math.max(0.35, o.material.emissiveIntensity);
-          }
-        });
-      })
-      .catch((e) => console.warn('鱼获模型', e));
   }
   root.traverse((o) => o.layers.set(1));
   return root;

@@ -1,3 +1,4 @@
+import {freeRation} from './welcome';
 import {capacityProgress, changeShells, initializeWallet} from './shell-wallet';
 import {ensureHome, type AdoptedAnimal, type LifeData} from './state';
 import {starterIds} from './companion-catalog';
@@ -32,7 +33,7 @@ export function awardCare(a:AdoptedAnimal,kind:'outings'|'tending',day=beijingDa
   const c=a.care;
   if(!c||c[kind]?.includes(day))return false;
   if(kind==='outings'){
-    if(!a.following||c.resting||c.lastTrip&&c.lastTrip>=day)return false;
+    if(!a.following||c.lastTrip&&c.lastTrip>=day)return false;
     c.lastTrip=day;a.affection=Math.min(500,a.affection+15);
   }
   // Only the first seven bonuses affect growth. Last outing tracks adult affection.
@@ -71,7 +72,9 @@ export function feedNow(a: AdoptedAnimal,now=Date.now()) {
 export function buyRation(life: LifeData,id:string,now=Date.now()) {
   settleMeals(life,now);
   const a=life.home?.ranch?.animals.find(a=>a.id===id);
-  if (!a?.care || (mealState(a,now)==='饱足' && a.care.reserve>=3) || !changeShells(life,-3,'spend','ranch')) return false;
+  if (!a?.care || (mealState(a,now)==='饱足' && a.care.reserve>=3))return false;
+  if(freeRation(life))life.records['welcome-used/ration']=1;
+  else if(!changeShells(life,-3,'spend','ranch'))return false;
   if (mealState(a,now)==='饱足') a.care.reserve++;
   else feedNow(a,now);
   awardCare(a,'tending',beijingDay(now));
@@ -104,8 +107,8 @@ export function settleRest(life:LifeData,now=Date.now()){
   for(const a of settleMeals(life,now).animals){
     const c=a.care!;
     if(c.resting||mealState(a,now)!=='休养')continue;
-    c.resting=true;c.resumeFollow=a.following;c.rescueMs=0;c.notified=false;
-    a.following=false;changed=true;
+    // Paused production is independent of the player’s choice of companion.
+    c.resting=true;c.resumeFollow=false;c.rescueMs=0;c.notified=false;changed=true;
   }
   return changed;
 }

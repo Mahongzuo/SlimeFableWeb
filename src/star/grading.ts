@@ -40,6 +40,7 @@ export class GroundWorks {
   private land: T.Mesh;
   private original: T.BufferGeometry;
   private grass = new Map<T.BufferAttribute, Float32Array>();
+  private flowers = new Map<T.InstancedMesh, Float32Array>();
   private stamp = '';
   constructor(
     private g: PlanetSurface,
@@ -49,6 +50,8 @@ export class GroundWorks {
     this.land = root.getObjectByName('星球地表') as T.Mesh;
     this.original = this.land.geometry;
     root.traverse((o) => {
+      if (o instanceof T.InstancedMesh && ['花野星群 · 花坡', 'Local flora', 'Fallen petals'].includes(o.name))
+        this.flowers.set(o, new Float32Array(o.instanceMatrix.array));
       const attr = (o as T.Mesh).geometry?.getAttribute('aRoot');
       if (attr) this.grass.set(attr, new Float32Array(attr.array));
     });
@@ -66,6 +69,19 @@ export class GroundWorks {
       ready && ready.stamp === stamp ? unpackGeometry(ready.mesh) : gradedMesh(this.original, this.g, grade);
     this.g.meshGround = new GroundIndex(this.land.geometry, this.g.r);
     const v = new V();
+    // The persistent flower drifts use instance transforms instead of grass roots.
+    // Reapply the original matrices on remodel/removal so plants can return.
+    for (const [mesh, raw] of this.flowers) {
+      const matrices = mesh.instanceMatrix;
+      matrices.array.set(raw);
+      for (let i = 0; i < raw.length; i += 16) {
+        v.fromArray(raw, i + 12);
+        const r = v.length();
+        if (!Number.isFinite(grade.sample(v.normalize(), r - this.g.r, true)))
+          matrices.array.fill(0, i, i + 12);
+      }
+      matrices.needsUpdate = true;
+    }
     for (const [attr, raw] of this.grass) {
       let dirty = false;
       for (let i = 0; i < raw.length; i += 4) {
@@ -95,6 +111,11 @@ export class GroundWorks {
     if (this.land.geometry !== this.original) this.land.geometry.dispose();
     this.land.geometry = this.original;
     this.grass.clear();
+    for (const [mesh, raw] of this.flowers) {
+      mesh.instanceMatrix.array.set(raw);
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    this.flowers.clear();
   }
 }
 

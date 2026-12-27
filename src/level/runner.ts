@@ -1,3 +1,6 @@
+import {autumnTrail,words} from './october-trail';
+import {autumn} from '../themes/october';
+import {readingHelp} from './help-state';
 import * as THREE from 'three';
 import {Stage} from './stage';
 import {levels} from '../../content/levels/registry';
@@ -53,18 +56,35 @@ type State = 'intro' | 'play' | 'pause' | 'done'; let state: State = 'intro';
 const slime = new SlimeCharacter(ctx, {world, spawn: layout.spawn, ui: false, trainingTargets: [], title: spec.title, onToast: () => {}, onReady: () => { if (state === 'intro') start(); }}).attach();
 ui.bindCharacter(slime);
 applyLevelQuality(stage, slime, save.data.quality);
-(window as any).__slime = slime; (window as any).__level = {spec, layout, check};
+(window as any).__slime = slime; (window as any).__level = {spec, layout, check,stage,get phase(){return state;}};
 stage.camera.position.set(-6, 5, 8); stage.camera.lookAt(6, 1.5, 0);
 const segName = (k: string) => (spec.segmentNames as any)[k] ?? k;
 let got = 0, seg = -1, clock = 0;
 const best = () => save.data.life.records['runner-' + spec.id];
 const view = () => ({title: spec.title, branch: `${spec.pickup.name} · ${fmt(clock)}${best() ? ` · 最好 ${fmt(best() / 1000)}` : ''}`, count: got, total: spec.pickup.count, complete: false, index: Math.max(0, seg), branches: spec.segments.length});
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
-function start() { if (!slime.ready || state !== 'intro') return; ui.panel(null); slime.play(); slime.yaw = layout.spawnYaw; state = 'play'; ui.showHud(true); ui.quest(view()); }
-function resume(lockPointer = true) { ui.panel(null); slime.play(lockPointer); state = 'play'; ui.showHud(true); }
+const october=id==='1001-1949';
+if(october){
+  // Pivot the cloth at the hoist so the edge travels with the pole.
+  big.geometry.translate(1.2,0,0);
+  big.position.set(layout.finish.x,pole.min[1]+1.2,pole.max[2]+.003);
+}
+const mobile=october?autumn(stage,day,1,14,3.15,0,.8,layout.segments.length,layout.pieces.find(p=>p.kind==='tower')?.min[0]):null;
+const trail=october?autumnTrail(stage,slime,()=>{
+  const x=slime.position[0],i=Math.max(0,layout.segments.findIndex(s=>s.x1>x));
+  const s=layout.segments[i],last=i===layout.segments.length-1;
+  const next=layout.route.find(q=>q.x0>x&&q.x0<x+1.95);
+  const jump=!!next&&(next.y>slime.position[1]+.27||s.kind==='roofs');
+  return {point:[Math.min(layout.finish.x,s.x1+1),next?.y??0,0],token:i,jump,
+    text:last?words('过正中金水桥，跳上旗杆下的台座。','Cross the middle bridge and jump to the flagpole.'):
+      s.kind==='roofs'?words('贴屋脊中线，空格跳过屋间空隙。','Stay centered and jump the roof gaps.'):
+      words('向前跑，空格跳过障碍。小旗可选。','Run ahead and jump obstacles. Flags are optional.')};
+}):null;
+function start() { if (!slime.ready || state !== 'intro') return; ui.panel(null); slime.play(!october); slime.yaw = layout.spawnYaw; state = 'play'; ui.showHud(true); ui.quest(view()); }
+function resume(lockPointer = true) { if(october&&state==='done'){location.reload();return;} ui.panel(null); slime.play(lockPointer&&!october); state = 'play'; ui.showHud(true); }
 function goHome() { location.href = './?from=' + encodeURIComponent(spec.id); }
 function finish() {
-  state = 'done'; raising = true; slime.setMood('Happy', 3, 90);
+  state = 'done'; raising = true; if(october){slime.keys.clear();ui.showHud(false);} slime.setMood('Happy', 3, 90);
   const ms = Math.round(clock * 1000), prev = best(), record = !prev || ms < prev;
   if (record) save.data.life.records['runner-' + spec.id] = ms;
   save.add('completed', spec.id); const allFlags = got >= spec.pickup.count; if (allFlags) save.add('souvenirs', spec.id); save.write();
@@ -76,8 +96,9 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && !e.repeat && state === 'pause') { e.preventDefault(); resume(false); }
 });
 const timer = new THREE.Clock(); let t = 0, hud = 0;
-const loop = () => {
-  const dt = Math.min(timer.getDelta(), .05); t += dt;
+const loop = (advance?:number) => {
+  if(october&&readingHelp()){timer.getDelta();return;}
+  const dt = Math.min(advance??timer.getDelta(), .05); t += dt;
   slime.update(t, dt);
   if (state === 'play' && slime.mode !== 'play') { state = 'pause'; ui.showHud(false); ui.panelPause(); }
   const p = slime.position;
@@ -93,10 +114,18 @@ const loop = () => {
     if (state === 'play' && Math.hypot(p[0] - k.g.position.x, p[2] - k.g.position.z) < .9 && Math.abs(p[1] + .3 - k.base) < 1.1) { k.taken = true; got++; slime.setMood('Happy', .6, 50); ui.quest(view()); if (got === spec.pickup.count) ui.toast(`${spec.pickup.name}全部收齐了！`, 2600); }
   }
   if (raising) { raise = Math.min(1, raise + dt / 4); if (ribbonFinish) for (const h of halves) { h.m.rotation.x = -h.s * Math.min(1.4, raise * 4); h.m.position.y = 1.3 - raise * .2; } else big.position.y = pole.min[1] + 1.2 + raise * (pole.max[1] - pole.min[1] - 2.2); }
-  big.rotation.x = Math.sin(t * 2.2) * .05;
+  if(october){
+    big.rotation.y=-Math.PI/2+Math.sin(t*2.2)*.12;
+    if(raising){
+      const u=raise*raise*(3-2*raise);
+      stage.camera.position.set(layout.finish.x-8.5-2*u,2.1+1.5*u,-2.7+u);
+      stage.camera.lookAt(layout.finish.x,2.25+2.38*u,.6);
+    }
+  }else big.rotation.x = Math.sin(t * 2.2) * .05;
   hud -= dt; if (hud <= 0 && state === 'play') { hud = .1; ui.quest(view()); ui.hud(slime.aiming); }
+  trail?.(state==='play',t,dt);mobile?.(t,seg+Number(raising));
   stage.render(dt, slime);
 };
-stage.setAnimationLoop(loop);
+stage.setAnimationLoop(()=>loop());
 (window as any).__level.step = loop; // QA: drive frames when the tab is hidden
 export {};

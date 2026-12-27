@@ -1,8 +1,9 @@
+import {L,tx} from '../i18n/locale';
 import {extraFish, waterNames} from './fish-species';
 import {TREE_SPECIES} from './orchard';
 /** Every item the Home's casual loops hand out. Prices are in 贝壳 (shells). */
 import {minerals} from '../star/species';
-import {specialties} from '../../content/atlas-goods';
+import {isKeepsake, specialties} from '../../content/atlas-goods';
 export type ItemKind = 'specialty' | 'space' | 'seed' | 'crop' | 'fish' | 'critter' | 'food' | 'bait' | 'artisan' | 'animal_product' | 'relic' | 'blueprint';
 export interface ItemDef {id: string; name: string; kind: ItemKind; price: number; icon: string; desc: string}
 const list: ItemDef[] = [];
@@ -210,7 +211,23 @@ for (const [id, name, icon, price, desc] of [
   ['truffle-oil', '松露香油', '🍾', 88, '林间黑松露冷榨提纯的顶级料理圣品。'],
   ['sourdough', '柴火乡间面包', '🥖', 32, '水磨面粉与鲜蛋在烘焙窑中烤出的脆皮面包。'],
   ['silk-cloth', '云绒锦缎', '🧣', 46, '云朵软绒织就的暖软织物，深受港湾商船青睐。'],
+  ['pine-oil', '水车松子油', '🫒', 38, '松果林溪畔水车鲜榨的清香松子油。'],
+  ['apple-cider', '果园苹果酒', '🍺', 30, '凝露果园鲜苹果发酵而成的清甜果酒。'],
+  ['pear-paste', '冰糖秋梨膏', '🍯', 34, '鲜梨慢熬收汁的润喉佳酿。'],
+  ['peach-dried', '阳光蜜桃干', '🍑', 26, '果园熟桃日晒窑烘而成的香甜果干。'],
 ] as const) add('artisan', `art-${id}`, name, price, icon, desc);
+
+/** Forest, Lake, Orchard Ornamental & Deep-Dive Foraged Materials */
+for (const [id, name, icon, price, desc] of [
+  ['forage-matsutake', '松果松茸', '🍄', 18, '雨后清晨长在松果林菌环里的珍稀鲜菌。'],
+  ['forage-pine-nut', '松子仁', '🌰', 10, '松果林收集的饱满松子，可在水车榨油或入菜。'],
+  ['forage-moss-dew', '青苔灵露', '💧', 14, '林间青苔与湖畔微生态凝聚的晶莹晨露。'],
+  ['forage-lotus-dew', '镜湖莲露', '🪷', 22, '镜湖湖心荷丛凝结的清甜莲露，可烹茶或入菜。'],
+  ['forage-acorn', '金秋橡果', '🌰', 9, '果园橡树下自然掉落的饱满橡果，小动物最爱。'],
+  ['forage-ginkgo-leaf', '银杏金叶', '🍂', 12, '银杏树飘落的扇形金叶，可入工坊或博物苑。'],
+  ['forage-willow-dew', '柳梢清露', '🌿', 11, '柳树垂丝晨间滴落的柔润甘露。'],
+  ['diving-coral-dew', '深海珊瑚露', '🪸', 26, '潜入海床珊瑚礁采集的荧光珍品。'],
+] as const) add('crop', id, name, price, icon, desc);
 
 /** Historical Relics fished from treasure chests or drift bottles (donatable to Time Museum!). */
 for (const [id, name, icon, price, desc] of [
@@ -250,6 +267,11 @@ for (const [id, name, icon, price, desc] of [
   ['starlight-pudding', '星露布丁', '🍮', 128, '梦幻发光甜品，大幅提升稀兽与鱼王遭遇率。'],
   ['caviar-canape', '鱼子酱脆饼', '🍽️', 96, '宴会级珍馐，售价极高。'],
   ['autumn-mooncake', '桂月银杏月饼', '🥮', 68, '融合金叶银杏与莲蜜的节气限定茶点。'],
+  ['matsutake-soup', '松茸松子鲜汤', '🍲', 46, '松果林山珍慢炖，食用后稀兽与奇遇率大幅提升。'],
+  ['lotus-tea', '镜湖莲露茶', '🍵', 44, '镜湖湖心莲露冲泡，食用后垂钓绿条加宽稳心。'],
+  ['apple-pie', '肉桂苹果派', '🥧', 32, '果园苹果与面粉烤制，食用后田园丰收好运。'],
+  ['pear-stew', '冰糖雪梨羹', '🥣', 28, '果园鲜梨慢炖，食用后轻盈提速。'],
+  ['peach-oolong', '蜜桃乌龙茶', '🧋', 34, '果园蜜桃与嫩茶冲泡，食用后清风滑翔升力提升。'],
 ] as const) add('food', `food-${id}`, name, price, icon, desc);
 
 add('animal_product','prod-chicken','鸡肉',12,'🍗','成年家鸡出栏获得，可与玉米炖汤。');
@@ -257,14 +279,27 @@ add('artisan','art-grain','混合谷粮',3,'🌾','在鸡舍用玉米或小麦�
 for(const [id,name,icon,price] of [['tomato-egg','番茄炒蛋','🍳',26],['chicken-corn','玉米鸡汤','🍲',32],['garden-soup','田园杂烩汤','🥣',5],['garden-fry','农家小炒','🍛',5]] as const)
   add('food','food-'+id,name,price,icon,'凝露小厨制作，可食用获得生活增益。');
 /** Baits & Tackle */
+list.push({kind:'bait',id:'bait-seasons',price:0,icon:'🍡',
+  get name(){return tx(L('四季团饵','Four-season bait'))},
+  get desc(){return tx(L('在鱼王原生水域跨季垂钓，当季鱼王更常出现。','Find legendary fish in their own waters year-round. In-season legends bite more often.'))},
+});
 add('bait', 'bait-worm', '蚯蚓饵', 1, '🪱', '普通鱼饵，略微缩短等咬钩时间。');
 add('bait', 'bait-glow', '发光饵', 6, '💡', '稀有鱼与夜行鱼更容易上钩。');
 add('bait', 'bait-element', '元素香饵', 8, '✨', '吸引宝箱与高价值季节鱼，并让鱼游动更平稳。');
 add('bait', 'bait-chronicle', '岁月年轮饵', 12, '📜', '历史日专用珍稀饵，大幅提升史书鱼与古代遗物宝箱概率。');
 
 for (const s of extraFish) add('fish',s.id,s.name,s.rarity==='common'?12:28,'🐟',waterNames[s.water]+'垂钓收藏');
-for(const e of minerals)list.push({id:e.id,name:e.name,kind:'space',price:0,icon:'✦',desc:e.desc});
-for(const item of specialties)add('specialty',item.id,item.zh,0,'🍽',item.cn);
+for (let i = 0; i < minerals.length; i++) {
+  const e = minerals[i];
+  const tierPrice = i % 10 === 9 ? 36 : i % 3 === 2 ? 26 : 18;
+  list.push({id: e.id, name: e.name, kind: 'space', price: tierPrice, icon: '✦', desc: e.desc});
+}
+for (const item of specialties) {
+  const keepsake = isKeepsake(item.id);
+  add('specialty', item.id, item.zh, keepsake ? 28 : 20, keepsake ? '🏺' : '🍽', item.cn);
+}
+add('food', 'treat-star-candy', '星尘软糖', 24, '🍬', '用星球矿物凝成的软糖，喂给牧场伙伴或万灵战宠可立即提升好感与等级。');
+add('food', 'food-world-bento', '环游风物便当', 42, '🍱', '融合五卷风物美食的旅途便当，食用后 20 分钟内移速轻盈且战斗伤害提升 15%。');
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(list.map(i => [i.id, i]));
 
 /**
@@ -300,4 +335,9 @@ export const RECIPES: {id: string; needs: Record<string, number>}[] = [
   {id:'food-tomato-egg',needs:{'crop-tomato':1,'prod-egg':1}},
   {id:'food-chicken-corn',needs:{'crop-corn':1,'prod-chicken':1}},
   {id: 'food-autumn-mooncake', needs: {'crop-ginkgo': 1, 'art-lotus-honey': 1, 'art-flour': 1}},
+  {id: 'food-matsutake-soup', needs: {'forage-matsutake': 1, 'forage-pine-nut': 2}},
+  {id: 'food-lotus-tea', needs: {'forage-lotus-dew': 1, 'crop-tea': 1}},
+  {id: 'food-apple-pie', needs: {'orchard-apple': 2, 'art-flour': 1}},
+  {id: 'food-pear-stew', needs: {'orchard-pear': 2, 'forage-moss-dew': 1}},
+  {id: 'food-peach-oolong', needs: {'orchard-peach': 2, 'crop-tea': 1}},
 ];

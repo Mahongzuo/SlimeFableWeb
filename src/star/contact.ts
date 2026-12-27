@@ -13,7 +13,7 @@ export function samplePatch(w: Walker, spread: number): SupportPatch {
       const x = (i - 8) * step,
         z = (j - 8) * step;
       n.set(x, r, z).normalize().applyQuaternion(w.q);
-      const radius = w.ground.r + w.ground.floor(n);
+      const radius = w.ground.r + w.ground.floor(n, w.alt);
       heights[j * side + i] = (radius * r) / Math.sqrt(r * r + x * x + z * z) - r;
     }
   return { side, step, heights };
@@ -212,7 +212,7 @@ export class BodySurface {
         }
         local.set(px, r + y, pz);
         n.copy(local).normalize().applyQuaternion(w.q);
-        let floor = w.ground.floor(n) - w.alt;
+        let floor = w.ground.floor(n, w.alt) - w.alt;
         // Fold the edge inward at cliffs and platform sides. Radial projection
         // preserves the chosen triangle even near a pole or a very steep bank.
         const limit = Math.max(0, center) + margin + Math.max(y, 0);
@@ -224,11 +224,11 @@ export class BodySurface {
             n.set(px * t, r + y, pz * t)
               .normalize()
               .applyQuaternion(w.q);
-            if (w.ground.floor(n) - w.alt > limit) hi = t;
+            if (w.ground.floor(n, w.alt) - w.alt > limit) hi = t;
             else lo = t;
           }
           local.set(px * lo, r + y, pz * lo);
-          floor = w.ground.floor(n.copy(local).normalize().applyQuaternion(w.q)) - w.alt;
+          floor = w.ground.floor(n.copy(local).normalize().applyQuaternion(w.q), w.alt) - w.alt;
         }
         this.faces[i] = w.ground.lastSupportFace;
         const h = follow
@@ -271,7 +271,7 @@ export class BodySurface {
           const z = (pos[b + 2] + pos[c + 2] + third * pos[d + 2]) * scale;
           n.set(x, r + y, z);
           const radius = n.length(),
-            depth = w.ground.floor(n.normalize().applyQuaternion(w.q)) + w.ground.r - radius;
+            depth = w.ground.floor(n.normalize().applyQuaternion(w.q), w.alt) + w.ground.r - radius;
           if (depth > worst) {
             worst = depth;
             cx = x;

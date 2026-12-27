@@ -196,7 +196,21 @@ export function combine(keys: string[], fry: boolean) {
       Object.keys(r.needs).length === Object.keys(needs).length &&
       Object.entries(r.needs).every(([k, n]) => needs[k] === n),
   );
-  return match ?? { id: fry ? 'food-garden-fry' : 'food-garden-soup', needs };
+  if (match) return match;
+  // Flavor-profile free cooking: synthesize thematic Buff dishes instead of collapsing everything into 2 generic bowls
+  const has = (fn: (k: string) => boolean) => keys.some(fn);
+  if (keys.length >= 2) {
+    if (has(k => k === 'forage-matsutake' || k === 'crop-mushroom')) return {id: 'food-matsutake-soup', needs};
+    if (has(k => k === 'forage-lotus-dew' || k === 'crop-lotus')) return {id: 'food-lotus-tea', needs};
+    if (has(k => k === 'orchard-apple') && has(k => k === 'art-flour' || k === 'prod-egg' || k === 'prod-milk')) return {id: 'food-apple-pie', needs};
+    if (has(k => k === 'orchard-pear')) return {id: 'food-pear-stew', needs};
+    if (has(k => k === 'orchard-peach')) return {id: 'food-peach-oolong', needs};
+    if (has(k => ITEMS[k]?.kind === 'fish')) return {id: fry ? 'food-cabbage-roll' : 'food-fish-soup', needs};
+    if (has(k => k === 'crop-strawberry' || k === 'crop-blueberry' || k === 'crop-watermelon')) return {id: 'food-berry-ice', needs};
+    if (has(k => k === 'crop-chili')) return {id: 'food-chili-hotpot', needs};
+    if (has(k => k === 'prod-milk' || k === 'art-cheese')) return {id: 'food-carrot-soup', needs};
+  }
+  return { id: fry ? 'food-garden-fry' : 'food-garden-soup', needs };
 }
 export function begin(l: LifeData, key: string, t: number, recipe: string | string[], n = 1, fry = false) {
   const m = data(l),

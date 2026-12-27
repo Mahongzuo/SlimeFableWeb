@@ -1,3 +1,4 @@
+import {beijingDay} from '../life/clock';
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type {Box} from '../slime/types';
@@ -9,6 +10,12 @@ import {applyHomeSurface,homeSurfaceMaterial} from './architecture-surfaces';
 import type {HomeSurface} from './home-surface-maps';
 import {createWindowGlass,takeCottagePanes} from './window-glass';
 
+import {L,tx} from '../i18n/locale';
+import {playCue} from '../audio/effects';
+import {grantBuff} from '../life/cooking';
+import {ensureHome,takeItem} from '../life/state';
+import {ISLAND_SECRETS,isSecretSolved,secretsProgress} from './island-secrets';
+import type {Interactable} from '../zones/types';
 import {HOUSE,houseColliders,houseRoom,canFurnish} from './ninglu-layout';
 export {HOUSE} from './ninglu-layout';
 type Furnishing = NonNullable<LifeData['cottage']>['furniture'][number];
@@ -51,9 +58,10 @@ export function placeFurniture(life:LifeData,kind:string,x:number,z:number,turn:
     const [fw,fd]=footprint(f.kind,f.turn);
     return Math.abs(x-f.x)<(w+fw)/2+.14 && Math.abs(z-f.z)<(d+fd)/2+.14;
   }))return false;
-  if(!item && !changeShells(life,-furnishings[kind].price,'spend','cottage'))return false;
+  const cost=life.home?.creative?0:furnishings[kind].price;
+  if(!item && cost && !changeShells(life,-cost,'spend','cottage'))return false;
   if(item)Object.assign(item,{x,z,turn,stored:false});
-  else data.furniture.push({id:crypto.randomUUID(),kind,x,z,turn,paidShells:furnishings[kind].price});
+  else data.furniture.push({id:crypto.randomUUID(),kind,x,z,turn,paidShells:cost});
   return true;
 }
 export function sellFurniture(life:LifeData,id:string) {
@@ -72,7 +80,7 @@ const loader=new GLTFLoader(), assets=new Map<string,Promise<T.Group>>();
 function loadAsset(asset:string):Promise<T.Group>{
   const cached=assets.get(asset);
   if(cached)return cached;
-  const pending:Promise<T.Group>=loader.loadAsync('/models/companions/'+asset+'.glb').then(({scene})=>{
+  const pending:Promise<T.Group>=loader.loadAsync((asset.startsWith('nature-')?'/models/dreamworld/':'/models/companions/')+asset+'.glb').then(({scene})=>{
       scene.traverse(node=>{
         if(!(node instanceof T.Mesh))return;
         node.castShadow=true;node.receiveShadow=true;
@@ -108,6 +116,7 @@ function fitModel(parent:T.Object3D,asset:string,x:number,z:number,y:number,w:nu
 function finish(hex:number,roughness=.82){return new T.MeshStandardMaterial({color:hex,roughness});}
 const wood=homeSurfaceMaterial('timber',0x94684a,{weather:false}),
   dark=homeSurfaceMaterial('timber',0x5e4738,{weather:false}),jade=finish(0x5e897c),linen=finish(0xe3b898);
+const brass=finish(0xba995b);
 const lit=new T.MeshBasicMaterial({color:0xffe6aa});
 function block(parent:T.Object3D,x:number,y:number,z:number,w:number,h:number,d:number,mat:T.Material) {
   const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m;
@@ -115,14 +124,6 @@ function block(parent:T.Object3D,x:number,y:number,z:number,w:number,h:number,d:
 function round(parent:T.Object3D,x:number,y:number,z:number,top:number,bottom:number,h:number,mat:T.Material,n=24) {
   const m=new T.Mesh(new T.CylinderGeometry(top,bottom,h,n),mat);m.position.set(x,y,z);parent.add(m);return m;
 }
-
-type Cutaway = 'mainRoof' | 'upperStorey' | 'petRoof' | 'teaRoof';
-const cutawayFor = (name:string):Cutaway|undefined => {
-  if(name==='SM_Main_Roof'||name==='SM_Gallery_Awning')return 'mainRoof';
-  if(name.startsWith('SM_L2_')||name==='SM_Exterior_Trim')return 'upperStorey';
-  if(name==='SM_Pet_Roof')return 'petRoof';
-  if(name==='SM_Tea_Roof')return 'teaRoof';
-};
 
 function cottageSurface(name:string):HomeSurface|undefined {
   if(/_(?:Roof|Awning)$/.test(name))return 'clay';
@@ -154,12 +155,14 @@ function addRoomFill(material:T.MeshStandardMaterial, amount:{value:number}) {
         vec3 room = (vCottageWorld - uCottageOrigin) / ${HOUSE.scale};
         // The model uses a palette atlas. Keep blue tile, lime and timber
         // distinct even where the entire wall shares one material slot.
-        if(vSwatch>=50.&&vSwatch<56.){
+        // Interpolation can put plaster (56) just below the tile boundary.
+        float cell = floor(vSwatch + .5);
+        if(cell>=50.&&cell<56.){
           float course=fract(room.y*6.2+.07*sin(room.x*1.7+room.z));
           float lip=smoothstep(.01,.12,course)*(1.-smoothstep(.72,1.,course));
           diffuseColor.rgb*=mix(vec3(.56,.66,.73),vec3(1.02,1.,.97),lip);
         }
-        if(vSwatch>=56.&&vSwatch<=57.){
+        if(cell>=56.&&cell<=57.){
           float eave=room.z>8.?3.35:(room.z>0.?2.89:(room.y>3.3?6.5:3.2));
           float shade=smoothstep(eave-.9,eave,room.y);
           float foot=1.-smoothstep(.12,.98,room.y+.06*sin(4.*room.x+room.z*3.));
@@ -186,14 +189,9 @@ export class Homestead {
   private parts:T.Object3D[]=[];
   private fixtures=new T.Group();private furnitureGroups=new Map<string,T.Group>();
   private roomFill={value:.047};
+  private lampBoost=1;
   private souvenirs=new SouvenirDisplay();
-  private opacity:Record<Cutaway,number>={mainRoof:1,upperStorey:1,petRoof:1,teaRoof:1};
-  private cutaways:{mesh:T.Mesh;solid:T.MeshStandardMaterial;fade:T.MeshStandardMaterial;section:Cutaway}[]=[];
-  private lowerGlass=createWindowGlass();
-  private upperGlass=createWindowGlass();
-  private viewBlend=0;
-  private roomView=new T.PerspectiveCamera();
-  private roomFocus=new T.Vector3();
+  private glass=createWindowGlass();
   constructor(private ctx:any,private life:LifeData) {
     this.shell.name='凝露小院';this.rooms.name='小院建筑与家具';this.interior.name='小院室内伙伴';
     ctx.scene.add(this.shell,this.interior);
@@ -203,12 +201,24 @@ export class Homestead {
     void loader.loadAsync('/models/companions/ninglu-courtyard.glb').then(({scene})=>{
       scene.name='凝露小院原作';scene.scale.setScalar(HOUSE.scale);
       const painted=new Map<T.MeshStandardMaterial,Map<HomeSurface|undefined,T.MeshStandardMaterial>>();
-      const fading=new Map<Cutaway,Map<T.MeshStandardMaterial,T.MeshStandardMaterial>>();
-      const lowerGlass=this.lowerGlass;
+      const glass=this.glass;
       scene.traverse(node=>{
         if(node.name.startsWith('SM_'))this.parts.push(node);
         if(!(node instanceof T.Mesh))return;
         node.castShadow=true;node.receiveShadow=true;
+        if(node.name==='SM_Gallery_Awning'){
+          // Pitch the rear edge under the upper deck (y=3.38), keeping the
+          // outer eaves and lanterns in place. No tiles through the thresholds.
+          const pos=node.geometry.getAttribute('position');
+          for(let i=0;i<pos.count;i++){
+            const inset=T.MathUtils.clamp((-pos.getZ(i)-1.25)/2.45,0,1);
+            pos.setY(i,pos.getY(i)-.28*inset);
+          }
+          pos.needsUpdate=true;
+          node.geometry.computeVertexNormals();
+          node.geometry.computeBoundingBox();
+          node.geometry.computeBoundingSphere();
+        }
         if(!(node.material instanceof T.MeshStandardMaterial))return;
         const surface=cottageSurface(node.name);
         let finishes=painted.get(node.material);
@@ -222,29 +232,14 @@ export class Homestead {
           finishes.set(surface,solid);
         }
         node.material=solid;
-        const section=cutawayFor(node.name);
         if(/^(?:SM_L[12]_Walls|SM_(?:Pet|Tea)_Shell|SM_Exterior_Trim)$/.test(node.name)){
           const panes=takeCottagePanes(node.geometry);
           if(panes){
-            const mesh=new T.Mesh(panes,section==='upperStorey'?this.upperGlass:lowerGlass);
+            const mesh=new T.Mesh(panes,glass);
             mesh.name='cottage-window-panes';
             node.add(mesh);
           }
         }
-        if(!section)return;
-        let materials=fading.get(section);
-        if(!materials){materials=new Map();fading.set(section,materials);}
-        let fade=materials.get(solid);
-        if(!fade){
-          fade=solid.clone();
-          if(surface)applyHomeSurface(fade,surface,'face');
-          if(!surface)lightSurface(fade);
-          addRoomFill(fade,this.roomFill);
-          // Alpha hashing affects the colour pass. The original solid roof still casts its shade.
-          fade.alphaHash=true;
-          materials.set(solid,fade);
-        }
-        this.cutaways.push({mesh:node,solid,fade,section});
       });
       this.rooms.add(scene);
     }).catch(error=>console.error('凝露小院模型加载失败',error));
@@ -265,35 +260,83 @@ export class Homestead {
     this.furnitureGroups.set(f.id,g);
     populateFurniture(g,f.kind);
   }
-  update(p:readonly number[],dt:number){
+  update(p:readonly number[]){
     this.souvenirs.sync(this.life);
     const [x,y,z]=p, zone=houseRoom(x,y,z);
     this.inside=zone!=='outside';
-    const main=zone==='lower'||zone==='upper';
-    const visible:Record<Cutaway,boolean>={mainRoof:!main,upperStorey:zone!=='lower',petRoof:zone!=='pet',teaRoof:zone!=='tea'};
-    for(const section of Object.keys(visible) as Cutaway[]){
-      this.opacity[section]=T.MathUtils.damp(this.opacity[section],visible[section]?1:0,14,dt);
+    this.glass.emissive.setRGB(1.32,.48,.105).multiplyScalar(lamplight.value*this.lampBoost);
+    this.glass.envMapIntensity=1.45-.98*lamplight.value;
+    this.roomFill.value=T.MathUtils.lerp(.068,.045,this.ctx.U.uDaylight.value)*(.85+.15*this.lampBoost);
+  }
+  /** Real 3D interactions for placed homestead furniture (bed rest, tea table, secret clue desk, lamp toggle). */
+  interactables(save:()=>void,toast:(msg:string,ms?:number)=>void,cycleTime?:()=>string|void):Interactable[]{
+    const out:Interactable[]=[];
+    const placed=cottageData(this.life).furniture.filter(f=>!f.stored);
+    const lv=ensureHome(this.life).level??1;
+    const durMul=lv>=8?2:1;
+    for(const f of placed){
+      const wx=HOUSE.x+f.x, wy=HOUSE.y+.10*HOUSE.scale, wz=HOUSE.z+f.z;
+      if(f.kind==='bed'){
+        out.push({
+          id:'cottage-bed-'+f.id,position:[wx,wy,wz],radius:2.1,
+          prompt:()=>({title:tx(L('🛏️ 小憩养神','🛏️ Take a Rest')),sub:tx(L(`歇息片刻并切换时段，获 ${15*durMul} 分钟「安眠充沛」祝福`, `Rest & advance time of day (+${15*durMul}m Rested Buff)`))}),
+          act:()=>{
+            const now=Date.now();
+            grantBuff(this.life,'move_speed','🛏️ 安眠充沛',15*60_000*durMul,'cottage-bed',now);
+            grantBuff(this.life,'harvest_luck','🛏️ 晨醒丰收',15*60_000*durMul,'cottage-bed',now);
+            const timeLabel=cycleTime?.();
+            save();playCue('friend');
+            toast(tx(L(`🛏️ 舒舒服服小憩了一会儿！获 ${15*durMul} 分钟移速与丰收祝福${timeLabel?' · 时段切换为 '+timeLabel:''}`, `🛏️ Feeling refreshed! +${15*durMul}m Speed & Harvest Luck${timeLabel?' · Time: '+timeLabel:''}`)),3400);
+          },
+        });
+      }else if(f.kind==='table'){
+        out.push({
+          id:'cottage-table-'+f.id,position:[wx,wy,wz],radius:2.1,
+          prompt:()=>({title:tx(L('🍵 庭院品茗','🍵 Brew Courtyard Tea')),sub:tx(L('泡一壶清茶提神，若带茶叶/莲露可享进阶垂钓与滑翔祝福，同行伙伴共饮 +20 好感', 'Brew tea for buffs; tea leaf/lotus dew upgrades it & following pet gains +20 bond'))}),
+          act:()=>{
+            const now=Date.now();
+            const deluxe=takeItem(this.life,'forage-lotus-dew',1)||takeItem(this.life,'crop-tea',1);
+            grantBuff(this.life,'fishing_bar',deluxe?'🍵 玉露茗茶':'🍵 清心草茶',(deluxe?15:8)*60_000*durMul,'cottage-table',now);
+            grantBuff(this.life,'glide_lift',deluxe?'🍃 茶香御风':'🍃 轻茶微风',(deluxe?15:8)*60_000*durMul,'cottage-table',now);
+            const pal=ensureHome(this.life).ranch?.animals.find(a=>a.following);
+            let palMsg='';
+            const dayKey=beijingDay(now);
+            if(pal&&!this.life.records['cottage-tea-'+dayKey]){
+              this.life.records['cottage-tea-'+dayKey]=1;
+              pal.affection=Math.min(500,pal.affection+20);pal.mood=100;
+              palMsg=tx(L(` · 与${pal.name}共饮 +20好感！`,` · Shared with ${pal.name} (+20 bond)!`));
+            }
+            save();playCue('friend');
+            toast(tx(L(deluxe?'🍵 细品玉露茗茶！获 15 分钟垂钓与滑翔双祝福':'🍵 喝了一盏清心茶！获垂钓与滑翔祝福',deluxe?'🍵 Deluxe tea brewed! +15m Fishing & Glide buffs':'🍵 Herbal tea brewed! Fishing & Glide buffs'))+palMsg,3400);
+          },
+        });
+      }else if(f.kind==='desk'||f.kind==='shelf'){
+        out.push({
+          id:'cottage-lore-'+f.id,position:[wx,wy,wz],radius:2.1,
+          prompt:()=>({title:tx(L('📜 翻阅凝露秘录','📜 Read Ninglu Secrets Almanac')),sub:tx(L('查看全岛尚未破解的「六相奇境」秘境线索', 'Check clues for unsolved Six-Element Island Secrets'))}),
+          act:()=>{
+            const {solved,total}=secretsProgress(this.life);
+            const next=ISLAND_SECRETS.find(s=>!isSecretSolved(this.life,s.id));
+            if(!next){
+              toast(tx(L(`🏆 凝露岛全部 ${total}/${total} 处六相奇境均已破解！`,`🏆 All ${total}/${total} Six-Element Secrets solved!`)),3400);
+              return;
+            }
+            toast(tx(L(`📜 秘境进度 ${solved}/${total} · 线索「${tx(next.name)}」：${tx(next.hint)}`,`📜 Secrets ${solved}/${total} · Clue "${tx(next.name)}": ${tx(next.hint)}`)),4800);
+          },
+        });
+      }else if(f.kind==='lamp'){
+        out.push({
+          id:'cottage-lamp-'+f.id,position:[wx,wy,wz],radius:1.9,
+          prompt:()=>({title:tx(L('🏮 拨亮小院灯火','🏮 Adjust Cottage Lantern')),sub:tx(L('切换柔和夜灯 / 明亮暖光','Toggle soft / bright warm lighting'))}),
+          act:()=>{
+            this.lampBoost=this.lampBoost>1.2?0.55:this.lampBoost<0.8?1.0:1.55;
+            playCue('shell',.35);
+            toast(tx(L(this.lampBoost>1.2?'🏮 灯火拨亮了，满室暖光！':this.lampBoost<0.8?'🏮 调暗灯火，静谧安神。':'🏮 恢复柔和常光。',this.lampBoost>1.2?'🏮 Bright warm lantern glow!':this.lampBoost<0.8?'🏮 Dimmed to cozy night glow.':'🏮 Restored gentle light.')),2200);
+          },
+        });
+      }
     }
-    for(const glass of [this.lowerGlass,this.upperGlass]){
-      glass.emissive.setRGB(1.32,.48,.105).multiplyScalar(lamplight.value);
-      glass.envMapIntensity=1.45-.98*lamplight.value;
-    }
-    this.upperGlass.opacity=.43*this.opacity.upperStorey;
-    for(const {mesh,solid,fade,section} of this.cutaways){
-      const opacity=this.opacity[section];
-      fade.opacity=opacity<.002?0:opacity;
-      mesh.material=opacity>.998?solid:fade;
-    }
-    this.roomFill.value=T.MathUtils.lerp(.068,.045,this.ctx.U.uDaylight.value);
-
-    this.viewBlend=T.MathUtils.damp(this.viewBlend,this.inside?1:0,10,dt);
-    if(this.viewBlend<.002)return;
-    const camera=this.ctx.camera as T.PerspectiveCamera;
-    this.roomView.position.set(x+.46,y+2.82,z+1.50);
-    this.roomView.lookAt(this.roomFocus.set(x,y+.30,z));
-    camera.position.lerp(this.roomView.position,this.viewBlend);
-    camera.quaternion.slerp(this.roomView.quaternion,this.viewBlend);
-    camera.updateMatrixWorld();
+    return out;
   }
 }
 
@@ -304,9 +347,41 @@ export function populateFurniture(g:T.Group,kind:string){
     const def=furnishings[kind];if(!def)return;
     const shadow=new T.Mesh(new T.CircleGeometry(1,32),new T.MeshBasicMaterial({color:0x4d3229,transparent:true,opacity:.18,depthWrite:false}));
     shadow.rotation.x=-Math.PI/2;shadow.scale.set(def.width*.54,def.depth*.53,1);g.add(shadow);
+    const {width:w,depth:d,height:h}=def;
+    if(kind==='painting')shadow.visible=false;
+    if(h&&!def.asset){
+      const half=h/2;
+      if(kind==='runner'||kind==='rug'){
+        block(g,0,.009,0,w,.018,d,kind==='runner'?jade:wood);
+        for(const s of [-1,1])block(g,s*(w/2-.08),.021,0,.045,.006,d-.12,linen);
+        for(const s of [-1,1])block(g,0,.021,s*(d/2-.08),w-.21,.006,.045,linen);
+        for(let i=-1;i<=1;i++)block(g,0,.021,i*d*.23,.19,.006,.19,brass).rotation.y=Math.PI/4;
+      }else if(kind==='hearth'){
+        block(g,0,.64,-.21,w,1.28,.26,dark);
+        for(const s of [-1,1])block(g,s*.55,.57,.09,.26,1.14,.43,wood);
+        block(g,0,1.245,.05,w+.08,.21,d,wood);
+        block(g,0,.08,.1,.82,.16,.44,dark);
+        for(let i=-2;i<=2;i++)round(g,i*.14,.36,.14,.013,.095,.3+.13*Math.cos(i),lit,7);
+      }else if(kind==='tray'){block(g,0,.022,0,w,.044,d,wood)}
+      else if(def.small){
+        const mat=kind==='candle'?brass:kind==='teaCup'?linen:jade;
+        round(g,0,h*.37,0,w*.44,w*.34,h*.74,kind==='lantern'?lit:mat);
+        round(g,0,h*.84,0,w*(kind==='vase'?.21:.48),w*.44,h*.2,mat);
+        round(g,0,h*.97,0,w*.33,w*.33,h*.06,kind==='candle'?lit:dark);
+      }else{
+        const seat=kind==='couch'?.44:h;
+        for(const i of [-1,1])for(const j of [-1,1])block(g,i*(w/2-.09),(seat-.1)/2,j*(d/2-.09),.09,seat-.1,.09,dark);
+        block(g,0,seat-.05,0,w,.1,d,kind==='ottoman'?linen:wood);
+        if(kind==='couch'){
+          block(g,0,.53,.08,w-.14,.18,d-.16,jade);block(g,0,.685,-.33,w-.12,.49,.16,jade);
+          for(const s of [-1,1])block(g,s*.71,.735,-.04,.28,.23,.28,linen);
+        }
+      }
+      return;
+    }
     if(def.asset){
       // Keep the table top at a known height so its tea service moves and rotates with it.
-      fitModel(g,def.asset,0,0,0,def.width,def.depth,({table:.75,bed:.78,desk:.86,scrolls:1.28,screen:1.63,cushions:.15,shelf:1.63} as Record<string,number>)[kind]);
+      fitModel(g,def.asset,0,0,0,def.width,def.depth,h??({table:.75,bed:.78,desk:.86,scrolls:1.28,screen:1.63,cushions:.15,shelf:1.63} as Record<string,number>)[kind]);
       if(kind==='table'){
         fitModel(g,'court-tea-set',0,0,.759,.87,.55,.27);
       }

@@ -50,7 +50,17 @@ export const clock:Exhibit=(b,st)=>{
  const lights=panes.map((p,i)=>{const m=b.box(paint(st,'#ddbe81',g=>{g.fillStyle='#816a51';g.fillRect(370,12,23,366);g.fillRect(6,182,760,19);
  g.fillStyle='#9e855b';for(let j=0;j<=i;j++)g.fillRect(59+j*91,235,45,59);}),0,0,.133,.70,.66,.023,p);return m;});
  for(const k of [-1,1]){rod(b,iron,[k*3.32,0,-.91],[k*3.32,1.82,-.91],.05);b.oval('#d8ba82',k*3.32,1.91,-.91,.16,.19,.15);}
- return(s,t)=>{pen.rotation.z=s.pendulum*.71;lights.forEach((p,i)=>p.visible=i===2?s.ready:!!(s.mask&(1<<i)));bell.rotation.z=s.end<0?0:.45*Math.sin(s.end*8)*(1-.60*ease(s.end));};
+ const halos=panes.map(p=>{
+   const light=st.glow('#ffbd55',1.72,.5);light.position.set(0,0,.28);p.add(light);return light;
+ });
+ for(const k of [-1,1]){
+   const glow=st.glow('#ffb555',1.42,.67);glow.position.set(k*3.32,1.92,-.74);b.root.add(glow);
+   b.cylinder(iron,k*3.32,2.13,-.91,.037,.225,.16);
+   b.box('#423834',k*2.95,3.47,-3.86,3.15,.19,.61);
+ }
+ return(s,t)=>{
+  halos.forEach((h,i)=>{h.material.opacity=(i===2?s.ready:!!(s.mask&(1<<i)))?.62:s.signal(i)&&(i===2?s.step===2:s.step<2)?.49:0;});
+  pen.rotation.z=s.pendulum*.71;lights.forEach((p,i)=>p.visible=i===2?s.ready:!!(s.mask&(1<<i)));bell.rotation.z=s.end<0?0:.45*Math.sin(s.end*8)*(1-.60*ease(s.end));};
 };
 export const bulbs:Exhibit=(b,st)=>{
  floor(b,grain(st,'#9d896c'));b.box(tiles(st,'#b0aa95','#9c9b85'),0,1.66,-3.77,9.22,3.32,.25);
@@ -65,7 +75,7 @@ export const bulbs:Exhibit=(b,st)=>{
   beads.forEach((m,i)=>{m.visible=!s.ready;m.position.set(s.stock>i?x+(i?.13:-.13):(i?.13:-.13),s.stock>i?.47:.34,s.stock>i?z-.25:.80);});};
 };
 export const earthrise:Exhibit=(b,st)=>{
- floor(b,tiles(st,'#667b7d','#596d70'));starwall(b,st,'#202c41');
+ floor(b,tiles(st,'#667b7d','#596d70'));
  const porthole=b.group();porthole.position.set(0,2.04,-2.94);const metal=ring(b,'#87958e',0,0,0,1.58,.16,porthole,false);metal.scale.x=1.34;
  for(let i=0;i<18;i++){const a=i*Math.PI/9;b.oval(iron,2.11*Math.cos(a),1.58*Math.sin(a),.14,.057,.06,.046,porthole);}batch(porthole);
  const moon=b.group();moon.position.set(0,.66,-3.32);const regolith=paint(st,'#a3a798',g=>{for(let i=0;i<66;i++){const x=i*91%744,y=i*61%368,r=4+i%15;g.fillStyle=i%2?'#8e958b':'#bec0af';g.beginPath();g.ellipse(x,y,r,r*.47,-.18,0,7);g.fill();}});

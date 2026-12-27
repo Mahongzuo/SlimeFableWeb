@@ -1,0 +1,146 @@
+#build-ui .house-workshop.floor-open {
+  width: min(440px, 46vw);
+}
+.house-workshop .room-grid {
+  touch-action: none;
+  cursor: crosshair;
+  background: #e3eada;
+  border-radius: 10px;
+  margin: 5px 0;
+}
+.house-workshop .room-message {
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #e1eddb;
+  color: #245445;
+  margin: 5px 0;
+}
+.house-workshop .house-picks,
+.house-workshop .room-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+.house-workshop .room-tools {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.house-workshop .house-picks button {
+  background: #d8ebdc;
+  color: #1b524b;
+  border-color: #8dab94;
+  font-weight: 700;
+  padding-inline: 2px;
+}
+.house-workshop nav button,
+.house-workshop header button {
+  padding: 3px;
+  min-width: 26px;
+  margin: 0;
+}
+.house-workshop button:disabled {
+  opacity: 0.45;
+}
+.house-workshop nav button:last-child {
+  flex: 1.45;
+}
+.house-workshop header strong {
+  font-size: 16px;
+}
+.house-workshop .room-floors {
+  float: right;
+  margin-left: 5px;
+}
+.house-workshop .room-tools {
+  clear: both;
+}
+.house-workshop footer div {
+  max-height: 3.2em;
+  overflow: auto;
+}
+@media (max-aspect-ratio: 1/1) {
+  #build-ui .house-workshop.floor-open {
+    width: calc(100vw - 12px);
+    max-height: 77dvh;
+  }
+  .house-workshop nav,
+  .house-workshop header {
+    flex-wrap: wrap;
+  }
+  .house-workshop header strong {
+    font-size: 14px;
+  }
+}
+@media (max-height: 510px) {
+  #build-ui .house-workshop.floor-open {
+    width: min(460px, 55vw);
+  }
+  .house-workshop.floor-open article {
+    min-height: 165px;
+  }
+  #build-ui:has(.floor-open) .build-hints { display:none; }
+  .house-workshop .room-layout {
+    display: grid;
+    grid-template-columns: minmax(128px, 34%) minmax(0, 1fr);
+    gap: 0 5px;
+    align-items: center;
+  }
+  .house-workshop .room-tools { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .house-workshop .room-tools button { margin: 0; padding-inline: 1px; }
+  .house-workshop .room-grid {
+    grid-column: 2;
+    grid-row: 1/4;
+    margin: auto;
+    max-width: clamp(195px, calc((100dvh - 219px) * 1.625), 310px);
+  }
+  .house-workshop .room-message { grid-column: 1/-1; margin: 3px 0; padding: 3px 7px; }
+  .house-workshop .room-floors { margin: 0; }
+}
+.home-invite {
+  max-width: 430px;
+}
+.home-invite button {
+  margin: 5px;
+  padding: 9px 12px;
+}
+.home-invite h2 {
+  margin: 0.4em 0;
+  color: #265b52;
+}
+.home-wishes {
+  margin: 8px 0;
+  border: 1px solid #bbad91;
+  border-radius: 12px;
+  background: #fcf6e8;
+  padding: 10px;
+  color: #59472f;
+  font-size: 13px;
+}
+.home-wishes > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding-top: 6px;
+}
+.home-wishes summary {
+  list-style: none;
+  cursor: pointer;
+  text-align: center;
+  font-weight: 600;
+}
+.home-wishes svg {
+  display: block;
+  margin: auto;
+  color: #987e60;
+}
+.home-wishes details {
+  border-radius: 8px;
+  background: #efe5d3;
+  padding: 6px;
+}
+.home-wishes .met {
+  background: #dbeedc;
+  color: #215a50;
+}
+.home-wishes .met svg {
+  color: #267363;
+}

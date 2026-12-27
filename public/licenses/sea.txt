@@ -1,0 +1,16 @@
+SlimeFable • 海岸、岛屿和海洋 / Shore, islands and ocean
+Animated Low poly Fish by Atlas (Atlasmodels) — fish.glb
+https://sketchfab.com/3d-models/animated-low-poly-fish-64adc2e5a4be471e8279532b9610c878
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adaptations: Draco decoding, repacking, in-game lighting, scale and motion.
+改动含解压、重打包、光照、缩放与动作编排。
+
+Poly Haven — CC0 https://polyhaven.com/license
+fair-sky.jpg — https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+overcast-sky.jpg — https://polyhaven.com/a/overcast_soil_puresky
+ambientCG Ground 054 — CC0 https://ambientcg.com/view?id=Ground054
+island-sand.jpg and island-normal.jpg — albedo and GL normal, embedded export.
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+
+The remaining coastal specimen meshes, shore stones, kelp, grass, sea foam, caustic channels, sand and cloud volume in this collection were procedurally authored for SlimeFable with AI assistance.
+海岸植物与岛礁、海藻、草、泡沫、焦散、海沙与体积云使用 AI 辅助的程序生成工具制作。

@@ -1,0 +1,29 @@
+.jr-steps{display:block;appearance:none;border:0;width:100%;height:5px;background:#d4c8ae;border-radius:6px;overflow:hidden;margin:7px 0 4px;color:#238070}
+.jr-steps::-webkit-progress-bar{background:#e0d3b9}
+.jr-steps::-webkit-progress-value{background:linear-gradient(90deg,#258574,#75ad78);border-radius:5px}
+.jr-steps::-moz-progress-bar{background:#258574}
+.ad-coach .jr-offer{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:6px;row-gap:7px;margin-top:7px;padding:9px 11px;color:#1d5445;border-radius:10px;border:1px solid #65887550;background:linear-gradient(110deg,#deecdc,#f8efd6);text-align:center;font:750 14px/1.45 var(--sans)}
+.ad-coach .jr-offer span{grid-column:1/-1;text-wrap:balance}
+.ad-coach .jr-offer button[data-ad=visit]{background:#206357;color:#fff9e8;border-color:#114b41;min-width:76px}
+.ad-coach .jr-offer button[data-ad=pass]{background:transparent;color:#4a574b;border-color:transparent}
+.ad-coach[data-mode=invite] header button[data-ad=journal]{font-size:13px;color:#1b5549}
+.jr-recap{box-sizing:border-box;display:grid;gap:7px;border:1px solid #72a39077;border-radius:12px;padding:12px 16px;background:linear-gradient(120deg,#e9f2e4,#fff4d9);font:600 14px/1.55 var(--sans);color:#254f41}
+.jr-recap summary{cursor:pointer}.jr-recap p,.jr-recap small{margin:0;color:#61472e;font-size:13px}
+body #game-ui .toast .jr-gain{display:block;width:max-content;max-width:100%;margin:auto;padding:4px 0;color:#176450!important;font:800 14px/1.4 var(--sans);text-align:center;white-space:normal}
+body #game-ui .toast .jr-gain[data-milestone=true]{color:#7d4815!important}
+.jr-hit{position:absolute;pointer-events:none;left:50%;top:39%;transform:translate(-50%,-50%);font:800 17px/1.2 var(--sans);color:#fff7ce;text-shadow:0 1px 3px #3d372d,0 0 6px #915a21}
+.jr-hit[data-beat="3"]{font-size:21px}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-journey-quiet]) .jr-gain,body:not([data-journey-quiet]) .jr-offer{animation:jr-reveal .27s ease-out}
+}
+@keyframes jr-reveal{from{transform:translateY(4px);opacity:.2}}
+body[data-journey-quiet] :is(.ad-light,.ad-new-step,.jr-hit){animation:none!important}
+body[data-journey-quiet] .jr-hit{display:none}
+@media(max-width:650px),(max-height:520px){
+ .ad-coach .jr-offer{font-size:12px;padding:5px 6px;gap:3px;margin:3px 0}
+ .ad-coach .jr-offer button{font-size:12px;padding:3px}
+ .ad-coach:has(.jr-offer) nav{margin-top:5px}
+ .ad-coach:has(.jr-offer) nav button{padding:4px 1px}
+ .ad-coach:has(.jr-offer) nav svg{display:none}
+ body #game-ui .toast .jr-gain{font-size:12px}
+}

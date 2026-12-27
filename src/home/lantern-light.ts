@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type {Box} from '../slime/types';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {inland} from '../world/map';
 import {portalSlots,plazaCenter} from './layout';
@@ -95,6 +96,27 @@ export function silk(color=0xffcd79){
   return m;
 }
 
+function eachLantern(ground:(x:number,z:number)=>number,lantern:(x:number,y:number,z:number,s:number,post:boolean)=>void){
+  for(const [x,z] of waylights)lantern(x,ground(x,z)-.025,z,1,true);
+  for(const [x,z] of parkPosts)lantern(x,ground(x,z)+3.45-.905*1.67,z,1.67,false);
+}
+
+export function gardenLanternBoxes(ground:(x:number,z:number)=>number){
+  const boxes:Box[]=[];
+  eachLantern(ground,(x,y,z,s,post)=>{
+    const part=(name:string,r:number,lo:number,hi:number)=>boxes.push({
+      name:'garden-lantern-'+name,min:[x-r*s,y+lo*s,z-r*s],max:[x+r*s,y+hi*s,z+r*s],camera:false,climbable:false});
+    // Park poles are already baked into the height field. Keep the halo passable.
+    if(post){
+      part('foot',.22,-.06,.17);
+      part('post',.15,.16,.66);
+    }
+    part('paper',.205,.66,1.06);
+    part('roof',.28,1.06,1.368);
+  });
+  return boxes;
+}
+
 export function gardenLanterns(ground:(x:number,z:number)=>number){
   const root=new T.Group();root.name='garden-lanterns';root.userData.skipHeightBake=true;
   const slate=new T.MeshStandardMaterial({color:0x42575a,roughness:.87});
@@ -123,8 +145,7 @@ export function gardenLanterns(ground:(x:number,z:number)=>number){
         x+.17*s*Math.sin(a),y+.905*s,z+.17*s*Math.cos(a));
     }
   }
-  for(const [x,z] of waylights)lantern(x,ground(x,z)-.025,z,1,true);
-  for(const [x,z] of parkPosts)lantern(x,ground(x,z)+3.45-.905*1.67,z,1.67,false);
+  eachLantern(ground,lantern);
   for(const [material,parts] of batches){
     const mesh=new T.Mesh(mergeGeometries(parts),material);
     mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);

@@ -115,6 +115,7 @@ addPhrases({
   '绒夜鲶': 'Velvet-night catfish',
   '月纱玻璃鱼': 'Moon-gauze glassfish',
   '星河桨鲤': 'Star-river paddle carp',
+  '羽翎基础钩': 'Feather hook',
   '软木浮标': 'Cork float',
   '柳叶旋片': 'Willow spinner',
   '灯笼毛钩': 'Lantern fly',

@@ -1,3 +1,4 @@
+import {PalmSkin,palmPaint} from './palm';
 import {mobile} from '../game/mobile';
 import {MeshFrame,Quality,Vec} from './types';
 import {DEFAULT_ELEMENT,elements} from './elements';
@@ -26,6 +27,7 @@ vec3 sampleBg(vec2 ruv,vec2 fallbackUv,float ourDepth){
   return texture2D(uBackground,cuv).rgb;
 }
 ${ssrGLSL}
+${palmPaint}
 #ifdef HOME_RAIN_CONTACT
 uniform vec4 uBodyRainHits[6];
 uniform float uRainClock,uHomeRain;
@@ -67,6 +69,14 @@ void main(){
     N=normalize(N);
   }
   #endif
+  vec3 body;
+  vec3 right=normalize(vec3(uForward.z,0.,-uForward.x));
+  float scale=clamp((radii.x+radii.z)*.5,.055,.263);
+  vec3 local=vWorld-center;
+
+  if(uPalm>.5){
+    body=palmBody(local,radii,right,N,ndv,slot==0?uSpread:0.);
+  }else{
   vec3 I=-V;
   float relH=clamp((vWorld.y-(center.y-radii.y))/max(radii.y*2.,.08),0.,1.);
 
@@ -111,7 +121,7 @@ void main(){
   float pathLen=(.32+thickness*.65+pow(grazing,2.0)*1.15+(1.-relH)*.55);
   vec3 transmittance=exp(-pathLen*absorbCoeff);
   // Slight contrast deepening gives real wet-glass depth rather than flat paste
-  vec3 body=pow(max(scene,vec3(.001)),vec3(1.08))*transmittance;
+  body=pow(max(scene,vec3(.001)),vec3(1.08))*transmittance;
   if(uElement<.5)body+=vec3(.012,.085,.25)*(1.-transmittance.r);
   else if(uElement>4.5)body+=vec3(.24,.17,.03)*(1.-transmittance.b)*.65;
 
@@ -154,35 +164,6 @@ void main(){
   #endif
 
   // ---- 5. Procedural Face (clean & readable inside clear jelly) ----
-  vec3 right=normalize(vec3(uForward.z,0.,-uForward.x));
-  float scale=clamp((radii.x+radii.z)*.5,.055,.263);
-  vec3 local=vWorld-center;
-  if(slot==0 && uCombatLight>.005){
-    vec3 p=local/radii;
-    float a=atan(p.z,p.x),t=uTime*5.,h=p.y;
-    float core=pow(max(0.,1.-grazing),2.1),line=0.;
-    vec3 lightColor=uRim;
-    if(uElement<.5){
-      line=pow(.5+.5*sin(h*17.+sin(a*3.+t)*2.-t),5.);
-    }else if(uElement<1.5){
-      line=pow(.5+.5*cos(a*3.-t*2.+h*9.),6.);
-    }else if(uElement<2.5){
-      line=core*(.8+.35*sin(a*4.+t)*sin(h*8.-t*2.));
-      lightColor=vec3(1.75,.36,.038);
-    }else if(uElement<3.5){
-      line=1.-smoothstep(.02,.15,abs(sin(3.*a+1.4*h+.42*sin(h*18.+t)+.25*sin(h*33.-t))));
-      lightColor=vec3(.68,.46,1.5);
-    }else if(uElement<4.5){
-      line=pow(.5+.5*sin(2.*a+11.*grazing-t),6.);
-      body*=1.-min(.56,uCombatLight*.58)*core;
-      lightColor=vec3(.67,.18,1.3);
-    }else{
-      vec2 q=vec2(a*2.8,h*4.+abs(sin(a*4.)));
-      line=1.-smoothstep(.01,.095,min(abs(fract(q.x)-.5),abs(fract(q.y)-.5)));
-      lightColor=vec3(1.6,.77,.12);
-    }
-    body+=lightColor*min(uCombatLight,1.15)*mix(.55,1.,uDaylight)*(.21*core+.56*line+.77*rimDepth);
-  }
   vec2 face=vec2(dot(local,right)/scale,local.y/min(scale,max(radii.y*1.32,.065)));
   float front=dot(normalize(vec3(local.x,0.,local.z)+vec3(.000001,0.,0.)),uForward);
   float visible=smoothstep(.45,.72,front)*(1.-smoothstep(.45,.95,uSpread));
@@ -253,6 +234,35 @@ void main(){
 
   if(uElement>2.5&&uElement<3.5)body+=uColor*.06*(.5+.5*sin(uTime*22.));
 
+  }
+  float rimDepth=pow(grazing,2.6);
+  if(slot==0 && uCombatLight>.005){
+    vec3 p=local/radii;
+    float a=atan(p.z,p.x),t=uTime*5.,h=p.y;
+    float core=pow(max(0.,1.-grazing),2.1),line=0.;
+    vec3 lightColor=uRim;
+    if(uElement<.5){
+      line=pow(.5+.5*sin(h*17.+sin(a*3.+t)*2.-t),5.);
+    }else if(uElement<1.5){
+      line=pow(.5+.5*cos(a*3.-t*2.+h*9.),6.);
+    }else if(uElement<2.5){
+      line=core*(.8+.35*sin(a*4.+t)*sin(h*8.-t*2.));
+      lightColor=vec3(1.75,.36,.038);
+    }else if(uElement<3.5){
+      line=1.-smoothstep(.02,.15,abs(sin(3.*a+1.4*h+.42*sin(h*18.+t)+.25*sin(h*33.-t))));
+      lightColor=vec3(.68,.46,1.5);
+    }else if(uElement<4.5){
+      line=pow(.5+.5*sin(2.*a+11.*grazing-t),6.);
+      body*=1.-min(.56,uCombatLight*.58)*core;
+      lightColor=vec3(.67,.18,1.3);
+    }else{
+      vec2 q=vec2(a*2.8,h*4.+abs(sin(a*4.)));
+      line=1.-smoothstep(.01,.095,min(abs(fract(q.x)-.5),abs(fract(q.y)-.5)));
+      lightColor=vec3(1.6,.77,.12);
+    }
+    body+=lightColor*min(uCombatLight,1.15)*mix(.55,1.,uDaylight)*(.21*core+.56*line+.77*rimDepth);
+  }
+
   // The transparent globe is already in the background pass. Tint only the
   // submerged fragment, using the same radial waterline as the contact rings.
   if(uPlanetWater.x>0.){
@@ -270,6 +280,7 @@ void main(){
 }`;
 
 export class SlimeRenderer {
+ readonly palm:PalmSkin;
  private bodyVisible=true;
  setBodyVisible(visible:boolean){
   this.bodyVisible=visible;this.proxy.visible=visible;
@@ -284,6 +295,9 @@ export class SlimeRenderer {
   this.geometry.setAttribute('cluster',new T.BufferAttribute(new Float32Array(9000),1).setUsage(T.DynamicDrawUsage));
   this.geometry.setDrawRange(0,0);
   const uniforms={uCombatLight:{value:0},uPlanetWater:{value:new T.Vector2()},uPlanetTint:{value:new T.Color()},uOffset:{value:new T.Vector3()},uBackground:{value:null},uDepth:{value:null},uResolution:{value:new T.Vector2()},uCenters:{value:Array.from({length:6},()=>new T.Vector3())},uRadii:{value:Array.from({length:6},()=>new T.Vector3(.3,.2,.3))},uColor:{value:new T.Color(elements[DEFAULT_ELEMENT].color)},uRim:{value:new T.Color(elements[DEFAULT_ELEMENT].rim)},uForward:{value:new T.Vector3(0,0,-1)},uSun:{value:ctx.sun.position.clone().normalize()},uDaylight:ctx.U?.uDaylight??{value:1},uSkyHorizon:ctx.U?.uSkyHorizon??{value:new T.Color().setRGB(.24,.40,.48)},uSkyZenith:ctx.U?.uSkyZenith??{value:new T.Color().setRGB(.36,.56,.68)},uSunColor:ctx.U?.uSunColor??{value:new T.Color(0xfff1d5)},uTime:{value:0},uNear:{value:.05},uFar:{value:1500},uReflectionPass:{value:0},uXray:{value:0},uQuality:{value:1},uElement:{value:DEFAULT_ELEMENT},uBlink:{value:0},uSpread:{value:0},uDome:{value:1},uFacePose:{value:new T.Vector4(1,.92,.05,0)},uFaceMouth:{value:new T.Vector4(.115,.04,.085,0)},uFaceExtra:{value:new T.Vector3(.46,0,0)}};
+  Object.assign(uniforms,{uStrike:{value:new T.Vector4()},uReaction:{value:new T.Vector4()},uPalm:{value:0},baseCoat:{value:null},element:{value:0},inkColor:{value:new T.Color()}});
+  this.palm=new PalmSkin(T,uniforms);
+  this.scene.add(this.palm.mesh);
   this.bubbles=new FizzBubbles(T,this.scene,uniforms);if(mobile)this.bubbles.mesh.visible=false;
   this.material=new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,depthTest:true,depthWrite:true});
   if(ctx.U?.uBodyRainHits){
@@ -347,6 +361,8 @@ export class SlimeRenderer {
   u.uFacePose.value.set(p.eyeWidth,p.eyeOpen,p.eyeArc,p.gazeY);
   u.uFaceMouth.value.set(p.mouthWidth,p.mouthOpen,p.smile,p.doubleSmile);
   u.uFaceExtra.value.set(p.blush,p.tear,p.wink);
+  u.uStrike.value.fromArray(face.action);
+  u.uReaction.value.fromArray(face.reaction);
   u.uBlink.value=face.blink;
  }
  setOffset(o:Vec){this.offset=o;}
@@ -355,7 +371,9 @@ export class SlimeRenderer {
   if(!this.frame)return;const u=this.material.uniforms,T=this.ctx.THREE;
   {const o=this.offset;u.uOffset.value.set(o[0],o[1],o[2]);for(let i=0;i<6;i++){const c=this.frame.centers[i];if(c){u.uCenters.value[i].fromArray(c);if(!i)u.uCenters.value[i].add(u.uOffset.value);}const sh=this.shadows[i],b=sh.userData.base;if(b)sh.position.set(b[0]+(i?0:o[0]),b[1],b[2]+(i?0:o[2]));sh.material.uniforms.uTint.value.set(element===1?0x22a88c:elements[element].color);}this.proxy.position.set(o[0],o[1],o[2]);}
   u.uBackground.value=pass.color;u.uDepth.value=pass.depth;this.ctx.renderer.getDrawingBufferSize(this.drawingSize);u.uResolution.value.copy(this.drawingSize);u.uForward.value.fromArray(forward);u.uColor.value.set(elements[element].color);u.uRim.value.set(elements[element].rim);u.uTime.value=pass.time;u.uNear.value=this.ctx.camera.near;u.uFar.value=this.ctx.camera.far;u.uQuality.value=quality==='high'?1:0;u.uElement.value=element;u.uSpread.value=this.frame.spread;u.uDome.value=this.frame.shapeBlend??1;if(this.ctx.U?.uSunDir?.value){const s=this.ctx.U.uSunDir.value;const flip=s.y<0?-1:1;u.uSun.value.set(s.x*flip,Math.max(.18,s.y*flip),s.z*flip).normalize();}else if(this.ctx.sun?.position){u.uSun.value.copy(this.ctx.sun.position).normalize();}
-  if(!mobile)this.bubbles.update(pass.time,this.frame.spread,forward);
+  const painted=this.palm.update(this.frame,this.geometry,element,pass.time);
+  this.bubbles.mesh.visible=!mobile&&!painted;
+  if(!mobile&&!painted)this.bubbles.update(pass.time,this.frame.spread,forward);
   if(pass.atlas){
    u.uResolution.value.set(pass.width,pass.height);u.uNear.value=pass.camera.near;u.uFar.value=pass.camera.far;
    pass.draw(this.scene,this.mesh,this.xray);return;
@@ -368,5 +386,5 @@ export class SlimeRenderer {
   if(underlay)underlay({color:this.actorTarget.texture,depth:this.actorTarget.depthTexture});
   renderer.autoClear=false;renderer.render(this.compositeScene,this.compositeCamera);renderer.autoClear=auto;
  }
- dispose(){this.reflectionCopy?.dispose();this.reflectionCopyMat?.dispose();this.actorTarget.dispose();this.compositeGeo.dispose();this.compositeMat.dispose();this.bubbles.dispose();this.proxy.removeFromParent();this.proxy.material.dispose();for(const s of this.shadows){s.removeFromParent();s.geometry.dispose();s.material.dispose()}this.geometry.dispose();this.material.dispose();this.xrayMaterial.dispose();this.frame=null;}
+ dispose(){this.palm.dispose();this.reflectionCopy?.dispose();this.reflectionCopyMat?.dispose();this.actorTarget.dispose();this.compositeGeo.dispose();this.compositeMat.dispose();this.bubbles.dispose();this.proxy.removeFromParent();this.proxy.material.dispose();for(const s of this.shadows){s.removeFromParent();s.geometry.dispose();s.material.dispose()}this.geometry.dispose();this.material.dispose();this.xrayMaterial.dispose();this.frame=null;}
 }

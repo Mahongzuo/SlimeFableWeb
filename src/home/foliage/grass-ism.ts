@@ -827,6 +827,7 @@ function scatterFlowers(z:ZoneContext,surface:MeadowSurface,count:number,theme:s
 }
 
 interface FieldHandle {
+  visualOnly?:boolean;
   surface:MeadowSurface;group:THREE.Group;count:number;
   update(camera:THREE.Camera,frustum:THREE.Frustum,actor:THREE.Vector4,q:number):number;
   dispose():void;
@@ -908,7 +909,8 @@ export class HomeMeadows {
       return x >= min[0] && x < max[0] && z >= min[1] && z < max[1];
     };
     for (const field of this.frontier.values()) if (contains(field)) return field.surface;
-    return this.native.find(contains)?.surface;
+    // Coast grass is decorative. Do not extend the diggable or flammable area.
+    return this.native.find(f=>!f.visualOnly&&contains(f))?.surface;
   }
   groundAt(x: number, z: number): number | null {
     return this.surfaceAt(x,z)?.sample(x,z) ?? null;
@@ -926,6 +928,15 @@ export class HomeMeadows {
     return Math.max(solid,ground)+cover*patch*.34;
   }
   register(field:FieldHandle){this.native.push(field);}
+  addCoastalMeadow(parent:THREE.Group,area:MeadowArea,ground:(x:number,z:number)=>number,cover:(x:number,z:number)=>number){
+    const zone={ctx:this.ctx,T:this.ctx.THREE} as ZoneContext;
+    const field=makeField(zone,0,area,ground,cover,'park',new THREE.Color(0x77a94e),false);
+    field.visualOnly=true;
+    field.group.name='coastal-meadow';
+    field.surface.setExclusions(this.boxes);
+    this.register(field);parent.add(field.group);
+    return ()=>{this.native.splice(this.native.indexOf(field),1);field.dispose()};
+  }
   addIslandMeadow(parent:THREE.Scene,area:MeadowArea,ground:(x:number,z:number)=>number,cover:(x:number,z:number)=>number,flowers=0){
     const zone={ctx:this.ctx,T:this.ctx.THREE} as ZoneContext;
     const field=makeField(zone,flowers,area,ground,cover,'park',new THREE.Color(0x77a94e),flowers>0,undefined,undefined,true);

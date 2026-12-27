@@ -1,0 +1,56 @@
+{
+  "surf": {
+    "caption": {
+      "description": "A seamless natural stereo ambience loop recorded kneeling at a tranquil sheltered harbor beach at sunrise. Soft breakers roll over tiny smooth pebbles, dissolve into close fizzing receding foam, a few small wavelets lap to either side. Warm, airy, highly detailed and calm. Steady floor and matching edges at low tide, no fade, no voices, no birds, no music, no boats."
+    },
+    "seconds": 16
+  },
+  "rain": {
+    "caption": {
+      "description": "Seamless loop, stereo location recording in a green courtyard. Gentle steady summer rain patters on large soft leaves and a few distinct clear droplets fall into a nearby garden pond. A very soft distant curtain of rainfall behind, detailed and restful. No artificial hiss, no voices or music, no thunder, consistent perspective and matched beginning and end."
+    },
+    "seconds": 16
+  },
+  "brook": {
+    "caption": {
+      "description": "Natural high fidelity binaural forest brook, close and intimate at the waterline. Clear cool water babbles playfully over smooth rocks from left to right, with irregular tiny watery glugs and an undercurrent. Calm midstream constant ambience that loops seamlessly, no fade, no music, no birds or people."
+    },
+    "seconds": 16
+  },
+  "wind": {
+    "caption": {
+      "description": "Stereo field recording of soft wind passing through reeds and leaves on an exposed hill, gentle slow gusts and detailed airy rustle, tree canopy in the distance. Looping, light and serene, same air and volume at beginning and end. No microphone buffeting or whistling, no animals, no people or music."
+    },
+    "seconds": 16
+  },
+  "thunder": {
+    "caption": {
+      "description": "A single natural rolling thunderclap heard in a valley from the shore, quiet air to start, sharp crack at 0.4 seconds then deep bass thunder rolls through the mountains, stereo echoes decay gradually into silence. Dry clear cinematic recording, no rain, no voices or music."
+    },
+    "seconds": 9
+  },
+  "jelly": {
+    "caption": {
+      "description": "An isolated Foley sample reel in a silent studio. A soft wet ball of elastic gelatin bouncing on a wooden board. Eight separate short character movements: tiny sticky plips, wet elastic stretching suction releases, and heavier satisfying soft squishy impacts. Varied weight and pitch with clean silence separating the hits every 1.5 seconds. Close, dry, whimsical and organic with no music, voice or ambience."
+    },
+    "seconds": 13
+  },
+  "splash": {
+    "caption": {
+      "description": "Quiet studio water Foley sampler. Small splashes, then a medium rounded stone drops into a clear pool with a deep glug and distinct rising air bubbles, then a playful set of swimming strokes and tiny drips. Separate gestures with silent gaps. Close detailed stereo, no voices or music."
+    },
+    "seconds": 13
+  },
+  "sand": {
+    "caption": {
+      "description": "Studio Foley, bare feet landing in loose dry beach sand, six individual soft crunchy sand steps moving and pushing granular sand away. Realistic close and dry, pronounced separation and clean silent gaps between steps, no environment or music."
+    },
+    "seconds": 9
+  },
+  "snow": {
+    "caption": {
+      "description": "Isolated foley recording of six clear distinct footsteps sinking into fresh deep snow with rich detailed soft crunch and squeak. Dry, close and separated by silent pauses. No wind, no voices or music."
+    },
+    "seconds": 9
+  }
+}

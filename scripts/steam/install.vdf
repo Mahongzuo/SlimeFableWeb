@@ -1,0 +1,13 @@
+"InstallScript"
+{
+    "Run Process"
+    {
+        "SlimeFable WebView2"
+        {
+            "HasRunKey" "HKEY_LOCAL_MACHINE\\SOFTWARE\\SlimeFable\\WebView2"
+            "process 1" "%INSTALLDIR%\\runtime\\WebView2.exe"
+            "command 1" "/silent /install"
+            "NoCleanUp" "1"
+        }
+    }
+}

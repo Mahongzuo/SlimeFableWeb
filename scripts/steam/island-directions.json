@@ -1,0 +1,26 @@
+{
+  "harbor": {
+    "caption": {
+      "description": "Original instrumental game score, a tiny harbor town waking up in warm light. Pastoral lilting 6/8, dotted quarter 74 bpm in D major. Open on a clear felt piano rising three-note question answered by clarinet. Pizzicato cellos, delicate brushed frame drum and plucked acoustic guitar pick up the pulse; a curious wandering oboe takes the theme over a luminous B minor middle, strings open softly into a reprise. Finish with the first little motif resolving and a full ringing tail. Intimate chamber recording, natural breathing spaces, playful never bombastic, no vocals or ambience."
+    },
+    "seconds": 96
+  },
+  "cangque": {
+    "caption": {
+      "description": "Instrumental original game soundtrack, tranquil palace gardens over a mountain lake, warm ancient Chinese chamber ensemble. 76 bpm 4/4. Expressive solo xiao bamboo flute over gently rippling guzheng harmonics in G pentatonic, a graceful descending melodic arc, sparse pipa accents, soft ruan bass. A lyrical erhu response around midway, then return to the opening flute refrain with a soft complete cadence. Rich restrained dynamics, quiet enough for exploring, intimate natural room. No singing, no spoken voice, no foley."
+    },
+    "seconds": 94
+  },
+  "atlantis": {
+    "caption": {
+      "description": "Instrumental fantasy exploration score. A city beneath glass blue waves. Floating bright celesta arpeggio, low concert harp, gliding viola and soft bass clarinet. 68 BPM, 3/4 E dorian; a weightless ascending phrase opens into a warm suspended chord, call and answer strings in the middle over an undulating bass, return to the first theme and a fully resolved chiming tail. Restrained symphonic recording with subtle space and luminous details, no percussion hits, no voice and no water sounds."
+    },
+    "seconds": 94
+  },
+  "fourharbors": {
+    "caption": {
+      "description": "Instrumental game score for an old trading harbor of sunlit tiled roofs and sailing boats. Gentle buoyant 98 bpm 4/4, A minor to C major. Plucked mandolin dialogue with agile wooden flute, nylon guitar, rounded upright bass, soft tambourine and light hand percussion. Build a memorable short folk theme, move to a slower-feeling wistful accordion interlude before a smiling reprise, resolve on acoustic strings with decay. Polished stereo, warm and friendly with room for gameplay. No vocals or environmental sounds."
+    },
+    "seconds": 96
+  }
+}

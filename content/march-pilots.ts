@@ -1,3 +1,4 @@
+import {addPhrases} from '../src/i18n/locale';
 import type {JanuaryStory} from './january-pilots';
 
 // March 31-day four-gate stories (93 China + 31 Global, 3:1), reviewed in docs/days/march-four-gates.md.
@@ -1739,3 +1740,21 @@ export const marchPilots: JanuaryStory[] = [
     "memory": "优雅轻盈的钢铁曲线刺破塞纳河晴空，成为人类工程史上的永恒地标。"
   }
 ];
+
+// Match the route preview in the harbour to the actual March controls.
+const plans={
+ skirmish:['四个投射位 → 汇合环 → 终点','在金环按 G，前三次自动回收。第四次命中后去汇合环按 X，最后按 F。'],
+ rpg:['起手选动作 → 接拍 → 场内机关 → 再接一拍 → 终点','C 稳守的绿段较宽，空格弹跳的节拍较快。按 J 接拍，中途按提示操作，终点按 F。']
+};
+addPhrases({
+ [plans.skirmish[0]]:'Four casting positions → Recall ring → Finish',
+ [plans.skirmish[1]]:'Cast with G in each ring. The first three return automatically. Recall the fourth with X at the meeting ring and finish with F.',
+ [plans.rpg[0]]:'Choose a move → Beat → Device → Second beat → Finish',
+ [plans.rpg[1]]:'C gives a wider band. Space sets a faster beat. Use J on the beat, follow the middle prompt, and finish with F.'
+});
+for(const story of marchPilots){
+ if(story.kind!=='skirmish'&&story.kind!=='rpg')continue;
+ const [route,tip]=plans[story.kind];
+ story.layout=route;
+ story.choice=tip;
+}

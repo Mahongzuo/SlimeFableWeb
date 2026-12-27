@@ -1,3 +1,4 @@
+import {beijingDay} from '../life/clock';
 import {fairy} from '../audio/fairy';
 import {report as reportLesson} from '../journey/signals';
 import {L,tx} from '../i18n/locale';
@@ -18,7 +19,7 @@ import {
   territoryBoxSDF,
 } from '../world/island-coast';
 import {HarborAngling} from './angling';
-import {record, type ExpandedTile, type LifeData} from '../life/state';
+import {addItem, record, type ExpandedTile, type LifeData} from '../life/state';
 import {changeShells} from '../life/shell-wallet';
 import {addHomeXp} from '../life/unlocks';
 import {recordRoutineAction} from '../life/daily-routine';
@@ -33,6 +34,8 @@ import {
   fireBroadside,
   endEncounter,
   inBroadside,
+  predictLeadAim,
+  tailwindFactor,
   finishVoyage,
   type Voyage,
 } from '../life/voyage';
@@ -100,6 +103,7 @@ export class OceanAdventure {
   private rival = new VoyageShip(true);
   private sea: VoyageSea;
   private controls: VoyageControls;
+  get showingVoyageHelp(){return this.controls.helpOpen;}
   private berthBeacon: THREE.Group;
   private berthRingMat: THREE.MeshBasicMaterial;
   private berthBeamMat: THREE.MeshBasicMaterial;
@@ -990,12 +994,13 @@ export class OceanAdventure {
     const target = run.enemy && {...run.enemy};
     const result = fireBroadside(run, side);
     if (result === 'empty' || result === 'loading') {
-      this.deps.toast(result === 'empty' ? '弹仓已空 · 满帆拉开距离可脱离' : '船员正在装填');
+      this.deps.toast(result === 'empty' ? '弹仓已空 · 满帆拉开距离可脱离，或捞取海上补给箱' : '船员正在装填');
       return;
     }
     const rx = Math.cos(run.yaw) * side,
       rz = -Math.sin(run.yaw) * side;
     const hit = result === 'hit' || result === 'won';
+    if (tailwindFactor(run.yaw) > 1.08) run.reload[side === 1 ? 0 : 1] *= 0.84;
     fairy('cannon');
     window.setTimeout(()=>fairy(result==='won'?'navalWin':hit?'damage':'miss',.82),420);
     this.sea.shoot(
@@ -1004,8 +1009,62 @@ export class OceanAdventure {
       hit && target ? target.x : run.x + rx * 45,
       hit && target ? target.z : run.z + rz * 45,
     );
-    if (result === 'won') this.deps.toast('敌船降帆！货箱已装船 · 靠港可兑换 ' + run.cargo + ' 贝壳');
+    if (result === 'won' && target) {
+      this.spawnSupplyCrate(target.x, target.z);
+      this.deps.toast('敌船降帆！海面浮起补给箱（靠近打捞回弹 +4 & 贝壳），靠港可兑换 ' + run.cargo + ' 贝壳', 3600);
+    }
     this.deps.save();
+  }
+  private supplyCrates: {x: number; z: number; mesh: THREE.Mesh}[] = [];
+  private diveOxygen = 100;
+  private diveOxygenWarned = false;
+  private diveTreasures: {id: string; x: number; y: number; z: number; item: string; shells: number; mesh: THREE.Mesh; bubble: THREE.Mesh}[] = [];
+  private diveTreasuresBuilt = false;
+
+  private spawnSupplyCrate(x: number, z: number) {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 0.85, 1.15),
+      new THREE.MeshStandardMaterial({color: 0xe6a84c, emissive: 0xb86e18, emissiveIntensity: 0.45, roughness: 0.4}),
+    );
+    mesh.name = 'voyage-supply-crate-fx';
+    mesh.position.set(x, SEA_LEVEL + 0.15, z);
+    this.deps.ctx.scene.add(mesh);
+    this.supplyCrates.push({x, z, mesh});
+    if (this.supplyCrates.length > 6) {
+      const old = this.supplyCrates.shift()!;
+      old.mesh.removeFromParent();
+      old.mesh.geometry.dispose();
+    }
+  }
+
+  private ensureDiveTreasures() {
+    if (this.diveTreasuresBuilt) return;
+    this.diveTreasuresBuilt = true;
+    const spots: [string, number, number, string, number][] = [
+      ['dive-coral-1', 42, -16, 'diving-coral-dew', 6],
+      ['dive-pearl-1', 50, 8, 'prod-pearl', 8],
+      ['dive-coral-2', 26, -42, 'diving-coral-dew', 6],
+      ['dive-relic-1', 64, -28, 'relic-bronze-bell', 12],
+      ['dive-pearl-2', -4, -48, 'prod-pearl', 8],
+      ['dive-coral-3', 56, 26, 'diving-coral-dew', 8],
+    ];
+    for (const [id, x, z, item, shells] of spots) {
+      const y = Math.min(SEA_LEVEL - 1.2, this.bed(x, z) + 0.38);
+      const mesh = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.36, 0),
+        new THREE.MeshStandardMaterial({color: 0x7ef5e8, emissive: 0x35d4c6, emissiveIntensity: 0.78, roughness: 0.2}),
+      );
+      mesh.position.set(x, y, z);
+      mesh.name = 'dive-treasure-fx';
+      const bubble = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.42, 4.8, 10, 1, true),
+        new THREE.MeshBasicMaterial({color: 0xb8f4ff, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide}),
+      );
+      bubble.position.set(x, y + 2.4, z);
+      bubble.name = 'dive-bubble-vent-fx';
+      this.deps.ctx.scene.add(mesh, bubble);
+      this.diveTreasures.push({id, x, y, z, item, shells, mesh, bubble});
+    }
   }
   private fight(run: Voyage, dt: number) {
     const e = run.enemy;
@@ -1049,9 +1108,10 @@ export class OceanAdventure {
         this.deps.save();
       }
     } else if ((e.reload -= dt) <= 0 && range < 63) {
-      e.aim = {x: run.x, z: run.z, remaining: 1.8};
+      const lead = predictLeadAim(run.x, run.z, run.yaw, this.boatSpeed, 0.85, 14);
+      e.aim = {x: lead.x, z: lead.z, remaining: 1.8};
       fairy('cannon',Math.max(.3,1-range/90),.91);
-      this.sea.shoot(e.x, e.z, run.x, run.z, 1.8);
+      this.sea.shoot(e.x, e.z, lead.x, lead.z, 1.8);
     }
   }
   private rockHull(group: THREE.Group, x: number, z: number, yaw: number, t: number) {
@@ -1370,9 +1430,26 @@ export class OceanAdventure {
     this.boatYaw = run.yaw;
     this.deps.slime.yaw += dy;
     const depth = SEA_LEVEL - this.bed(run.x, run.z);
-    const target = fwd * (fwd < 0 ? 4 : Math.min(24, Math.max(5, depth * 2.8)));
+    const windMul = fwd > 0 ? tailwindFactor(run.yaw) : 1;
+    const target = fwd * (fwd < 0 ? 4 : Math.min(27, Math.max(5, depth * 2.8) * windMul));
     const before=this.boatSpeed;
     this.boatSpeed = approachSailingSpeed(before, target, dt);
+    for (let i = this.supplyCrates.length - 1; i >= 0; i--) {
+      const c = this.supplyCrates[i];
+      c.mesh.position.y = this.waveHeightAt(c.x, c.z) + 0.15;
+      c.mesh.rotation.y += dt * 0.9;
+      if (Math.hypot(run.x - c.x, run.z - c.z) < 9.5) {
+        run.ammo += 4;
+        run.cargo += 6;
+        addItem(this.deps.life, 'prod-pearl', 1);
+        record(this.deps.life, 'prod-pearl', 1);
+        c.mesh.removeFromParent();
+        c.mesh.geometry.dispose();
+        this.supplyCrates.splice(i, 1);
+        this.deps.save();
+        this.deps.toast('📦 打捞海上补给箱！炮弹 +4 · 货箱 +6🐚 · 珍珠 ×1！', 3000);
+      }
+    }
     if(steering&&Math.abs(before)>1&&this.lessonTurn<.22){
       this.lessonTurn+=Math.abs(dy);
       if(this.lessonTurn>=.22)reportLesson(this.deps.life,'turn');
@@ -1396,8 +1473,9 @@ export class OceanAdventure {
     this.boatPos.set(run.x, SEA_LEVEL, run.z);
   }
 
-  private updateDivingControl(_t: number, dt: number, bedY: number, surfaceY: number) {
-    const {slime} = this.deps;
+  private updateDivingControl(t: number, dt: number, bedY: number, surfaceY: number) {
+    const {slime, life, toast, save} = this.deps;
+    this.ensureDiveTreasures();
     slime.jumps = 0;
     slime.umbrella.cancel(true);
     slime.swimming = true;
@@ -1406,12 +1484,54 @@ export class OceanAdventure {
     const ascend = this.keys.has('Space');
     const descend = this.keys.has('KeyC') || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
     const desiredVy = ascend ? 3.8 : descend ? -3.8 : 0.0;
-    // Neutral-buoyancy 3D swimming (SlimeCharacter gravity is disabled while submerged)
     slime.velocity[1] += (desiredVy - slime.velocity[1]) * (1 - Math.exp(-dt * 9.5));
     slime.position[1] = Math.max(bedY + 0.04, Math.min(surfaceY - 0.16, slime.position[1]));
 
+    const drainRate = slime.element === 0 ? 1.5 : 3.0;
+    this.diveOxygen = Math.max(0, this.diveOxygen - drainRate * dt);
+    const dayKey = beijingDay();
+    const [sx, sy, sz] = slime.position;
+    for (const tr of this.diveTreasures) {
+      const recKey = 'dive-loot-' + tr.id + '-' + dayKey;
+      const taken = (life.records[recKey] ?? 0) > 0;
+      tr.mesh.visible = !taken;
+      tr.mesh.rotation.y = t * 1.4;
+      tr.bubble.rotation.y = -t * 0.8;
+      if (Math.hypot(sx - tr.x, sz - tr.z) < 2.2 && sy < tr.y + 4.8) {
+        if (this.diveOxygen < 92) {
+          this.diveOxygen = 100;
+          this.diveOxygenWarned = false;
+          toast('🫧 触碰海底气泡柱，氧气已补满！', 1800);
+        }
+      }
+      if (!taken && Math.hypot(sx - tr.x, sy - tr.y, sz - tr.z) < 2.3) {
+        life.records[recKey] = 1;
+        addItem(life, tr.item, 1);
+        record(life, tr.item, 1);
+        changeShells(life, tr.shells, 'earn', 'marine');
+        addHomeXp(life, 14);
+        save();
+        toast(`🪸 海底寻宝收获！获得珍品 ×1 +${tr.shells}🐚（气泡柱已为你补满氧气）`, 3200);
+        this.diveOxygen = 100;
+        this.diveOxygenWarned = false;
+      }
+    }
+    if (this.diveOxygen < 25 && !this.diveOxygenWarned) {
+      this.diveOxygenWarned = true;
+      toast('🫧 氧气偏低！游向发光气泡柱续气，或按空格浮出水面', 2400);
+    }
+    if (this.diveOxygen <= 0) {
+      this.diveOxygen = 100;
+      this.diveOxygenWarned = false;
+      toast('🫧 换气时间到，温柔浮回海面～', 2200);
+      this.exitDiving(false);
+      return;
+    }
+
     // Auto-surface cleanly onto the waves when ascending up to the waterline OR swimming onto shallow sand
     if ((ascend && slime.position[1] >= surfaceY - 0.26) || surfaceY - bedY < 0.42) {
+      this.diveOxygen = 100;
+      this.diveOxygenWarned = false;
       this.exitDiving(false);
     }
   }

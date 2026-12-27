@@ -42,7 +42,7 @@ export class NewyearRun{
    return this.sites[this.story==='courtyard'?3:1];
  }
  get hint():[string,string]{
-   if(this.story==='courtyard'&&this.step===2&&!this.count)return ['沿笔路接墨','保持摊开，沿刚才所选的笔路经过亮着的铜环。墨痕接到右端后，去笔架切火收笔。'];
+   if(this.story==='courtyard'&&this.step===2&&!this.count)return ['沿笔路接墨','保持摊开，沿刚才所选的笔路经过亮着的铜环。墨痕接到右端后，去笔架收笔。'];
    const [h,msg]=this.ready?['亲手收尾',this.spec.finishHelp]:this.spec.tasks[this.step];
    const held=this.markCount?' · '+(this.story==='classroom'?'手笺 ':['flyby','typewood','lift','strand'].includes(this.story)?'菱晶 ':'信物 ')+this.marks.size+'/'+this.markCount:'';
    return [h+held,this.t<this.until?this.notice:msg];
@@ -63,7 +63,7 @@ export class NewyearRun{
    case 'lamps':if(this.step===2&&this.count===1&&!pinned){this.step=3;this.say('书灯已回到本体，可以合页。');}break;
    case 'classroom':if(!this.step&&this.marks.size===this.markCount)this.step=1;break;
    case 'typewood':if(this.step===2&&this.count===0&&within(x,z,a[2+this.other],.52))this.count=1;break;
-   case 'courtyard':if(this.step===2&&!this.count&&this.flat&&within(x,z,this.inkPoint,.39)){this.count=1;this.say('印环已吃墨。去右端笔架切火（2），保持摊开按 F 收笔。');}break;
+   case 'courtyard':if(this.step===2&&!this.count&&this.flat&&within(x,z,this.inkPoint,.39)){this.count=1;this.say('印环已吃墨。去右端笔架保持摊开按 F 收笔。');}break;
    case 'strand':if(this.step===2&&this.count===0&&this.flat&&within(x,z,[0,-.68],.54)){this.count=1;this.say('中央线环已经吃住绳。');}break;
    }
    if((this.story==='classroom'||this.story==='lever')&&this.side>=0&&within(x,z,a[this.side])){
@@ -77,7 +77,7 @@ export class NewyearRun{
    const a=this.sites,i=a.findIndex(p=>within(x,z,p)),free=i>=0&&i<2&&!(this.mask&(1<<i)),near=within(x,z,this.goal);
    switch(this.story){
    case 'slides':
-     if(this.step===1&&free){if(element!==i){this.reject('左片认水，右片认风。',true);return;}this.choose(i);this.mask|=1<<i;
+     if(this.step===1&&free){if(!this.flat){this.reject(this.spec.repair);return;}this.choose(i);this.mask|=1<<i;
        if(this.mask===3)this.step=2;this.say('这一层玻璃画已叠入。');return;}
      if(this.step===2&&near&&this.inFocus){this.step=3;return;}break;
    case 'flyby':
@@ -98,9 +98,9 @@ export class NewyearRun{
      if(this.step===1&&near&&air&&!this.flat){this.step=2;return;}
      if(this.step===2&&this.count&&near&&this.flat){this.step=3;return;}break;
    case 'courtyard':
-     if(!this.step&&i===0){if(element!==3){this.reject('起笔砚需要雷属性（4）。',true);return;}this.step=1;return;}
+
      if(this.step===1&&(i===2||i===3)&&this.flat){this.choose(i-2);this.step=2;return;}
-     if(this.step===2&&this.count&&i===1&&this.flat){if(element!==2){this.reject('终端要用火属性（2）接续。',true);return;}this.step=3;return;}break;
+     if(this.step===2&&this.count&&i===1&&this.flat){this.step=3;return;}break;
    case 'lift':
      if(free&&this.window(i)&&(i?air&&!this.flat:this.flat)){this.choose(i);this.mask|=1<<i;this.step++;return;}break;
    case 'strand':

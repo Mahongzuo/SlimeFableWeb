@@ -1,3 +1,8 @@
+import {englishInstruction} from './december-cues';
+import {waypoint,type Cue} from './december-guide';
+import {L,tx,locale} from '../i18n/locale';
+import {landscape} from '../themes/december-landscape';
+import './december-guide.css';
 import {decorateTools} from '../ui/action-art';
 import '../ui/action.css';
 import {bindHelpHint,readingHelp} from './help-state';
@@ -14,6 +19,8 @@ import {applyLevelQuality} from '../game/graphics';
 import {Save} from '../game/save';
 import type {Vec} from '../slime/types';
 import {RelayCourse} from '../templates/season-skirmish';
+import {ThrowClock} from '../templates/january-flight-clock';
+const flightClock=new ThrowClock();
 import {DecemberReception,decemberRelayMaps} from '../templates/december-skirmish';
 import {relayLook,buildRelayScene,introEye} from '../themes/season-skirmish';
 
@@ -25,6 +32,8 @@ import {NewyearReception,newyearRelayMaps} from '../templates/newyear-skirmish';
 const {spec}=session,newyear=newyearRelayMaps[spec.day]?new NewyearReception(spec.day,session.seed):null,monthend=monthendRelayMaps[spec.day]?new MonthendReception(spec.day,session.seed):null,yearend=yearendRelayMaps[spec.day]?new YearendReception(spec.day,session.seed):null,midwinter=midwinterRelayMaps[spec.day]?new MidwinterReception(spec.day,session.seed):null,winter=winterRelayMaps[spec.day]?new WinterReception(spec.day,session.seed):null,december=decemberRelayMaps[spec.day]?new DecemberReception(spec.day,session.seed):null;
 const course=newyear??monthend??yearend??midwinter??winter??december??new RelayCourse(spec.day,session.seed),stage=new Stage(relayLook(course));
 const art=buildRelayScene(stage,course),exhibit=seasonExhibit(spec.id),audio=new CombatAudio();
+const scenery=landscape(stage,spec.day,5);
+if(scenery)document.body.classList.add('december-play');
 const ui=document.createElement('main');ui.className='js-course season-course';
 ui.innerHTML=`<header><div><small></small><h1></h1></div><button data-do="home">回港</button></header>
 <article><small>分身交火</small><h2></h2><p></p><p class="js-instructions"></p><button data-do="start" disabled>身体正在凝聚…</button><button data-do="practice">随机练习</button></article>
@@ -40,7 +49,7 @@ const instructions=find('.js-instructions');instructions.textContent=course.spec
 exhibit.preview(find('article'));
 const spawn:Vec=[0,0,6.25],actor=new SlimeCharacter(stage,{world:art.world,spawn,input:false,ui:false,battleTargets:[],onFire:()=>audio.playCloneFire(actor.element),onReady(){if(phase==='intro')act('start');else{btn('start').disabled=false;btn('start').textContent='继续';}}}).attach();
 applyLevelQuality(stage,actor,new Save().data.quality);
-let lastBeat=0;
+let lastBeat=0,autoFlat=false;
 let phase:'intro'|'play'|'pause'|'finale'|'done'='intro',aim=0,time=0,end=0,hitTime=-8,hits=0,view='play',previousHud='';
 const clock=new T.Clock(),target=new T.Vector3(),eye=new T.Vector3(),project=new T.Vector3(),danger=new T.Vector3();
 const pulse=new T.Mesh(new T.IcosahedronGeometry(.16,1),stage.toon('#ff9752',{emissive:'#f09844',emissiveIntensity:.39}));
@@ -49,8 +58,116 @@ const nav=find('nav'),panel=find('article'),aside=find('aside'),meter=find('.rel
 const moves:Record<string,string>={ArrowUp:'KeyW',ArrowLeft:'KeyA',ArrowRight:'KeyD',ArrowDown:'KeyS',KeyW:'KeyW',KeyA:'KeyA',KeyD:'KeyD',KeyS:'KeyS',KeyC:'KeyC'};
 const commands:Record<string,string>={KeyQ:'aim',KeyG:'fire',KeyX:'recall',Space:'jump',KeyR:'retry',Escape:'pause'};
 let feedbackEnd=0;
+const guide=scenery?waypoint(stage,ui):null;
+let destination:Vec|null=null;
+const directions=['KeyW','KeyA','KeyS','KeyD'];
+function stopWalk(){
+ if(destination)for(const key of directions)actor.keys.delete(key);
+ destination=null;
+}
+function relayCue():Cue|null{
+ if(phase!=='play'||aim<0)return null;
+ const pad=course.pads[aim],p=actor.position,dist=Math.hypot(p[0]-pad[0],p[2]-pad[2]);
+ const target=(v:Vec,key:string,ready?:boolean,meter?:number[]):Cue=>({point:[v[0],v[2]],key,ready,meter});
+ if(course.pending||course.returning)return target(pad,'…',newyear||spec.day.startsWith('12')?false:undefined);
+ if(spec.day.startsWith('12')&&(actor.latest?.shots.length??0)>=5)return target(p,'X',true);
+ if(aim===3&&midwinter?.day==='1215'&&!midwinter.seam)return target([0,0,-2.1],'➜');
+ if(aim===0||aim===3){
+   if(aim===3&&(p[2]>-2.1||dist>7.15))return target([0,0,-3.2],'➜');
+   return target(pad,dist>7.15?'➜':'G',dist<=7.15);
+ }
+ const kind=course.spec.kind,side=aim===1?-1:1;
+ if(kind==='ticket'&&aim===2){
+   if(!course.carrying)return target(p,'X',true);
+   if(dist>2.2)return target([pad[0]*.67,0,pad[2]*.65],'➜');
+ }
+ if(december){
+   if(kind==='town'&&december.order&&december.nextLamp<3)return target(december.lamp,'➜');
+   if((kind==='twins'||kind==='beads')&&december.order&&!december.swept)return target(p,'X',true);
+   if(kind==='twins'){
+     if(p[2]>2.5||p[0]*side>-.9)return target([-side*1.58,0,.55],'➜');
+     return target(pad,december.order&&p[1]<.18?'↑ G':'G',true);
+   }
+   if(['speedtrap','crossing','beads'].includes(kind)&&(p[2]>2.6||p[0]*side<1.2))return target([side*1.73,0,.51],'➜');
+   if(kind==='speedtrap'){
+     const x=aim===1?-3.7:4.1;
+     return target(pad,'G',december.windowAt(aim),[(december.trainX+8)/16,(x+6.35)/16,(x+9.65)/16]);
+   }
+   if(kind==='crossing'&&aim===2)return target(pad,'G',december.crossing>=1,[december.crossing,.99,1]);
+ }
+ if(winter){
+   if(kind==='cableway'&&aim===1&&p[0]>-.9)return target([-1.7,0,.52],'➜');
+   if(aim===2&&winter.westHeld){
+     if(kind==='cableway'&&winter.crossing<1)return target([1.93,0,-.75],'➜');
+     if(kind==='counter')return target(p,'X',winter.open,[winter.charge%5/5,.6,.8]);
+     if(kind==='shiplink')return target(p,'X',winter.open,[winter.charge,.98,1]);
+     if(kind==='winterlight'&&!winter.open)return target(p,'…',false,[winter.charge,.98,1]);
+   }
+   if(kind==='starboard'&&p[2]<=2.7&&dist<=7.15)return target(pad,'G',aim===1?course.sweep<=.55:course.sweep>=.45,[course.sweep,aim===1?0:.45,aim===1?.55:1]);
+ }
+ if(midwinter){
+   if(midwinter.held&&(spec.day==='1212'||spec.day==='1214'))return target(p,'X',midwinter.readyToRecall,[spec.day==='1212'?Math.min(1,midwinter.charge):midwinter.markerSweep,spec.day==='1212'?.82:.63,1]);
+   if(midwinter.first&&spec.day==='1216'&&midwinter.socket<2)return target(midwinter.checkpoint,'➜');
+   if(midwinter.ticket&&spec.day==='1212'&&dist>2.45)return target([pad[0]*.66,0,pad[2]*.7],'➜');
+   if(spec.day==='1213'&&Math.hypot(p[0]-pad[0],p[2]-pad[2]-.83)>=.98)return target([pad[0],0,pad[2]+.83],'➜');
+ }
+ if(yearend?.held&&spec.day==='1217'&&yearend.hooks<2)return target(yearend.hook,'➜');
+ if(yearend?.held&&spec.day==='1218')return target(p,'X',yearend.ready,[yearend.progress/2.15,.83/2.15,1.64/2.15]);
+ if(yearend?.token&&spec.day==='1218'&&dist>2.42)return target([pad[0]*.65,0,pad[2]*.7],'➜');
+ if(yearend?.held&&spec.day==='1220'&&!yearend.ready)return target(yearend.alignmentSpot,'➜',false,[yearend.progress,.85,1]);
+ if(yearend?.held&&spec.day==='1221')return target([0,0,-.25],yearend.onMark?'X':'➜',yearend.ready,[yearend.signal,.72,1]);
+ if(newyear?.token&&newyear.ready&&dist>2.53)return target([pad[0]*.56,0,pad[2]+.86],'➜');
+ if(newyear?.first&&!newyear.ready){
+   if(newyear.held&&newyear.needsToken&&!newyear.token&&newyear.canCollect)return target(p,'X',true);
+   if(newyear.held&&newyear.leg?.flat&&newyear.distance<.88)return target(p,'C',true);
+   if(newyear.cueSpot&&newyear.distance<.68&&newyear.held&&newyear.timed)return target(p,'…',false,[newyear.signal,.62,1]);
+   if(newyear.cueSpot&&newyear.distance<.68&&!newyear.trail&&(!newyear.needsToken||newyear.token))return target(p,'…',false,[newyear.fill,.98,1]);
+   if(newyear.cueSpot)return target(newyear.cueSpot,newyear.route&&!newyear.held&&!newyear.token?'G':'➜');
+   return target(p,newyear.needsToken?'X':'…',false,[newyear.signal,.65,1]);
+ }
+ if(monthend?.first){
+   if(monthend.needsToken&&!monthend.token&&monthend.canCollect)return target(p,'X',true);
+   if(monthend.cueSpot){
+     if(monthend.day==='1230'&&monthend.closeToMark)return target(p,'X',monthend.ready,[monthend.signal,.63,1]);
+     return target(monthend.cueSpot,'➜');
+   }
+   if(monthend.day==='1222'&&!monthend.token)return target(p,'X',monthend.ready,[monthend.signal,.3,.74]);
+ }
+ if(p[2]>2.7||dist>7.15||monthend?.token&&dist>2.55)return target([pad[0]*.74,0,pad[2]*.69],'➜');
+ if(yearend?.day==='1219'||monthend?.day==='1229'){
+   const v=(yearend??monthend)!.signal;
+   const edge=yearend?(dist<1.54?.54:.34):(dist<1.8?.48:.32);
+   return target(pad,'G',aim===1?v<=edge:v>=1-edge,[v,aim===1?0:1-edge,aim===1?edge:1]);
+ }
+ return target(pad,'G',true);
+}
+let jumpCast=0;
+if((newyear||spec.day.startsWith('12'))&&guide){
+ const marker=find<HTMLButtonElement>('.dec-point');
+ marker.onclick=()=>{
+   if(readingHelp())return;
+   const c=relayCue();if(!c)return;
+   stopWalk();
+   if(c.key==='➜')destination=[c.point[0],0,c.point[1]];
+   if(c.key==='C'){actor.keys.add('KeyC');autoFlat=true;}
+   if(c.key==='↑ G'){act('jump');jumpCast=time+.68;}
+   if(c.key==='G'&&c.ready!==false){
+     if(newyear?.first&&!newyear.held&&!newyear.token&&!newyear.ready)aim=newyear.first;
+     act('fire');
+   }
+   if(c.key==='X'&&c.ready)act('recall');
+ };
+}
+function follow(){
+ if(!destination)return;
+ const dx=destination[0]-actor.position[0],dz=destination[2]-actor.position[2];
+ for(const key of directions)actor.keys.delete(key);
+ if(Math.hypot(dx,dz)<.28){destination=null;return;}
+ if(Math.abs(dx)>.16)actor.keys.add(dx>0?'KeyD':'KeyA');
+ if(Math.abs(dz)>.16)actor.keys.add(dz>0?'KeyS':'KeyW');
+}
 function reset(){
- course.retry();actor.keys.clear();actor.keys.add('KeyX');course.returning=true;
+ stopWalk();course.retry();actor.keys.clear();actor.keys.add('KeyX');course.returning=true;
  const check:Vec=course.done.size===0?[...spawn]:course.done.has(1)&&course.done.has(2)?[0,0,-3.15]:[0,0,2.1];
  actor.teleport(check);hitTime=course.elapsed;feedbackEnd=time+2.8;
 }
@@ -62,7 +179,7 @@ function act(k:string){
    phase='play';session.start();actor.mode='play';actor.yaw=0;panel.hidden=true;nav.hidden=aside.hidden=false;return;
  }
  if(phase!=='play')return;
- if(k==='pause'){phase='pause';actor.mode='paused';actor.keys.clear();nav.hidden=aside.hidden=true;panel.hidden=false;find('h2').textContent='已暂停';btn('start').textContent='继续';return;}
+ if(k==='pause'){stopWalk();phase='pause';actor.mode='paused';actor.keys.clear();nav.hidden=aside.hidden=true;panel.hidden=false;find('h2').textContent='已暂停';btn('start').textContent='继续';return;}
  if(k==='retry'){reset();return;}
  if(k==='jump'){actor.jump();return;}
  if(k==='recall'){course.recall();actor.keys.add('KeyX');feedbackEnd=time+2.9;return;}
@@ -70,20 +187,23 @@ function act(k:string){
  if(k==='fire'){
    select();if(aim<0)return;
    if((actor.latest?.shots.length??0)>=5){course.hint='先回收已完成任务的分身。';feedbackEnd=time+2;return;}
-   if(course.cast(aim,actor.position)){actor.launch([...course.pads[aim]]);actor.setMood('Spit',.3);}
+   if(course.cast(aim,actor.position)){
+     if(newyear||spec.day.startsWith('12'))flightClock.launch(course.elapsed,actor.latest?.shots??[]);
+     actor.launch([...course.pads[aim]]);actor.setMood('Spit',.3);
+   }
    feedbackEnd=time+2.4;
  }
 }
 ui.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-do]');if(b){act(b.dataset.do!);b.blur();}});
 ui.querySelectorAll<HTMLButtonElement>('[data-key]').forEach(b=>{
- b.onpointerdown=e=>{if(phase!=='play')return;e.preventDefault();b.setPointerCapture(e.pointerId);actor.keys.add(b.dataset.key!);};
+ b.onpointerdown=e=>{if(phase!=='play')return;e.preventDefault();stopWalk();b.setPointerCapture(e.pointerId);actor.keys.add(b.dataset.key!);};
  b.onlostpointercapture=()=>actor.keys.delete(b.dataset.key!);
 });
 addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
  if(phase==='pause'&&e.code==='Escape'){if(!e.repeat)act('start');return;}
  if(phase!=='play')return;
- if(moves[e.code]){e.preventDefault();actor.keys.add(moves[e.code]);}
+ if(moves[e.code]){stopWalk();e.preventDefault();actor.keys.add(moves[e.code]);}
  else if(commands[e.code]){e.preventDefault();if(!e.repeat)act(commands[e.code]);}
 });
 addEventListener('keyup',e=>{if(moves[e.code])actor.keys.delete(moves[e.code]);});
@@ -93,7 +213,20 @@ stage.renderer.domElement.addEventListener('pointerup',(e:PointerEvent)=>{
  course.pads.forEach((p,i)=>{if(!course.available(i))return;project.fromArray(p);project.y+=.28;project.project(stage.camera);
   const d=Math.hypot((project.x*.5+.5)*innerWidth-e.clientX,(-project.y*.5+.5)*innerHeight-e.clientY);
   if(project.z>0&&project.z<1&&d<distance){distance=d;chosen=i;}});
- if(chosen>=0){aim=chosen;act('fire');}
+ if(chosen>=0){
+   stopWalk();aim=chosen;
+   const cue=guide?relayCue():null;
+   if(cue?.key==='➜'){destination=[cue.point[0],0,cue.point[1]];return;}
+   act('fire');return;
+ }
+ if(guide){
+   const ray=new T.Raycaster(),hit=new T.Vector3();
+   ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),stage.camera);
+   if(ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),hit)){
+     const z=T.MathUtils.clamp(hit.z,-5.6,6.25),w=Math.abs(z)>2.65?1.65:3.52;
+     destination=[T.MathUtils.clamp(hit.x,-w,w),0,z];
+   }
+ }
 });
 function drawHud(){
  const kind=course.spec.kind,trainMeter=kind==='speedtrap'&&aim>0&&aim<3,walkMeter=kind==='crossing'&&course.westHeld&&!course.done.has(2);
@@ -106,10 +239,16 @@ function drawHud(){
  meter.classList.toggle('show',show);
  if(show){const f=newyearMeter?(newyear!.timed||newyear!.day==='0102'||newyear!.day==='0105'?newyear!.signal:newyear!.fill):monthMeter?(['speedruler','punchcard','starplates'].includes(kind)?monthend!.signal:monthend!.fill):yearMeter?(kind==='roster'?yearend!.progress/2.15:yearend!.signal):sandMeter||modelMeter?midwinter!.markerSweep:shipMeter?course.sweep:trainMeter?december!.trainTime%12/12:walkMeter?december!.crossing:kind==='brake'?course.brake:course.sweep;bar.style.transform='scaleX('+Math.max(.015,f)+')';
   meter.dataset.window=String(newyearMeter?(newyear!.needsToken&&!newyear!.token?newyear!.canCollect:newyear!.timed?newyear!.inLight:newyear!.ready):monthMeter?(kind==='speedruler'?(aim===1?f<.35:f>.65):monthend!.ready):yearMeter?(kind==='pulseprint'?(aim===1?f<=.34:f>=.66):yearend!.ready):modelMeter?midwinter!.readyToRecall:sandMeter?(midwinter!.first?f>=.53:f<=.47):shipMeter?(aim===1?f<=.55:f>=.45):trainMeter?december!.windowAt(aim):walkMeter?f>=1:kind==='brake'?f>=.64:course.done.has(1)?f>=.68:f<=.32);}
- const help=feedbackEnd>time&&course.hint?course.hint:aim<0?course.spec.end:'当前瞄准　'+course.spec.pads[aim];
+ let help=feedbackEnd>time&&course.hint?course.hint:aim<0?course.spec.end:'当前瞄准　'+course.spec.pads[aim];
+ if(guide&&locale()==='en'&&aim>=0&&/[一-龥]/.test(tx(help))){
+   help='Target · '+['Entry','Left ring','Right ring','Exit'][aim];
+ }
  const count='已接应 '+course.done.size+' / 4　·　分身 '+(actor.latest?.shots.length??0)+' / 5';
- const key=help+count+course.instruction;if(key===previousHud)return;previousHud=key;
- find('aside strong').textContent=course.instruction;find('aside p').textContent=count;find('aside small').textContent=help;
+ const cue=guide?relayCue():null;
+ let instruction=cue?.key==='➜'?tx(L('点地面或用方向键走到标记处。','Tap the ground or use the arrows to reach the marker.')):course.instruction;
+ if(spec.day.startsWith('12')&&locale()==='en'&&/[一-龥]/.test(tx(instruction)))instruction=englishInstruction(cue);
+ const key=help+count+instruction;if(key===previousHud)return;previousHud=key;
+ find('aside strong').textContent=instruction;find('aside p').textContent=spec.day.startsWith('12')&&locale()==='en'?'Rings '+course.done.size+' / 4 · Clones '+(actor.latest?.shots.length??0)+' / 5':count;find('aside small').textContent=help;
 }
 function opposingPulse(){
  const kind=course.spec.kind;const t=course.elapsed,active=course.done.has(0)&&course.done.size<4;
@@ -192,7 +331,16 @@ function step(delta:number){
   if(readingHelp())return;
  const dt=T.MathUtils.clamp(delta,0,.05);time+=dt;
  if(phase==='play'){
-  actor.update(time,dt);const shots=actor.latest?.shots??[];const landed=newyear?newyear.update(dt,actor.position,shots,actor.spread>.52):course.update(dt,actor.position,shots);
+  follow();actor.update(time,dt);const shots=actor.latest?.shots??[];
+  if(course.pending&&(newyear||spec.day.startsWith('12'))){
+    flightClock.observe(shots);
+    if(flightClock.pending(course.elapsed))course.pending.time=course.elapsed;
+  }
+  const landed=newyear?newyear.update(dt,actor.position,shots,actor.spread>.52):course.update(dt,actor.position,shots);
+  if(jumpCast){
+    if(time>jumpCast)jumpCast=0;
+    else if(actor.position[1]>.21){jumpCast=0;act('fire');}
+  }
   if(!course.returning)actor.keys.delete('KeyX');
   if(yearend?.day==='1219'&&course.done.has(0)&&!(course.done.has(1)&&course.done.has(2))){
     const beat=yearend.beat;
@@ -206,7 +354,8 @@ function step(delta:number){
    if(newyear||monthend||december||winter||midwinter||yearend)ui.classList.add('december-finale');audio.playBellClang();}
   drawHud();
  }else if(phase!=='pause'){actor.update(time,dt);if(phase==='finale'){end+=dt;if(end>3.1)finish();}}
- frameCamera();art.animate(time,aim,end);if(course.spec.kind==='crossing')art.syncCars(syncCar);stage.render(dt,actor);
+ if(autoFlat&&!newyear?.leg?.flat){actor.keys.delete('KeyC');autoFlat=false;}
+ frameCamera();if(guide)guide(relayCue(),actor.position,time);art.animate(time,aim,end);if(course.spec.kind==='crossing')art.syncCars(syncCar);scenery?.(time);stage.render(dt,actor);
 }
 function syncCar(i:number){actor.syncBox(i);}
 stage.setAnimationLoop(()=>step(clock.getDelta()));

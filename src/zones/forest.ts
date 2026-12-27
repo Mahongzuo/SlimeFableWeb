@@ -1,4 +1,16 @@
+import {activeAnimal} from '../home/ecology/seasons';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {lodgeTrim,stumpCrown,lanternTrim} from '../home/island-craft';
+import {riverStone,shrub,turned} from '../home/island-art';
+import {forageModels,woodlandScatter} from '../home/forage-art';
 import {homeSurfaceMaterial, nativeBuildingMaterial} from '../home/architecture-surfaces';
+import {L, tx} from '../i18n/locale';
+import {playCue} from '../audio/effects';
+import {addItem, record, takeItem} from '../life/state';
+import {ITEMS} from '../life/catalog';
+import {grantBuff} from '../life/cooking';
+import {changeShells} from '../life/shell-wallet';
+import {addHomeXp} from '../life/unlocks';
 import {approachWear} from '../home/preserve-trails';
 import {slopedWaterLevel,valleyWater} from './lake-water';
 import {pathDistance} from '../world/map';
@@ -6,6 +18,7 @@ import {getNativeTreeSpots} from '../home/garden-regions';
 import {signpost, trees, tufts, windy} from './kit';
 import {createLeafCardMaterial, getSharedPineBoughGeometry, buildBroadleafCanopyGeometry, buildBroadleafBranchGeometry, buildTaperedLimbGeometry} from '../home/foliage/tree-ism';
 import type {Box} from '../slime/types';
+import {stoneBoxes} from '../home/stone-contact';
 import type {ZoneBuilder} from './types';
 import {critterField} from './critter-field';
 import {orchardGeometry} from '../home/foliage/orchard-trees';
@@ -58,9 +71,10 @@ export const forest: ZoneBuilder = z => {
   const water=valleyWater(z.ctx,waterGeometry,0,0,0,.07,.81,{levelAt:slopedWaterLevel(vertices,indices),calm:.44,shoreFoam:.025});
   water.name='forest-water';root.add(water);
   const looseRockSpots:Pose[]=[[-87,103,.82],[-85,104,.61],[-76,112,.75]].map(([x,zz,r])=>[x,z.ground(x,zz)+r*.45,zz,r*1.18,r*.84,r,zz*1.3]) as Pose[];
-  const looseRocks=batch('wild-loose-rocks',new T.DodecahedronGeometry(1),0x8d938a,looseRockSpots);
+  const looseRocks=batch('wild-loose-rocks',riverStone(4),0x8d938a,looseRockSpots);
+  looseRocks.material=homeSurfaceMaterial('stone',0x849082,{vertexColors:true,mapping:'box'});
   looseRocks.userData.skipHeightBake=true;
-  batch('creek-pebbles-fx', new T.IcosahedronGeometry(1, 0), 0x929185, pebbles);
+  const creekStones=batch('creek-pebbles-fx', riverStone(2), 0x929185, pebbles);
 
   const spots: [number, number, number][] = [];
   for (let tries = 0; spots.length < 190 && tries < 6000; tries++) {
@@ -76,7 +90,7 @@ export const forest: ZoneBuilder = z => {
   const broadleaf=spots.slice(pineCount);
   const edgeTrees=broadleaf.filter(([x,zz])=>pathDistance(x,zz)<13 && pathDistance(x,zz)>4.7).slice(0,14);
   root.add(trees(z,broadleaf.filter(p=>!edgeTrees.includes(p)),[0x386844,0x487647,0x527a48,0x315c40]));
-  const groveBoxes:Box[]=[];
+  const groveBoxes:Box[]=[...stoneBoxes(looseRocks,'wild-loose-rock'),...stoneBoxes(creekStones,'creek-pebble')];
   const shrubs:Pose[]=[];
   for(const [kind,k] of [['oak',0],['poplar',1]] as const){
     for(const variant of [0,1] as const){
@@ -102,8 +116,10 @@ export const forest: ZoneBuilder = z => {
       windy(z,foliage.material,.011);
     }
   }
-  batch('meadow-shrub-foliage',new T.IcosahedronGeometry(1,1),0x608d48,shrubs);
-  batch('pine-trunks', new T.CylinderGeometry(.18, .28, 1, 7).translate(0, .5, 0), 0x685039,
+  const foliage=shrub();
+  const bushes=batch('meadow-shrub-foliage',foliage,0xffffff,shrubs);
+  bushes.material=windy(z,new T.MeshStandardMaterial({color:0xa1d989,vertexColors:true,side:T.DoubleSide,roughness:.9}),.025);
+  batch('pine-trunks', new T.CylinderGeometry(.18, .28, 1, 16).translate(0, .5, 0), 0x685039,
     pines.map(([x, zz, s]) => [x, z.ground(x, zz), zz, s, s * 4.5, s]));
   // Long limbs and flattened needle clusters leave sightlines under mature pines.
   const limbs: Pose[] = [], shaded: Pose[] = [], tips: Pose[] = [];
@@ -131,7 +147,7 @@ export const forest: ZoneBuilder = z => {
 
   const zoneBoxes: Box[] = groveBoxes;
   const base = z.ground(-70, 95), deck = base + 4;
-  batch('treehouse-trunk', new T.CylinderGeometry(.65, .95, 8.5, 9).translate(0, 4.25, 0), 0x624832, [[-70, base, 95, 1, 1, 1]]);
+  batch('treehouse-trunk', new T.CylinderGeometry(.65, .95, 8.5, 24).translate(0, 4.25, 0), 0x624832, [[-70, base, 95, 1, 1, 1]]);
   const thCanopy = batch('treehouse-foliage', buildBroadleafCanopyGeometry(), 0x3f6e44, [[-70, base + 1.4, 95, 2.5, 2.3, 2.5]]);
   thCanopy.material = pineLeafMat;
   const thBranches = batch('treehouse-branches', buildBroadleafBranchGeometry(), 0x624832, [[-70, base + 1.4, 95, 2.5, 2.3, 2.5]]);
@@ -186,7 +202,71 @@ export const forest: ZoneBuilder = z => {
   }
   const rungMesh = beam('treehouse-ladder-rungs', 0xaf8858, rungs);
   rungMesh.userData.skipHeightBake = true;
-  z.interact({id: 'forest-treehouse', position: [-70, deck + .25, 93.5], radius: 2, prompt: () => ({title: '树屋', sub: '夜里能看到萤火虫'}), act: () => {}});
+  let lastPlayer: any = null;
+  let fireflyGlideActive = 0, fireflyRingsCleared = 0, overlookTimer = 0;
+
+  // 5 Nighttime Firefly Aerial Glide Rings descending from Treehouse (-70, deck, 93) toward Mirror Lake
+  const glideGroup = new T.Group();
+  glideGroup.name = 'forest-firefly-glide-fx';
+  glideGroup.visible = false;
+  root.add(glideGroup);
+  const glideRingGeo = new T.TorusGeometry(1.45, 0.09, 8, 26);
+  const glideRingCoords: [number, number, number][] = [
+    [-64, deck + 0.5, 96],
+    [-57, deck - 0.6, 100],
+    [-50, deck - 1.5, 104],
+    [-43, deck - 2.2, 108],
+    [-36, deck - 2.6, 111],
+  ];
+  const glideRings = glideRingCoords.map(([rx, ry, rz]) => {
+    const mat = new T.MeshStandardMaterial({color: 0xffe97d, emissive: 0xffd23f, emissiveIntensity: 1.1, roughness: 0.25});
+    const m = new T.Mesh(glideRingGeo, mat);
+    m.position.set(rx, ry, rz);
+    m.rotation.y = Math.atan2(34, 15);
+    m.userData.walkThrough = true;
+    glideGroup.add(m);
+    return {x: rx, y: ry, z: rz, mesh: m, mat, hit: false};
+  });
+
+  z.interact({
+    id: 'forest-treehouse',
+    position: [-70, deck + .25, 93.5],
+    radius: 2.2,
+    prompt: () => {
+      const night = (z.ctx.U?.uSun?.value ?? 1) < 0.25;
+      return night
+        ? {title: tx(L('✨ 点亮树屋萤火滑翔道', '✨ Light Firefly Glide Course')), sub: tx(L('从树屋起跳展开滑翔伞，穿越 5 道夜萤光环直抵镜湖！', 'Glide from the treehouse through 5 firefly rings toward Mirror Lake!'))}
+        : {title: tx(L('🌲 树屋林海眺望', '🌲 Treehouse Forest Overlook')), sub: tx(L('眺望松果林标记今日珍稀山珍，获「林海视野」稀兽祝福', 'Spot today’s forest forage sites & gain Rare Encounter buff'))};
+    },
+    act: () => {
+      const night = (z.ctx.U?.uSun?.value ?? 1) < 0.25;
+      const dayKey = z.dayKey?.() ?? new Date().toISOString().slice(0, 10);
+      if (night) {
+        fireflyGlideActive = 35;
+        fireflyRingsCleared = 0;
+        glideGroup.visible = true;
+        for (const r of glideRings) { r.hit = false; r.mesh.visible = true; }
+        playCue('harvest');
+        lastPlayer?.mood('Happy', 1.4);
+        lastPlayer?.toast(tx(L('✨ 树屋石灯点亮！从平台纵身跃出展开滑翔伞，穿过 5 道萤火环！', '✨ Lanterns lit! Jump off the deck and glide through all 5 firefly rings!')), 3600);
+      } else {
+        overlookTimer = 25;
+        grantBuff(z.life, 'rare_encounter', '🌲 林海视野', 5 * 60_000, 'forest-treehouse', Date.now());
+        const key = 'forest-overlook-' + dayKey;
+        let bonus = '';
+        if (!z.life.records[key]) {
+          z.life.records[key] = 1;
+          changeShells(z.life, 5, 'earn', 'ecology');
+          addHomeXp(z.life, 8);
+          bonus = ' +5🐚';
+        }
+        z.save();
+        playCue('harvest');
+        lastPlayer?.mood('Happy', 1.3);
+        lastPlayer?.toast(tx(L(`🌲 林海眺望！已用金色光柱标出松果林 6 处山珍点位，并获 5 分钟稀兽祝福${bonus}`, `🌲 Overlook complete! Highlighted 6 forest forage spots & +5m Rare Encounter buff${bonus}`)), 3600);
+      }
+    },
+  });
 
   // Low stepped planks follow the path's slope; the full walking width stays open.
   const bridge: Pose[] = [], bridgeYaw = Math.atan2(-1, 3);
@@ -211,36 +291,45 @@ export const forest: ZoneBuilder = z => {
     logs.push([x, y, zz, 1, 1, 1, yaw]);
     for (const sign of [-1, 1]) ends.push([x + Math.cos(yaw) * 2.01 * sign, y, zz - Math.sin(yaw) * 2.01 * sign, 1, 1, 1, yaw]);
   });
-  batch('fallen-logs', new T.CylinderGeometry(.38, .48, 4, 9).rotateZ(Math.PI / 2), 0x60462f, logs);
-  batch('log-end-grain', new T.CylinderGeometry(.33, .33, .025, 9).rotateZ(Math.PI / 2), 0xbd9966, ends);
+  batch('fallen-logs', new T.CylinderGeometry(.38, .48, 4, 20).rotateZ(Math.PI / 2), 0x60462f, logs);
+  batch('log-end-grain', new T.CylinderGeometry(.33, .33, .025, 20).rotateZ(Math.PI / 2), 0xbd9966, ends);
   scatter(10, .65, (x, zz) => stumps.push([x, z.ground(x, zz) + .3, zz, 1, 1, 1, z.rand() * 6]));
-  batch('forest-stumps', new T.CylinderGeometry(.42, .58, .6, 8), 0x8c6944, stumps);
+  const stumpBase=batch('forest-stumps', new T.CylinderGeometry(.42, .58, .6, 22), 0x8c6944, stumps);
+  const crown=new T.InstancedMesh(stumpCrown(),new T.MeshStandardMaterial({vertexColors:true}),stumps.length);
+  crown.name='stump-growth-rings-fx';crown.receiveShadow=true;
+  crown.instanceMatrix.copy(stumpBase.instanceMatrix);root.add(crown);
   scatter(3, 1.9, (x, zz) => {
     for (let i = 0; i < 11; i++) {
       const a = i * Math.PI * 2 / 11, px = x + Math.cos(a) * 1.55, pz = zz + Math.sin(a) * 1.55, y = z.ground(px, pz), s = .75 + z.rand() * .5;
       stems.push([px, y + .14 * s, pz, s, s, s]); caps.push([px, y + .29 * s, pz, s, s, s]);
     }
   });
-  batch('mushroom-stems-fx', new T.CylinderGeometry(.045, .065, .28, 6), 0xe4d6af, stems);
+  batch('mushroom-stems-fx', turned([[0,-.14],[.058,-.14],[.075,-.083],[.057,.032],[.041,.14],[0,.14]],14), 0xe4d6af, stems);
   // Strictly bottom-to-top LatheGeometry points so forest mushroom caps face outward (never inverted)
   const fCapPts = [new T.Vector2(.001, -.012), new T.Vector2(.15, -.018), new T.Vector2(.19, 0), new T.Vector2(.17, .095), new T.Vector2(.10, .165), new T.Vector2(.001, .19)];
-  const fCapGeo = new T.LatheGeometry(fCapPts, 14);
+  const fCapGeo = new T.LatheGeometry(fCapPts, 28);
   fCapGeo.computeVertexNormals();
   batch('mushroom-caps-fx', fCapGeo, 0xb87a49, caps);
   scatter(500, .25, (x, zz) => leaves.push([x, z.ground(x, zz) + .06, zz, .6 + z.rand() * .5, .12, .4 + z.rand() * .4, z.rand() * 6]));
-  batch('forest-leaf-piles', new T.IcosahedronGeometry(1, 0), 0x877340, leaves);
+  const leafScatter=batch('forest-leaf-piles',woodlandScatter(false),0xffffff,leaves);
+  leafScatter.material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.83});
 
   // Solid ranger cabin: separate stacked timbers make the walls and filled interior.
   const cabinY = z.ground(-89, 77), timber: Pose[] = [], stone: Pose[] = [], tiles: Pose[] = [];
   for (let row = 0; row < 12; row++) for (let lane = 0; lane < 9; lane++) {
-    timber.push([-89, cabinY + .38 + row * .2, 75.4 + lane * .4, 4.4, .21, .41]);
+    timber.push([-89, cabinY + .38 + row * .2, 75.4 + lane * .4, 4.4, .2, .4]);
   }
-  for (const x of [-91, -87]) for (const zz of [75.4, 78.6]) stone.push([x, cabinY + .12, zz, .65, .3, .65]);
-  // Overlapping ceramic courses form thick pitched roofs with a capped ridge.
+  for (const x of [-91, -87]) for (const zz of [75.4, 78.6]) {
+    const foot=Math.min(cabinY-.29,z.ground(x,zz)-.24);
+    stone.push([x,(cabinY+.27+foot)/2,zz,.65,cabinY+.27-foot,.65]);
+  }
+  const lodge=lodgeTrim(false),loft=lodgeTrim(true);
+  lodge.position.set(-89,cabinY,77);loft.position.set(-70,deck,96.4);root.add(lodge,loft);
+  // Split roofs into contiguous courses below a capped ridge.
   for (const [cx, cy, cz, half, depth] of [[-89, cabinY + 2.9, 77, 2.6, 4.4], [-70, deck + 2.8, 96.4, 2.1, 2.8]]) {
     for (const side of [-1, 1]) for (let row = 0; row < 7; row++) for (let col = 0; col < Math.ceil(depth / .28); col++) {
       const d = (row + .5) * half / 7;
-      tiles.push([cx + side * d, cy + .75 - d * .36, cz - depth / 2 + col * .28, half / 7 + .08, .18, .3, 0, 0, -side * .345]);
+      tiles.push([cx + side * d, cy + .75 - d * .36, cz - depth / 2 + col * .28, half / 7 * Math.hypot(1,.36), .18, .28, 0, 0, -side * Math.atan(.36)]);
     }
     tiles.push([cx, cy + .8, cz, .3, .23, depth + .2]);
   }
@@ -256,31 +345,160 @@ export const forest: ZoneBuilder = z => {
   }
   beam('cabin-door-and-window-insets', 0x493d32, dark);
   beam('cabin-window-lattice', P.rope, trim);
-  beam('cabin-doorstep', P.concrete, [[-89, cabinY + .1, 74.65, 1.5, .2, .7]]);
+  beam('cabin-doorstep', P.concrete, [[-89, cabinY - .06, 74.65, 1.5, .52, .7]]);
   const firewood: Pose[] = [], cutEnds: Pose[] = [], cones: Pose[] = [], moss: Pose[] = [];
   for (let row = 0; row < 3; row++) for (let col = 0; col < 6 - row; col++) {
     const x = -92 + col * .25 + row * .125, y = z.ground(x, 79.7) + .15 + row * .23;
     firewood.push([x, y, 79.7, .12, .12, .65]); cutEnds.push([x, y, 79.03, .105, .105, .025]);
   }
-  batch('stacked-firewood', new T.CylinderGeometry(1, 1, 2, 8).rotateX(Math.PI / 2), P.wood, firewood);
-  batch('firewood-cut-ends', new T.CylinderGeometry(1, 1, 1, 8).rotateX(Math.PI / 2), P.sand, cutEnds);
+  batch('stacked-firewood', new T.CylinderGeometry(1, 1, 2, 16).rotateX(Math.PI / 2), P.wood, firewood);
+  batch('firewood-cut-ends', new T.CylinderGeometry(1, 1, 1, 16).rotateX(Math.PI / 2), P.sand, cutEnds);
   for (const [x,y,zz,,,,yaw = 0] of logs) for (let k = 0; k < 9; k++) {
     const d = -1.6 + k * .4;
     moss.push([x + Math.cos(yaw) * d, y + .35, zz - Math.sin(yaw) * d, .32, .09, .25, yaw]);
   }
-  batch('fallen-log-moss-foliage', new T.IcosahedronGeometry(1, 1), 0x5c814c, moss);
+  batch('fallen-log-moss-foliage',foliage,0xffffff,moss).material=bushes.material;
   scatter(150, .3, (x, zz) => {
     for (let i = 0; i < 5; i++) {
       const px = x + (z.rand() - .5) * .45, pz = zz + (z.rand() - .5) * .45;
       cones.push([px, z.ground(px, pz) + .1, pz, .09, .15, .09, z.rand() * 6]);
     }
   });
-  batch('pinecone-piles-fx', new T.IcosahedronGeometry(1, 1), P.wood, cones);
+  const coneScatter=batch('pinecone-piles-fx',woodlandScatter(true),0xffffff,cones);
+  coneScatter.material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.83});
 
   // A small undershot wheel sits beside the creek, leaving the stone crossing clear.
   const wheel = new T.Group(); wheel.name = 'creek-wheel-fx';
   const wx = -88, wz = 104.7, wy = z.ground(wx, wz) + 1.05;
   wheel.position.set(wx, wy, wz); root.add(wheel);
+  let wheelBoost = 0;
+  z.interact({
+    id: 'forest-waterwheel',
+    position: [wx, wy - 0.4, wz - 1.5],
+    radius: 2.8,
+    prompt: () => {
+      if (wheelBoost > 0) {
+        const hasPine = (z.life.bag['forage-pine-nut'] ?? 0) >= 2;
+        const hasWheat = (z.life.bag['crop-wheat'] ?? 0) >= 2;
+        return {
+          title: tx(L(`⚙️ 溪畔水车运转中 (${Math.ceil(wheelBoost)}s)`, `⚙️ Creek Mill Running (${Math.ceil(wheelBoost)}s)`)),
+          sub: hasPine
+            ? tx(L('按 F 免费速榨：2×松子仁 → 水车松子油', 'Press F to mill: 2× Pine Nuts → Pine Oil'))
+            : hasWheat
+              ? tx(L('按 F 免费速磨：2×黄金小麦 → 细磨面粉', 'Press F to mill: 2× Wheat → Flour'))
+              : tx(L('带上 2 份松子仁或小麦可免费速磨！下游鱼群正活跃', 'Bring 2 Pine Nuts or Wheat for instant free milling!')),
+        };
+      }
+      return {
+        title: tx(L('⚙️ 清理并驱动溪畔水车', '⚙️ Clear & Spin Creek Waterwheel')),
+        sub: tx(L('按 F 清理枯枝（切水/风属性可让水车高速运转 60 秒并速磨山珍）', 'Press F to clear twigs (Water/Wind supercharges for 60s instant milling)')),
+      };
+    },
+    act: () => {
+      const p = lastPlayer;
+      if (wheelBoost > 0) {
+        if ((z.life.bag['forage-pine-nut'] ?? 0) >= 2) {
+          takeItem(z.life, 'forage-pine-nut', 2);
+          addItem(z.life, 'art-pine-oil', 1);
+          record(z.life, 'art-pine-oil', 1);
+          z.ctx?.neighborEvent?.('oil');
+          addHomeXp(z.life, 10);
+          z.save();
+          playCue('harvest');
+          p?.toast(tx(L('🫒 水车鲜榨出「水车松子油」×1（38🐚）！', '🫒 Freshly pressed Pine Oil ×1!')), 2800);
+          return;
+        }
+        if ((z.life.bag['crop-wheat'] ?? 0) >= 2) {
+          takeItem(z.life, 'crop-wheat', 2);
+          addItem(z.life, 'art-flour', 1);
+          record(z.life, 'art-flour', 1);
+          z.ctx?.neighborEvent?.('meal');
+          addHomeXp(z.life, 8);
+          z.save();
+          playCue('harvest');
+          p?.toast(tx(L('🌾 水车石磨出「细磨面粉」×1！', '🌾 Milled Flour ×1!')), 2600);
+          return;
+        }
+        p?.toast(tx(L('水车正全速运转！去林间拾 2 份松子仁或带 2 份小麦即可免费速磨', 'Waterwheel spinning! Bring 2 Pine Nuts or 2 Wheat to mill instantly.')), 2800);
+        return;
+      }
+      const elBoost = p?.element === 0 || p?.element === 1;
+      wheelBoost = elBoost ? 60 : 30;
+      z.ctx?.neighborEvent?.('wheel');
+      grantBuff(z.life, 'fishing_bar', '💧 溪轮活水', 4 * 60_000, 'forest-waterwheel', Date.now());
+      z.save();
+      playCue('harvest');
+      p?.mood('Happy', 1.3);
+      p?.toast(tx(L(
+        elBoost ? '💧⚙️ 水/风元素注入！水车高速运转 60 秒，可免费速磨松子油/面粉并获垂钓活水祝福！' : '⚙️ 清开枯枝！水车轻快转动 30 秒，获垂钓祝福并可免费速磨！',
+        elBoost ? '💧⚙️ Water/Wind surge! Mill supercharged for 60s + Fishing buff!' : '⚙️ Cleared twigs! Waterwheel running for 30s + Fishing buff!',
+      )), 3400);
+    },
+  });
+
+  // 6 Daily Forageable Forest Spots (Matsutake, Pine Nuts, Moss Dew) + Beacon Glow during Overlook
+  const forageSpecs: {id: string; x: number; z: number; item: string; label: ReturnType<typeof L>}[] = [
+    {id: 'f-matsutake-1', x: -78, z: 82, item: 'forage-matsutake', label: L('松果松茸', 'Forest Matsutake')},
+    {id: 'f-matsutake-2', x: -58, z: 112, item: 'forage-matsutake', label: L('菌环鲜松茸', 'Ring Matsutake')},
+    {id: 'f-pinenut-1', x: -86, z: 72, item: 'forage-pine-nut', label: L('饱满松子堆', 'Pine Nut Pile')},
+    {id: 'f-pinenut-2', x: -62, z: 68, item: 'forage-pine-nut', label: L('林径松子', 'Trail Pine Nuts')},
+    {id: 'f-moss-1', x: -82, z: 96, item: 'forage-moss-dew', label: L('溪畔青苔灵露', 'Creek Moss Dew')},
+    {id: 'f-moss-2', x: -48, z: 86, item: 'forage-moss-dew', label: L('倒木青苔灵露', 'Fallen-Log Dew')},
+  ];
+  const forageGroup = new T.Group();
+  forageGroup.name = 'forest-forage-fx';
+  root.add(forageGroup);
+  const beaconGeo = new T.CylinderGeometry(.085, .18, 9.5, 24, 1, true);
+  const beaconMat = new T.MeshBasicMaterial({color: 0xffe478, transparent: true, opacity: 0.36, depthWrite: false});
+  const models=forageModels();
+  forageGroup.userData.skipHeightBake=true;
+  const forageNodes = forageSpecs.map(sp => {
+    const fy = z.ground(sp.x, sp.z);
+    const g = new T.Group();
+    g.position.set(sp.x, fy, sp.z);
+    const harvest=models.get(sp.item)!.clone();
+    harvest.name=sp.id;
+    harvest.rotation.y=sp.id.endsWith('2')?2.27:0;
+    const dew=harvest.getObjectByName('forest-dew-fx');
+    const sparkle=new T.Mesh(new T.SphereGeometry(.021,10,8),
+      new T.MeshBasicMaterial({color:0xfff6bc}));
+    sparkle.name='forage-glint-fx';
+    harvest.add(sparkle);
+    const beacon = new T.Mesh(beaconGeo, beaconMat);
+    beacon.position.y = 5.0;
+    beacon.visible = false;
+    beacon.userData.walkThrough = true;
+    g.add(harvest, beacon);
+    forageGroup.add(g);
+    const isClaimed = () => (z.life.records['forage-' + sp.id + '-' + (z.dayKey?.() ?? new Date().toISOString().slice(0, 10))] ?? 0) > 0;
+    z.interact({
+      id: 'forest-' + sp.id,
+      position: [sp.x, fy, sp.z],
+      promptAnchor: () => [sp.x,fy+.89,sp.z],
+      radius: 2.1,
+      prompt: () => isClaimed() ? null : {
+        title: `${ITEMS[sp.item]?.icon ?? '🍄'} ${tx(L('采集', 'Forage '))}${tx(sp.label)}`,
+        sub: tx(L('雨天或清晨采集有双倍丰收！可入小厨烹饪或水车榨油', 'Double yield in rain/dawn! Use in cooking or creek mill')),
+      },
+      act: () => {
+        if (isClaimed()) return;
+        const dayKey = z.dayKey?.() ?? new Date().toISOString().slice(0, 10);
+        z.life.records['forage-' + sp.id + '-' + dayKey] = 1;
+        const rain = (z.ctx.U?.uRain?.value ?? 0) > 0.25;
+        const hour = z.ctx.anglingHour ? z.ctx.anglingHour() : new Date().getHours();
+        const bonus = (rain || (hour >= 5 && hour <= 8)) ? 2 : 1;
+        const count = sp.item === 'forage-pine-nut' ? 2 * bonus : bonus;
+        addItem(z.life, sp.item, count);
+        record(z.life, sp.item, count);
+        addHomeXp(z.life, 6);
+        z.save();
+        playCue('harvest');
+        lastPlayer?.mood('Happy', 1.2);
+        lastPlayer?.toast(`${ITEMS[sp.item]?.icon ?? '🍄'} ${tx(L(`采集到 ${ITEMS[sp.item]?.name ?? ''} ×${count}`, `Foraged ${ITEMS[sp.item]?.name ?? ''} ×${count}`))}${bonus > 1 ? tx(L('（雨晨双倍！）', ' (Rain/Dawn 2×!)')) : ''}`, 2600);
+      },
+    });
+    return {sp, g, dew, sparkle, beacon, isClaimed};
+  });
   const wheelParts: Pose[] = [];
   for (let i = 0; i < 12; i++) {
     const a = i * Math.PI / 6;
@@ -288,7 +506,7 @@ export const forest: ZoneBuilder = z => {
     wheelParts.push([Math.cos(a) * .47, Math.sin(a) * .47, 0, .94, .09, .16, 0, 0, a]);
   }
   wheel.add(beam('waterwheel-paddles-fx', P.wood, wheelParts));
-  const rims = batch('waterwheel-rims-fx', new T.TorusGeometry(.92, .065, 6, 24), P.rope, [[0,0,-.29,1,1,1],[0,0,.29,1,1,1]]); wheel.add(rims);
+  const rims = batch('waterwheel-rims-fx', new T.TorusGeometry(.92, .065, 10, 44), P.rope, [[0,0,-.29,1,1,1],[0,0,.29,1,1,1]]); wheel.add(rims);
   beam('waterwheel-stone-bearings', P.concrete, [-.6,.6].map(d => [wx, wy - .6, wz + d, .45, 1.1, .35]));
   batch('waterwheel-axle-fx', new T.CylinderGeometry(.11,.11,1.6,8).rotateX(Math.PI / 2), P.wood, [[wx,wy,wz,1,1,1]]);
 
@@ -298,10 +516,12 @@ export const forest: ZoneBuilder = z => {
     const y = z.ground(x,zz);
     lanterns.push([x,y+.12,zz,.75,.24,.75], [x,y+.4,zz,.3,.4,.3], [x,y+.65,zz,.6,.16,.6], [x,y+1.08,zz,.8,.18,.8], [x,y+1.2,zz,.5,.15,.5]);
     for (const dx of [-.23,.23]) for (const dz of [-.23,.23]) lanterns.push([x+dx,y+.86,zz+dz,.12,.3,.12]);
-    glow.push([x,y+.85,zz,.28,.24,.28]);
+    const frame=lanternTrim(.165);frame.scale.y=.78;frame.position.set(x,y+.856,zz);
+    root.add(frame);
+    glow.push([x,y+.85,zz,.281,.24,.281]);
   }
-  beam('glade-stone-lanterns', P.concrete, lanterns);
-  const lights = beam('lantern-glow-fx', P.safetyYellow, glow);
+  batch('glade-stone-lanterns',new RoundedBoxGeometry(1,1,1,2,.085),P.concrete,lanterns);
+  const lights = batch('lantern-glow-fx',new T.CylinderGeometry(.5,.5,1,20),P.safetyYellow,glow);
   lights.material = z.toon(P.safetyYellow, {emissive: P.safetyYellow, emissiveIntensity: 1.2});
   root.add(signpost(z, -86, 73, 0, '护林小屋'));
   root.add(signpost(z, -62, 96, -.6, '凝露港 · 东'));
@@ -310,6 +530,7 @@ export const forest: ZoneBuilder = z => {
   root.add(signpost(z, -33, 53, -Math.PI / 2, '松果林'));
   root.add(tufts(z, 7000, {min: [-106, 30], max: [-30, 142]}, (x, zz) => pathDistance(x, zz) < 2.4
     || creekDistance(x, zz) < 1
+    || forageSpecs.some(sp=>(sp.x-x)**2+(sp.z-zz)**2<.83**2)
     || Math.hypot(x + 70, zz - 95) < 1.65 // giant treehouse trunk
     || (Math.abs(x + 89) < 2.6 && Math.abs(zz - 77) < 2.2) // ranger cabin footprint
     || spots.some(([tx, tz, ts]) => Math.hypot(x - tx, zz - tz) < Math.max(0.80, ts * 0.56 + 0.36))
@@ -348,11 +569,61 @@ export const forest: ZoneBuilder = z => {
   }
   const critterMatrix = new T.Matrix4();
   return {root, boxes: zoneBoxes, update(t, dt, player) {
+    lastPlayer = player;
     updateCritters(t, dt, player);
-    wheel.rotation.z = -t * .22;
+    if (wheelBoost > 0) wheelBoost = Math.max(0, wheelBoost - dt);
+    wheel.rotation.z -= dt * (wheelBoost > 0 ? 1.85 : 0.22);
+    if (overlookTimer > 0) overlookTimer = Math.max(0, overlookTimer - dt);
+    for (const fn of forageNodes) {
+      const open = !fn.isClaimed();
+      fn.g.visible = open;
+      if (open) {
+        const phase=t*2.4+fn.sp.x;
+        if(fn.dew)fn.dew.position.y=.015*Math.sin(phase);
+        fn.sparkle.position.set(.18*Math.sin(phase*.5),.62+.08*Math.sin(phase),.13*Math.cos(phase*.5));
+        fn.sparkle.scale.setScalar(.5+.5*Math.cos(phase));
+        fn.beacon.visible = overlookTimer > 0;
+      }
+    }
+    if (fireflyGlideActive > 0) {
+      fireflyGlideActive = Math.max(0, fireflyGlideActive - dt);
+      glideGroup.visible = fireflyGlideActive > 0;
+      const [px, py, pz] = player.position;
+      for (const r of glideRings) {
+        if (r.hit) continue;
+        r.mesh.rotation.z = t * 1.4;
+        if (Math.hypot(px - r.x, py + 0.35 - r.y, pz - r.z) < 2.15) {
+          r.hit = true;
+          r.mesh.visible = false;
+          fireflyRingsCleared++;
+          playCue('harvest');
+          player.mood('Happy', 1.4);
+          const dayKey = z.dayKey?.() ?? new Date().toISOString().slice(0, 10);
+          const gKey = 'forest-glide-daily-' + dayKey;
+          const cap = z.life.records[gKey] ?? 0;
+          const allDone = fireflyRingsCleared >= glideRings.length;
+          let bonus = '';
+          if (cap < 5) {
+            const gain = allDone ? 12 : 4;
+            z.life.records[gKey] = cap + 1;
+            changeShells(z.life, gain, 'earn', 'sport');
+            addHomeXp(z.life, allDone ? 14 : 5);
+            bonus = ` +${gain}🐚`;
+          }
+          z.life.records['forest-glide-best'] = Math.max(z.life.records['forest-glide-best'] ?? 0, fireflyRingsCleared);
+          z.save();
+          player.toast(tx(L(
+            `✨ 穿过夜萤环 ${fireflyRingsCleared}/${glideRings.length}！${allDone ? '完美穿林滑翔！' : ''}${bonus}`,
+            `✨ Firefly Ring ${fireflyRingsCleared}/${glideRings.length}!${allDone ? ' Forest Glide Clear!' : ''}${bonus}`,
+          )), 2600);
+          if (allDone) fireflyGlideActive = 0;
+        }
+      }
+    }
     const night = (z.ctx.U.uSun?.value ?? 1) < .2;
-    lights.visible = fireflies.visible = night;
-    if (night) {
+    lights.visible = night;
+    fireflies.visible = night && activeAnimal('firefly');
+    if (fireflies.visible) {
       for (let i = 0; i < fireflyPoses.length; i++) {
         const [x, y, zz] = fireflyPoses[i], phase = t * .65 + i * 2.4;
         const size = .025 + .012 * (1 + Math.sin(t * 2 + i));

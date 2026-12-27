@@ -167,6 +167,10 @@ export function installActor(stage: any, s: SlimeCharacter, ctx: any) {
   mirrorBody.frustumCulled = false;
   actor.add(body);
   mirrorScene.add(mirrorBody);
+  const crowns=s.renderer.palm.layer(mat.uniforms);
+  const mirrorCrowns=s.renderer.palm.layer(mirrorMat.uniforms,true);
+  body.add(crowns);
+  mirrorBody.add(mirrorCrowns);
   for (const [k, a] of Object.entries(mesh.geometry.attributes) as any[])
     geo.setAttribute(k, new T.BufferAttribute(a.array, a.itemSize));
 
@@ -300,6 +304,8 @@ export function installActor(stage: any, s: SlimeCharacter, ctx: any) {
     geo.dispose();
     mat.dispose();
     mirrorMat.dispose();
+    crowns.material.dispose();
+    mirrorCrowns.material.dispose();
     actor.clear();
     mirrorScene.clear();
   };

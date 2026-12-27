@@ -125,12 +125,27 @@ function buildJanuaryWeekMatch(k:Kit,g:T.Group,day:NewyearDay):Motion{
      end.position.set(route*(.84*p-.84*u),1.58-.28*u,1.05-.24*u);end.rotation.y=route*.22*(1-u)*p;};
  }
  if(day==='0108'){
-   const guitar=k.group(g,-.39,.38,.58,-.58,.28,.06,1.04);
-   const outline:V[]=[[-.73,-.81,0],[-1.19,-.76,0],[-1.45,-.54,0],[-1.50,-.20,0],[-1.45,.09,0],[-1.19,.34,0],[-.89,.46,0],[-.68,.70,0],[-.43,.80,0],[-.18,.77,0],[.02,.60,0],[.19,.28,0],[.21,-.23,0],[-.02,-.57,0],[-.27,-.62,0],[-.47,-.62,0]];
-   sectionMesh(k,guitar,quad=>outline.forEach((a,i)=>{const b=outline[(i+1)%outline.length],top:V=[a[0],a[1],.13],next:V=[b[0],b[1],.13];
-     quad(a,top,next,b,'#997155');const center:V=[-.65,-.01,.13];quad(center,top,next,center,i%5===0?'#d7b984':'#cfaa72');}));
-   k.put('round',guitar,'toon','#61483f',-.69,.0,.142,.255,.018,.224,Math.PI/2);
-   k.ring(guitar,ivory,-.69,0,.156,.244);k.box(guitar,darkWood,.94,-.09,.15,1.90,.31,.17);
+   // Display cradle holds the soundboard above the counter for the whole tuning arc.
+   for(const x of [-1.32,.82]){
+     k.box(g,darkWood,x,.37,.06,.28,.16,1.26);
+     k.beam(g,brass,[x,.43,-.43],[x,1.19,.14],.065);
+     k.beam(g,darkWood,[x,.43,.52],[x,.92,.24],.079);
+   }
+   const guitar=k.group(g,-.24,1.26,.18,-.42,.06,.24,1.11);
+   guitar.name='soundboard';
+   const half=[[-1.68,0],[-1.63,.33],[-1.49,.54],[-1.21,.63],[-1.01,.61],[-.82,.48],[-.68,.37],[-.52,.36],[-.29,.49],[-.07,.5],[.12,.36],[.18,.17]];
+   const outline:V[]=[...half,...half.slice(1).reverse().map(([x,y])=>[x,-y])].map(([x,y])=>[x,y-.076,0]);
+   sectionMesh(k,guitar,quad=>outline.forEach((a,i)=>{
+     const b=outline[(i+1)%outline.length],top:V=[a[0],a[1],.13],next:V=[b[0],b[1],.13];
+     const base:V=[a[0],a[1],-.16],back:V=[b[0],b[1],-.16];
+     quad(base,top,next,back,'#753f26');
+     const center:V=[-.65,-.076,.13],rear:V=[-.65,-.076,-.16];
+     quad(center,top,next,center,'#e0a352');quad(rear,back,base,rear,'#794229');
+     k.beam(guitar,ivory,top,next,.015);
+   }));
+   k.ring(guitar,brass,-.69,-.076,.15,.288);
+   k.put('round',guitar,'toon','#61483f',-.69,-.076,.142,.255,.018,.224,Math.PI/2);
+   k.ring(guitar,ivory,-.69,-.076,.156,.244);k.box(guitar,darkWood,.94,-.09,.15,1.90,.31,.17);
    k.box(guitar,lightWood,2.03,-.085,.15,.46,.41,.19);k.box(guitar,'#7b5445',-1.15,-.055,.164,.22,.50,.06);
    for(let i=0;i<12;i++)k.box(guitar,'#ae9a76',.22+i*.11,-.09,.241,.025,.31,.021);
    const lines=[0,1].map((a)=>{const wires=k.group(guitar);for(let i=0;i<3;i++){
@@ -141,7 +156,7 @@ function buildJanuaryWeekMatch(k:Kit,g:T.Group,day:NewyearDay):Motion{
    guitar.add(end);k.box(end,'#edd4a4',0,-.085,.22,.076,.39,.078);k.box(end,brass,.015,-.085,.275,.026,.34,.027);
    return(t,p,f,c)=>{const u=unit(f);end.position.x=-1.24+.23*u;
      lines.forEach((l,i)=>{l.position.z=c[i]||u?Math.sin(t*38+i*3)*(.012+.024*u):.028*(1-p);});
-     guitar.rotation.x=-.59-.31*u;};
+     guitar.rotation.x=-.42-.29*u;guitar.rotation.z=.24+.14*u;};
  }
  if(day==='0109'){
    const plate=k.group(g,0,.36,.12,.27,0,0);

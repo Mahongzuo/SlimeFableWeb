@@ -11,7 +11,7 @@ export class JanweekRun extends NewyearRun {
   get scanPosition(){return .5+.46*Math.sin(this.turn);}
   get threshold():[number,number] {
     switch(this.lastStory){
-      case 'telegraph':return this.side===0?[.22,.50]:[.64,.95];
+      case 'telegraph':return this.fallbackSide===0?[.22,.50]:[.64,.95];
       case 'inkstone':return this.chosen===0?[.29,.52]:[.64,.91];
       case 'silverplate':return this.chosen===0?[.43,.68]:[.52,.82];
       case 'penny':return this.chosen===0?[.64,1]:[.78,1];
@@ -22,7 +22,7 @@ export class JanweekRun extends NewyearRun {
   get aligned(){return Math.abs(this.dockLevel-.50)<.17;}
   scan(side:number){return side===0?this.scanPosition<.28:this.scanPosition>.72;}
   get locked(){return this.lastStory==='ferry'?this.aligned:this.lastStory==='lobster'?this.scan(this.step===1?Math.max(0,this.side):this.other):this.onMark;}
-  get fallbackSide(){return this.side>=0?this.side:this.sideFree;}
+  get fallbackSide(){return this.side>=0&&!(this.mask&(1<<this.side))?this.side:this.sideFree;}
   override get goal():Point {
     if(this.ready)return this.spec.finish;
     if(!this.step&&this.spec.requiredMarks&&this.marks.size!==this.markCount){
@@ -31,7 +31,7 @@ export class JanweekRun extends NewyearRun {
     if(!this.step&&this.spec.pin)return this.spec.pin;
     const a=this.sites;
     switch(this.lastStory){
-      case 'translation':return a[this.sideFree];
+      case 'translation':return this.step===2?a[2]:a[this.sideFree];
       case 'telegraph':return this.mask===3?a[2]:a[this.fallbackSide];
       case 'ferry':return this.step===1?(this.count?a[2+this.chosen]:a[0]):a[4];
       case 'survey':return !this.step?a[0]:this.step===1?a[2+(this.count?this.other:this.chosen)]:a[4];
@@ -56,7 +56,7 @@ export class JanweekRun extends NewyearRun {
 
     if(this.lastStory==='translation'){
       const [label,instructions]=this.spec.tasks[this.step];
-      return [label+' · '+this.step+'/2',this.t<this.until?this.notice:instructions];
+      return [label+' · '+this.count+'/3',this.t<this.until?this.notice:instructions];
     }
     let [label,instructions]=this.spec.tasks[this.step];
     if(this.step>0)switch(this.lastStory){
@@ -128,13 +128,13 @@ export class JanweekRun extends NewyearRun {
     if(this.ready||this.end>=0){super.act(x,z,air,element);return;}
     if(this.lastStory==='translation'){
       const column=this.sites.findIndex(point=>within(x,z,point,.8));
-      if(column<0||(this.mask&(1<<column))){
-        this.reject(this.mask?this.spec.tasks[1][1]:this.spec.tasks[0][1]);
+      if(!this.pin||!this.step||column<0||!!(this.mask&(1<<column))||(column===2&&(this.step!==2||!this.flat))){
+        this.reject(this.spec.tasks[this.step][1]);
         return;
       }
       this.choose(column);
       this.mask|=1<<column;
-      this.step=this.mask===3?3:1;
+      this.count++;this.step=this.mask===7?3:this.mask===3?2:1;
       this.until=0;
       return;
     }

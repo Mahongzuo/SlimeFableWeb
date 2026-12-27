@@ -49,7 +49,7 @@ export function winterHelp(id:string):GateGuide|undefined{
 export function touchHelpFor(id:string):string{
  const [day,kind]=id.split('-');
  if(!isMidwinterVoyage(day)&&!isYearendVoyage(day)&&!isMonthendVoyage(day)&&!isNewyearVoyage(day))return '';
- if(id==='0106-1903')return '轻点亮着的金圈，走进去后点底部「校稿」。左右各一次，再轻点前方金圈去合稿。';
+ if(day.startsWith('01')&&kind==='rpg')return '点地面移动，按标记选动作。滑步会朝金环移动。';
  if(newyearChapters[id])return '轻点地面靠近展具，再点底栏对应的动作。需要切换属性、投出或回收分身时，使用本章底栏的同名按钮。';
  if(midwinterChapters[id]||yearendChapters[id]||monthendChapters[id])return '轻点地面走到机关旁，再点底栏的动作。攻略里的 F 是互动，C 是摊开或收身。';
  if(kind==='defense')return '先点布防工具，再点场景中的编号。操作本关机关时点工具栏里的专属按钮。';

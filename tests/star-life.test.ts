@@ -38,12 +38,14 @@ test('290 unique specimens, three residents per world, daily sampling covers eve
   assert.ok(duplicate);
   assert.equal(seen.size, 200);
 });
-test('30 stable settlements on dry, unblocked ground with farm, fishing and challenge', () => {
+test('30 stable settlements on dry, unblocked ground with farm and fishing but no challenger', () => {
   for (const p of planets) {
     const g = new PlanetSurface(p),
       sites = landmarks(g);
     assert.deepEqual(sites, landmarks(g));
-    assert.equal(sites.length, 9);
+    assert.equal(sites.length, 8);
+    assert.deepEqual(sites.slice(0, 5).map(s => s.id), ['dock', 'fish', 'farm', 'ore0', 'ore1']);
+    assert.ok(sites.every(s => s.kind !== '对练' && s.id !== 'arena' && s.name));
     for (const s of sites.slice(1)) {
       const n = new V(...s.n);
       assert.ok(g.height(n) > 0 && !g.blocked(n), p.name + s.id);

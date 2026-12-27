@@ -157,6 +157,7 @@ export class StarTravel {
     readonly save: Save,
     readonly audio: (on: boolean) => void,
     tools: HomeTools,
+    private readonly musicDestination?:(id:string)=>void,
   ) {
     this.native = new HomeHud(this, tools);
     this.camera.layers.enable(1);
@@ -487,6 +488,10 @@ export class StarTravel {
     }
   }
   phaseTo(p: Phase) {
+    if(p==='walk'&&this.walker){
+      const planet=this.walker.ground.p;
+      this.musicDestination?.(planet.cluster+'/'+planet.id);
+    }else if(this.phase==='walk')this.musicDestination?.('');
     if (p !== 'walk') {
       this.releasePlanetLook(false);
       document.body.classList.remove('planet-map-open');
@@ -1442,6 +1447,7 @@ export class StarTravel {
     const framing=(1-ease((this.distance()-5)/10))*(1-k)*ease((this.zoom-4)/5)*(landing?ease((this.elapsed-4)/2):1);
     target.addScaledVector(w.n,framing*Math.min(1.85,c.position.distanceTo(target)*.18));
     c.lookAt(target);
+    if (!landing) this.field?.updateHouses(dt, foot, !this.inMapView);
     this.field?.builder.camera(c);
     c.updateMatrixWorld();
 

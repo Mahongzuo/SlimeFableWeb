@@ -9,7 +9,13 @@ export function housePoint(x:number,z:number,y=0):Vec{
   return [HOUSE.x+x*HOUSE.scale,HOUSE.y+y*HOUSE.scale,HOUSE.z+z*HOUSE.scale];
 }
 export function houseColliders():Box[]{
-  return boxes.map(([name,x,y,z,xx,yy,zz])=>({name:'凝露小院 '+name,min:housePoint(x,z,y),max:housePoint(xx,zz,yy),camera:false}));
+  // Let the ordinary camera boom stop at solid architecture. The authored
+  // openings include the doors and stairwell. Narrow rails must not grab the boom.
+  return boxes.map(([name,x,y,z,xx,yy,zz])=>({
+    name:'凝露小院 '+name,min:housePoint(x,z,y),max:housePoint(xx,zz,yy),
+    camera:/_(Walls|Floor|Shell|Roof|Foundation)$/.test(name)
+      || name==='Stair'&&y<0 || name.endsWith('_Gallery')&&yy-y>2
+  }));
 }
 export function houseRoom(x:number,y:number,z:number){
   const lx=(x-HOUSE.x)/HOUSE.scale,lz=(z-HOUSE.z)/HOUSE.scale,ly=(y-HOUSE.y)/HOUSE.scale;

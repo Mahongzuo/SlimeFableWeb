@@ -1,0 +1,51 @@
+/* Keep the harbour's watercolour paper, ink and illustrated tab. */
+body.may-journal.january-journal main.jan-chapter header{gap:6px}
+body.may-journal.january-journal main.jan-chapter header button{white-space:nowrap}
+body.may-journal.january-journal main.jan-chapter footer{gap:10px}
+body.may-journal.january-journal main.jan-chapter footer button{min-height:38px}
+body.may-journal.january-journal main.jan-chapter header>div{margin-right:auto}
+body.may-journal.january-journal main.jan-chapter aside{
+ padding:13px 18px 12px;max-width:min(390px,calc(100vw - 24px));line-height:1.5;
+}
+body.may-journal.january-journal main.jan-chapter aside b{
+ padding-bottom:4px;margin-bottom:4px;border-bottom:1px dashed #966d4166;color:var(--journal-sea)
+}
+body.may-journal.january-journal main.jan-chapter footer button,
+body.may-journal.january-journal #jan-defense [data-suggest]:enabled{
+ background:#ffe2a3;color:#702f18;border:1px dashed #a9552e;border-radius:6px 10px 7px 5px;
+ box-shadow:0 0 0 2px #fff6df,var(--journal-lift);font:800 16px/1.5 var(--journal-title);padding:7px 17px
+}
+body.may-journal.january-journal main.jan-chapter footer button:active{transform:translateY(2px)}
+body.may-journal.january-journal #jan-defense .jd-tools button{font-size:13px}
+body.may-journal.january-journal #jan-defense [data-suggest]:disabled{display:none}
+body.may-journal.january-journal #match-lab .ml-score{color:var(--journal-muted)}
+body.may-journal.january-journal #match-lab .ml-caption p{font-size:14px}
+body.may-journal.january-journal #match-lab .ml-cell.target em{font-weight:800}
+body.may-journal #gate-help,body.may-journal dialog.mode-keepsake{
+ color:var(--journal-ink);background:var(--journal-sheet);border:var(--journal-rule);box-shadow:var(--journal-lift)
+}
+body.may-journal #gate-help .gh-heading{
+ background:#f4e2c159;border-bottom:1px dashed #99643a99;color:var(--journal-ink);font-family:var(--journal-title)
+}
+body.may-journal #gate-help :is(.gh-heading small,.gh-close,h3){color:var(--journal-sea)}
+body.may-journal #gate-help .gh-back{background:var(--journal-sea);color:#fffaf0}
+@media(max-width:620px),(max-height:500px){
+ body.may-journal.january-journal main.jan-chapter aside{padding:8px 12px;top:auto;bottom:60px;font-size:13px}
+ body.may-journal.january-journal main.jan-chapter aside b{font-size:15px}
+ body.may-journal.january-journal main.jan-chapter footer button{font-size:14px;padding:6px 10px}
+ body.may-journal.january-journal main.jan-chapter header button{font-size:12px;padding:6px}
+ body.may-journal.january-journal #jan-defense .jd-tools button{font-size:11px!important;padding:5px!important}
+ body.may-journal.january-journal #jan-defense .jd-tools{gap:4px}
+ body.may-journal.january-journal #jan-defense .jd-panel{max-height:42dvh;overflow:auto}
+}
+/* The English header reserves a taller top inset. A bottom note must clear it. */
+@media(orientation:portrait){
+ :root body.may-journal.january-journal.december-play main.jan-chapter aside{top:auto!important;height:fit-content!important;bottom:60px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ :root body.may-journal.january-journal.december-play main.jan-chapter aside{top:auto!important;height:fit-content!important;max-width:31vw;font-size:11px;bottom:49px}
+ body.may-journal.january-journal main.jan-chapter footer{bottom:6px}
+ body.may-journal.january-journal #jan-defense .jd-panel{width:39vw;left:auto;right:4px;transform:none;max-height:65dvh;padding:7px}
+ body.may-journal.january-journal #jan-defense .jd-panel footer{flex-wrap:wrap}
+ body.may-journal.january-journal #jan-defense .jd-tip{font-size:11px}
+}

@@ -39,6 +39,12 @@ openChapter({...spec,year:1823,gate:2,opening:'翻开这本立体书',look:bookL
       if(response==='turn')actor.setMood('Happy',.75);
       if(response==='finish'){actor.keys.clear();actor.mode='observe';actor.decals.reset();actor.setMood('Bliss',2);}
     },
+    cue(a){
+      if(run.page===3)return null;
+      const [x,,z]=a.position;
+      if(run.page===2&&run.press>0)return {point:[.8,-8.2],key:'…',meter:[run.press,.94,1]};
+      return {point:!run.page?[0,1.2]:run.page===2?[.8,-8.2]:[x>0?bridgeX:-2.2,z>-.1?-.85:-5.84],key:'➜'};
+    },
     action(){},hint,buttons:()=>[['Space','弹跳 / 展伞']],
     done:()=>run.page===3&&run.finishTime>2.35,
     checkpoint:()=>[...bookCheckpoints[Math.min(2,run.page)]],

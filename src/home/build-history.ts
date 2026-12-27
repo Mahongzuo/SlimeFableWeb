@@ -5,7 +5,7 @@ import {ensureHome, type LifeData} from '../life/state';
 /** Only state owned by a build transaction is journalled. Crop clocks and daily quest completions stay intact. */
 function capture(life: LifeData) {
   const {placed,paving,strokes,expansions,xp,level,unlocks,souvenirSlots,voxels,machines,fishing}=ensureHome(life);
-  return structuredClone({placed,paving,strokes,expansions,xp,level,unlocks,souvenirSlots,voxels,machines,ponds:fishing?.ponds??{},coins:life.coins,earned:initializeWallet(life),plots:life.plots});
+  return structuredClone({welcomeUsed:life.home?.welcomeUsed,placed,paving,strokes,expansions,xp,level,unlocks,souvenirSlots,voxels,machines,ponds:fishing?.ponds??{},coins:life.coins,earned:initializeWallet(life),plots:life.plots});
 }
 type Snapshot=ReturnType<typeof capture>;
 type Change={before:Snapshot;after:Snapshot};

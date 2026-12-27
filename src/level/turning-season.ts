@@ -18,7 +18,9 @@ openChapter({id,title:design.name,year:Number(id.split('-')[1]),gate:1,opening:d
   const s=new Workshop(design.kind),art=buildWorkshop(stage,design.kind);
   let again=false,recalls=0,shotTime=-5;
   art.update(s,0,spawn[0],spawn[2]);
-  return {world:art.world,spawn,checkpoint:()=>[...spawn],
+  return {world:art.world,spawn,
+    cue:s.kind!=='press'?undefined:()=>s.finishing?null:!s.pinned?{point:[...latch],key:'G'}:
+      s.step===4?{point:[3.16,1.05],key:'➜'}:{point:[...s.target],key:'F'},checkpoint:()=>[...spawn],
     action(actor,key){
       if(key==='KeyX'&&s.needsPin){again=true;actor.keys.add('KeyX');if(s.pinned)recalls++;return;}
       if(key==='KeyG'&&s.needsPin){

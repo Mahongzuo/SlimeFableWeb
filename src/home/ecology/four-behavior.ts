@@ -14,6 +14,7 @@ export class FourBehavior {
   speed=0;
   walk=0;
   travel=0;
+  crawl=0;
   turning=0;
   pivot=0;
   look=0;
@@ -21,6 +22,7 @@ export class FourBehavior {
   feed=0;
   bank=0;
   beat=0;
+  airborne=0;
   glide=0;
   readonly feet=[0,0,0,0];
   private strideScale?:number;
@@ -49,6 +51,10 @@ export class FourBehavior {
     this.drifting=s.id==='portuguese-man-o-war';
     this.heavy=/rhino|elephant|mammoth|sloth/.test(s.id);
     this.range=this.air?4.6:s.motion==='bottom'?.72:this.drifting?1.1:min(4.3,1.6+s.length*.69);
+    if(s.kind==='guest'){
+      this.range=({'land-snail':.42,'stick-insect':.32,katydid:.31,'fiddler-crab':.93,
+        'long-tailed-tit':1.2,'hawk-moth':.9,'citrus-swallowtail':1.4,'greylag-goose':3.1} as Record<string,number>)[s.id]??this.range;
+    }
     this.time=.6+this.random()*2;
     if(this.air||this.drifting||s.motion==='whale'||(!this.fixed&&this.random()>.52))this.roam();
   }
@@ -69,13 +75,13 @@ export class FourBehavior {
     this.enter(this.drifting?'drift':this.air&&this.random()<.5?'glide':'travel',this.air?4:9+this.random()*4);
   }
   private pause() {
-    const forage=this.s.motion==='land'&&this.random()>.36;
+    const forage=this.s.motion==='land'&&this.random()>(this.s.kind==='guest'?.18:.36);
     this.enter(forage?'forage':'rest',1.7+3.3*this.random());
   }
   plan(p:Spot,yaw:number,player:Vec,t:number,dt:number) {
     const s=this.s, dx=player[0]-p.x,dz=player[2]-p.z;
     const distance=hypot(dx,dz,player[1]-p.y), near=1.12+.46*s.length;
-    const reactive=!this.fixed&&!this.drifting&&s.length>.4;
+    const guest=s.kind==='guest', reactive=!this.fixed&&!this.drifting&&(s.length>.4||guest);
     const gap=hypot(this.goal[0]-p.x,this.goal[2]-p.z);
     this.time-=dt;
     this.cooldown-=dt;
@@ -84,7 +90,7 @@ export class FourBehavior {
     }else if(this.state==='watch'){
       if(this.time<=0){
         this.cooldown=5.5;
-        if(distance<near){
+        if(distance<near&&!['land-snail','stick-insect','katydid'].includes(s.id)){
           const a=atan2(-dx,-dz)+.44*(this.random()-.5);
           const x=p.x+sin(a)*this.range-this.home.x,z=p.z+cos(a)*this.range-this.home.z;
           const k=min(1,this.range*1.25/max(.01,hypot(x,z)));
@@ -96,20 +102,31 @@ export class FourBehavior {
     }else if(this.state==='rest'||this.state==='forage'){
       if(this.time<=0&&!this.fixed)this.roam();
     }else if(this.time<=0||gap<max(.115,min(.46,s.length*.11))||this.stuck>.72){
-      if(this.air||this.drifting)this.roam();
+      if((this.air&&!guest)||this.drifting)this.roam();
       else this.pause();
     }
     const still=this.state==='watch'||this.state==='rest'||this.state==='forage';
     const waterBird=!!waterBirdDraft[s.id];
     const cruise=this.air ? 2.6 : waterBird ? .46 : this.drifting ? .15 : s.motion==='bottom'?
       (/sea-cucumber|nudibranch/.test(s.id)?.048:.21):this.heavy?.74:min(1.12,.45+.31*s.length);
-    const desired=still&&!this.air?0:cruise*(this.state==='retreat'?1.82:this.state==='glide'?.82:1);
+    const slow=guest?guestSpeed[s.id]??cruise:cruise;
+    const grounded=still&&(!this.air||guest);
+    const desired=grounded?0:slow*(this.state==='retreat'?1.82:this.state==='glide'?.82:1);
     this.speed=damp(this.speed,desired,still?10:4,dt);
     this.alert=damp(this.alert,this.state==='watch'?1:0,6,dt);
     this.feed=damp(this.feed,this.state==='forage'?1:0,3.6,dt);
     this.look=damp(this.look,max(-.78,min(.78,wrapAngle(atan2(dx,dz)-yaw)))*this.alert,7,dt);
     this.glide=damp(this.glide,this.state==='glide'?1:0,5,dt);
     this.beat+=dt*(this.state==='retreat'?31:22);
+    if(guest){
+      this.airborne=damp(this.airborne,grounded?0:1,5,dt);
+      if(this.air){
+        const h=s.id==='long-tailed-tit'?1.38:s.id==='barn-swallow'?1.1:.52;
+        const bounce=s.id==='hawk-moth'?.13:.5;
+        const y=this.home.y+h+this.airborne*(bounce+.12*sin(t*3))+.02*sin(t*2);
+        return [grounded?p.x:this.goal[0],y,grounded?p.z:this.goal[2]] as Vec;
+      }
+    }
     const y=this.home.y+(this.air?1.58+.31*sin(t*1.49)+.51*this.alert:
       s.motion==='whale'?.43*sin(t*.84+this.heading*.01):s.motion==='float'?(waterBird ? .012*s.length : .052)*sin(t*1.85):0);
     const stop=still&&!this.air&&this.speed<.055;
@@ -126,3 +143,9 @@ export class FourBehavior {
     this.stuck=stepping?0:this.stuck+dt;
   }
 }
+
+const guestSpeed:Record<string,number>={
+  'land-snail':.035,'stick-insect':.078,katydid:.085,'fiddler-crab':.34,
+  'citrus-swallowtail':.77,'hawk-moth':.83,'long-tailed-tit':1.68,
+  'mountain-hare':1.66,'siberian-weasel':1.23,'greylag-goose':.86,'spot-billed-duck':.39,
+};

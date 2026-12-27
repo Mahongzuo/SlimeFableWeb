@@ -1,6 +1,5 @@
 import * as T from 'three';
 import { IslandForms } from '../home/forms/island';
-import type { Fighter } from '../home/forms/journal';
 import {jumpState} from '../ui/ink-feedback';
 import {setAction} from '../ui/action-art';
 import { SkillVfxSystem, type SkillEffectCallbacks } from '../slime/skill-vfx';
@@ -342,12 +341,6 @@ export class OrbitCombat {
     return new V(x, Math.sqrt(Math.max(0.01, a * a - x * x - z * z)), z)
       .normalize()
       .applyQuaternion(this.scene.quaternion);
-  }
-  invite(id: Fighter) {
-    const p = this.actor.position,
-      x = p[0] + 2,
-      z = p[2];
-    void this.forms.planetInvite(id, [x, this.actor.world.terrain(x, z), z]);
   }
   get human() {
     return this.forms.combat.form !== 'slime';

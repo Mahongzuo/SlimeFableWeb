@@ -231,7 +231,6 @@ addPhrases({
   '笔刷须完整落在已购扩建地内；湖泊请圈出面积': 'The brush must sit fully on land you bought. For a lake, circle the area',
   '调整后笔刷超出领地': 'That adjustment puts the brush outside your land',
   '请先安置鸡群或等待料理完成': 'Settle the chickens first, or wait for the dish to finish',
-  '欢迎开启家园建造！已发放 40 🐚 开垦启动金': 'Building is open! 40 shells to start clearing land',
   '镜头中心 6 米内还没有积木可保存为蓝图': 'No blocks within 6 m of the camera to save as a blueprint',
   '请在地图上选与家园相连的地块': 'On the map, pick a plot that touches your home',
   '贝壳不足，已保留选地': 'Not enough shells. The selection stays',

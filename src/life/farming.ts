@@ -1,4 +1,5 @@
-import {CROPS} from './catalog';
+import {CROP_META, CROPS} from './catalog';
+import {isMuseumHallRestored} from './museum';
 import {addItem, record, takeItem, type LifeData, type PlotState} from './state';
 /**
  * Terrace farming, all in real time. A crop only grows while it is wet: one watering keeps the soil wet for
@@ -20,7 +21,10 @@ const rateOf = (p: PlotState, now?: number) => {
   const weedMul = p.weeds ? .5 : 1;
   const warmMul = p.warmBoost ? 1.35 : 1;
   const steamMul = p.steamUntil && (now === undefined || now < p.steamUntil) ? 1.45 : 1;
-  return weedMul * warmMul * steamMul;
+  const seasonMul = p.seasonBoost ? 1.25 : 1;
+  const museumMul = p.museumBoost ? 1.25 : 1;
+  const chillMul = p.chilledUntil && (now === undefined || now < p.chilledUntil) ? .7 : 1;
+  return weedMul * warmMul * steamMul * seasonMul * museumMul * chillMul;
 };
 /** Growth since the last watering that has not been banked yet. Wet window ends at `watered`. */
 function pending(p: PlotState, now: number, wetFrom: number) { const ms = Math.max(0, Math.min(now, p.watered) - wetFrom); return ms * rateOf(p, now); }
@@ -74,4 +78,55 @@ export function decideGiant(l:LifeData,p:PlotState,t:number,rand=Math.random){
 export function afterPicking(p:PlotState,t:number):PlotState|null{
  if(p.crop!=='seed-tomato'||(p.round??1)>=3)return null;
  return {crop:p.crop,planted:t,grown:CROPS[p.crop].growMs*.6,round:(p.round??1)+1,wetFrom:t,watered:Math.max(t,p.watered),fertility:p.fertility};
+}
+
+export interface PlotWeatherEnv {
+  raining: boolean;
+  snowing: boolean;
+  season: number;
+  hasWarmShield?: boolean;
+}
+
+/**
+ * Syncs real weather, current season, and restored Museum Halls (Farming +25%, Astronomy double rain retention)
+ * onto a planted plot. Returns true if the plot state changed.
+ */
+export function syncPlotEnvironment(life: LifeData, plotId: string, env: PlotWeatherEnv, now: number): boolean {
+  const p = life.plots[plotId];
+  const ph = phase(p, now);
+  if (!p || ph === 'empty' || ph === 'withered') return false;
+  let changed = false;
+  const wantSeason = CROP_META[p.crop]?.preferredSeason === env.season;
+  if (!!p.seasonBoost !== wantSeason) {
+    p.seasonBoost = wantSeason;
+    changed = true;
+  }
+  const wantMuseum = isMuseumHallRestored(life, 'farming');
+  if (!!p.museumBoost !== wantMuseum) {
+    p.museumBoost = wantMuseum;
+    changed = true;
+  }
+  if (env.raining && ph !== 'ripe') {
+    const astro = isMuseumHallRestored(life, 'astronomy');
+    const desiredEnd = now + (astro ? 2 : 1) * WATER_MS;
+    if (p.watered < desiredEnd - 60_000) {
+      const was = growth(p, now) * spec(p).growMs;
+      p.grown = Math.min(spec(p).growMs, was);
+      p.wetFrom = now;
+      p.watered = Math.max(p.watered, desiredEnd);
+      if (p.grown >= spec(p).growMs && !p.ripeSince) p.ripeSince = now;
+      changed = true;
+    }
+  }
+  const chilled = env.snowing && !env.hasWarmShield && !p.warmBoost && (!p.steamUntil || now >= p.steamUntil);
+  if (chilled) {
+    if (!p.chilledUntil || p.chilledUntil < now + 30_000) {
+      p.chilledUntil = now + 90_000;
+      changed = true;
+    }
+  } else if (p.chilledUntil) {
+    p.chilledUntil = undefined;
+    changed = true;
+  }
+  return changed;
 }

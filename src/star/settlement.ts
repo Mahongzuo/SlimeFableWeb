@@ -3,6 +3,7 @@ import { animals, entries, daily, seeded, type Entry } from './species';
 import { planets, PlanetSurface, V, Y, align, type PlanetPreset } from './world';
 import { addItem, record, type LifeData } from '../life/state';
 import { beijingDay } from '../life/clock';
+import { recordRoutineAction } from '../life/daily-routine';
 import type { ModelParameters } from '../home/studio/model-catalog';
 export type Site = ModelParameters & {
   house?:HouseData;
@@ -54,6 +55,7 @@ export function collect(l: LifeData, p: PlanetPreset, e: Entry, day = beijingDay
   s.found[e.id] ??= s.updated;
   s.counts[e.id] = (s.counts[e.id] ?? 0) + 1;
   record(l, e.id);
+  if (!e.home) recordRoutineAction(l, 'star_explore', 1, day);
   return true;
 }
 const validIds = new Set(entries.map((e) => e.id));
@@ -254,7 +256,7 @@ export function landmarks(g: PlanetSurface) {
           g.height(offset(n, g.r, 3 * Math.cos(k * 0.524), 3 * Math.sin(k * 0.524))),
         ).some((y) => y < 0);
       const crowd =
-        id === 'arena'
+        id === 'legacy-clearing'
           ? [...g.trees, ...g.features].reduce(
               (sum, o) => sum + Math.max(0, 5 + o.block - n.distanceTo(o.n) * g.r),
               0,
@@ -276,10 +278,12 @@ export function landmarks(g: PlanetSurface) {
   }
   put('fish', '岸边钓台', '钓鱼', 0.55, true, true);
   put('farm', '起步农田', '农田', 1, true);
-  put('arena', '星光对练场', '对练', 3, true);
+  // Reserve the old footprint only while seeding later sites. Moving ore or
+  // wildlife could place them inside buildings from an existing save.
+  put('legacy-clearing', '', '', 3, true);
   for (let i = 0; i < 2; i++) put('ore' + i, '未知采集物', '采集', 0.55, i === 0);
   for (const e of animals.filter((a) => a.home === g.p.id)) put(e.id, '未知生物', '生物', 1.2, false);
-  return sites;
+  return sites.filter(site => site.id !== 'legacy-clearing');
 }
 export function contents(base: Site[], p: PlanetPreset, l: LifeData, day = beijingDay()) {
   const s = village(l, p.id),

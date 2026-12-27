@@ -27,6 +27,8 @@ export const SHELL_SOURCE_LABELS: Record<ShellSource, string> = {
   shop: '商店采买',
   specialty: '五卷风物采集',
   anchor: '传送锚解锁',
+  invasion: '万灵入侵',
+  welcome: '凝露岛迎新礼',
   other: '其他',
 };
 
@@ -48,6 +50,7 @@ export function ensureLedger(life: LifeData, day = beijingDay()): ShellLedger {
     cur.day = day;
     cur.todayEarned = 0;
     cur.todaySpent = 0;
+    cur.todayRefunded = cur.todayBuilding = cur.todayGranted = 0;
     cur.todayBySource = {};
   }
   cur.todayBySource ??= {};
@@ -87,6 +90,11 @@ export function changeShells(
       const cost = -delta;
       ledger.todaySpent += cost;
       ledger.totalSpent += cost;
+      if(source==='build'||source==='cottage')ledger.todayBuilding=(ledger.todayBuilding??0)+cost;
+    } else if(kind==='refund') {
+      ledger.todayRefunded=(ledger.todayRefunded??0)+delta;
+    } else if(kind==='grant') {
+      ledger.todayGranted=(ledger.todayGranted??0)+delta;
     }
     ledger.recent.unshift({at: now, delta, kind, source});
     if (ledger.recent.length > MAX_RECENT) ledger.recent.length = MAX_RECENT;

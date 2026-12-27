@@ -79,7 +79,11 @@ export class BodyMotion {
     if(s.center[1]<-8||s.age>7){s.phase='returning';s.phaseAge=0}
    }else if(s.phase==='active'){
     s.umbrella=false;
-    if(distance(s.center,this.center)<.45&&s.age>.6){s.phase='merging';s.phaseAge=0;s.start=[...s.center]}
+    // Recall above has priority. Never take a flying or combat projectile.
+    if(input.paw?.id===s.id&&!s.cannon?.burstOnEnemy&&!input.battleTargets){
+     s.center=[...input.paw.center];
+     if(input.paw.deliver){s.phase='returning';s.phaseAge=0;s.start=[...s.center]}
+    }else if(distance(s.center,this.center)<.45&&s.age>.6){s.phase='merging';s.phaseAge=0;s.start=[...s.center]}
     else if(s.age>7&&!s.cannon?.burstOnEnemy){s.phase='returning';s.phaseAge=0}
    }else if(s.phase==='returning'){
     const target:Vec=[...this.center];

@@ -1,12 +1,15 @@
 import {progressKey as nocturneKey,reward as nocturneReward} from '../home/islands/glass/score';
+import {mergeWelcome} from '../life/welcome';
 import {mergePantry} from '../world-atlas/goods/collect';
 import {mergeHoliday,reward as holidayReceipt,validTrace} from '../home/islands/glass/holiday/diary';
 import {award as postAward,mergePost,validRace,type Id as PostId} from '../whale-post/book';
 import {mergeWorkshopAward} from '../workshops/progress';
 import type {WeatherMode} from '../home/climate';
+import {validRoom} from '../home/houses/floor-plan';
+import {furnishings as houseItems} from '../home/houses/furniture';
 import {readHouse,houseId,price as housePrice} from '../home/houses/design';
 import {mergeStars,readStars} from '../star/settlement';
-import {beijingDay} from '../life/clock';
+import {readRewardPeriod,type RewardPeriod} from '../life/clock';
 import {readBook,mergeBook} from '../invasion/book';
 import {mergeForms, readJournal} from '../home/forms/journal';
 import {initializeCare,mergeCompanions} from '../life/companion-care';
@@ -17,9 +20,11 @@ import type {QualitySetting} from './graphics';
 import {GATE_SHELLS, type HomeDaily} from './home-rewards';
 
 const sample=typeof location!=='undefined'&&['island','sun','gallery'].includes(new URLSearchParams(location.search).get('meadow')??'')?'.meadow-preview-'+new URLSearchParams(location.search).get('meadow'):'';
-export const SAVE_KEY = 'slimefable.web.save.v1'+sample;
-export const BACKUP_KEY = 'slimefable.web.save.backup'+sample;
-export const SAVE_QUOTA_BYTES = 5 * 1024 * 1024;
+import {island,webKey} from './island-slot';
+export const SAVE_KEY = webKey(island)+sample;
+export const BACKUP_KEY = webKey(island,true)+sample;
+import {steamBuild} from '../steam/bridge';
+export const SAVE_QUOTA_BYTES = (steamBuild?32:5) * 1024 * 1024;
 export const SAVE_WARN_BYTES = Math.round(SAVE_QUOTA_BYTES * 0.7);
 export const AUDIO_PREF_KEYS = [
   'slimefable.sound.v1',
@@ -39,12 +44,17 @@ import {atlasSave,mergeAtlas,type AtlasSave} from '../world-atlas/persistence/st
 import {mergeRequests} from '../life/requests';
 import {mergeJourney,readJourney,type JourneyState} from '../journey/state';
 export interface SaveData {
+  island?: 'garden'|'studio';
+  islandInstance?: string;
+  steamDistricts?: Record<string,import('../world-atlas/persistence/districts').District>;
+  steamAwards?: string[];
   journey?:JourneyState;
   worldAtlas?:AtlasSave;
   starTravel?:TravelSave;
   homeWeather?: WeatherMode;
   homeClockMinute?: number | null;
   homeDaily?: HomeDaily;
+  rewardPeriod?: RewardPeriod;
   v: 1 | 2;
   meta?: SaveMeta;
   codexClaims?: string[];
@@ -159,6 +169,7 @@ export function migrateAndSanitizeSave(raw: unknown, now = Date.now()): {data: S
   else delete life.dailyCropBoost;
   if(!Number.isSafeInteger(life.cropRevision)||(life.cropRevision??0)<0)delete life.cropRevision;
   if(life.housePlans)life.housePlans=Array.isArray(life.housePlans)?life.housePlans.map(readHouse).filter(h=>!!h):[];
+  if(life.roomPlans)life.roomPlans=Array.isArray(life.roomPlans)?life.roomPlans.filter(p=>p&&validRoom(p.room)&&Array.isArray(p.items)&&p.items.every(f=>f&&Object.hasOwn(houseItems,f.kind)&&[f.x,f.z,f.turn].every(Number.isFinite))):[];
   readStars(life);
   if(life.invasion)life.invasion=readBook(life.invasion);
   if(life.forms)life.forms=readJournal(life.forms);
@@ -216,7 +227,11 @@ export function migrateAndSanitizeSave(raw: unknown, now = Date.now()): {data: S
   }
 
   // Initialize wallet ledger day lazily only if already present (avoid mutating minimal fresh saves needlessly)
-  if (life.wallet) ensureLedger(life, beijingDay(now));
+  data.rewardPeriod = readRewardPeriod(loaded?.rewardPeriod, now, [
+    data.homeDaily?.date, life.dailyRoutine?.day, life.requests?.day, life.checkIn?.lastDay,
+    life.home?.daily?.day, life.dailyCropBoost?.day, life.wallet?.day,
+  ]);
+  if (life.wallet) ensureLedger(life, data.rewardPeriod.day);
 
   compactSave(data);
   return {data, migrated: migrated || hadLegacyPets};
@@ -232,7 +247,15 @@ function isMinRecordKey(key: string) {
  */
 export function mergeSaveData(local: SaveData, incoming: SaveData): SaveData {
   const merged = structuredClone(local);
+  const current = merged.rewardPeriod, otherPeriod = incoming.rewardPeriod;
+  if (otherPeriod && (!current || otherPeriod.day > current.day ||
+      (otherPeriod.day === current.day && otherPeriod.resetAt > current.resetAt))) {
+    merged.rewardPeriod = {...otherPeriod};
+  }
+  if (steamBuild && incoming.steamDistricts)
+    merged.steamDistricts={...local.steamDistricts,...incoming.steamDistricts};
   mergeCompanions(merged.life,incoming.life);
+  mergeWelcome(merged.life,incoming.life);
   if(local.journey||incoming.journey)merged.journey=mergeJourney(local.journey,incoming.journey);
   if(local.worldAtlas||incoming.worldAtlas)merged.worldAtlas=mergeAtlas(local.worldAtlas,incoming.worldAtlas);
   const stars=merged.starTravel=travelSave(local.starTravel),other=travelSave(incoming.starTravel);

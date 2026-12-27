@@ -1,0 +1,20 @@
+.pier-caption{
+ position:fixed;z-index:9;left:50%;top:clamp(76px,17vh,150px);transform:translateX(-50%) rotate(-1deg);
+ width:max-content;max-width:min(64vw,380px);padding:8px 17px;color:#463420;background:#fff4d9;
+ text-align:center;line-height:1.4;border:1px solid #b99768;border-radius:13px 16px 11px 17px;
+ box-shadow:0 3px 0 #83562e50,0 7px 20px #23130522;pointer-events:none;font-size:14px;
+}
+.pier-caption strong{display:block;color:#226357;font-size:16px}
+.pier-caption:before{content:"";position:absolute;top:-5px;left:12%;width:33px;height:11px;background:#eeb75ccc;transform:rotate(-8deg)}
+.pier-caption[hidden],body.ui-immersive .pier-caption{display:none}
+body:has(.ad-coach:not([hidden])) .pier-caption{top:39vh}
+@media(max-width:610px){.pier-caption{top:24vh;max-width:71vw;font-size:12px;padding:6px 10px}.pier-caption strong{font-size:14px}}
+@media(max-height:490px){.pier-caption{top:12vh;font-size:11px;padding:3px 10px}.pier-caption strong{font-size:13px}}
+/* Dock actions otherwise cover Jump on narrow touchscreens. Keep the
+   buttons in place through takeoff and landing, also when the hint fades. */
+@media(max-width:760px) and (orientation:portrait){
+ body:has(.pier-caption[data-near]) .voyage-controls:not(.water-nav):not(:has(.voyage-guide:not([hidden]))){
+   bottom:max(26dvh,205px);width:96vw;padding:4px;
+ }
+ body:has(.pier-caption[data-near]) .voyage-actions button{font-size:11px;padding:4px}
+}

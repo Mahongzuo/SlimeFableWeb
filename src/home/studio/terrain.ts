@@ -1,3 +1,5 @@
+import {fenceType,pathType,yardItem,yardKinds,type Gate} from './courtyard';
+import {furnishings} from '../houses/furniture';
 import type {ExpandedTile} from '../../life/state';
 import {expansionGroundAt, expansionHeight, slotForTile, type ExpansionSlot} from '../../world/expansion';
 import {items} from '../../world/linqi/studio/catalog.js';
@@ -6,12 +8,18 @@ import type {FluidVolume} from '../../slime/world';
 export type BrushPoint = [number, number];
 export interface StudioStroke {
   id:string; type:string; p:BrushPoint[]; w:number;
+  gates?:Gate[]; linked?:boolean; paid?:number; paidCells?:string[];
   strength?:number; target?:number; level?:number; bed?:number; knots?:number[];
 }
 export interface BrushSettings {width?:number; strength?:number; level?:number; bed?:number}
 interface Brush {id:string; name:string; category:'grass'|'terrain'|'water'|'decor'; width:number; color:string; depth?:number; form:string; brush:boolean}
 export const STUDIO_BRUSHES = (Object.values(items) as Brush[]).filter(b=>b.brush);
-const brushes = new Map(STUDIO_BRUSHES.map(b=>[b.id,b]));
+export const ALL_BRUSHES:Brush[]=[...STUDIO_BRUSHES,
+ {id:'courtyard-wall',name:'月洞院墙',width:1.1,color:'#ba9455',category:'decor',form:'line',brush:true},
+ {id:'yard-platform',name:'临水栈台',width:1,color:'#976544',category:'decor',form:'line',brush:true},
+ ...yardKinds.map(k=>({id:'yard-'+k,name:furnishings[k].name,width:Math.max(furnishings[k].width,furnishings[k].depth),color:'#397666',category:'decor' as const,form:'point',brush:true}))
+];
+const brushes = new Map(ALL_BRUSHES.map(b=>[b.id,b]));
 export const isStudioArea = (type:string)=>type==='lake-area'||type==='sea-area';
 const clamp=(v:number|undefined,lo:number,hi:number,fallback:number)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v!)):fallback;
 const smooth=(t:number)=>t*t*(3-2*t);
@@ -35,6 +43,7 @@ function contains(points:BrushPoint[],x:number,z:number) {
 }
 function distance(s:StudioStroke,x:number,z:number) {
   const area=isStudioArea(s.type), p=s.p;
+  if(s.type==='yard-platform')return Math.hypot(Math.max(Math.floor(Math.min(p[0][0],p.at(-1)![0]))-x,0,x-1-Math.floor(Math.max(p[0][0],p.at(-1)![0]))),Math.max(Math.floor(Math.min(p[0][1],p.at(-1)![1]))-z,0,z-1-Math.floor(Math.max(p[0][1],p.at(-1)![1]))));
   if(area&&contains(p,x,z))return 0;
   let d=area?segmentDistance(x,z,p[0],p[p.length-1]):Infinity;
   if(p.length===1)return Math.hypot(x-p[0][0],z-p[0][1]);
@@ -87,14 +96,21 @@ export function makeStroke(type:string,p:BrushPoint[],settings:BrushSettings,til
   const b=brushes.get(type);
   if(!b||!p.length||p.length>4096||p.some(a=>!Array.isArray(a)||!Number.isFinite(a[0])||!Number.isFinite(a[1])))return null;
   let points=p.filter((a,i)=>!i||Math.hypot(a[0]-p[i-1][0],a[1]-p[i-1][1])>.015).map(a=>[...a] as BrushPoint);
-  if(type==='fence'&&points.length<2)return null;
+  if(fenceType(type)&&points.length<2)return null;
   if(isStudioArea(type)){
     const area=points.reduce((v,a,i)=>{const b=points[(i+1)%points.length];return v+a[0]*b[1]-a[1]*b[0];},0);
     if(points.length<3||Math.abs(area)<.4)return null;
   }
   const stroke:StudioStroke={id:crypto.randomUUID(),type,p:points,w:clamp(settings.width,.55,7,b.width)};
+  if(fenceType(type)||pathType(type))stroke.linked=true;
+  if(yardItem(type)){stroke.p=points=[points.at(-1)!];stroke.w=b.width}
+  if(type==='yard-platform'){
+    stroke.p=points=[points[0],points.at(-1)!].map(([x,z])=>[Math.floor(x)+.5,Math.floor(z)+.5] as BrushPoint);
+    stroke.w=1;if(Math.max(...points[0].map((v,i)=>Math.abs(v-points[1][i])))>20)return null;
+    stroke.level=(ground(...points[0])??0)+.14;
+  }
   if(!pathInside(stroke,tiles))return null;
-  if(type==='fence'){points=prepareFence(points);stroke.p=points;stroke.knots=points.map((_,i)=>i);}
+  if(fenceType(type)){points=prepareFence(points);stroke.p=points;stroke.knots=points.map((_,i)=>i);}
   const y=ground(...points[0])??.65;
   if(b.category==='water'){
     const slots=tiles.map(tile=>slotForTile(tile)).filter((slot):slot is ExpansionSlot=>!!slot);
@@ -129,7 +145,7 @@ export function makeStroke(type:string,p:BrushPoint[],settings:BrushSettings,til
   return stroke;
 }
 export function moveFencePoint(s:StudioStroke,index:number,x:number,z:number,tiles:ExpandedTile[]) {
-  if(s.type!=='fence'||!s.p[index]||!Number.isFinite(x)||!Number.isFinite(z))return null;
+  if(!fenceType(s.type)||!s.p[index]||!Number.isFinite(x)||!Number.isFinite(z))return null;
   const p=s.p.slice();p[index]=[x,z];
   const last=p.length-1;
   if((index===0||index===last)&&s.p[0][0]===s.p[last][0]&&s.p[0][1]===s.p[last][1])p[index===0?last:0]=[x,z];
@@ -159,7 +175,7 @@ function compile(tile:ExpandedTile,slot:ExpansionSlot,strokes:StudioStroke[],key
     let water=oldPond&&Math.hypot(x-cx,z-cz)<radius?pondLevel:null;
     let waterBed=height,carved=false,roadId:string|null=null;
     for(const {s,e,b} of profile){
-      if(x<e.x0||x>e.x1||z<e.z0||z>e.z1||s.type==='fence')continue;
+      if(x<e.x0||x>e.x1||z<e.z0||z>e.z1||fenceType(s.type)||s.type.startsWith('yard-'))continue;
       const d=distance(s,x,z), t=smooth(Math.max(0,1-d/(s.w*.5)));
       if(!t)continue;
       if(b.category==='water'){
@@ -244,7 +260,7 @@ export function bindStudioTerrain(tiles:ExpandedTile[],strokes:StudioStroke[]) {
   const extents=valid.map(s=>({s,e:bounds(s)}));
   for(const tile of tiles){
     const slot=slotForTile(tile);if(!slot)continue;
-    const local=extents.filter(({e})=>extentTouch(e,slot)).map(a=>a.s);
+    const local=extents.filter(({e,s})=>extentTouch(e,slot)||s.type==='yard-platform'&&extentTouch({x0:e.x0-1,x1:e.x1+1,z0:e.z0-1,z1:e.z1+1},slot)).map(a=>a.s);
     if(!local.length){cache.delete(tile);continue;}
     const key=JSON.stringify([tile.blank,tile.theme,local]),prev=cache.get(tile);
     if(prev?.key!==key)cache.set(tile,compile(tile,slot,local,key));

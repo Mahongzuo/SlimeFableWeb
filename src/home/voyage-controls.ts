@@ -1,4 +1,5 @@
 import {setAction,type ArtId} from '../ui/action-art';
+import {pierGuide} from './duck-hop/story';
 import {onLocale, tx,L} from '../i18n/locale';
 
 const compassArrows = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'] as const;
@@ -30,6 +31,7 @@ export function formatCompassBearing(
 export const DOCK = {x: -9.15, z: 6.15};
 export const DOCK_BOLLARD = {x: DOCK.x - 1.7, z: DOCK.z - 1.35};
 export const voyageHelp = [
+  pierGuide,
   ['东北 · 水晶宫岛','从花园港直行，沿两座喷泉中间的坡道登台，穿过扇形拱门进入音乐厅，管风琴在正前方。'],
   ['西南 · 悬崖城堡岛','从海浴港进玻璃厅，靠左绕过泳池，沿最西侧木坡上顶台，右转滑入池中。游到池沿跳出。去红塔则从码头右转走长坡。'],
   ['深蓝礁区','两座新岛都能从栈桥东侧下水，按 C 或点「潜水」看珊瑚和水母，空格或「上浮」返回。落水游到栈桥末端的低坡，回港在金环旁按 F 或点互动。'],

@@ -32,7 +32,7 @@ def walk_through_door(page):
                 if(g.cottage.inside===entering)return {
                   positionStep:eye.distanceTo(a.camera.position),
                   angleStep:aim.angleTo(a.camera.quaternion),
-                  viewBlend:g.cottage.viewBlend, postFrames:postFrames-previousFrames,
+                  cameraError:a.camera.position.distanceTo(s.camPos), postFrames:postFrames-previousFrames,
                 };
               }
               throw Error('Did not cross kitchen door: '+s.position);
@@ -49,7 +49,10 @@ def run(browser, base, before):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("console", lambda message: errors.append(message.text)
             if message.type == "error" and "Shader Error" in message.text else None)
-    GAME["tap"](page, "close")
+    if page.get_by_text('暂时不养', exact=True).is_visible():
+        page.get_by_text('暂时不养', exact=True).click()
+    if page.locator('dialog[open] [data-action="close"]').count():
+        GAME["tap"](page, "close")
     page.add_style_tag(content=".toast,#toast{display:none!important}")
     page.keyboard.press("F3")
     page.wait_for_function("g.cottage.parts.length>=32")
@@ -103,7 +106,7 @@ def run(browser, base, before):
         page.evaluate("light(790,'clear')")
         metrics["walk"] = walk_through_door(page)
         for crossing in metrics["walk"].values():
-            assert 0 < crossing["viewBlend"] < 1 and crossing["postFrames"] == 1, crossing
+            assert crossing["cameraError"] < 1e-5 and crossing["postFrames"] == 1, crossing
             assert crossing["positionStep"] < 1 and crossing["angleStep"] < .4, crossing
         for label, pos, eye, target in [
             ("kitchen-inside", [-26.72,.215,12.31], [-26.64,2.13,13.34], [-26.95,.93,10.58]),

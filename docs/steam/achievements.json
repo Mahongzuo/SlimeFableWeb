@@ -1,0 +1,282 @@
+[
+  {
+    "id": "GATE_1",
+    "zh": "时光初遇",
+    "en": "A Step Through Time",
+    "condition": "首通一号门的历史章节",
+    "description": "Complete a story through Gate 1."
+  },
+  {
+    "id": "GATE_2",
+    "zh": "另一页故事",
+    "en": "Another Page",
+    "condition": "首通二号门任一登记的正式章节或旧挑战",
+    "description": "Complete a story or an archived challenge through Gate 2."
+  },
+  {
+    "id": "GATE_3",
+    "zh": "守住了",
+    "en": "Hold the Line",
+    "condition": "首次赢得三号门正式塔防",
+    "description": "Win a Tower Defense challenge in Gate 3."
+  },
+  {
+    "id": "GATE_4",
+    "zh": "三连开场",
+    "en": "Three in a Row",
+    "condition": "首次赢得四号门正式三消",
+    "description": "Win a Match 3 challenge in Gate 4."
+  },
+  {
+    "id": "GATE_5",
+    "zh": "并肩作战",
+    "en": "Side by Side",
+    "condition": "首次赢得五号门正式分身交火",
+    "description": "Win a Clone Skirmish in Gate 5."
+  },
+  {
+    "id": "GATE_6",
+    "zh": "冒险归来",
+    "en": "Home from Battle",
+    "condition": "首次完成六号门正式战斗 RPG",
+    "description": "Complete a combat RPG challenge in Gate 6."
+  },
+  {
+    "id": "GATES_ALL",
+    "zh": "六门巡礼",
+    "en": "All Six Gates",
+    "condition": "每扇门各有至少一次正式通关，可跨日期",
+    "description": "Complete each of the six gates at least once."
+  },
+  {
+    "id": "HOUSE_FIRST",
+    "zh": "在港安家",
+    "en": "A Place to Call Home",
+    "condition": "在凝露港完成并保存第一栋自建住宅",
+    "description": "Build a custom home in the harbour."
+  },
+  {
+    "id": "RANCH_FIRST",
+    "zh": "新伙伴",
+    "en": "A New Companion",
+    "condition": "正式领养第一位牧场伙伴",
+    "description": "Adopt your first ranch companion."
+  },
+  {
+    "id": "VOYAGE_FIRST",
+    "zh": "扬帆远行",
+    "en": "Under Sail",
+    "condition": "结束一次有非零离岸距离记录的航程，胜败均可",
+    "description": "Finish a voyage after leaving the shore."
+  },
+  {
+    "id": "SOUV_10",
+    "zh": "橱窗渐满",
+    "en": "A Growing Collection",
+    "condition": "收集 10 件不同的有效纪念品",
+    "description": "Collect 10 distinct souvenirs."
+  },
+  {
+    "id": "FISH_PERFECT",
+    "zh": "恰到好处",
+    "en": "Perfect Timing",
+    "condition": "完成一次完美钓获",
+    "description": "Make a perfect catch."
+  },
+  {
+    "id": "HISTORY_5",
+    "zh": "五段往事",
+    "en": "Five Stories",
+    "condition": "通关 5 个不同历史章节",
+    "description": "Complete 5 different history chapters."
+  },
+  {
+    "id": "HISTORY_20",
+    "zh": "漫游史册",
+    "en": "Through the Archives",
+    "condition": "通关 20 个不同历史章节",
+    "description": "Complete 20 different history chapters."
+  },
+  {
+    "id": "HISTORY_50",
+    "zh": "时光旅人",
+    "en": "Time Traveller",
+    "condition": "通关 50 个不同历史章节",
+    "description": "Complete 50 different history chapters."
+  },
+  {
+    "id": "HISTORY_100",
+    "zh": "百章纪行",
+    "en": "A Hundred Chapters",
+    "condition": "通关 100 个不同历史章节",
+    "description": "Complete 100 different history chapters."
+  },
+  {
+    "id": "SOUV_1",
+    "zh": "带回一件纪念品",
+    "en": "A Keepsake",
+    "condition": "收集第一件有效纪念品",
+    "description": "Collect a souvenir."
+  },
+  {
+    "id": "SOUV_30",
+    "zh": "收藏柜",
+    "en": "Curio Cabinet",
+    "condition": "收集 30 件不同的有效纪念品",
+    "description": "Collect 30 distinct souvenirs."
+  },
+  {
+    "id": "SOUV_100",
+    "zh": "私人展馆",
+    "en": "Personal Gallery",
+    "condition": "收集 100 件不同的有效纪念品",
+    "description": "Collect 100 distinct souvenirs."
+  },
+  {
+    "id": "DEFENSE_5",
+    "zh": "守望五地",
+    "en": "Five Strongholds",
+    "condition": "赢得 5 个不同的正式塔防挑战",
+    "description": "Win 5 different Tower Defense challenges."
+  },
+  {
+    "id": "MATCH_5",
+    "zh": "消除好手",
+    "en": "Match Maker",
+    "condition": "赢得 5 个不同的正式三消挑战",
+    "description": "Win 5 different Match 3 challenges."
+  },
+  {
+    "id": "SKIRMISH_5",
+    "zh": "默契十足",
+    "en": "In Sync",
+    "condition": "赢得 5 个不同的正式分身交火挑战",
+    "description": "Win 5 different Clone Skirmishes."
+  },
+  {
+    "id": "RPG_5",
+    "zh": "历战归来",
+    "en": "Battle Tested",
+    "condition": "完成 5 个不同的正式战斗 RPG 挑战",
+    "description": "Complete 5 different combat RPG challenges."
+  },
+  {
+    "id": "PLANT_FIRST",
+    "zh": "播下希望",
+    "en": "A Seed of Hope",
+    "condition": "亲手完成第一次播种",
+    "description": "Plant your first seed."
+  },
+  {
+    "id": "HARVEST_FIRST",
+    "zh": "第一篮收成",
+    "en": "First Harvest",
+    "condition": "亲手完成第一次作物收获",
+    "description": "Harvest your first crop."
+  },
+  {
+    "id": "CARE_FIRST",
+    "zh": "照料日常",
+    "en": "A Little Care",
+    "condition": "第一次成功喂食或抚摸牧场伙伴",
+    "description": "Feed or pet a ranch companion."
+  },
+  {
+    "id": "FRIEND_FIRST",
+    "zh": "初识街坊",
+    "en": "Hello, Neighbour",
+    "condition": "认识第一位有正式认识记录的居民",
+    "description": "Meet a local resident."
+  },
+  {
+    "id": "FISH_5",
+    "zh": "水下见闻",
+    "en": "Beneath the Surface",
+    "condition": "鱼类图鉴登记 5 个不同物种",
+    "description": "Record 5 fish species in the field guide."
+  },
+  {
+    "id": "FISH_PERFECT_5",
+    "zh": "稳稳收线",
+    "en": "Reel Expert",
+    "condition": "累计完成 5 次完美钓获",
+    "description": "Make 5 perfect catches."
+  },
+  {
+    "id": "VOYAGE_WAVE",
+    "zh": "乘风破浪",
+    "en": "Through the Waves",
+    "condition": "结算一次至少通过 1 波遭遇的航程",
+    "description": "Finish a voyage with at least one encounter cleared."
+  },
+  {
+    "id": "SPORT_FIRST",
+    "zh": "初登赛场",
+    "en": "Game On",
+    "condition": "完成任意一场有效体育比赛，胜负均可",
+    "description": "Finish a sports match."
+  },
+  {
+    "id": "CUP_FOOTBALL",
+    "zh": "绿茵首胜",
+    "en": "Pitch Perfect",
+    "condition": "赢得足球项目第一座奖杯",
+    "description": "Win a football cup."
+  },
+  {
+    "id": "CUP_BASKETBALL",
+    "zh": "篮下首胜",
+    "en": "Nothing but Net",
+    "condition": "赢得篮球项目第一座奖杯",
+    "description": "Win a basketball cup."
+  },
+  {
+    "id": "CUP_TENNIS",
+    "zh": "网球首胜",
+    "en": "Match Point",
+    "condition": "赢得网球项目第一座奖杯",
+    "description": "Win a tennis cup."
+  },
+  {
+    "id": "CUP_BADMINTON",
+    "zh": "羽球首胜",
+    "en": "Shuttle Champion",
+    "condition": "赢得羽毛球项目第一座奖杯",
+    "description": "Win a badminton cup."
+  },
+  {
+    "id": "CUP_SWIM",
+    "zh": "泳道首胜",
+    "en": "First to the Wall",
+    "condition": "赢得游泳项目第一座奖杯",
+    "description": "Win a swimming cup."
+  },
+  {
+    "id": "CUP_GOLD",
+    "zh": "凝露金杯",
+    "en": "Ninglu Gold",
+    "condition": "任一体育项目达到金杯等级",
+    "description": "Earn a gold cup in any sport."
+  },
+  {
+    "id": "STAR_1",
+    "zh": "第一次着陆",
+    "en": "Touchdown",
+    "condition": "正式到访 1 颗星球",
+    "description": "Visit a planet."
+  },
+  {
+    "id": "STAR_5",
+    "zh": "群星之间",
+    "en": "Among the Stars",
+    "condition": "正式到访 5 颗不同星球",
+    "description": "Visit 5 different planets."
+  },
+  {
+    "id": "STAR_10",
+    "zh": "星图渐亮",
+    "en": "A Brighter Star Chart",
+    "condition": "正式到访 10 颗不同星球",
+    "description": "Visit 10 different planets."
+  }
+]

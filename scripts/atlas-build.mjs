@@ -28,7 +28,7 @@ function mobileVolume(name, source) {
   if(name==='grass.js'){
     source=replace(source,'const rings = [',`const rings = window.mobileScale ? [
       ring(.43, 18, 4, 2, [-2,-1,12,17], 1),
-      ring(.88, 48, 2, 1, [12,17,32,46], 2)
+      ring(.86, 48, 2, 1, [12,17,32,46], 2)
     ] : [`);
   }
   return source;
@@ -39,6 +39,22 @@ export async function volume(n) {
       {
         name: 'atlas',
         setup(b) {
+          // The Acropolis crowd uses terrain height. Keep its original seed
+          // sequence on the open approach between the gate and the marble steps.
+          if (n === 2) b.onLoad({filter:/[\\/]vol2[\\/]countries[\\/]greece\.js$/}, a => ({
+            contents: replace(fs.readFileSync(a.path, 'utf8'),
+              'ACROPOLIS.x, ACROPOLIS.z, 44, 28, 52,',
+              'ACROPOLIS.x - 40, ACROPOLIS.z, 18, 24, 52,'),
+            loader: 'js',
+          }));
+          // Both palace promenades cross the sides of the marble steps at |z|=59.
+          // Keep the 1.1 m lanes on the plaza beyond the bottom riser (|z|=60.245).
+          if (n === 3) b.onLoad({filter:/[\\/]vol3[\\/]heritage\.js$/}, a => {
+            let source = fs.readFileSync(a.path, 'utf8');
+            for (const x of [1205, 1440])
+              source = replace(source, '[' + x + ', a * 59]', '[' + x + ', a * 62.5]');
+            return {contents: source, loader:'js'};
+          });
           if (n === 3) b.onLoad({filter:/[\\/](?:render[\\/]props|vol3[\\/](?:palace|streets)|world[\\/]kit)\.js$/}, a => {
             const name = path.basename(a.path);
             const source = stablePalace(name, fs.readFileSync(a.path,'utf8').replaceAll('\r',''), replace);
@@ -120,41 +136,6 @@ export async function volume(n) {
           });
           b.onLoad({ filter: /[\\/]render[\\/]rig\.js$/ }, (a) => {
             let source = fs.readFileSync(a.path, 'utf8').replaceAll('\r', '');
-            const start = source.indexOf('  if (act == 0) {            // standing about');
-            const end = source.indexOf('  } else if (act == 1 || act == 16)', start);
-            if (start < 0 || end < 0) throw Error('Upstream changed: standing human rig');
-            source = source.slice(0, start) + `  if (act == 0) {
-    // Stagger idle, looking around and gestures per person, with soft transitions.
-    float tempo = 9.0 + h11(rnd*61.0)*6.0;
-    float beat = mod(uTime + h11(rnd*93.1)*tempo, tempo);
-    float look = smoothstep(2.1, 3.0, beat)*(1.0 - smoothstep(4.1, 5.4, beat));
-    float gesture = smoothstep(5.5, 6.2, beat)*(1.0 - smoothstep(7.3, 8.4, beat));
-    float breathe = sin(t*1.9 + ph);
-    float side = h11(rnd*37.1) < 0.5 ? -1.0 : 1.0;
-    shA = 0.045*breathe + sin(t*0.7 + sideSign)*0.04;
-    elA = 0.20 + sin(t*0.9 + sideSign*2.0)*0.06;
-    lean = -0.03 + breathe*0.026 - look*0.06;
-    headY = side*look*0.64 + sin(t*0.73)*0.07;
-    headP = look*0.09 - gesture*0.13;
-    if (sideSign == side) {
-      shA += gesture*(0.62 + 0.14*sin(t*4.0));
-      elA += gesture*(0.79 + 0.14*sin(t*3.0));
-      abd += gesture*0.17;
-    }
-` + source.slice(end);
-            source = replace(
-              source,
-              '  // limbs\n  if (bone == 7 || bone == 9)',
-              '  float bindY = p.y;\n  // limbs\n  if (bone == 7 || bone == 9)',
-            );
-            source = replace(source, '  p.y += bob;\n  if (lie', `  p.y += bob;
-  if ((act == 1 || act == 16) && (bone == 7 || bone == 9)) {
-    // Keep the supporting shoe near the tread while the other leg swings.
-    float stance = 1.0 - smoothstep(0.04, 0.44, sin(legPh + 1.9));
-    float sole = 0.92 + sin(hipA)*0.5*sin(kneeA) - cos(hipA)*(0.42 + 0.5*cos(kneeA));
-    p.y -= clamp(sole + bob, -0.055, 0.16)*stance*(1.0 - smoothstep(0.06, 0.50, bindY));
-  }
-  if (lie`);
             source = humanRig(source,replace);
             return { contents: source, loader: 'js' };
           });
@@ -333,7 +314,7 @@ export async function volume(n) {
   const worker = await bundle({ entryPoints: [dir + '/terrain/worker.js'] });
   let main = fs.readFileSync(dir + '/main.js', 'utf8').replaceAll('\r', '');
   main = replace(main, "const RENDER = params.has('render');", 'const RENDER = false;');
-  main = replace(main, 'world.update(t, camera);','window.stage?.climate?.draw(); world.update(t, camera);');
+  main = replace(main, 'world.update(t, camera);','window.stage?.climate?.draw(); world.update(t, camera); window.stage?.climate?.wildlife?.();');
   main = replace(main, 'reversedDepthBuffer: true', 'reversedDepthBuffer: false');
   main = replace(
     main,

@@ -1,6 +1,8 @@
 import {changeShells} from '../life/shell-wallet';
+import {L,tx as localize} from '../i18n/locale';
 import {climateMaterial} from './climate-material';
 import {isInPlazaNoBuild} from './build-catalog';
+import {platformCells} from './studio/courtyard';
 import {isInsideHomeTerritory} from '../world/expansion';
 import {ensureHome, type LifeData, type VoxelBlockData, type VoxelBlueprint, type VoxelShape} from '../life/state';
 import {VOXEL_ITEMS, isVoxelUnlocked, voxelUnitPrice} from './voxel-catalog';
@@ -19,6 +21,7 @@ export interface VoxelEngineHost {
   ctx: any;
   life: LifeData;
   ground: (x: number, z: number) => number | null;
+  siteProblem?: (x:number,y:number,z:number)=>string;
   souvenirs: () => string[];
 }
 
@@ -33,6 +36,7 @@ export const VOXEL_MIN_Y = -2;
  */
 export class VoxelEngine {
   readonly root: any;
+  snapToHouse=false;
   private T: any;
   private chunkGroups = new Map<string, any>();
   private materialCache = new Map<string, any>();
@@ -217,8 +221,29 @@ export class VoxelEngine {
       }
     }
     if (!fallbackGroundPos) return null;
-    const gx = Math.floor(fallbackGroundPos[0]);
-    const gz = Math.floor(fallbackGroundPos[2]);
+    let gx = Math.floor(fallbackGroundPos[0]);
+    let gz = Math.floor(fallbackGroundPos[2]);
+    // Only snap the terrain fallback. Face stacking and demolition keep their precise cells.
+    const home=this.host.life.home;
+    if(home&&!demolish&&this.snapToHouse){
+      for(const p of home.placed){
+        if(!p.house||p.house.design.shape||Math.abs(Math.sin(2*p.yaw))>.001)continue;
+        const d=p.house.design,swap=Math.abs(Math.sin(p.yaw))>.5;
+        const hx=(swap?d.depth:d.width)/2,hz=(swap?d.width:d.depth)/2;
+        const dx=fallbackGroundPos[0]-p.x,dz=fallbackGroundPos[2]-p.z;
+        if(Math.abs(dz)<hz&&Math.abs(Math.abs(dx)-hx)<.34)gx=dx>0?Math.ceil(p.x+hx+.09):Math.floor(p.x-hx-.09)-1;
+        if(Math.abs(dx)<hx&&Math.abs(Math.abs(dz)-hz)<.34)gz=dz>0?Math.ceil(p.z+hz+.09):Math.floor(p.z-hz-.09)-1;
+      }
+    }
+    if(home&&!demolish&&home.strokes?.some(s=>s.type==='yard-platform')){
+      const deck=platformCells(home.strokes);
+      if(deck.has(gx+','+gz)){
+        const [x,,z]=fallbackGroundPos;
+        for(const [u,v] of [[-1,0],[1,0],[0,-1],[0,1]]){
+          if((x-gx-.5)*u+(z-gz-.5)*v>.24&&!deck.has((gx+u)+','+(gz+v))){gx+=u;gz+=v;break}
+        }
+      }
+    }
     const gy = Math.floor((this.host.ground(gx + 0.5, gz + 0.5) ?? fallbackGroundPos[1]) + 0.05);
     const existing = this.lookup.get(voxelKey(gx, gy, gz)) ?? null;
     return {placeCell: [gx, existing && !demolish ? gy + 1 : gy, gz], hitCell: existing ? [gx, gy, gz] : null, hitBlock: existing};
@@ -241,6 +266,8 @@ export class VoxelEngine {
     if (this.lookup.has(voxelKey(x, y, z))) {
       return {ok: false, reason: '该格已有积木'};
     }
+    const reason=this.host.siteProblem?.(x+.5,y,z+.5);
+    if(reason)return {ok:false,reason};
     const price = voxelUnitPrice(this.host.life, blockId);
     if (this.host.life.coins < price) {
       return {ok: false, reason: `贝壳不足（需要 ${price} 🐚）`};
@@ -253,7 +280,7 @@ export class VoxelEngine {
     if (!check.ok) return {ok: false, reason: check.reason, cost: 0};
     const def = VOXEL_ITEMS[blockId]!;
     const cost = voxelUnitPrice(this.host.life, blockId);
-    changeShells(this.host.life, -(cost), 'spend');
+    changeShells(this.host.life, -(cost), 'spend', 'build');
     const data: VoxelBlockData = {
       x, y, z, blockId,
       shape: shape ?? def.defaultShape,
@@ -279,13 +306,13 @@ export class VoxelEngine {
     if (idx >= 0) home.voxels.splice(idx, 1);
     this.lookup.delete(k);
     const refunded = existing.paidShells ?? VOXEL_ITEMS[existing.blockId]?.price ?? 0;
-    changeShells(this.host.life, refunded, 'refund');
+    changeShells(this.host.life, refunded, 'refund', 'build');
     this.rebuildAround(x, z);
     return {ok: true, refunded};
   }
 
   /** Stamps an entire VoxelBlueprint anchored at (ax, ay, az) with quarter-turn yaw rotation. */
-  stampBlueprint(bp: VoxelBlueprint, ax: number, ay: number, az: number, rot = 0): {ok: boolean; placed: number; totalCost: number; reason?: string} {
+  stampBlueprint(bp: VoxelBlueprint, ax: number, ay: number, az: number, rot = 0, preview=false): {ok: boolean; placed: number; totalCost: number; reason?: string} {
     const home = ensureHome(this.host.life);
     const r = ((rot % 4) + 4) % 4;
     const rotOffset = (dx: number, dz: number): [number, number] => {
@@ -302,7 +329,11 @@ export class VoxelEngine {
       if (ty < VOXEL_MIN_Y || ty > VOXEL_MAX_Y) return {ok: false, placed: 0, totalCost: 0, reason: '蓝图超出高度限制'};
       if (!isInsideHomeTerritory(tx + 0.5, tz + 0.5, home.expansions, 0.5)) return {ok: false, placed: 0, totalCost: 0, reason: '蓝图超出领土边界'};
       if (isInPlazaNoBuild(tx + 0.5, tz + 0.5, 0.7)) return {ok: false, placed: 0, totalCost: 0, reason: '蓝图与时光门广场重叠'};
-      if (this.lookup.has(voxelKey(tx, ty, tz))) continue;
+      if (this.lookup.has(voxelKey(tx, ty, tz)))return {ok:false,placed:0,totalCost:0,reason:localize(L('蓝图与已有积木重叠，请换个位置','Blocks overlap. Try another spot.'))};
+      if(!isVoxelUnlocked(this.host.life,b.blockId,this.host.souvenirs?.().length??0))
+        return {ok:false,placed:0,totalCost:0,reason:localize(L('请先解锁蓝图中的积木','Unlock the required blocks first.'))};
+      const reason=this.host.siteProblem?.(tx+.5,ty,tz+.5);
+      if(reason)return {ok:false,placed:0,totalCost:0,reason};
       const cost = voxelUnitPrice(this.host.life, b.blockId);
       totalCost += cost;
       plan.push({x: tx, y: ty, z: tz, block: b, cost});
@@ -310,7 +341,8 @@ export class VoxelEngine {
     if (!plan.length) return {ok: false, placed: 0, totalCost: 0, reason: '目标位置已存在积木'};
     if (this.host.life.coins < totalCost) return {ok: false, placed: 0, totalCost, reason: `贝壳不足（整套蓝图需 ${totalCost} 🐚）`};
 
-    changeShells(this.host.life, -(totalCost), 'spend');
+    if(preview)return {ok:true,placed:0,totalCost};
+    changeShells(this.host.life, -(totalCost), 'spend', 'build');
     home.voxels ??= [];
     const dirtyChunks = new Set<string>();
     for (const item of plan) {

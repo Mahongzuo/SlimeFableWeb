@@ -1,3 +1,6 @@
+import {onLocale} from '../i18n/locale';
+import {turned} from '../home/island-art';
+import {strawKeeper,weathercock,marketCrate} from '../home/island-craft';
 import {scorchCropMaterial} from '../magic/scorch-material';
 import {homeSurfaceMaterial} from '../home/architecture-surfaces';
 import {inland, pathDistance, TERRACE} from '../world/map';
@@ -261,7 +264,8 @@ export const farm: ZoneBuilder = z => {
     w: number, h: number, d: number, rx = 0, rz = 0, solid = false, ry = 0) => {
     const key = kind + (solid ? '-solid' : '-fx');
     if (!curved.has(key)) curved.set(key, {geometry: kind === 'ring' ? new T.TorusGeometry(1, .06, 5, 16) :
-      kind === 'cone' ? new T.ConeGeometry(1, 1, 16) : new T.IcosahedronGeometry(1, 1), parts: []});
+      kind === 'cone' ? (solid?turned([[0,-.5],[1,-.5],[.764,-.4],[.381,-.14],[.259,.256],[0,.5]],16)
+        :turned([[0,-.5],[.689,-.462],[.963,-.327],[.9,-.068],[.55,.27],[0,.5]],12)) : new T.SphereGeometry(1,14,9), parts: []});
     curved.get(key)!.parts.push({position: [x, y, zz], size: [w, h, d], color, rx, rz, ry});
   };
   const basket = (x: number, y: number, zz: number, radius = .32, height = .5) => {
@@ -320,13 +324,8 @@ export const farm: ZoneBuilder = z => {
     const x = TERRACE.first - (k - .5) * TERRACE.width;
     root.add(fence(z, [[x - 4, 25], [x + 4, 25]], trim, .55));
     const zz = 23, y = inland(x, zz);
-    block('scarecrow-timber', wood, x, y + 1, zz, .12, 2, .12);
-    block('scarecrow-shirt', k % 2 ? 0xbd7155 : 0x729c92, x, y + 1.35, zz, .55, .65, .3);
-    block('scarecrow-shirt', 0xbd7155, x, y + 1.55, zz, 1.5, .18, .2, -.08);
-    block('scarecrow-head', straw, x, y + 1.92, zz, .38, .38, .35);
-    round('cone', wood, x, y + 2.22, zz, .53, .32, .53);
-    round('ring', straw, x, y + 2.08, zz, .5, .5, .45, Math.PI / 2);
-    for (const dx of [-.09, .09]) block('scarecrow-eyes', 0x40362e, x + dx, y + 1.96, zz + .181, .045, .045, .02);
+    const keeper=new T.Mesh(strawKeeper(k%2?0xac492d:0x367e80),z.toon(0xffffff));
+    keeper.name='terrace-keeper';keeper.position.set(x,y,zz);root.add(keeper);
   }
   // Rammed-earth courses, granite footings, timber lattice and a thick blue-tile roof.
   const bx = -77, bz = 15, by = inland(bx, bz);
@@ -436,9 +435,7 @@ export const farm: ZoneBuilder = z => {
   const vx = -79, vz = 10, vy = inland(vx, vz);
   block('weathervane-pole', wood, vx, vy + 2, vz, .12, 4, .12);
   const rooster = new T.Group(); rooster.name = 'weathercock-fx'; rooster.position.set(vx, vy + 4.15, vz); root.add(rooster);
-  for (const [x, y, w, h, color] of [[0, 0, .65, .4, 0xc39347], [.32, .3, .25, .3, 0xc39347], [.36, .5, .22, .12, 0xb64c3c], [.53, .3, .22, .1, 0xe3b453], [-.42, .2, .35, .48, 0x6c8c79]]) {
-    const part = new T.Mesh(new T.BoxGeometry(w, h, .12), z.toon(color)); part.name = 'rooster-fx'; part.position.set(x, y, 0); rooster.add(part);
-  }
+  const bird=new T.Mesh(weathercock(),z.toon(0xffffff));bird.name='rooster-fx';rooster.add(bird);
   const stall = {x: -35, z: -8};
   for (const dx of [0, 3]) {
     const x = stall.x + dx, y = inland(x, stall.z);
@@ -459,7 +456,10 @@ export const farm: ZoneBuilder = z => {
     const sign = signpost(z, x, stall.z, 0, dx ? '种子铺' : '收购站', dx ? '5 贝壳／包' : '作物 · 鲜鱼');
     // Reuse the shared canvas sign, hanging just the board under the canopy.
     const board = sign.children[sign.children.length - 1]; sign.remove(board); board.position.set(x, y + 1.7, stall.z + .85); root.add(board);
-    for (let i = 0; i < 3; i++) block('stall-goods', dx ? straw : 0x8d9e58, x - .65 + i * .65, y + 1.08, stall.z, .45, .22, .5);
+    for(let i=0;i<3;i++){
+      const crate=new T.Mesh(marketCrate(!!dx,i),z.toon(0xffffff));crate.name='stall-goods';
+      crate.position.set(x-.65+i*.65,y+.98,stall.z);root.add(crate);
+    }
   }
   // Tools along the bed ends; no decoration changes a plot or a trading position.
   for (const p of plots) {
@@ -516,6 +516,8 @@ export const farm: ZoneBuilder = z => {
     root.add(mesh);
   }
   root.add(fence(z, [[-31, -29], [-31, -6], ], 0xe9dfc9));
+  // Keep the placement seed stable after retiring eight blocks per scarecrow and six cargo cubes.
+  for(let i=0;i<8*TERRACE.count+6;i++)z.rand();
   // Bake static instance transforms once into two coloured meshes. Keep foliage instanced
   // for kit wind, and keep the weathercock local so its existing animation still works.
   // Three canvas signs share one in-memory atlas; no texture assets are needed.
@@ -581,7 +583,10 @@ export const farm: ZoneBuilder = z => {
               const v = Math.abs(normal.y) > .6 ? vertex.z : vertex.y;
               surface.uv.push(u * .55, v * .55);
             } else {
-              surface.color.push(base.r, base.g, base.b);
+              const rgb=geometry.attributes.color;
+              if(rgb&&/^(terrace-keeper|stall-goods|rooster-fx|sign-support|waymark-frame-fx)$/.test(mesh.name))
+                surface.color.push(rgb.getX(k),rgb.getY(k),rgb.getZ(k));
+              else surface.color.push(base.r, base.g, base.b);
               if (timber || masonry) {
                 surface.uv.push(uv.getX(k), uv.getY(k));
               } else {
@@ -614,6 +619,12 @@ export const farm: ZoneBuilder = z => {
   };
   consolidate(rooster, false);
   consolidate(root, true);
+  // Repack after the individual canvases have repainted in the new language.
+  const stop = onLocale(()=>{
+    for(const [map,slot] of maps) ink.drawImage(map.image,slot*512,0,512,256);
+    atlasTexture.needsUpdate=true;
+  });
+  atlasTexture.addEventListener('dispose',()=>{stop();for(const map of maps.keys())map.dispose();});
   atlasTexture.needsUpdate = true;
   root.add(buildInteractiveWheatField(z));
   // The barn walls and roof each share one tiled material across all their courses.

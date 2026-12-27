@@ -3,6 +3,7 @@ import { beijingDay } from '../../../../life/clock';
 import { animals, label, l, read, note, stations } from './diary';
 import { colors, poolPath } from './scenes';
 import { sin } from './craft';
+import {islandActive} from './wild';
 import type { Visit } from './visit';
 export function daily(day = beijingDay()) {
   let n = 42;
@@ -167,6 +168,8 @@ export class Games {
       if (this.pins.size >= 4) h.win(remaining * 0.79 + this.pins.size * 3);
     } else if (active === 8 || active === 11) {
       const camera = active === 8;
+      if(!camera&&!islandActive(this.fish[i]))
+        this.fish[i]=[8,9,10,14,15].find(n=>!this.fish.includes(n))!;
       const a = camera
         ? h.wild.list.filter((a) => a.score > 0).sort((a, b) => b.score - a.score)[0]
         : h.wild.list[this.fish[i] - 8];
@@ -184,7 +187,7 @@ export class Games {
           's',
       );
       h.action(p, camera ? l('拍照', 'Shutter') : l('观察动作', 'Observe behaviour'), () => {
-        if (!a || !a.score || (!camera && !a.rare))
+        if (!a || !islandActive(a.n) || !a.score || (!camera && !a.rare))
           return h.tell(
             camera
               ? l('让动物出现在画面中央。', 'Centre an animal in view.')

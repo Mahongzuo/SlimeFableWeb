@@ -63,6 +63,13 @@ export class FormActor {
   private locomotion:FormLocomotion;
   private standingTurn?:StandingTurn;
   get locomotionState(){return this.locomotion.motion.state;}
+  get contact(){return this.locomotion.motion.contact;}
+  collectAtlasObjects(objects:T.Object3D[]){
+    objects.push(this.root,this.fxRoot,this.trailsRoot);
+    // During Bellfall the animated duelist replaces the normal rig in a sibling group.
+    if(this.shot?.scene.visible)objects.push(this.shot.scene);
+    if(this.elemental?.root.visible)objects.push(this.elemental.root);
+  }
   private readonly headTop?:T.Object3D;
   private shotHeadTop?:T.Object3D;
   private shotBones:{shot:T.Bone;live:T.Object3D;position:T.Vector3;rotation:T.Quaternion}[]=[];

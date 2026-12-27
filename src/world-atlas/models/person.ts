@@ -49,24 +49,23 @@ function portrait(q: Shapes, p: PersonAppearance) {
       path(blend(skin,blush,.72),[[.007,1.584,(w+.011)*f],[.003,1.599,(w+.015)*f],[.009,1.621,(w+.014)*f],[.016,1.607,(w+.01)*f]], [.001,.003,.0025,.001],5)
       // Painted lids pivot in the human vertex rig; the glint is bound to the same blink.
       q.style(1, 0, 0.6);
-      const pupil = 0.036 * f;
-      path(blend(blush,skin,.35),[[.103,1.617,.021*f],[.105,1.609,.034*f],[.097,1.613,.051*f]],[.001,.0018,.0007],5)
-      
-      ball(0xfff9eb, 0.101, 1.62, pupil, 0.006, 0.01, 0.018, 12, 7);
-      ball(blend(dye, 0x4c3023, 0.32), 0.107, 1.62, pupil, 0.0035, 0.009, 0.008, 9, 5);
-      ball(0x191626, 0.11, 1.619, pupil, 0.002, 0.0065, 0.005, 7, 4);
-      ball(0xfffdeb, 0.112, 1.623, pupil - 0.002, 0.0015, 0.0023, 0.0023, 6, 4);
-      path(
-        brow,
-        [
-          [0.108, 1.618, 0.019 * f],
-          [0.107, 1.629, 0.034 * f],
-          [0.102, 1.627, 0.05 * f],
-          [0.096, 1.624, 0.055 * f],
-        ],
-        [0.001, 0.0024, 0.002, 0.0005],
-        5,
-      );
+      // Fit the eyes to the tangent of each cheek. A shallow iris and
+      // a shared catchlight direction keep the gaze readable in profile.
+      const pupil = 0.038;
+      const depth = 0.003 + 0.104 * Math.sqrt(1 - (pupil / w) ** 2);
+      q.g.at(depth, 1.62, pupil * f, -f * Math.atan(pupil / w), () => {
+        ball(blend(0xf4e6d5, skin, 0.31), 0, 0, 0, 0.0036, 0.0098, 0.018, 12, 7);
+        ball(blend(dye, 0x392431, 0.8), 0.003, 0, -0.001 * f, 0.0024, 0.0102, 0.0098, 12, 6);
+        ball(0x201b29, 0.005, 0.0007, -0.001 * f, 0.0016, 0.0073, 0.0066, 9, 5);
+        ball(blend(0xfff9e9, skin, 0.18), 0.0064, 0.0037, -0.003, 0.0013, 0.0023, 0.0023, 6, 4);
+        path(blend(brow, black, 0.55), [
+          [0.001, -0.001, -0.018 * f],
+          [0.003, 0.008, -0.009 * f],
+          [0.003, 0.01, 0.002 * f],
+          [0.002, 0.007, 0.013 * f],
+          [0, 0.002, 0.019 * f],
+        ], [0.001, 0.002, 0.0024, 0.002, 0.0008], 5);
+      });
       q.style(1);
       path(
         brow,
@@ -87,10 +86,10 @@ function portrait(q: Shapes, p: PersonAppearance) {
     [
       [0.101, 1.624, 0],
       [0.112, 1.602, 0],
-      [0.118 + (face % 3) * 0.002, 1.591, 0],
-      [0.11, 1.585, 0],
+      [0.114 + (face % 3) * 0.0015, 1.591, 0],
+      [0.104, 1.585, 0],
     ],
-    [0.006, 0.008, 0.011, 0.009],
+    [0.005, 0.007, 0.009, 0.007],
     near ? 9 : 5,
   );
   path(
@@ -112,15 +111,16 @@ function portrait(q: Shapes, p: PersonAppearance) {
   const count = near ? 20 : 10;
   q.use(dye);
   q.g.loft(
-    [0, 0.27, 0.6, 0.86, 0.994].map((t) =>
+    [-0.06, 0, 0.09, 0.27, 0.6, 0.86, 0.994].map((t) =>
       Array.from({ length: count }, (_, j) => {
         const a = (j * tau) / count;
         const edge = 1.66 - 0.51 * Math.cos(a) + 0.09 * Math.sin(a * 3 + v);
-        const b = edge * (1 - t);
+        const b = edge * (1 - Math.max(0, t));
+        const taper = t < 0 ? 0.64 : t === 0 ? 0.86 : 1;
         return [
-          -0.009 + (0.134 + vol) * Math.cos(a) * Math.sin(b),
-          1.624 + (0.148 + vol) * Math.cos(b),
-          (w + 0.018 + vol) * Math.sin(a) * Math.sin(b),
+          -0.009 + taper * (0.126 + vol) * Math.cos(a) * Math.sin(b),
+          1.624 + taper * (0.148 + vol) * Math.cos(b),
+          taper * (w + 0.013 + vol) * Math.sin(a) * Math.sin(b),
         ];
       }),
     ),
@@ -297,7 +297,26 @@ function portrait(q: Shapes, p: PersonAppearance) {
   }
 }
 
-function silhouette(g: any, p: PersonAppearance) {
+// Both sides of a bend share a ring and its normals. No interior caps at the
+// elbow or knee. Keep the original bone IDs for the CPU-posed musicians.
+function limb(q: Shapes, bone: number, color: number, rings: number[][], sides: number) {
+  const g = q.g, start = g.count, pivot = bone < 6 ? 1.12 : 0.5;
+  q.form(color, rings, sides);
+  for (let j = start; j < g.count; j++) g.bone[j] = bone + Number(g.pos[3*j+1] < pivot - 1e-5);
+}
+
+function compactCamera(q: Shapes) {
+  // Channel 9 is visible only for ACT.photo. The lens faces +X.
+  q.style(0, metal, 0.9);
+  q.box(0x242835, 0.313, 1.494, 0, 0.066, 0.108, 0.17, q.lod ? 0 : 0.013);
+  if (q.lod >= 2) return;
+  q.box(0x566876, 0.314, 1.552, -0.012, 0.051, 0.018, 0.092);
+  q.box(0x799dba, 0.279, 1.496, 0, 0.006, 0.075, 0.118);
+  q.line(0x141b29, [[0.34,1.494,0],[0.374,1.494,0],[0.389,1.494,0]], [0.045,0.043,0.038], 12);
+  q.oval(0x48648b, 0.388, 1.494, 0, 0.006, 0.029, 0.029, 10, 5);
+}
+
+function silhouette(g: any, p: PersonAppearance, street: boolean) {
   const q = new Shapes(g, 3);
   const [jacket, trousers] = p.colors;
   q.form(
@@ -316,47 +335,25 @@ function silhouette(g: any, p: PersonAppearance) {
     const arm = side < 0 ? 2 : 4,
       leg = arm + 4;
     q.style(arm);
-    q.form(
-      jacket,
-      [
-        [1.071, 0.053, 0.05, 0, 0.238 * side],
-        [1.416, 0.073, 0.069, 0, 0.196 * side],
-      ],
-      4,
-    );
-    q.style(arm + 1);
-    q.form(
-      p.skin,
-      [
-        [0.734, 0.034, 0.029, 0.023, 0.24 * side],
-        [1.111, 0.054, 0.049, 0, 0.233 * side],
-      ],
-      4,
-    );
+    limb(q, arm, jacket, [
+      [0.747, 0.038, 0.03, 0.03, 0.235 * side],
+      [1.12, 0.057, 0.054, 0, 0.235 * side],
+      [1.422, 0.075, 0.075, 0, 0.19 * side],
+    ], 5);
     q.style(leg);
-    q.form(
-      trousers,
-      [
-        [0.46, 0.065, 0.064, 0, 0.086 * side],
-        [0.951, 0.104, 0.098, 0, 0.09 * side],
-      ],
-      4,
-    );
+    limb(q, leg, trousers, [
+      [0.036, 0.072, 0.055, 0, 0.096 * side],
+      [0.50, 0.068, 0.069, 0, 0.094 * side],
+      [0.932, 0.104, 0.098, 0, 0.09 * side],
+    ], 5);
     q.style(leg + 1);
-    q.form(
-      trousers,
-      [
-        [0.036, 0.072, 0.055, 0, 0.096 * side],
-        [0.523, 0.068, 0.069, 0, 0.085 * side],
-      ],
-      4,
-    );
     q.oval(black, 0.043, 0.067, 0.092 * side, 0.139, 0.065, 0.065, 4, 3);
   }
+  if (street) compactCamera(q);
   return g.build({ bones: true });
 }
 export function human(g: any, p: PersonAppearance, lod: number, street = false) {
-  if (lod === 3) return silhouette(g, p);
+  if (lod === 3) return silhouette(g, p, street);
   const q = new Shapes(g, lod),
     near = lod === 0,
     small = lod >= 2,
@@ -387,7 +384,8 @@ export function human(g: any, p: PersonAppearance, lod: number, street = false) 
   const form = q.form.bind(q),
     line = q.line.bind(q),
     oval = q.oval.bind(q);
-  q.style(0, cloth);
+  // The hem and its border share the same drape as a skirt.
+  q.style(flared ? 10 : 0, cloth);
   form(
     coat,
     far
@@ -427,8 +425,8 @@ export function human(g: any, p: PersonAppearance, lod: number, street = false) 
       n,
       0.011 * (cuff + 1),
     );
+    q.style(0, cloth);
     if (jacket || top >= 43) {
-      q.style(0, cloth);
       line(
         inner,
         [
@@ -489,6 +487,7 @@ export function human(g: any, p: PersonAppearance, lod: number, street = false) 
       n,
     );
     if (near && (jacket || top % 3 === 1 || top >= 43)) {
+      q.style(flared ? 10 : 0, cloth);
       line(
         shade,
         [
@@ -498,6 +497,7 @@ export function human(g: any, p: PersonAppearance, lod: number, street = false) 
         ],
         0.005,
       );
+      q.style(0, cloth);
       for (let i = 0; i < 4; i++)
         oval(trim, (0.127 + Math.abs(2 - i) * 0.008) * b, 1.203 - i * 0.064, 0.009, 0.006, 0.008, 0.008, 6, 4);
     }
@@ -529,7 +529,8 @@ export function human(g: any, p: PersonAppearance, lod: number, street = false) 
       [
         [y, flair * 0.82, flair],
         [y + 0.033, flair * 0.815, flair],
-        [0.88, 0.147 * b, hip + 0.028],
+        ...(y < 0.47 ? [[0.53, 0.17 * b, hip + 0.061]] : []),
+        [0.88, 0.152 * b, hip + 0.035],
         [1.033, 0.093 * b, mid + 0.006],
       ],
       near ? 36 : n,
@@ -556,45 +557,31 @@ export function human(g: any, p: PersonAppearance, lod: number, street = false) 
     const calf = exposed ? 0.046 : loose;
     const boot = shoe >= 12,
       shoeC = shoe < 4 ? inner : shoe < 8 ? trim : shoe < 12 ? black : blend(denim, black, 0.58);
-    q.style(leg + 1, exposed ? 0 : cloth);
-    form(
-      exposed ? skin : pant,
-      far
-        ? [
-            [0.067, 0.054, 0.055, 0, z],
-            [0.52, 0.066, 0.063, 0, z],
-          ]
-        : [
-            [0.097, calf * 0.85, calf * 0.84, 0, z],
-            [0.142, calf + 0.006, calf + 0.006, 0, z],
-            [0.162, calf, calf, 0, z],
-            [0.33, calf + 0.019, calf + 0.014, -0.011, z],
-            [0.438, calf + 0.013, calf + 0.01, -0.005, z],
-            [0.525, calf + 0.003, calf, 0.007, z],
-          ],
-      k,
-    );
+    const shortsEdge = 0.55 + 0.038 * (bottom - 20);
     q.style(leg, exposed ? 0 : cloth);
-    form(
-      exposed ? skin : pant,
-      [
-        [0.468, calf + 0.009, calf + 0.004, 0.005, z],
-        [0.568, calf + 0.015, calf + 0.014, 0.004, z],
-        [0.756, 0.094 * b, 0.089 * b, 0, z],
-        [0.943, 0.092 * b, 0.078 * b, 0, z],
-      ],
-      k,
-    );
+    limb(q, leg, exposed ? skin : pant, [
+      [0.087, calf * 0.85, calf * 0.84, 0, z],
+      [0.154, calf, calf, 0, z],
+      [0.33, calf + 0.019, calf + 0.014, -0.011, z],
+      [0.419, calf + 0.009, calf + 0.006, -0.005, z],
+      ...(!small ? [[0.46, calf + 0.006, calf + 0.003, 0, z]] : []),
+      [0.50, calf + 0.009, calf + 0.005, 0.004, z],
+      ...(!small ? [[0.54, calf + 0.009, calf + 0.008, 0.004, z]] : []),
+      [0.575, calf + 0.015, calf + 0.014, 0.004, z],
+      ...(short ? [[shortsEdge + 0.085, 0.074, 0.068, 0, z]] : [
+        [0.754, 0.088 * b, 0.082 * b, 0, z],
+        [0.889, 0.091 * b, 0.078 * b, 0, z * 0.91],
+        [0.94, 0.063 * b, 0.059 * b, 0, z * 0.81],
+      ]),
+    ], k);
     if (short) {
       q.style(leg, cloth);
-      form(
-        pant,
-        [
-          [0.55 + 0.038 * (bottom - 20), 0.108, 0.097, 0, z],
-          [0.889, 0.095 * b, 0.085 * b, 0, z],
-        ],
-        k,
-      );
+      form(pant, [
+        [shortsEdge, 0.101, 0.091, 0, z],
+        [0.78, 0.103 * b, 0.082 * b, 0, z],
+        [0.889, 0.099 * b, 0.082 * b, 0, z * 0.91],
+        [0.949, 0.069 * b, 0.06 * b, 0, z * 0.81],
+      ], k);
     }
     q.style(leg + 1);
     form(
@@ -629,82 +616,58 @@ export function human(g: any, p: PersonAppearance, lod: number, street = false) 
             4,
           );
     }
-    const az = (sw + 0.034) * s,
-      ez = (sw + 0.052) * s;
-    q.style(arm + 1, tee || rolled ? 0 : cloth);
-    form(
-      tee || rolled ? skin : coat,
-      [
-        [0.819, 0.033, 0.029, 0.028, ez],
-        [0.881, 0.038, 0.034, 0.022, ez],
-        [1.004, 0.054, 0.051, 0.009, ez],
-        [1.071, 0.056, 0.052, 0, ez],
-        [1.146, 0.045, 0.043, 0, ez],
-      ],
-      k,
-    );
-    if (!small && !tee && !rolled)
-      form(
-        shade,
-        [
-          [0.827, 0.044, 0.042, 0.03, ez],
-          [0.87, 0.049, 0.043, 0.027, ez],
-        ],
-        k,
-      );
+    const az = (sw + 0.025) * s, ez = 0.235 * s;
+    const bare = tee || rolled;
+    const low = tee ? 1.207 + cuff * 0.021 : 1.192;
+    const cap = [
+      [1.317, 0.075, 0.073, 0, az],
+      [1.381, 0.08, 0.078, 0, az * 0.94],
+      [1.416, 0.068, 0.066, 0, az * 0.907],
+      [1.44, 0.039, 0.046, 0, az * 0.87],
+      [1.449, 0.009, 0.012, 0, az * 0.85],
+    ];
+    const ease = bare ? 0 : 0.012;
+    q.style(arm, bare ? 0 : cloth);
+    limb(q, arm, bare ? skin : coat, [
+      [0.815, 0.033 + ease, 0.029 + ease, 0.028, ez],
+      [0.886, 0.037 + ease, 0.035 + ease, 0.021, ez],
+      [1.012, 0.052 + ease, 0.048 + ease, 0.007, ez],
+      [1.057, 0.052 + ease, 0.048 + ease, 0, ez],
+      ...(!small ? [[1.091, 0.049 + ease, 0.047 + ease, -0.001, ez]] : []),
+      [1.12, 0.048 + ease, 0.046 + ease, -0.002, ez],
+      ...(!small ? [[1.149, 0.049 + ease, 0.047 + ease, -0.001, ez]] : []),
+      [1.183, 0.053 + ease, 0.05 + ease, 0, ez * 0.6 + az * 0.4],
+      ...(bare ? [[low + 0.045, 0.05, 0.048, 0, az]] : cap),
+    ], k);
+    if (bare) {
+      q.style(arm, cloth);
+      form(coat, [[low, 0.068, 0.067, 0, az], ...cap], k);
+      if (!small) form(cuff % 2 ? trim : shade, [
+        [low - 0.009, 0.071, 0.07, 0, az],
+        [low + 0.019, 0.072, 0.071, 0, az],
+      ], k);
+    } else if (!small) {
+      q.style(arm + 1, cloth);
+      form(shade, [
+        [0.82, 0.049, 0.046, 0.028, ez],
+        [0.858, 0.051, 0.049, 0.025, ez],
+      ], k);
+    }
     q.style(arm + 1);
-    oval(skin, 0.037, 0.79, ez, 0.041, 0.068, 0.026, small ? 4 : 9, small ? 3 : 5);
+    oval(skin, 0.037, 0.79, ez, 0.041, 0.066, 0.028, small ? 5 : 9, small ? 4 : 6);
     if (near) {
-      oval(skin, 0.078, 0.793, ez - s * 0.018, 0.019, 0.044, 0.015, 6, 4);
+      oval(skin, 0.072, 0.79, ez - s * 0.018, 0.017, 0.04, 0.016, 7, 5);
       for (let j = 0; j < 4; j++)
-        oval(skin, 0.009 + 0.019 * j, 0.743 - 0.009 * Math.sin(j), ez, 0.011, 0.032, 0.014, 6, 4);
+        oval(skin, 0.011 + 0.017 * j, 0.747 - 0.009 * Math.sin(j), ez - s * 0.009, 0.011, 0.03, 0.015, 6, 4);
     }
-    if (tee) {
-      q.style(arm);
-      form(
-        skin,
-        [
-          [1.085, 0.05, 0.046, 0, ez],
-          [1.337, 0.057, 0.057, 0, az],
-        ],
-        k,
-      );
-    }
-    q.style(arm, cloth);
-    const low = tee ? 1.203 + cuff * 0.023 : rolled ? 1.06 : 1.086;
-    form(
-      coat,
-      [
-        [low, 0.066, 0.066, 0, tee ? az : ez],
-        [1.317, 0.075, 0.073, 0, az],
-        [1.382, 0.078, 0.074, 0, az * 0.92],
-        [1.414, 0.064, 0.056, 0, az * 0.867],
-        [1.433, 0.038, 0.047, 0, az * 0.79],
-        [1.442, 0.008, 0.011, 0, az * 0.71],
-      ],
-      k,
-    );
-    if (!small && (tee || rolled))
-      form(
-        cuff % 2 ? trim : shade,
-        [
-          [low - 0.01, 0.069, 0.068, 0, tee ? az : ez],
-          [low + 0.022, 0.069, 0.069, 0, tee ? az : ez],
-        ],
-        k,
-      );
   }
-  if (near && street) {
-    q.style(5, metal, 0.9);
-    q.box(0x243139, 0.078, 0.761, 0.226, 0.016, 0.131, 0.074, 0.006);
-    q.box(0x85c9df, 0.087, 0.761, 0.226, 0.005, 0.113, 0.063);
-  }
+  if (street) compactCamera(q);
   if (small) {
     q.style(1);
     oval(skin, 0, 1.612, 0, 0.107, 0.154, 0.106, n, far ? 3 : 5);
     oval(p.dye, -0.021, 1.705, 0, 0.127, 0.101, 0.119, n, far ? 3 : 5);
   } else portrait(q, p);
-  q.style(0, cloth, 0.8);
+  q.style(0, cloth, street && a === 19 ? 1 : 0.8);
   if ([4, 6, 8, 13, 17, 20, 31].includes(a)) {
     oval(trim, -0.163 * b, 1.181, 0, 0.103, 0.165 + 0.018 * (a % 4), 0.155, n, near ? 8 : 5);
     if (!small)
@@ -747,11 +710,6 @@ export function human(g: any, p: PersonAppearance, lod: number, street = false) 
       [0.04, 0.039, 0.026],
     );
   }
-  const geometry = g.build({ bones: true });
-  const pos = geometry.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const y = pos.getY(i);
-    pos.setY(i, y + Math.min(0.92, y) * (p.leg - 1));
-  }
-  return geometry;
+  // Keep all models in the same bind space. Leg length is applied after posing.
+  return g.build({ bones: true });
 }

@@ -114,7 +114,12 @@ body.ui-immersive .immersive-peek:focus-visible{opacity:.94}
 .prompt{position:absolute;z-index:14;transform:translate(-50%,-100%);display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;white-space:nowrap;animation:pop .18s ease both}
 .prompt .key{width:30px;height:30px;font-size:14px;background:var(--sun)}
 .prompt.prompt-cropped:after{display:none}
+#game-ui .prompt{width:max-content;max-width:calc(100vw - 16px);white-space:normal;overflow-wrap:anywhere}
+#game-ui .prompt:after{left:var(--tip,50%)}
+#game-ui .prompt .key{flex:none}
 .prompt.prompt-overhead{z-index:29}
+#game-ui .prompt.prompt-below:after{top:-7px;bottom:auto;transform:translateX(-50%) rotate(225deg)}
+body:has(.guide-modal) :is(.ad-coach,.form-controls,.slime-hud,.history-map-hud,.orchard-stick){display:none!important}
 @media(max-height:660px) and (max-width:1000px){
   #game-ui:has(.prompt-overhead:not(.hidden)) .day-pill small{display:none}
 }
@@ -525,6 +530,17 @@ body:has(#life-ui .dex:not(.hidden)):not(.home-angling) .slime-hud {visibility:h
 .home-weather select{pointer-events:auto;font:700 12px var(--sans);color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:5px 10px}
 .pause .home-weather{display:flex;align-items:center;gap:8px;margin:3px 0 8px}
 .pause.card{max-height:92dvh;overflow-y:auto}
+.overlay:has(>.sky-settings){padding:12px;grid-template-columns:minmax(0,1fr)}
+.pause.sky-settings{width:min(430px,100%);padding-inline:clamp(16px,5vw,28px)}
+.sky-settings .sky-zone{border-block:1px dashed var(--ink-3);padding:12px 0;text-align:left}
+.sky-zone small,.sky-settings [data-clock-mode]{color:var(--ink-2);font-size:13px}
+.pause.sky-settings .home-weather{margin:0;min-width:0;font-weight:700}
+.sky-settings .home-weather select{min-height:36px;font-size:14px}
+.sky-settings .home-weather select:first-of-type{margin-left:auto}
+.sky-settings .sky-zone .home-weather{display:grid;gap:6px;margin-bottom:6px}
+.sky-settings .sky-zone select{width:100%;min-width:0}
+.sky-settings h2{font-size:clamp(22px,6vw,30px);padding-inline:20px}
+.sky-settings p{margin-bottom:14px;font-variant-numeric:tabular-nums}
 
 /* ---- Home Long-Term Systems: Voxel-Craft, Museum, Ranch, Market & Stardew Fishing ---- */
 #build-ui .vx-bar{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
@@ -628,10 +644,49 @@ body:has(#life-ui .dex:not(.hidden)):not(.home-angling) .slime-hud {visibility:h
 .sailing-voyage .slime-hud,.sailing-voyage .hud-day{display:none}
 .sailing-voyage .voyage-controls{bottom:max(16px,env(safe-area-inset-bottom))}
 
-body.home-angling #game-ui .hud,body.home-angling .slime-hud,body.home-angling .voyage-controls { visibility:hidden }
+body.home-angling #game-ui .hud,body.home-angling .slime-hud,body.home-angling .voyage-controls,
+body.home-angling .ad-coach[data-mode=tiny],body.home-angling #life-ui .coins { visibility:hidden }
 #harbor-angling button { background:#fff9e9;border:1.5px solid #5e5845;color:#322f24;border-radius:1em;padding:.38em .8em;margin:.15em;touch-action:none }
 #harbor-angling [data-act=pull] {background:#bbded1;font-weight:bold}
-#harbor-angling progress {accent-color:#36857e}
+#harbor-angling.float-controls {
+  width:max-content!important; max-width:96vw; padding:4px 6px!important;
+  background:rgba(251,246,226,.93)!important; border-width:1px!important;
+  border-radius:21px!important; box-shadow:0 3px 12px #16333430!important;
+}
+#harbor-angling.float-controls > div:first-child,
+#harbor-angling.float-controls:not(.tricks-open) [data-note] {display:none!important}
+#harbor-angling.float-controls [data-buttons] {margin-top:0!important;gap:3px!important}
+#harbor-angling.float-controls button {min-height:33px;margin:0;padding:4px 9px}
+#harbor-angling.float-controls [data-act=pull] {min-width:74px}
+#harbor-angling-bar {
+  position:fixed;left:0;top:0;z-index:36;pointer-events:none;user-select:none;
+  will-change:transform;--cue:#8ef3c8;--ink:#123e39;--catch:0%;
+}
+#harbor-angling-bar [data-reel-cue] {
+  display:flex;align-items:center;justify-content:flex-start;gap:7px;
+  padding:4px 12px 4px 4px;border:1px solid #fff5cdcc;border-radius:30px;
+  background:var(--ink);box-shadow:0 2px 8px #152d3859;color:#fff9e4;
+  white-space:nowrap;font-size:15px;line-height:1.2;letter-spacing:.04em
+}
+#harbor-angling-bar [data-ring] {
+  display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+  background:conic-gradient(var(--cue) var(--catch),#fff3 var(--catch));
+}
+#harbor-angling-bar [data-ring] b {
+  display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
+  background:var(--ink);font:700 14px system-ui;color:var(--cue);
+}
+#harbor-angling-bar[data-cue=hook] {--ink:#a13220;--cue:#ffeca2}
+#harbor-angling-bar[data-cue=release] {--ink:#7b3a1d;--cue:#ffda80}
+#harbor-angling-bar [data-chase],#harbor-angling-bar [data-vleap],
+#harbor-angling-bar[data-cue=chase] [data-reel-cue] {display:none}
+#harbor-angling-bar[data-cue=chase] [data-chase] {
+  display:flex;gap:4px;height:min(200px,30dvh);filter:drop-shadow(0 2px 4px #142e3f66)
+}
+#harbor-angling-bar[data-cue=chase] [data-vleap]:not([hidden]) {
+  display:block;position:absolute;bottom:104%;left:50%;transform:translateX(-50%);
+  background:#ffe097;color:#333;padding:4px 8px;border-radius:14px;white-space:nowrap
+}
 @media(max-width:550px){#harbor-angling button{min-height:36px}}
 
 body.home-angling #life-ui .dex-overlay {background:transparent;backdrop-filter:none;pointer-events:none;align-items:start;padding-top:6dvh}

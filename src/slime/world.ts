@@ -27,7 +27,8 @@ export interface GroundSurface extends SurfaceFootprint {height:number;slope?:[n
 /** Open water the body floats on: XZ rectangle, surface height, and how deep the jelly sits in it. */
 export interface FluidVolume extends SurfaceFootprint {level:number;sink?:number;circle?:boolean}
 export interface WorldDefinition {snow?:SnowField;magicFloor?:MagicFloor;indexBoxes?:boolean;boxes:Box[];surfaces:GroundSurface[];triangles?:number[];height?:HeightFieldData;heights?:HeightFieldData[];water?:WaterPatch[];fluids?:FluidVolume[];bounds?:{min:Vec;max:Vec}}
-export interface CollisionWorld {ladders?:Ladder[];refreshBoxes:()=>void;definition:WorldDefinition;boxes:Box[];terrain:(x:number,z:number)=>number|null;support:(x:number,z:number,footY?:number,ignoreFluid?:boolean,bare?:boolean)=>number|null;projectPoint:(p:Vec,r:number,ignoreFluid?:boolean)=>void;moveCapsule:(p:Vec,d:Vec,r?:number,height?:number)=>{position:Vec;squeezed:boolean};cast:(a:Vec,b:Vec,r?:number,camera?:boolean)=>{point:Vec;t:number}|null;fluid:(x:number,z:number)=>number|null;
+interface CapsuleMove {position:Vec;squeezed:boolean;maxRise?:number}
+export interface CollisionWorld {ladders?:Ladder[];refreshBoxes:()=>void;definition:WorldDefinition;boxes:Box[];terrain:(x:number,z:number)=>number|null;support:(x:number,z:number,footY?:number,ignoreFluid?:boolean,bare?:boolean)=>number|null;projectPoint:(p:Vec,r:number,ignoreFluid?:boolean)=>void;moveCapsule:(p:Vec,d:Vec,r?:number,height?:number)=>CapsuleMove;cast:(a:Vec,b:Vec,r?:number,camera?:boolean)=>{point:Vec;t:number}|null;fluid:(x:number,z:number)=>number|null;
  /** First climbable wall from p along a horizontal direction: contact point at p's height, outward normal (XZ), wall top. */
  wall:(p:Vec,dir:[number,number],reach:number)=>WallHit|null}
 export interface WallHit {point:Vec;normal:Vec;top:number;distance:number}
@@ -145,7 +146,7 @@ function projectPoint(p:Vec,r:number,ignoreFluid=false){
 }
 /** Grazing a corner: when only the side of the footprint is blocked, nudge across the move axis so the body slides round it. */
 function deflect(out:Vec,x:number,z:number,r:number,axis:0|2,amount:number){if(!hf||column(x,z)>out[1]+STEP)return;let bx=0,bz=0;for(const [dx,dz] of DIRS)if(column(x+dx*r,z+dz*r)>out[1]+STEP){bx-=dx;bz-=dz}const side=axis===0?bz:bx,along=axis===0?bx:bz;if(Math.abs(side)<.5||Math.abs(along)>Math.abs(side)*1.6)return;const k=axis===0?2:0,t=Math.sign(side)*amount*.8,q=out[k]+t;if(!(k===2?wall(out[0],q,out[1],r):wall(q,out[2],out[1],r)))out[k]=q;}
-function moveCapsule(p:Vec,delta:Vec,r=.27,height=.56):{position:Vec;squeezed:boolean}{
+function moveCapsule(p:Vec,delta:Vec,r=.27,height=.56):CapsuleMove{
  const out:Vec=[...p];const steps=Math.max(1,Math.ceil(Math.hypot(delta[0],delta[2])/.10));let squeezed=false;
  for(let s=0;s<steps;s++) {
   if(hf){const sx=delta[0]/steps,sz=delta[2]/steps,nx=out[0]+sx;if(!wall(nx,out[2],out[1],r))out[0]=nx;else{squeezed=true;deflect(out,nx,out[2],r,0,Math.abs(sx))}const nz=out[2]+sz;if(!wall(out[0],nz,out[1],r))out[2]=nz;else{squeezed=true;deflect(out,out[0],nz,r,2,Math.abs(sz))}}
@@ -171,6 +172,21 @@ function moveCapsule(p:Vec,delta:Vec,r=.27,height=.56):{position:Vec;squeezed:bo
    if(c.hasYaw){out[0]+=pushX*c.cos+pushZ*c.sin;out[2]+=-pushX*c.sin+pushZ*c.cos;}
    else{out[0]+=pushX;out[2]+=pushZ;}
   }
+ }
+ // The controller integrates Y after sliding. Stop at the lowest solid
+ // underside touching the final footprint, including the edge of a slope.
+ if(delta[1]>0){
+  const top=out[1]+height;
+  let gap=Infinity;
+  for(const c of r<=.9?near(out[0],out[2]):cachedBoxes){
+   const b=c.b;
+   if(!b.ceiling||b.min[1]<top||b.min[1]>top+delta[1]+.015||b.min[1]-top>=gap)continue;
+   const dx=out[0]-c.cx,dz=out[2]-c.cz;
+   const x=Math.max(0,Math.abs(dx*c.cos-dz*c.sin)-(b.max[0]-b.min[0])*.5);
+   const z=Math.max(0,Math.abs(dx*c.sin+dz*c.cos)-(b.max[2]-b.min[2])*.5);
+   if(x*x+z*z<r*r)gap=b.min[1]-top;
+  }
+  if(gap<Infinity)return {position:out,squeezed,maxRise:Math.max(0,gap-.015)};
  }
  return {position:out,squeezed};
 }

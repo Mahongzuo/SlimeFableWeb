@@ -5,7 +5,7 @@ import type {WorldDefinition} from '../slime/world';
 import type {Vec} from '../slime/types';
 import {arenaLayout,type Arena,type ArenaEncounter,type RpgDayConfig} from '../templates/january-rpg';
 import {alongStroke,fitSpan} from '../templates/january-layout';
-import {buildWinterRink} from './jan01-rpg';
+import type {buildWinterRink} from './jan01-rpg';
 
 export function arenaLook(arena: Arena, config?: RpgDayConfig): StageLook {
   if(config?.day==='0101')return {skyTop:'#47678e',skyHorizon:'#a4b9c8',sun:'#fff4db',sunIntensity:1.85,hemiSky:'#d5eaf4',hemiGround:'#657c94',ink:'#25384d',wash:'#d4dae0',fog:[29,63]};
@@ -76,7 +76,7 @@ function paintedSurface(arena: Arena, config?: RpgDayConfig) {
   const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; return map;
 }
 
-export function buildArena(stage: Stage, arena: Arena, config?: RpgDayConfig) {
+export function buildArena(stage: Stage, arena: Arena, config?: RpgDayConfig, rink?:typeof buildWinterRink) {
   const visual = config?.visual ?? arena;
   const winter=config?.day==='0101';
   const root = new T.Group(); root.name = 'january-arena'; stage.scene.add(root);
@@ -196,7 +196,7 @@ export function buildArena(stage: Stage, arena: Arena, config?: RpgDayConfig) {
   scenery.castShadow = true; scenery.receiveShadow = true; root.add(scenery);
   const rival = new T.Group(); root.add(rival);
   rival.visible=!winter;
-  const winterRink=winter?buildWinterRink(stage,root,surface):null;
+  const winterRink=winter&&rink?rink(stage,root,surface):null;
   const coat = config?.coat ?? (arena === 'stage' ? '#ce9d4e' : arena === 'ice' ? '#bf574d' : '#705d8b');
   mesh(ball, coat, 0, 0.85, 0, 0.62, 0.76, 0.45, rival);
   mesh(ball, arena === 'stage' ? '#e9c59b' : '#edf0cf', 0, 1.66, 0, 0.42, 0.39, 0.4, rival);

@@ -174,6 +174,55 @@ test('pedestrians steer around external fixed actors and player without clipping
   assert.ok(pose.x > 13, `expected walker to walk past player, ended at x=${pose.x.toFixed(2)}`);
 });
 
+test('walkers bypass a short obstruction, reverse at a sealed wall and climb consecutive steps', () => {
+  for (const mode of ['bypass','wall','stairs']) {
+    const {world,ctx}=makeWorld([],new Map(),(x,z)=>{
+      if(mode==='stairs')return 3+Math.min(7,Math.max(0,Math.floor((x-6)/.48)))*.16;
+      return x>=6 && x<=8 && (mode==='wall'||Math.abs(z)<.82) ? 5 : 3;
+    });
+    const m:Walker={type:0,name:'p:man',ctx,path:linePath(0,0,25,0),speed:1.2,s0:3,lane:0,yOff:0,perM:4,act:1,scale:1,seed:.4};
+    world.life.movers.push(m);
+    const nav=new AtlasPedestrians(world), p=Object.create(null);
+    let max=0, changes=0;
+    for(let tick=0;tick<180;tick++){
+      const {x,z,act}=p;
+      nav.step(tick/20);
+      nav.sample(m,tick/20,p);
+      assert.ok(!p.hidden);
+      if(tick){
+        assert.ok(Math.hypot(p.x-x,p.z-z)<.125);
+        if(act!==p.act)changes++;
+      }
+      if(mode!=='stairs')assert.ok(p.y<4);
+      max=Math.max(max,p.x);
+    }
+    assert.ok(changes<=2,mode+' changes '+changes);
+    if(mode==='wall')assert.ok(max>5.8 && max<6 && p.x<2);
+    else assert.ok(p.x>10,mode+' stopped at '+p.x);
+    if(mode==='stairs')assert.ok(p.y>4);
+  }
+});
+
+
+test('a thin raised edge cannot send a walker sideways in a loop', () => {
+  for(const fps of [20,60]){
+    const {world,ctx}=makeWorld([],new Map(),(x,z)=>x>=5 && x<5.13 && Math.abs(z)<1 ? 4 : 3);
+    const m:Walker={type:0,name:'p:woman',ctx,path:linePath(0,0,20,0),speed:1.25,s0:3.5,lane:0,yOff:0,perM:4,act:1,scale:1,seed:.25};
+    world.life.movers.push(m);
+    const nav=new AtlasPedestrians(world), p=Object.create(null);
+    let lateralTravel=0;
+    for(let i=0;i<=fps*6;i++){
+      const z=p.z;
+      nav.step(i/fps);
+      nav.sample(m,i/fps,p);
+      if(i)lateralTravel+=Math.abs(z-p.z);
+      assert.ok(p.x<5 || p.x>=5.13 || Math.abs(p.z)>=1);
+    }
+    assert.ok(p.x>9 && lateralTravel<2.6,JSON.stringify({fps,x:p.x,lateralTravel}));
+  }
+});
+
+
 test('same-lane vehicles with different speeds follow safely without rear-ending', () => {
   const road = linePath(0, 0, 300, 0, 3, false);
   const { world, ctx } = makeWorld([]);

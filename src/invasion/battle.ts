@@ -24,24 +24,25 @@ export class Balance {
  value=0;
  exposed=0;
  protectedFor=0;
+ constructor(public exposedDuration=1.2,public protectedDuration=8){}
  add(amount:number){
    if(!this.exposed&&!this.protectedFor)this.value=Math.min(100,this.value+amount);
  }
  advance(dt:number,protectedCast:boolean){
    if(this.exposed>0){
      this.exposed=Math.max(0,this.exposed-dt);
-     if(!this.exposed)this.protectedFor=8;
+     if(!this.exposed)this.protectedFor=this.protectedDuration;
    }else if(this.protectedFor>0)this.protectedFor=Math.max(0,this.protectedFor-dt);
-   else if(!protectedCast&&this.value>=100){this.value=0;this.exposed=1.2;}
+   else if(!protectedCast&&this.value>=100){this.value=0;this.exposed=this.exposedDuration;}
    return this.exposed>0;
  }
 }
 export class Unit{
- balance=new Balance();
+ balance=new Balance(2.5,5);
  private lift=0;
  private lean=0;
  actor:CreatureActor;
- t:CombatTarget;
+ t:CombatTarget&{exposed?:boolean};
  age=0;
  cd=1.4;
  step=0;
@@ -49,6 +50,9 @@ export class Unit{
  lastHits=0;
  recoil=0;
  shield=0;
+ shieldHp=0;
+ maxShieldHp=0;
+ private veilBlinked=false;
  private lastHp=0;
  death=false;
  lod='';
@@ -67,7 +71,7 @@ export class Unit{
  get major(){return this.pet||this.id===this.a.boss}
  join(){
    this.t.visualRadius=this.radius;
-   this.balance=new Balance();this.lean=this.lift=0;
+   this.balance=new Balance(2.5,5);this.lean=this.lift=0;this.shieldHp=0;this.maxShieldHp=0;this.veilBlinked=false;this.t.exposed=false;
    this.t.onPressure=(amount,dir,launch)=>{
      this.lean=amount?.2:.08;
      if(this.major)this.balance.add(amount);
@@ -76,6 +80,15 @@ export class Unit{
        this.lift=.36;this.move([this.p[0]+dir[0],this.p[1],this.p[2]+dir[2]],.38);
        this.face=facing;
      }
+   };
+   this.t.onImpulse=(dir,strength)=>{
+     if(this.a.slime.magicFrozen?.(this.t)||this.death)return;
+     const dist=this.major?Math.min(.9,strength*.12):Math.min(2.4,strength*.34);
+     if(dist<=.05)return;
+     const facing=this.face;
+     this.lean=.24;
+     this.move([this.p[0]+dir[0]*dist,this.p[1],this.p[2]+dir[2]*dist],dist);
+     this.face=facing;
    };
    this.active=true;this.lastHits=this.t.hits;this.step=0;this.lastMove=-1;this.lastPhase='normal';this.shield=0;this.lastHp=this.t.health=this.t.maxHealth;this.death=false;this.t.respawnAt=Infinity;
    this.a.slime.combat.targets.push(this.t);
@@ -226,7 +239,12 @@ export class Unit{
      this.a.root.add(m.mesh);marks.push(m);
    };
    this.face=Math.atan2(aim[0]-this.p[0],aim[2]-this.p[2]);
-   if(style==='shield')this.shield=1.65;
+   this.veilBlinked=false;
+   if(style==='shield'){
+     this.shield=6.0;
+     this.maxShieldHp=Math.round(this.t.maxHealth*(this.major?.14:.22));
+     this.shieldHp=this.maxShieldHp;
+   }
    const size=this.major?1:.76;
    if(['dash','fan','spin','cross'].includes(style)){
      const angles=style==='fan'?[0,-.69,.69]:style==='spin'?[0,Math.PI/2]:style==='cross'?[-.8,.8]:[0];
@@ -273,16 +291,43 @@ export class Unit{
  }
  advance(dt:number,units:Unit[],pet?:Unit){
    const s=this.a.slime,c=this.a.forms.combat,p=s.position as Vec;
-   this.age+=dt;this.cd-=dt;this.shield-=dt;
+   // Bidirectional hitstop: enemies freeze/slow alongside player impact frames.
+   if(s.combatImpact?.holding?.())dt*=.08;
+   this.age+=dt;this.cd-=dt;
+   if(this.shield>0){
+     this.shield=Math.max(0,this.shield-dt);
+     if(this.shield<=0){this.shieldHp=0;this.maxShieldHp=0;}
+   }
    if(this.t.health<this.lastHp){
      const damage=this.lastHp-this.t.health;
-     if(this.shield>0&&this.t.health>0)this.t.health+=Math.round(damage*.57);
+     if(this.shieldHp>0&&this.t.health>0){
+       // Real breakable shield: absorbs 65% HP damage; Physical or elemental hits shred it 2.2x faster!
+       const shredMul=this.t.lastElement===5||this.t.aura!==null?2.2:1.1;
+       this.shieldHp=Math.max(0,this.shieldHp-Math.round(damage*shredMul));
+       this.t.health=Math.min(this.lastHp,this.t.health+Math.round(damage*.65));
+       if(this.shieldHp<=0){
+         this.shield=0;this.maxShieldHp=0;
+         const breakDmg=Math.round(this.t.maxHealth*.08);
+         this.t.health=Math.max(0,this.t.health-breakDmg);
+         if(this.major)this.balance.add(55);
+         if(this.spell)this.clearSpell();
+         s.spawnFloatingText?.(this.p,'🛡 破盾 -'+breakDmg,'#ffe28a',1.7,'break');
+       }
+     }
+     if(this.spell?.style==='veil'&&this.veilBlinked&&(this.spell.time/this.spell.length)>.55){
+       // Catching a veil boss right after materialization deals heavy stagger bonus!
+       this.veilBlinked=false;
+       if(this.major)this.balance.add(45);
+       s.spawnFloatingText?.(this.p,'✦ 看破潜行!','#9ff5ff',1.65,'reaction');
+     }
      if(this.id==='mantis'&&this.rage)this.t.health=Math.max(0,this.t.health-Math.ceil(damage*.18));
    }
    this.lastHp=this.t.health;
-   if(this.t.health<=0){this.fall(dt);return}
+   if(this.t.health<=0){this.t.exposed=false;this.fall(dt);return}
    this.lift=Math.max(0,this.lift-dt);this.lean=Math.max(0,this.lean-dt);
-   if(this.major&&this.balance.advance(dt,(this.spell?.k??0)>=3)){
+   const isStaggered=this.major&&this.balance.advance(dt,(this.spell?.k??0)>=3);
+   this.t.exposed=isStaggered;
+   if(isStaggered){
      if(this.spell)this.clearSpell();
      this.cd=.18;this.render(dt,'Stagger');return;
    }
@@ -320,8 +365,15 @@ export class Unit{
        const index=sp.next++;
        if(style==='aid'){
          const ally=units.filter(u=>u!==this&&u.t.health>0).sort((a,b)=>a.t.health/a.t.maxHealth-b.t.health/b.t.maxHealth)[0]??this;
-         if(aid(this.id)==='heal')ally.t.health=Math.min(ally.t.maxHealth,ally.t.health+Math.min(30,Math.ceil(ally.t.maxHealth*.12)));
-         else ally.shield=2.6;
+         if(aid(this.id)==='heal'){
+           const healAmt=Math.max(45,Math.round(ally.t.maxHealth*.055));
+           ally.t.health=Math.min(ally.t.maxHealth,ally.t.health+healAmt);
+           s.spawnFloatingText?.(ally.p,'+'+healAmt,'#7bffb0',1.45,'reaction');
+         }else{
+           ally.shield=5.0;
+           ally.maxShieldHp=Math.round(ally.t.maxHealth*.12);
+           ally.shieldHp=ally.maxShieldHp;
+         }
          continue;
        }
        const hit=(v:Vec)=>style==='echo'?marks[index].contains(v):marks.some(m=>m.contains(v));
@@ -329,8 +381,17 @@ export class Unit{
        if(!jumpable||s.grounded)c.wildHit(this.p,sp.power,hit);
        if(pet&&hit(pet.p))pet.t.health=Math.max(0,pet.t.health-sp.power*.7);
      }
-     this.render(dt,sp.motion,style==='veil'?1-.38*Math.sin(Math.min(1,f/.65)*Math.PI):1);
+     if(style==='veil'&&f>=.22&&f<=.50&&!this.veilBlinked){
+       this.veilBlinked=true;
+       const sideAngle=this.face+Math.PI/2;
+       const flank:Vec=[p[0]+Math.sin(sideAngle)*2.4,p[1],p[2]+Math.cos(sideAngle)*2.4];
+       this.move(flank,3.2);
+       this.face=Math.atan2(p[0]-this.p[0],p[2]-this.p[2]);
+     }
+     this.actor.fade.value=style==='veil'&&f>.12&&f<.54?.68:0;
+     this.render(dt,sp.motion,1);
      if(f>=1){
+       this.actor.fade.value=0;
        this.clearSpell();
        // Shorten the gap between casts, keeping every impact aligned with its warning.
        const pause=this.rage?.54:this.phase==='chain'?(this.step%2?.32:1.18):this.major?1.07:1.78;

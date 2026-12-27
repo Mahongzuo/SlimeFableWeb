@@ -1,3 +1,5 @@
+import {civilTime} from '../life/clock';
+
 /** Day ids are 'MMDD' strings, year-less, 366 of them (0229 included). */
 export type DayId = string;
 const lengths = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -18,8 +20,9 @@ export function shiftDay(id: DayId, delta: number): DayId {
   return dayIdOf(d);
 }
 /** The player's real local date; `?date=MMDD` overrides it for testing. */
-export function realToday(now = new Date()): {id: DayId; year: number; weekday: string} {
-  let id = dayIdOf(now);
+export function realToday(now = new Date(Date.now())): {id: DayId; year: number; weekday: string} {
+  const local = new Date(civilTime(now.getTime()));
+  let id = pad(local.getUTCMonth() + 1) + pad(local.getUTCDate());
   try { const q = new URLSearchParams(location.search).get('date'); if (q && isValidDay(q)) id = q; } catch {}
-  return {id, year: now.getFullYear(), weekday: weekdays[now.getDay()]};
+  return {id, year: local.getUTCFullYear(), weekday: weekdays[local.getUTCDay()]};
 }

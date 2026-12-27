@@ -1805,3 +1805,15 @@ export const junePilots: JuneStory[] = [
     memory: "终场比分翻定，球衣上的第五颗星终于亮了。",
   },
 ];
+
+// Keep the harbour's description consistent with the guided field controls.
+for(const item of junePilots){
+  if(item.kind==='skirmish'){
+    item.layout='起射环 → 两条投射道 → 终点金环';
+    item.choice='每侧按两次 G 投分身，按 X 回收。跟纸签换边，四靶点亮后按 F 收尾。';
+  }
+  if(item.kind==='rpg'){
+    item.layout='热身环 → 两轮对练 → 终点金环';
+    item.choice='按 C 格挡，或起手按 Q 改为空格跃击。接 J 敲击，跟纸签完成两轮，再按 F。';
+  }
+}

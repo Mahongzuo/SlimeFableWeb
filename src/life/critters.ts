@@ -1,7 +1,8 @@
-import {record, type LifeData} from './state';
+import {addItem, record, type LifeData} from './state';
+import {changeShells} from './shell-wallet';
 /**
  * Friendly "hunting": critters wander near home; a fast or loud slime spooks them, a flattened (C) slime sneaks.
- * Touch one that has not noticed you — or pounce with a dash — and it is caught, logged in the book, and let go.
+ * Touch one that has not noticed you — or pounce with a dash — and it is caught, logged in the book, grants natural gifts, and let go.
  */
 export interface CritterKind {id: string; zone: 'forest' | 'farm' | 'lake' | 'park'; hearing: number; speed: number; night?: boolean; day?: boolean; hop?: number; fly?: number}
 export const CRITTER_KINDS: CritterKind[] = [
@@ -18,17 +19,37 @@ export const CRITTER_KINDS: CritterKind[] = [
 ];
 export type CritterMood = 'idle' | 'wander' | 'alert' | 'flee' | 'caught';
 export interface Critter {kind: CritterKind; home: [number, number]; pos: [number, number]; mood: CritterMood; timer: number; dir: [number, number]; respawn: number}
-export interface Stalker {pos: [number, number]; speed: number; spread: number}
+export interface Stalker {pos: [number, number]; speed: number; spread: number; /** Optional 3D altitude of player for vertical catch check */ y?: number}
 export const CATCH_RADIUS = .75, DASH = 5.2, RESPAWN = 45;
+export const CRITTER_GIFTS: Record<string, {item: string; shells: number}> = {
+  'critter-butterfly': {item: 'forage-willow-dew', shells: 3},
+  'critter-ladybug': {item: 'forage-moss-dew', shells: 3},
+  'critter-dragonfly': {item: 'forage-lotus-dew', shells: 4},
+  'critter-frog': {item: 'forage-moss-dew', shells: 3},
+  'critter-rabbit': {item: 'prod-wool', shells: 5},
+  'critter-squirrel': {item: 'forage-pine-nut', shells: 5},
+  'critter-hedgehog': {item: 'forage-acorn', shells: 4},
+  'critter-beetle': {item: 'bait-worm', shells: 3},
+  'critter-firefly': {item: 'bait-glow', shells: 5},
+  'critter-owl': {item: 'prod-feather', shells: 7},
+};
 export const spawnCritter = (kind: CritterKind, home: [number, number]): Critter => ({kind, home, pos: [...home], mood: 'idle', timer: 1, dir: [1, 0], respawn: 0});
 export const awake = (k: CritterKind, hour: number) => { const night = hour < 6 || hour >= 19; return k.night ? night : k.day ? !night : true; };
 /** How far away this slime can be heard: moving fast is loud, flattening (C) is quiet. */
 export const noise = (s: Stalker, k: CritterKind) => k.hearing * Math.min(1.6, .25 + s.speed / 3.2) * (1 - .65 * s.spread);
-/** Advance one critter. Returns 'caught' on the frame it is caught. */
-export function stepCritter(c: Critter, s: Stalker, dt: number, rand: () => number, blocked: (x: number, z: number) => boolean = () => false): 'caught' | null {
+/** Advance one critter. Returns 'caught' on the frame it is caught. Optional critterY enforces 3D height reach. */
+export function stepCritter(
+  c: Critter,
+  s: Stalker,
+  dt: number,
+  rand: () => number,
+  blocked: (x: number, z: number) => boolean = () => false,
+  critterY?: number,
+): 'caught' | null {
   if (c.mood === 'caught') { c.respawn -= dt; if (c.respawn <= 0) { c.pos = [...c.home]; c.mood = 'idle'; c.timer = 1; } return null; }
   const dx = c.pos[0] - s.pos[0], dz = c.pos[1] - s.pos[1], d = Math.hypot(dx, dz);
-  if (d < CATCH_RADIUS && (c.mood !== 'flee' || s.speed > DASH)) { c.mood = 'caught'; c.respawn = RESPAWN; return 'caught'; }
+  const verticalOk = s.y === undefined || critterY === undefined || Math.abs(critterY - s.y) <= (c.kind.fly ? 1.55 : 1.35);
+  if (d < CATCH_RADIUS && verticalOk && (c.mood !== 'flee' || s.speed > DASH)) { c.mood = 'caught'; c.respawn = RESPAWN; return 'caught'; }
   const heard = d < noise(s, c.kind);
   if (heard && c.mood !== 'flee' && c.mood !== 'alert') { c.mood = 'alert'; c.timer = .6; } // freeze, ears up, then bolt
   c.timer -= dt;
@@ -41,3 +62,22 @@ export function stepCritter(c: Critter, s: Stalker, dt: number, rand: () => numb
   return null;
 }
 export function logCatch(life: LifeData, id: string) { return record(life, id); }
+
+/** Grants daily capped natural gifts + stealth perfection bonus shells when observing/catching critters. */
+export function rewardCritterCatch(
+  life: LifeData,
+  id: string,
+  stealthPerfect: boolean,
+  dayKey: string,
+): {item?: string; shells: number; stealthBonus: boolean} {
+  const key = 'critter-daily-' + dayKey;
+  const count = life.records[key] ?? 0;
+  if (count >= 12) return {shells: 0, stealthBonus: false};
+  life.records[key] = count + 1;
+  const gift = CRITTER_GIFTS[id];
+  const shells = (gift?.shells ?? 3) + (stealthPerfect ? 2 : 0);
+  changeShells(life, shells, 'earn', 'ecology');
+  if (gift?.item) addItem(life, gift.item, 1);
+  if (stealthPerfect) life.records['critter-stealth-total'] = (life.records['critter-stealth-total'] ?? 0) + 1;
+  return {item: gift?.item, shells, stealthBonus: stealthPerfect};
+}

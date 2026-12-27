@@ -1,9 +1,15 @@
+import {freeYardItem} from '../life/welcome';
 import {ZONES} from '../world/map';
 import {iconFromLegacy} from './hand-icons';
 import {L as houseL,tx as houseTx} from '../i18n/locale';
 import {BUILD_CATALOG, BUILD_ITEMS} from '../home/build-catalog';
 import {studioCapabilities, studioDimensionLimits, studioItemId, studioSource} from '../home/studio/model-catalog';
-import {STUDIO_BRUSHES} from '../home/studio/terrain';
+import {yardHint,gateLabel} from '../home/studio/yard-labels';
+import {fenceType} from '../home/studio/courtyard';
+const yardName=(b:{id:string;name:string})=>{
+ const en={'courtyard-wall':'Moon gate wall','yard-platform':'Timber platform','yard-table':'Tea table','yard-bowl':'Pet bowl','yard-nest':'Pet nest','yard-cushions':'Cushion'}[b.id];return en?houseTx(houseL(b.name,en)):b.name;
+};
+import {ALL_BRUSHES as STUDIO_BRUSHES} from '../home/studio/terrain';
 import {STUDIO_LAYOUTS, createStudioLayout, studioLayoutCost} from '../home/studio/layouts';
 import {landQuote, lockedLayoutItems} from '../home/studio/land';
 import {isBuildItemUnlocked} from '../life/unlocks';
@@ -21,7 +27,7 @@ export interface StudioUIState {
   bed?: number;
   player?: [number, number];
   creative?: boolean;
-  selectedStroke?: {type: string; w: number; level?: number; bed?: number; strength?: number; p: [number,number][]} | null;
+  selectedStroke?: {gates?:unknown;type: string; w: number; level?: number; bed?: number; strength?: number; p: [number,number][]} | null;
 }
 
 export function escapeStudioText(value: string) {
@@ -117,14 +123,17 @@ export function libraryItems(query: string, category: string) {
     : category === 'all' || item.category === category);
 }
 
+import {hotSpringPhoto} from '../home/animal-play/notebook';
 export function libraryResults(life: LifeData, selected: string, category: string, query: string, creative: boolean) {
   const list = libraryItems(query,category);
+  if(!creative&&!query.trim())list.sort((a,b)=>Number(freeYardItem(life,b.id))-Number(freeYardItem(life,a.id)));
   if (!list.length) return '<p class="studio-empty">没有匹配的素材。试试「木屋」「桥」或「植物」。</p>';
   const home=life.home??ensureHome(life);
   return list.map(item => {
     const unlocked = creative || isBuildItemUnlocked(life,item.id,home);
-    const price = !unlocked ? 'Lv.'+item.unlockLevel+' 解锁' : creative ? '免费' : item.price+' 贝壳';
-    const thumb = item.thumb ? '<img src="'+escapeStudioText(item.thumb)+'" alt="" loading="lazy" decoding="async">' : '<span class="b-emoji">'+iconFromLegacy(item.icon, {size: 32})+'</span>';
+    const price = !unlocked ? 'Lv.'+item.unlockLevel+' 解锁' : creative ? '免费' : freeYardItem(life,item.id)?houseTx(houseL('迎新赠品','Welcome gift')):item.price+' 贝壳';
+    const image=item.id==='poi-hotspring'?hotSpringPhoto:item.thumb;
+    const thumb = image ? '<img src="'+escapeStudioText(image)+'" alt="" loading="lazy" decoding="async">' : '<span class="b-emoji">'+iconFromLegacy(item.icon, {size: 32})+'</span>';
     const active = item.id === selected;
     return '<button class="b-card '+(active?'sel ':'')+(unlocked?'':'locked')+'" data-item="'+item.id+'" aria-pressed="'+active+'" title="'+escapeStudioText(item.desc)+'"><span class="b-thumb">'+thumb+'</span><b>'+escapeStudioText(item.name)+'</b><small>'+price+'</small></button>';
   }).join('');
@@ -250,8 +259,9 @@ export function inspector(state:StudioUIState) {
       for(const [key,label] of [['deck','前廊'],['chimney','烟囱']] as const)fields+='<label class="studio-check"><input type="checkbox" data-studio-field="'+key+'" data-group="edit" '+(p[key]!==false?'checked':'')+'>'+label+'</label>';
     }
   }else if(str){
-    const b=STUDIO_BRUSHES.find(b=>b.id===str.type);name=b?.name??'地形笔迹';
-    fields+=numberField('笔宽（米）','w',str.w,.55,7,.05,'strokeEdit');
+    const b=STUDIO_BRUSHES.find(b=>b.id===str.type);name=b?yardName(b):'地形笔迹';
+    if(fenceType(str.type))fields+='<button data-studio="gateLock">'+gateLabel(!!str.gates)+'</button>';
+    if(!str.type.startsWith('yard-'))fields+=numberField('笔宽（米）','w',str.w,.55,7,.05,'strokeEdit');
     if(b?.category==='water')fields+=numberField('水面高程（米）','level',str.level??0,-24,24,.01,'strokeEdit')+numberField('水深（米）','bed',str.bed??.8,.2,4,.01,'strokeEdit');
     if(['raise-land','lower-land','level-land'].includes(str.type))fields+=numberField('力度','strength',str.strength??.6,.1,1.5,.1,'strokeEdit');
     if(str.type==='fence')fields+='<small>拖动场景中的控制点可改变栅栏走向。</small>';
@@ -263,10 +273,11 @@ export function brushPanel(state:StudioUIState, category:string) {
   const current=STUDIO_BRUSHES.find(b=>b.id===state.brush);
   const families=[['terrain','地形'],['water','水系'],['grass','草地'],['decor','道路与栅栏'],['paving','原有铺地']];
   const tabs=families.map(([id,name])=>'<button class="b-tab '+(category===id?'on':'')+'" data-brush-family="'+id+'">'+name+'</button>').join('');
-  const brushList=STUDIO_BRUSHES.filter(b=>b.category===category).map(b=>'<button class="studio-brush '+(state.brush===b.id?'on':'')+'" data-studio="brush" data-value="'+b.id+'"><i style="background:'+b.color+'"></i>'+b.name+'</button>').join('');
+  const brushList=STUDIO_BRUSHES.filter(b=>b.category===category).map(b=>'<button class="studio-brush '+(state.brush===b.id?'on':'')+'" data-studio="brush" data-value="'+b.id+'"><i style="background:'+b.color+'"></i>'+yardName(b)+'</button>').join('');
   let values='';
   if(current && current.category===category){
-    values+=numberField('笔宽（米）','brushWidth',state.brushWidth??current.width,.55,7,.05);
+    if(current.id.startsWith('yard-'))values+='<small>'+yardHint(current.id)+'</small>';
+    else values+=numberField('笔宽（米）','brushWidth',state.brushWidth??current.width,.55,7,.05);
     if(['raise-land','lower-land','level-land'].includes(current.id))values+=numberField('力度','strength',state.strength??.6,.1,1.5,.1);
     if(current.category==='water')values+=numberField('水位偏移（米）','level',state.level??0,-3,3,.1)+numberField('水深（米）','bed',state.bed??.8,.2,4,.1);
   }

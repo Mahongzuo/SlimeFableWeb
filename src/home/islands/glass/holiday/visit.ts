@@ -6,7 +6,7 @@ import type { Build } from '../build';
 import { localPoint, palace } from '../sites';
 import { cues } from '../signals';
 import { town } from './people';
-import { Wildlife, dist, habitat } from './wild';
+import { Wildlife, dist, habitat, islandActive } from './wild';
 import { scenery, flowers, fir, den, route, mirrors, pad, lamp, gust, clues } from './scenes';
 import { Games } from './games';
 import {
@@ -183,9 +183,9 @@ export class Visit {
       );
       if (missing.length <= 5) return home();
       this.aim(
-        habitat[missing[0]],
+        habitat[missing.find(islandActive)!],
         l('静看三种特别动作，如', 'Watch three rare behaviours, e.g. ') +
-          label(animals[missing[0]]) +
+          label(animals[missing.find(islandActive)!]) +
           ' ' +
           (8 - missing.length) +
           '/3',
@@ -262,10 +262,15 @@ export class Visit {
       art.spray.rotation.y = u;
     }
     if (k === 4 && Math.floor(this.t * 3) !== Math.floor((this.t - dt) * 3)) this.bell(Math.floor(u * 3) % 4);
+    art.paper.visible=k===2&&!islandActive(4);
+    art.paper.position.fromArray(v);
+    art.paper.rotation.y=u*.6;
     art.breeze.position.fromArray(v);
     art.breeze.visible = true;
     art.breeze.rotation.y = u;
-    const text = label(encounters[k]);
+    const text = k===2&&!islandActive(4)?l('迎接纸蝶','Welcome the paper butterflies'):
+      k===5&&!islandActive(3)?l('护送松鼠过路','Help the squirrel cross'):
+      k===8&&!islandActive(11)?l('给海鸥让路','Make way for the gull'):label(encounters[k]);
     this.aim(v, text);
     this.action(
       v,
@@ -297,6 +302,11 @@ export class Visit {
     s.concert = !n && (cues(b.ctx).show > 0 || s.fest > 0 || (s.shift === 2 && this.t % 90 < 28));
     if (!play) {
       // Keep props and restored scenery coherent in the camera and map modes.
+      for(const w of wild.list)if(!islandActive(w.n)){
+        w.root.visible=w.visible=w.rare=false;
+        w.score=w.watch=0;
+      }
+      if(islandActive(4))art.paper.visible=false;
       art.update(this.t, this.active, undefined);
       return;
     }
@@ -314,6 +324,7 @@ export class Visit {
       s.event = -1;
     }
     wild.escort = false;
+    art.paper.visible=false;
     art.spray.visible = false;
     this.encounter(dt);
     if (this.active >= 0 && this.active < 6) {

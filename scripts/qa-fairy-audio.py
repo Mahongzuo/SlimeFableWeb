@@ -83,9 +83,9 @@ with sync_playwright() as pw:
             row=e("""async()=>{const a=mix.ctx.createAnalyser();mix.trackGain.connect(a);
               mix.media.currentTime=16;const v=new Float32Array(a.fftSize);let peak=0;
               for(let i=0;i<66&&peak<.008;i++){await delay(90);a.getFloatTimeDomainData(v);peak=Math.max(...v.map(Math.abs))}
-              mix.trackGain.disconnect(a);return {file:decodeURIComponent(mix.media.src).split('/').pop(),loop:mix.media.loop,peak}}""")
+              mix.trackGain.disconnect(a);return {file:decodeURIComponent(mix.media.src).split('/').pop(),rotation:!mix.media.loop&&typeof mix.media.onended==='function',peak}}""")
             print(name,row,flush=True)
-            assert row['loop'] and row['peak']>.001
+            assert row['rotation'] and row['peak']>.001
             report[name]=row
         report['weather']=e("""async()=>{notes.length=0;const w=app.director.weather;
           Object.assign(w,{rain:1,wind:.92,snow:0,cover:0,wet:1});at(-6.4,-5);
@@ -137,7 +137,7 @@ with sync_playwright() as pw:
     event('cruise',"""for(let i=0;i<260&&f.motion.phase==='takeoff';i++)f.prepare(.08);
        g.updateSound(.2);return [f.motion.phase,mix.scene.special]""",'lift',900)
     def track(name):
-        row=e("""()=>{const a=mix.score.live?.audio;return [mix.score.live?.song,a?.loop,a?.currentTime,!a?.paused,peak()]}""")
+        row=e("""()=>{const a=mix.score.live?.audio;return [mix.score.live?.song,!a?.loop&&typeof a?.onended==='function',a?.currentTime,!a?.paused,peak()]}""")
         report[name]=row; print(name,row,flush=True)
         if row[0]!=name or not row[1] or not row[2] or not row[3]:errors.append('missing '+name)
     track('flight')

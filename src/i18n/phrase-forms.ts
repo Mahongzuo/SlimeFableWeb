@@ -76,7 +76,7 @@ addPhrases({
   '看清终式的节拍': 'Watch the finisher’s beats',
   '使用人形按 Q，或轻点触屏上的大招键，对手和她已经放出的招式会停在原地。噩梦终式在场上直接施放。选用原招时，湫比四刀切开钟壳，妮儿三声落钟，糯糯在绯月下奏出五拍。演出结束后战斗继续。如果湫比的最后一击打碎妮儿的钟盾，她的闪避或施法也会被打断，趁她在原地重新架盾时追击。敌人施放大招时你仍然能移动，看到落钟印或花阵就往外躲。': 'As a person, press Q or tap the ultimate button. She and the moves she has already cast stay in place. Nightmare finishers are cast directly on the field. With the original moves, Qiubi cuts the bell shell with four blades, Nier drops three bells, and Nuonuo plays five beats under the red moon. The fight continues after the performance. If Qiubi’s last hit breaks Nier’s bell shield, Nier’s dodge or cast is also interrupted, so follow while she raises the shield again. You can still move during an enemy ultimate. Step out when you see a bell mark or a flower array.',
   '首胜之后': 'After the first win',
-  '每人当天首次击败可得 15 贝壳，重复挑战可刷新最快纪录。北京时间次日重新寻访，幻形永久保留。可在四岛步行探索时出招，也可到风车公园的木靶练习。': 'The first defeat of each person that day pays 15 shells. Later challenges can improve the best time. They can be found again the next day, Beijing time, and the forms stay. You can cast while exploring the four islands, or practice on the wood targets in the windmill park.',
+  '每人当天首次击败可得 15 贝壳，重复挑战可刷新最快纪录。每日奖励刷新后可重新寻访，幻形永久保留。可在四岛步行探索时出招，也可到风车公园的木靶练习。': 'The first defeat of each person that day pays 15 shells. Later challenges can improve the best time. They can be found again after the daily reset, and the forms stay. You can cast while exploring the four islands, or practice on the wood targets in the windmill park.',
   '读当天的地标线索': 'Read today’s landmark clue',
   '走近邀战': 'Walk up and challenge',
   '指向幻形，松开确认': 'Point at a form, then release',

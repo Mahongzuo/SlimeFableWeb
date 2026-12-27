@@ -41,6 +41,12 @@ export const FOOD_BUFFS: Record<string, FoodBuffSpec> = {
   'food-starlight-pudding': {effect: 'rare_encounter', label: '星露奇遇祝福'},
   'food-caviar-canape': {effect: 'fishing_bar', label: '沧溟垂钓祝福'},
   'food-autumn-mooncake': {effect: 'harvest_luck', label: '桂月丰年'},
+  'food-matsutake-soup': {effect: 'rare_encounter', label: '林间松茸奇遇'},
+  'food-lotus-tea': {effect: 'fishing_bar', label: '镜湖莲心垂钓'},
+  'food-apple-pie': {effect: 'harvest_luck', label: '果园苹果丰收'},
+  'food-pear-stew': {effect: 'move_speed', label: '雪梨润肺疾走'},
+  'food-peach-oolong': {effect: 'glide_lift', label: '蜜桃清风滑翔'},
+  'food-world-bento': {effect: 'combat_boost', label: '环游元气 +15%', durationMs: 20 * 60_000},
 };
 
 export const canCook = (life: LifeData, id: string) => { const r = RECIPES.find(x => x.id === id); return !!r && Object.entries(r.needs).every(([k, n]) => (life.bag[k] ?? 0) >= n); };
@@ -82,8 +88,59 @@ export function eatFood(life: LifeData, foodId: string, now = Date.now()): {ok: 
     until: now + (premium ? 1200000 : spec.durationMs ?? BUFF_DURATION_MS),
   };
   list.push(buff);
-  home.activeBuffs = list;
+  if (foodId === 'food-world-bento') {
+    const filtered = list.filter(b => b.effect !== 'move_speed');
+    filtered.push({
+      id: `move_speed-${now}`,
+      foodId,
+      effect: 'move_speed',
+      label: '🍱 旅途轻盈 +12%',
+      until: buff.until,
+    });
+    home.activeBuffs = filtered;
+  } else {
+    home.activeBuffs = list;
+  }
   return {ok: true, buff};
+}
+
+export function countPlanetMinerals(life: LifeData): number {
+  let n = 0;
+  for (const [id, count] of Object.entries(life.bag)) {
+    if (count > 0 && ITEMS[id]?.kind === 'space') n += count;
+  }
+  return n;
+}
+
+export function countSpecialtyFoods(life: LifeData): number {
+  let n = 0;
+  for (const [id, count] of Object.entries(life.bag)) {
+    if (count > 0 && ITEMS[id]?.kind === 'specialty' && !isKeepsake(id)) n += count;
+  }
+  return n;
+}
+
+/** Crafts a Star Candy from any planet mineral in the player's bag (casual cross-island link). */
+export function craftStarCandy(life: LifeData, mineralId?: string): {ok: boolean; usedId?: string} {
+  const chosen = mineralId && ITEMS[mineralId]?.kind === 'space' && (life.bag[mineralId] ?? 0) > 0
+    ? mineralId
+    : Object.keys(life.bag).find(id => (life.bag[id] ?? 0) > 0 && ITEMS[id]?.kind === 'space');
+  if (!chosen || !takeItem(life, chosen, 1)) return {ok: false};
+  addItem(life, 'treat-star-candy', 1);
+  record(life, 'treat-star-candy');
+  return {ok: true, usedId: chosen};
+}
+
+/** Crafts a World Bento from any non-keepsake atlas specialty food in the player's bag. */
+export function craftWorldBento(life: LifeData, specialtyId?: string): {ok: boolean; usedId?: string} {
+  const chosen = specialtyId && ITEMS[specialtyId]?.kind === 'specialty' && !isKeepsake(specialtyId) && (life.bag[specialtyId] ?? 0) > 0
+    ? specialtyId
+    : Object.keys(life.bag).find(id => (life.bag[id] ?? 0) > 0 && ITEMS[id]?.kind === 'specialty' && !isKeepsake(id));
+  if (!chosen || !takeItem(life, chosen, 1)) return {ok: false};
+  markTasted(life, chosen);
+  addItem(life, 'food-world-bento', 1);
+  record(life, 'food-world-bento');
+  return {ok: true, usedId: chosen};
 }
 
 export function getActiveBuffs(life: LifeData, now = Date.now()): ActiveBuff[] {
@@ -95,4 +152,21 @@ export function getActiveBuffs(life: LifeData, now = Date.now()): ActiveBuff[] {
 
 export function hasBuff(life: LifeData, effect: BuffEffect, now = Date.now()): boolean {
   return getActiveBuffs(life, now).some(b => b.effect === effect);
+}
+
+/** Grants or refreshes a timed lifestyle buff from non-food island activities (hot spring, treats, rest, projects). */
+export function grantBuff(
+  life: LifeData,
+  effect: BuffEffect,
+  label: string,
+  durationMs: number,
+  sourceId = 'island-buff',
+  now = Date.now(),
+): ActiveBuff {
+  const home = ensureHome(life);
+  const list = (home.activeBuffs ?? []).filter(b => b.until > now && b.effect !== effect);
+  const buff: ActiveBuff = {id: `${effect}-${now}`, foodId: sourceId, effect, label, until: now + durationMs};
+  list.push(buff);
+  home.activeBuffs = list;
+  return buff;
 }

@@ -1,0 +1,667 @@
+[
+  {
+    "id": "cangque",
+    "name": "沧阙岛",
+    "cluster": -1,
+    "tracks": [
+      {
+        "file": "cangque-a",
+        "title": "青瓦听泉",
+        "brief": "A sunny walk through a Chinese hill village of blue tiled roofs, small courtyards and mountain springs. 82 bpm 4/4 D major pentatonic. Silk guzheng ripples and a soft bamboo dizi answering in playful two bar arcs. Quiet plucked pipa bass. D6 Bm7 Gmaj7 A, bridge to G, flowing return.",
+        "seconds": 96
+      },
+      {
+        "file": "cangque-b",
+        "title": "山窗月白",
+        "brief": "At dusk in an old mountaintop study above the sea. 66 bpm triple time, G pentatonic. A warm guqin with sliding low notes, breathy xiao and delicate piano play a spacious Chinese nocturne. Gadd9 Em7 C Dsus, briefly veer toward A minor before coming home.",
+        "seconds": 90
+      }
+    ]
+  },
+  {
+    "id": "atlantis",
+    "name": "亚特兰蒂斯",
+    "cluster": -1,
+    "tracks": [
+      {
+        "file": "atlantis-a",
+        "title": "环渠浮光",
+        "brief": "A blue lagoon city built of luminous stone and canals. Rippling concert harp and lightly bowed string quartet, a liquid alto flute traces circles above the sustained strings. A floating aquatic chamber piece in E flat Lydian, 74 bpm in 6/8, Ebmaj7 F/Eb Gm7 Bbadd9, a shimmering middle in C minor.",
+        "seconds": 96
+      },
+      {
+        "file": "atlantis-b",
+        "title": "沉城的花园",
+        "brief": "Submerged gardens of a lost marine city seen through shafts of turquoise sunlight. 68 bpm. Velvety electric piano and a distant glass harmonica moving in contrary motion over rounded cello pulses. Fmaj9 Am7 Bbmaj7 C6 with a dreamy D minor turn, relaxed swaying 4/4.",
+        "seconds": 90
+      }
+    ]
+  },
+  {
+    "id": "four-harbors",
+    "name": "四津岛",
+    "cluster": -1,
+    "tracks": [
+      {
+        "file": "four-harbors-a",
+        "title": "邮船过桥",
+        "brief": "Old European port with ferries, brick bridges and a bright market arcade. A strolling continental jazz waltz, 94 bpm in C. Soft reed accordion over nylon guitar, playful muted upright bass with clarinet replies. C6 Dm7 G7 Em7 Am7 Dm G C. Small intimate musicians playing together.",
+        "seconds": 92
+      },
+      {
+        "file": "four-harbors-b",
+        "title": "东钟港晚餐",
+        "brief": "Harborside cafe at sunset, warm lamps, the ferries going home. 84 bpm, unhurried acoustic swing, a round mellow flugelhorn alternating with clean hollow body guitar phrases, upright bass and sparse piano chords. Bbmaj7 Gm9 Cm7 F13 with a soft turn through Eb major.",
+        "seconds": 88
+      }
+    ]
+  },
+  {
+    "id": "palace",
+    "name": "水晶宫岛",
+    "cluster": -1,
+    "tracks": [
+      {
+        "file": "palace-a",
+        "title": "水晶长廊",
+        "brief": "A sunny glass conservatory palace full of tropical flowers and pools. Neo-classical chamber dance, light pizzicato strings, harp and a few rounded celesta notes, with legato violin answering. 78 bpm in 3/4, A major, A E/G# F#m D, a brief B minor interlude. Delicate and refined, never piercing.",
+        "seconds": 90
+      },
+      {
+        "file": "palace-b",
+        "title": "琉璃池畔",
+        "brief": "A luxurious glass ballroom over clear water at twilight. Softly impressionistic piano and ethereal bowed vibraphone in unhurried 6/8, warm viola countermelody. 70 bpm D flat major. Dbmaj9 Ebm Ab7 Gbmaj7 and a brief borrowed minor chord, pastel and tender.",
+        "seconds": 90
+      }
+    ]
+  },
+  {
+    "id": "cliff",
+    "name": "悬崖城堡岛",
+    "cluster": -1,
+    "tracks": [
+      {
+        "file": "cliff-a",
+        "title": "海崖的信",
+        "brief": "A cozy stone castle perched above green seaside cliffs. Sea air, a lilting gentle Celtic folk air in G major, 80 bpm 6/8. Intimate fingerpicked steel string guitar, low whistle, plucked harp, warm fiddle in the middle. G D Em C Am D G. Sweeping but small in scale.",
+        "seconds": 94
+      },
+      {
+        "file": "cliff-b",
+        "title": "城堡壁炉",
+        "brief": "A little fireside room inside a castle on a sunset sea cliff. A medieval chamber lullaby. Soft renaissance lute in slow broken chords, viola da gamba sings a descending line with treble recorder response. 67 bpm 3/4, D Dorian, Dm G C Am, lift into F major and end on an open fifth.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "sun",
+    "name": "向阳星",
+    "cluster": 0,
+    "tracks": [
+      {
+        "file": "sun-a",
+        "title": "向阳坡早班车",
+        "brief": "Sunflower meadows, a brook and a turning Dutch windmill. Folk miniature, 86 bpm D major 6/8. Fingerpicked acoustic guitar rocks gently under a wooden flute, with cello pizzicato echoes. D G D Bm Em A7, opening melody rises like morning light.",
+        "seconds": 84
+      },
+      {
+        "file": "sun-b",
+        "title": "风车的影子",
+        "brief": "Warm late afternoon on a breezy windmill hill. Reedy harmonica and lightly swinging felt piano with soft acoustic bass. Country lullaby 78 bpm 4/4. F6 Dm7 Gm7 C, bridge in Bb, hummable answering phrases.",
+        "seconds": 82
+      }
+    ]
+  },
+  {
+    "id": "daisy",
+    "name": "雏菊星",
+    "cluster": 0,
+    "tracks": [
+      {
+        "file": "daisy-a",
+        "title": "花房小憩",
+        "brief": "An English greenhouse full of daisies. Light Edwardian pastoral chamber minuet. 88 bpm 3/4 Bb major. Pizzicato cello and classical guitar play quiet broken chords, a velvet oboe follows a curling tune, Ebmaj7 Cm Dm F7 Bb.",
+        "seconds": 80
+      },
+      {
+        "file": "daisy-b",
+        "title": "茶与雏菊",
+        "brief": "A cottage tea table overlooking a flower-lined brook. Gentle English piano miniature in G major 76 bpm. Delicate midrange notes like little drops, wooden clarinet and bowed viola enter gradually. G Em C Am D7 to G6, pauses between phrases.",
+        "seconds": 84
+      }
+    ]
+  },
+  {
+    "id": "wheat",
+    "name": "麦穗星",
+    "cluster": 0,
+    "tracks": [
+      {
+        "file": "wheat-a",
+        "title": "柏树下的夏天",
+        "brief": "A Tuscan cypress lane winding through golden wheat. Mellow Italian serenade in 6/8, 82 bpm. Rounded tremolo mandolin quietly sings over fingerpicked classical guitar and double bass. A major F#m C#m D Bm E, sunlit and content.",
+        "seconds": 86
+      },
+      {
+        "file": "wheat-b",
+        "title": "麦田的午睡",
+        "brief": "Siesta looking through a villa window at waves of wheat. Stately gentle piano with lyrical cello and very quiet accordion. 69 bpm 3/4 C major, Cmaj7 Am G/B Fmaj7 Dm Gsus, tender rubato phrasing.",
+        "seconds": 82
+      }
+    ]
+  },
+  {
+    "id": "clover",
+    "name": "圣咏星",
+    "cluster": 0,
+    "tracks": [
+      {
+        "file": "clover-a",
+        "title": "玫瑰窗里的光",
+        "brief": "Rose window casting colors inside a tiny stone chapel on green highlands. Purely instrumental renaissance quartet, gentle alto recorder, plucked lute, two viols in slow counterpoint. 70 bpm F major, F Bb C Dm Gm C F. Intimate airy chapel acoustics.",
+        "seconds": 88
+      },
+      {
+        "file": "clover-b",
+        "title": "石堡远眺",
+        "brief": "A green highland path to an old gothic castle. Low warm chamber organ at very soft pressure supports intimate viola and harp. Slow lyrical 6/8, 72 bpm, G Dorian, Gm C F Gm, lifting into B flat major, serene and hopeful.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "honey",
+    "name": "蜜糖星",
+    "cluster": 0,
+    "tracks": [
+      {
+        "file": "honey-a",
+        "title": "薰衣草邮局",
+        "brief": "Lavender hills in Provence. Relaxed French musette in 3/4, 94 bpm G major. A very gentle button accordion sings over quiet gypsy jazz guitar, light bass, tiny violin responses. G6 Em7 Am7 D7 Bm7 E7 Am7 D7. Playful but understated.",
+        "seconds": 80
+      },
+      {
+        "file": "honey-b",
+        "title": "蜜色阶池",
+        "brief": "Golden honey pools among purple lavender, sleepy late summer. Mellow vibraphone touched with soft mallets, gentle brushed nylon guitar chords and a wandering flute. 75 bpm 4/4 soft bossa feel. Emaj9 C#m7 F#m B7, light modulation to A.",
+        "seconds": 84
+      }
+    ]
+  },
+  {
+    "id": "jade",
+    "name": "翡翠星",
+    "cluster": 1,
+    "tracks": [
+      {
+        "file": "jade-a",
+        "title": "水磨转过春天",
+        "brief": "A wooden watermill turns in an ancient jade forest valley. 80 bpm lilting 6/8. Soft Chinese ruan and flowing guzheng arpeggios, wooden xiao carries a gentle pentatonic song. G D Em C Am D, a circular rippling ostinato under long breaths.",
+        "seconds": 86
+      },
+      {
+        "file": "jade-b",
+        "title": "古树木桥",
+        "brief": "A small wooden bridge beneath centuries-old trees, deep green Chinese valley. Warm erhu sings an unhurried lullaby over a delicate felt piano, occasional plucked bass strings, no shrill attacks. 66 bpm C major, C6 G Am Em F Gsus.",
+        "seconds": 84
+      }
+    ]
+  },
+  {
+    "id": "jiangnan",
+    "name": "烟雨星",
+    "cluster": 1,
+    "tracks": [
+      {
+        "file": "jiangnan-a",
+        "title": "白墙黛瓦",
+        "brief": "A rainy afternoon in an old southern Chinese water town, white walls reflected in canals. Jiangnan silk and bamboo salon music, mellow dizi with pipa and soft yangqin answers, delicate ornamental turns. 76 bpm 4/4 D major pentatonic, D G Bm Em A D.",
+        "seconds": 88
+      },
+      {
+        "file": "jiangnan-b",
+        "title": "乌篷灯影",
+        "brief": "Tiny covered boat drifting under a lantern bridge at dusk. Gentle Chinese bowed erhu and low-register guqin weave a conversation over very sparse piano chords. 68 bpm in 3/4, A minor pentatonic, Am F G Em, warm release to C major.",
+        "seconds": 84
+      }
+    ]
+  },
+  {
+    "id": "bamboo",
+    "name": "竹雨星",
+    "cluster": 1,
+    "tracks": [
+      {
+        "file": "bamboo-a",
+        "title": "竹影摇青",
+        "brief": "Bamboo forest among tall limestone peaks. Airy Chinese xiao plays a descending five note melody, warm plucked guqin harmonics echo between breaths. 64 bpm 4/4 A pentatonic. A6 E/G# F#m Dmaj7, floating small rests, meditative.",
+        "seconds": 86
+      },
+      {
+        "file": "bamboo-b",
+        "title": "听雨亭",
+        "brief": "A pavilion surrounded by fresh bamboo after a shower. Nimble but soft plucked liuqin and quiet bamboo flute play call and response with a warm string trio. 83 bpm 6/8 F major pentatonic, F Gm Am Bb C F, playful drops and longer lines.",
+        "seconds": 82
+      }
+    ]
+  },
+  {
+    "id": "sakura",
+    "name": "樱见星",
+    "cluster": 1,
+    "tracks": [
+      {
+        "file": "sakura-a",
+        "title": "樱坂春日",
+        "brief": "Cherry petals over a red torii gate on a hillside. Japanese pastoral chamber theme in bright D pentatonic, 78 bpm. Quiet koto arpeggios and airy shakuhachi with soft pizzicato strings. Dmaj7 G A Bm7 Em7 Asus D, breeze-like 6/8.",
+        "seconds": 86
+      },
+      {
+        "file": "sakura-b",
+        "title": "汤泉暮色",
+        "brief": "Terraced Japanese hot springs at dusk, a slow restorative piano nocturne, muted nylon strings, occasional warmly plucked koto harmonics. 64 bpm, B minor easing into D major, Bm7 Gmaj7 Asus Dmaj9, phrases gently overlap.",
+        "seconds": 84
+      }
+    ]
+  },
+  {
+    "id": "ginkgo",
+    "name": "银杏星",
+    "cluster": 1,
+    "tracks": [
+      {
+        "file": "ginkgo-a",
+        "title": "檐下金叶",
+        "brief": "Golden ginkgo leaves drifting from the eaves of a four-tier red pagoda. Quiet classical Chinese pipa melody with expressive bends, soft alto bamboo flute and low bowed strings. 74 bpm 3/4 G major pentatonic, G Am D Em C D G.",
+        "seconds": 86
+      },
+      {
+        "file": "ginkgo-b",
+        "title": "枫溪回声",
+        "brief": "Autumn maple creek behind a quiet temple. Deep guqin plucks and glissandi answer a husky low xiao, supported by occasional warm cello fifths. 62 bpm, E minor pentatonic with Em C G D, bright suspended ending in G.",
+        "seconds": 82
+      }
+    ]
+  },
+  {
+    "id": "aegean",
+    "name": "蓝湾星",
+    "cluster": 2,
+    "tracks": [
+      {
+        "file": "aegean-a",
+        "title": "白墙上的风",
+        "brief": "Whitewashed terraces over a bright Aegean bay. Gently picked Greek bouzouki, nylon guitar, upright bass, an easy melody with a small ornamental turn. 85 bpm 4/4 D major, D G Em A D F#m Bm A, relaxed Mediterranean acoustic dance.",
+        "seconds": 84
+      },
+      {
+        "file": "aegean-b",
+        "title": "蓝顶晚霞",
+        "brief": "Soft golden hour lighting blue domes on the sea cliffs. Intimate low-register lyra violin with arpeggiated classical guitar, soft accordion pads enter briefly. 70 bpm 3/4, Am Dm G C Fmaj7 E7 Am, a sweet warm turn to C.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "coral",
+    "name": "珊瑚星",
+    "cluster": 2,
+    "tracks": [
+      {
+        "file": "coral-a",
+        "title": "椰影浅滩",
+        "brief": "A pink coral arch over a tropical lagoon. Laid back fingerpicked ukulele, mellow rounded marimba with damped notes, fretless bass. Easy offbeat pulse 83 bpm G major, G6 Bm7 Cmaj7 D9, an unhurried island sway.",
+        "seconds": 82
+      },
+      {
+        "file": "coral-b",
+        "title": "珊瑚花开",
+        "brief": "Sunlight shimmering through coral in clear water. Gentle Hawaiian steel guitar slides, warm electric piano, nylon guitar with a quietly syncopated bass. Slow balmy 72 bpm 4/4 F major, F6 Gm7 C9 Am7 Dm7, breezy and content.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "nile",
+    "name": "金沙星",
+    "cluster": 2,
+    "tracks": [
+      {
+        "file": "nile-a",
+        "title": "金砂长河",
+        "brief": "Little riverboat moving past an oasis and distant pyramids at sunrise. Soft intimate Egyptian oud with nimble tremolo and warm ney responding. 76 bpm 6/8 D Dorian, Dm G C Dm with a brief Bb major detour. Low string pedal.",
+        "seconds": 86
+      },
+      {
+        "file": "nile-b",
+        "title": "棕榈树下",
+        "brief": "Cool shade in a palm grove on a golden riverbank. Warm low qanun gently ripples over a chamber cello ostinato, soft reed flute carries a modal arching line. 68 bpm 4/4, G minor Gm Eb F Dm opening into Bb, graceful.",
+        "seconds": 84
+      }
+    ]
+  },
+  {
+    "id": "travertine",
+    "name": "瑶池星",
+    "cluster": 2,
+    "tracks": [
+      {
+        "file": "travertine-a",
+        "title": "云阶",
+        "brief": "White mineral terraces cascading into turquoise spring pools. Luminous chamber ambient, flowing piano arpeggios in descending terraces with concert harp and warm soft string chords. 72 bpm Eb Lydian, Ebmaj9 F/Eb Gm Bbadd9, slow 6/8.",
+        "seconds": 88
+      },
+      {
+        "file": "travertine-b",
+        "title": "一池天蓝",
+        "brief": "Blue water reflecting a pure white cliff. Muted vibraphone gently carries a floating tune, breathy bass flute over slow fingerpicked guitar open chords. 65 bpm 4/4, Dbmaj7 Ab Bbm7 Gbmaj9, soft tranquil resolve.",
+        "seconds": 84
+      }
+    ]
+  },
+  {
+    "id": "salt",
+    "name": "玫瑰星",
+    "cluster": 2,
+    "tracks": [
+      {
+        "file": "salt-a",
+        "title": "粉色地平线",
+        "brief": "Rose-pink salt lake stretching to the horizon like a mirror. Dreamy soft electric piano, very light plucked harp, slow stereo analog string swells. 74 bpm Amaj9 E/G# F#m Dmaj7, reversed melodic contours answer each other across the stereo field.",
+        "seconds": 86
+      },
+      {
+        "file": "salt-b",
+        "title": "天空来信",
+        "brief": "Rose crystals reflected in pink dusk, intimate lyrical ambient. Smooth viola harmonics, felt piano in the low middle register with silken glassy synthesizer, sparse delicate waltz. 68 bpm F major, F Am7 Dm Bb Gm C, dissolve to F6.",
+        "seconds": 84
+      }
+    ]
+  },
+  {
+    "id": "ice",
+    "name": "极光星",
+    "cluster": 3,
+    "tracks": [
+      {
+        "file": "ice-a",
+        "title": "雪松极光",
+        "brief": "Steam rises from a hot spring under aurora over snowy cedars. Delicate Nordic felt piano, muted string quartet, sustained warm analog shimmer. 66 bpm 4/4 D major, D Bm Gmaj7 Aadd9, slowly rising melody, like stargazing.",
+        "seconds": 90
+      },
+      {
+        "file": "ice-b",
+        "title": "观星塔晚安",
+        "brief": "Inside a cozy wooden observatory in snow. Gently plucked harp over a rocking viola accompaniment, a small breathy flute takes over. 70 bpm 6/8 A major, A E F#m C#m D Bm E. Tender quiet folk lullaby.",
+        "seconds": 84
+      }
+    ]
+  },
+  {
+    "id": "fjord",
+    "name": "霜铃星",
+    "cluster": 3,
+    "tracks": [
+      {
+        "file": "fjord-a",
+        "title": "峡湾小屋",
+        "brief": "Norwegian snow village among steep fjord peaks. Gentle Nordic fiddle with open sympathetic fifths over nylon guitar, muted low cello. 77 bpm in 3/4 D Dorian, Dm C G Am, F major reprieve, like a warm hearth.",
+        "seconds": 86
+      },
+      {
+        "file": "fjord-b",
+        "title": "冰川慢航",
+        "brief": "Gliding through a glacial fjord at dawn. Floating chamber folk, a long horn-like mellow bass clarinet melody with piano in open fifths and soft string harmonics. 64 bpm G major, Gadd9 Em7 Cmaj7 D, spacious and calm.",
+        "seconds": 88
+      }
+    ]
+  },
+  {
+    "id": "shroom",
+    "name": "星菇星",
+    "cluster": 3,
+    "tracks": [
+      {
+        "file": "shroom-a",
+        "title": "小伞森林",
+        "brief": "Giant glowing mushroom forest at night. Curious bassoon, gently plucked chamber strings and damped low marimba answer with tiny tiptoe phrases. 89 bpm 6/8, G minor Gm Cm D7, turn towards sunny Bb major, whimsical and kind.",
+        "seconds": 82
+      },
+      {
+        "file": "shroom-b",
+        "title": "孢子小夜曲",
+        "brief": "A secret pool of floating spores. Soft electric keys, pizzicato bass, woody alto flute softly curling up and falling away. Mellow fantasy jazz, 72 bpm in 3/4, Ebmaj7 Gm7 Fm9 Bb13, rounded sounds with tiny offbeats.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "wisteria",
+    "name": "紫藤星",
+    "cluster": 3,
+    "tracks": [
+      {
+        "file": "wisteria-a",
+        "title": "紫藤花瀑",
+        "brief": "Moonlight on a waterfall of violet flowers. Harp cascades under softly fingered classical guitar with warm solo violin floating in thirds. 74 bpm 6/8, A major, Amaj7 F#m E D Bm E7, a single arching melody.",
+        "seconds": 84
+      },
+      {
+        "file": "wisteria-b",
+        "title": "星灯水榭",
+        "brief": "A lantern pavilion on a winding moonlit stream. Gentle Chinese ruan and xiao with rich velvety piano. 68 bpm 4/4 C major pentatonic, Cmaj9 Em Fmaj7 G6, tender and elegant, lantern light reflected in each phrase.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "whale",
+    "name": "鲸歌星",
+    "cluster": 3,
+    "tracks": [
+      {
+        "file": "whale-a",
+        "title": "蓝泪海",
+        "brief": "Tiny bioluminescent islands in a deep blue sea. Slow cello portamento suggests whales purely through melody over felt piano currents and wide soft analog pads. 60 bpm 4/4 E major, Emaj9 B/D# C#m7 Amaj7, deep and safe, expansive.",
+        "seconds": 90
+      },
+      {
+        "file": "whale-b",
+        "title": "灯塔守夜人",
+        "brief": "A red and white lighthouse slowly sweeping the glowing coast. Warm clarinet sings a sailor's lullaby while harp and sparse Rhodes chords rock like waves. 69 bpm 6/8, Bb6 F/A Gm Ebmaj7 Cm F7, gentle rising intervals.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "mercury",
+    "name": "水银星",
+    "cluster": 4,
+    "tracks": [
+      {
+        "file": "mercury-a",
+        "title": "玄武岩清晨",
+        "brief": "Mercury, a small beacon among basalt craters in pale sunlight. Precise softly damped marimba figures and intimate felt piano answered by rounded synth bass. Gentle minimalist 78 bpm 5/4, Dm9 C/E Fmaj7 Am7. Curiosity rather than tension.",
+        "seconds": 82
+      },
+      {
+        "file": "mercury-b",
+        "title": "极地冰泉",
+        "brief": "Unexpected ice oasis beneath a rocky planet's dark rim. Tender ambient nocturne for breathy bass clarinet, slow crystalline harp harmonics, warm sustained synth strings. 63 bpm 4/4, Fadd9 C/E Dm Bbmaj7. First still, then warm.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "venus",
+    "name": "启明星",
+    "cluster": 4,
+    "tracks": [
+      {
+        "file": "venus-a",
+        "title": "金云漫游",
+        "brief": "A little aircraft gliding through softly golden clouds above Venus. Rich Rhodes electric piano, lush analog pad and mellow flugelhorn. Lazy lyrical 6/8 at 70 bpm in Ab major, Abmaj7 Cm7 Dbmaj9 Eb6, warm amber glow.",
+        "seconds": 86
+      },
+      {
+        "file": "venus-b",
+        "title": "黑曜石拱门",
+        "brief": "Quietly glowing rivers of lava under polished obsidian arches. Slow expressive viola over gently plucked nylon strings and a drifting resonant synth. 76 bpm, C minor Cm9 Abmaj7 Fm Bb, soft uplift into Eb, intimate space fantasy.",
+        "seconds": 84
+      }
+    ]
+  },
+  {
+    "id": "mars",
+    "name": "荧惑星",
+    "cluster": 4,
+    "tracks": [
+      {
+        "file": "mars-a",
+        "title": "红峡谷小路",
+        "brief": "A tiny rover on a Martian mesa under a peach sky. Warm plucked steel guitar with subtle slides, pizzicato cello and a round analog synth lead. Relaxed cosmic frontier folk, 82 bpm D major, D6 G A Bm G D. Dusty but cheerful.",
+        "seconds": 86
+      },
+      {
+        "file": "mars-b",
+        "title": "蓝洲晚风",
+        "brief": "A Martian canyon opens onto a rare blue oasis. Calm muted piano over lightly bowed string ostinato with an airy, distant wooden flute. 68 bpm, A Dorian Am D G Em, major C interlude. Meditative wide-open landscape.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "io",
+    "name": "熔晶星",
+    "cluster": 4,
+    "tracks": [
+      {
+        "file": "io-a",
+        "title": "热泉汽泡",
+        "brief": "Emerald pools bubbling on a sulfur yellow volcanic moon. Damped wooden marimba, springy pizzicato strings and a softly pulsing analog arpeggio. 90 bpm 6/8 E Dorian, Em7 A Dmaj7 Gmaj7, playful warm syncopation that leaves space.",
+        "seconds": 80
+      },
+      {
+        "file": "io-b",
+        "title": "熔晶微光",
+        "brief": "Warm ember light reflected in a dark volcanic crystal grotto. Deep cello, low breathy flute and gently evolving electric piano patterns. 66 bpm 4/4 Bm9 Gmaj7 D Asus, deep and reassuring with slowly shifting bass.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "jupiter",
+    "name": "岁星",
+    "cluster": 4,
+    "tracks": [
+      {
+        "file": "jupiter-a",
+        "title": "焦糖云带",
+        "brief": "Sailing through Jupiter's caramel cloud bands. Three interlocking slow arpeggios on analog synthesizer, mellow electric piano and viola, like great rotating ribbons. 75 bpm 3/4, Eb major Eb Gm Cm7 Ab Fm7 Bb, lush and expansive.",
+        "seconds": 86
+      },
+      {
+        "file": "jupiter-b",
+        "title": "红斑圆舞曲",
+        "brief": "Looking down at a giant red whirlpool in a golden sea. Graceful round waltz, mellow French horn over quiet plucked harp, soft string orchestra answering in lower registers, 83 bpm 3/4, Bbmaj7 Dm7 Eb Fsus, warm and weightless.",
+        "seconds": 88
+      }
+    ]
+  },
+  {
+    "id": "saturn",
+    "name": "镇星",
+    "cluster": 5,
+    "tracks": [
+      {
+        "file": "saturn-a",
+        "title": "金环侧影",
+        "brief": "Drifting just above Saturn's luminous gold rings. Velvet analog pads, gently repeating filtered arpeggiator in wide soft stereo and grand piano melody. 76 bpm E Lydian, Emaj9 F#/E B C#m, glowing space minimalism.",
+        "seconds": 88
+      },
+      {
+        "file": "saturn-b",
+        "title": "琥珀湖",
+        "brief": "Still amber lake beneath the golden rings. Intimate muted cello and warm high-register Rhodes with soft echoes, a distant harp enters. 62 bpm, B major Bmaj7 D#m E G#m F#sus, slow breathing romantic ambient.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "uranus",
+    "name": "青穹星",
+    "cluster": 5,
+    "tracks": [
+      {
+        "file": "uranus-a",
+        "title": "薄荷冰宫",
+        "brief": "A translucent mint ice palace under tilted rings. Playful delicate celesta with rounded attacks, soft piano in contrary motion and string harmonics. 72 bpm 3/4 D major, Dmaj7 Gmaj9 Bm7 A6, the tune tilts sideways into a brief E minor phrase.",
+        "seconds": 84
+      },
+      {
+        "file": "uranus-b",
+        "title": "倾斜的海",
+        "brief": "Floating on a pale cyan sea beneath tilted ice rings. Breath-like analog synthesizer with long viola and sparse gentle harp, off-center groups of 3 and 2. 70 bpm 5/4, Amaj9 C#m7 Dmaj7 Bm E, slow turning weightlessness.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "neptune",
+    "name": "海皇星",
+    "cluster": 5,
+    "tracks": [
+      {
+        "file": "neptune-a",
+        "title": "宝石潮汐",
+        "brief": "Crossing Neptune's deep sapphire ocean. Rich mellow piano rolls with rounded synth bass, sweeping soft string trio phrases like waves. 72 bpm 6/8 C minor Cm Ab Eb Bb, return to warm Eb major, gentle and spacious.",
+        "seconds": 90
+      },
+      {
+        "file": "neptune-b",
+        "title": "深蓝引航灯",
+        "brief": "A lone lighthouse guides a journey across dark blue waves to a safe harbor. Lyrical bass clarinet, soft electric piano, gentle pulsating pad with subtle stereo delays. 67 bpm, G minor Gm7 Cm7 F7 Bbmaj9, tender and hopeful.",
+        "seconds": 86
+      }
+    ]
+  },
+  {
+    "id": "pluto",
+    "name": "冥霜星",
+    "cluster": 5,
+    "tracks": [
+      {
+        "file": "pluto-a",
+        "title": "心形雪原",
+        "brief": "Walking in tiny gravity on Pluto's heart-shaped ice plain. Spacious felt piano, soft viola harmonics, pure glassy synth bed. A short rising motif and long pauses. 60 bpm, F major Fmaj9 Am Bb C, intimate and quietly optimistic.",
+        "seconds": 86
+      },
+      {
+        "file": "pluto-b",
+        "title": "轻轻一跃",
+        "brief": "A slow joyful weightless jump over distant blue-white mountains. Soft plucked harp and muted viola pizzicato trade syncopations beneath a warm legato flute. 79 bpm 6/8 G pentatonic, G6 Am7 C D, floating lilting leaps.",
+        "seconds": 82
+      }
+    ]
+  },
+  {
+    "id": "dream",
+    "name": "梦露星",
+    "cluster": 5,
+    "tracks": [
+      {
+        "file": "dream-a",
+        "title": "萤火莲海",
+        "brief": "A lotus pond illuminated by fireflies under a rainbow planetary ring. Acoustic Chinese guzheng, warm piano duet with softly evolving analog strings. 74 bpm 4/4, D major pentatonic, Dmaj9 Bm7 G6 Asus4, fantasy journey home.",
+        "seconds": 90
+      },
+      {
+        "file": "dream-b",
+        "title": "虹环的另一端",
+        "brief": "A small observatory pavilion where east and west meet at the end of an interstellar voyage. Tender piano theme answered by xiao and cello, halo of soft synth strings. 70 bpm in 3/4, Gmaj7 D/F# Em7 Cmaj9 Am7 D7 G6. A gentle sense of returning home, no big climax.",
+        "seconds": 94
+      }
+    ]
+  }
+]

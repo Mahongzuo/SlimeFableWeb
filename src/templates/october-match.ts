@@ -5,7 +5,7 @@ export function buildOctoberMatches(presets: Record<Preset, JanuaryMatch['tablea
   function board(theme: JanuaryBoardTheme, tableaux: JanuaryMatch['tableaux'], zone: string, labels: [string, string, string],
     ending: string, rules: string, sky: [string, string], baseColor: string, symbol: string, press: boolean): JanuaryMatch {
     return {theme, tableaux, zone, labels, stages: [...labels, ending], rules, sky, baseColor, symbol,
-      moves: 16, marks: ['余十步收尾', '双格同时完成'], action: '拼图', mechanic: press ? 'press' : 'clear',
+      moves: 22, marks: ['余十步收尾', '双格同时完成'], action: '拼图', mechanic: press ? 'press' : 'clear',
       ...(press ? {pressLabels: [labels[0], labels[1]] as [string, string]} : {})};
   }
   return {

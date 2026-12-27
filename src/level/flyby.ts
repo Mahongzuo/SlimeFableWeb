@@ -6,6 +6,8 @@ import type {FlybySpec} from '../../content/levels/types';
 import {FLYBY, FLYBY_SHOTS, FLYBY_VISUAL_SCALE, flybyCamera, generateFlyby, validateFlyby, createFlight, advanceFlight, boost, ringZone, photoAvailable, photograph, photoCount, findRecord, predictFlight, fuelMedal} from '../templates/flyby';
 import {spaceLook, buildFlybySpace, createFlybyPrediction} from '../themes/space';
 import {SlimeCharacter} from '../slime/character';
+import {archiveKey} from './archive-guide';
+import {bindHelpHint,readingHelp} from './help-state';
 import {LevelUI} from '../ui/level-ui';
 import {Save} from '../game/save';
 
@@ -105,10 +107,13 @@ addEventListener('keydown',e=>{
 });
 ui.root.addEventListener('click',e=>{if((e.target as HTMLElement).closest('[data-act="pause"]'))pause();},true);
 addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+bindHelpHint(()=>windowLabel.textContent??'');
+archiveKey(ui.root,'快门','Shutter',()=>{if(mode==='play')shutter=true});
+archiveKey(ui.root,'推进','Boost',()=>{if(mode==='play')fire=true});
 const timer=new THREE.Clock();
 /** Deterministic QA frames use the same accumulator, inputs and simulation as live flight. */
 function step(forcedDt?:number) {
-  const dt=Math.max(0,Math.min(typeof forcedDt==='number'?forcedDt:timer.getDelta(),.05));visualTime+=dt;
+  const dt=Math.max(0,Math.min(typeof forcedDt==='number'?forcedDt:timer.getDelta(),.05));if(readingHelp())return;visualTime+=dt;
   if(mode==='play'&&!shotLock) {
     if(fire){if(boost(flight)){thrust=.5;slime.setElement(2);}else ui.toast(flight.fuel?'推进器正在冷却':'推进次数已耗尽');fire=false;}
     if(shutter){const index=photograph(layout,flight);if(index>=0)developPhoto(index);else if(!findRecord(layout,flight))ui.toast('尚未进入快门窗口');

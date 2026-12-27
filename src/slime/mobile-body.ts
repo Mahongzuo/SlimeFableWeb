@@ -18,7 +18,8 @@ function template(sides:number, bands:number) {
 let templates:Float32Array[]|undefined;
 export const MOBILE_VERTICES=3*(816+5*192);
 export class MobileBody extends BodyMotion {
-  private readonly meshes=templates??=[template(24,18),template(12,9)];
+  // Same 816 triangles, with more samples around the visible silhouette.
+  private readonly meshes=templates??=[template(34,13),template(12,9)];
   private readonly positions=new Float32Array(MOBILE_VERTICES*3);
   private readonly normals=new Float32Array(MOBILE_VERTICES*3);
   private readonly slots=new Float32Array(MOBILE_VERTICES);

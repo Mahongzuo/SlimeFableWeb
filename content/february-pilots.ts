@@ -1,3 +1,4 @@
+import {februaryFields} from './february-field';
 import type {JanuaryStory} from './january-pilots';
 
 // February 29-day (including leap day) four-gate stories, reviewed in docs/days/february-four-gates.md.
@@ -1627,3 +1628,13 @@ export const februaryPilots: JanuaryStory[] = [
     "memory": "银白钢桁架塔冠在晴空下亮起蓝紫灯带，634 米高塔正式落成。"
   }
 ];
+
+// Keep the harbour preview and the field's actual controls in sync.
+for(const story of februaryPilots){
+ const field=februaryFields[story.day+'-'+story.kind];
+ if(!field)continue;
+ story.layout=field.steps.map(step=>step[1]).join(' → ');
+ story.goal=field.steps.slice(-2).map(step=>step[1]).join('，');
+ story.choice=story.kind==='skirmish'?'按 G 投出分身，跟纸签完成接应，再按 X 回收。首投前可按 Q 换边。':
+   '点纸签前往亮圈，再点一次执行动作。遇到白针就等绿段，最后按 F 确认。';
+}

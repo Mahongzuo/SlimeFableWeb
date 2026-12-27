@@ -47,6 +47,11 @@ export type Portfolio=Record<Project,Exhibit[]>;
 export function discovery(s:SaveData,j:JourneyState):Portfolio {
   const out:Portfolio={porch:[],park:[],market:[],sky:[],music:[],fair:[]};
   const add=(p:Project,id:string,name:string)=>out[p].push({id,name});
+  // Home activities also create exhibits. Preserve all travel and gate collections.
+  const records=s.life.records;
+  if(records['harvest/kite']||records['neighbor-kite'])add('porch','local-kite',l('阿筝的风向签','Zheng’s wind ribbon'));
+  if(records['harvest/drum']||records['neighbor-drum'])add('music','local-drum',l('冬冬的鼓点','Dong’s drum beat'));
+  if(records['harvest/sky']||s.life.home?.fishing?.perfectCatches)add('sky','local-sky',l('水面星影','Stars in the water'));
   if(j.steps>=4)add('porch','chime',l('风铃','Wind chime'));
   if(night(s)){
     add('music','nocturne',l('花园夜曲','Garden Nocturne'));
@@ -66,6 +71,8 @@ export function discovery(s:SaveData,j:JourneyState):Portfolio {
     if(it?.kind==='critter'||k.startsWith('ecology-')||k.startsWith('alien-'))
       add('park',k,tx(it?.name??ecologyById.get(k.slice(8))?.name??animals.find(v=>v.id===k)?.name??'野外观察'));
   }
+  if(records['harvest/crop']&&!out.market.length)add('market','local-harvest',l('初收菜篮','First harvest'));
+  if(records['harvest/kite']&&!out.park.length)add('park','local-wind',l('风车公园小聚','Windmill Park gathering'));
   for(const a of s.life.home?.ranch?.animals??[]){
     const id='pet/'+a.speciesId;
     if(!out.park.some(q=>q.id===id))add('park',id,a.name);

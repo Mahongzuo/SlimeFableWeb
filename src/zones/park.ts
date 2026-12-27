@@ -1,7 +1,11 @@
-import {mobile} from '../game/mobile';
+import {daisy,riverStone,cropBody,turned} from '../home/island-art';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {L, tx} from '../i18n/locale';
+import {playCue} from '../audio/effects';
+import {changeShells} from '../life/shell-wallet';
+import {addHomeXp} from '../life/unlocks';
 import {parkPosts} from '../home/lantern-light';
-import {tx} from '../i18n/locale';
-import {SANS, fitFont, tagTexture} from '../home/paper';
+import {parkOutings, parkSeats} from './park-outings';
 import {homeSurfaceMaterial, nativeBuildingMaterial} from '../home/architecture-surfaces';
 import {gardenRoads, getNativeTreeSpots} from '../home/garden-regions';
 import {createChunkedGrassISM} from '../home/foliage/grass-ism';
@@ -103,10 +107,6 @@ function makeMushroomTextures(T: any, topHex: string, midHex: string, rimHex: st
  */
 export const park: ZoneBuilder = z => {
   const {T} = z, root = new T.Group();
-  const mesh = (name: string, geometry: any, color: number, x: number, y: number, zz: number, parent = root) => {
-    const m = new T.Mesh(geometry, nativeBuildingMaterial(z, name, color));
-    m.name = name; m.position.set(x, y, zz); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
-  };
   // Batch repeated parts by geometry/material, including benches, masonry and ladders.
   type Part = [number, number, number, number, number, number, number?, number?, number?];
   const batch = (name: string, geometry: any, color: number, parts: Part[], parent = root) => {
@@ -318,34 +318,34 @@ export const park: ZoneBuilder = z => {
     swingSeatBox,
   );
 
-  const benchParts: Part[] = [], lampParts: Part[] = [];
-  for (const [x, zz] of [[17, 38], [9, 55], [-3, 70], [7, 76]]) {
-    const y = z.ground(x, zz);
-    benchParts.push([x, y + .55, zz, 2.4, .18, .7], [x, y + 1.05, zz + .3, 2.4, .65, .12]);
-    for (const dx of [-.85, .85]) benchParts.push([x + dx, y + .25, zz, .16, .5, .55],
-      [x + dx, y + .83, zz, .15, .15, .8], [x + dx, y + .7, zz - .22, .15, .3, .15]);
-  }
-  batch('park-benches', box, 0xb88b64, benchParts);
+  const lampParts: Part[] = [];
+  // Preserve the scenery seed after replacing the original bench instances.
+  for(let i=0;i<32;i++)z.rand();
   for (const [x, zz] of parkPosts) {
     const y = z.ground(x, zz); lampParts.push([x, y + 1.7, zz, .1, 3.4, .1]);
   }
-  batch('park-lampposts', new T.CylinderGeometry(1, 1.3, 1, 6), 0x667d78, lampParts);
+  batch('park-lampposts', turned([[0,-.5],[2.05,-.5],[2.05,-.47],[1.72,-.46],[1.55,-.38],[1.03,-.35],[.83,.34],[1.35,.356],[1.35,.377],[.94,.39],[.94,.47],[1.65,.48],[1.65,.5],[0,.5]],18), 0x667d78, lampParts);
   // The lit heads share one batch with the courtyard lanterns. Preserve
   // the seeded sequence used by the remaining park props.
   for(let i=0;i<parkPosts.length;i++)z.rand();
   const bricks: Part[] = [], flowers: Part[] = [];
   for (const [x, zz] of [[-3, 38], [13, 72]]) {
-    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, bx = x + Math.cos(a) * 1.7, bz = zz + Math.sin(a) * 1.7; bricks.push([bx, z.ground(bx, bz) + .18, bz, .45, .36, .45]); }
-    for (let i = 0; i < 24; i++) { const a = z.rand() * Math.PI * 2, r = Math.sqrt(z.rand()) * 1.3, fx = x + Math.cos(a) * r, fz = zz + Math.sin(a) * r; flowers.push([fx, z.ground(fx, fz) + .35, fz, .18, .28, .18]); }
+    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, bx = x + Math.cos(a) * 1.7, bz = zz + Math.sin(a) * 1.7; bricks.push([bx, z.ground(bx, bz) + .18, bz, .618, .36, .33,0,0,Math.PI/2-a]); }
+    for (let i = 0; i < 24; i++) { const a = z.rand() * Math.PI * 2, r = Math.sqrt(z.rand()) * 1.3, fx = x + Math.cos(a) * r, fz = zz + Math.sin(a) * r; flowers.push([fx, z.ground(fx, fz), fz, 1, 1.10+.25*Math.sin(5*i), 1,0,0,a]); }
   }
-  batch('flowerbed-brick-border', box, 0xc98d78, bricks).name = 'garden-brick-border';
-  const blooms = batch('park-flowers', new T.IcosahedronGeometry(1, 0), 0xffffff, flowers), tint = new T.Color();
-  flowers.forEach((_, i) => blooms.setColorAt(i, tint.setHex([0xf1a4b2, 0xf6cc6e, 0xb4a1d5][i % 3])));
+  batch('flowerbed-brick-border', new RoundedBoxGeometry(1,1,1,2,.09), 0xc98d78, bricks).name = 'garden-brick-border';
+  const blooms = batch('park-flowers', daisy().rotateX(.22).translate(0,.5,0), 0xffffff, flowers), tint = new T.Color();
+  blooms.material=z.toon(0xffffff,{vertexColors:true,side:T.DoubleSide,noCache:true});
+  const foliage=new T.InstancedMesh(cropBody('flower'),z.toon(0x428444,{vertexColors:true,side:T.DoubleSide,noCache:true}),flowers.length);
+  // Match the flower density filter on every graphics preset.
+  foliage.name='park-flower-stems-fx';foliage.userData.skipHeightBake=true;
+  foliage.instanceMatrix.copy(blooms.instanceMatrix);root.add(foliage);
+  flowers.forEach((_, i) => blooms.setColorAt(i, tint.setHex([0xf05372, 0xffae32, 0x9664dc][i % 3])));
   // Repeated furniture shares one colour-per-instance batch per surface and shape.
   type Detail = {part: Part; color: number};
   const timber: Detail[] = [], round: Detail[] = [], soft: Detail[] = [], fruit: Detail[] = [], hoops: Detail[] = [];
   const fountainStone: Detail[] = [], fountainMetal: Detail[] = [];
-  const P = z.ctx.P, wood = 0x99734f, bamboo = 0xc3a36d, tile = 0x596d70, red = 0xb64d3f;
+  const P = z.ctx.P, wood = 0x99734f, bamboo = 0xc3a36d, tile = 0x596d70;
   const add = (list: Detail[], color: number, ...part: Part) => list.push({part, color});
   const stone = (x: number, y: number, zz: number, sx: number, sy: number, sz: number) => add(timber, P.concrete, x, y, zz, sx, sy, sz);
   // Grounded stone terrace foundation + plank landing and railings seated solidly on the flat windmill plateau.
@@ -373,7 +373,7 @@ export const park: ZoneBuilder = z => {
     const x = cx + ix - width / 2 + .5, zz = cz + iz - depth / 2 + .5;
     add(soft, [0xb97762, 0x7eaaa0, 0xd2b578][(Math.floor(ix / 2) + Math.floor(iz / 2)) % 3], x, z.ground(x, zz) + .025, zz, .98, .05, .98);
   }
-  for (const [x, zz] of [[17, 38], [9, 55], [-3, 70], [7, 76]]) {
+  for (const [x, zz] of parkSeats) {
     const bx = x + 1.85, by = z.ground(bx, zz), dx = x - 1.85, dy = z.ground(dx, zz);
     stone(bx, by + .1, zz, .85, .2, .85);
     add(round, tile, bx, by + .55, zz, .32, .85, .32);
@@ -417,60 +417,7 @@ export const park: ZoneBuilder = z => {
     add(hoops, bamboo, x, y + .54, zz, .28, .3, .28);
     for (const dx of [.7, 1]) add(round, 0xe8dfc8, x + dx, z.ground(x + dx, zz + .5) + .13, zz + .5, .09, .2, .09);
   }
-  // Village kite stall and handcart, outside the bounce area.
-  const kx = -1, kz = 48, ky = z.ground(kx, kz), cx = 12, cz = 40, cy = z.ground(cx, cz);
-  for (const [x, y, zz, width] of [[kx, ky, kz, 2.8], [cx, cy, cz, 1.8]]) {
-    add(timber, wood, x, y + .9, zz, width, .2, 1);
-    zoneBoxes.push(
-      {name: `park-stall-counter-${x}`, min: [x - width / 2, y + .8, zz - .5], max: [x + width / 2, y + 1.0, zz + .5], camera: false},
-      {name: `park-stall-roof-${x}`, min: [x - width / 2, y + 2.74, zz - .75], max: [x + width / 2, y + 2.96, zz + .75], camera: true},
-    );
-    for (const side of [-1, 1]) {
-      add(timber, wood, x + side * (width / 2 - .15), y + .45, zz, .15, .9, .8);
-      add(timber, bamboo, x + side * (width / 2 - .15), y + 1.6, zz + .35, .12, 2.6, .12);
-      const sx = x + side * (width / 2 - .15);
-      zoneBoxes.push(
-        {name: `park-stall-leg-${x}-${side}`, min: [sx - .08, y, zz - .4], max: [sx + .08, y + .9, zz + .4], camera: true},
-        {name: `park-stall-post-${x}-${side}`, min: [sx - .07, y + .3, zz + .28], max: [sx + .07, y + 2.9, zz + .42], camera: true},
-      );
-    }
-    for (let i = 0; i < 8; i++) add(timber, tile, x + (i - 3.5) * width / 8, y + 2.85, zz, width / 8 - .015, .16, 1.5, -.12);
-  }
-  for (let i = 0; i < 5; i++) {
-    const x = kx - .95 + i * .47, y = ky + 1.8 + (i % 2) * .2;
-    // Diamond kites with bamboo cross ribs and knotted tails, not hanging flags.
-    add(soft, [0xc77a60, 0x74a6ad, 0xd9b65d][i % 3], x, y, kz + .25, .43, .43, .045, 0, Math.PI / 4);
-    add(soft, bamboo, x, y, kz + .21, .035, .62, .03);
-    add(soft, bamboo, x, y, kz + .21, .62, .035, .03);
-    for (let k = 0; k < 3; k++) add(soft, red, x + Math.sin(k) * .05, y - .4 - k * .12, kz + .23, .1, .05, .04, 0, .4);
-    add(round, bamboo, x, ky + 1.06, kz - .18, .1, .12, .1);
-  }
-  add(timber, red, cx, cy + .65, cz, 1.55, .6, .85);
-  for (const x of [cx - .95, cx + .95]) {
-    add(hoops, 0x514f46, x, cy + .38, cz, .34, .34, .34, 0, 0, Math.PI / 2);
-    add(timber, wood, x, cy + .38, cz, .15, .6, .1);
-    add(timber, wood, x, cy + .38, cz, .15, .1, .6);
-  }
-  for (const x of [cx - .6, cx + .6]) add(timber, wood, x, cy + .9, cz + .85, .12, .12, 1.1);
-  add(round, bamboo, cx, cy + 1.2, cz, .28, .4, .28);
-  for (let i = 0; i < 9; i++) {
-    const x = cx + (i % 3 - 1) * .16, zz = cz + (Math.floor(i / 3) - 1) * .16;
-    add(soft, bamboo, x, cy + 1.65, zz, .025, .9, .025);
-    for (let k = 0; k < 4; k++) add(fruit, red, x, cy + 1.55 + k * .14, zz, .08, .08, .08);
-  }
-  const label = (text: string, x: number, y: number, zz: number, width: number) => {
-    const map = tagTexture(T, (c, w, h) => {
-      c.fillStyle = '#ead9b4'; c.fillRect(0, 0, w, h); c.strokeStyle = '#916c48'; c.lineWidth = 14; c.strokeRect(8, 8, w - 16, h - 16);
-      const shown = tx(text);
-      c.fillStyle = '#633d2b'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      fitFont(c, shown, 64, 700, SANS, w - 80);
-      c.fillText(shown, w / 2, h / 2);
-    });
-    const board = mesh('park-stall-sign-fx', new T.BoxGeometry(width, .5, .08), 0xffffff, x, y, zz);
-    board.material = z.toon(0xffffff, {map}); board.rotation.y = Math.PI;
-  };
-  label('风筝 5元', kx, ky + 2.52, kz - .55, 1.8);
-  label('冰糖葫芦', cx, cy + 2.52, cz - .55, 1.5);
+  const outings = parkOutings(z, root, zoneBoxes, picnicSites);
   // Distributed ground dressing gives the peripheral lawns a lived-in foreground.
   for (let iz = 0; iz < 15; iz++) for (let ix = 0; ix < 19; ix++) {
     const x = -28 + ix * 3 + z.rand(), zz = 32 + iz * 3 + z.rand();
@@ -486,14 +433,15 @@ export const park: ZoneBuilder = z => {
     return m;
   };
   details('park-fountain-stone', box, fountainStone).userData.skipHeightBake = true;
-  details('park-fountain-metal', new T.CylinderGeometry(1, 1, 1, 10), fountainMetal).userData.skipHeightBake = true;
+  details('park-fountain-metal', new T.CylinderGeometry(1, 1, 1, 24), fountainMetal).userData.skipHeightBake = true;
   details('park-solid-wood-stone', box, timber.filter(d => d.color !== P.concrete && d.color !== tile));
   details('park-stairs-stone', box, timber.filter(d => d.color === P.concrete));
-  details('park-stall-clay', box, timber.filter(d => d.color === tile));
-  details('park-solid-bamboo-metal', new T.CylinderGeometry(1, 1, 1, 10), round);
-  details('park-cloth-kites-fx', box, soft);
-  details('park-tanghulu-pebbles-fx', new T.IcosahedronGeometry(1, mobile?0:1), fruit);
-  details('park-basket-handles-wheels', new T.TorusGeometry(1, .1, 5, 12), hoops);
+  details('park-solid-bamboo-metal', new T.CylinderGeometry(1, 1, 1, 24), round);
+  details('park-cloth-fx', box, soft);
+  details('park-pebbles-fx', riverStone(1), fruit);
+  details('park-basket-handles-wheels', new T.TorusGeometry(1, .1, 8, 24), hoops);
+  // The former stalls consumed two tint samples for each of 116 parts.
+  for(let i=0;i<232;i++)z.rand();
   const spots: [number, number, number][] = [];
   for (let i = 0; i < 26; i++) {
     const a = i / 26 * Math.PI * 2, r = 19 + z.rand() * 4, x = Math.cos(a) * r * 1.3, zz = 55 + Math.sin(a) * r;
@@ -521,22 +469,49 @@ export const park: ZoneBuilder = z => {
   };
   z.ctx.companionSwing=sharedSwing;
   const life = plazaLife(z, root, [4.2, 36.8], [19.5, 33.5], zoneBoxes);
+
+  // 3 Aerial wind-chime rings arcing ahead of the swing for pump-and-launch gliding play!
+  const swingRingsGroup = new T.Group();
+  swingRingsGroup.name = 'park-swing-rings-fx';
+  root.add(swingRingsGroup);
+  const ringGeo = new T.TorusGeometry(1.18, 0.085, 8, 28);
+  const swingRingSpecs: [number, number, number][] = [
+    [swingX, swingY + 3.8, swingZ - 6.0],
+    [swingX, swingY + 5.6, swingZ - 11.2],
+    [swingX, swingY + 7.2, swingZ - 16.5],
+  ];
+  const swingRings = swingRingSpecs.map(([rx, ry, rz], idx) => {
+    const mat = new T.MeshStandardMaterial({
+      color: idx === 2 ? 0xffd25a : 0x72e8cf,
+      emissive: idx === 2 ? 0xffa826 : 0x2ec4b6,
+      emissiveIntensity: 0.65,
+      roughness: 0.28,
+    });
+    const m = new T.Mesh(ringGeo, mat);
+    m.position.set(rx, ry, rz);
+    m.userData.walkThrough = true;
+    swingRingsGroup.add(m);
+    return {x: rx, y: ry, z: rz, mesh: m, mat, hit: false, cool: 0};
+  });
+  let swingFlightActive = 0, swingRingsCleared = 0;
+
+  // Bounce mushroom chain state (slam / C-squash boosts higher, chaining 3+ unique mushrooms pays rewards)
+  let mushroomChain = 0, lastMushroom = -1, groundResetTimer = 0;
+
   return {root, boxes: zoneBoxes, update: (t, dt, player) => {
+    outings(t, dt, player);
     life(t, dt, player);
     updateCritters(t, dt, player);
     const step = Math.max(0, dt);
     const sdt = Math.min(step, 0.05);
     if (dismountCooldown > 0) dismountCooldown = Math.max(0, dismountCooldown - sdt);
     const [x, y, zz] = player.position;
-    // Interactive damped pendulum swing physics:
-    // 1. Landing on the seat locks the slime cleanly onto the plank (zero sliding/clipping).
-    // 2. Waits 1.0s calmly, then swings smoothly while carrying the slime & tilted PBF ridePlane in exact lockstep.
-    // 3. Only dismounts when the player actively operates (Space jump, right-click dash, or deliberate WASD input).
     const prevSeatZ = swingZ - seatRadius * Math.sin(swingAngle);
     const prevSeatTopY = pivotY - seatRadius * Math.cos(swingAngle);
     const activeMove = !!player.hasMoveInput;
     const activeJump = player.velocity[1] > 1.2;
     const activeDash = !!player.isDashing;
+    const dayKey = z.dayKey?.() ?? new Date().toISOString().slice(0, 10);
 
     if (!ridingSwing) {
       const canMount = sharedSwing.rider!=='partner' && dismountCooldown <= 0 && !player.clinging && !activeJump && !activeDash
@@ -551,9 +526,9 @@ export const park: ZoneBuilder = z => {
         moveHoldTime = 0;
         moveReleasedSinceMount = !activeMove;
         player.mood('Happy', 0.6);
+        player.toast(tx(L('荡起秋千！经过最低点时按住 C 蓄力越荡越高，最高点按空格弹射穿风铃环！', 'Swing mounted! Hold C near the bottom to pump higher, press Space at the peak to launch through the chime rings!')), 3600);
       }
     } else {
-      // Only leave the swing when the player actively jumps, dashes, clings, or gives deliberate WASD input
       let wantDismount = activeJump || activeDash || player.clinging;
       if (!wantDismount) {
         if (activeMove) {
@@ -571,44 +546,87 @@ export const park: ZoneBuilder = z => {
         swingStarted = false;
         player.clearRide?.();
         if (activeJump && Math.abs(swingVel) > 0.35) {
-          const tangZ = -swingVel * seatRadius * Math.cos(swingAngle);
-          const tangY = swingVel * seatRadius * Math.sin(swingAngle);
-          player.launch([player.velocity[0], Math.max(player.velocity[1], 7.2) + Math.max(0, tangY * 0.45), player.velocity[2] + tangZ * 1.15]);
-          player.mood('Happy', 1.0);
+          const ampBoost = 1 + Math.min(0.65, Math.abs(swingAngle) * 0.6);
+          const tangZ = -swingVel * seatRadius * Math.cos(swingAngle) * 1.45 * ampBoost;
+          const tangY = Math.abs(swingVel) * seatRadius * Math.sin(Math.abs(swingAngle)) * 0.72;
+          player.launch([player.velocity[0], Math.max(player.velocity[1], 8.2 * ampBoost) + tangY, player.velocity[2] + tangZ]);
+          swingFlightActive = 8.0;
+          swingRingsCleared = 0;
+          for (const r of swingRings) r.hit = false;
+          player.mood('Happy', 1.2);
         }
       }
     }
 
     if (ridingSwing && sharedSwing.rider!=='player') {
       swingRideTime += sdt;
+      const omega2 = 9.8 / ropeLen;
       if (swingRideTime < 1.0) {
-        // Hold steady for 1.0s after mounting the seat before starting to swing
-        const acc = -(9.8 / ropeLen) * Math.sin(swingAngle) - 6.0 * swingVel;
+        const acc = -omega2 * Math.sin(swingAngle) - 5.0 * swingVel;
         swingVel += acc * sdt;
-        swingAngle = Math.max(-0.58, Math.min(0.58, swingAngle + swingVel * sdt));
+        swingAngle = Math.max(-1.22, Math.min(1.22, swingAngle + swingVel * sdt));
       } else {
         if (!swingStarted) {
           swingStarted = true;
-          swingVel = -1.45;
-          player.mood('Happy', 1.1);
+          if (Math.abs(swingVel) < 0.6) swingVel = -1.35;
+          player.mood('Happy', 1.0);
         }
-        const targetAmp = 0.50;
-        const omega2 = 9.8 / ropeLen;
+        // Player holds C (spread) through bottom arc to actively pump higher (up to 70 deg),
+        // while keeping a gentle baseline sway (~24 deg) when relaxing hands-free!
+        const pumping = player.spread > 0.35;
+        const nearBottom = Math.abs(swingAngle) < 0.55;
         const energy = 0.5 * swingVel * swingVel + omega2 * (1 - Math.cos(swingAngle));
-        const targetEnergy = omega2 * (1 - Math.cos(targetAmp));
-        const autoPump = (energy < targetEnergy ? 1.55 : -0.45) * Math.tanh(swingVel * 2.4);
-        const acc = -omega2 * Math.sin(swingAngle) - 0.14 * swingVel + autoPump;
+        const baseEnergy = omega2 * (1 - Math.cos(0.42));
+        const drive = pumping
+          ? (nearBottom ? 3.25 : 0.95) * Math.tanh(swingVel * 3.0 || -1)
+          : (energy < baseEnergy ? 1.15 : -0.32) * Math.tanh(swingVel * 2.4);
+        const acc = -omega2 * Math.sin(swingAngle) - 0.11 * swingVel + drive;
         swingVel += acc * sdt;
-        swingAngle = Math.max(-0.62, Math.min(0.62, swingAngle + swingVel * sdt));
+        swingAngle = Math.max(-1.22, Math.min(1.22, swingAngle + swingVel * sdt));
       }
     } else if(sharedSwing.rider){
       swingVel+=(-(9.8/ropeLen)*Math.sin(swingAngle)-.21*swingVel)*sdt;
-      swingAngle=Math.max(-.65,Math.min(.65,swingAngle+swingVel*sdt));
+      swingAngle=Math.max(-1.22,Math.min(1.22,swingAngle+swingVel*sdt));
     } else {
       const breeze = Math.sin(t * 1.35) * 0.04;
       const acc = -(9.8 / ropeLen) * Math.sin(swingAngle) - 0.85 * swingVel + breeze;
       swingVel += acc * sdt;
-      swingAngle = Math.max(-0.62, Math.min(0.62, swingAngle + swingVel * sdt));
+      swingAngle = Math.max(-1.22, Math.min(1.22, swingAngle + swingVel * sdt));
+    }
+
+    // Update aerial swing chime rings
+    if (swingFlightActive > 0) {
+      swingFlightActive = Math.max(0, swingFlightActive - sdt);
+      if (player.grounded && swingFlightActive < 7.6) swingFlightActive = 0;
+    }
+    for (let i = 0; i < swingRings.length; i++) {
+      const r = swingRings[i];
+      r.cool = Math.max(0, r.cool - sdt);
+      r.mesh.rotation.z = t * (0.9 + i * 0.25);
+      r.mesh.scale.setScalar(r.cool > 0 ? 1.28 : 1 + Math.sin(t * 2.2 + i) * 0.04);
+      r.mat.emissiveIntensity = r.hit ? 1.45 : 0.65;
+      if (r.cool <= 0 && !r.hit && Math.hypot(x - r.x, y + 0.3 - r.y, zz - r.z) < 1.65) {
+        r.hit = true; r.cool = 2.0;
+        swingRingsCleared++;
+        playCue('shell');
+        player.mood('Happy', 1.4);
+        const dailyKey = 'park-swing-rings-' + dayKey;
+        const cap = z.life.records[dailyKey] ?? 0;
+        const reward = swingRingsCleared === 3 ? 10 : swingRingsCleared === 2 ? 6 : 4;
+        let bonusNote = '';
+        if (cap < 6) {
+          z.life.records[dailyKey] = cap + 1;
+          changeShells(z.life, reward, 'earn', 'sport');
+          addHomeXp(z.life, 6);
+          bonusNote = ` +${reward}🐚`;
+        }
+        z.life.records['park-swing-best'] = Math.max(z.life.records['park-swing-best'] ?? 0, swingRingsCleared);
+        z.save();
+        player.toast(tx(L(
+          `🎐 穿过第 ${swingRingsCleared}/3 道风铃环！${swingRingsCleared === 3 ? '完美飞跃！' : ''}${bonusNote}`,
+          `🎐 Chime Ring ${swingRingsCleared}/3 cleared!${swingRingsCleared === 3 ? ' Perfect flight!' : ''}${bonusNote}`,
+        )), 2600);
+      }
     }
 
     const nextSeatZ = swingZ - seatRadius * Math.sin(swingAngle);
@@ -616,7 +634,6 @@ export const park: ZoneBuilder = z => {
     sharedSwing.seat=[swingX,nextSeatTopY,nextSeatZ];sharedSwing.angle=swingAngle;sharedSwing.reach=swingAngle>=-.13&&swingVel<.55;
     const seatNormal: [number, number, number] = [0, Math.cos(swingAngle), Math.sin(swingAngle)];
     swingPivot.rotation.x = swingAngle;
-    // Keep the seat collider synchronized with the swinging wooden plank
     swingSeatBox.min[1] = nextSeatTopY - 0.18;
     swingSeatBox.max[1] = nextSeatTopY;
     swingSeatBox.min[2] = nextSeatZ - 0.38;
@@ -626,17 +643,55 @@ export const park: ZoneBuilder = z => {
       player.refreshBoxes?.();
     }
     if (ridingSwing) {
-      // Lock slime position & tilted PBF ridePlane cleanly onto the swinging plank surface (zero clipping, zero drift!)
       const seatPos: [number, number, number] = [swingX + seatLocalX, nextSeatTopY, nextSeatZ];
       const plane = {point: [swingX, nextSeatTopY, nextSeatZ] as [number, number, number], normal: seatNormal};
       if (player.seatAt) player.seatAt(seatPos, plane);
       else player.carry?.([seatPos[0] - x, nextSeatTopY - prevSeatTopY, nextSeatZ - prevSeatZ], nextSeatTopY);
     }
-    for (const m of mushrooms) {
+
+    // Track mushroom bounce chain reset when walking on ground
+    if (player.grounded && mushrooms.every(m => Math.hypot(x - m.x, zz - m.z) > m.radius + 0.45)) {
+      groundResetTimer += sdt;
+      if (groundResetTimer > 0.25) { mushroomChain = 0; lastMushroom = -1; }
+    } else {
+      groundResetTimer = 0;
+    }
+
+    for (let i = 0; i < mushrooms.length; i++) {
+      const m = mushrooms[i];
       m.pulse = Math.max(0, m.pulse - step);
       if (m.pulse === 0 && y >= m.top - .35 && y <= m.top + .55 && Math.hypot(x - m.x, zz - m.z) <= m.radius + .15 && player.velocity[1] <= .8) {
-        player.launch([player.velocity[0] * 1.08, sightseeingLaunchSpeed, player.velocity[2] * 1.08]);
+        const superSlam = player.spread > 0.25 || player.velocity[1] < -6.5;
+        const speedMul = superSlam ? 1.28 : 1.0;
+        player.launch([player.velocity[0] * 1.12, sightseeingLaunchSpeed * speedMul, player.velocity[2] * 1.12]);
         player.mood('Happy', 1.4); m.pulse = .30;
+        if (i !== lastMushroom) {
+          mushroomChain++;
+          lastMushroom = i;
+          if (mushroomChain >= 2) {
+            playCue('shell');
+            z.life.records['park-bounce-best'] = Math.max(z.life.records['park-bounce-best'] ?? 0, mushroomChain);
+            let rewardMsg = '';
+            if (mushroomChain === 3 || mushroomChain === 5) {
+              const bKey = 'park-bounce-daily-' + dayKey;
+              const bCount = z.life.records[bKey] ?? 0;
+              if (bCount < 3) {
+                const gain = mushroomChain >= 5 ? 10 : 5;
+                z.life.records[bKey] = bCount + 1;
+                changeShells(z.life, gain, 'earn', 'sport');
+                addHomeXp(z.life, 6);
+                rewardMsg = ` +${gain}🐚`;
+              }
+            }
+            z.save();
+            player.toast(tx(L(
+              `🍄 ${superSlam ? '软体蓄压超级弹跳 · ' : ''}蘑菇连跳 ${mushroomChain}×！${rewardMsg}`,
+              `🍄 ${superSlam ? 'Squash Super-Bounce · ' : ''}Mushroom Chain ${mushroomChain}×!${rewardMsg}`,
+            )), 2200);
+          } else if (superSlam) {
+            player.toast(tx(L('🍄 软体蓄压超级弹射！空中可连跳其他蘑菇', '🍄 Squash Super-Bounce! Chain onto another mushroom!')), 2000);
+          }
+        }
       }
       const squash = Math.sin(Math.PI * m.pulse / .30);
       m.cap.scale.set(1 + .18 * squash, 1 - .42 * squash, 1 + .18 * squash);

@@ -1,0 +1,46 @@
+body.december-journal #gate-help,body.december-journal :is(.mode-keepsake,.season-plate){
+ background:var(--journal-sheet);color:var(--journal-ink);border:var(--journal-rule);box-shadow:var(--journal-lift)
+}
+body.december-journal #gate-help .gh-heading{background:var(--journal-sea);font-family:var(--journal-title)}
+body.december-journal #gate-help :is(.gh-current,.gh-repair){border-left:3px solid var(--journal-sea);padding-left:12px}
+body.december-journal #gate-help .gh-repair{border-color:#ba6039}
+body.december-journal main button.dec-point{font:inherit;max-width:170px}
+body.december-journal .dec-point i span{background:#87dbac}
+body.december-journal main .dec-point b{white-space:nowrap}
+body.december-journal #jan-defense .jd-panel .jd-tools{flex-wrap:wrap}
+body.december-journal #jan-defense .jd-tools button[data-arrange]:enabled{font-weight:bold}
+body.december-journal #january-rpg .jr-status progress{accent-color:var(--journal-sea)}
+body.december-journal .js-course .relay-meter i{background:var(--journal-sea)}
+body.december-journal .js-course .relay-meter{background:#c7b293}
+body.december-journal.december-play :is(.jan-chapter,.js-course,#january-rpg,#jan-defense,#match-lab) :is(aside,.jd-readout,.ml-caption,.jd-panel,.ml-console,.jr-status),
+body.december-journal.december-play #january-rpg header{
+ --journal-ink:#422e22;color:var(--journal-ink);background:var(--journal-sheet);border:var(--journal-rule);box-shadow:var(--journal-lift);text-shadow:none
+}
+body.december-journal.december-play :is(.jan-chapter,.js-course,#january-rpg,#jan-defense,#match-lab) :is(header,aside,.ml-caption,.jd-panel,.jr-status) :is(h1,h2,p,span,small,strong,b){
+ color:#422e22;text-shadow:none
+}
+body.december-journal.december-play :is(.jan-chapter,.js-course,#jan-defense,#match-lab) header>div:first-child{
+ background:var(--journal-tab);border:none;box-shadow:none;padding:10px 16px 10px 40px
+}
+body.december-journal.december-play #january-rpg header>div{background:none;border:none;box-shadow:none}
+body.december-journal.december-play main :is(aside,header,footer){pointer-events:none}
+body.december-journal main :is(aside,header,footer) button{pointer-events:auto}
+body.december-journal #gate-help .gh-heading :is(h2,small,button){color:#fffae8;text-shadow:none}
+body.december-journal #gate-help .gh-heading button{font:700 23px/1 system-ui;background:#19453d;border-color:#eddbacce}
+body.december-journal.december-play main#january-rpg button.dec-point,
+body.december-journal.december-play main.js-course button.dec-point,
+body.december-journal.december-play main.jan-chapter button.dec-point{background:none;box-shadow:none;border:0}
+body.december-journal.december-play main button.dec-point[data-action="…"] b{background:#fff5cd;color:#755035}
+body.december-journal.december-play main button.dec-point[data-ready="false"] b{background:#fff3d7;color:#754220}
+body.december-journal.december-play #match-lab .ml-caption{background:var(--journal-sheet);color:var(--journal-ink)}
+body.december-journal.december-play .season-plate output{padding:5px 0;color:var(--journal-sea)}
+body.december-journal.december-play .season-plate h2{font-family:var(--journal-title);color:var(--journal-ink)}
+@media(max-width:620px){
+ body.december-journal.december-play :is(.jan-chapter,.js-course,#jan-defense) header>div:first-child{
+   padding:5px 9px 6px 23px;max-width:56vw;box-sizing:border-box
+ }
+ body.december-journal.december-play :is(.jan-chapter,.js-course,#jan-defense) header>div:first-child small{
+   font:600 clamp(10px,2.7vw,12px)/1.24 system-ui;letter-spacing:0;white-space:normal
+ }
+ body.december-journal.december-play :is(.jan-chapter,.js-course,#jan-defense) header h1{margin:1px 0;font:800 14px/1.23 var(--journal-title)}
+}

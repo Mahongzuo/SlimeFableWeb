@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BUILD_ITEMS, buildPropCollisionBox, canPlaceProp, HOME_PRESETS} from '../src/home/build-catalog';
 import {ensureHome, freshLife} from '../src/life/state';
-import {addHomeXp, ensureDailyHomeTasks, isBuildItemUnlocked, recordHomeAction} from '../src/life/unlocks';
+import {addHomeXp, isBuildItemUnlocked} from '../src/life/unlocks';
+import {ensureDailyRoutine, recordRoutineAction} from '../src/life/daily-routine';
 import {evaluateHabitats, recordVisitorInteraction} from '../src/life/habitat';
 import {applyWarmBoost, buySeed, chargeHomeSprinkler, dailySpecialSeed, harvestEnhanced, pollinatePlot, shopSeedList} from '../src/life/cultivation';
 import {growth, plant, water} from '../src/life/farming';
@@ -71,14 +72,14 @@ test('DreamWorld habitat rules attract visitors and daily home tasks level up un
   assert.equal(vRes.firstVisit, true);
   assert.ok(vRes.giftedSeed);
 
-  const tasks = ensureDailyHomeTasks(life, '2026-11-23');
-  assert.equal(tasks.length, 3);
+  const routine = ensureDailyRoutine(life, '2026-11-23');
+  assert.equal(routine.tasks.length, 5);
   assert.equal(isBuildItemUnlocked(life, 'build-huizhou'), false);
   const xpRes = addHomeXp(life, 45);
   assert.equal(xpRes.leveledUp, true);
   assert.equal(xpRes.newLevel, 2);
   assert.equal(isBuildItemUnlocked(life, 'build-huizhou'), true);
 
-  const ev = recordHomeAction(life, '2026-11-23', tasks[0].kind, tasks[0].target);
+  const ev = recordRoutineAction(life, routine.tasks[0].kind, routine.tasks[0].target, '2026-11-23');
   assert.equal(ev.completedTasks.length, 1);
 });

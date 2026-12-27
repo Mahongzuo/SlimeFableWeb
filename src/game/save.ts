@@ -1,4 +1,8 @@
-import {beijingDay} from '../life/clock';
+import {pendingGifts,stageWelcome,type Milestone} from '../life/welcome';
+import {recordOutcome} from './outing';
+import {island,creative,preview,applyIsland,canReadIsland} from './island-slot';
+import {steamBuild,profile} from '../steam/bridge';
+import {advanceRewards, bindRewards, readRewardPeriod, validDay} from '../life/clock';
 import {changeShells} from '../life/shell-wallet';
 import {completedGate, GATE_SHELLS, SHARD_SHELLS, type HomeDaily} from './home-rewards';
 import {
@@ -42,6 +46,7 @@ export interface SaveStats {
 }
 
 function safeGet(key: string): string | null {
+  if(steamBuild && (key===SAVE_KEY||key===BACKUP_KEY))return profile().read(key===BACKUP_KEY);
   try {
     return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
   } catch {
@@ -50,6 +55,15 @@ function safeGet(key: string): string | null {
 }
 
 function safeSet(key: string, value: string): {ok: boolean; error?: string} {
+  if(steamBuild && key===SAVE_KEY) {
+    try {
+      profile().commit(value,new URLSearchParams(location.search).has('practice'));
+      return {ok:true};
+    } catch {
+      return {ok:false,error:'存档写入失败，请检查磁盘空间和 Steam 账号。 / Save failed. Check disk space and Steam account.'};
+    }
+  }
+  if(steamBuild && key===BACKUP_KEY)return {ok:true}; // native atomic backup
   try {
     if (typeof localStorage === 'undefined') return {ok: false, error: 'unavailable'};
     localStorage.setItem(key, value);
@@ -65,11 +79,14 @@ function tryParseRaw(raw: string | null): unknown | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed : null;
+    return parsed && (parsed.v===1||parsed.v===2) ? parsed : null;
   } catch {
     return null;
   }
 }
+
+// Several level controllers open the same save again at settlement.
+let levelSlot:{instance?:string}|undefined;
 
 /** localStorage can be missing, full or blocked; the game must run either way. */
 export class Save {
@@ -80,6 +97,21 @@ export class Save {
   onQuotaWarn?: (bytes: number) => void;
   onWriteError?: (error: string) => void;
   private knownRevision = 0;
+  private stale = false;
+  private expectedInstance?:string;
+  readonly slot=island;
+  private welcomePaid?:(amount:number,steps:Milestone[])=>void;
+  startWelcome(notify:(amount:number,steps:Milestone[])=>void){
+    if(preview||creative)return;
+    this.welcomePaid=notify;
+    if(pendingGifts(this.data).length)this.write();
+  }
+  private protectDisk(disk:SaveData){
+    if(!canReadIsland(disk,island)||disk.islandInstance!==this.expectedInstance)this.stale=true;
+    return this.stale;
+  }
+  /** Reset the UI baseline on imports and merges. */
+  onLocalChange?:(data:SaveData,reset:boolean)=>void;
 
   constructor() {
     const rawPrimary = safeGet(SAVE_KEY);
@@ -95,6 +127,24 @@ export class Save {
     }
     const {data, migrated} = migrateAndSanitizeSave(parsed);
     this.data = data;
+    bindRewards(data.rewardPeriod);
+    this.expectedInstance=data.islandInstance;
+    if(typeof location!=='undefined'&&location.pathname.endsWith('/level.html')){
+      levelSlot??={instance:this.expectedInstance};
+      if(levelSlot.instance!==this.expectedInstance)this.stale=true;
+    }
+    if(!canReadIsland(data,island)&&rawPrimary)this.stale=true;
+    // Preserve an unmodified local copy before retiring the old free-build switches.
+    if(!steamBuild&&!preview&&rawPrimary&&parsed&&!data.island&&typeof window!=='undefined'){
+      const key=SAVE_KEY+'.before-islands';
+      if(!safeGet(key)&&!safeSet(key,rawPrimary).ok)this.stale=true;
+    }
+    applyIsland(this.data,island);
+    if(!steamBuild&&typeof window!=='undefined'&&!preview){
+      const q=safeGet('slimefable.island.quality');
+      if(q&&['auto','low','medium','high','ultra'].includes(q))this.data.quality=q as SaveData['quality'];
+    }
+    if(steamBuild) this.data.quality=(safeGet('slimefable.steam.quality')??'auto') as SaveData['quality'];
     this.knownRevision = this.data.meta?.revision ?? 0;
     if (rawPrimary) this.lastBytes = estimateSaveBytes(rawPrimary);
     if (migrated || this.recoveredFromBackup) this.write();
@@ -105,6 +155,8 @@ export class Save {
     const next=mergeSaveData(this.data,disk);
     next.life=Object.assign(this.data.life,next.life);
     this.data=next;
+    bindRewards(next.rewardPeriod);
+    this.onLocalChange?.(next,true);
   }
 
   /** Syncs newer changes written by another tab/page (e.g. level.html) into memory. */
@@ -113,6 +165,7 @@ export class Save {
     const parsed = tryParseRaw(raw);
     if (!parsed) return false;
     const {data: disk} = migrateAndSanitizeSave(parsed);
+    if(this.protectDisk(disk))return false;
     const diskRev = disk.meta?.revision ?? 0;
     if (diskRev <= this.knownRevision) return false;
     this.mergeDisk(disk);
@@ -129,16 +182,27 @@ export class Save {
       const prevParsed = tryParseRaw(prevRaw);
       if (prevParsed) {
         const {data: disk} = migrateAndSanitizeSave(prevParsed);
+        this.protectDisk(disk);
         diskRev = disk.meta?.revision ?? 0;
-        if (!skipMerge && diskRev > this.knownRevision) {
+        if (!this.stale && !skipMerge && diskRev > this.knownRevision) {
           this.mergeDisk(disk);
           this.knownRevision = diskRev;
         }
       }
     }
 
+    if(this.stale){
+      const error='存档已更换或备份空间不足，请导出并重新载入。 / Save changed or storage full. Export and reload.';
+      this.onWriteError?.(error);
+      return {ok:false,bytes:this.lastBytes,quotaWarn:false,error};
+    }
+    applyIsland(this.data,island);
+    const gifts=this.welcomePaid&&!skipMerge?stageWelcome(this.data):undefined;
+    this.onLocalChange?.(this.data,skipMerge);
     compactSave(this.data);
     const now = Date.now();
+    this.data.rewardPeriod ??= readRewardPeriod(undefined, now);
+    advanceRewards(this.data.rewardPeriod, now);
     const nextRev = Math.max(this.knownRevision, diskRev, this.data.meta?.revision ?? 0) + 1;
     this.data.v = 2;
     this.data.meta = {
@@ -152,7 +216,9 @@ export class Save {
     try {
       encoded = JSON.stringify(this.data);
     } catch {
+      gifts?.rollback();
       this.lastError = '存档序列化失败';
+      this.onLocalChange?.(this.data,true);
       this.onWriteError?.(this.lastError);
       return {ok: false, bytes: this.lastBytes, quotaWarn: false, error: this.lastError};
     }
@@ -162,36 +228,39 @@ export class Save {
 
     // Roll previous valid JSON into BACKUP_KEY BEFORE writing SAVE_KEY
     // (ordering also keeps key-ignoring mock localStorage in legacy tests pointing to the latest save)
-    if (prevRaw && prevRaw !== encoded && tryParseRaw(prevRaw) && bytes < SAVE_QUOTA_BYTES * 0.45) {
+    if (!steamBuild && prevRaw && prevRaw !== encoded && tryParseRaw(prevRaw) && bytes < SAVE_QUOTA_BYTES * 0.45) {
       safeSet(BACKUP_KEY, prevRaw);
     }
 
     const res = safeSet(SAVE_KEY, encoded);
     if (!res.ok) {
-      // If quota exceeded because backup took half the quota, drop backup and retry once
-      try { localStorage.removeItem(BACKUP_KEY); } catch {}
-      const retry = safeSet(SAVE_KEY, encoded);
-      if (!retry.ok) {
-        this.lastError = retry.error ?? '写入存档失败';
-        this.onWriteError?.(this.lastError);
-        return {ok: false, bytes, quotaWarn: true, error: this.lastError};
-      }
+      gifts?.rollback();
+      this.lastError = res.error ?? '写入存档失败';
+      this.onLocalChange?.(this.data,true);
+      this.onWriteError?.(this.lastError);
+      return {ok: false, bytes, quotaWarn: true, error: this.lastError};
     }
 
+    this.expectedInstance=this.data.islandInstance;
+    bindRewards(this.data.rewardPeriod);
     this.knownRevision = nextRev;
     this.lastBytes = bytes;
     this.lastError = null;
+    if(gifts?.amount)this.welcomePaid?.(gifts.amount,gifts.steps);
     if (quotaWarn) this.onQuotaWarn?.(bytes);
     return {ok: true, bytes, quotaWarn};
   }
 
-  daily(date = beijingDay()): HomeDaily {
+  daily(date = advanceRewards(this.data.rewardPeriod!)): HomeDaily {
+    const previous = this.data.homeDaily;
+    if (previous && validDay(previous.date) && previous.date > date) return previous;
     if (this.data.homeDaily?.date !== date) this.data.homeDaily = {date, gates: [], shards: [], spots: []};
     return this.data.homeDaily;
   }
 
-  collectShard(id: string, date = beijingDay()) {
+  collectShard(id: string, date = advanceRewards(this.data.rewardPeriod!)) {
     const daily = this.daily(date);
+    if (daily.date !== date) return false;
     if (!daily.spots.some(p => p.id === id) || daily.shards.includes(id)) return false;
     daily.shards.push(id);
     changeShells(this.data.life, SHARD_SHELLS, 'earn', 'shard');
@@ -214,11 +283,14 @@ export class Save {
       }
     }
     if (this.data[list].includes(id)) {
-      if (paid) this.write();
+      if (list === 'completed' && (!paid || this.write().ok))
+        recordOutcome(this.data,id,list,false,paid ? GATE_SHELLS : 0);
       return false;
     }
     this.data[list].push(id);
-    this.write();
+    const saved = this.write();
+    if (saved.ok && (list === 'completed' || list === 'souvenirs'))
+      recordOutcome(this.data,id,list,true,paid ? GATE_SHELLS : 0);
     return true;
   }
 
@@ -239,15 +311,15 @@ export class Save {
   }
 
   importEnvelope(jsonText: string): {ok: boolean; error?: string} {
+    if(steamBuild)return {ok:false,error:'Steam 版不支持外部存档。 / External saves are disabled on Steam.'};
     const parsed = parseImportEnvelope(jsonText);
     if (!parsed.ok) return {ok: false, error: parsed.error};
-    // Snapshot current save to backup before replacing
-    const currentRaw = safeGet(SAVE_KEY);
-    if (currentRaw && tryParseRaw(currentRaw)) safeSet(BACKUP_KEY, currentRaw);
+    if(!canReadIsland(parsed.data,island))return {ok:false,error:'请在对应的岛上导入此存档 / Import this save on the matching island.'};
+    const previous=this.data, rev=this.knownRevision;
     this.data = parsed.data;
-    this.knownRevision = this.data.meta?.revision ?? 0;
+    this.data.islandInstance=crypto.randomUUID();
     const wr = this.write(true);
-    if (!wr.ok) return {ok: false, error: wr.error};
+    if (!wr.ok) {this.data=previous;this.knownRevision=rev;return {ok: false, error: wr.error};}
     if (parsed.audio) {
       for (const [k, v] of Object.entries(parsed.audio)) {
         if (typeof v === 'string') safeSet(k, v);
@@ -256,23 +328,38 @@ export class Save {
     return {ok: true};
   }
 
+  archivedIsland():SaveData|null {
+    if(preview||steamBuild)return null;
+    const parsed=tryParseRaw(safeGet(SAVE_KEY+(creative?'.before-copy':'.before-islands')));
+    if(!parsed)return null;
+    const {data}=migrateAndSanitizeSave(parsed);
+    if(!canReadIsland(data,island))return null;
+    applyIsland(data,island);
+    return data;
+  }
+
   restoreBackup(): {ok: boolean; error?: string} {
     const rawBackup = safeGet(BACKUP_KEY);
     const parsed = tryParseRaw(rawBackup);
     if (!parsed) return {ok: false, error: '当前没有可用的自动备份'};
     const {data} = migrateAndSanitizeSave(parsed);
+    if(!canReadIsland(data,island))return {ok:false,error:'备份属于另一座岛 / Backup belongs to another island.'};
+    const previous=this.data;
     this.data = data;
+    this.data.islandInstance=crypto.randomUUID();
     this.knownRevision = Math.max(this.knownRevision, this.data.meta?.revision ?? 0);
     const wr = this.write(true);
+    if(!wr.ok)this.data=previous;
     return wr.ok ? {ok: true} : {ok: false, error: wr.error};
   }
 
   reset(): SaveWriteResult {
-    const currentRaw = safeGet(SAVE_KEY);
-    if (currentRaw && tryParseRaw(currentRaw)) safeSet(BACKUP_KEY, currentRaw);
+    const prior=this.data;
     this.data = freshSave();
-    this.knownRevision = 0;
-    return this.write(true);
+    this.data.islandInstance=crypto.randomUUID();
+    const result=this.write(true);
+    if(!result.ok)this.data=prior;
+    return result;
   }
 
   stats(): SaveStats {

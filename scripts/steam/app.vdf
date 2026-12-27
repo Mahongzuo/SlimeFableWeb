@@ -1,0 +1,23 @@
+"AppBuild"
+{
+    "AppID" "APP_ID"
+    "Desc" "SlimeFable Windows x64"
+    "BuildOutput" ".\\output"
+    "ContentRoot" ".\\content"
+    "Preview" "1"
+    "Depots"
+    {
+        "DEPOT_ID"
+        {
+            "FileMapping"
+            {
+                "LocalPath" "*"
+                "DepotPath" "."
+                "Recursive" "1"
+            }
+            "InstallScript" "install.vdf"
+            "FileExclusion" "steam_appid.txt"
+            "FileExclusion" "*.pdb"
+        }
+    }
+}

@@ -1,3 +1,4 @@
+import {seasonColors} from '../harvest/calendar';
 import {createPersonModel,type PersonModel} from '../home/people/model';
 import {baseLook} from '../../content/people/types';
 import {specialtyById} from '../../content/atlas-goods';
@@ -7,6 +8,7 @@ import {resident} from '../art/living/constellations';
 import * as T from 'three';
 import type {Vec} from '../slime/types';
 import {projects,type JourneyState,type Project} from './state';
+import {programme} from './recommend';
 import {selected,type Portfolio} from './projects';
 import {chime} from '../whale-post/runtime';
 import {cityKeys} from '../world-atlas/china/progress';
@@ -71,7 +73,13 @@ export class WorldReactions{
   private tasting?:T.Group;
   private relay?:{site:Project;round:number;count:number};
   get performing(){return this.show}
-  liveDisplay?:string;
+  private schedule:string[]=[];
+  private exhibit?:string;
+  get liveDisplay(){
+    if(this.show==='fair'&&!this.relay&&this.schedule.length)
+      return this.schedule[Math.min(this.schedule.length-1,Math.floor((13-this.left)/13*this.schedule.length))];
+    return this.exhibit;
+  }
   private left=0;
   private beat=0;
   private timer=0;
@@ -102,8 +110,8 @@ export class WorldReactions{
         j={...j,choices:{...j.choices,['show/'+site]:{value:id,at:0}}};
       }
     }
-    this.liveDisplay=this.relay?selected(j,out,this.relay.site)?.name:undefined;
-    const key=projects.map(p=>[pads[p],j.levels[p],out[p].length,selected(j,out,p)?.id,j.marks.includes('order/'+p)]).join('|')+kiteStyle+['theme','program','decoration'].map(k=>j.choices[k]?.value).join('/');
+    this.exhibit=this.relay?selected(j,out,this.relay.site)?.name:undefined;
+    const key=projects.map(p=>[pads[p],j.levels[p],out[p].length,selected(j,out,p)?.id,j.marks.includes('order/'+p)]).join('|')+kiteStyle+['theme','program','decoration','show/harbor-palette','show/sponsor/trim','show/sponsor/fair'].map(k=>j.choices[k]?.value).join('/');
     if(key===this.signature)return;
     this.signature=key;
     if(this.tasting){disposeSpecialty(this.tasting);this.tasting=undefined}
@@ -114,7 +122,10 @@ export class WorldReactions{
     if(j.levels.porch&&out.porch.some(v=>v.id===cityKeys[0]))kite(this.flying,kiteStyle);
     projects.forEach((p,i)=>{
       const g=this.stands.get(p)!,level=j.levels[p]??0,choice=selected(j,out,p)?.id??'';
-      const seed=hash(choice),c=colors[i],accent=colors[seed%6];
+      const palette=j.choices['show/harbor-palette']?.value??'base';
+      const tint=palette==='jade'?0x148571:palette==='dusk'?0xc7465a:
+        /^season[0-3]$/.test(palette)?seasonColors[Number(palette.slice(6))]:undefined;
+      const seed=hash(choice),c=tint??colors[i],accent=colors[seed%6];
       g.clear();g.position.set(...pads[p]);g.rotation.y=Math.atan2(9-g.position.x,17-g.position.z);
       g.visible=level>0;
       if(!level)return;
@@ -167,7 +178,8 @@ export class WorldReactions{
         }
       }else if(p==='market'){
         for(const d of [-1,1])part(base,'tube',0x8d512e,d*.45,.61,-.17,.036,1.16,.036);
-        for(let k=-2;k<=2;k++)part(base,'box',k%2?red:cream,k*.23,1.24,0,.225,.085,.89).rotation.x=.16;
+        const stripe=j.choices['show/sponsor/trim']?.value==='on'?0xee8922:red;
+        for(let k=-2;k<=2;k++)part(base,'box',k%2?stripe:cream,k*.23,1.24,0,.225,.085,.89).rotation.x=.16;
         if(!item)for(let k=-1;k<=1;k++)part(base,'ball',k?accent:gold,k*.216,.225,0,.107,.115,.11);
       }else if(p==='music'){
         for(let n=0;n<7;n++)part(base,'tube',n%2?gold:cream,(n-3)*.113,.29+n*.044,0,.05,.35+n*.088,.05);
@@ -197,7 +209,7 @@ export class WorldReactions{
         part(base,'tube',cream,0,.556,0,.37,.05,.37);
         for(let k=0;k<16;k++){
           const a=k*Math.PI/8;
-          part(this.festival,j.choices.decoration?.value==='stars'?'gem':'ball',k%2?gold:j.choices.theme?.value==='sea'?teal:red,Math.cos(a)*4,3.14+.23*Math.sin(a*3),Math.sin(a)*3.52,.13,.202,.13);
+          part(this.festival,j.choices.decoration?.value==='stars'?'gem':'ball',k%2?(j.choices['show/sponsor/fair']?.value==='on'?0xaa73cd:gold):j.choices.theme?.value==='sea'?teal:red,Math.cos(a)*4,3.14+.23*Math.sin(a*3),Math.sin(a)*3.52,.13,.202,.13);
         }
         this.festival.position.set(...pads.fair);
       }
@@ -219,6 +231,7 @@ export class WorldReactions{
   perform(p:Project,j:JourneyState,out:Portfolio){
     this.resetTour();
     this.show=p;this.active=undefined;this.left=13;this.timer=0;this.beat=0;
+    this.schedule=p==='fair'?programme(j,out):[];
     const pick=selected(j,out,'music')?.id??'';
     this.score(p,pick,j,out);
   }
@@ -295,7 +308,7 @@ export class WorldReactions{
     if(center&&previous!==center)this.aisle=Math.atan2(z-center[2],x-center[0]);
     const wanted=this.show==='fair'||this.relay?.count===6?5:this.show?3:near?1:0;
     if(this.tasting){
-      this.tasting.visible=this.show==='market';
+      this.tasting.visible=this.show==='market'||this.show==='fair'&&this.left>9;
       if(this.tasting.visible&&this.visitors.length&&this.tasting.parent!==this.visitors[0].hand)this.visitors[0].hand.add(this.tasting);
     }
     if(this.visitors.length<wanted)this.visitors.push(guest(this.root,this.visitors.length));

@@ -39,6 +39,13 @@ type Walk = {
   vx: number;
   vz: number;
   speedFactor: number;
+  lateralSpeed: number;
+  blockedTime: number;
+  detourSide: number;
+  detourStart: number;
+  bypass?: number;
+  holdLaneUntil: number;
+  lastStride: number;
 };
 
 type StaticPerson = {
@@ -453,8 +460,13 @@ export class AtlasPedestrians {
     }
   }
 
-  private support(m: Walker, out: Pose) {
-    return this.footing(m.ctx, out.x, out.z, out.y, m.scale);
+  private crossesEnd(m: Walker, from: number, to: number) {
+    const len=m.path.length;
+    return !m.path.closed && (mod(from,2*len)>len) !== (mod(to,2*len)>len);
+  }
+
+  private support(m: Walker, out: Pose, reference = out.y) {
+    return this.footing(m.ctx, out.x, out.z, reference, m.scale);
   }
 
   footing(ctx: Walker['ctx'], x: number, z: number, y: number, scale: number) {
@@ -569,11 +581,12 @@ export class AtlasPedestrians {
     // If initial spawn lands inside a vehicle or right on another person, try a supported sidestep.
     if (this.spawnCrowded(m.ctx.i, out.x, y, out.z)) {
       for (const probeSide of SIDESTEP_PROBES) {
-        this.path(m, distance, 1, this.probe, lane, probeSide);
-        const py = this.support(m, this.probe);
-        if (py !== undefined && Math.abs(py - y) <= 0.42 && !this.spawnCrowded(m.ctx.i, this.probe.x, py, this.probe.z)) {
+        // out can itself be this.probe. Failed candidates must not corrupt the spawn.
+        this.path(m, distance, 1, this.probe2, lane, probeSide);
+        const py = this.support(m, this.probe2);
+        if (py !== undefined && Math.abs(py - y) <= 0.42 && !this.spawnCrowded(m.ctx.i, this.probe2.x, py, this.probe2.z)) {
           sidestep = probeSide;
-          Object.assign(out, this.probe);
+          Object.assign(out, this.probe2);
           y = py;
           break;
         }
@@ -595,6 +608,12 @@ export class AtlasPedestrians {
       vx: out.hx * m.speed,
       vz: out.hz * m.speed,
       speedFactor: 1,
+      lateralSpeed: 0,
+      blockedTime: 0,
+      detourSide: 0,
+      detourStart: distance,
+      holdLaneUntil: time,
+      lastStride: time,
     };
     this.walks.set(m, w);
     return w;
@@ -660,12 +679,46 @@ export class AtlasPedestrians {
     return false;
   }
 
+  // Search once on contact. A clear point on the far side of a wall is not
+  // a detour: each lateral segment and the first forward steps must be safe.
+  private findBypass(w: Walk, dir: number) {
+    const m=w.mover, p=this.probe2;
+    const clear=(distance:number, side:number, from:number)=>{
+      this.path(m,distance,dir,p,w.lane,side);
+      const y=this.support(m,p,from);
+      return y!==undefined && Math.abs(y-from)<=.42 ? y : undefined;
+    };
+    let best: number | undefined, span=Infinity;
+    for(const sign of [1,-1]){
+      if(w.detourSide && sign!==w.detourSide)continue;
+      let foot=w.pose.y;
+      for(let shift=.18;shift<span;shift+=.18){
+        const side=w.sidestep+sign*shift;
+        if(Math.abs(side)>MAX_SIDESTEP)break;
+        const y=clear(w.distance,side,foot);
+        if(y===undefined)break;
+        foot=y;
+        // Include the very next footfall. Sampling only distant points can
+        // miss narrow obstacles and send a walker back and forth forever.
+        let ahead:number|undefined=y;
+        for(let i=1;i<=8 && ahead!==undefined;i++)
+          ahead=clear(w.distance+.06*i*dir,side,ahead);
+        if(ahead===undefined)continue;
+        best=side;
+        span=shift;
+        break;
+      }
+    }
+    return best;
+  }
+
   private stepWalker(w: Walk, time: number, dt: number) {
     const m = w.mover;
     const prev = w.pose;
     const oldX = prev.x, oldZ = prev.z;
     const dirSign = w.direction * (Math.sign(m.speed) || 1);
     const baseSpeed = Math.abs(m.speed);
+    if (Math.abs(w.distance-w.detourStart) > .8) w.detourSide = 0;
     this.path(m, w.distance, dirSign, this.probe, w.lane, w.sidestep);
     const fx = this.probe.hx, fz = this.probe.hz;
     const rx = -fz, rz = fx; // walker's own right vector
@@ -889,27 +942,32 @@ export class AtlasPedestrians {
     if (w.speedFactor < 0.02 && targetFactor < 0.05) w.speedFactor = 0;
 
     // Gently relax sidestep back toward home lane when clear
-    const relaxedSide = Math.abs(steerLat) < 0.05 ? w.sidestep * Math.exp(-0.95 * dt) : w.sidestep;
-    const latStep = clamp(steerLat, -2.1, 2.1) * dt;
-    const targetSidestep = clamp(relaxedSide + latStep, -MAX_SIDESTEP, MAX_SIDESTEP);
+    // Keep the passing lane briefly when the neighbour drops out of the
+    // comfort radius. Immediately recentering would trigger avoidance again.
+    if (Math.abs(steerLat) < .05) steerLat = time < w.holdLaneUntil ? 0 : -w.sidestep * .95;
+    else w.holdLaneUntil = time + .42;
+    w.lateralSpeed += (clamp(steerLat,-2.1,2.1)-w.lateralSpeed)*(1-Math.exp(-11*dt));
+    const latStep = w.bypass === undefined ? w.lateralSpeed*dt : clamp(w.bypass-w.sidestep,-1.5*dt,1.5*dt);
+    const targetSidestep = clamp(w.sidestep + latStep, -MAX_SIDESTEP, MAX_SIDESTEP);
 
     const step = baseSpeed * w.speedFactor * dt;
     const totalMove = Math.hypot(step, targetSidestep - w.sidestep);
     const count = Math.max(1, Math.ceil(totalMove / 0.12));
     let walked = 0;
     let hitStaticWall = false;
+    const lateralDelta = (targetSidestep-w.sidestep)/count;
 
     if (canMove && totalMove > 1e-5) {
       for (let i = 0; i < count; i++) {
         const deltaS = step / count;
-        const deltaLat = (targetSidestep - w.sidestep) / count;
+        const deltaLat = lateralDelta;
         const nextDist = w.distance + deltaS * dirSign;
-        const flippedOpen = !m.path.closed && Math.floor(nextDist / m.path.length) !== Math.floor(w.distance / m.path.length);
+        const flippedOpen = this.crossesEnd(m, w.distance, nextDist);
         const curSide = flippedOpen ? -w.sidestep : w.sidestep;
-        const nextLat = clamp(curSide + deltaLat, -MAX_SIDESTEP, MAX_SIDESTEP);
+        const nextLat = clamp(curSide + (flippedOpen ? -deltaLat : deltaLat), -MAX_SIDESTEP, MAX_SIDESTEP);
 
         this.path(m, nextDist, dirSign, this.probe, w.lane, nextLat);
-        let y = this.support(m, this.probe);
+        let y = this.support(m, this.probe, prev.y);
         let chosenDist = nextDist;
         let chosenLat = nextLat;
 
@@ -922,34 +980,40 @@ export class AtlasPedestrians {
           carBlocked(px, py, pz) || this.pedBlocked(w, px, py!, pz, 0.56);
 
         if (moveBlocked(this.probe.x, y, this.probe.z)) {
-          // Fallback 1: if right-side sidestep hit a wall/railing/person, try the opposite lateral side
-          const oppLat = clamp(curSide - Math.sign(deltaLat || 1) * Math.max(Math.abs(deltaLat), 0.08), -MAX_SIDESTEP, MAX_SIDESTEP);
-          this.path(m, nextDist, dirSign, this.probe, w.lane, oppLat);
-          y = this.support(m, this.probe);
-          chosenLat = oppLat;
+          // Slide parallel to a rail first. Never kick sideways by a fixed amount per frame.
+          this.path(m, nextDist, dirSign, this.probe, w.lane, curSide);
+          y = this.support(m, this.probe, prev.y);
+          chosenLat = curSide;
           if (moveBlocked(this.probe.x, y, this.probe.z)) {
-            // Fallback 2: keep current sidestep if clear of pedestrians and vehicles
-            this.path(m, nextDist, dirSign, this.probe, w.lane, curSide);
-            y = this.support(m, this.probe);
-            chosenLat = curSide;
-            if (moveBlocked(this.probe.x, y, this.probe.z)) {
-              // Fallback 3: pure lateral sidestep without advancing forward
-              const pureLat = clamp(w.sidestep + deltaLat, -MAX_SIDESTEP, MAX_SIDESTEP);
-              this.path(m, w.distance, dirSign, this.probe, w.lane, pureLat);
-              y = this.support(m, this.probe);
-              chosenDist = w.distance;
-              chosenLat = pureLat;
-              if (carBlocked(this.probe.x, y, this.probe.z)) {
-                if (!mustYieldVehicle && !blockedByActor && carBlocked(this.probe.x, y, this.probe.z)) {
-                  // Verify straight-ahead static blockage before reversing direction
-                  this.path(m, nextDist, dirSign, this.probe, w.lane, curSide);
-                  const sy = this.support(m, this.probe);
-                  if (carBlocked(this.probe.x, sy, this.probe.z)) hitStaticWall = true;
-                }
-                break;
+            hitStaticWall = y === undefined || Math.abs(y - prev.y) > .42;
+            if (hitStaticWall && w.bypass === undefined && w.blockedTime === 0) {
+              w.bypass = this.findBypass(w, dirSign);
+              if (w.bypass !== undefined) {
+                w.detourSide = Math.sign(w.bypass-w.sidestep);
+                w.detourStart = w.distance;
               }
             }
+            if (hitStaticWall && w.bypass === undefined) break;
+            chosenDist = w.distance;
+            chosenLat = w.sidestep + (w.bypass === undefined ? deltaLat :
+              clamp(w.bypass - w.sidestep, -1.5 * dt / count, 1.5 * dt / count));
+            if (Math.abs(chosenLat - w.sidestep) < 1e-5) break;
+            this.path(m, chosenDist, dirSign, this.probe, w.lane, chosenLat);
+            y = this.support(m, this.probe, prev.y);
+            if (moveBlocked(this.probe.x, y, this.probe.z)) break;
+          } else {
+            w.lateralSpeed = 0;
+            w.holdLaneUntil = time + .4;
           }
+        }
+        if (chosenDist !== w.distance && flippedOpen) {
+          w.lateralSpeed *= -1;
+          w.bypass = undefined;
+        }
+        if (w.bypass !== undefined && Math.abs(chosenLat-w.bypass) < .01) {
+          w.bypass = undefined;
+          w.lateralSpeed = 0;
+          w.holdLaneUntil = time + .65;
         }
         const segMoved = Math.hypot(this.probe.x - prev.x, this.probe.z - prev.z);
         w.distance = chosenDist;
@@ -963,20 +1027,28 @@ export class AtlasPedestrians {
       }
     }
 
-    if (hitStaticWall) {
+    w.blockedTime = hitStaticWall && walked < .05*dt && !mustYieldVehicle && !blockedByActor
+      ? w.blockedTime + dt : 0;
+    if (w.blockedTime >= .32) {
       w.direction *= -1;
+      w.detourSide = 0;
+      // Sidestep is relative to the direction of travel. Keep the same world point.
+      w.sidestep *= -1;
+      w.lateralSpeed = 0;
+      w.blockedTime = 0;
+      w.bypass = undefined;
       w.until = time + 0.7 + (m.seed % 1) * 0.8;
       w.speedFactor = 0;
     }
 
     // Update velocity, facing yaw, and stride phase from actual ground motion
     const mx = prev.x - oldX, mz = prev.z - oldZ;
-    const moved = Math.hypot(mx, mz);
-    w.vx = dt > 1e-4 ? mx / dt : 0;
-    w.vz = dt > 1e-4 ? mz / dt : 0;
+    const blend = 1 - Math.exp(-10 * dt);
+    w.vx += ((dt > 1e-4 ? mx / dt : 0) - w.vx) * blend;
+    w.vz += ((dt > 1e-4 ? mz / dt : 0) - w.vz) * blend;
 
     this.path(m, w.distance, w.direction * (Math.sign(m.speed) || 1), this.probe, w.lane, w.sidestep);
-    const targetYaw = moved > 0.14 * dt ? Math.atan2(-mz, mx) : this.probe.yaw;
+    const targetYaw = Math.hypot(w.vx,w.vz) > .14 ? Math.atan2(-w.vz, w.vx) : this.probe.yaw;
     const turn = mod(targetYaw - prev.yaw + Math.PI, TAU) - Math.PI;
     const limit = 5.2 * dt;
     prev.yaw += clamp(turn, -limit, limit);
@@ -984,7 +1056,8 @@ export class AtlasPedestrians {
     prev.hz = -Math.sin(prev.yaw);
 
     w.phase = mod(w.phase + walked * m.perM, TAU);
-    prev.act = walked > 0.002 ? m.act : 0;
+    if (walked > (prev.act ? .035 : .16)*dt) w.lastStride = time;
+    prev.act = time - w.lastStride < .14 ? m.act : 0;
     prev.phase = w.phase;
   }
 
@@ -992,6 +1065,9 @@ export class AtlasPedestrians {
   private nudgeWalker(w: Walk, pushX: number, pushZ: number) {
     const m = w.mover;
     const prev = w.pose;
+    const scale = Math.min(1, .075 / Math.hypot(pushX,pushZ));
+    pushX *= scale;
+    pushZ *= scale;
     const dirSign = w.direction * (Math.sign(m.speed) || 1);
     this.path(m, w.distance, dirSign, this.probe2, w.lane, w.sidestep);
     const fx = this.probe2.hx, fz = this.probe2.hz;
@@ -1001,19 +1077,22 @@ export class AtlasPedestrians {
     const candidates: [number, number][] = [
       [w.distance + dForward * dirSign, clamp(w.sidestep + dRight, -MAX_SIDESTEP, MAX_SIDESTEP)],
       // If pinned against a railing/curb laterally, separate purely along the walkway instead.
-      [w.distance + (Math.abs(dForward) > 0.02 ? dForward : (w.id % 2 ? 0.16 : -0.16)) * dirSign, w.sidestep],
-      [w.distance, clamp(w.sidestep - dRight * 0.65, -MAX_SIDESTEP, MAX_SIDESTEP)],
+      [w.distance + dForward * dirSign, w.sidestep],
+      [w.distance, clamp(w.sidestep + dRight, -MAX_SIDESTEP, MAX_SIDESTEP)],
     ];
     for (let i = 0; i < candidates.length; i++) {
       const [nextDist, nextSide] = candidates[i];
-      const flippedOpen = !m.path.closed && Math.floor(nextDist / m.path.length) !== Math.floor(w.distance / m.path.length);
+      const flippedOpen = this.crossesEnd(m, w.distance, nextDist);
       const effSide = flippedOpen ? -nextSide : nextSide;
       this.path(m, nextDist, dirSign, this.probe2, w.lane, effSide);
-      const y = this.support(m, this.probe2);
+      const dx=this.probe2.x-prev.x, dz=this.probe2.z-prev.z;
+      if (dx*pushX+dz*pushZ<=0 || dx*dx+dz*dz>.12*.12) continue;
+      const y = this.support(m, this.probe2, prev.y);
       if (y === undefined || Math.abs(y - prev.y) > 0.42) continue;
       if (this.vehicles?.isPointBlocked(m.ctx.i, this.probe2.x, y, this.probe2.z, 0.34)) continue;
       w.distance = nextDist;
       w.sidestep = effSide;
+      if (flippedOpen) { w.bypass=undefined; w.lateralSpeed *= -1; }
       prev.x = this.probe2.x;
       prev.y = y;
       prev.z = this.probe2.z;
@@ -1180,6 +1259,9 @@ export class AtlasPedestrians {
   }
 
   sample(m: Walker, time: number, out: Pose, force = false) {
+    // Street contacts can request one pose before the renderer visits the crowd.
+    // Resolve everyone first so contacts and instances see the same separation.
+    if (!force && this.view && time !== this.lastStepTime) this.step(time);
     let w = this.walks.get(m);
     if (w && time === w.time) {
       Object.assign(out, w.pose);

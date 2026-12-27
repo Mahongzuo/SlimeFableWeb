@@ -1,0 +1,33 @@
+import {L} from '../i18n/locale';
+export const webQuotaHint = '建议在暂停菜单导出备份';
+
+export const saveCopy = {
+  close: L('关闭存档管理', 'Close save manager'),
+  stamp: L('存档版本 v{v} · 上次保存 {time}', 'Save v{v} · Last saved {time}'),
+  shells: L('贝壳余额 / 累计', 'Shells / Total earned'),
+  home: L('家园繁荣 / 满勤', 'Home / Attendance'),
+  days: L('{n} 天', '{n} days'),
+  history: L('历史通关', 'Cleared'),
+  cleared: L('{n} 关', '{n} stages'),
+  codex: L('全图鉴进度', 'Collection'),
+  build: L('建造与扩地', 'Building and expansion'),
+  objects: L('{p} 件 · {v} 积木 · {e} 地', '{p} objects · {v} blocks · {e} plots'),
+  size: L('存储空间占用', 'Storage used'),
+  rollback: L('回滚至上次自动备份', 'Restore last autosave'),
+  none: L('（暂无）', ' (unavailable)'),
+  reset: L('清空并重置存档', 'Reset save'),
+  confirmReset: L('确认清空当前全部进度吗？（重置前会将旧档留在自动备份中）', 'Clear all progress? The previous save will be kept as an automatic backup.'),
+  yes: L('确认清空', 'Clear progress'),
+  jsonExport: L('导出存档备份（.json）', 'Export backup (.json)'),
+  jsonImport: L('导入存档文件恢复', 'Import a save file'),
+  recovered: L('检测到主存档曾异常中断，已自动从上次备份恢复。', 'The previous backup was restored after a save interruption.'),
+  restored: L('已回滚至上次自动备份，正在重新载入…', 'Backup restored. Reloading…'),
+  resetDone: L('已清空当前存档（旧档已留在自动备份），正在重新载入…', 'Progress cleared and backed up. Reloading…'),
+  tools: L('备份 · 导出 · 导入', 'Backup · Export · Import'),
+  confirm: L('恢复同步前的本机进度？当前进度将保留为备份。', 'Restore this PC’s pre-sync save? Your current progress will be backed up.'),
+  failed: L('恢复失败，已保留当前存档。', 'Restore failed. Your current save was kept.'),
+  quota: L('存档空间即将用尽', 'Save storage nearly full'),
+  webQuota: L('本地存储占用已达 {pct}%（{kb} KB），建议立即导出 JSON 备份。', 'Local storage is {pct}% full ({kb} KB). Export a JSON backup now.'),
+  sync: L('Steam 独立存档 · 换电脑前请退出并等待同步完成。网页和试玩版进度单独保留。', 'Steam profile · Exit and wait for sync before switching PCs. Web and trial saves stay separate.'),
+  recover: L('恢复同步前本机存档 · {time} · {n} 关 · {m} 件摆设', 'Restore pre-sync save · {time} · {n} cleared · {m} objects'),
+};

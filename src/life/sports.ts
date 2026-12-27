@@ -7,12 +7,39 @@ export const disciplines=['football','basketball','tennis','badminton','swim'] a
 export type Sport=typeof disciplines[number];
 export const sportsNames:Record<Sport,string>={football:'足球',basketball:'篮球',tennis:'网球',badminton:'羽毛球',swim:'游泳'};
 export const sportHelp:Record<Sport,string>={
-  football:'5 对 5，每队一名门将。开球后向右侧球门推进。接球后有三秒多观察队友，轻点 F 朝移动方向传球，靠近球门长按 F 蓄力射门（蓄满可踢出低平重炮）。无球时按 F 主动上抢断球，空格短冲刺。整球越线得分，出界后由场面提示的一方重开。按 V 可切换视角。三分钟打平后下一球决胜。',
-  basketball:'3 对 3 攻同一个东篮。接球后有三秒多观察空位。轻点 F 传球，按住 F 半秒以上再松开起跳投篮。持球按空格可加速突破变向；无球时按 F 主动掏球抢断，按空格起跳封盖或争抢篮板。踩线或线内两分，三分线外三分。守转攻先带球或传球到三分线外。按 V 可切换视角。先得十一分获胜。',
-  tennis:'单打抢七，默认后场追尾视角（按 V 可切回侧视转播）。F 对角发球，第一次失误可以重发。对方出手后可提前按 F/空格备拍，或在球进圈瞬间精准挥拍提速：F 轻点/蓄力打出平击与上旋抽球，前场按空格放网前短球，中后场按空格高吊，远球临近落地按空格可鱼跃救球。方向键同时控制左右斜线与前后落点深度。接发需等一次落地。先得七分并领先两分获胜。',
-  badminton:'单打或双打，默认后场过网追尾视角（按 V 可切回侧视转播）。F 对角发球；回合中 F 轻点或长按蓄力打出高远球与快速平抽，配合方向键控制左右角度与前后落点深度。空格按位置智能触发：中后场高球起跳扣杀（带红圈预警与快速下压）、网前贴网轻吊，以及远球临近落地时的鱼跃救球。可提前备拍，卡点挥拍更准更快；用前后调动与扣杀甩开对手得分。十一分领先两分胜，十五分封顶。',
-  swim:'珊瑚红泳帽是你的史莱姆。空格从出发台跃入，连续按 F 划水，按住可匀速游。到另一端看到触壁提示时按空格蹬壁，游回出发端亲自触壁完赛。体力不足可改用匀速。'
+  football:'5 对 5，朝右门进攻。开球有 3.5 秒观察，移动选青环队友，青色箭头和距离提示画外接应点。轻点 F 传到跑动前方。靠近球门按住 F，指针进绿区松手踢弧线重炮。空格变向护球。队友持球时跑向空位按 F 要球，传出后 3 秒内向接球队友要回可二过一加速。防守按 F 滑铲。门将扑脱后追橙圈补射。整球越线得分，出界按提示重开。快赛先得 3 球胜。标准赛打满 3 分钟，平分后下一球决胜。',
+  basketball:'3 对 3 共用东篮，先得 11 分胜。换手先带球或传到三分线外。轻点 F 传给青环队友，按住 F 进绿区松手投篮。脚下红环代表贴防，传球或空格变向拉开空位。队友持球按 F 要球。传出后 3 秒内向接球队友要回可加速，接球 0.9 秒内绿区加宽。连中两次也会加宽。突破中靠近篮筐按 F 暴扣。贴近对手，运球低时按 F 抢断。连续抢断更难，扑空后及时回防。被盖后对手可能虚晃，连续被盖还会快传，注意跟防接球人。黄环时跟住横移，橙环收紧变红时靠近按空格盖帽。到橙色落点圈起跳摘板。踩线算两分，线外三分。',
+  tennis:'单打抢七，需领先两分。9 平后下一分决胜。点 F 对角发球，按住 F 看靶标，绿区松手强发。默认打外角，可用移动键或摇杆将靶标移向中线的 T 点。对方没接到算 ACE，一发失误可重发。接发先等一次落地。跑向落点，可提前点 F 备拍，稍早或稍晚出手可得 GOOD。也可按住 F 蓄力，看弧线用方向瞄准双圈靶，来球双环闪金时松开 F 打精准上旋。前场后退加空格切削，后场空格高吊。远球临近落地按空格鱼跃，专注足够会消耗 35% 慢放救球。金色大圈时可上前按空格扣杀，已按住 F 时看金环松手。第 7 拍起体力消耗加快，精准抽向两侧或扣杀更容易得分。满专注扣杀或蓄力至 75% 自动绝杀。',
+  badminton:'单打或双打，11 分领先两分胜，15 分封顶。点 F 对角发球，按住 F 看靶标，绿区松手强发。默认打外角，可用移动键或摇杆将靶标移向中线的 T 点。对方没接到算 ACE。落地丢分，赶到圈边提前轻点 F 备拍回高远球，稍早或稍晚出手可得 GOOD。对拉超过 8 拍后体力消耗加快，高远球容易打短。按住 F 蓄力，看弧线瞄准空当，来球双环闪金时松开 F 精准平抽。空格在网前轻吊，高球起跳扣杀，远球临落地鱼跃救球。有 35% 专注时鱼跃自动消耗并慢放。大金圈是机会球，可上前按空格重杀，已按住 F 时看金环松手。满专注扣杀或蓄力至 75% 自动烈风重杀。',
+  swim:'红帽是你。自由泳节拍快，蝶泳爆发强，蛙泳省体力。绿灯响哨按空格跃入，抢跳延迟 0.28 秒。选 50 米游两趟或 100 米游四趟，分别记纪录。按住 F 匀速游，每趟 25 米，到壁空格蹬壁，最后游回起点触壁完赛。每次潜泳可点 F 两次踢海豚腿，在 3.2–4.7 米按空格破水，错过会自动上浮。水滴过绿区点 F，连续命中加速，漏拍断连，抢拍连点推进弱。潜泳和转身时看金色区，入区按空格破水或滚翻。错过滚翻可到壁后蹬壁。疲劳时按提示空格换气。触屏按住划水时，可用另一指点亮起的动作键。最后 10 米追青色纪录线，无纪录时 50 米参考 18.5 秒，100 米参考 38.5 秒。跟在同向邻道后方 0.6–2.4 米可借尾流省力 22%。',
 };
+export type SwimStyle='freestyle'|'butterfly'|'breaststroke';
+export interface SwimStyleSpec {
+  id:SwimStyle;name:string;summary:string;cycleSec:number;sweetHalf:number;
+  baseSpeed:number;perfectBoost:number;glideDrag:number;fatigueScale:number;
+}
+export const SWIM_STYLES:Record<SwimStyle,SwimStyleSpec>={
+  freestyle:{id:'freestyle',name:'自由泳',summary:'节奏明快，连击极速高',cycleSec:.50,sweetHalf:.34,baseSpeed:1,perfectBoost:.46,glideDrag:.68,fatigueScale:1},
+  butterfly:{id:'butterfly',name:'蝶泳',summary:'波浪强爆发，耗体偏高',cycleSec:.68,sweetHalf:.27,baseSpeed:1.013,perfectBoost:.64,glideDrag:.56,fatigueScale:1.24},
+  breaststroke:{id:'breaststroke',name:'蛙泳',summary:'长滑行省体力，后程稳健',cycleSec:.78,sweetHalf:.28,baseSpeed:.978,perfectBoost:.42,glideDrag:.42,fatigueScale:.72},
+};
+export type SwimDistance=50|100;
+const recordKey:Record<Sport,string>={
+  football:'sports-pb-football-goals',basketball:'sports-pb-basketball-green',
+  tennis:'sports-pb-rally',badminton:'sports-pb-rally',swim:'sports-pb-swim-ms'
+};
+const bestKey=(sport:Sport,meters:SwimDistance)=>sport==='swim'&&meters===100?'sports-pb-swim-100-ms':recordKey[sport];
+export function sportBest(life:LifeData,sport:Sport,meters:SwimDistance=50):number|undefined{
+  const value=life.records[bestKey(sport,meters)];
+  return Number.isSafeInteger(value)&&value>0?value:undefined;
+}
+export function updateSportBest(life:LifeData,sport:Sport,value:number,meters:SwimDistance=50){
+  const previous=sportBest(life,sport,meters);
+  const isNewBest=Number.isSafeInteger(value)&&value>0&&
+    (previous===undefined||(sport==='swim'?value<previous:value>previous));
+  if(isNewBest)life.records[bestKey(sport,meters)]=value;
+  return {isNewBest,previous,best:isNewBest?value:previous??0};
+}
 export interface SportsLog {site?:number; ability:number; day:string; trained:number; matches:number}
 export function sportsLog(life:LifeData):SportsLog {
   return life.sports??={ability:50,day:'',trained:0,matches:0};
@@ -23,15 +50,37 @@ export function reward(sport:Sport,rank:number) {
   const pair={football:[18,6],basketball:[14,5],tennis:[10,3],badminton:[10,3]}[sport];
   return pair[rank===1?0:1];
 }
+export const NINGLU_CUP_TIERS = [
+  {tier: 1, name: '凝露铜杯', bonus: 15},
+  {tier: 2, name: '凝露银杯', bonus: 25},
+  {tier: 3, name: '凝露金杯', bonus: 40},
+] as const;
+
+export function cupProgress(life: LifeData, sport: Sport): number {
+  return Math.min(3, life.records['sports-cup-' + sport] ?? 0);
+}
+
 export function settleSport(life:LifeData,sequence:number,sport:Sport,rank:number,day:string){
   const log=sportsLog(life);
   if(sequence!==log.matches+1 || !Number.isInteger(rank)||rank<1||rank>(sport==='swim'?6:2))return null;
   const shells=reward(sport,rank),before=log.ability;
   if(!changeShells(life,shells,'earn','sport'))return null;
+  let cupTitle: string | undefined;
+  let cupBonus = 0;
+  if (rank === 1) {
+    const curTier = cupProgress(life, sport);
+    if (curTier < 3) {
+      const next = NINGLU_CUP_TIERS[curTier];
+      life.records['sports-cup-' + sport] = next.tier;
+      changeShells(life, next.bonus, 'earn', 'sport');
+      cupTitle = next.name;
+      cupBonus = next.bonus;
+    }
+  }
   if(log.day!==day){log.day=day;log.trained=0;}
   if(log.trained<4){log.trained++;log.ability=Math.min(95,log.ability+1);}
   log.matches=sequence;
-  return {before,after:log.ability,shells,rank};
+  return {before,after:log.ability,shells,rank,cupTitle,cupBonus};
 }
 export type Traits=[number,number,number,number,number,number];
 export const traitNames=['速度','耐力','力量','反应','控球','水性'];
@@ -94,6 +143,12 @@ export function entrants(life:LifeData,sport:Sport):Athlete[]{
     athletes.unshift(athlete);
   }
   return athletes;
+}
+export function sportLineup(choices:Athlete[],allies:number,opponents:number,champion:boolean){
+  const practice=(a:Athlete,b:Athlete)=>Math.abs(a.rating-61.5)-Math.abs(b.rating-61.5);
+  const pool=[...choices].sort(champion?(a,b)=>b.rating-a.rating:practice);
+  const them=pool.splice(0,opponents).map(a=>a.id);
+  return {them,my:pool.sort(practice).slice(0,allies).map(a=>a.id)};
 }
 export function trainingFactors(rating:number){
   const gain=(rating-50)/10;

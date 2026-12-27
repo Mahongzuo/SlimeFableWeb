@@ -1,6 +1,7 @@
 import type {CombatCue} from '../slime/combat-impact';
-import {loadRecording} from './recordings';
+import {loadRecording,withRecording} from './recordings';
 import regions from './element-clips.json';
+import performers from './performers.json';
 
 const elements=['water','wind','fire','volt','dark','stone'] as const;
 const combos=['basic1','basic2','basic3','basic4'] as const;
@@ -32,6 +33,7 @@ export function elementClip(cue:CombatCue){
 
 export function warmElementSounds(ctx:AudioContext){
   for(const bank of Object.keys(regions))void loadRecording(ctx,file(bank));
+  void loadRecording(ctx,file('performers'));
 }
 
 interface Voice {source:AudioBufferSourceNode;gain:GainNode;cast:boolean}
@@ -47,7 +49,7 @@ function play(ctx:AudioContext,out:AudioNode,clip:Clip,cast:boolean,level:number
     mixer.lastContact=ctx.currentTime;
   }
   const {voices}=mixer,requested=performance.now();
-  void loadRecording(ctx,clip.path).then(buffer=>{
+  withRecording(ctx,clip.path,buffer=>{
     if(!buffer||document.hidden||ctx.state!=='running'||performance.now()-requested>350)return;
     if(voices.size>=5){
       const oldestHit=Array.from(voices).find(voice=>!voice.cast);
@@ -82,10 +84,17 @@ export function playElementSound(ctx:AudioContext,out:AudioNode,cue:CombatCue){
 
 export interface FormSound {
   form:'phoebe'|'guardian'|'florolo';type:string;name?:string;
-  index?:number;sound?:string;finale?:boolean;voices?:number;
+  index?:number;sound?:string;finale?:boolean;voices?:number;snowy?:boolean;run?:boolean;
 }
 
-export function formClip({form,type,name='',index=0,sound,finale,voices=0}:FormSound){
+export function formClip({form,type,name='',index=0,sound,finale,voices=0,snowy,run}:FormSound){
+  const sample=(key:string,rate=1,level=1)=>{
+    const [offset,duration]=performers[key as keyof typeof performers];
+    return {clip:{path:file('performers'),name:key,offset,duration},rate,level};
+  };
+  if(type==='step')return sample(form+(snowy?'Snow':'')+index%3,run?1.045:1,run?.76:.62);
+  if(type==='jump')return sample(form+'Jump',1,.78);
+  if(type==='land')return sample(form+(snowy?'SnowLand':'Land'),1,.84);
   const pick=(key:keyof typeof regions.forms,rate=1,level=1)=>({clip:region('forms',key)!,rate,level});
   const step=['slash1','slash2','slash3','slash4'].indexOf(name);
   const beat=step>=0?step:index;
@@ -96,13 +105,23 @@ export function formClip({form,type,name='',index=0,sound,finale,voices=0}:FormS
     return pick(form==='guardian'?'icicle':form==='phoebe'?'cut':'note',scale[beat%5],.65);
   }
   if(form==='florolo'){
-    if(type==='move'&&name!=='dodge')return pick(name==='ultimate'?'seal':'petal',1+beat*.06,.78);
+    if(type==='move'&&name!=='dodge'){
+      if(step>=0)return sample('flick'+step%3,1,.71);
+      if(name==='heavy')return sample('gather');
+      if(name==='skill')return sample('bloom');
+      if(name==='technique')return sample('whirl');
+      if(name==='ultimate')return sample('overture');
+    }
     if(type==='scoreBeat'){
-      if(finale)return pick('finale');
-      if(name==='heavy'&&voices>0)return pick(voices===1?'chord1':voices===2?'chord2':'chord3');
+      if(finale)return sample('coda');
+      if(step>=0)return sample('pluck'+step%3);
+      if(name==='heavy')return sample(voices>0?'chord'+Math.min(3,voices):'note');
+      if(name==='skill')return sample('dew'+index%3);
+      if(name==='technique')return sample(index?'answer':'outward');
+      if(name==='ultimate')return sample('pulse'+index%4);
       return pick('note',scale[beat%5]);
     }
-    if(type==='flowerReturn')return pick('petal',.84);
+    if(type==='flowerReturn')return sample('return');
   }
   if(form==='guardian'){
     if(type==='bellCharge')return pick(name==='ultimate'?'seal':'frost',step<0?.85:1+step*.07,.76);
@@ -122,7 +141,12 @@ export function formClip({form,type,name='',index=0,sound,finale,voices=0}:FormS
   }
 }
 
+const steps=new WeakMap<AudioNode,number>();
 export function playFormSound(ctx:AudioContext,out:AudioNode,cue:FormSound){
+  if(cue.type==='step'){
+    const index=((steps.get(out)??-1)+1)%3;
+    steps.set(out,index);cue={...cue,index};
+  }
   const voice=formClip(cue);
   if(!voice)return false;
   play(ctx,out,voice.clip,true,voice.level,voice.rate);

@@ -125,7 +125,7 @@ export function sportLand(tiles:ExpandedTile[]) {
 export function sportsGroundHeight(x:number,z:number) {
   // Reach the level lawn before the nearest authored plinth begins at x = 33.
   const t=Math.min(1,Math.max(0,(x-31)/2));
-  return inland(31,Math.min(142,Math.max(30,z)))*(1-t)+.65*t;
+  return t===1 ? .65 : inland(31,Math.min(142,Math.max(30,z)))*(1-t)+.65*t;
 }
 export const EXPANSION_COST_CAP = 50;
 
@@ -346,10 +346,10 @@ export function preserveRects(tiles:ExpandedTile[]):PreserveRect[]{
 }
 export function preserveHeight(r:PreserveRect,x:number,z:number){
   const t=Math.max(0,Math.min(1,(z-WORLD.max[1])/14));
-  const base=inland(x,WORLD.max[1])*(1-t)+.65*t;
+  const base=t===1 ? .65 : inland(x,WORLD.max[1])*(1-t)+.65*t;
+  if(r.biome==='trail')return base;
   const edge=Math.min(x-r.minX,r.maxX-x,z-r.minZ,r.maxZ-z);
   const w=Math.max(0,Math.min(1,edge/6));const u=(x-r.minX)/(r.maxX-r.minX),v=(z-r.minZ)/(r.maxZ-r.minZ);
-  if(r.biome==='trail')return base;
   const hills=Math.sin(u*Math.PI)*Math.sin(v*Math.PI);
   const h=r.biome==='alpine'?7*hills:r.biome==='bamboo'?-1.05*Math.exp(-Math.pow((u-.46)*8,2)):
     r.biome==='marsh'?-.92*hills+.24*Math.sin(x*.32+z*.2):r.biome==='prairie'?1.1*hills:.64*Math.sin(x*.22)*Math.cos(z*.15);

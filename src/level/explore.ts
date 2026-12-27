@@ -1,3 +1,7 @@
+import {L,tx} from '../i18n/locale';
+import {archiveKey} from './archive-guide';
+import {bindHelpHint,readingHelp} from './help-state';
+import {centerpiece} from '../themes/august-models';
 import * as THREE from 'three';
 import {trackCanvasText} from '../i18n/canvas-text';
 import {Stage} from './stage';
@@ -17,9 +21,12 @@ const SERIF = '"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSu
 const id = new URLSearchParams(location.search).get('id') ?? '';
 const spec = levels[id] as LevelSpec;
 if (!spec) { document.body.innerHTML = `<p style="font:16px sans-serif;padding:40px">找不到关卡 ${id}。<a href="./">回到港口</a></p>`; throw new Error('unknown level ' + id); }
+const summerStreet=id==='0815-1920';
 const layout = generateExplore(spec), check = validateLayout(layout);
 if (!check.ok) console.warn('[level] layout check failed', check.errors);
 const kit = themes[spec.theme] ?? fallbackTheme, stage = new Stage(kit.look), handles = kit.build(stage, layout, spec), save = new Save();
+const streetPress=summerStreet?centerpiece(stage,'press',15):null;
+if(streetPress){streetPress.root.position.set(-15.1,1.17,4.7);streetPress.root.scale.setScalar(.24);}
 const [day, year] = id.split('-');
 type State = 'intro' | 'play' | 'pause' | 'done';
 let state: State = 'intro';
@@ -61,13 +68,18 @@ stage.camera.position.set(-27.5, 8.5, 8); stage.camera.lookAt(-15, 1, 0);
 ui.quest(quest.view());
 quest.onChange = (v, e) => {
   ui.quest(v);
+  if (summerStreet && (e === 'branch' || e === 'complete')) {
+    const previous = spec.quest.main.branches[v.index - 1];
+    const total = previous.targets.length;
+    ui.toast(`${tx(previous.label)} ${total} / ${total}`, 1050);
+  }
   if (e === 'progress') ui.toast(`${v.branch} ${v.count} / ${v.total}`);
   if (e === 'branch') ui.banner('新目标', v.branch);
   if (e === 'side') { save.add('souvenirs', spec.id); ui.toast(`✦ 找到纪念品：${spec.quest.side?.souvenir}`, 3600); }
   if (e === 'complete') { save.add('completed', spec.id); ui.banner('章节完成', spec.quest.main.title); setTimeout(() => finish(), 1600); }
 };
-function start() { if (!slime.ready || state !== 'intro') return; ui.panel(null); slime.play(); slime.yaw = layout.spawnYaw; state = 'play'; ui.showHud(true); setTimeout(() => ui.banner(`${dayLabel(day)} · ${year}`, spec.quest.main.title), 400); }
-function resume(lockPointer = true) { ui.panel(null); slime.play(lockPointer); state = 'play'; ui.showHud(true); }
+function start() { if (!slime.ready || state !== 'intro') return; ui.panel(null); slime.play(!summerStreet); slime.yaw = layout.spawnYaw; state = 'play'; ui.showHud(true); setTimeout(() => ui.banner(`${dayLabel(day)} · ${year}`, spec.quest.main.title), 400); }
+function resume(lockPointer = true) { ui.panel(null); slime.play(!summerStreet&&lockPointer); state = 'play'; ui.showHud(true); }
 function finish() { state = 'done'; slime.pause(); ui.showHud(false); ui.complete(spec.title, spec.outro, spec.quest.side?.souvenir ?? null, quest.sideComplete); }
 function goHome() { location.href = './?from=' + encodeURIComponent(spec.id); }
 // ---- interaction
@@ -89,9 +101,51 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && !e.repeat && state === 'pause') { e.preventDefault(); resume(false); return; }
   if (e.code === 'KeyF' && !e.repeat && state === 'play' && focus) talk(focus);
 });
+// Optional hand-drawn dispatch tab. Every collection, split switch and handoff still
+// passes through the street's real proximity checks and the original QuestRunner.
+const dispatch=document.createElement('aside'),dispatchButton=document.createElement('button');
+const note=document.createElement('span');
+dispatch.className='august-street';dispatch.append(note,dispatchButton);dispatch.hidden=true;
+function streetTask(){
+ const target=['draft2','draft1','draft3','editor','worker1','worker2','worker3','copy'].find(k=>quest.wants(k));
+ dispatch.hidden=state!=='play'||!target;
+ if(dispatch.hidden||!target)return;
+ const spot=layout.spots[target],pad=target==='draft3'&&!opened?layout.pads:null;
+ const x=pad?pad.a.x:spot.x,z=pad?pad.a.z:spot.z,y=pad?0:spot.y;
+ const actor=actors.find(a=>a.id===target);
+ const here=Math.hypot(slime.position[0]-x,slime.position[2]-z)<(actor?1.7:.71)&&Math.abs(slime.position[1]-y)<1.15;
+ const name=actor?tx(actor.name):pad?tx(L('街尾双踏板','Twin pads')):tx(({
+   draft2:L('矮屋顶的手稿','Roof draft'),draft1:L('里弄的手稿','Alley draft'),draft3:L('柜前的手稿','Cabinet draft'),copy:L('可选 · 创刊号影印','Optional · Facsimile')
+ } as const)[target as 'draft1'|'draft2'|'draft3'|'copy']);
+ const label=!here?L('前往','Go'):pad?L('投分身','Cast'):target==='editor'?L('调墨开印','Print'):actor?L('送报','Deliver'):L('拾取','Pick up');
+ if(note.textContent!==name)note.textContent=name;
+ const text=tx(label)+'  ·  T';
+ if(dispatchButton.textContent!==text)dispatchButton.textContent=text;
+ dispatchButton.onclick=()=>{
+   if(state!=='play'||readingHelp())return;
+   if(!here){
+     slime.teleport([x,y+.16,z+(actor?(z>0?-.97:.97):0)]);
+     slime.yaw=pad?0:z>0?Math.PI:0;slime.setMood('Happy',.3);
+   }else if(pad)slime.launch([pad.b.x,.11,pad.b.z]);
+   else if(actor){if(target==='editor')slime.setElement(0,true);talk(actor);}
+   else slime.teleport([x,y+.09,z]);
+ };
+}
+if(summerStreet){
+ document.body.append(dispatch);
+ bindHelpHint(()=>note.textContent+' · '+dispatchButton.textContent);
+ addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&!dispatch.hidden)dispatchButton.click();});
+}
 const clock = new THREE.Clock(); let t = 0, hudTimer = 0;
+if(id==='1112-1954'){
+  bindHelpHint(()=>quest.view().branch);
+  archiveKey(ui.root,'互动','Interact',()=>{if(focus&&state==='play')talk(focus)});
+}
 const loop = () => {
-  const dt = Math.min(clock.getDelta(), .05); t += dt;
+  const dt = Math.min(clock.getDelta(), .05);
+  if(readingHelp())return;
+  t += dt;
+  if(summerStreet){streetTask();streetPress?.animate(t,quest.view().index/3,quest.complete?1:0);}
   slime.update(t, dt);
   if (state === 'play' && slime.mode !== 'play') { state = 'pause'; ui.showHud(false); ui.panelPause(); }
   const p = slime.position;
@@ -110,7 +164,7 @@ const loop = () => {
     handles.pads.a?.press(padK.a); handles.pads.b?.press(padK.b);
     if (!opened && padK.a > .8 && padK.b > .8) { opened = true; ui.banner('机关', '柜门打开了'); const it = items.find(i => i.id === layout.pads!.reward); if (it) it.group.visible = true; }
     cabinetOpen += ((opened ? 1 : 0) - cabinetOpen) * Math.min(1, dt * 3); handles.cabinet?.open(cabinetOpen);
-    if (state === 'play' && !opened && (padK.a > .8) !== (padK.b > .8) && !(window as any).__padHint) { (window as any).__padHint = 1; ui.toast('两块踏板要同时压住 · 按住 G 瞄准，左键发射分身去压另一块', 4200); }
+    if (!summerStreet && state === 'play' && !opened && (padK.a > .8) !== (padK.b > .8) && !(window as any).__padHint) { (window as any).__padHint = 1; ui.toast('两块踏板要同时压住 · 按住 G 瞄准，左键发射分身去压另一块', 4200); }
   }
   // nearest talkable actor
   focus = null; let best = 2.1;

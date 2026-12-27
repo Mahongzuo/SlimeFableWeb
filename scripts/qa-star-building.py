@@ -128,7 +128,8 @@ with sync_playwright() as pw:
         sys.exit(0)
     e("land('sun')")
     prompts = {}
-    for site in ["arena", "farm", "fish"]:
+    assert e("f.sites.every(site=>site.id!=='arena')")
+    for site in ["farm", "fish"]:
         e('jumpSite("' + site + '")')
         count = e(
             """async()=>{let n=0,el=document.querySelector('#game-ui .prompt'),o=new MutationObserver(ms=>n+=ms.filter(m=>m.type==='childList').length);o.observe(el,{childList:true});await draw(45);o.disconnect();return [n,el.innerText]}"""
@@ -137,7 +138,7 @@ with sync_playwright() as pw:
         prompts[site] = dict(frames=45, replacements=count[0], text=count[1])
         if "--before" not in sys.argv:
             assert count[0] <= 1 and count[1]
-        if site == "arena":
+        if site == "fish":
             shot("before" if "--before" in sys.argv else "stable")
     if "--before" in sys.argv:
         sys.exit(0)

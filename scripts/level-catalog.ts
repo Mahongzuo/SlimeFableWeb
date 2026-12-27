@@ -1,7 +1,22 @@
+import {pages as augustPages,exhibits as augustModels} from '../content/august-journal';
+function augustInfo(id:string){
+ const p=augustPages[id];
+ if(!p)return {};
+ const keys={jump:'弹跳',press:'摊开',surf:'摊开滑行',cast:'投射分身',recall:'回收分身',tune:'属性切换',hit:'节拍出击',dash:'冲刺',align:'对准',gather:'拾取',finish:'确认'};
+ return {mechanic:p.model,playerGoal:p.steps.map(t=>t.label['zh-CN']).join(' → '),
+  requiredAbilities:[...new Set(p.steps.slice(0,-1).map(t=>keys[t.act]))],optionalAbilities:['收集路边两件藏品'],abilityReview:'机关校验'};
+}
+import {exhibits as marchChapters} from '../content/march-stages';
+import {septemberInfo,septemberRoute} from '../content/september-book';
+import {novemberInfo,novemberPage} from '../content/november-book';
+import {juneInfo,juneRoute} from '../content/june-book';
+import {februaryFields} from '../content/february-field';
+import {mayGates,mayVerb} from '../content/may-six';
 import {gatesFor,gateContains} from '../src/game/mode-gates';
 import {isWorkshop,workshops} from '../content/turning-season';
 import {isSecond,secondIds} from '../src/templates/season-second';
 import {isDecemberChapter,exhibits} from '../src/templates/december-chapters';
+import {fields} from '../content/january-field';
 import {newyearChapters,isNewyearChapter} from '../src/templates/newyear-chapters';
 import {isNewyearVoyage} from '../src/templates/newyear-voyage';
 import {isMonthendChapter,monthendChapters} from '../src/templates/monthend-chapters';
@@ -28,7 +43,9 @@ const target={min:3,max:5}, seen=new Set<string>(),errors:string[]=[];
 const seenModes=new Set<string>();
 const pilotResults=JSON.parse(readFileSync('tasks/reports/1123-mode-revision-results.json','utf8'));
 function modeVerification(m:typeof modeRegistry[number]){
- if(isNewyearVoyage(m.day))return {verification:{checkedOn:'2026-11-27',storyId:m.storyId,completion:'逐门通关、帮助与回港见逐日记录',playerReview:'待玩家试玩'},verificationReport:m.day>='0106'?'tasks/reports/0106-0110-six.md':'tasks/reports/0102-0105-six.md'};
+ if(m.day.startsWith('02'))return {verification:{checkedOn:'2026-12-26',storyId:m.storyId,completion:'每门 40 种子路径测试，浏览器验收范围见二月报告',playerReview:'待玩家试玩'},verificationReport:'tasks/reports/february-overhaul.md'};
+ if(m.day.startsWith('05'))return {verification:{checkedOn:'2026-12-26',storyId:m.storyId,completion:'五月逐日 40 种子测试，浏览器和存档验收范围见五月报告',playerReview:'待玩家试玩'},verificationReport:'tasks/reports/may-six.md'};
+ if(m.day.startsWith('01'))return {verification:{checkedOn:'2026-12-19',storyId:m.storyId,completion:'生产版逐个检查横竖屏帮助和流体加载，各玩法通关范围见一月报告',playerReview:'待玩家试玩'},verificationReport:'tasks/reports/january-overhaul.md'};
  if(isMonthendVoyage(m.day))return {verification:{checkedOn:'2026-11-27',storyId:m.storyId,completion:'分门通关、回港和帮助验收见当日记录',playerReview:'待玩家试玩'},verificationReport:'tasks/reports/1222-1231-six.md'};
  if(isYearendVoyage(m.day))return {verification:{checkedOn:'2026-11-27',storyId:m.storyId,completion:'分门通关、回港和帮助验收见当日记录',playerReview:'待玩家试玩'},verificationReport:'tasks/reports/1217-1221-six.md'};
  if(isMidwinterVoyage(m.day))return {verification:{checkedOn:'2026-11-27',storyId:m.storyId,completion:'分门通关、回港和帮助验收见当日记录',playerReview:'待玩家试玩'},verificationReport:'tasks/reports/1212-1216-six.md'};
@@ -57,6 +74,7 @@ function modeVerification(m:typeof modeRegistry[number]){
  return {verification:pilotResults[m.saveId]??null,verificationReport:pilotResults[m.saveId]?'tasks/reports/1123-mode-revision.md':null};
 }
 const annual:Record<string,unknown>={};
+import {julyPage,julyInfo} from '../content/july-book';
 const chronicleMonths:Record<string,string>={'01':'january','02':'february','03':'march','04':'april','05':'may','06':'june','07':'july','08':'august','09':'september','10':'october','11':'november','12':'december'};
 const locations:Record<string,string>={'jan01-seal':'content/jan01-chapters.ts','jan01-book':'content/jan01-chapters.ts',atlas:'content/atlas-records.ts',ability:'content/ability-records.ts',almanac:'content/november.ts',folio:'content/october.ts',solstice:'content/december.ts',chronicle:'content/chronicle.ts'};
 const skills=new Map(abilityLevels.map(s=>[s.id,s]));
@@ -79,9 +97,11 @@ for(let m=1;m<=12;m++)for(let d=1;d<=monthLength(m);d++){
    const newyear=isNewyearChapter(id)?newyearChapters[id]:null;
    const monthend=isMonthendChapter(id);
    const winter=monthend?monthendChapters[id]:yearend?yearendChapters[id]:midwinter?midwinterChapters[id]:isWinterChapter(id)?winterChapters[id]:null;
-   const runtime=newyear?'newyear-chapters':monthend?'monthend-chapters':yearend?'yearend-chapters':midwinter?'midwinter-chapters':winter?'winter-chapters':exhibit?'december-chapters':second>=0?'season-second':template==='explore-quest'?'explore':template;
+   const field=(februaryFields[id]??fields[id]);
+   const march=marchChapters[id];
+   const runtime=augustPages[id]?'august-field':novemberPage(id)?'november-field':julyPage(id)?'july-field':march?'march-stage':septemberRoute(id)?'september-field':juneRoute(id)?'june-field':field?'january-field':newyear?'newyear-chapters':monthend?'monthend-chapters':yearend?'yearend-chapters':midwinter?'midwinter-chapters':winter?'winter-chapters':exhibit?'december-chapters':second>=0?'season-second':template==='explore-quest'?'explore':template;
    if(s&&(!existsSync('src/level/'+runtime+'.ts')||!router.includes("import('./"+runtime+"')")))errors.push('缺少关卡入口 '+id);
-   const implementation=newyear||winter?'src/level/'+runtime+'.ts':exhibit?'src/level/december-chapters.ts':second>=0?'src/level/season-second.ts':s?(template==='chronicle'?'content/chronicle-'+chronicleMonths[day.slice(0,2)]+'.ts':locations[template]??'content/levels/'+id+'.ts'):'content/days/'+day+'.ts';
+   const implementation=novemberPage(id)?'src/level/november-field.ts':julyPage(id)||march||septemberRoute(id)||juneRoute(id)||field||newyear||winter?'src/level/'+runtime+'.ts':exhibit?'src/level/december-chapters.ts':second>=0?'src/level/season-second.ts':s?(template==='chronicle'?'content/chronicle-'+chronicleMonths[day.slice(0,2)]+'.ts':locations[template]??'content/levels/'+id+'.ts'):'content/days/'+day+'.ts';
    if(!existsSync(implementation))errors.push('实现文件不存在 '+id+' '+implementation);
    let source=s&&'source' in s?s.source:legacySources[id]??null;
    const design='docs/days/'+day+'.md';
@@ -94,11 +114,12 @@ for(let m=1;m<=12;m++)for(let d=1;d<=monthLength(m);d++){
    const record=source??implementation;
    const dedicated=s && 'requiredAbilities' in s ? s : undefined;
    const workshop=isWorkshop(id)?workshops[id]:null;
+   const may=mayGates[id];
    const required=workshop?.abilities??dedicated?.requiredAbilities??(a?[...mechanics[a.mode].required]:ch?[...chronicleModeLabels[ch.mode].required]:null);
    return {id,year,event:c.event,source:record,sourceStatus:source?'已附史料':'原项目记录，外部史料待补',
     title:s?.title??c.quest,status,template,mechanic:workshop?.kind??dedicated?.template??a?.mode??ch?.mode??null,playerGoal:c.steps.join(' → '),
     requiredAbilities:required,optionalAbilities:dedicated?.optionalAbilities??(a?(a.mode==='climb'?['弹跳']:[]):ch?[]:null),abilityReview:dedicated||a||ch?'机关校验':'待核实',
-    ...(a&&a.mode!=='duet'?{elements:a.mode==='tide'?['风','水']:a.mode==='circuit'?[elementNames[(a.element+1)%6],elementNames[a.element]]:[elementNames[a.element]]}:!workshop&&!exhibit&&!winter&&!newyear&&ch&&ch.mode==='relay'?{elements:[elementNames[ch.element],elementNames[(ch.element+1)%6]]}:{}),
+    ...(!march&&!may&&!field&&!newyear&&!julyPage(id)&&a&&a.mode!=='duet'?{elements:a.mode==='tide'?['风','水']:a.mode==='circuit'?[elementNames[(a.element+1)%6],elementNames[a.element]]:[elementNames[a.element]]}:!march&&!field&&!workshop&&!exhibit&&!winter&&!newyear&&!novemberPage(id)&&ch&&ch.mode==='relay'?{elements:[elementNames[ch.element],elementNames[(ch.element+1)%6]]}:{}),
     ...(exhibit?{mechanic:exhibit.title,playerGoal:exhibit.goal+' → '+exhibit.last,
       requiredAbilities:['移动',...(exhibit.pin?['分身']:[]),...(exhibit.story!=='mail'?['摊开']:[]),
         ...(['mail','message','drum','falls'].includes(exhibit.story)?['弹跳']:[])],
@@ -109,7 +130,12 @@ for(let m=1;m<=12;m++)for(let d=1;d<=monthLength(m);d++){
       optionalAbilities:[[],[],['摊开'],['弹跳'],['弹跳']][second],abilityReview:'机关校验'}:{}),
     ...(newyear?{mechanic:newyear.title,playerGoal:newyear.goal+' → '+newyear.last,requiredAbilities:newyear.abilities,optionalAbilities:newyear.optionalAbilities,abilityReview:'机关校验',
       ...(newyear.elements?{elements:newyear.elements.map(i=>elementNames[i])}:{})}:{}),
-    souvenir:c.souvenir,implementation,playPath:s?'level.html?id='+id:null};
+    ...(field?{mechanic:field.model,playerGoal:field.steps.map(t=>t[1]).join(' → '),
+      requiredAbilities:[...new Set(field.steps.slice(0,-1).map(t=>({bounce:'弹跳',surf:'摊开滑行',beat:'节拍',pin:'分身',time:'节拍',flat:'摊开',slide:'摊开推移',climb:'攀爬',jump:'弹跳',glide:'借风滑翔',charge:'雷属性'} as Record<string,string>)[t[0]]))],
+      optionalAbilities:['跳跃摘星'],abilityReview:'机关校验'}:{}),
+    ...(march?{mechanic:march.model,requiredAbilities:[...new Set(march.steps.slice(0,-1).map(s=>({cast:'分身',press:'摊开',leap:'弹跳',pulse:'节拍',charge:'雷属性'} as Record<string,string>)[s[0]]))],optionalAbilities:['收集星标'],abilityReview:'机关校验'}:{}),
+    ...julyInfo(id),...novemberInfo(id),...juneInfo(id),...(septemberRoute(id)?septemberInfo(septemberRoute(id)!):{}),...(may?{mechanic:may.variant,requiredAbilities:[...new Set(may.actions.slice(0,-1).map(a=>mayVerb(may,a)[0]))],optionalAbilities:[],abilityReview:'机关校验'}:{}),
+    ...augustInfo(id),souvenir:c.souvenir,implementation:augustPages[id]?'src/level/august-field.ts':may?'src/level/may-field.ts':implementation,playPath:s?'level.html?id='+id:null};
  });
  const dailyModes=modesFor(day);
  const gates=gatesFor(entry);
@@ -118,11 +144,14 @@ for(let m=1;m<=12;m++)for(let d=1;d<=monthLength(m);d++){
    if(!/^https:\/\//.test(m.source)||!m.souvenir||!m.memory||!m.saveId)errors.push('缺少固定玩法史料或收藏 '+m.id);
    if(seenModes.has(m.id)||seen.has(m.id)||(m.id!==day+'-'+m.kind&&m.id!==day+'-'+m.kind+'-'+m.storyId)||(m.chapterId!==null&&!entry.chapters.some(c=>c.id===m.chapterId))||m.playPath!=='level.html?id='+m.id)errors.push('模式绑定错误 '+m.id);
    seenModes.add(m.id);
-   const runtime=(isExpedition(m.day)||isVoyageDay(m.day)||isWinterVoyage(m.day)||isMidwinterVoyage(m.day)||isYearendVoyage(m.day)||isMonthendVoyage(m.day)||isNewyearVoyage(m.day))&&m.kind==='skirmish'?'season-skirmish':m.january&&m.kind!=='match'?'january-'+m.kind:m.kind==='defense'?'defense':m.kind==='match'?'mode-match':m.kind==='skirmish'||m.kind==='rpg'?'battle-preview':'mode-world';
+   const runtime=augustPages[m.id]?'august-field':julyPage(m.id)?'july-field':marchChapters[m.id]?'march-stage':mayGates[m.id]&&['skirmish','rpg'].includes(m.kind)?'may-field':septemberRoute(m.id)?'september-field':juneRoute(m.id)?'june-field':(februaryFields[m.id]??fields[m.id])?'january-field':(isExpedition(m.day)||isVoyageDay(m.day)||isWinterVoyage(m.day)||isMidwinterVoyage(m.day)||isYearendVoyage(m.day)||isMonthendVoyage(m.day)||isNewyearVoyage(m.day))&&m.kind==='skirmish'?'season-skirmish':m.january&&m.kind!=='match'?'january-'+m.kind:m.kind==='defense'?'defense':m.kind==='match'?'mode-match':m.kind==='skirmish'||m.kind==='rpg'?'battle-preview':'mode-world';
    if(!existsSync('src/level/'+runtime+'.ts')||!router.includes("import('./"+runtime+"')"))errors.push('缺模式入口 '+m.id);
    if(gates.filter(g=>gateContains(g,m.id)).length!==1)errors.push('模式门位不唯一 '+m.id);
  }
- annual[day]={...(dailyModes.length?{dailyModes:dailyModes.map(m=>({...m,gateSlot:gates.findIndex(g=>gateContains(g,m.id))+1,...modeVerification(m)}))}:{}),targetWebCount:target,webCount:chapters.filter(c=>c.status==='web').length,chapters};
+ annual[day]={...(dailyModes.length?{dailyModes:dailyModes.map(m=>({...m,gateSlot:gates.findIndex(g=>gateContains(g,m.id))+1,...modeVerification(m),...(m.day.startsWith('08')&&['defense','match','skirmish','rpg'].includes(m.kind)?{
+      model:augustModels[+day.slice(2)-1][['defense','match','skirmish','rpg'].indexOf(m.kind)+2],
+      ...(augustPages[m.id]?{layout:augustPages[m.id].steps.map(s=>s.label['zh-CN']).join(' → '),choice:'开局可换路线。点标记前往，再点当前动作。'}:{}),
+      verification:{checkedOn:'2026-12-26',storyId:m.storyId,completion:'按门验证范围见八月手帐报告',playerReview:'待玩家试玩'},verificationReport:'tasks/reports/august-journal.md'}:{}),...(novemberPage(m.id)?{verification:{checkedOn:'2026-12-26',storyId:m.storyId,completion:'逐日配置、自动检查与浏览器抽检范围见十一月报告',playerReview:'待玩家试玩'},implementation:'src/level/'+(m.kind==='defense'?'january-defense':m.kind==='match'?'mode-match':'november-field')+'.ts',verificationReport:'tasks/reports/november-overhaul.md'}:{})}))}:{}),targetWebCount:target,webCount:chapters.filter(c=>c.status==='web').length,chapters};
 }
 for(const m of modeRegistry)if(!seenModes.has(m.id)||seen.has(m.id))errors.push('缺失或冲突的模式 '+m.id);
 for(const id of Object.keys(levels))if(!seen.has(id))errors.push('孤立关卡 '+id);

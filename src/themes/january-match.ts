@@ -1,3 +1,4 @@
+import {februaryExhibit} from './february-models';
 import * as T from 'three';
 import type {Stage} from '../level/stage';
 import type {JanuaryBoardTheme} from '../templates/january-match';
@@ -13,6 +14,7 @@ export interface JanuaryMatchScene {
 
 // Procedural tabletop dioramas for January 4th-gate match levels.
 export function buildJanuaryMatch(stage: Stage, theme: JanuaryBoardTheme, day = '0114'): JanuaryMatchScene {
+  if(day.startsWith('02'))return februaryExhibit(stage,day,4);
   const clay = stage.toon('white'), light = new T.MeshBasicMaterial({color: 0xffffff});
   const kit = new Kit({toon: clay, glow: light, lamp: light, lit: clay, glass: clay}, theme + '-' + day);
   const root = kit.group(stage.scene, 0, 0, -1.35);
@@ -26,6 +28,19 @@ export function buildJanuaryMatch(stage: Stage, theme: JanuaryBoardTheme, day = 
     theme === 'music' ? musicTable(kit, root, day) :
     theme === 'craft' ? craftTable(kit, root, day) :
     atelierPrint(kit, root, day);
+  if(day.startsWith('01')){
+    for(const side of [-1,1]){
+      const x=side*2.18;
+      kit.cyl(root,'#a87842',x,.36,-.58,.23,.72);
+      kit.cyl(root,'#f4c668',x,.76,-.58,.29,.08);
+      kit.ball(root,'#ffdc83',x,1.03,-.58,.18,.22,.18);
+      for(let j=0;j<3;j++){
+        kit.box(root,j===1?'#a63543':'#175862',x,.13+j*.16,.44,.64,.14,.72);
+        kit.box(root,'#e9caa0',x,.13+j*.16,.806,.58,.086,.016);
+      }
+    }
+    kit.beam(root,'#f4cf8a',[-2.18,.71,-.58],[2.18,.71,-.58],.023);
+  }
   kit.flush();
   return {...model, passed: () => true};
 }
@@ -217,7 +232,20 @@ function coastTable(k: Kit, root: T.Group, day: string) {
 function musicTable(k: Kit, root: T.Group, day: string) {
   k.box(root, '#7c5442', 0, 0.4, 0, 4.3, 0.8, 1.85);
   const body = k.group(root, 0, 1.5, -0.15);
-  if (day === '0111') {
+  if(day==='0113'){
+    for(let j=-2;j<=2;j++){
+      const x=j*.57;
+      k.box(body,'#842f44',x,-.27,0,.54,1.39,.8);
+      k.box(body,'#ffd379',x,-.19,.42,.28,.75,.08);
+      k.box(body,'#eed0a2',x-.24,-.22,.48,.085,1.26,.17);
+    }
+    k.box(body,'#dab479',0,.43,0,3.24,.17,1.14);
+    k.ball(body,'#418982',0,.55,0,1,.56,.54);
+    for(const s of [-1,1]){
+      k.beam(body,'#f8cf65',[s*.83,.56,.24],[0,1.83,.24],.039);
+      k.ring(body,'#fedb81',0,1.85,.26,s===1?.25:.44);
+    }
+  }else if (day === '0111') {
     k.box(body, '#ecece5', 0, 0.2, 0, 1.1, 1.65, 0.24);
     k.ring(body, '#74a8b8', 0, -0.12, 0.14, 0.34);
     k.ball(body, '#f2c86e', 0, -0.12, 0.14, 0.14);
@@ -241,6 +269,12 @@ function craftTable(k: Kit, root: T.Group, day: string) {
   const piece = k.group(root, 0, 1.38, -0.1);
   if (day === '0115') {
     k.taper(piece, '#9ad7e5', 0, 0, 0, 0.62, 1.25, true);
+    k.cyl(piece,'#42758e',0,-.79,0,.52,.095);
+    k.cyl(piece,'#dfc88f',0,-.686,0,.31,.11);
+    for(let j=0;j<14;j++){
+      const a=j*Math.PI/7;
+      k.beam(piece,'#e8fbff',[.32*Math.cos(a),-.58,.32*Math.sin(a)],[.61*Math.cos(a),.6,.61*Math.sin(a)],.015);
+    }
     k.ring(piece, '#eef7f7', 0, 0.62, 0, 0.62, Math.PI / 2);
   } else {
     for (let i = 0; i < 3; i++) {

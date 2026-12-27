@@ -1,3 +1,4 @@
+import {recordFinish} from '../game/outing';
 import {playingNow} from './help-state';
 import {historyDetails} from '../ui/battle-history';
 import './mode-session.css';
@@ -38,9 +39,10 @@ function recordWin(defense?:{perfect:boolean;untaped:boolean}){
  }
  record[key+'-wins']=(record[key+'-wins']??0)+1;
  const ms=Math.max(1,Math.round(playingNow()-began));
- record[key+timeSuffix]=Math.min(record[key+timeSuffix]??Infinity,ms);
+ const prior=record[key+timeSuffix];
+ record[key+timeSuffix]=Math.min(prior??Infinity,ms);
  if(!practice){save.add('completed',spec.saveId);save.add('souvenirs',spec.saveId);}
- save.write();
+ if(save.write().ok)recordFinish(save.data,spec.saveId,key+timeSuffix,prior);
 }
 function finish(){
  if(began===null||document.querySelector('.mode-keepsake'))return;
@@ -51,7 +53,7 @@ function finish(){
  const date=spec.day.slice(0,2)+' / '+spec.day.slice(2);
  result.innerHTML='<article><div class="mode-stamp"><span>'+spec.year+'</span><b>'+date+'</b></div><p class="mode-caption">'+(practice?'随机练习完成':'已收入史书')+'　·　'+modeNames[spec.kind]+'</p><h1>'+spec.souvenir+'</h1><p>'+spec.memory+'</p><div class="mode-fact">'+spec.fact+' <a href="'+spec.source+'" target="_blank" rel="noopener">史料 ↗</a></div><footer><button data-mode-home>回到凝露港</button><button data-mode-practice>随机练习</button></footer></article>';
  result.querySelector('.mode-fact')!.insertAdjacentHTML('afterend',historyDetails(spec));
- if(spec.id==='1116-defense'){
+ if(spec.id==='1116-defense'&&!document.body.classList.contains('november-journal')){
    const marks=document.createElement('p');marks.className='mode-caption';
    marks.textContent='累计挑战　'+(record[key+'-perfect']?'✓':'○')+' 零漏怪　'+(record[key+'-untaped']?'✓':'○')+' 未用校准纸带';
    result.querySelector('footer')!.before(marks);

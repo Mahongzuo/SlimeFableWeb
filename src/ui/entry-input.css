@@ -1,0 +1,17 @@
+.island-pad-cursor:not([hidden]){
+  position:fixed;transform:translate(-50%,-50%);width:14px;height:14px;
+  border-radius:50%;border:2px solid #fffde5;box-shadow:0 0 0 2px #155148,0 2px 9px #003b3c80;
+  background:#74d8ae95;z-index:99990;pointer-events:none;
+}
+body[data-island-pad] :focus-visible{outline:3px solid #fcc359;outline-offset:2px}
+body[data-island-compact] .slime-hud .mist-action[data-skill]:not(.ad-light){display:none!important}
+body:has(dialog[open],#life-ui .dex-overlay:not(.hidden),#game-ui .layer-panel:not(:empty),#game-ui .quick-menu.open),
+body.ui-immersive{
+  & :is(.island-skill-toggle,.island-flat){display:none!important}
+}
+#game-ui .island-skill-toggle:not([hidden]){
+  position:fixed;bottom:calc(var(--mist-bottom) + 77px);right:calc(var(--mist-right) + 66px);
+  font:700 13px/1.25 var(--sans);padding:7px 9px;color:#184e42;background:#fff6dbe8;border:1px solid #94754d88;
+  border-radius:18px;box-shadow:0 2px 4px #30493b2b;z-index:10;touch-action:manipulation;cursor:pointer
+}
+#game-ui .island-skill-toggle[aria-expanded=true]{bottom:calc(var(--mist-bottom) + 165px)}

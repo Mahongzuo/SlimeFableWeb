@@ -1,3 +1,4 @@
+import {activeAnimal} from '../home/ecology/seasons';
 import {fairy,celebrate,detailedSound} from '../audio/fairy';
 import {allOrchardTrees,fruitReady} from '../life/orchard';
 import {ecologyCatalog,ecologyPoint,ecologySeen} from '../home/ecology/catalog';
@@ -13,6 +14,7 @@ import {BUILD_ITEMS} from '../home/build-catalog';
 import type {Vec} from '../slime/types';
 import type {MapMarker} from '../home/people/map';
 import {has,remember,trials,collectFacts,routineFacts} from './first';
+import {fishLesson} from './recommend';
 import {active,advance,caption,complete,cursor,done,lesson,lessons,suggest,track,type Lesson} from './lessons';
 import {signals,teachingSowing} from './signals';
 import {choose,mark, type Project} from './state';
@@ -78,6 +80,7 @@ export class OnboardingDirector{
   private walked=Infinity;
   private candidate='';
   private retry=0;
+  private flyingKite=false;
   private ripe='';
   private issued=false;
   private selectPlot='';
@@ -97,6 +100,18 @@ export class OnboardingDirector{
     }
   }
   get j(){return this.d.j}
+  get canAdopt(){
+    const ranch=this.d.s.life.home?.ranch;
+    return !ranch?.starter&&!ranch?.animals.length&&!ranch?.memorials?.length;
+  }
+  choosePet(later:boolean){
+    if(!this.canAdopt||!this.h.available())return;
+    if(!later){this.h.adopt();return;}
+    const ranch=this.d.s.life.home?.ranch;
+    if(ranch){ranch.starter='later';this.h.save.write();}
+    this.h.ui.toast(l('可从手账的「我的旅程」领养伙伴。','Adopt later in the Journal under My Journey.'));
+  }
+  get fishingTip(){return fishLesson(this.d.s.life.records['angling-mode']===0)}
   get current(){return active(this.j)}
   get page(){return this.current?cursor(this.j,this.current):0}
   get cursorLearned(){return done(this.j,'cursor')}
@@ -124,6 +139,12 @@ export class OnboardingDirector{
     const life=this.d.s.life;
     teachingSowing.set(life,()=>this.guiding&&!this.folded&&this.step?.[0]==='plant'&&(life.home?.sprinklerChargedUntil??0)<=Date.now());
     signals.set(life,(id,key)=>{
+      if(id==='kite-start'||id==='kite-end'){this.flyingKite=id==='kite-start';return}
+      if(id==='kite-ring'){
+        const fresh=mark(this.j,'first/kite');
+        if(fresh||key==='peak')this.h.react();
+        this.changed=true;return;
+      }
       if(key&&['plant','water','warm','pollen','harvest'].includes(id)){
         this.selectPlot=id==='harvest'?'':key;
         choose(this.j,'learn/plot',this.selectPlot);
@@ -203,7 +224,13 @@ export class OnboardingDirector{
     }
   }
   action(id:string){
-    if(remember(this.j,id))this.changed=true;
+    if(remember(this.j,id)){
+      this.changed=true;
+      if(['plant','water','harvest','orchard','fish','sport','pet','practice','sail','build','clone'].includes(id)){
+        choose(this.j,'learn/moment',id);
+        if(!this.hidden&&!this.current&&['harvest','fish','sport','build'].includes(id))this.h.react();
+      }
+    }
     if(!events.has(id))return;
     const q=this.current,result=advance(this.j,id);
     if(!result.first&&!result.progress)return;
@@ -223,6 +250,7 @@ export class OnboardingDirector{
     if(pet&&awardCare(pet,'outings')){this.changed=true;this.h.react()}
   }
   practice(basic:boolean,el:number,id:number,air:boolean,step:number){
+    if(!this.hidden&&!this.h.session().manual)this.d.feedback.hitTarget(el===3&&this.lastWater?.id===id&&this.h.s.elapsed-this.lastWater.time<10);
     this.action('practice');
     const t=this.h.s.elapsed;
     if(basic){
@@ -366,7 +394,7 @@ export class OnboardingDirector{
       }
     }
     if(key==='creature'){
-      const candidates=ecologyCatalog.filter(s=>s.zone==='harbor'&&!ecologySeen(a,s))
+      const candidates=ecologyCatalog.filter(s=>s.zone==='harbor'&&activeAnimal(s.id)&&!ecologySeen(a,s))
         .map(v=>ecologyPoint(v,a.sailing?.waters))
         .sort((u,v)=>Math.hypot(u.x-p[0],u.z-p[2])-Math.hypot(v.x-p[0],v.z-p[2]));
       const point=candidates[0];
@@ -396,6 +424,13 @@ export class OnboardingDirector{
     if(touch&&touchHints[id])line=l(...touchHints[id]);
     if(!touch&&id==='look')line=l('移动鼠标，看看四周。','Move the mouse to look around.');
     if(touch&&q.id==='arrival'&&id==='spell')line=l('点右下角亮起的 E 试放技能。','Tap the glowing E at the lower right.');
+    if(q.id==='arrival'&&document.body.hasAttribute('data-island-pad')){
+      if(id==='move')line=l('推左摇杆走几步。','Move the left stick to walk.');
+      if(id==='look')line=l('推右摇杆看看四周。','Move the right stick to look around.');
+      if(id==='jump')line=l('按 A 跳起来。','Press A to jump.');
+      if(id==='switch')line=l('按 LB 或 RB 换属性。','Press LB or RB to switch elements.');
+      if(id==='spell')line=l('按 Y 试放战技。','Press Y to cast a skill.');
+    }
     if(id==='lift'&&this.h.s.element!==1)light='wind';
     if(id==='water'&&this.h.s.element!==0)light='water';
     if(id==='warm'&&this.h.s.element!==2)light='fire';
@@ -425,10 +460,10 @@ export class OnboardingDirector{
     if(v.fish&&q.trail==='lake'){
       key='';light='';
       if(v.fish==='aim')line=l('把落点移到水中，按 F 或点击水面抛竿。','Aim at the water. Press F or tap to cast.');
-      if(v.fish==='escaped')line=l('鱼逃了。重新抛竿，咬钩再提，张力变红就松手。','Cast again. Wait for a bite and release when tension turns red.');
+      if(v.fish==='escaped')line=fishLesson(life.records['angling-mode']===0,true);
       if(v.fish==='wait'||v.fish==='cast')line=l('保持等待，浮漂下沉时再提竿。','Wait until the float dips to strike.');
       if(v.fish==='bite')line=l('咬钩了！按 F 或点提竿。','A bite! Press F or tap Strike.');
-      if(v.fish==='reel')line=l('按住收线，张力过高就松开。','Hold to reel. Release at high tension.');
+      if(v.fish==='reel')line=this.fishingTip;
     }
     if(q.id==='boat'&&['sail','turn','brake','deck','boatdive','board','dock'].includes(id)&&v.mode==='idle'&&!v.seaSurface){
       key='harbor-dock';line=l('到柳岸启航，返回船上继续。','Sail from Willow Pier to continue.');
@@ -503,10 +538,8 @@ export class OnboardingDirector{
       this.opening=false;mark(j,'learn/v1');
       if(this.legacy&&!this.hidden)choose(j,'learn/return','1');
       h.save.write();
-      const ranch=d.s.life.home?.ranch;
-      if(!this.hidden&&!ranch?.starter&&!ranch?.animals.length&&!ranch?.memorials?.length){
-        h.adopt();return;
-      }
+      // An invitation lives alongside the first action. The player opens the
+      // preview renderer explicitly, or keeps walking and returns via Journal.
     }
     this.observe(v);
     if(this.revision!==d.s.meta?.revision||this.changed){
@@ -518,7 +551,7 @@ export class OnboardingDirector{
     const q=this.current;
     if((this.hidden||this.folded||!q||d.hunting)&&this.marker)this.release();
     if(h.map.open||document.querySelector('dialog[open]')||v.building&&(!v.buildGuide||q?.trail!=='home')||
-      !this.opened||this.opening||d.hunting||this.hidden||h.stars.active&&(h.stars.phase!=='walk'||!h.stars.panel.hidden||h.stars.inMapView)||h.atlas.loading||v.reading||v.pet||v.manual||h.busy()||!['build','play'].includes(v.state)||document.hidden){
+      !this.opened||this.opening||this.flyingKite||d.hunting||this.hidden||h.stars.active&&(h.stars.phase!=='walk'||!h.stars.panel.hidden||h.stars.inMapView)||h.atlas.loading||v.reading||v.pet||v.manual||h.busy()||!['build','play'].includes(v.state)||document.hidden){
       this.coach.clear();return;
     }
     const parent=v.buildGuide??(h.stars.active||h.atlas.active?h.ui.root:document.body);
@@ -530,7 +563,11 @@ export class OnboardingDirector{
     if(!q){
       if(j.choices['learn/return']?.value&&!this.folded)this.coach.returning();
       else if(this.d.pinId||d.region!=='home'||!h.available())this.coach.clear();
-      else this.coach.small(false);
+      else {
+        const offer=!this.folded&&!v.playing&&!v.fish&&v.mode==='idle'&&!v.flight?d.offer:undefined;
+        if(offer)this.coach.offer(offer);
+        else this.coach.small(false);
+      }
       return;
     }
     const i=cursor(j,q),stamp=[q.id,i,v.buildGuide?.dataset.buildGuide,v.buildGuide?.dataset.reason].join('/');
@@ -544,7 +581,7 @@ export class OnboardingDirector{
       if(h.available())this.coach.finish(q,mode);else this.coach.clear();
       return;
     }
-    this.timer+=dt;
+    if(v.fish!=='wait'&&v.fish!=='cast'&&!(plot&&plant&&phase(plant,Date.now())!=='ripe'&&this.step[0]==='harvest'))this.timer+=dt;
     const {line,light}=this.guidance(v,q);
     const aim=this.destination,p=h.s.position;
     const distance=aim?Math.round(near(aim,p)):0;

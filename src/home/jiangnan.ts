@@ -1,3 +1,4 @@
+import {shrub} from './island-art';
 import {quayCollisionBoxes,quayPlants} from './quay-obstacles';
 import {climateMaterial} from './climate-material';
 import {homeSurfaceMaterial} from './architecture-surfaces';
@@ -92,7 +93,7 @@ export function groundTile(ctx:any, finish:GroundFinish, x:number,z:number, heig
   geometry.computeVertexNormals();
   const top=new T.Mesh(geometry,materials.get(finish)); top.layers.set(1); top.receiveShadow=true;group.add(top);
   if(finish==='border'){
-    const leaf=new T.IcosahedronGeometry(1,0), green=ctx.mats.toon(0x81976a);
+    const leaf=shrub(), green=ctx.mats.toon(0xffffff,{vertexColors:true,side:T.DoubleSide});
     const clumps=new T.InstancedMesh(leaf,green,16), dummy=new T.Object3D();
     for(let i=0;i<16;i++){
       const dx=(i%4-1.5)*.46+.06*Math.sin(i), dz=(Math.floor(i/4)-1.5)*.46;
@@ -199,7 +200,8 @@ export function buildQuay(ctx:any) {
     gGroup.add(base,top);
   }
   for(const [x,z,w,d] of planters)garden(x,z,w,d);
-  root.add(gardenPlanting(inland,ctx.U?.uSlimePos));
+  const boxes=quayCollisionBoxes();
+  root.add(gardenPlanting(inland,ctx.U?.uSlimePos,boxes));
   const pavilion=spawnPackModel(T,'pack-pavilion',quayPavilion.width,{castShadow:true,outline:false});
   pavilion.group.position.set(quayPavilion.x,0,quayPavilion.z);root.add(pavilion.group);
   for(const [id,x,z,width] of quayPlants) {
@@ -224,5 +226,5 @@ export function buildQuay(ctx:any) {
   root.add(puddles);
   ctx.onUpdate(()=>{wet.value=ctx.weather.wet??ctx.weather.rain;});
   ctx.scene.add(root);
-  return quayCollisionBoxes();
+  return boxes;
 }

@@ -1,3 +1,4 @@
+import {guestModel} from './guest-model';
 import {batchAnimal} from '../../art/living/batch';
 import {PortraitPool,hasPortrait} from '../../art/living/catalog';
 import {dressAsset,surface,seatPheasantCrest} from '../../art/living/finish';
@@ -162,6 +163,7 @@ export class EcologyModels {
   }
   async create(species:EcologySpecies,far:boolean,phase:number):Promise<EcologyModel> {
     if(this.disposed)throw new Error('Ecology models disposed')
+    if(species.kind==='guest')return guestModel(species,far,phase);
     if(hasPortrait(species.id))return {...this.portraits.acquire(species,far,phase),navigation:new AnimalNavigation(),recoverIn:0}
     if(far&&species.motion==='school')return this.proxy(species);
     if(!species.model){

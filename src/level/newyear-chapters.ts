@@ -1,3 +1,4 @@
+import {locale,tx} from '../i18n/locale';
 import {levels} from '../../content/levels/registry';
 import {generateChronicle,chronicleMedal} from '../templates/chronicle';
 import {atlasCourse} from '../templates/atlas';
@@ -35,7 +36,56 @@ const verbs:Record<NewyearStory,string>={slides:'套片调焦',flyby:'轨迹曝�
 const spawn:Vec=[-.48,.18,1.62];
 openChapter({id,title:s.spec.title,year:Number(id.slice(5)),gate:s.spec.gate,fact:chapter.fact,source:chapter.source,souvenir:chapter.souvenir,opening:s.spec.goal,look:scope(light[s.story])},stage=>{
  const art=theatre(stage,s,builds[s.story]);let flat=false,recalling=false,latched=false,shotAt=-10;let safe:Vec=[...spawn];art.update(0,spawn[0],spawn[2]);
- return {world:art.world,spawn,checkpoint:()=>[...safe],minimumRecords:['checks'],
+ return {world:art.world,spawn,
+ cue(a){
+   if(s.end>=0)return null;
+   const point=s.goal,air=!a.grounded&&a.position[1]>.29;
+   if(s.ready)return {point,key:'F'};
+   if((s.story==='classroom'||s.spec.requiredMarks)&&!s.step&&s.marks.size<s.markCount)return {point,key:'↑'};
+   if(s.spec.pin&&!s.pin&&!(s.story==='lamps'&&s.count)){
+     if(s.t-shotAt<.6)return null;
+     return {point:s.spec.pin,key:within(a.position[0],a.position[2],s.spec.pin,4)?'G':'➜'};
+   }
+   if(s.story==='lamps'&&s.count)return {point,key:'X'};
+   // Prompt the prerequisite itself before offering a confirmation that would fail.
+   const {story,step,count,mask}=s;
+   const element=story==='lamps'&&step===1?4:story==='survey'?(step?0:1):
+     story==='silverplate'&&step===2?0:story==='dispatch'&&step===1?s.sideFree+2:undefined;
+   if(element!==undefined&&a.element!==element)return {point,key:String(elementShortcut(element))};
+   const low=story==='slides'&&step===1||story==='courtyard'||story==='flyby'&&step===1||
+     story==='typewood'&&(!step||step===2&&count>0)||story==='lift'&&point===s.sites[0]||
+     story==='strand'&&step===2&&count<2||story==='translation'&&step===2||
+     story==='telegraph'&&mask!==3||story==='ferry'&&(!count||step===2)||story==='survey'&&step>0||
+     story==='inkstone'&&step<2||story==='islands'&&step===1&&s.chosen>=0||story==='lobster'&&step===1||
+     story==='silverplate'&&step>0||story==='penny'&&step===1||story==='dispatch'&&step===2;
+   const high=story==='flyby'&&step===2||story==='lift'&&point===s.sites[1]||story==='lobster'&&step===2&&count===1||
+     story==='typewood'&&step===1||story==='strand'&&step===1||story==='lever'&&step===2||
+     story==='telegraph'&&mask===3||story==='ferry'&&step===1&&!!count||
+     ['penny','inkstone','islands'].includes(story)&&step===2;
+   // Overrunning a key resets by lifting. The pointer reverses on the glass and balance dials.
+   if(s instanceof JanweekRun&&low&&s.charge>s.threshold[1]&&flat)return {point,key:'C'};
+   if(low&&!flat||high&&flat)return {point,key:'C'};
+   if(story==='survey'&&step===1||story==='courtyard'&&step===2&&!count||story==='typewood'&&step===2&&!count||
+     story==='strand'&&step===2&&!count)return {point,key:'➜'};
+   const band=(v:number,lo:number,hi:number)=>({point,key:'F',meter:[v,lo,hi],ready:v>=lo&&v<=hi});
+   if(story==='slides'&&step===2){
+     if(!s.inFocus&&flat!==(s.focus<s.focusGoal))return {point,key:'C'};
+     return band(s.focus,s.focusGoal-.084,s.focusGoal+.084);
+   }
+   if((story==='classroom'||story==='lever')&&s.side>=0){
+     const v=s.meter[s.side];
+     if(!s.matched&&flat!==((v<s.mark)!==(s.side===1)))return {point,key:'C'};
+     return band(v,s.mark-.077,s.mark+.077);
+   }
+   if(s.story==='flyby'&&s.step){const right=point===s.sites[1];return {...band((s.windowSide+1)/2,right?.8:0,right?1:.2),key:s.step===2&&!air?'↑ F':'F'};}
+   if(s.story==='lift'){const right=point===s.sites[1];return {...band(s.height,right?.71:0,right?1:.29),key:right&&!air?'↑ F':'F'};}
+   if(s instanceof JanweekRun){
+     if(s.story==='ferry'&&s.step===2)return band(s.dockLevel,.33,.67);
+     if(s.story==='lobster'&&point!==s.sites[2])return {...band(s.scanPosition,point===s.sites[1]?.72:0,point===s.sites[1]?1:.28),key:high&&!air?'↑ F':'F'};
+     if(low&&['telegraph','penny','silverplate','inkstone','dispatch'].includes(s.story)&&!(story==='silverplate'&&step===2)&&step>0)return band(s.charge,...s.threshold);
+   }
+   return {point,key:high&&!air?'↑ F':'F'};
+ },checkpoint:()=>[...safe],minimumRecords:['checks'],
  action(a,key){if(s.end>=0)return;const [x,y,z]=a.position;
    const element=elementForKey(key);
    if(element!==undefined){a.setElement(element,true);return;}
@@ -53,11 +103,16 @@ openChapter({id,title:s.spec.title,year:Number(id.slice(5)),gate:s.spec.gate,fac
    if(y<-.85){a.teleport([...safe]);a.keys.clear();s.say('已回到刚才的操作点。');s.errors++;}
    if(s.end>=0){if(a.mode==='play')a.decals.reset();a.mode='observe';a.keys.clear();}art.update(t,x,z);
  },
- hint:()=>s.hint,buttons:()=>{if(s.end>=0)return [];
-   if(s.story==='translation')return [['Space','弹跳收集（可选）'],['KeyF',s.ready?s.spec.last+' F':'校稿 F']];
+ hint:()=>{
+   const [title,action]=s.hint;
+   if(locale()!=='en')return [title,action];
+   const [name,progress]=title.split(' · ');
+   return [tx(name)+(progress?' · '+progress.replace(/信物|手笺|菱晶/,'Marks'):''),tx(action)];
+ },buttons:()=>{if(s.end>=0)return [];
+
    const keys:[string,string][]=[['Space','弹跳'],['KeyC',flat?'收身 C':'摊开 C']];
    if(s.spec.pin)keys.push(['KeyG','投分身 G'],['KeyX','回收 X']);
-   const required=s.spec.elements??(s.story==='slides'?[1,0]:s.story==='lamps'?[4]:s.story==='courtyard'?[2,3]:[]);
+   const required=s.spec.elements??(s.story==='lamps'?[4]:[]);
    for(const element of required){
      const shortcut=elementShortcut(element);
      keys.push(['Digit'+shortcut,elementNames[element]+' '+shortcut]);

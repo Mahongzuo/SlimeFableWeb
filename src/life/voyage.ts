@@ -11,6 +11,26 @@ export function approachSailingSpeed(speed: number, target: number, dt: number) 
   return speed + Math.sign(goal - speed) * change;
 }
 
+/** Wind alignment multiplier (0.90 headwind .. 1.20 tailwind). */
+export function tailwindFactor(yaw: number, windX = 0.84, windZ = 0.54): number {
+  const len = Math.hypot(windX, windZ) || 1;
+  const dot = (Math.sin(yaw) * windX + Math.cos(yaw) * windZ) / len;
+  return 1.05 + 0.15 * dot;
+}
+
+/** Velocity-lead aim prediction so enemy naval shells reward active steering & speed control. */
+export function predictLeadAim(
+  x: number,
+  z: number,
+  yaw: number,
+  speed: number,
+  leadSec = 0.85,
+  maxLead = 14,
+): {x: number; z: number} {
+  const lead = Math.max(-maxLead * 0.4, Math.min(maxLead, speed * leadSec));
+  return {x: x + Math.sin(yaw) * lead, z: z + Math.cos(yaw) * lead};
+}
+
 export interface EnemyShip {
   x: number;
   z: number;

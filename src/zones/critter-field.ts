@@ -1,5 +1,9 @@
-import {awake, CRITTER_KINDS, logCatch, spawnCritter, stepCritter, type Critter, type CritterKind} from '../life/critters';
+import {nearby} from '../audio/close-wildlife';
+import {activeAnimal} from '../home/ecology/seasons';
+import {awake, CRITTER_KINDS, logCatch, rewardCritterCatch, spawnCritter, stepCritter, type Critter, type CritterKind} from '../life/critters';
 import {ITEMS} from '../life/catalog';
+import {L, tx} from '../i18n/locale';
+import {LAKE, lakeEdge} from '../world/map';
 import type {PlayerHandle, ZoneContext} from './types';
 import {spawnSimPondActor, type SimPondActorHandle} from '../home/simpond-assets';
 
@@ -694,21 +698,40 @@ export function critterField(z: ZoneContext, root: any, zone: 'forest' | 'farm' 
       });
       g.add(simpond.group);
     }
-    group.add(g);
+    g.visible=false; group.add(g);
     const feet=g.children.filter((o:any)=>o.userData.stride).map((o:any)=>({
       node:o,y:o.position.y,z:o.position.z,angle:o.rotation.x,side:o.userData.stride
     }));
     return {c,g,simpond,feet,phase:Math.random()*6,stride:0,walk:0};
   });
   return (t: number, dt: number, p: PlayerHandle) => {
-    const hour = new Date().getHours(), speed = Math.hypot(p.velocity[0], p.velocity[2]);
+    const hour = z.ctx?.anglingHour ? z.ctx.anglingHour() : new Date().getHours();
+    const speed = Math.hypot(p.velocity[0], p.velocity[2]);
+    const dayKey = z.dayKey?.() ?? new Date().toISOString().slice(0, 10);
+    const blocked = (nx: number, nz: number) => {
+      const h = p.terrain?.(nx, nz) ?? z.ground(nx, nz);
+      if (h < LAKE.level + 0.08 && lakeEdge(nx, nz) < 1.05) return true;
+      return false;
+    };
     for (const it of items) {
-      const {c, g, simpond} = it, live = awake(c.kind, hour); g.visible = live && c.mood !== 'caught'; if (!live) continue;
+      const {c, g, simpond} = it, live = awake(c.kind, hour) && activeAnimal(c.kind.id); g.visible = live && c.mood !== 'caught'; if (!live) continue;
       const near = Math.hypot(c.pos[0] - p.position[0], c.pos[1] - p.position[2]) < 40; if (!near && c.mood !== 'caught') continue;
       const before = [...c.pos];
-      if (stepCritter(c, {pos: [p.position[0], p.position[2]], speed, spread: p.spread}, dt, Math.random) === 'caught') {
-        const first = logCatch(life, c.kind.id); z.save(); const item = ITEMS[c.kind.id];
-        p.toast(`${item.icon} 捉到${item.name}！${first ? '图鉴新增 · ' : ''}轻轻放走了`, 2600); p.mood('Happy', 1.2);
+      const groundY = p.terrain?.(...c.pos) ?? z.ground(...c.pos);
+      const curFly = c.kind.fly ? c.kind.fly + Math.sin((t + it.phase) * 2.4) * .25 : 0;
+      const critterWorldY = groundY + curFly;
+      const wasCalm = c.mood !== 'flee';
+      if (stepCritter(c, {pos: [p.position[0], p.position[2]], y: p.position[1], speed, spread: p.spread}, dt, Math.random, c.kind.fly ? undefined : blocked, critterWorldY) === 'caught') {
+        const first = logCatch(life, c.kind.id);
+        const stealthPerfect = wasCalm && p.spread > 0.35;
+        const reward = rewardCritterCatch(life, c.kind.id, stealthPerfect, dayKey);
+        z.save();
+        const item = ITEMS[c.kind.id];
+        const giftStr = reward.item && ITEMS[reward.item] ? ` · ${ITEMS[reward.item].icon}${ITEMS[reward.item].name}` : '';
+        const shellStr = reward.shells > 0 ? ` +${reward.shells}🐚` : '';
+        const stealthTag = reward.stealthBonus ? tx(L('✨潜行完美！', '✨Stealth Perfect! ')) : '';
+        p.toast(`${item.icon} ${stealthTag}${tx(L(`捉到${item.name}！`, `Caught ${item.name}! `))}${first ? tx(L('图鉴新增 · ', 'New Dex! ')) : ''}${tx(L('轻轻放走', 'Gently released'))}${giftStr}${shellStr}`, 2800);
+        p.mood('Happy', 1.2);
       }
       const y = p.terrain?.(...c.pos) ?? z.ground(...c.pos), moveDist = Math.hypot(c.pos[0] - before[0], c.pos[1] - before[1]), moving = moveDist > .001*dt && g.visible;
       const stride=c.kind.hop?c.kind.speed*.38:LOOK[c.kind.id][2][2]*.93;
@@ -727,6 +750,7 @@ export function critterField(z: ZoneContext, root: any, zone: 'forest' | 'farm' 
       const depth = c.kind.fly ? 0 : p.snow?.depth(c.pos[0], c.pos[1], y) ?? 0;
       if (depth > .003 && hop < .025 && g.visible) p.snow?.footstep(g, c.pos[0], c.pos[1], LOOK[c.kind.id][2][2]*2);
       g.position.set(c.pos[0], y + depth + yBase + hop + fly, c.pos[1]);
+      if(g.visible&&c.mood!=='caught')nearby(c.kind.id,g.position,p.position,z.ctx?.camera);
       if (moving) {
         const targetYaw = Math.atan2(c.dir[0], c.dir[1]);
         let diff = targetYaw - g.rotation.y;

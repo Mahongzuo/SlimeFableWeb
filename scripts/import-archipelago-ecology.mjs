@@ -52,6 +52,7 @@ for(const raw of (await readFile(textPath,'utf8')).split(/\r?\n/)){
   const [model,name,motion,length,id=slug(model),legacy='']=line.split('|');
   rows.push({id,name,kind,zone,model,provider,motion,length:Number(length),legacy:legacy?legacy.split(','):[]});
 }
+// Only the original 200 file-backed roster records are imported. The 16 rigged guests are built in TypeScript.
 const counts = Object.fromEntries(['land','fresh','sea','prehistoric'].map(k=>[k,rows.filter(x=>x.kind===k).length]));
 if (new Set(rows.map(x=>x.id)).size!==200||JSON.stringify(counts)!=='{"land":85,"fresh":20,"sea":70,"prehistoric":25}') throw new Error(JSON.stringify(counts));
 if(rows.filter(r=>pilotIds.has(r.id)).length!==24) throw new Error('Pilot roster must have 24 species');
@@ -113,5 +114,5 @@ await writeFile('src/home/ecology/catalog.generated.json',JSON.stringify(results
 const notice=['# 群岛生态动物素材','','项目调整了显示比例、场景光照和动作编排，保留原始素材署名。各资产原作者公布的许可为 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 或 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。','','|名称|作者与原页|许可|','|---|---|---|',
   ...results.map(a=>`|${a.name}|${a.source.page?`[${a.source.creator}](${a.source.page})`:a.source.creator}|${a.source.license}${a.source.generated?'，原作者披露 AI 参与':''}|`), ''];
 await writeFile(`${destination}/NOTICE.md`,notice.join('\n'));
-console.log(JSON.stringify({counts,imported:results.length,above500KiB:results.filter(r=>r.bytes>512000).map(r=>r.id),
+console.log(JSON.stringify({counts,imported:results.length,proceduralGuests:16,above500KiB:results.filter(r=>r.bytes>512000).map(r=>r.id),
   bytes:results.reduce((sum,r)=>sum+(r.bytes??0),0)},null,2));

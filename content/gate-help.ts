@@ -1,3 +1,8 @@
+import {augustGuide} from './august-help';
+import {juneGuide} from './june-help';
+import {marchGuide} from './march-help';
+import {septemberGuide} from '../src/templates/september-field';
+import {januaryGuide} from './january-help';
 import {defenseMaps} from '../src/templates/january-defense';
 import {newyearService,isNewyearDay} from '../src/templates/newyear-defense';
 import {isMonthendDay,monthendService} from '../src/templates/monthend-defense';
@@ -89,7 +94,19 @@ const expeditionTitles:Record<string,string>={
   '1127':'在冷槽和热槽之间校线','1128':'过岬之前读潮','1129':'循影越过冰脊','1130':'测出河轮的深槽','1201':'先支护，再推进',
   '1202':'红砂上的第一声','1203':'木星从镜头下经过','1204':'对接口的白色刻度','1205':'听冰纹的人','1206':'吊索尽头的铝尖'
 };
+import {mayGuide} from './may-help';
+import {julyGuide} from './july-help';
 export function guideFor(id:string):GateGuide|undefined{
+  if(id.startsWith('08')){
+    const summer=augustGuide(id);
+    if(summer)return summer;
+  }
+  if(id.startsWith('07'))return julyGuide(id);
+  if(id.startsWith('06'))return juneGuide(id);
+  if(id.startsWith('03'))return marchGuide(id);
+  if(id.startsWith('09'))return septemberGuide(id);
+  if(id.startsWith('05'))return mayGuide(id);
+  const field=januaryGuide(id);if(field)return field;
   if(id==='1021-rpg')return page('关原雾阵 · 六属性战斗',[
     '在雾口找到两名先锋。左键或触屏点按战场打四段连击。风、雷、物分别在 5.2、5.8、4.2 米内点按扑击，连续点按可追上撤步的先锋。水、火、暗保持距离，前方射程内有无遮挡目标时自动转向。定点招落下后敌人可走出，打空时重新朝向。数字 1–6 或屏幕元素钮切属性，下次普攻从新属性第一段起手。E、R 回能，Q 满能量释放。面对敌人，第三击时按空格或点跳跃升空。空中点两次普攻追击，再点一次或长按直接下砸，着地才破防。空中换系保留段数。反向移动或闪避可脱离追击。完美闪避留下幻影，0.8 秒内点普攻反击。',
     '水二段在前方横扫，每套连击轮换起手侧。三段定点涌泉，四段定点砸浪。火三、四段在落点升焰和爆开，暗系四段在中距离直接展开。看到敌人移出落点时，等它停下再出招。',

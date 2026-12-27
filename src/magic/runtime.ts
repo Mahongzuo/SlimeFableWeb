@@ -331,6 +331,7 @@ export class MagicRuntime {
     } else if (element < 3) {
       const kind = (['frost','growth','fire'] as const)[element];
       this.environment?.apply(kind,this.point,width,dt,this.direction);
+      if (element === 0) this.environment?.freezeLakePath(this.tip,this.point,dt);
       if (element === 2 && this.environment) {
         const steps = Math.ceil(this.tip.distanceTo(this.point) / .95);
         for (let i = 0; i < steps; i++) {

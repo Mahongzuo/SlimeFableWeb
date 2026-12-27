@@ -263,10 +263,11 @@ export class CityActivity {
       p = a.s.position,
       step = this.state.step;
     if (a.flying || a.stage.spectate || a.game.forms.busy) return;
-    let words: Words, action: () => void;
+    let words: Words, action: () => void, target = this.path[0];
     if (!this.playing) {
       const resume = step > 0 && (dist(p, t.sites[0].land) < 5 || dist(p, this.resumePoint()) < 5);
       if (!resume && dist(p, this.path[0]) > 4.8) return;
+      if (resume) target = dist(p, t.sites[0].land) < 5 ? t.sites[0].land : this.resumePoint();
       words = resume
         ? ['继续上次活动', 'Resume activity']
         : this.lake
@@ -289,17 +290,20 @@ export class CityActivity {
         this.pose();
       };
     } else if(!this.lake&&step===3&&this.lifting===0&&Math.hypot(p[0]-1536,p[2]+19)<1.7&&Math.abs(p[1]-this.path[1][1])<1){
+      target=[1536,this.path[1][1],-19];
       words=['乘升降梯','Take lift'];action=()=>{this.lifting=.001};
     } else if (step === 4 && dist(p, this.path[4]) < (this.lake ? 4.3 : 2.8)) {
       words = this.lake ? ['系缆靠岸', 'Moor boat'] : ['挂灯开铺', 'Hang lantern'];
+      target = this.path[4];
       action = () => this.finish();
     } else if (this.lake && dist(p, this.boatPos) < 3.2 && Math.hypot(...this.velocity) < 0.55) {
       words = ['扶正菱舟', 'Right boat'];
+      target = this.boatPos;
       action = () => this.restartPlayer();
     } else return;
     return {
       id: 'city-activity',
-      position: p,
+      position: target,
       radius: 5,
       prompt: () => ({ title: tr(...words), sub: this.title() }),
       act: action,

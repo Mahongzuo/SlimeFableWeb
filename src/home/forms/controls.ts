@@ -151,10 +151,12 @@ export class FormControls {
   }
   private attackDown(e:PointerEvent){
     if(this.press)return;
+    // 0ms immediate light attack on press; holding transitions smoothly into a heavy follow-up.
+    if(this.canAct())this.host.action('light');
     const press={id:e.pointerId,timer:0,heavy:false,at:performance.now()};this.press=press;
     press.timer=window.setTimeout(()=>{
       press.heavy=true;if(this.canAct())this.host.action('heavy');
-    },320);
+    },260);
   }
   private edit(){
     if(this.hud.fighting)return;
@@ -273,8 +275,7 @@ export class FormControls {
     },opt);
     window.addEventListener('pointerup',e=>{
       if(this.press?.id===e.pointerId){
-        const light=!this.press.heavy;this.cancelPress();
-        if(light&&this.canAct())this.host.action('light');
+        this.cancelPress();
       }
       if(e.pointerId!==this.touched?.id)return;
       stop(e);

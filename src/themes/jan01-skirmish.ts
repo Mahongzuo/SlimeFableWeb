@@ -42,9 +42,13 @@ export function launchBoat(k:Kit, root:T.Group, stage:Stage) {
   }
   for(const y of [.78,1.91]) {
     for(const side of [-1,1]){
-      const wing=k.group(aircraft,side*1.95,y,0);
-      k.box(wing,'#e7c78c',0,0,0,3.8,.09,1.14);
-      for(let rib=0;rib<9;rib++){const x=-1.72+rib*.43;k.beam(wing,'#bb996d',[x,.052,-.55],[x,.052,.55],.012);}
+      // Rigid wings share the hull's instanced boxes and spars. Only the propeller pivots.
+      const centre=side*1.95;
+      k.box(aircraft,'#e7c78c',centre,y,0,3.8,.09,1.14);
+      for(let rib=0;rib<9;rib++){
+        const x=centre-1.72+rib*.43;
+        k.beam(aircraft,'#bb996d',[x,y+.052,-.55],[x,y+.052,.55],.012);
+      }
     }
   }
   for(const x of [-3.48,-1.56,1.56,3.48]){
