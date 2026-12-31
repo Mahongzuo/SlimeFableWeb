@@ -1,19 +1,24 @@
 import {CannonImpact,CannonLaunchSpec,firstBattleContact,FrameInput,ShotView,Vec,cannonPositionAt,clamp,distance,mix,smooth} from './types';
 import {advanceGlideForm,UMBRELLA} from './umbrella';
 import {CollisionWorld,flatWorld} from './world';
+import {GroundWobble} from './ground-wobble';
 
 export interface Shot {
   id:number;phase:ShotView['phase'];center:Vec;v:Vec;start:Vec;target:Vec;
   age:number;phaseAge:number;radius:number;grounded:boolean;umbrella:boolean;glideAmount:number;
   cannon?:CannonLaunchSpec;
+  landedAtAge?:number;
+  supportY?:number;
 }
 export const DOME = {widthScale: 1.14, heightScale: 0.86, upwardRestore: 0.72, anchorHeightScale: 0.84};
 
 
 /** Shared kinematics. The mobile body never creates particles or a simulation worker. */
 export class BodyMotion {
+ readonly wobble = new GroundWobble();
  shots:Shot[]=[];center:Vec=[0,.2,0];centerVelocity:Vec=[0,0,0];nextId=1;time=0;spread=0;grounded=true;foot:Vec=[3,0,19];
  shapeBlend=1;
+ dewFrame?:FrameInput;
  ridePlane:{point:Vec;normal:Vec}|null=null;
  private impacts:CannonImpact[]=[];
  takeImpacts(){return this.impacts.splice(0)}
@@ -22,7 +27,10 @@ export class BodyMotion {
  constructor(public readonly world:CollisionWorld=flatWorld){}
  protected attachShot(id:number,sepStart:Vec){}
  protected dropShots(gone:Set<number>){}
- reset(foot:Vec){this.shots=[];this.impacts.length=0;this.foot=[...foot];this.spread=0;this.shapeBlend=1;this.ridePlane=null;this.restCenterY=.20;const startY=this.restCenterY*DOME.anchorHeightScale;this.center=[foot[0],foot[1]+startY,foot[2]];this.centerVelocity=[0,0,0];this.nextId=1;this.time=0;}
+ reset(foot:Vec){
+  this.wobble.reset();
+  this.shots=[];this.impacts.length=0;this.foot=[...foot];this.spread=0;this.shapeBlend=1;this.dewFrame=undefined;this.ridePlane=null;this.restCenterY=.20;const startY=this.restCenterY*DOME.anchorHeightScale;this.center=[foot[0],foot[1]+startY,foot[2]];this.centerVelocity=[0,0,0];this.nextId=1;this.time=0;
+ }
  launch(target:Vec,forward:Vec,cannon?:CannonLaunchSpec):boolean {
   if(this.shots.length>=5)return false;
   const id=this.nextId++,radius=.27*Math.cbrt(.3);
@@ -73,6 +81,12 @@ export class BodyMotion {
      if(input.battleTargets&&s.cannon)this.impacts.push({shotId:s.id,targetId:null,point:[...hit.point],element:s.cannon.element??0});
      s.center=hit.point;
      const floor=this.world.support(s.center[0],s.center[2],s.center[1]+.4);
+     // The gameplay "grounded" flag also covers walls with a floor far below.
+     // A shot's own clock starts its blink only at a descending floor impact.
+     if(floor!==null&&s.v[1]<0&&s.center[1]>=floor-.04&&s.center[1]<=floor+s.radius*.45+.005&&
+        this.world.support(s.center[0],s.center[2],s.center[1],true)===floor){
+       s.landedAtAge=s.age;s.supportY=floor;
+     }
      if(floor!==null)s.center[1]=Math.max(s.center[1],floor+s.radius*.65);
      s.v=[0,0,0];s.grounded=floor!==null;s.phase='active';s.phaseAge=0;
     }else s.center=next;
@@ -83,6 +97,7 @@ export class BodyMotion {
     if(input.paw?.id===s.id&&!s.cannon?.burstOnEnemy&&!input.battleTargets){
      s.center=[...input.paw.center];
      if(input.paw.deliver){s.phase='returning';s.phaseAge=0;s.start=[...s.center]}
+     s.supportY=undefined;
     }else if(distance(s.center,this.center)<.45&&s.age>.6){s.phase='merging';s.phaseAge=0;s.start=[...s.center]}
     else if(s.age>7&&!s.cannon?.burstOnEnemy){s.phase='returning';s.phaseAge=0}
    }else if(s.phase==='returning'){
@@ -114,6 +129,11 @@ export class BodyMotion {
     s.center=s.start.map((v,k)=>mix(v,this.center[k],t)) as Vec;
     if(s.phaseAge>1.8)gone.add(s.id);
    }
+   if(s.phase!=='active')s.supportY=undefined;
+   if(s.supportY!==undefined&&s.age!==s.landedAtAge){
+    const ground=this.world.support(s.center[0],s.center[2],s.center[1],true);
+    s.supportY=ground!==null&&Math.abs(ground-s.supportY)<.025?ground:undefined;
+   }
    s.v=s.phase==='flying'?s.v:s.center.map((v,k)=>(v-prev[k])/dt) as Vec;
   }
   if(gone.size){this.shots=this.shots.filter(s=>!gone.has(s.id));this.dropShots(gone)}
@@ -121,6 +141,8 @@ export class BodyMotion {
 
  protected advance(dt:number,input:FrameInput){
   dt=Math.min(dt,1/60);
+  this.wobble.step(dt,input);
+  this.dewFrame=input.dew?input:undefined;
   const cl=input.cling??null;
   const rp=input.ridePlane??null;
   this.ridePlane=rp?{point:[...rp.point],normal:[...rp.normal]}:null;
@@ -163,5 +185,6 @@ export class BodyMotion {
 
   return {cl,rp,effectiveDome,jumpStretch,airBounce,bodyGlide};
  }
- views():ShotView[]{return this.shots.map(s=>({id:s.id,phase:s.phase,center:[...s.center],radius:s.radius,age:s.age,mergeProgress:s.phase==='merging'?smooth(s.phaseAge/1.8):0,umbrella:s.umbrella}))}
+ views():ShotView[]{return this.shots.map(s=>({id:s.id,phase:s.phase,center:[...s.center],radius:s.radius,age:s.age,mergeProgress:s.phase==='merging'?smooth(s.phaseAge/1.8):0,umbrella:s.umbrella,
+   supported:s.supportY!==undefined,landedAtAge:s.landedAtAge}))}
 }

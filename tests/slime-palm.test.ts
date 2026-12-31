@@ -13,7 +13,8 @@ test('skin maps the six shortcuts to the source tiles and recovers from missing 
  assert.equal(skinCopy.palm['zh-CN'],'Q版');
  assert.equal(skinCopy.palm.en,'Chibi');
  assert.deepEqual(ELEMENT_ORDER.map(id=>palmIndex[id]),[0,1,2,3,4,5]);
- assert.equal(readSkin(),'classic');
+ assert.equal(readSkin(),'dew');
+ await selectSkin('classic');
  for(const copy of Object.values(skinCopy))assert.match(copy.en,/[A-Za-z]/);
  await selectSkin('palm');
  assert.equal(getSkin(),'classic');

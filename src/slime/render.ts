@@ -1,4 +1,7 @@
 import {PalmSkin,palmPaint} from './palm';
+import {DewOptics,dewPaint} from './dew';
+import {DewFaces,dewFaceGLSL} from './dew-face';
+import {getSkin} from './skin-pref';
 import {mobile} from '../game/mobile';
 import {MeshFrame,Quality,Vec} from './types';
 import {DEFAULT_ELEMENT,elements} from './elements';
@@ -12,6 +15,8 @@ uniform vec3 uOffset;
 void main(){vWorld=position+(cluster<.5?uOffset:vec3(0.));vNormal=normalize(normal);vCluster=cluster;gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.);}`;
 
 const fragment=`precision highp float;uniform mat4 projectionMatrix;
+// Remove this define to restore the original Classic and Chibi portraits.
+#define SHARED_DEW_FACE
 uniform vec2 uPlanetWater;uniform vec3 uPlanetTint;
 uniform float uCombatLight;uniform sampler2D uBackground;uniform sampler2D uDepth;uniform vec2 uResolution;uniform vec3 uCenters[6];uniform vec3 uRadii[6];uniform vec3 uColor;uniform vec3 uRim;uniform vec3 uForward;uniform vec3 uSun;uniform float uDaylight;uniform vec3 uSkyHorizon;uniform vec3 uSkyZenith;uniform vec3 uSunColor;uniform float uTime;uniform float uNear;uniform float uFar;uniform float uReflectionPass;uniform float uXray;uniform float uQuality;uniform float uElement;uniform float uBlink;uniform float uSpread;uniform float uDome;uniform vec4 uFacePose;uniform vec4 uFaceMouth;uniform vec3 uFaceExtra;uniform vec4 uBubbles[64];uniform vec2 uBubbleStates[64];
 varying vec3 vWorld;varying vec3 vNormal;varying float vCluster;
@@ -28,6 +33,8 @@ vec3 sampleBg(vec2 ruv,vec2 fallbackUv,float ourDepth){
 }
 ${ssrGLSL}
 ${palmPaint}
+${dewPaint}
+${dewFaceGLSL}
 #ifdef HOME_RAIN_CONTACT
 uniform vec4 uBodyRainHits[6];
 uniform float uRainClock,uHomeRain;
@@ -71,11 +78,16 @@ void main(){
   #endif
   vec3 body;
   vec3 right=normalize(vec3(uForward.z,0.,-uForward.x));
-  float scale=clamp((radii.x+radii.z)*.5,.055,.263);
   vec3 local=vWorld-center;
+  float spread=slot==0?uSpread:0.;
 
-  if(uPalm>.5){
-    body=palmBody(local,radii,right,N,ndv,slot==0?uSpread:0.);
+  if(uDew>.5){
+    body=dewBody(local,radii,N,V,uv,ourDepth,slot,spread);
+    #ifdef HOME_RAIN_CONTACT
+    body=body*(1.-.19*rainDimple)+vec3(.48,.74,.76)*rainGlint;
+    #endif
+  }else if(uPalm>.5){
+    body=palmBody(local,radii,right,N,ndv,spread);
   }else{
   vec3 I=-V;
   float relH=clamp((vWorld.y-(center.y-radii.y))/max(radii.y*2.,.08),0.,1.);
@@ -163,11 +175,13 @@ void main(){
   body=body*(1.-.27*min(1.,rainDimple))+vec3(.56,.72,.80)*rainGlint;
   #endif
 
-  // ---- 5. Procedural Face (clean & readable inside clear jelly) ----
+  float ink=0.;
+  #ifndef SHARED_DEW_FACE
+  // ---- 5. Original Classic portrait ----
+  float scale=clamp((radii.x+radii.z)*.5,.055,.263);
   vec2 face=vec2(dot(local,right)/scale,local.y/min(scale,max(radii.y*1.32,.065)));
   float front=dot(normalize(vec3(local.x,0.,local.z)+vec3(.000001,0.,0.)),uForward);
   float visible=smoothstep(.45,.72,front)*(1.-smoothstep(.45,.95,uSpread));
-  float ink=0.;
   if(visible>.001 && abs(face.x)<.93 && abs(face.y)<.68){
     vec3 painted=body;
     for(int side=-1;side<=1;side+=2){
@@ -210,6 +224,7 @@ void main(){
     ink=max(ink,opening)*visible;
     body=mix(body,painted,visible);
   }
+  #endif
 
   // ---- 6. Crisp Fine Carbonated Fizz Bubbles ----
   for(int i=0;i<${mobile?0:64};i++){
@@ -235,6 +250,11 @@ void main(){
   if(uElement>2.5&&uElement<3.5)body+=uColor*.06*(.5+.5*sin(uTime*22.));
 
   }
+  // Draw once, above the skin's paint and internal bubbles.
+  #ifndef SHARED_DEW_FACE
+  if(uDew>.5)
+  #endif
+  body=dewFace(body,local,radii,slot,spread);
   float rimDepth=pow(grazing,2.6);
   if(slot==0 && uCombatLight>.005){
     vec3 p=local/radii;
@@ -281,6 +301,8 @@ void main(){
 
 export class SlimeRenderer {
  readonly palm:PalmSkin;
+ private readonly dew:DewOptics;
+ private readonly dewFaces:DewFaces;
  private bodyVisible=true;
  setBodyVisible(visible:boolean){
   this.bodyVisible=visible;this.proxy.visible=visible;
@@ -297,6 +319,8 @@ export class SlimeRenderer {
   const uniforms={uCombatLight:{value:0},uPlanetWater:{value:new T.Vector2()},uPlanetTint:{value:new T.Color()},uOffset:{value:new T.Vector3()},uBackground:{value:null},uDepth:{value:null},uResolution:{value:new T.Vector2()},uCenters:{value:Array.from({length:6},()=>new T.Vector3())},uRadii:{value:Array.from({length:6},()=>new T.Vector3(.3,.2,.3))},uColor:{value:new T.Color(elements[DEFAULT_ELEMENT].color)},uRim:{value:new T.Color(elements[DEFAULT_ELEMENT].rim)},uForward:{value:new T.Vector3(0,0,-1)},uSun:{value:ctx.sun.position.clone().normalize()},uDaylight:ctx.U?.uDaylight??{value:1},uSkyHorizon:ctx.U?.uSkyHorizon??{value:new T.Color().setRGB(.24,.40,.48)},uSkyZenith:ctx.U?.uSkyZenith??{value:new T.Color().setRGB(.36,.56,.68)},uSunColor:ctx.U?.uSunColor??{value:new T.Color(0xfff1d5)},uTime:{value:0},uNear:{value:.05},uFar:{value:1500},uReflectionPass:{value:0},uXray:{value:0},uQuality:{value:1},uElement:{value:DEFAULT_ELEMENT},uBlink:{value:0},uSpread:{value:0},uDome:{value:1},uFacePose:{value:new T.Vector4(1,.92,.05,0)},uFaceMouth:{value:new T.Vector4(.115,.04,.085,0)},uFaceExtra:{value:new T.Vector3(.46,0,0)}};
   Object.assign(uniforms,{uStrike:{value:new T.Vector4()},uReaction:{value:new T.Vector4()},uPalm:{value:0},baseCoat:{value:null},element:{value:0},inkColor:{value:new T.Color()}});
   this.palm=new PalmSkin(T,uniforms);
+  this.dew=new DewOptics(T,uniforms,world,ctx.sun);
+  this.dewFaces=new DewFaces(T,uniforms);
   this.scene.add(this.palm.mesh);
   this.bubbles=new FizzBubbles(T,this.scene,uniforms);if(mobile)this.bubbles.mesh.visible=false;
   this.material=new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,depthTest:true,depthWrite:true});
@@ -329,6 +353,7 @@ export class SlimeRenderer {
  }
  receive(frame:MeshFrame){
   this.frame=frame;
+  this.dewFaces.measure(frame);
   this.geometry.attributes.position.array.set(frame.positions.subarray(0,frame.count*3));
   this.geometry.attributes.normal.array.set(frame.normals.subarray(0,frame.count*3));
   this.geometry.attributes.cluster.array.set(frame.slots.subarray(0,frame.count));
@@ -357,6 +382,7 @@ export class SlimeRenderer {
  }
  renderReflection(renderer:any,camera:any,target:any){if(mobile||!this.frame)return;const T=this.ctx.THREE,u=this.material.uniforms;if(!this.reflectionCopy){this.reflectionCopy=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false});this.reflectionCopyMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uImage:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D uImage;varying vec2 vUv;void main(){gl_FragColor=texture2D(uImage,vUv);}'});this.reflectionCopyScene=new T.Scene();this.reflectionCopyScene.add(new T.Mesh(this.compositeGeo,this.reflectionCopyMat));}if(this.reflectionCopy.width!==target.width||this.reflectionCopy.height!==target.height)this.reflectionCopy.setSize(target.width,target.height);this.reflectionCopyMat.uniforms.uImage.value=target.texture;const auto=renderer.autoClear;renderer.autoClear=true;renderer.setRenderTarget(this.reflectionCopy);renderer.render(this.reflectionCopyScene,this.compositeCamera);u.uBackground.value=this.reflectionCopy.texture;u.uResolution.value.set(target.width,target.height);u.uNear.value=camera.near;u.uFar.value=camera.far;u.uReflectionPass.value=1;this.xray.visible=false;renderer.autoClear=false;renderer.setRenderTarget(target);renderer.render(this.scene,camera);this.xray.visible=true;u.uReflectionPass.value=0;renderer.autoClear=auto;}
  setFace(face:FaceDirector){
+  this.dewFaces.setMood(face.mood);
   const u=this.material.uniforms,p=face.pose;
   u.uFacePose.value.set(p.eyeWidth,p.eyeOpen,p.eyeArc,p.gazeY);
   u.uFaceMouth.value.set(p.mouthWidth,p.mouthOpen,p.smile,p.doubleSmile);
@@ -372,8 +398,23 @@ export class SlimeRenderer {
   {const o=this.offset;u.uOffset.value.set(o[0],o[1],o[2]);for(let i=0;i<6;i++){const c=this.frame.centers[i];if(c){u.uCenters.value[i].fromArray(c);if(!i)u.uCenters.value[i].add(u.uOffset.value);}const sh=this.shadows[i],b=sh.userData.base;if(b)sh.position.set(b[0]+(i?0:o[0]),b[1],b[2]+(i?0:o[2]));sh.material.uniforms.uTint.value.set(element===1?0x22a88c:elements[element].color);}this.proxy.position.set(o[0],o[1],o[2]);}
   u.uBackground.value=pass.color;u.uDepth.value=pass.depth;this.ctx.renderer.getDrawingBufferSize(this.drawingSize);u.uResolution.value.copy(this.drawingSize);u.uForward.value.fromArray(forward);u.uColor.value.set(elements[element].color);u.uRim.value.set(elements[element].rim);u.uTime.value=pass.time;u.uNear.value=this.ctx.camera.near;u.uFar.value=this.ctx.camera.far;u.uQuality.value=quality==='high'?1:0;u.uElement.value=element;u.uSpread.value=this.frame.spread;u.uDome.value=this.frame.shapeBlend??1;if(this.ctx.U?.uSunDir?.value){const s=this.ctx.U.uSunDir.value;const flip=s.y<0?-1:1;u.uSun.value.set(s.x*flip,Math.max(.18,s.y*flip),s.z*flip).normalize();}else if(this.ctx.sun?.position){u.uSun.value.copy(this.ctx.sun.position).normalize();}
   const painted=this.palm.update(this.frame,this.geometry,element,pass.time);
-  this.bubbles.mesh.visible=!mobile&&!painted;
-  if(!mobile&&!painted)this.bubbles.update(pass.time,this.frame.spread,forward);
+  const dew=getSkin()==='dew';
+  // A skin can change while the game is paused, before another mesh arrives.
+  if(!dew&&u.uDew.value)this.frame.radii.forEach((r,i)=>u.uRadii.value[i].fromArray(r));
+  u.uDew.value=dew?1:0;
+  this.dewFaces.update(this.frame,forward,pass.time);
+  if(dew){
+   this.dew.update(this.frame,this.offset,element,pass.time);
+  }else if(this.frame.wobble){
+   // The classic and painted faces sit halfway up the particle envelope.
+   // Keep the gameplay radii intact and derive the paint from this frame only.
+   const {x,z,stretch}=this.frame.wobble,c=u.uCenters.value[0],r=this.frame.radii[0];
+   const width=1/Math.sqrt(1+stretch);
+   c.x+=.38*x;c.z+=.38*z;c.y+=.105*stretch;
+   u.uRadii.value[0].set(r[0]*width,r[1]*(1+.8*stretch),r[2]*width);
+  }
+  this.bubbles.mesh.visible=!mobile&&!painted&&!dew;
+  if(this.bubbles.mesh.visible)this.bubbles.update(pass.time,this.frame.spread,forward);
   if(pass.atlas){
    u.uResolution.value.set(pass.width,pass.height);u.uNear.value=pass.camera.near;u.uFar.value=pass.camera.far;
    pass.draw(this.scene,this.mesh,this.xray);return;

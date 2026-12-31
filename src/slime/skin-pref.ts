@@ -2,23 +2,28 @@ import {elements} from './elements';
 import {L} from '../i18n/locale';
 
 export const skinCopy={
- label:L('史莱姆皮肤','Slime Skin'), classic:L('经典版','Classic'), palm:L('Q版','Chibi'),
+ label:L('史莱姆皮肤','Slime Skin'), classic:L('经典版','Classic'), palm:L('Q版','Chibi'), dew:L('水滴版','Dewdrop'),
  loading:L('正在加载皮肤…','Loading skin…'),
- failed:L('加载失败，已保留经典版。再选一次即可重试。','Could not load. Classic is still on. Select again to retry.')
+ failed:L('加载失败，已保留当前皮肤。再选一次即可重试。','Could not load. Your current skin is still on. Select again to retry.')
 };
 
-export type SlimeSkin='classic'|'palm';
+export const slimeSkins=['classic','palm','dew'] as const;
+export type SlimeSkin=typeof slimeSkins[number];
+const defaultSkin:SlimeSkin='dew';
+export function parseSkin(value:string|null):SlimeSkin{
+ return slimeSkins.find(skin=>skin===value)??defaultSkin;
+}
 export const skinKey='slimefable.slimeSkin.v1';
 export const palmTags=['WIND','FIRE','WATER','VOLT','STONE','DARK'] as const;
 export const palmIndex=elements.map(e=>palmTags.indexOf(e.tag));
 export function readSkin():SlimeSkin{
- try{return localStorage.getItem(skinKey)==='palm'?'palm':'classic'}catch{return 'classic'}
+ try{return parseSkin(localStorage.getItem(skinKey))}catch{return defaultSkin}
 }
 
 type Art={coat:HTMLImageElement;wind:HTMLImageElement};
 export let palmArt:Art|undefined;
 let pending:Promise<Art>|undefined;
-let active:SlimeSkin='classic', wanted:SlimeSkin='classic', revision=0;
+let active:SlimeSkin=defaultSkin, wanted:SlimeSkin=defaultSkin, revision=0;
 let failed=false;
 const listeners=new Set<()=>void>();
 export function observeSkin(fn:()=>void){listeners.add(fn);return ()=>listeners.delete(fn)}
@@ -46,7 +51,7 @@ export async function selectSkin(skin:SlimeSkin,save=true){
   catch{
    if(pending===request)pending=undefined;
    if(change!==revision)return;
-   wanted='classic';failed=true;publish();return;
+   wanted=active;failed=true;publish();return;
   }
  }
  if(change!==revision)return;
@@ -54,5 +59,6 @@ export async function selectSkin(skin:SlimeSkin,save=true){
  if(save)try{localStorage.setItem(skinKey,skin)}catch{/* Session-only preference. */}
  publish();
 }
-if(readSkin()==='palm')void selectSkin('palm',false);
+const preferred=readSkin();
+if(preferred!==defaultSkin)void selectSkin(preferred,false);
 

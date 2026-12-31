@@ -19,7 +19,7 @@ import {gatesFor,gateTitle,gatePalette,modePalette,pilotChoices,type Gate,type M
 import {dailyModes,progressId,modeNames,type ModeKind} from '../../content/daily-modes';
 import {collectedMemories,imprintShapes,historyReady,loadHistory} from './entry-history';
 import {elements} from '../slime/elements';
-import {observeSkin, selectSkin, skinStatus, skinCopy} from '../slime/skin-pref';
+import {observeSkin, selectSkin, skinStatus, skinCopy, slimeSkins, parseSkin} from '../slime/skin-pref';
 import type {SlimeCharacter} from '../slime/character';
 import {mountSlimeHud} from './slime-hud';
 import {getGuideSections} from './guide-catalog';
@@ -150,10 +150,9 @@ export class GameUI {
     return loading?tx(skinCopy.loading):failed?tx(skinCopy.failed):'';
   }
   private skinSelect(){
-    const palm=skinStatus().wanted==='palm';
+    const {wanted}=skinStatus();
     return `<label class="home-style"><span data-skin-label>${tx(skinCopy.label)}</span> <select data-slime-skin class="wc-select">
-      <option value="classic" ${!palm?'selected':''}>${tx(skinCopy.classic)}</option>
-      <option value="palm" ${palm?'selected':''}>${tx(skinCopy.palm)}</option>
+      ${slimeSkins.map(id=>`<option value="${id}" ${wanted===id?'selected':''}>${tx(skinCopy[id])}</option>`).join('')}
     </select></label><small data-skin-status role="status">${this.skinMessage()}</small>`;
   }
   private guideSectionId = 'quickstart';
@@ -214,8 +213,7 @@ export class GameUI {
       const skin=this.root.querySelector<HTMLSelectElement>('[data-slime-skin]');
       if(skin){
         this.$('[data-skin-label]').textContent=tx(skinCopy.label);
-        skin.options[0].text=tx(skinCopy.classic);
-        skin.options[1].text=tx(skinCopy.palm);
+        slimeSkins.forEach((id,i)=>{skin.options[i].text=tx(skinCopy[id])});
         this.$('[data-skin-status]').textContent=this.skinMessage();
       }
       this.root.querySelectorAll<HTMLSelectElement>('[data-locale]').forEach(el => { el.value = locale(); });
@@ -333,7 +331,7 @@ export class GameUI {
         this.$('[data-act="sync-clock"]').removeAttribute('disabled');
       }
       else if(t.dataset.renderStyle!==undefined)setRenderStyle(t.value as RenderStyleMode);
-      else if(t.dataset.slimeSkin!==undefined)void selectSkin(t.value==='palm'?'palm':'classic');
+      else if(t.dataset.slimeSkin!==undefined)void selectSkin(parseSkin(t.value));
       else if(t.dataset.weather!==undefined)this.h.weather(weatherMode(t.value)); else if (t.dataset.quality !== undefined) this.h.quality(t.value as QualitySetting); });
   }
   private audioSettings(){

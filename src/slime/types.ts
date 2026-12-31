@@ -35,6 +35,10 @@ export interface FrameInput {
   cling?:{point:Vec;normal:Vec}|null; generation:number;
   /** 0 = Ball, 1 = UE Dome (bell shape). Defaults to 1 when omitted. */
   shapeBlend?:number;
+  /** Surface-only style. Particle radii, shot origins and soft mechanics stay shared. */
+  dew?:boolean;
+  dewWater?:boolean;
+  dewLanding?:{age:number; speed:number};
   /** Transient jump vertical stretch (0..1) for snappy liftoff feel. */
   jumpStretch?:number;
   /** Transient mid-air double-jump "duang" bounce (0..1). */
@@ -52,8 +56,20 @@ export interface FrameInput {
   ridePlane?:{point:Vec;normal:Vec}|null;
   battleTargets?:BattleCollider[];
 }
-export interface ShotView {id:number; phase:'separating'|'flying'|'active'|'returning'|'merging'; center:Vec; radius:number; age:number; mergeProgress:number; umbrella?:boolean}
-export interface MeshFrame {positions:Float32Array; normals:Float32Array; slots:Float32Array; count:number; centers:Vec[]; radii:Vec[]; clusterIds:number[]; shots:ShotView[]; impacts?:CannonImpact[]; simMs:number; meshMs:number; particleCount:number; generation:number; overflow:boolean; spread:number; grounded:boolean; shapeBlend?:number}
+export interface ShotView {id:number; phase:'separating'|'flying'|'active'|'returning'|'merging'; center:Vec; radius:number; age:number; mergeProgress:number; umbrella?:boolean; landedAtAge?:number; supported?:boolean}
+export type DewBounds=[number,number,number,number,number,number];
+/** Horizontal crown displacement in metres and relative vertical strain. */
+export interface Wobble {x:number;z:number;stretch:number}
+export interface MeshFrame {
+  positions:Float32Array; normals:Float32Array; slots:Float32Array; count:number;
+  centers:Vec[]; radii:Vec[]; clusterIds:number[]; shots:ShotView[]; impacts?:CannonImpact[];
+  simMs:number; meshMs:number; particleCount:number; generation:number; overflow:boolean;
+  spread:number; grounded:boolean; shapeBlend?:number;
+  wobble?:Wobble;
+  /** Slot-local extent of the painted body. Fused blobs keep the main body's own extent. */
+  dewBounds?:DewBounds[];
+  dewFloor?:(number|null)[];
+}
 export const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 export const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 export const smooth=(v:number)=>{v=clamp(v,0,1);return v*v*(3-2*v)};

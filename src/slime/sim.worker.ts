@@ -64,6 +64,8 @@ self.onmessage=(event:MessageEvent<WorkerMsg>)=>{
   accumulator=Math.min(accumulator+input.dt,4/60);
   let steps=0;
   while(accumulator>=1/60&&steps<4){solver.step(1/60,input);accumulator-=1/60;steps++}
+  // A paused skin change may request a rebuild with no simulation step.
+  if(!steps)solver.dewFrame=input.dew?input:undefined;
   const simMs=performance.now()-start;
   const frame=surface.build(solver,input.quality,recycle,0,!!input.submerged);
   // The event stream and geometry are delivered together, including when the last shot just disappeared.

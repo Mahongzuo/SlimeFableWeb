@@ -1,5 +1,6 @@
 import {mobile} from '../game/mobile';
 import {MobileBody} from '../slime/mobile-body';
+import {getSkin} from '../slime/skin-pref';
 import * as T from 'three';
 import { SlimeRenderer } from '../slime/render';
 import { UpdraftVfx } from '../slime/updraft-vfx';
@@ -19,6 +20,8 @@ export class PlanetBody {
   private readonly updraftScene = new T.Scene();
   private readonly updraft: UpdraftVfx;
   private lastDrawTime = 0;
+  private previousVy = 0;
+  private dewLanding?: FrameInput['dewLanding'];
   face = new FaceDirector();
   private readonly chamberU = {
     uSunDir: { value: new T.Vector3(0.5, 0.75, -0.25).normalize() },
@@ -94,6 +97,18 @@ export class PlanetBody {
   }
   step(w: Walker, dt: number, quality: Quality = 'balanced') {
     this.elapsed += dt;
+    // Walker clears vertical velocity upon contact. Retain its measured
+    // approach speed and the impact clock even while the worker is busy.
+    const dew = getSkin() === 'dew';
+    if (!dew || !w.grounded || w.wet || w.spread >= .2 || w.umbrella.open) {
+      this.dewLanding = undefined;
+    } else if (w.impact === 1 && this.previousVy < 0) {
+      this.dewLanding = {age: 0, speed: -this.previousVy};
+      this.face.pulse('Squash', .20, 40);
+    } else if (this.dewLanding && (this.dewLanding.age += dt) > .6) {
+      this.dewLanding = undefined;
+    }
+    this.previousVy = w.vy;
     const patch = samplePatch(w, Math.max(w.spread, this.frame?.spread ?? 0));
     if (this.frame && !this.mobileBody) {
       const { position, normal, cluster } = this.actor.geometry.attributes;
@@ -124,6 +139,7 @@ export class PlanetBody {
       commands: this.commands.splice(0),
       generation: 1,
       shapeBlend: 1,
+      dew, dewWater: w.wet, dewLanding: this.dewLanding,
       glideAmount: w.umbrella.openAmount,
       submerged: w.wet,
       jumpStretch: Math.max(0, vy / 6),

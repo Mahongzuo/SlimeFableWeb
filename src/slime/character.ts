@@ -4,6 +4,7 @@ import {mobile} from '../game/mobile';
 import {L,tx} from '../i18n/locale';
 import {CursorGesture,RESET_HOLD_MS} from '../input/keys';
 import {MobileBody} from './mobile-body';
+import {getSkin} from './skin-pref';
 import {SoftMechanics} from './soft-mechanics';
 import {desktopGame, desktopLookActive, desktopMouseDelta, setDesktopLook} from '../ui/desktop-window';
 import type {MagicRuntime} from '../magic/runtime';
@@ -106,6 +107,11 @@ export class SlimeCharacter {
  onDashStart?:()=>void;
  get isDashing(){return this.homeDashTimer>0}
  readonly bodyShape='dome';readonly shapeBlend=1;
+ private dewTouch?:{at:number;speed:number;generation:number};
+ private landedOnSolid(speed:number){
+   this.soft.onLand(speed);
+   this.dewTouch={at:this.elapsed,speed,generation:this.generation};
+ }
  humanoid=false;
  setHumanoid(active:boolean){
   if(this.humanoid===active)return;
@@ -1520,7 +1526,7 @@ export class SlimeCharacter {
    const waveFloor=wave.seaLevel+wave.height-.065;
    if(solidFloor!==null&&solidFloor>=waveFloor){
     if(this.velocity[1]<=0&&next[1]<=solidFloor+.04&&(onBed||this.position[1]>=solidFloor-.38)){
-     if(!this.grounded){const fs=-this.velocity[1];this.face.pulse('Squash',.20,40);this.impact=clamp(fs*.038,0,.50);if(!this.humanoid)this.soft.onLand(fs);this.options.onLand?.(fs,false);}
+     if(!this.grounded){const fs=-this.velocity[1];this.face.pulse('Squash',.20,40);this.impact=clamp(fs*.038,0,.50);if(!this.humanoid)this.landedOnSolid(fs);this.options.onLand?.(fs,false);}
      this.umbrella.cancel();next[1]=solidFloor;this.velocity[1]=0;this.grounded=true;this.jumps=0;this.swimming=false;
      this.waterNormal=null;this.waterWaveVelY=0;
     }else{this.grounded=false;this.swimming=false;this.waterNormal=null;this.waterWaveVelY=0;}
@@ -1565,7 +1571,7 @@ export class SlimeCharacter {
      const fs=-this.velocity[1];
      this.face.pulse(floating?'Happy':'Squash',.20,40);
      this.impact=clamp(fs*.038,0,.50);
-     if(!floating&&!this.humanoid)this.soft.onLand(fs);
+     if(!floating&&!this.humanoid)this.landedOnSolid(fs);
      this.options.onLand?.(fs,floating);
     }
     this.umbrella.cancel();
@@ -1858,6 +1864,8 @@ export class SlimeCharacter {
 
   this.simDt=Math.min(this.simDt+dt,4/60);
   const interval=this.quality==='high'?1/60:1/30;
+  if(this.dewTouch&&(!this.grounded||this.swimming||this.submerged||this.ridePlane||this.cling||
+   this.dewTouch.generation!==this.generation||time-this.dewTouch.at>.6||this.spread>=.2))this.dewTouch=undefined;
   if(!this.busy&&(this.mobileBody||!this.ready||time-this.lastRequest>=interval)){
    const input:FrameInput={
     anchor:[...this.position],velocity:[...this.velocity],forward:[...this.forward],spread:this.spread,
@@ -1866,6 +1874,8 @@ export class SlimeCharacter {
     cling:this.cling&&!this.cling.mantle?{point:[...this.cling.point],normal:[...this.cling.normal]}:null,
     battleTargets:this.options.battleTargets?this.battleColliders():undefined,
     generation:this.generation,shapeBlend:this.shapeBlend,jumpStretch:this.jumpStretch,airBounce:this.airBounce,glideAmount:this.umbrella.openAmount,
+    dew:getSkin()==='dew',dewWater:this.swimming,
+    dewLanding:this.dewTouch?{age:time-this.dewTouch.at,speed:this.dewTouch.speed}:undefined,
     waterNormal:this.waterNormal?[...this.waterNormal]:null,waterWaveVelY:this.waterWaveVelY,submerged:this.submerged,
     deckAttached:this.onDeck,
     ridePlane:this.ridePlane?{point:[...this.ridePlane.point],normal:[...this.ridePlane.normal]}:null,

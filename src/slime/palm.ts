@@ -16,6 +16,7 @@ float oval(vec2 p, vec2 size, float ang,float k){
 }
 
 float spot(vec2 p,vec2 r){return 1.-smoothstep(.92,1.06,length(p/r));}
+#ifndef SHARED_DEW_FACE
 vec3 expression(vec3 c, vec2 p){
  if(abs(p.x)>.75||p.y>.7||p.y<-.37)return c;
  vec3 dark=vec3(.176,.112,.095);
@@ -73,6 +74,7 @@ vec3 expression(vec3 c, vec2 p){
  float lip=spot(p-vec2(0.,.013-.046*hurt*pow(min(1.,abs(p.x)*11.),2.)),vec2(.098,.022));
  return mix(c,mix(base,dark,lip),pout);
 }
+#endif
 vec3 paint(vec3 N,vec3 pos,float flatten){
  vec2 p=pos.xy;
  float t=uTime;
@@ -132,6 +134,7 @@ vec3 palmBody(vec3 local,vec3 radii,vec3 right,vec3 N,float ndv,float spread){
  vec3 coord=vec3(dot(local,right),local.y,dot(local,uForward));
  float width=max(.01,(radii.x+radii.z)*.5);
  vec3 pos=coord/vec3(width,radii.y,width);
+ #ifndef SHARED_DEW_FACE
  // Transition from the bell's front to its upper face as it flattens.
  float turn=flatten*1.5707963;
  vec2 axis=vec2(cos(turn),sin(turn));
@@ -143,6 +146,7 @@ vec3 palmBody(vec3 local,vec3 radii,vec3 right,vec3 N,float ndv,float spread){
  vec2 head=mat2(ca,-sa,sa,ca)*pos.xz;
  vec2 uv=vec2(head.x,dot(vec2(pos.y,head.y),vec2(axis.x,-axis.y)));
  float front=dot(vec2(pos.y,head.y),axis.yx);
+ #endif
  // Leave room for ripples within each atlas cell. Sampling clamped edge
  // texels on the expanded skirt would leave vertical streaks at the hem.
  vec3 bell=vec3(pos.x*.79,pos.y*.66+.15,pos.z*.78);
@@ -155,11 +159,13 @@ vec3 palmBody(vec3 local,vec3 radii,vec3 right,vec3 N,float ndv,float spread){
  c=mix(c,c*.77+inkColor*.13,roll*flatten);
  c+=flatten*vec3(.27,.25,.16)*exp(-pow(abs(radius-.98)*31.,2.))*(.6-.35*pos.x);
  c=mix(c,vec3(1.,.988,.856),flatten*.64*oval(vec2(pos.x,pos.z)+vec2(.43,.67),vec2(.19,.052),.52,.66));
+ #ifndef SHARED_DEW_FACE
  vec2 p=uv-vec2(0.,mix(.14,-.48,flatten)+uFacePose.w*.45);
  p.x*=mix(.85,1.,flatten);
  p.y*=mix(1.,1.6,flatten);
  float show=mix(smoothstep(.14,.54,front),smoothstep(.05,.75,N.y),smoothstep(.52,.9,flatten));
  if(show>0.)c=mix(c,expression(c,p),show);
+ #endif
  // Inner contour tied to screen-space coverage, including the mirror pass.
  float edge=clamp(fwidth(ndv)*2.2,.065,.38);
  c=mix(inkColor,c,smoothstep(.01,edge+.01,ndv));
@@ -260,13 +266,14 @@ export class PalmSkin{
   const pair=id===3||id===5;
   const {position,placement}=geo.attributes;
   const {centers,radii,clusterIds}=frame,off=u.uOffset.value;
+  const leanX=frame.wobble?.x??0,leanZ=frame.wobble?.z??0;
   // Worker buffers may already have been transferred back to the solver.
   const data=geometry.attributes.position.array,slots=geometry.attributes.cluster.array;
   this.peak.fill(-Infinity);
   // The planet may have already fitted these vertices to its terrain.
   for(let i=0;i<frame.count;i++){
    const slot=slots[i], c=centers[slot],r=radii[slot],j=i*3;
-   const x=(data[j]-c[0])/r[0],z=(data[j+2]-c[2])/r[2];
+   const x=(data[j]-c[0]-(slot?0:leanX))/r[0],z=(data[j+2]-c[2]-(slot?0:leanZ))/r[2];
    if(x*x+z*z>.40)continue;
    const h=data[j+1],k=2*slot+(pair&&x>0?1:0);
    if(h>this.peak[k])this.peak[k]=h;
@@ -287,7 +294,7 @@ export class PalmSkin{
     const y=top+(main?off.y:0)-(pair?.05:0)*w;
     for(let j=0;j<4;j++){
      const i=pieces*4+j;
-     position.setXYZ(i,c.x,y,c.z);
+     position.setXYZ(i,c.x+(main?leanX:0),y,c.z+(main?leanZ:0));
      placement.setXYZW(i,size,height,side,slot);
     }
     pieces++;
